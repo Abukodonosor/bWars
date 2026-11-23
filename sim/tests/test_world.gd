@@ -83,6 +83,19 @@ func test_gather_respects_resource_list() -> void:
 	check_eq(w.get_entity(id).order, Entity.Order.GATHER, "but can gather food")
 
 
+func test_stop_halts_movement() -> void:
+	var w := H.make_world(1)
+	var id := H.first_id(w, 0, "ant_worker")
+	w.issue(Command.move(0, 0, [id], H.at(40, 0)))
+	w.run(5)
+	w.issue(Command.stop(w.tick, 0, [id]))
+	w.step()
+	var stopped_at := w.get_entity(id).position
+	w.run(10)
+	check_eq(w.get_entity(id).position, stopped_at, "no movement after stop")
+	check_eq(w.get_entity(id).order, Entity.Order.IDLE, "idle")
+
+
 func test_non_gatherer_cannot_gather() -> void:
 	var w := H.make_world(1)
 	var soldier := w.spawn_unit("ant_soldier", 0, H.at(0, 6))

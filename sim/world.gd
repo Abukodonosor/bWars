@@ -183,6 +183,9 @@ func _apply(cmd: Command) -> void:
 			_apply_gather(cmd)
 		Command.Type.MUTATE:
 			_apply_mutate(cmd)
+		Command.Type.STOP:
+			for u in _commandable_units(cmd):
+				_clear_order(u)
 
 
 ## Units in the command that the issuing player may control right now.

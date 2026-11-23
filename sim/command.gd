@@ -2,7 +2,7 @@
 ## ever talks to the sim through these.
 extends RefCounted
 
-enum Type { MOVE, GATHER, MUTATE }
+enum Type { MOVE, GATHER, MUTATE, STOP }
 
 var type: Type
 ## Tick on which the command takes effect. Lockstep schedules commands a few
@@ -35,6 +35,17 @@ static func gather(at_tick: int, by_player: int, ids: Array[int], node_id: int):
 	c.player = by_player
 	c.unit_ids = ids.duplicate()
 	c.target_id = node_id
+	return c
+
+
+## Drops the current order. Units already inside a building mutating keep
+## going (the cost is paid; WC3/SC2 morphs are not interruptible by Stop).
+static func stop(at_tick: int, by_player: int, ids: Array[int]):
+	var c = new()
+	c.type = Type.STOP
+	c.tick = at_tick
+	c.player = by_player
+	c.unit_ids = ids.duplicate()
 	return c
 
 
