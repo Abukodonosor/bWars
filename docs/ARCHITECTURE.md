@@ -22,11 +22,11 @@ Commands flow one way: input -> Command -> sim tick -> state -> render.
 ## Gameplay model
 - Main factions (each is a data pack): Ants, Spiders, Bees, Leeches.
   Ants: swarm and economy. Spiders: webs and ambush. Bees: air and hero auras. Leeches: drain, regen, water maps.
-- Each faction has several species (sub-types) that share the faction tree but differ in units and mutations.
-  Ants (draft): Fire Ants (burn, aggressive), Army Ants (huge swarms), Leafcutters (economy, farms),
-  Carpenter Ants (builders, siege), Bullet Ants (elite, heavy hitters).
+- Each faction has several species (colour variants) that share the faction tree but differ in units and mutations.
+  Ants (draft): Red Ants (aggressive, fire), Yellow Ants (economy, speed), Black Ants (tanky, builders),
+  Green Ants (poison, tree climbing), plus more later. Colour is also the team/visual identity.
   Species are data: a base faction file plus a species overlay that adds or overrides units and mutations.
-- Later candidates: Beetles, Termites, Scorpions, Snakes, Lizards, Crocodiles.
+- Insects and bugs only. No reptiles. Later candidates: Beetles, Termites, Scorpions.
 - Neutral creeps and mercenary camps use the same unit data, as in WC3.
 - Resources: Food, Minerals. A third (e.g. Nectar/Silk) can be a per-faction special.
 - Worker gathers -> returns to the hive/nest -> economy.
