@@ -61,6 +61,15 @@ func ids_of(owner: int, type_id: String) -> Array[int]:
 	return out
 
 
+func entities(ids: Array[int]) -> Array[Entity]:
+	var out: Array[Entity] = []
+	for id in ids:
+		var e: Entity = game.world.get_entity(id)
+		if e != null:
+			out.append(e)
+	return out
+
+
 func first_of_kind(owner: int, kind: Entity.Kind, type_id: String = "") -> Entity:
 	for e in game.world.entities():
 		if e.owner == owner and e.kind == kind and (type_id.is_empty() or e.type_id == type_id):

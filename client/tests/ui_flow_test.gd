@@ -163,6 +163,38 @@ func _run() -> void:
 	await d.sim_ticks(1)
 	check(w.get_entity(w3).order == Entity.Order.IDLE, "H stops the unit")
 
+	# --- Combat: right-click an enemy attacks; razing their base wins ---
+	var army: Array[int] = []
+	var enemy_base := Vector3(g.BASES[1].x, 0, g.BASES[1].y)
+	for i in 8:
+		army.append(w.spawn_unit("ant_soldier", 0, Vector2i(int((enemy_base.x - 8 + i) * 1000), int((enemy_base.z + 8) * 1000))).id)
+	g.camera_rig.focus(enemy_base + Vector3(0, 0, 4))
+	await d.frames(3)
+	g.selection.box(d.entities(army), false)
+	var enemy_hive: Entity = d.first_of_kind(1, Entity.Kind.BUILDING, "spider_nest")
+	if enemy_hive == null:
+		enemy_hive = d.first_of_kind(1, Entity.Kind.BUILDING)
+	await d.click(d.screen_of(enemy_hive.id), MOUSE_BUTTON_RIGHT)
+	await d.sim_ticks(1)
+	check(army.all(func(id: int) -> bool: return w.get_entity(id).order == Entity.Order.ATTACK),
+		"right-click on an enemy building orders an attack")
+	var path := OrderPaths.waypoints(w, w.get_entity(army[0]))
+	check(path.size() == 2 and path[1]["kind"] == "attack", "attack path is drawn as an attack (red) segment")
+	for b in w.entities().filter(func(e: Entity) -> bool: return e.owner == 1 and e.kind == Entity.Kind.BUILDING):
+		for c in g.Orders.smart(w, 0, army, b, b.position, true):
+			w.issue(c)
+	for i in 30000:
+		g._step_sim()
+		if w.game_over:
+			break
+	await d.frames(3)
+	check(w.game_over and w.winner == 0, "destroying every enemy building wins the match")
+	check(g.hud.end_screen.visible and g.hud.end_screen._title.text == "VICTORY", "Victory screen is shown")
+	check(g.stats["razed"] >= 1, "end screen counts razed buildings (%d)" % g.stats["razed"])
+	var keep: Button = g.hud.end_screen.find_child("KeepWatching", true, false)
+	await d.click(keep.get_global_rect().get_center())
+	check(not g.hud.end_screen.visible, "Keep watching closes the end screen")
+
 	check(_errors.count == 0, "no script errors during the run (%s)" % _errors.last)
 	print("\n%d checks, %d failed" % [checks, failures.size()])
 	quit(0 if failures.is_empty() else 1)

@@ -21,6 +21,15 @@ func _init() -> void:
 		quit(1))
 
 
+## Clicks a command card button, or reports which one was missing.
+func _card(action: String, arg: String = "") -> void:
+	var at: Variant = d.card_slot(action, arg)
+	if at == null:
+		push_warning("tour: no card button %s %s (page %s)" % [action, arg, d.game.hud.command_card.page()])
+		return
+	await d.click(at)
+
+
 func _shot(name: String) -> void:
 	await d.screenshot(out_dir.path_join(name + ".png"))
 
@@ -31,6 +40,9 @@ func _run() -> void:
 	var g := d.game
 	var w = g.world
 	g.hud.message_label.visible = false
+	# The tour also runs in real time between steps; a fixed bank keeps every
+	# button it clicks affordable no matter how fast this machine renders.
+	w.add_resources(0, {"food": 600, "minerals": 600})
 	await d.frames(10)
 	await _shot("01_start")
 
@@ -67,7 +79,7 @@ func _run() -> void:
 	await d.click(d.screen_of(workers[0]))
 	await d.key(KEY_B)
 	await _shot("04_build_menu")
-	await d.click(d.card_slot("build", "ant_feeder"))
+	await _card("build", "ant_feeder")
 	var site := base + Vector3(-14, 0, -2)
 	d._motion(d.screen_of_ground(site))
 	await d.frames(4)
@@ -87,9 +99,9 @@ func _run() -> void:
 	# Mutation: worker into the forge, forge selected showing progress.
 	var forge: Entity = d.first_of_kind(0, Entity.Kind.BUILDING, "ant_chitin_forge")
 	await d.click(d.screen_of(workers[1]))
-	await d.click(d.card_slot("mutate_page"))
+	await _card("mutate_page")
 	await _shot("08_mutate_menu")
-	await d.click(d.card_slot("mutate", "mut_ant_worker_to_soldier"))
+	await _card("mutate", "mut_ant_worker_to_soldier")
 	for i in 400:
 		g._step_sim()
 		if w.mutations_in(forge.id).size() > 0:
@@ -101,7 +113,7 @@ func _run() -> void:
 	# Hive training queue and a single unit's portrait.
 	await d.click(d.screen_of(hive.id))
 	for i in 3:
-		await d.click(d.card_slot("train", "ant_worker"))
+		await _card("train", "ant_worker")
 	await d.sim_ticks(60)
 	await _shot("10_hive_training")
 	for i in 400:
@@ -117,5 +129,30 @@ func _run() -> void:
 	await d.drag(d.screen_of_ground(base + Vector3(-16, 0, -6)), d.screen_of_ground(base + Vector3(16, 0, 16)))
 	await d.key(KEY_TAB)
 	await _shot("12_mixed_selection_tab")
+	# A skirmish at the enemy base, then the end screen.
+	var enemy_base := Vector3(g.BASES[1].x, 0, g.BASES[1].y)
+	var army: Array[int] = []
+	for i in 10:
+		army.append(w.spawn_unit("ant_soldier" if i % 2 == 0 else "ant_spitter", 0,
+			Vector2i(int((enemy_base.x - 6 + i) * 1000), int((enemy_base.z + 9) * 1000))).id)
+	for i in 4:
+		w.spawn_unit("spider_spiderling", 1, Vector2i(int((enemy_base.x - 3 + i * 2) * 1000), int((enemy_base.z + 5) * 1000)))
+	g.camera_rig.focus(enemy_base + Vector3(0, 0, 5))
+	g.selection.box(d.entities(army), false)
+	for c in g.Orders.attack_move(w, 0, army, Vector2i(int(enemy_base.x * 1000), int(enemy_base.z * 1000))):
+		w.issue(c)
+	for i in 90:
+		g._step_sim()
+		await d.frames(1)
+	await _shot("13_skirmish")
+	for b in w.entities().filter(func(e: Entity) -> bool: return e.owner == 1 and e.kind == Entity.Kind.BUILDING):
+		for c in g.Orders.smart(w, 0, army, b, b.position, true):
+			w.issue(c)
+	for i in 30000:
+		g._step_sim()
+		if w.game_over:
+			break
+	await d.frames(5)
+	await _shot("14_victory")
 	print("done")
 	quit(0)
