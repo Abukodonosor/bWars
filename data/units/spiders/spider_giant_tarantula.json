@@ -26,6 +26,7 @@
     "minerals": 0
   },
   "build_time": 0,
+  "supply": 7,
   "abilities": [
     "spider_tarantula_stomp"
   ]

@@ -10,6 +10,7 @@
     "minerals": 350
   },
   "build_time": 90,
+  "supply": 10,
   "produces": [
     "ant_worker"
   ],

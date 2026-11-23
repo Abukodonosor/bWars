@@ -10,6 +10,7 @@
     "minerals": 380
   },
   "build_time": 95,
+  "supply": 10,
   "produces": [
     "spider_spiderling"
   ],

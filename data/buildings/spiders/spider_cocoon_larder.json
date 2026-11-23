@@ -1,0 +1,22 @@
+{
+  "id": "spider_cocoon_larder",
+  "name": "Cocoon Larder",
+  "faction": "spiders",
+  "tier": 1,
+  "hp": 550,
+  "armor": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 130
+  },
+  "build_time": 30,
+  "supply": 10,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "spider_nest"
+  ],
+  "tags": [
+    "supply"
+  ]
+}

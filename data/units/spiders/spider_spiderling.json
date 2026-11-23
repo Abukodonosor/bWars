@@ -25,6 +25,7 @@
     "minerals": 0
   },
   "build_time": 14,
+  "supply": 1,
   "abilities": [],
   "gather": {
     "resources": [
