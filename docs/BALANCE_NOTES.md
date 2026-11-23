@@ -63,15 +63,19 @@ sets it explicitly so the editor shows it.
   map" pillar. The Tunnel Network (the tech building) is also an entrance. The Tunnel Mouth
   (`yellow_tunnel_mouth`) is a cheap extra entrance: 75 minerals, 20 s, tier 2, requires the Network.
   Both use `tunnel {travel_time: 2, capacity: 6}`.
+  - Capacity is units in transit per network link at once. Extra units queue at the entrance in order
+    (FIFO), and the HUD shows "n/6 in transit". Any friendly ground unit can use a tunnel; air units never can.
   - Capacity is 6 instead of unlimited on purpose. A 2-second trip anywhere on the map with no limit
     would let a whole army jump into a base with no counterplay. With 6 at a time, Runners can raid and
     an army can be moved, but it trickles out and can be caught at the exit. Raise it if it feels bad.
-- **`digger`** is on `ant_worker` (inherited by all ant species). It is a sim capability tag; the meaning
-  belongs to Agent C's sim (e.g. building and using tunnels).
+- **`digger`** is on `ant_worker` (inherited by all ant species). It means the unit can dig (build) tunnel
+  entrances, i.e. buildings with a `tunnel` object. Only Yellow Ants have such buildings today, so the tag
+  does nothing for base and Red Ants until they get tunnels.
 - **`burrow`** is on `spider_trapdoor`. There is one way to burrow: the tag is the capability (the sim's
   hidden state: underground, can't attack or be attacked), and the `spider_burrow` ability is the toggle
-  command that enters and leaves that state. The ability is only valid on units with the tag. Its extra
-  effect is the ambush bonus: double damage on the first attack after unburrowing.
+  command that enters and leaves that state (agreed with Agent C). The sim allows it, and the HUD shows
+  its button, only on units with the tag. Its extra effect is the ambush bonus: double damage on the first
+  attack after unburrowing. The sim reads that from the ability's effects once combat lands (M3).
 - **Air**: there are no flying units in v0, so nothing has `movement: "air"` yet. The ranged units
   (Spitter, Fire Spitter, Weaver, Widow) and the Matriarch already have `attack.targets: ["ground","air"]`,
   so both factions have anti-air ready for Bees. Melee units stay ground only.
