@@ -69,6 +69,22 @@ func set_team_color(color: Color) -> void:
 	Mat.retint(self, color)
 
 
+## Flyers: body height above the origin in world units. The origin (and the
+## blob shadow) stays on the ground, so the client should pass the data's
+## flight_height here and NOT also raise the root, or the unit flies double.
+func set_hover_height(world_height: float) -> void:
+	if not flying or body == null:
+		return
+	var t: Transform3D = _rest[body]
+	t.origin.y = world_height / maxf(scale.y, 0.001)
+	_rest[body] = t
+	body.position.y = t.origin.y
+
+
+func get_hover_height() -> float:
+	return (_rest[body] as Transform3D).origin.y * scale.y if flying and body else 0.0
+
+
 ## Quick lunge + mandible snap. Purely cosmetic.
 func strike() -> void:
 	_attack = 1.0
