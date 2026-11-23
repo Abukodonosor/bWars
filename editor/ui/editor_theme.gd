@@ -8,6 +8,7 @@ const PANEL := Color("#23262b")       # docks
 const PANEL_2 := Color("#2b2f35")     # inputs, headers
 const PANEL_3 := Color("#343941")     # hover
 const BORDER := Color("#3a3f47")
+const ETheme_BORDER_DIM := Color("#30343b")
 const TEXT := Color("#d9dce1")
 const TEXT_DIM := Color("#8c939d")
 const ACCENT := Color("#e3a33b")
@@ -72,7 +73,21 @@ static func build() -> Theme:
 	t.set_color("font_accelerator_color", "PopupMenu", TEXT_DIM)
 	t.set_constant("v_separation", "PopupMenu", 7)
 	t.set_stylebox("panel", "AcceptDialog", box(PANEL, 6, BORDER, 1, 12, 12))
-	t.set_stylebox("embedded_border", "Window", box(PANEL, 6, BORDER, 1, 8, 30))
+	# Embedded windows draw their title bar inside the border's top expand margin.
+	var win := box(PANEL, 6, BORDER, 1, 0, 0)
+	win.expand_margin_top = 32
+	win.expand_margin_left = 8
+	win.expand_margin_right = 8
+	win.expand_margin_bottom = 8
+	win.shadow_color = Color(0, 0, 0, 0.45)
+	win.shadow_size = 14
+	t.set_stylebox("embedded_border", "Window", win)
+	var win_unfocused := win.duplicate()
+	win_unfocused.border_color = ETheme_BORDER_DIM
+	t.set_stylebox("embedded_unfocused_border", "Window", win_unfocused)
+	t.set_font_size("title_font_size", "Window", 14)
+	t.set_icon("close", "Window", Icons.get_icon("close", 14, TEXT_DIM))
+	t.set_icon("close_pressed", "Window", Icons.get_icon("close", 14, Color.WHITE))
 	t.set_color("title_color", "Window", TEXT)
 
 	# Buttons

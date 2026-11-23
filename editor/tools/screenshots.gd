@@ -93,4 +93,18 @@ func _tour() -> void:
 	editor.set_module(editor.Module.GRAPH)
 	await _frames(10)
 	await _shot("09_tech_graph")
+	# Dialogs.
+	editor.set_module(editor.Module.MAP)
+	editor._show_new_map()
+	await _shot("11_dialog_new_map")
+	for c in editor.get_children():
+		if c is ConfirmationDialog and c.title == "New Map":
+			c.hide()
+	editor._on_help_menu(0)
+	await _shot("12_dialog_shortcuts")
+	for c in editor.get_children():
+		if c is AcceptDialog and c.title == "Keyboard Shortcuts":
+			c.hide()
+	editor.open_play_settings()
+	await _shot("13_play_settings")
 	get_tree().quit()

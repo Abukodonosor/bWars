@@ -39,6 +39,7 @@ var _problems_btn: Button
 var _status_time := 0.0
 var _play_settings := {"you": "ants", "ai": "spiders", "from_camera": true, "sandbox": true}
 var _play_popup: PopupPanel
+var _play_opts_btn: Button
 var _confirm: ConfirmationDialog
 var _pending_after_confirm: Callable
 
@@ -144,10 +145,9 @@ func _build_top_bar() -> Control:
 		Color("#5fb865"))
 	play.pressed.connect(play_from_here)
 	h.add_child(play)
-	var play_opts := W.icon_button("layout", "Test match settings")
-	play_opts.pressed.connect(func() -> void:
-		_play_popup.popup(Rect2i(Vector2i(play_opts.global_position + Vector2(play_opts.size.x - 300, play_opts.size.y + 4)), Vector2i(300, 0))))
-	h.add_child(play_opts)
+	_play_opts_btn = W.icon_button("layout", "Test match settings: factions, camera, sandbox")
+	_play_opts_btn.pressed.connect(open_play_settings)
+	h.add_child(_play_opts_btn)
 	return bar
 
 
@@ -639,6 +639,7 @@ func _build_dialogs() -> void:
 			_pending_after_confirm.call())
 	add_child(_confirm)
 	_play_popup = PopupPanel.new()
+	_play_popup.add_theme_stylebox_override("panel", ETheme.box(ETheme.PANEL, 6, ETheme.BORDER, 1, 12, 10))
 	var v := VBoxContainer.new()
 	v.custom_minimum_size = Vector2(300, 0)
 	_play_popup.add_child(v)
@@ -659,7 +660,10 @@ func _build_dialogs() -> void:
 	sandbox.button_pressed = true
 	sandbox.toggled.connect(func(on: bool) -> void: _play_settings["sandbox"] = on)
 	s.add_child(sandbox)
-	s.add_child(W.dim_label("You are player 1, the AI is player 2. A map slot with a fixed faction overrides these."))
+	var note := W.dim_label("You are player 1, the AI is player 2. A map slot with a fixed faction overrides these.")
+	# Wrapped labels need a width, or the popup measures them one word per line.
+	note.custom_minimum_size.x = 300
+	s.add_child(note)
 	add_child(_play_popup)
 
 
@@ -673,6 +677,13 @@ func _confirm_discard(dirty: bool, question: String, then: Callable) -> void:
 
 
 # --- Play ---
+
+func open_play_settings() -> void:
+	var w := 330
+	var h := mini(int(_play_popup.get_contents_minimum_size().y) + 12, 320)
+	var anchor := _play_opts_btn.global_position + Vector2(_play_opts_btn.size.x - w, _play_opts_btn.size.y + 6)
+	_play_popup.popup(Rect2i(Vector2i(anchor), Vector2i(w, h)))
+
 
 ## Writes the current map to the user folder and launches the playtest scene
 ## in a new process, so a crash or a long match never costs editor state.
