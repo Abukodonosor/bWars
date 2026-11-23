@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/ui/minimap.gd" id="5_minimap"]
 [ext_resource type="Script" path="res://scripts/ui/selection_panel.gd" id="6_selection"]
 [ext_resource type="Script" path="res://scripts/ui/command_card.gd" id="7_card"]
+[ext_resource type="Script" path="res://scripts/ui/end_screen.gd" id="8_end"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_drag"]
 bg_color = Color(0.3, 1, 0.37, 0.12)
@@ -307,3 +308,12 @@ unique_name_in_owner = true
 layout_mode = 2
 columns = 4
 script = ExtResource("7_card")
+
+[node name="EndScreen" type="Control" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("8_end")

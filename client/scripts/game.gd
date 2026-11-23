@@ -16,6 +16,7 @@ const EntityViews = preload("res://scripts/entity_views.gd")
 const Placement = preload("res://scripts/placement.gd")
 const PlacementGhost = preload("res://scripts/placement_ghost.gd")
 const OrderLines = preload("res://scripts/order_lines.gd")
+const CombatFx = preload("res://scripts/combat_fx.gd")
 
 const FIXTURE_DIR := "res://sim/tests/fixtures"
 const MATCH_SEED := 1
@@ -51,6 +52,9 @@ var _data_source := ""
 @onready var hud: CanvasLayer = $HUD
 var ghost: Node3D
 var order_lines: MeshInstance3D
+var combat_fx: Node3D
+## Local player's match stats for the end screen.
+var stats := {"killed": 0, "lost": 0, "razed": 0}
 
 
 func _ready() -> void:
@@ -69,6 +73,10 @@ func _ready() -> void:
 	order_lines.world = world
 	order_lines.views = views
 	add_child(order_lines)
+	combat_fx = CombatFx.new()
+	combat_fx.world = world
+	combat_fx.views = views
+	add_child(combat_fx)
 	camera_rig.focus(Vector3(BASES[LOCAL_PLAYER].x, 0, BASES[LOCAL_PLAYER].y + 3))
 	hud.setup(world, LOCAL_PLAYER, views, camera_rig)
 	hud.command_card.species = species[LOCAL_PLAYER]
@@ -81,6 +89,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	# The match is decided: freeze the sim, keep rendering for the end screen.
+	if world.game_over:
+		delta = 0.0
 	_accumulator += delta
 	# Cap catch-up so a long hitch does not freeze the game simulating backlog.
 	var steps := 0
@@ -156,8 +167,21 @@ static func _fp3(v: Vector3) -> Vector2i:
 func _step_sim() -> void:
 	views.snapshot()
 	world.step()
+	combat_fx.on_events(world.events)
 	for ev in world.events:
 		match ev["type"]:
+			"died":
+				if ev["owner"] == LOCAL_PLAYER:
+					stats["lost"] += 1
+				elif ev["owner"] >= 0:
+					stats["killed" if ev["kind"] == Entity.Kind.UNIT else "razed"] += 1
+			"game_over":
+				_cancel_targeting()
+				var result := "draw" if ev["winner"] < 0 else ("victory" if ev["winner"] == LOCAL_PLAYER else "defeat")
+				var s := stats.duplicate()
+				s["time"] = world.tick / World.TICK_RATE
+				hud.message_label.visible = false
+				hud.end_screen.show_result(result, s)
 			"rejected":
 				if ev.get("player", LOCAL_PLAYER) == LOCAL_PLAYER:
 					hud.show_message(String(ev["reason"]).capitalize())

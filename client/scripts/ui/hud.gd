@@ -28,6 +28,7 @@ var _card_refresh := 0.0
 @onready var command_card: GridContainer = %CommandCard
 @onready var group_bar: HBoxContainer = %GroupBar
 @onready var targeting_hint: Label = %TargetingHint
+@onready var end_screen: Control = %EndScreen
 
 
 func setup(sim_world: World, player: int, views: Node3D, camera_rig: Node3D) -> void:
@@ -69,6 +70,8 @@ func set_groups(groups: Dictionary) -> void:
 
 
 func show_message(text: String, seconds: float = 3.0) -> void:
+	if world != null and world.game_over:
+		return
 	message_label.text = text
 	message_label.visible = true
 	_message_time = seconds
