@@ -17,6 +17,31 @@ factions feel different, not that they are balanced.
 - **Food vs minerals**: workers cost food only, buildings cost mostly minerals, and fighters cost both.
   Saturating minerals builds tech; saturating food makes more bodies. Both matter, so expanding is worth it.
 
+## Supply
+`unit.supply` is the supply a unit uses, and `building.supply` is the cap a building provides. Every unit
+sets it explicitly so the editor shows it.
+
+| | Ants | Spiders |
+|---|---|---|
+| worker | 1 | 1 |
+| T1 fighters | Soldier 1, Spitter 1, Fire Spitter 1 | Weaver 2, Trapdoor 2 |
+| T2 | Major 2, Runner 1 | Widow 3 |
+| capital | Rhino Beetle 6 | Giant Tarantula 7 |
+| summons (Broodling, Hatchling) | 0 | 0 |
+| town hall | Hive +10 | Nest +10 |
+| supply building | Fungus Garden +8 (100m, 25 s) | Cocoon Larder +10 (130m, 30 s) |
+
+- **Ants have cheap, small supply** (12.5 minerals per supply). Every ant fighter is 1 supply except the
+  Major and the Beetle, so ants fill a supply cap with bodies.
+- **Spiders spend 2-3 supply per fighter.** At the same supply, a spider army is smaller but each unit is
+  tougher, which fits "fewer, tougher". The Larder costs about the same per supply (13 minerals).
+- **Higher tiers pack more power into each supply.** This is the same trade-off as the mutation economy:
+  with a supply cap, a Major (2) beats two Soldiers (2) on value per supply even though it costs more.
+- **Summons use 0 supply**, as in WC3, so the Queen and Matriarch summons never block production.
+- **Heroes use 4 supply**, slightly less than WC3's 5 food, because our caps are smaller (Hive 10).
+- **Upkeep**: there is no upkeep yet. With a supply cap, WC3-style upkeep tiers (income penalty above
+  X supply) can be added later as a sim rule without data changes.
+
 ## Layout and ids
 - One entity per file, and the filename equals the `id`. All ids are global and lowercase snake_case.
   The file's type comes from its nearest folder (`units/`, `buildings/`, `mutations/`, `heroes/`,
@@ -114,8 +139,7 @@ Heroes: Queen Ant has 650 hp and 14.1 DPS at L1 and 1280 hp and 30 DPS at L10. M
   (a counter to Bees), poison plus slow, delayed summon, and a zone ult. Her aura gives +10/15/20% damage.
 
 ## Open questions
-- Upkeep and supply. WC3 upkeep is a design pillar, but "Food" is already a resource. We need a
-  separate cap (e.g. "Colony size") before balancing army size.
+- Hard supply maximum (WC3 100, SC2 200) is a sim/match setting, not data. 100 is my suggestion.
 - A third resource per faction (Silk for spiders, Nectar for bees) is out of v0 scope.
 - `ant_broodling` and `spider_hatchling` are summon-only, are tagged `summoned`, and have zero cost.
   Neutral creeps will reuse the unit data later.

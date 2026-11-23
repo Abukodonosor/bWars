@@ -7,6 +7,7 @@
     "minerals": 300
   },
   "build_time": 55,
+  "supply": 4,
   "max_level": 10,
   "base_stats": {
     "hp": 650,

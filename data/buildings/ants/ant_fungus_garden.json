@@ -1,0 +1,22 @@
+{
+  "id": "ant_fungus_garden",
+  "name": "Fungus Garden",
+  "faction": "ants",
+  "tier": 1,
+  "hp": 450,
+  "armor": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 100
+  },
+  "build_time": 25,
+  "supply": 8,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "ant_hive"
+  ],
+  "tags": [
+    "supply"
+  ]
+}

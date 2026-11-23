@@ -26,6 +26,7 @@
     "minerals": 0
   },
   "build_time": 0,
+  "supply": 6,
   "abilities": [
     "ant_beetle_charge"
   ]
