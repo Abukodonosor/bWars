@@ -5,6 +5,19 @@ WC3-style RTS with insect factions plus a map/data editor. Done for v0: one map,
 workers gather food and minerals, a worker entering a building mutates into a new unit, one hero per
 faction, a match can be won or lost, and the same data can be edited in the editor.
 
+## Design pillars (what makes it new)
+Take the best of WC3 TFT and StarCraft 2, and add our own twist.
+From WC3 TFT: heroes with levels and items, neutral creep camps and mercenaries, small elite armies,
+upkeep, day/night, strong map-editor culture (custom games and modding).
+From SC2: smooth macro and fast pace, clean UI (control groups, queues, rally points, smart-cast),
+good unit AI and pathing, replays and spectating, ladder-ready balance tooling.
+Our own twist:
+1. Mutation economy: the worker is the building block of the whole army. Every fighter was a worker
+   once, so every worker you spend is a trade-off between economy and army.
+2. Species within factions (ants by colour) change the tech tree, not just the skins.
+3. The living map: food chains and terrain (leaves, water, tunnels, webs) change how units move and fight.
+4. Editor-first: the campaign, the factions, and the custom maps are all made with the same editor we ship.
+
 ## Core principle
 Everything is data. Units, buildings, mutations, heroes, abilities, and maps are data files.
 Code only provides generic systems. A new faction should mean new data files and no new engine code.
