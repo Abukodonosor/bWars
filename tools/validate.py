@@ -370,6 +370,8 @@ class CrossRefChecker:
     def check_unit(self, ent: Entity) -> None:
         self.faction(ent)
         self.refs(ent, "abilities", "ability")
+        if "flight_height" in ent.obj and ent.obj.get("movement") != "air":
+            self.error(ent, "flight_height: only allowed with movement 'air'")
 
     def check_building(self, ent: Entity) -> None:
         self.faction(ent)

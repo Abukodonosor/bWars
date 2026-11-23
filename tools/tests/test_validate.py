@@ -288,6 +288,26 @@ class SimFieldsTest(PackTestCase):
         self.pack["buildings/ant_hive.json"]["income"] = {"food": -30}
         self.assertError("$.income.food: -30 is less than minimum 0")
 
+    def test_air_unit(self):
+        self.unit("ant_soldier").update(movement="air", flight_height=3.0)
+        self.assertValid()
+
+    def test_movement_enum(self):
+        self.unit("ant_soldier")["movement"] = "underground"
+        self.assertError("'underground' is not one of ['ground', 'air']")
+
+    def test_flight_height_needs_air_movement(self):
+        self.unit("ant_soldier")["flight_height"] = 3.0
+        self.assertError("flight_height: only allowed with movement 'air'")
+
+    def test_tunnel_entrance(self):
+        self.pack["buildings/ant_hive.json"]["tunnel"] = {"travel_time": 2, "capacity": 0}
+        self.assertValid()
+
+    def test_tunnel_needs_positive_travel_time(self):
+        self.pack["buildings/ant_hive.json"]["tunnel"] = {"travel_time": 0, "capacity": 0}
+        self.assertError("$.tunnel.travel_time: 0 must be greater than 0")
+
     def test_supply_cannot_be_negative(self):
         self.pack["buildings/ant_hive.json"]["supply"] = -10
         self.assertError("$.supply: -10 is less than minimum 0")
