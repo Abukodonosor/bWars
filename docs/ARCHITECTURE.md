@@ -73,8 +73,14 @@ M4 hero + abilities, then capital unit
 M5 editor v1 (data editor first, map editor next, graph editor last)
 M6 AI opponent, then multiplayer (lockstep)
 
+## Decisions
+- Client: Godot 4, 3D, Forward+ renderer. RTS camera is angled top-down (WC3 style).
+- Look: stylized PBR (rich colour, strong silhouettes, good lighting and shadows) instead of
+  realism. It reads better with hundreds of units, and it is feasible for a small team.
+- Performance: GPU instancing (MultiMesh) for crowds, LODs, baked lighting where possible.
+  Simulation stays separate from rendering, so heavy graphics never slow the game logic.
+- sim-core: C# inside Godot, kept engine-free so it can move to Rust/Go later if needed.
+
 ## Open decisions
-- Godot 4 (default) or another client?
-- sim-core language: GDScript/C# inside Godot (simple) or Rust/Go as an external lib (fast, harder).
-  Default for v0: C# inside Godot, kept engine-free so it can be moved later.
-- 2D or 3D for the first prototype?
+- Art pipeline: buy/CC0 asset packs for prototype, then custom models (Blender).
+- Realistic vs stylized final look (stylized is the default).
