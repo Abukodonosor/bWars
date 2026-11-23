@@ -14,9 +14,7 @@
     {
       "type": "heal",
       "amount": 200,
-      "per_level": {
-        "amount": 120
-      }
+      "amount_per_level": 120
     }
   ]
 }

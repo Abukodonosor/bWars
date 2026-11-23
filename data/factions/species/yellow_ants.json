@@ -1,8 +1,9 @@
 {
   "id": "yellow_ants",
+  "faction": "ants",
   "name": "Yellow Ants",
-  "extends": "ants",
   "description": "Economy and speed. Faster, bigger-carrying workers; no heavy Major caste, raids with Runners instead.",
+  "color": "#e1b12c",
   "add": {
     "units": [
       "yellow_runner"

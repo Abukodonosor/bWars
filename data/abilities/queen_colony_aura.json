@@ -12,9 +12,7 @@
       "stat": "armor",
       "add": 1,
       "affects": "ally",
-      "per_level": {
-        "add": 1
-      }
+      "add_per_level": 1
     }
   ]
 }

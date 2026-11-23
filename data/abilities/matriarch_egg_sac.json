@@ -14,9 +14,7 @@
       "count": 2,
       "delay": 4,
       "duration": 40,
-      "per_level": {
-        "count": 1
-      }
+      "count_per_level": 1
     }
   ]
 }

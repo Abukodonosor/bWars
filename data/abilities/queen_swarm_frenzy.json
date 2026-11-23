@@ -2,6 +2,7 @@
   "id": "queen_swarm_frenzy",
   "name": "Swarm Frenzy",
   "kind": "target",
+  "ultimate": true,
   "target": "self",
   "radius": 900,
   "cooldown": 150,

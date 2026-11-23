@@ -17,34 +17,33 @@ factions feel different, not that they are balanced.
 
 ## Layout and ids
 - One entity per file, and the filename equals the `id`. All ids are global and lowercase snake_case.
+  The file's type comes from its nearest folder (`units/`, `buildings/`, `mutations/`, `heroes/`,
+  `abilities/`, `factions/`, `species/`), following Agent A's validator (`tools/validate.py`).
 - Base faction content starts with the faction (`ant_`, `spider_`). Species content starts with the
   species (`red_`, `yellow_`). Heroes start with `hero_`, mutations with `mut_`, and hero abilities with
   the hero name (`queen_`, `matriarch_`).
-- `data/factions/<faction>.json` is the roster. It lists `units`, `buildings`, `mutations`, `heroes`, the
-  `worker`, the `capital`, the start state and the available `species`.
-- `data/factions/species/<species>.json` is an overlay with `extends`, `add`, `remove` and `override`.
-  Overlay semantics (proposal for the loader): apply `remove`, then `add`, then `override`. In
-  `override`, objects deep-merge and arrays and scalars replace. After the overlay, any building whose
-  `mutates[]` points at a removed mutation drops that entry.
+- `data/factions/<faction>.json` has only the name, resources, worker, heroes and start state. The roster
+  comes from each entity's `faction` field, and the capital is the unit tagged `capital`.
+- `data/factions/species/<species>.json` is an overlay with `faction`, `color`, `add`, `remove` and
+  `override`. Apply `remove`, then `add`, then `override`. A building whose `mutates[]` points at a removed
+  mutation drops that entry. The validator re-checks override values against the full entity schema, so a
+  nested object such as `attack` must be given in full.
+- Hero ultimates have `"ultimate": true` on the ability, and the ultimate is always the 4th entry in
+  `abilities` (unlocks at hero level 6). Ability scaling uses flat effect parameters: `<param>_per_level`
+  is added for each level above 1 (e.g. `amount: 90, amount_per_level: 55`).
 
-## Fields beyond the architecture sketch (for Agent A / schema/)
-These were needed to make the loop playable. Please include them in the schemas or flag the ones to drop:
-- unit: `name`, `tier` (1-3), `abilities[]`, optional `species`, optional
-  `gather {resources[], carry, gather_time}` (workers only), and `attack.targets[]` (`ground`/`air`).
-  Bees will be air, so this is needed now.
-- building: `name`, `tier`, `hp`, `armor`, `cost`, `build_time`, `tags[]` (`townhall`, `dropoff`,
-  `altar`), and optional `species`. `produces[]` may list unit ids or hero ids.
-- hero: `name`, `cost`, `build_time`, `max_level` (10), `ultimate_level` (6), and `tags[]`.
-  `abilities` is exactly 4 entries and the last one is the ultimate. `aura` is an ability id with `kind: aura`.
-  `per_level` has `hp`, `mana`, `dmg` and `armor`.
-- ability: `name`, `target` (`unit` | `point` | `self`, only for `kind: target`), `target_filter[]`,
-  `trigger` (`on_attack` for passives), `range`, `radius`, `max_level`, and `toggle`.
-  Effects are objects with a `type` (`damage`, `heal`, `dot`, `stat_mod`, `summon`, `root`, `stun`,
-  `dash`, `reveal`, `stealth`, `burrow`, `ground_flyer`) plus `affects` (`ally`/`enemy`), `duration`,
-  and `per_level` (a value added for each level above 1).
-- faction: `name`, `description`, `resources`, `worker`, `capital`, `start`, the roster lists, `heroes` and `species`.
-- Builders: any unit tagged `builder` can build any building in its resolved faction roster, so species
-  overlays don't need to patch the worker's build list.
+## Fields still pending in schema/ (asked Agent A)
+These fields are in the data but the schemas don't accept them yet, so `tools/validate.py` currently fails on them:
+- `attack.targets` (`ground`/`air`): Bees are air, and Web Snare grounds flyers.
+- `unit.gather {resources[], carry, gather_time}` on workers: the economy loop.
+- ability `max_level`, `target` (`unit`|`point`|`self`), `target_filter`, `trigger` (`on_attack`), `toggle`.
+- `building.produces` listing hero ids (altars train heroes).
+- faction `start {resources, buildings[], units[{id,count}]}`: `start_units` can't express a count or
+  starting resources.
+- unit/building `species`: marks species-only content, so the base faction doesn't also get it (or
+  Agent A adopts a rule instead).
+- Builders: any unit tagged `builder` can build any building in its resolved faction, so overlays don't
+  need to patch a build list.
 
 ## Core loop (checked)
 A scratch checker resolved every variant (ants, red_ants, yellow_ants, spiders) and confirmed that:

@@ -1,8 +1,9 @@
 {
   "id": "red_ants",
+  "faction": "ants",
   "name": "Red Ants",
-  "extends": "ants",
   "description": "Aggressive, fire. Trades ranged poke for burning damage and harder-hitting soldiers.",
+  "color": "#c0392b",
   "add": {
     "units": [
       "red_fire_spitter"
@@ -29,7 +30,12 @@
     "units": {
       "ant_soldier": {
         "attack": {
-          "dmg": 15
+          "dmg": 15,
+          "range": 90,
+          "cooldown": 1.2,
+          "targets": [
+            "ground"
+          ]
         }
       }
     }

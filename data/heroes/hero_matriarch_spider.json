@@ -8,12 +8,6 @@
   },
   "build_time": 55,
   "max_level": 10,
-  "ultimate_level": 6,
-  "tags": [
-    "ground",
-    "ranged",
-    "hero"
-  ],
   "base_stats": {
     "hp": 575,
     "mana": 330,

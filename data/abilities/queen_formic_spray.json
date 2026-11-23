@@ -13,9 +13,7 @@
       "type": "damage",
       "amount": 90,
       "affects": "enemy",
-      "per_level": {
-        "amount": 55
-      }
+      "amount_per_level": 55
     },
     {
       "type": "stat_mod",
@@ -23,9 +21,7 @@
       "add": -2,
       "duration": 8,
       "affects": "enemy",
-      "per_level": {
-        "add": -1
-      }
+      "add_per_level": -1
     }
   ]
 }

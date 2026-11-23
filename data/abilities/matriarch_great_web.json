@@ -2,6 +2,7 @@
   "id": "matriarch_great_web",
   "name": "Great Web",
   "kind": "target",
+  "ultimate": true,
   "target": "point",
   "range": 800,
   "radius": 500,

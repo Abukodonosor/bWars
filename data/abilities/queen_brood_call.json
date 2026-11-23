@@ -13,9 +13,7 @@
       "unit": "ant_broodling",
       "count": 2,
       "duration": 30,
-      "per_level": {
-        "count": 1
-      }
+      "count_per_level": 1
     }
   ]
 }

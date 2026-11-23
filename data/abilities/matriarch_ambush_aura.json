@@ -12,9 +12,7 @@
       "stat": "damage",
       "mul": 1.1,
       "affects": "ally",
-      "per_level": {
-        "mul": 0.05
-      }
+      "mul_per_level": 0.05
     }
   ]
 }

@@ -16,9 +16,7 @@
       "dps": 15,
       "duration": 8,
       "affects": "enemy",
-      "per_level": {
-        "dps": 10
-      }
+      "dps_per_level": 10
     },
     {
       "type": "stat_mod",

@@ -15,17 +15,13 @@
       "type": "root",
       "duration": 3,
       "affects": "enemy",
-      "per_level": {
-        "duration": 1
-      }
+      "duration_per_level": 1
     },
     {
       "type": "ground_flyer",
       "duration": 3,
       "affects": "enemy",
-      "per_level": {
-        "duration": 1
-      }
+      "duration_per_level": 1
     }
   ]
 }
