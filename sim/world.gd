@@ -54,6 +54,14 @@ var _next_id := 1
 ## Players that ever owned a building: only they can be "defeated".
 var _had_building: Dictionary = {}
 
+# Terrain grid (static map data, set once). Empty = open ground everywhere,
+# which is what tests and the demo base use.
+var _grid_w := 0
+var _grid_h := 0
+var _cell: int = 0
+var _passable := PackedByteArray()
+var _diggable := PackedByteArray()
+
 
 func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
 	data = game_data
@@ -142,6 +150,37 @@ func _new_entity(kind: Entity.Kind, type_id: String, owner: int, pos: Vector2i) 
 	return e
 
 
+## Installs the map's terrain grid: per cell (row-major) 1 = ground units may
+## walk there / tunnels may be dug there. See terrain_grid.gd.
+func set_terrain(width: int, height: int, cell_size: int, passable: PackedByteArray, diggable: PackedByteArray) -> void:
+	assert(passable.size() == width * height and diggable.size() == width * height)
+	_grid_w = width
+	_grid_h = height
+	_cell = cell_size
+	_passable = passable
+	_diggable = diggable
+
+
+func ground_passable(p: Vector2i) -> bool:
+	return _cell_flag(_passable, p)
+
+
+func diggable(p: Vector2i) -> bool:
+	return _cell_flag(_diggable, p)
+
+
+func _cell_flag(grid: PackedByteArray, p: Vector2i) -> bool:
+	if grid.is_empty():
+		return true
+	if p.x < 0 or p.y < 0:
+		return false
+	var cx := p.x / _cell
+	var cy := p.y / _cell
+	if cx >= _grid_w or cy >= _grid_h:
+		return false
+	return grid[cy * _grid_w + cx] == 1
+
+
 # --- Queries ---
 
 func get_entity(id: int) -> Entity:
@@ -215,6 +254,12 @@ func placement_error(type_id: String, pos: Vector2i) -> String:
 	if pos.x - r < map_bounds.position.x or pos.y - r < map_bounds.position.y \
 			or pos.x + r > map_bounds.end.x or pos.y + r > map_bounds.end.y:
 		return "outside the map"
+	# Centre and the four footprint edges must be walkable ground.
+	for off: Vector2i in [Vector2i.ZERO, Vector2i(r, 0), Vector2i(-r, 0), Vector2i(0, r), Vector2i(0, -r)]:
+		if not ground_passable(pos + off):
+			return "can't build on water or cliffs"
+	if def.is_tunnel() and not diggable(pos):
+		return "ground here can't be dug"
 	for e in _entities:
 		if not e.alive:
 			continue
@@ -564,11 +609,17 @@ func _update_unit(u: Entity) -> void:
 		Entity.Order.ATTACK_MOVE:
 			if _engage(u):
 				return
+			var before_am := u.position
 			_step_unit(u, u.target_pos, -1)
-			if u.position == u.target_pos or _goal_blocked(u):
+			if u.position == u.target_pos or u.position == before_am or _goal_blocked(u):
 				_clear_order(u)
 		Entity.Order.MOVE:
+			var before_mv := u.position
 			_step_unit(u, u.target_pos, -1)
+			# Stuck (water or cliffs in the way, no slide possible): stop.
+			if u.position == before_mv and u.position != u.target_pos:
+				_clear_order(u)
+				return
 			if u.position == u.target_pos or _goal_blocked(u):
 				_clear_order(u)
 		Entity.Order.GATHER:
@@ -633,7 +684,21 @@ func _step_unit(u: Entity, goal: Vector2i, ignore_id: int) -> void:
 			var off := next - b.position
 			next = b.position + Vector2i(off.x * clear / d, off.y * clear / d)
 		break
-	u.position = next
+	u.position = _terrain_step(u.position, next)
+
+
+## Ground units do not enter impassable cells: try the full step, then each
+## axis alone (sliding along a shore), else stay put. Air never calls this.
+func _terrain_step(from: Vector2i, to: Vector2i) -> Vector2i:
+	if _passable.is_empty() or ground_passable(to):
+		return to
+	var slide_x := Vector2i(to.x, from.y)
+	if slide_x != from and ground_passable(slide_x):
+		return slide_x
+	var slide_y := Vector2i(from.x, to.y)
+	if slide_y != from and ground_passable(slide_y):
+		return slide_y
+	return from
 
 
 func _update_gather(u: Entity) -> void:
