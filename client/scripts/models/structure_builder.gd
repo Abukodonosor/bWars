@@ -53,10 +53,10 @@ static func ant_hive(team: Color, size := 1.0) -> Node3D:
 
 	# Main entrance on the front: dark tunnel framed by chitin tusks and a
 	# team-coloured arch, the hive's "face".
-	var front := Vector3(0, 0, -2.0)
+	var front := Vector3(0, 0, -2.2)   # proud of the noisy mound surface
 	# Doorway: a flat black disc filling the arch reads as a deep tunnel.
-	_part(root, _mesh("hive_door", func(): return Kit.ellipsoid(Vector3(0.56, 0.6, 0.08))),
-			hole, front + Vector3(0, 0.0, 0.04))
+	_part(root, _mesh("hive_door", func(): return _half_disc(0.56, 0.62)), hole,
+			front + Vector3(0, 0.0, -0.02))
 	# Shoulder mounds flank the doorway so it reads as a gate.
 	for sx in [-1.0, 1.0]:
 		var sh := _part(root, _mesh("hive_side", func(): return Kit.lathe(side, 18, 0.2, 3)), dirt,
@@ -66,7 +66,7 @@ static func ant_hive(team: Color, size := 1.0) -> Node3D:
 			front + Vector3(0, 0.02, 0.0))
 	for sx in [-1.0, 1.0]:
 		var tusk := _part(root, _mesh("hive_tusk_%s" % sx, func(): return _horn(sx, 1.25, 0.16)), chitin,
-				front + Vector3(sx * 0.85, 0.0, 0.05))
+				front + Vector3(sx * 0.85, 0.16, 0.05))
 		tusk.basis = Basis(Vector3.UP, sx * 0.25)
 
 	# Amber resin nodules in the team colour, glowing out of the dirt.
@@ -249,13 +249,29 @@ static func _ring_xz(radius: float, r: float) -> ArrayMesh:
 static func _rib(profile: PackedVector2Array) -> ArrayMesh:
 	var ctrl := PackedVector3Array()
 	var rs := PackedFloat32Array()
-	for y in [0.0, 0.5, 1.0, 1.45, 1.8]:
+	for y in [0.17, 0.6, 1.05, 1.45, 1.8]:
 		ctrl.append(Vector3(_lathe_radius(profile, y) + 0.08, y, 0))
 		rs.append(lerpf(0.17, 0.08, y / 1.8))
 	ctrl.append(ctrl[4] + Vector3(0.25, 0.35, 0))
 	rs.append(0.015)
 	var path := Kit.smooth_path(ctrl, rs, 4)
 	return Kit.tube(path[0], path[1], 8)
+
+
+## Flat half-ellipse in the XY plane facing -Z (doorways). Kept above y=0
+## so the model's AABB, used for health bar height, starts at the ground.
+static func _half_disc(w: float, h: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 16
+	for i in n:
+		var a0 := float(i) / n * PI
+		var a1 := float(i + 1) / n * PI
+		for v: Vector3 in [Vector3.ZERO, Vector3(cos(a0) * w, sin(a0) * h, 0), Vector3(cos(a1) * w, sin(a1) * h, 0)]:
+			st.set_normal(Vector3.FORWARD)
+			st.set_color(Color(1, 1, 1))
+			st.add_vertex(v)
+	return st.commit()
 
 
 ## Half-ring arch standing in the XY plane.
