@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "id": "tiny",
+  "name": "Tiny",
+  "players": 2,
+  "width": 12,
+  "height": 12,
+  "cell_size": 2.0,
+  "height_scale": 0.1,
+  "terrain_types": [
+    {"id": "ground", "name": "Ground", "color": "#6b8a3a", "pathing": ["ground", "air"], "speed": 1.0, "buildable": true, "diggable": true},
+    {"id": "water", "name": "Water", "color": "#3f6f9a", "pathing": ["air"], "speed": 1.0, "buildable": false, "diggable": false},
+    {"id": "rock", "name": "Rock", "color": "#7d7a76", "pathing": ["ground", "air"], "speed": 1.0, "buildable": true, "diggable": false}
+  ],
+  "terrain": [
+    "000000000000",
+    "000000000000",
+    "000000000000",
+    "000000000000",
+    "000000000000",
+    "111111111111",
+    "000000000222",
+    "000000000222",
+    "000000000222",
+    "000000000222",
+    "000000000222",
+    "000000000222"
+  ],
+  "heights": [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, -30, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  "start_locations": [{"player": 0, "x": 4.0, "y": 4.0}, {"player": 1, "x": 20.0, "y": 20.0, "faction": "ants"}],
+  "resources": [{"id": 1, "resource": "food", "amount": 500, "x": 8.0, "y": 3.0}, {"id": 2, "resource": "minerals", "amount": 400, "x": 16.0, "y": 21.0, "radius": 1.5}],
+  "buildings": [
+    {"id": 3, "building": "ant_hive", "owner": -1, "x": 2.0, "y": 20.0, "tunnel_id": 1, "linked_to": 4},
+    {"id": 4, "building": "ant_hive", "owner": -1, "x": 20.0, "y": 2.0, "tunnel_id": 1, "linked_to": 3}
+  ],
+  "units": [{"id": 6, "unit": "ant_soldier", "owner": -1, "x": 12.0, "y": 16.0, "facing": 90.0, "camp": 5}],
+  "creep_camps": [{"id": 5, "name": "Guards", "x": 12.0, "y": 16.0, "guard_radius": 4.0, "level": 1}],
+  "doodads": [{"id": 7, "doodad": "pebble", "x": 6.0, "y": 8.0, "facing": 45.0, "scale": 1.2, "blocking": true}],
+  "regions": [{"id": 8, "name": "middle", "x": 8.0, "y": 8.0, "w": 8.0, "h": 8.0}],
+  "triggers": [
+    {
+      "id": "hello",
+      "name": "Hello",
+      "enabled": true,
+      "event": {"type": "map_start"},
+      "conditions": [],
+      "actions": [{"type": "show_message", "text": "hi", "seconds": 2}]
+    }
+  ]
+}

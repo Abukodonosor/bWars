@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "map.schema.json",
+  "title": "Map",
+  "description": "A playable map (maps/<id>.json). Coordinates are world units from the top-left corner: x east, y south. terrain is one string per row, each char a base-36 index into terrain_types; heights are (height+1) rows of (width+1) vertex heights in height_scale steps. Every placed object has an int id unique within the map. Grid sizes, id uniqueness and tunnel pairing are checked by tools/validate_maps.py and sim/map_data.gd.",
+  "type": "object",
+  "required": ["format", "id", "name", "players", "width", "height", "terrain_types", "terrain", "heights"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": 1 },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/text" },
+    "description": { "$ref": "common.schema.json#/$defs/text" },
+    "author": { "$ref": "common.schema.json#/$defs/text" },
+    "players": { "type": "integer", "minimum": 1, "maximum": 8 },
+    "width": { "description": "Cells.", "type": "integer", "minimum": 8, "maximum": 256 },
+    "height": { "description": "Cells.", "type": "integer", "minimum": 8, "maximum": 256 },
+    "cell_size": {
+      "description": "World units per cell. Default 2.0.",
+      "$ref": "common.schema.json#/$defs/positive_number"
+    },
+    "height_scale": {
+      "description": "World units per height step. Default 0.1.",
+      "$ref": "common.schema.json#/$defs/positive_number"
+    },
+    "terrain_types": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 36,
+      "items": { "$ref": "#/$defs/terrain_type" }
+    },
+    "terrain": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 256,
+      "items": { "type": "string", "pattern": "^[0-9a-z]+$" }
+    },
+    "heights": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 257,
+      "items": {
+        "type": "array",
+        "minItems": 9,
+        "maxItems": 257,
+        "items": { "type": "integer", "minimum": -1000, "maximum": 1000 }
+      }
+    },
+    "start_locations": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["player", "x", "y"],
+        "additionalProperties": false,
+        "properties": {
+          "player": { "type": "integer", "minimum": 0, "maximum": 7 },
+          "x": { "$ref": "#/$defs/coord" },
+          "y": { "$ref": "#/$defs/coord" },
+          "faction": {
+            "description": "Fixed faction for this slot; omitted = the player's choice.",
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        }
+      }
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "resource", "amount", "x", "y"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/object_id" },
+          "resource": { "$ref": "common.schema.json#/$defs/id" },
+          "amount": { "$ref": "common.schema.json#/$defs/positive_int" },
+          "x": { "$ref": "#/$defs/coord" },
+          "y": { "$ref": "#/$defs/coord" },
+          "radius": { "$ref": "common.schema.json#/$defs/positive_number" }
+        }
+      }
+    },
+    "buildings": {
+      "description": "Pre-placed buildings, including neutral tunnel entrances. Two entrances sharing a tunnel_id are one link; each end's linked_to is the other end's id.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "building", "owner", "x", "y"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/object_id" },
+          "building": { "$ref": "common.schema.json#/$defs/id" },
+          "owner": { "$ref": "#/$defs/owner" },
+          "x": { "$ref": "#/$defs/coord" },
+          "y": { "$ref": "#/$defs/coord" },
+          "facing": { "$ref": "#/$defs/facing" },
+          "tunnel_id": { "$ref": "common.schema.json#/$defs/positive_int" },
+          "linked_to": { "$ref": "#/$defs/object_id" }
+        }
+      }
+    },
+    "units": {
+      "description": "Pre-placed units. Neutral creeps are normal unit ids with owner -1 and the id of their camp.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "unit", "owner", "x", "y"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/object_id" },
+          "unit": { "$ref": "common.schema.json#/$defs/id" },
+          "owner": { "$ref": "#/$defs/owner" },
+          "x": { "$ref": "#/$defs/coord" },
+          "y": { "$ref": "#/$defs/coord" },
+          "facing": { "$ref": "#/$defs/facing" },
+          "camp": { "$ref": "#/$defs/object_id" }
+        }
+      }
+    },
+    "creep_camps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "x", "y", "guard_radius"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/object_id" },
+          "name": { "$ref": "common.schema.json#/$defs/text" },
+          "x": { "$ref": "#/$defs/coord" },
+          "y": { "$ref": "#/$defs/coord" },
+          "guard_radius": { "$ref": "common.schema.json#/$defs/positive_number" },
+          "level": {
+            "description": "Difficulty shown on the minimap (WC3 green/orange/red).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          }
+        }
+      }
+    },
+    "doodads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "doodad", "x", "y"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/object_id" },
+          "doodad": { "$ref": "common.schema.json#/$defs/id" },
+          "x": { "$ref": "#/$defs/coord" },
+          "y": { "$ref": "#/$defs/coord" },
+          "facing": { "$ref": "#/$defs/facing" },
+          "scale": { "type": "number", "minimum": 0.1, "maximum": 10 },
+          "blocking": { "description": "Blocks ground pathing under its footprint.", "type": "boolean" }
+        }
+      }
+    },
+    "regions": {
+      "description": "Named rectangles for triggers (x, y = top-left corner).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "x", "y", "w", "h"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/object_id" },
+          "name": { "$ref": "common.schema.json#/$defs/id" },
+          "x": { "$ref": "#/$defs/coord" },
+          "y": { "$ref": "#/$defs/coord" },
+          "w": { "$ref": "common.schema.json#/$defs/positive_number" },
+          "h": { "$ref": "common.schema.json#/$defs/positive_number" }
+        }
+      }
+    },
+    "triggers": {
+      "description": "Event -> conditions -> actions, WC3 style. Each step is a generic engine call: a type plus scalar parameters, like ability effects.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "event", "actions"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/id" },
+          "name": { "$ref": "common.schema.json#/$defs/text" },
+          "enabled": { "type": "boolean" },
+          "event": { "$ref": "#/$defs/call" },
+          "conditions": { "type": "array", "items": { "$ref": "#/$defs/call" } },
+          "actions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/call" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "object_id": { "description": "Map-unique placed-object id.", "type": "integer", "minimum": 1 },
+    "owner": { "description": "-1 = neutral (creeps, tunnels), else player index.", "type": "integer", "minimum": -1, "maximum": 7 },
+    "coord": { "type": "number", "minimum": 0, "maximum": 2048 },
+    "facing": { "description": "Degrees, 0 = east, clockwise.", "type": "number", "minimum": 0, "exclusiveMaximum": 360 },
+    "call": {
+      "type": "object",
+      "required": ["type"],
+      "properties": { "type": { "$ref": "common.schema.json#/$defs/id" } },
+      "additionalProperties": { "type": ["number", "string", "boolean"] }
+    },
+    "terrain_type": {
+      "type": "object",
+      "required": ["id", "color", "pathing"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "name": { "$ref": "common.schema.json#/$defs/text" },
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "pathing": {
+          "description": "Movement layers allowed on this terrain; same spellings as unit.movement.",
+          "type": "array",
+          "items": { "enum": ["ground", "air"] },
+          "uniqueItems": true
+        },
+        "speed": { "description": "Ground speed multiplier.", "type": "number", "exclusiveMinimum": 0, "maximum": 4 },
+        "buildable": { "type": "boolean" },
+        "diggable": { "description": "Units tagged digger can dig burrows/tunnels here.", "type": "boolean" }
+      }
+    }
+  }
+}
