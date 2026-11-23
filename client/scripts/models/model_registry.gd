@@ -10,6 +10,7 @@ extends RefCounted
 
 const Insects := preload("res://scripts/models/insect_builder.gd")
 const Structures := preload("res://scripts/models/structure_builder.gd")
+const Flyers := preload("res://scripts/models/flyer_builder.gd")
 
 ## Bespoke models.
 const UNITS := {
@@ -19,6 +20,10 @@ const UNITS := {
 	"spider_spiderling": {"kind": "spider", "key": "spider_spiderling", "scale": 1.0},
 	"spider_trapdoor": {"kind": "spider", "key": "spider_trapdoor", "scale": 1.4, "fighter": true,
 		"abdomen": Vector3(0.3, 0.26, 0.36)},
+	# Flyers ("air": true). No bee data in data/ yet: ids follow the
+	# <faction>_<role> convention so the data pack can adopt them as-is.
+	"bee_worker": {"kind": "bee", "key": "bee_worker", "scale": 1.0, "air": true},
+	"bee_fighter": {"kind": "bee", "key": "bee_fighter", "scale": 1.25, "fighter": true, "air": true},
 }
 
 ## Other data ids: base model id plus overrides. Placeholders until they get
@@ -66,6 +71,7 @@ static func build(unit_id: String, team_color: Color, species := "") -> Node3D:
 		push_warning("model_registry: no model for '%s', using placeholder" % unit_id)
 		node = _placeholder(team_color)
 	node.set_meta("model_id", unit_id)
+	node.set_meta("air", is_air(unit_id))
 	return node
 
 
@@ -81,7 +87,11 @@ static func try_build(unit_id: String, team_color: Color, species := "") -> Node
 	var spec := unit_spec(unit_id, species)
 	if spec.is_empty():
 		return null
-	return Insects.ant(spec, team_color) if spec.kind == "ant" else Insects.spider(spec, team_color)
+	match spec.kind:
+		"ant": return Insects.ant(spec, team_color)
+		"spider": return Insects.spider(spec, team_color)
+		"bee": return Flyers.bee(spec, team_color)
+	return null
 
 
 ## Resolved spec for a unit id ({} when unknown). Public for tests/gallery.
@@ -103,6 +113,13 @@ static func unit_spec(unit_id: String, species := "") -> Dictionary:
 		spec.species = species
 		spec.key = "%s_%s" % [spec.key, species]
 	return spec
+
+
+## True for flying models. Their body hovers above the origin (which stays on
+## the ground), so the client can pick air layers, selection rings and health
+## bar offsets. Built nodes also carry meta "air" = true.
+static func is_air(unit_id: String) -> bool:
+	return bool(unit_spec(unit_id).get("air", false))
 
 
 static func has_model(unit_id: String) -> bool:

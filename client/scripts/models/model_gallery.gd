@@ -25,6 +25,8 @@ const UNITS := [
 	["ant_soldier", "yellow_ants", Color(0.55, 0.25, 0.85), "Yellow Soldier"],
 	["spider_spiderling", "", Color(0.1, 0.85, 0.55), "Spiderling"],
 	["spider_trapdoor", "", Color(1.0, 0.35, 0.15), "Trapdoor Spider"],
+	["bee_worker", "", Color(0.2, 0.45, 1.0), "Bee Worker"],
+	["bee_fighter", "", Color(0.85, 0.15, 0.2), "Bee Fighter"],
 ]
 const PROPS := [
 	["ant_hive", "", Color(0.2, 0.45, 1.0), "Ant Hive"],
@@ -32,7 +34,7 @@ const PROPS := [
 	["food_node", "", Color.WHITE, "Food"],
 	["minerals_node", "", Color.WHITE, "Minerals"],
 ]
-const UNIT_SPACING := 2.4
+const UNIT_SPACING := 2.2
 const PROP_SPACING := 6.0
 const TURN_SPEED := 0.35
 
@@ -126,7 +128,7 @@ func _build_all() -> void:
 	x0 = (PROPS.size() - 1) * PROP_SPACING * 0.5
 	for i in PROPS.size():
 		_add_table(PROPS[i], Vector3(x0 - i * PROP_SPACING, 0, 4.5), 2.6)
-	camera.position = Vector3(0, 8.5, -15.0)
+	camera.position = Vector3(0, 9.0, -16.5)
 	camera.look_at(Vector3(0, 0.4, 1.4))
 
 
@@ -140,7 +142,10 @@ func _build_single(spec: String) -> void:
 	_spin = false
 	_tables[0].rotation.y = deg_to_rad(float(_args.get("angle", "-35" if big else "-55")))
 	camera.position = Vector3(dist * 0.35, dist * 0.65, -dist)
-	camera.look_at(Vector3(0, 1.0 if big else 0.35, 0))
+	var air := Registry.is_air(parts[0])
+	if air:
+		camera.position += Vector3(0, 1.2, 0)
+	camera.look_at(Vector3(0, 1.0 if big else (1.6 if air else 0.35), 0))
 
 
 func _add_table(entry: Array, pos: Vector3, radius: float) -> void:
