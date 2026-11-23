@@ -10,6 +10,8 @@ const SUITES := [
 	preload("test_world.gd"),
 	preload("test_mutation.gd"),
 	preload("test_determinism.gd"),
+	preload("test_build.gd"),
+	preload("test_order_queue.gd"),
 ]
 
 

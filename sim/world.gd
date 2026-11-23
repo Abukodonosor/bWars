@@ -16,10 +16,20 @@ const CommandQueue = preload("command_queue.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
+## Income in data is per minute.
+const TICKS_PER_MINUTE := 60 * TICK_RATE
+## Max units waiting in one building's production queue (WC3/SC2: 5).
+const MAX_PRODUCTION := 5
+## A new building's HP at placement, as a fraction of max (WC3 starts ~10%).
+const BUILD_START_HP_PERCENT := 10
+## Gap kept between buildings and resource nodes so workers can mine.
+const RESOURCE_CLEARANCE := Fixed.SCALE
 
 var data: GameData
 ## Match setting, not data: the hard ceiling on supply cap (WC3: 100).
 var max_supply: int = 100
+## Match setting: buildings must be placed inside this rect (fixed-point).
+var map_bounds := Rect2i(-1_000_000_000, -1_000_000_000, 2_000_000_000, 2_000_000_000)
 var tick: int = 0
 var rng: Rng
 var queue := CommandQueue.new()
@@ -57,12 +67,18 @@ func spawn_unit(type_id: String, owner: int, pos: Vector2i) -> Entity:
 	return e
 
 
-func spawn_building(type_id: String, owner: int, pos: Vector2i) -> Entity:
+## `constructing` creates an unfinished site (used by the BUILD order);
+## match setup spawns finished buildings.
+func spawn_building(type_id: String, owner: int, pos: Vector2i, constructing: bool = false) -> Entity:
 	var def: GameData.BuildingDef = data.buildings.get(type_id)
 	assert(def != null, "unknown building '%s'" % type_id)
 	var e := _new_entity(Entity.Kind.BUILDING, type_id, owner, pos)
-	e.hp = def.hp
 	e.radius = def.radius
+	e.hp = def.hp
+	if constructing:
+		e.constructing = true
+		e.build_total = def.build_ticks
+		e.hp = maxi(1, def.hp * BUILD_START_HP_PERCENT / 100)
 	return e
 
 
@@ -91,8 +107,7 @@ func spawn_faction_start(player: int, faction_id: String, origin: Vector2i) -> v
 		x += b.radius * 2 + Fixed.SCALE * 2
 	var n := 0
 	for entry in f.start_units:
-		for i in int(entry["count"]):
-			n += 1
+		n += int(entry["count"])
 	var i := 0
 	var spacing := Fixed.SCALE * 3 / 2
 	var row_y := origin.y + Fixed.SCALE * 4
@@ -135,22 +150,35 @@ func count_units(owner: int, type_id: String) -> int:
 	return n
 
 
-## Supply used by a player's units, including workers mutating inside buildings.
+## Supply in use: units (a mutating worker already counts as its target),
+## plus units queued in production (reserved when queued, as in SC2).
 func supply_used(player: int) -> int:
 	var total := 0
 	for e in _entities:
-		if e.alive and e.kind == Entity.Kind.UNIT and e.owner == player:
-			total += data.units[e.type_id].supply
+		if not e.alive or e.owner != player:
+			continue
+		if e.kind == Entity.Kind.UNIT:
+			if e.mutating:
+				total += data.units[data.mutations[e.mutation_id].to_unit].supply
+			else:
+				total += data.units[e.type_id].supply
+		elif e.kind == Entity.Kind.BUILDING:
+			for u in e.production:
+				total += data.units[u].supply
 	return total
 
 
-## Supply cap from a player's buildings, clamped to the match's max_supply.
+## Supply cap from a player's finished buildings, clamped to max_supply.
 func supply_cap(player: int) -> int:
 	var total := 0
 	for e in _entities:
-		if e.alive and e.kind == Entity.Kind.BUILDING and e.owner == player:
+		if e.alive and e.kind == Entity.Kind.BUILDING and e.owner == player and not e.constructing:
 			total += data.buildings[e.type_id].supply
 	return mini(total, max_supply)
+
+
+func has_supply_for(player: int, extra: int) -> bool:
+	return extra <= 0 or supply_used(player) + extra <= supply_cap(player)
 
 
 ## Mutations running inside a building, oldest first:
@@ -165,6 +193,44 @@ func mutations_in(building_id: int) -> Array[Dictionary]:
 	return out
 
 
+## Why `type_id` cannot be placed at `pos`, or "" if it can. Units do not
+## block placement (they get out of the way, as in SC2).
+func placement_error(type_id: String, pos: Vector2i) -> String:
+	var def: GameData.BuildingDef = data.buildings.get(type_id)
+	if def == null:
+		return "unknown building"
+	var r := def.radius
+	if pos.x - r < map_bounds.position.x or pos.y - r < map_bounds.position.y \
+			or pos.x + r > map_bounds.end.x or pos.y + r > map_bounds.end.y:
+		return "outside the map"
+	for e in _entities:
+		if not e.alive:
+			continue
+		if e.kind == Entity.Kind.BUILDING and Fixed.dist(pos, e.position) < r + e.radius:
+			return "overlaps a building"
+		if e.kind == Entity.Kind.RESOURCE and Fixed.dist(pos, e.position) < r + e.radius + RESOURCE_CLEARANCE:
+			return "too close to resources"
+	return ""
+
+
+## Building ids from `requires` the player does not own finished, in data order.
+func missing_requirements(player: int, building_type: String) -> Array[String]:
+	var missing: Array[String] = []
+	var def: GameData.BuildingDef = data.buildings[building_type]
+	for req in def.requires:
+		if not _has_finished_building(player, req):
+			missing.append(req)
+	return missing
+
+
+func _has_finished_building(player: int, type_id: String) -> bool:
+	for e in _entities:
+		if e.alive and e.kind == Entity.Kind.BUILDING and e.owner == player and e.type_id == type_id \
+				and not e.constructing:
+			return true
+	return false
+
+
 # --- Stepping ---
 
 func issue(cmd: Command) -> void:
@@ -175,10 +241,17 @@ func step() -> void:
 	events.clear()
 	for cmd in queue.pop_due(tick):
 		_apply(cmd)
-	# Snapshot: units spawned this tick start acting next tick.
+	# Snapshot: entities spawned this tick start acting next tick.
 	for e in _entities.duplicate():
-		if e.alive and e.kind == Entity.Kind.UNIT:
+		if not e.alive:
+			continue
+		if e.kind == Entity.Kind.UNIT:
+			if e.order == Entity.Order.IDLE and not e.queue.is_empty():
+				_start_next_queued(e)
 			_update_unit(e)
+		elif e.kind == Entity.Kind.BUILDING and not e.constructing:
+			_update_production(e)
+			_update_income(e)
 	_remove_dead()
 	tick += 1
 
@@ -222,25 +295,37 @@ func _event(type: String, fields: Dictionary = {}) -> void:
 
 
 func _reject(cmd: Command, reason: String) -> void:
-	_event("rejected", {"command": cmd.describe(), "reason": reason})
+	_event("rejected", {"command": cmd.describe(), "reason": reason, "player": cmd.player})
+
+
+func _reject_unit(u: Entity, reason: String) -> void:
+	_event("rejected", {"command": "unit %d" % u.id, "reason": reason, "player": u.owner})
 
 
 # --- Commands ---
 
 func _apply(cmd: Command) -> void:
 	match cmd.type:
-		Command.Type.MOVE:
-			for u in _commandable_units(cmd):
-				_clear_order(u)
-				u.order = Entity.Order.MOVE
-				u.target_pos = cmd.target_pos
-		Command.Type.GATHER:
-			_apply_gather(cmd)
-		Command.Type.MUTATE:
-			_apply_mutate(cmd)
 		Command.Type.STOP:
 			for u in _commandable_units(cmd):
+				u.queue.clear()
 				_clear_order(u)
+		Command.Type.TRAIN:
+			_apply_train(cmd)
+		_:
+			for u in _commandable_units(cmd):
+				var q := _order_from(cmd, u)
+				if q == null:
+					continue
+				var busy := u.order != Entity.Order.IDLE or not u.queue.is_empty()
+				if cmd.queued and busy:
+					if u.queue.size() >= Entity.MAX_QUEUE:
+						_reject(cmd, "order queue full")
+					else:
+						u.queue.append(q)
+				else:
+					u.queue.clear()
+					_start_order(u, q)
 
 
 ## Units in the command that the issuing player may control right now.
@@ -251,52 +336,158 @@ func _commandable_units(cmd: Command) -> Array[Entity]:
 		if u == null or not u.is_unit() or u.owner != cmd.player:
 			_reject(cmd, "unit %d not controllable" % id)
 		elif u.mutating:
-			_reject(cmd, "unit %d is mutating" % id)
+			_reject(cmd, "unit is mutating")
 		else:
 			out.append(u)
 	return out
 
 
-func _apply_gather(cmd: Command) -> void:
-	var node := get_entity(cmd.target_id)
+## Validates a command for one unit and turns it into an order record, or
+## returns null (and emits a rejection).
+func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
+	var q := Entity.QueuedOrder.new()
+	q.target_pos = cmd.target_pos
+	q.target_id = cmd.target_id
+	var reason := ""
+	match cmd.type:
+		Command.Type.MOVE:
+			q.order = Entity.Order.MOVE
+		Command.Type.ATTACK_MOVE:
+			q.order = Entity.Order.ATTACK_MOVE
+		Command.Type.GATHER:
+			q.order = Entity.Order.GATHER
+			reason = _gather_error(u, get_entity(cmd.target_id))
+		Command.Type.MUTATE:
+			q.order = Entity.Order.MUTATE
+			var building := get_entity(cmd.target_id)
+			var m := _resolve_mutation(u, building, cmd.mutation_id)
+			if building == null or building.kind != Entity.Kind.BUILDING or building.owner != cmd.player:
+				reason = "target is not your building"
+			elif building.constructing:
+				reason = "building is not finished"
+			elif m == null:
+				reason = "no mutation for %s in %s" % [u.type_id, building.type_id]
+			else:
+				q.mutation_id = m.id
+		Command.Type.BUILD:
+			q.order = Entity.Order.BUILD
+			if cmd.target_id >= 0:
+				var site := get_entity(cmd.target_id)
+				if site == null or site.kind != Entity.Kind.BUILDING or site.owner != cmd.player or not site.constructing:
+					reason = "nothing to build there"
+				elif not _can_build(u, site.type_id):
+					reason = "this unit cannot build that"
+			else:
+				q.build_type = cmd.type_id
+				reason = _build_order_error(u, cmd.type_id, cmd.target_pos)
+		_:
+			reason = "unsupported command"
+	if not reason.is_empty():
+		_reject(cmd, reason)
+		return null
+	return q
+
+
+func _start_next_queued(u: Entity) -> void:
+	while not u.queue.is_empty():
+		var q: Entity.QueuedOrder = u.queue.pop_front()
+		if _start_order(u, q):
+			return
+
+
+## Starts an order now. Returns false (unit stays idle) when a queued order's
+## target has gone away since it was queued.
+func _start_order(u: Entity, q: Entity.QueuedOrder) -> bool:
+	_clear_order(u)
+	match q.order:
+		Entity.Order.MOVE, Entity.Order.ATTACK_MOVE:
+			u.order = q.order
+			u.target_pos = q.target_pos
+		Entity.Order.GATHER:
+			var node := get_entity(q.target_id)
+			if not _gather_error(u, node).is_empty():
+				return false
+			u.order = Entity.Order.GATHER
+			u.target_id = node.id
+			# Carrying something already: bank it first, as players expect.
+			u.gather_phase = Entity.GatherPhase.TO_DROPOFF if u.carry_amount > 0 else Entity.GatherPhase.TO_NODE
+		Entity.Order.MUTATE:
+			var b := get_entity(q.target_id)
+			if b == null or b.constructing:
+				return false
+			u.order = Entity.Order.MUTATE
+			u.target_id = b.id
+			u.mutation_id = q.mutation_id
+		Entity.Order.BUILD:
+			if q.target_id >= 0:
+				var site := get_entity(q.target_id)
+				if site == null or not site.constructing:
+					return false
+				u.target_id = site.id
+			u.order = Entity.Order.BUILD
+			u.target_pos = q.target_pos
+			u.build_type = q.build_type
+	return true
+
+
+func _gather_error(u: Entity, node: Entity) -> String:
 	if node == null or node.kind != Entity.Kind.RESOURCE:
-		_reject(cmd, "target %d is not a resource node" % cmd.target_id)
-		return
-	for u in _commandable_units(cmd):
-		var def: GameData.UnitDef = data.units[u.type_id]
-		if not def.can_gather(node.resource_kind):
-			_reject(cmd, "unit %d cannot gather %s" % [u.id, node.resource_kind])
-			continue
-		_clear_order(u)
-		u.order = Entity.Order.GATHER
-		u.target_id = node.id
-		u.gather_phase = Entity.GatherPhase.TO_NODE
-		# Carrying something already: bank it first, as players expect.
-		if u.carry_amount > 0:
-			u.gather_phase = Entity.GatherPhase.TO_DROPOFF
+		return "target is not a resource node"
+	if not (data.units[u.type_id] as GameData.UnitDef).can_gather(node.resource_kind):
+		return "this unit cannot gather %s" % node.resource_kind
+	return ""
 
 
-func _apply_mutate(cmd: Command) -> void:
-	var units := _commandable_units(cmd)
-	if units.is_empty():
-		return
-	var worker: Entity = units[0]
-	var building := get_entity(cmd.target_id)
-	if building == null or building.kind != Entity.Kind.BUILDING or building.owner != cmd.player:
-		_reject(cmd, "target %d is not an own building" % cmd.target_id)
-		return
+func _resolve_mutation(u: Entity, building: Entity, mutation_id: String) -> GameData.MutationDef:
+	if building == null:
+		return null
 	var m: GameData.MutationDef
-	if cmd.mutation_id.is_empty():
-		m = data.find_mutation(worker.type_id, building.type_id)
+	if mutation_id.is_empty():
+		m = data.find_mutation(u.type_id, building.type_id)
 	else:
-		m = data.mutations.get(cmd.mutation_id)
-	if m == null or m.from_unit != worker.type_id or m.building != building.type_id:
-		_reject(cmd, "no mutation for %s in %s" % [worker.type_id, building.type_id])
+		m = data.mutations.get(mutation_id)
+	if m == null or m.from_unit != u.type_id or m.building != building.type_id:
+		return null
+	return m
+
+
+func _can_build(u: Entity, building_type: String) -> bool:
+	var ud: GameData.UnitDef = data.units[u.type_id]
+	var bd: GameData.BuildingDef = data.buildings.get(building_type)
+	return bd != null and ud.has_tag(GameData.TAG_BUILDER) and bd.faction == ud.faction and bd.build_ticks > 0
+
+
+## Checked when the order is given and again when the worker arrives, since
+## the site or the bank can change in between.
+func _build_order_error(u: Entity, building_type: String, pos: Vector2i) -> String:
+	if not _can_build(u, building_type):
+		return "this unit cannot build that"
+	var missing := missing_requirements(u.owner, building_type)
+	if not missing.is_empty():
+		return "requires %s" % data.buildings[missing[0]].name
+	return placement_error(building_type, pos)
+
+
+func _apply_train(cmd: Command) -> void:
+	var b := get_entity(cmd.target_id)
+	if b == null or b.kind != Entity.Kind.BUILDING or b.owner != cmd.player:
+		_reject(cmd, "target is not your building")
 		return
-	_clear_order(worker)
-	worker.order = Entity.Order.MUTATE
-	worker.target_id = building.id
-	worker.mutation_id = m.id
+	var bd: GameData.BuildingDef = data.buildings[b.type_id]
+	var ud: GameData.UnitDef = data.units.get(cmd.type_id)
+	if b.constructing:
+		_reject(cmd, "building is not finished")
+	elif ud == null or not bd.produces.has(cmd.type_id):
+		_reject(cmd, "%s cannot train %s" % [bd.name, cmd.type_id])
+	elif b.production.size() >= MAX_PRODUCTION:
+		_reject(cmd, "production queue is full")
+	elif not _can_afford(cmd.player, ud.cost):
+		_reject(cmd, "not enough resources")
+	elif not has_supply_for(cmd.player, ud.supply):
+		_reject(cmd, "not enough supply")
+	else:
+		_pay(cmd.player, ud.cost)
+		b.production.append(ud.id)
 
 
 func _clear_order(u: Entity) -> void:
@@ -304,20 +495,24 @@ func _clear_order(u: Entity) -> void:
 	u.target_id = -1
 	u.timer = 0
 	u.mutation_id = ""
+	u.build_type = ""
 
 
 # --- Unit behaviour ---
 
 func _update_unit(u: Entity) -> void:
 	match u.order:
-		Entity.Order.MOVE:
+		Entity.Order.MOVE, Entity.Order.ATTACK_MOVE:
+			# ATTACK_MOVE engages enemies on the way once combat exists (M3).
 			u.position = Fixed.step_toward(u.position, u.target_pos, u.speed)
 			if u.position == u.target_pos:
-				u.order = Entity.Order.IDLE
+				_clear_order(u)
 		Entity.Order.GATHER:
 			_update_gather(u)
 		Entity.Order.MUTATE:
 			_update_mutate(u)
+		Entity.Order.BUILD:
+			_update_build(u)
 
 
 ## Moves toward `target` until touching it. Returns true once touching.
@@ -371,12 +566,12 @@ func _update_gather(u: Entity) -> void:
 					_clear_order(u)
 
 
-## Nearest own drop-off building; ties go to the lower id (iteration order).
+## Nearest own finished drop-off building; ties go to the lower id.
 func _nearest_dropoff(u: Entity) -> Entity:
 	var best: Entity = null
 	var best_d := 0
 	for e in _entities:
-		if not e.alive or e.kind != Entity.Kind.BUILDING or e.owner != u.owner:
+		if not e.alive or e.kind != Entity.Kind.BUILDING or e.owner != u.owner or e.constructing:
 			continue
 		if not data.buildings[e.type_id].is_dropoff():
 			continue
@@ -389,8 +584,8 @@ func _nearest_dropoff(u: Entity) -> Entity:
 
 ## Worker walks to the building, pays on entry, waits `ticks` inside, then is
 ## replaced by the target unit. Paying on entry (not on order) means the
-## player can still cancel the walk for free. Each worker mutates on its own
-## timer; building queues/slots come later.
+## player can still cancel the walk for free. Supply is checked on entry for
+## the difference between the two units.
 func _update_mutate(u: Entity) -> void:
 	var building := get_entity(u.target_id)
 	var m: GameData.MutationDef = data.mutations[u.mutation_id]
@@ -407,10 +602,16 @@ func _update_mutate(u: Entity) -> void:
 		if not _approach(u, building):
 			return
 		if not _can_afford(u.owner, m.cost):
-			_event("rejected", {"command": "mutate %d" % u.id, "reason": "not enough resources"})
+			_reject_unit(u, "not enough resources")
+			_clear_order(u)
+			return
+		var extra: int = data.units[m.to_unit].supply - data.units[m.from_unit].supply
+		if not has_supply_for(u.owner, extra):
+			_reject_unit(u, "not enough supply")
 			_clear_order(u)
 			return
 		_pay(u.owner, m.cost)
+		u.queue.clear()
 		u.mutating = true
 		u.hidden = true
 		u.position = building.position
@@ -424,6 +625,72 @@ func _update_mutate(u: Entity) -> void:
 	var out := spawn_unit(m.to_unit, u.owner, _exit_point(building))
 	u.alive = false
 	_event("mutated", {"from_id": u.id, "to_id": out.id, "mutation": m.id})
+
+
+## Worker walks to the site, pays and lays the foundation on arrival, then
+## stays to construct it; HP grows with progress (WC3 style). If the worker
+## is pulled away the site waits unfinished until a worker resumes it.
+func _update_build(u: Entity) -> void:
+	if u.target_id < 0:
+		var def: GameData.BuildingDef = data.buildings[u.build_type]
+		if Fixed.dist(u.position, u.target_pos) > u.radius + def.radius:
+			u.position = Fixed.step_toward(u.position, u.target_pos, u.speed)
+			return
+		var reason := _build_order_error(u, u.build_type, u.target_pos)
+		if reason.is_empty() and not _can_afford(u.owner, def.cost):
+			reason = "not enough resources"
+		if not reason.is_empty():
+			_reject_unit(u, reason)
+			_clear_order(u)
+			return
+		_pay(u.owner, def.cost)
+		var site := spawn_building(u.build_type, u.owner, u.target_pos, true)
+		u.target_id = site.id
+		_event("construction_started", {"id": site.id, "builder": u.id, "building": site.type_id})
+		return
+
+	var b := get_entity(u.target_id)
+	if b == null or not b.constructing:
+		_clear_order(u)
+		return
+	if not _approach(u, b):
+		return
+	var max_hp: int = data.buildings[b.type_id].hp
+	var start_hp := maxi(1, max_hp * BUILD_START_HP_PERCENT / 100)
+	b.build_progress += 1
+	# Recomputed from progress rather than incremented, so rounding never drifts.
+	b.hp = start_hp + (max_hp - start_hp) * b.build_progress / b.build_total
+	if b.build_progress >= b.build_total:
+		b.constructing = false
+		b.hp = max_hp
+		_event("construction_finished", {"id": b.id, "building": b.type_id, "player": b.owner})
+		_clear_order(u)
+
+
+func _update_production(b: Entity) -> void:
+	if b.production.is_empty():
+		return
+	b.production_timer += 1
+	var ud: GameData.UnitDef = data.units[b.production[0]]
+	if b.production_timer < ud.build_ticks:
+		return
+	b.production.pop_front()
+	b.production_timer = 0
+	var out := spawn_unit(ud.id, b.owner, _exit_point(b))
+	_event("trained", {"id": out.id, "unit": ud.id, "building": b.id, "player": b.owner})
+
+
+## Per-minute income, accumulated per tick so it is exact over time and
+## independent of when the building finished.
+func _update_income(b: Entity) -> void:
+	var income: Dictionary = data.buildings[b.type_id].income
+	for r: String in income:
+		var acc: int = b.income_acc.get(r, 0) + income[r]
+		var whole := acc / TICKS_PER_MINUTE
+		if whole > 0:
+			add_resources(b.owner, {r: whole})
+			acc -= whole * TICKS_PER_MINUTE
+		b.income_acc[r] = acc
 
 
 ## Where a finished unit appears: the building's front edge, spread sideways
