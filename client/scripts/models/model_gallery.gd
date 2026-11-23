@@ -15,6 +15,10 @@ extends Node3D
 const Registry := preload("res://scripts/models/model_registry.gd")
 const Mat := preload("res://scripts/models/chitin_materials.gd")
 const Kit := preload("res://scripts/models/mesh_kit.gd")
+const ShadowBlob := preload("res://scripts/models/shadow_blob.gd")
+## Default data flight_height. The client raises air models to this height
+## and draws the ground blob, so the gallery does the same.
+const FLIGHT_HEIGHT := 2.5
 
 ## [id, species, team colour, label]
 const UNITS := [
@@ -144,8 +148,8 @@ func _build_single(spec: String) -> void:
 	camera.position = Vector3(dist * 0.35, dist * 0.65, -dist)
 	var air := Registry.is_air(parts[0])
 	if air:
-		camera.position += Vector3(0, 1.2, 0)
-	camera.look_at(Vector3(0, 1.0 if big else (1.6 if air else 0.35), 0))
+		camera.position += Vector3(0, 1.8, 0)
+	camera.look_at(Vector3(0, 1.0 if big else (FLIGHT_HEIGHT if air else 0.35), 0))
 
 
 func _add_table(entry: Array, pos: Vector3, radius: float) -> void:
@@ -163,6 +167,9 @@ func _add_table(entry: Array, pos: Vector3, radius: float) -> void:
 	table.add_child(disc)
 	var model := Registry.build(entry[0], entry[2], entry[1])
 	table.add_child(model)
+	if Registry.is_air(entry[0]):
+		model.position.y = FLIGHT_HEIGHT
+		table.add_child(ShadowBlob.make(0.5))
 	if model.get("move_speed") != null:
 		model.set("auto_speed", false)   # on a turntable, "movement" is the spin
 		_rigs.append(model)

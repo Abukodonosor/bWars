@@ -8,7 +8,9 @@ extends SceneTree
 const Registry := preload("res://scripts/models/model_registry.gd")
 const Library := preload("res://scripts/models/model_library.gd")
 
-const DATA_DIRS := ["res://../data/units", "res://../data/buildings", "res://../data/heroes"]
+## Override with MODEL_TEST_DATA=/path/to/data to check another branch's data
+## (e.g. the data owner's worktree) without copying it here.
+const DATA_SUBDIRS := ["units", "buildings", "heroes"]
 
 var _fails: Array[String] = []
 
@@ -46,8 +48,11 @@ func _check(cond: bool, msg: String) -> void:
 
 
 func _test_every_data_id_has_model() -> void:
-	for dir in DATA_DIRS:
-		for path in _json_files(ProjectSettings.globalize_path(dir)):
+	var root := OS.get_environment("MODEL_TEST_DATA")
+	if root == "":
+		root = ProjectSettings.globalize_path("res://../data")
+	for sub in DATA_SUBDIRS:
+		for path in _json_files(root.path_join(sub)):
 			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 			if d is Dictionary and d.has("id"):
 				_check(Registry.has_model(d.id), "no model for data id %s" % d.id)
@@ -73,12 +78,13 @@ func _test_air_flag() -> void:
 	_check(not Registry.is_air("ant_worker"), "ants are ground units")
 	var bee := Registry.build("bee_worker", Color.BLUE)
 	_check(bee.get_meta("air", false), "bee node lacks air meta")
-	_check(bee.find_child("ShadowBlob", true, false) != null, "bee has no shadow blob")
-	bee.call("set_hover_height", 2.5)
-	_check(is_equal_approx(bee.call("get_hover_height"), 2.5), "hover height not applied")
-	bee.call("_pose", 0.1)
-	var body := bee.find_child("Body", true, false) as Node3D
-	_check(absf(body.position.y * bee.scale.y - 2.5) < 0.2, "body not at hover height after posing")
+	# Client owns flight height and the shadow: the model sits on its origin.
+	_check(bee.find_child("ShadowBlob", true, false) == null, "flyer must not bake a shadow")
+	for t in 20:
+		bee.call("_pose", 0.13)
+		var box := _aabb(bee, Transform3D.IDENTITY)
+		_check(box.position.y > -0.02, "flyer dips below origin while hovering (%.2f)" % box.position.y)
+		_check(box.position.y < 0.25, "flyer floats above its origin (%.2f)" % box.position.y)
 	bee.free()
 
 
