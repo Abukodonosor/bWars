@@ -73,6 +73,9 @@ func _ready() -> void:
 		m.status.connect(show_status)
 		m.title_changed.connect(_refresh_chrome)
 	map_editor.hover.connect(func(t: String) -> void: _hover.text = t)
+	tech_graph.open_record.connect(func(t: String, id: String) -> void:
+		set_module(Module.DATA)
+		data_editor.select_record(t, id))
 	data_history.changed.connect(_refresh_chrome)
 	repo.changed.connect(func(_t: String, _id: String) -> void: _refresh_chrome())
 	root.add_child(_build_status_bar())

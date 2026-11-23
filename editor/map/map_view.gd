@@ -310,7 +310,7 @@ func _rebuild_links() -> void:
 # --- Input ---
 
 func _process(delta: float) -> void:
-	if doc == null:
+	if doc == null or not is_visible_in_tree():
 		return
 	_update_hover()
 	if _painting and tool == Tool.TERRAIN and _hover_valid:
