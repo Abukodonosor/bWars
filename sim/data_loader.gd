@@ -33,6 +33,8 @@ const DEFAULT_BUILD_TIME := 10.0
 const DEFAULT_GATHER_AMOUNT := 5
 const DEFAULT_GATHER_TIME := 1.0
 const DEFAULT_FLIGHT_HEIGHT := 2.5
+## Acquire range when a unit has no "sight" (world units).
+const DEFAULT_SIGHT := 8.0
 ## Refuse absurd files rather than parsing them (data is external input).
 const MAX_FILE_BYTES := 4 * 1024 * 1024
 
@@ -141,6 +143,7 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.hp = _req_positive_int(d, "hp", path, data)
 	u.armor = int(_num(d, "armor", 0.0, path, data))
 	u.supply = int(_num(d, "supply", 1.0, path, data))
+	u.acquire_range = Fixed.from_float(_num(d, "sight", DEFAULT_SIGHT, path, data))
 	var attack: Variant = d.get("attack")
 	if attack is Dictionary:
 		u.attack_damage = int(roundf(_num(attack, "dmg", 0.0, path, data)))

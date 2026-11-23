@@ -2,7 +2,7 @@
 ## ever talks to the sim through these.
 extends RefCounted
 
-enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL }
+enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL, ATTACK }
 
 var type: Type
 ## Tick on which the command takes effect. Lockstep schedules commands a few
@@ -28,11 +28,17 @@ static func move(at_tick: int, by_player: int, ids: Array[int], pos: Vector2i, s
 	return c
 
 
-## Move, engaging enemies on the way once combat exists (M3); until then it
-## moves like MOVE but is kept distinct so queues and UI show intent.
+## Move, fighting any enemy met on the way, then continue to the point.
 static func attack_move(at_tick: int, by_player: int, ids: Array[int], pos: Vector2i, shift := false):
 	var c = _make(Type.ATTACK_MOVE, at_tick, by_player, ids, shift)
 	c.target_pos = pos
+	return c
+
+
+## Attack one enemy unit or building until it dies (chasing it).
+static func attack(at_tick: int, by_player: int, ids: Array[int], target: int, shift := false):
+	var c = _make(Type.ATTACK, at_tick, by_player, ids, shift)
+	c.target_id = target
 	return c
 
 

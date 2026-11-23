@@ -7,7 +7,7 @@ extends RefCounted
 const StateHash = preload("state_hash.gd")
 
 enum Kind { UNIT, BUILDING, RESOURCE }
-enum Order { IDLE, MOVE, GATHER, MUTATE, ATTACK_MOVE, BUILD, ENTER_TUNNEL }
+enum Order { IDLE, MOVE, GATHER, MUTATE, ATTACK_MOVE, BUILD, ENTER_TUNNEL, ATTACK }
 enum GatherPhase { TO_NODE, HARVEST, TO_DROPOFF }
 
 var id: int
@@ -31,6 +31,12 @@ var hidden := false
 var air := false
 ## Underground (burrow tag units): cannot move, attack, or be attacked.
 var burrowed := false
+
+# Combat
+## Enemy currently being fought (explicit ATTACK target or auto-acquired).
+var attack_target: int = -1
+## Ticks until the next strike is allowed.
+var attack_cooldown: int = 0
 
 # Tunnels. On entrances: tunnel_id (shared by linked ends) and linked_to (the
 # other entrance's id), the same names the map format uses. On a travelling
@@ -121,6 +127,8 @@ func hash_into(h: StateHash) -> void:
 	h.add_int(1 if mutating else 0)
 	h.add_str(resource_kind)
 	h.add_int(resource_amount)
+	h.add_int(attack_target)
+	h.add_int(attack_cooldown)
 	h.add_int(1 if air else 0)
 	h.add_int(1 if burrowed else 0)
 	h.add_int(tunnel_id)

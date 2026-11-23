@@ -24,6 +24,8 @@ const MAX_PRODUCTION := 5
 const BUILD_START_HP_PERCENT := 10
 ## Gap kept between buildings and resource nodes so workers can mine.
 const RESOURCE_CLEARANCE := Fixed.SCALE
+## Attacks longer than this are "ranged" (client draws a projectile).
+const MELEE_MAX_RANGE := Fixed.SCALE * 3 / 2
 
 var data: GameData
 ## Match setting, not data: the hard ceiling on supply cap (WC3: 100).
@@ -38,11 +40,19 @@ var players: Array[Dictionary] = []
 ## Things that happened during the last step(), for the client and tests:
 ## {"type": "rejected"|"mutated"|"deposited"|..., ...}. Cleared every step.
 var events: Array[Dictionary] = []
+## Match result: game_over turns true once at most one player still has
+## buildings; winner is that player, or -1 for a draw.
+var game_over := false
+var winner: int = -1
+## Players knocked out (had buildings, now have none).
+var defeated: Array[int] = []
 
 ## Ascending by id; ids are never reused, so append keeps it sorted.
 var _entities: Array[Entity] = []
 var _by_id: Dictionary = {}
 var _next_id := 1
+## Players that ever owned a building: only they can be "defeated".
+var _had_building: Dictionary = {}
 
 
 func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
@@ -74,6 +84,7 @@ func spawn_building(type_id: String, owner: int, pos: Vector2i, constructing: bo
 	var def: GameData.BuildingDef = data.buildings.get(type_id)
 	assert(def != null, "unknown building '%s'" % type_id)
 	var e := _new_entity(Entity.Kind.BUILDING, type_id, owner, pos)
+	_had_building[owner] = true
 	e.radius = def.radius
 	e.hp = def.hp
 	if constructing:
@@ -254,6 +265,7 @@ func step() -> void:
 			_update_production(e)
 			_update_income(e)
 	_remove_dead()
+	_check_victory()
 	tick += 1
 
 
@@ -384,6 +396,10 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 				reason = "no mutation for %s in %s" % [u.type_id, building.type_id]
 			else:
 				q.mutation_id = m.id
+		Command.Type.ATTACK:
+			q.order = Entity.Order.ATTACK
+			if not can_attack(u, get_entity(cmd.target_id)):
+				reason = "cannot attack that"
 		Command.Type.ENTER_TUNNEL:
 			q.order = Entity.Order.ENTER_TUNNEL
 			reason = _tunnel_error(u, get_entity(cmd.target_id))
@@ -436,6 +452,11 @@ func _start_order(u: Entity, q: Entity.QueuedOrder) -> bool:
 			u.order = Entity.Order.MUTATE
 			u.target_id = b.id
 			u.mutation_id = q.mutation_id
+		Entity.Order.ATTACK:
+			if not can_attack(u, get_entity(q.target_id)):
+				return false
+			u.order = Entity.Order.ATTACK
+			u.attack_target = q.target_id
 		Entity.Order.ENTER_TUNNEL:
 			if not _tunnel_error(u, get_entity(q.target_id)).is_empty():
 				return false
@@ -523,14 +544,30 @@ func _clear_order(u: Entity) -> void:
 	u.timer = 0
 	u.mutation_id = ""
 	u.build_type = ""
+	u.attack_target = -1
 
 
 # --- Unit behaviour ---
 
 func _update_unit(u: Entity) -> void:
+	if u.attack_cooldown > 0:
+		u.attack_cooldown -= 1
 	match u.order:
-		Entity.Order.MOVE, Entity.Order.ATTACK_MOVE:
-			# ATTACK_MOVE engages enemies on the way once combat exists (M3).
+		Entity.Order.IDLE:
+			_engage(u)
+		Entity.Order.ATTACK:
+			var t := get_entity(u.attack_target)
+			if t == null or not can_attack(u, t):
+				_clear_order(u)
+			else:
+				_fight(u, t)
+		Entity.Order.ATTACK_MOVE:
+			if _engage(u):
+				return
+			_step_unit(u, u.target_pos, -1)
+			if u.position == u.target_pos or _goal_blocked(u):
+				_clear_order(u)
+		Entity.Order.MOVE:
 			_step_unit(u, u.target_pos, -1)
 			if u.position == u.target_pos or _goal_blocked(u):
 				_clear_order(u)
@@ -783,10 +820,120 @@ func can_attack(attacker: Entity, target: Entity) -> bool:
 		return false
 	if target.kind == Entity.Kind.RESOURCE or target.owner == attacker.owner or target.owner < 0:
 		return false
+	if target.kind == Entity.Kind.BUILDING and (data.buildings[target.type_id] as GameData.BuildingDef).has_tag(GameData.TAG_INVULNERABLE):
+		return false
 	if target.hidden or target.burrowed:
 		return false
 	var ad: GameData.UnitDef = data.units[attacker.type_id]
 	return ad.can_target_air() if target.air else ad.can_target_ground()
+
+
+# --- Combat ---
+
+## Auto-acquire for idle and attack-moving units: keep fighting the current
+## target while it stays valid and in sight, else pick the nearest valid
+## enemy in sight (lowest id wins ties). Returns false when there is none.
+func _engage(u: Entity) -> bool:
+	if u.hidden or u.burrowed:
+		return false
+	var ud: GameData.UnitDef = data.units[u.type_id]
+	if ud.attack_damage <= 0:
+		return false
+	var t := get_entity(u.attack_target)
+	if t == null or not can_attack(u, t) or Fixed.dist(u.position, t.position) > ud.acquire_range + t.radius:
+		t = _acquire(u, ud)
+		u.attack_target = t.id if t != null else -1
+	if t == null:
+		return false
+	_fight(u, t)
+	return true
+
+
+func _acquire(u: Entity, ud: GameData.UnitDef) -> Entity:
+	var best: Entity = null
+	var best_d := 0
+	for e in _entities:
+		if not can_attack(u, e):
+			continue
+		var d := Fixed.dist(u.position, e.position) - e.radius
+		if d <= ud.acquire_range and (best == null or d < best_d):
+			best = e
+			best_d = d
+	return best
+
+
+## Strike when in range and off cooldown, otherwise close the distance.
+func _fight(u: Entity, t: Entity) -> void:
+	var ud: GameData.UnitDef = data.units[u.type_id]
+	if Fixed.dist(u.position, t.position) > ud.attack_range + u.radius + t.radius:
+		_step_unit(u, t.position, t.id)
+		return
+	if u.attack_cooldown > 0:
+		return
+	u.attack_cooldown = ud.attack_cooldown_ticks
+	var dmg := damage_against(ud.attack_damage, _armor(t))
+	t.hp -= dmg
+	_event("attacked", {"attacker": u.id, "target": t.id, "damage": dmg,
+		"ranged": ud.attack_range > MELEE_MAX_RANGE})
+	if t.hp <= 0:
+		_kill(t, u)
+		if u.order == Entity.Order.ATTACK:
+			_clear_order(u)
+		else:
+			u.attack_target = -1
+
+
+## Armor reduces damage by a diminishing percentage (6% per point, as in WC3)
+## in integer math; every hit does at least 1.
+static func damage_against(damage: int, armor: int) -> int:
+	return maxi(1, damage * 100 / (100 + 6 * maxi(armor, 0)))
+
+
+func _armor(e: Entity) -> int:
+	if e.kind == Entity.Kind.BUILDING:
+		return data.buildings[e.type_id].armor
+	return data.units[e.type_id].armor
+
+
+func _kill(t: Entity, killer: Entity) -> void:
+	t.alive = false
+	t.hp = 0
+	if t.kind == Entity.Kind.BUILDING and _is_entrance(t):
+		var partner := get_entity(t.linked_to)
+		if partner != null:
+			partner.linked_to = -1
+			partner.tunnel_id = -1
+	_event("died", {"id": t.id, "type_id": t.type_id, "kind": t.kind, "owner": t.owner,
+		"killer": killer.id if killer != null else -1})
+
+
+func _check_victory() -> void:
+	if game_over:
+		return
+	var alive_players: Array[int] = []
+	for p in players.size():
+		if defeated.has(p):
+			continue
+		var has_building := false
+		for e in _entities:
+			if e.alive and e.kind == Entity.Kind.BUILDING and e.owner == p:
+				has_building = true
+				break
+		if has_building:
+			alive_players.append(p)
+		elif _ever_had_building(p):
+			defeated.append(p)
+			_event("player_defeated", {"player": p})
+	# A match only ends once someone has actually been knocked out, so worlds
+	# set up without buildings (tests, sandboxes) never end by themselves.
+	if not defeated.is_empty() and alive_players.size() <= 1:
+		game_over = true
+		winner = alive_players[0] if alive_players.size() == 1 else -1
+		_event("game_over", {"winner": winner})
+
+
+func _ever_had_building(p: int) -> bool:
+	return _had_building.has(p)
 
 
 # --- Burrow ---
@@ -858,7 +1005,8 @@ func _collapse(e: Entity) -> void:
 func _tunnel_error(u: Entity, e: Entity) -> String:
 	if u.air:
 		return "flying units cannot use tunnels"
-	if e == null or e.owner != u.owner or not _is_entrance(e):
+	# Neutral (map) entrances are open to every player's ground units.
+	if e == null or (e.owner != u.owner and e.owner >= 0) or not _is_entrance(e):
 		return "not your tunnel entrance"
 	if e.constructing:
 		return "entrance is not finished"

@@ -19,6 +19,8 @@ class UnitDef:
 	## Fixed-point.
 	var attack_range: int = 0
 	var attack_cooldown_ticks: int = 0
+	## Fixed-point distance at which idle / attack-moving units notice enemies.
+	var acquire_range: int = 0
 	## Layers the attack can hit ("ground", "air"); data default is ground only.
 	var attack_targets: Array[String] = ["ground"]
 	## True for flying units ("movement": "air").
@@ -114,6 +116,9 @@ const TAG_BUILDER := "builder"
 const TAG_DIGGER := "digger"
 ## Unit tag: may burrow.
 const TAG_BURROW := "burrow"
+## Building tag: cannot be targeted or damaged (map structures such as
+## neutral tunnel entrances).
+const TAG_INVULNERABLE := "invulnerable"
 
 var units: Dictionary = {}       # id -> UnitDef
 var buildings: Dictionary = {}   # id -> BuildingDef
