@@ -9,6 +9,7 @@ extends RefCounted
 
 const Fixed = preload("fixed.gd")
 const MapData = preload("map_data.gd")
+const TerrainGrid = preload("terrain_grid.gd")
 
 ## Faction start blocks are laid out around the start location: buildings in
 ## a row, units in a line in front of them (world units).
@@ -23,6 +24,9 @@ const START_SPACING := 1.5
 ## Unknown ids are reported and skipped rather than asserted, because maps are
 ## user content and a stale map should not crash a match.
 static func populate(world, map: MapData, faction_by_player: Dictionary, faction_starts: Dictionary) -> Dictionary:
+	# Water/cliff pathing and diggability first, so every match built from a
+	# map (client, editor playtest, headless AI runs) plays by the same rules.
+	TerrainGrid.apply(world, map)
 	var ids := {}
 	var errors: Array[String] = []
 	var starts := map.start_locations.duplicate()

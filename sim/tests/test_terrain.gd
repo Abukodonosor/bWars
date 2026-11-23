@@ -105,6 +105,15 @@ func test_terrain_grid_from_editor_map() -> void:
 	check(agree, "sim grid matches MapData cell for cell")
 
 
+func test_map_setup_installs_the_grid() -> void:
+	var m: MapData = MapData.load_file(ProjectSettings.globalize_path("res://sim/tests/map_fixtures/tiny.json"))
+	var w := World.new(H.fixture_data(), 1, 2)
+	check(w.ground_passable(H.at(-5, -5)), "no grid before setup")
+	const MapSetup = preload("res://sim/map_setup.gd")
+	MapSetup.populate(w, m, {0: "ants", 1: "ants"}, {})
+	check(not w.ground_passable(H.at(-5, -5)), "populate installed the map's grid (outside is blocked)")
+
+
 func test_terrain_determinism() -> void:
 	var hashes: Array[int] = []
 	for run in 2:
