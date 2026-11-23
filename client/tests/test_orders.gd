@@ -77,6 +77,45 @@ func test_mutation_options() -> void:
 	check(Orders.mutation_options(w, 0, [soldier.id] as Array[int]).is_empty(), "soldiers have none")
 
 
+func test_smart_shift_and_contexts() -> void:
+	var w := H.make_world(1)
+	H.rich(w, 0)
+	var ws := H.ids_of(w, 0, "ant_worker")
+	var cmds := Orders.smart(w, 0, ws, null, H.at(5, 5), true)
+	check(cmds[0].queued, "shift flag carried")
+	var site := w.spawn_building("ant_feeder", 0, H.at(-8, -10), true)
+	cmds = Orders.smart(w, 0, [ws[0]] as Array[int], site, site.position)
+	check_eq(cmds[0].type, Command.Type.BUILD, "right-click own site resumes building")
+	cmds = Orders.smart(w, 0, [ws[0]] as Array[int], w.get_entity(H.first_id(w, 0, "chitin_forge")), H.at(8, 0))
+	check_eq(cmds[0].type, Command.Type.MUTATE, "finished forge still mutates")
+
+
+func test_build_sends_nearest_builder() -> void:
+	var w := H.make_world(1)
+	H.rich(w, 0)
+	var ws := H.ids_of(w, 0, "ant_worker")
+	var far := w.get_entity(ws[0])
+	var near := w.get_entity(ws[3])
+	var cmds := Orders.build(w, 0, ws, "ant_feeder", near.position + Vector2i(5000, -12000))
+	check_eq(cmds.size(), 1, "one builder goes")
+	check_eq(cmds[0].unit_ids, [near.id] as Array[int], "the nearest one")
+	check(far.id != near.id, "sanity")
+	var soldier := w.spawn_unit("ant_soldier", 0, H.at(0, 6))
+	check(Orders.build(w, 0, [soldier.id] as Array[int], "ant_feeder", H.at(-8, -10)).is_empty(), "non-builders cannot")
+
+
+func test_train_picks_shortest_queue() -> void:
+	var w := H.make_world(1)
+	H.rich(w, 0)
+	var h1 := H.first_id(w, 0, "ant_hive")
+	var h2 := w.spawn_building("ant_hive", 0, H.at(-15, -15)).id
+	w.issue(Command.train(0, 0, h1, "ant_worker"))
+	w.step()
+	var cmds := Orders.train(w, 0, [h1, h2] as Array[int], "ant_worker")
+	check_eq(cmds[0].target_id, h2, "empty hive gets the next worker")
+	check_eq(Orders.trainable(w, 0, [h1] as Array[int]), ["ant_worker"] as Array[String], "trainable from data")
+
+
 func test_commands_round_trip_through_sim() -> void:
 	# Commands built here must be accepted by the sim (no rejected events).
 	var w := H.make_world(1)

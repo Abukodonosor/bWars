@@ -157,3 +157,24 @@ func test_changed_signal() -> void:
 	sel.click(a, false)
 	sel.click(a, false)
 	check_eq(count[0], 1, "re-selecting the same set does not re-emit")
+
+
+func test_tab_subgroups() -> void:
+	var s: Array = _setup()
+	var w = s[0]
+	var sel: Selection = s[1]
+	var soldier: Entity = w.spawn_unit("ant_soldier", 0, H.at(1, 1))
+	var ws := H.ids_of(w, 0, "ant_worker")
+	var hive := H.first_id(w, 0, "ant_hive")
+	sel.box(_entities(w, [ws[0], soldier.id, ws[1]]), false)
+	check_eq(sel.subgroup_types(), ["ant_soldier", "ant_worker"] as Array[String], "types sorted, units first")
+	check_eq(sel.active_type(), "ant_soldier", "first subgroup active")
+	check_eq(sel.active_ids(), [soldier.id] as Array[int], "active ids")
+	sel.cycle_subgroup()
+	check_eq(sel.active_ids(), [ws[0], ws[1]] as Array[int], "Tab -> workers")
+	sel.cycle_subgroup()
+	check_eq(sel.active_type(), "ant_soldier", "wraps around")
+	sel.cycle_subgroup(true)
+	check_eq(sel.active_type(), "ant_worker", "shift+Tab goes back")
+	sel.click(w.get_entity(hive), false)
+	check_eq(sel.active_subgroup, 0, "new selection resets the subgroup")
