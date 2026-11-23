@@ -1,0 +1,11 @@
+{
+  "id": "ant_soldier",
+  "faction": "ants",
+  "hp": 120,
+  "armor": 2,
+  "speed": 2.5,
+  "cost": { "food": 75, "minerals": 50 },
+  "build_time": 5,
+  "attack": { "dmg": 8, "range": 0.5, "cooldown": 1.2 },
+  "tags": ["melee"]
+}

@@ -1,0 +1,55 @@
+extends "test_case.gd"
+
+const H = preload("helpers.gd")
+const DataLoader = preload("res://sim/data_loader.gd")
+const Fixed = preload("res://sim/fixed.gd")
+
+
+func test_loads_fixtures() -> void:
+	var data := DataLoader.load_dir(ProjectSettings.globalize_path(H.FIXTURES))
+	check(data.is_valid(), "no errors: %s" % [data.errors])
+	check_eq(data.units.size(), 2, "units")
+	check_eq(data.buildings.size(), 2, "buildings")
+	check_eq(data.mutations.size(), 1, "mutations")
+	check_eq(data.skipped.size(), 1, "faction file skipped, not an error")
+
+
+func test_normalises_units() -> void:
+	var data := H.fixture_data()
+	var w = data.units["ant_worker"]
+	check_eq(w.hp, 40, "hp")
+	check_eq(w.speed, Fixed.speed_per_tick(3.0), "speed per tick")
+	check_eq(w.cost, {"food": 50}, "cost ints")
+	check_eq(w.gather_amount, 5, "gather amount")
+	check_eq(w.gather_ticks, 2 * Fixed.TICK_RATE, "gather seconds -> ticks")
+	check_eq(data.units["ant_soldier"].gather_amount, 0, "soldier cannot gather")
+	var m = data.mutations["ant_worker_to_soldier"]
+	check_eq(m.ticks, 5 * Fixed.TICK_RATE, "mutation seconds -> ticks")
+	check_eq(m.cost, {"food": 75, "minerals": 50}, "mutation cost")
+
+
+func test_dropoff_comes_from_tag() -> void:
+	var data := H.fixture_data()
+	check(data.buildings["ant_hive"].is_dropoff(), "hive tagged dropoff")
+	check(not data.buildings["chitin_forge"].is_dropoff(), "forge is not a dropoff")
+
+
+func test_find_mutation() -> void:
+	var data := H.fixture_data()
+	check(data.find_mutation("ant_worker", "chitin_forge") != null, "worker in forge")
+	check(data.find_mutation("ant_worker", "ant_hive") == null, "worker in hive")
+	check(data.find_mutation("ant_soldier", "chitin_forge") == null, "soldier in forge")
+
+
+func test_reports_invalid_data() -> void:
+	var data := DataLoader.load_dir(ProjectSettings.globalize_path(H.INVALID_FIXTURES))
+	check(not data.is_valid(), "invalid data flagged")
+	var all := "\n".join(data.errors)
+	for needle: String in ["invalid id 'Bad Id'", "'hp' is required", "'speed' must be",
+			"unknown from_unit 'ghost'", "unknown building 'nowhere'", "broken_json.json"]:
+		check(all.contains(needle), "error mentions %s; got:\n%s" % [needle, all])
+
+
+func test_missing_dir_is_an_error() -> void:
+	var data := DataLoader.load_dir("/nonexistent/bug-wars-data")
+	check(not data.is_valid(), "missing dir flagged")

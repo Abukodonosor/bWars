@@ -1,0 +1,92 @@
+extends "test_case.gd"
+
+const H = preload("helpers.gd")
+const Command = preload("res://sim/command.gd")
+const Entity = preload("res://sim/entity.gd")
+const Fixed = preload("res://sim/fixed.gd")
+
+
+func test_move_arrives_in_expected_ticks() -> void:
+	var w := H.make_world(1)
+	var id := H.first_id(w, 0, "ant_worker")
+	var u := w.get_entity(id)
+	var dest := u.position + Vector2i(10 * Fixed.SCALE, 0)
+	w.issue(Command.move(0, 0, [id], dest))
+	var speed := u.speed
+	var expected := ceili(10.0 * Fixed.SCALE / speed)
+	w.run(expected - 1)
+	check(u.position != dest, "not there one tick early")
+	w.step()
+	check_eq(u.position, dest, "arrived")
+	check_eq(u.order, Entity.Order.IDLE, "idle after arrival")
+
+
+func test_future_command_waits_for_its_tick() -> void:
+	var w := H.make_world(1)
+	var id := H.first_id(w, 0, "ant_worker")
+	var start := w.get_entity(id).position
+	w.issue(Command.move(10, 0, [id], start + Vector2i(5000, 0)))
+	w.run(10)
+	check_eq(w.get_entity(id).position, start, "unmoved before tick 10")
+	w.step()
+	check(w.get_entity(id).position != start, "moving on tick 10")
+
+
+func test_cannot_command_enemy_units() -> void:
+	var w := H.make_world(1)
+	var enemy := H.first_id(w, 1, "ant_worker")
+	var start := w.get_entity(enemy).position
+	w.issue(Command.move(0, 0, [enemy], Vector2i.ZERO))
+	w.step()
+	check(H.has_event(w, "rejected"), "rejected")
+	w.run(20)
+	check_eq(w.get_entity(enemy).position, start, "enemy unit unmoved")
+
+
+func test_gather_round_trip_conserves_resources() -> void:
+	var w := H.make_world(1)
+	var food_node := H.first_id(w, -1, "food_node")
+	var workers := H.ids_of(w, 0, "ant_worker")
+	w.issue(Command.gather(0, 0, workers, food_node))
+	w.run(30 * Fixed.TICK_RATE)
+	var banked: int = w.players[0]["food"]
+	check(banked > 0, "food banked: %d" % banked)
+	var carried := 0
+	for id in workers:
+		carried += w.get_entity(id).carry_amount
+	var left := w.get_entity(food_node).resource_amount
+	check_eq(banked + carried + left, 500, "food conserved (banked %d carried %d left %d)" % [banked, carried, left])
+	check_eq(w.players[1]["food"], 0, "other player untouched")
+
+
+func test_depleted_node_is_removed() -> void:
+	var w := H.make_world(1)
+	var node := w.spawn_resource("minerals", 5, H.at(3, 3))
+	var id := H.first_id(w, 0, "ant_worker")
+	w.issue(Command.gather(0, 0, [id], node.id))
+	check(H.run_until_event(w, "depleted") >= 0, "node depleted")
+	check(w.get_entity(node.id) == null, "node removed")
+	H.run_until_event(w, "deposited")
+	check_eq(w.players[0]["minerals"], 5, "last load banked")
+	check_eq(w.get_entity(id).order, Entity.Order.IDLE, "worker idles when node is gone")
+
+
+func test_gather_respects_resource_list() -> void:
+	var w := H.make_world(1)
+	w.data.units["ant_worker"].gather_resources.assign(["food"])
+	var id := H.first_id(w, 0, "ant_worker")
+	w.issue(Command.gather(0, 0, [id], H.first_id(w, -1, "minerals_node")))
+	w.step()
+	check(H.has_event(w, "rejected"), "food-only worker cannot mine minerals")
+	w.issue(Command.gather(w.tick, 0, [id], H.first_id(w, -1, "food_node")))
+	w.step()
+	check_eq(w.get_entity(id).order, Entity.Order.GATHER, "but can gather food")
+
+
+func test_non_gatherer_cannot_gather() -> void:
+	var w := H.make_world(1)
+	var soldier := w.spawn_unit("ant_soldier", 0, H.at(0, 6))
+	w.issue(Command.gather(0, 0, [soldier.id], H.first_id(w, -1, "food_node")))
+	w.step()
+	check(H.has_event(w, "rejected"), "rejected")
+	check_eq(soldier.order, Entity.Order.IDLE, "still idle")

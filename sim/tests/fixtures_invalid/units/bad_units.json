@@ -1,0 +1,5 @@
+[
+  { "id": "Bad Id", "faction": "ants", "hp": 10 },
+  { "id": "no_hp", "faction": "ants" },
+  { "id": "neg_speed", "faction": "ants", "hp": 5, "speed": -1 }
+]

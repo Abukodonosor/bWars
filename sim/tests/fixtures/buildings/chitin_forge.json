@@ -1,0 +1,8 @@
+{
+  "id": "chitin_forge",
+  "faction": "ants",
+  "hp": 600,
+  "produces": [],
+  "mutates": ["ant_worker_to_soldier"],
+  "requires": ["ant_hive"]
+}
