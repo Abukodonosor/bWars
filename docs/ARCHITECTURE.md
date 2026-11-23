@@ -81,6 +81,14 @@ M6 AI opponent, then multiplayer (lockstep)
   Simulation stays separate from rendering, so heavy graphics never slow the game logic.
 - sim-core: C# inside Godot, kept engine-free so it can move to Rust/Go later if needed.
 
+## Art direction
+Target: the look of WC3 Reforged. Chunky stylized models, exaggerated proportions, hand-painted PBR
+textures, strong faction colours, dramatic lighting, readable at RTS distance.
+- Heroes: big, detailed, with unique silhouettes, glowing abilities, and strong VFX (Paladin-style
+  holy aura, Forsaken-style dark effects as reference for hero abilities).
+- Factions get a clear visual identity: colour palette, building style, VFX tone.
+- Original assets only. We copy the style and feel, not Blizzard's models, names or textures.
+
 ## Open decisions
 - Art pipeline: buy/CC0 asset packs for prototype, then custom models (Blender).
 - Realistic vs stylized final look (stylized is the default).
