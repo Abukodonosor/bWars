@@ -37,7 +37,7 @@ var _hover: Label
 var _file_label: Label
 var _problems_btn: Button
 var _status_time := 0.0
-var _play_settings := {"you": "ants", "ai": "spiders", "from_camera": true}
+var _play_settings := {"you": "ants", "ai": "spiders", "from_camera": true, "sandbox": true}
 var _play_popup: PopupPanel
 var _confirm: ConfirmationDialog
 var _pending_after_confirm: Callable
@@ -653,6 +653,12 @@ func _build_dialogs() -> void:
 	cam.button_pressed = true
 	cam.toggled.connect(func(on: bool) -> void: _play_settings["from_camera"] = on)
 	s.add_child(cam)
+	var sandbox := CheckBox.new()
+	sandbox.text = "Sandbox: start with tier-1 mutation buildings"
+	sandbox.tooltip_text = "The sim cannot construct buildings yet, so without this a match only has the faction's start buildings"
+	sandbox.button_pressed = true
+	sandbox.toggled.connect(func(on: bool) -> void: _play_settings["sandbox"] = on)
+	s.add_child(sandbox)
 	s.add_child(W.dim_label("You are player 1, the AI is player 2. A map slot with a fixed faction overrides these."))
 	add_child(_play_popup)
 
@@ -686,6 +692,8 @@ func play_from_here() -> void:
 	f.close()
 	var args := PackedStringArray(["--path", Paths.client_dir(), "res://editor/playtest/playtest.tscn", "--",
 		"--map=%s" % test_path, "--you=%s" % _play_settings["you"], "--ai=%s" % _play_settings["ai"]])
+	if _play_settings["sandbox"]:
+		args.append("--sandbox")
 	if _play_settings["from_camera"]:
 		var p := map_editor.view.rig.position
 		args.append("--focus=%.1f,%.1f" % [p.x, p.z])
