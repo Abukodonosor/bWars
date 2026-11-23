@@ -19,6 +19,12 @@ extends Node3D
 ## Pan limits on the ground plane (x, z). Set by the game from the map size.
 @export var bounds := Rect2(-60, -60, 120, 120)
 
+## Optional terrain picking: (origin, dir) -> Vector3 hit or null. Without
+## it the camera picks against the flat y = 0 plane.
+var terrain_ray: Callable = Callable()
+## Optional terrain height (x, z) -> float for the look-at point.
+var height_at: Callable = Callable()
+
 var distance := 34.0
 var _target_distance := 34.0
 var _velocity := Vector2.ZERO
@@ -55,7 +61,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func focus(ground_point: Vector3) -> void:
-	position = Vector3(ground_point.x, 0.0, ground_point.z)
+	position = Vector3(ground_point.x, position.y, ground_point.z)
 	_velocity = Vector2.ZERO
 	_clamp_to_bounds()
 
@@ -65,6 +71,10 @@ func focus(ground_point: Vector3) -> void:
 func screen_to_ground(screen_pos: Vector2) -> Variant:
 	var origin := camera.project_ray_origin(screen_pos)
 	var normal := camera.project_ray_normal(screen_pos)
+	if terrain_ray.is_valid():
+		var hit: Variant = terrain_ray.call(origin, normal)
+		if hit != null:
+			return hit
 	return Plane(Vector3.UP, 0.0).intersects_ray(origin, normal)
 
 
@@ -101,6 +111,8 @@ func _pan_input() -> Vector2:
 func _clamp_to_bounds() -> void:
 	position.x = clampf(position.x, bounds.position.x, bounds.end.x)
 	position.z = clampf(position.z, bounds.position.y + 6.0, bounds.end.y)
+	# Look at the ground under the rig so hills do not swallow the view.
+	position.y = height_at.call(position.x, position.z) if height_at.is_valid() else 0.0
 
 
 func _place_camera() -> void:

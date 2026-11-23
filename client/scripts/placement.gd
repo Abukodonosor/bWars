@@ -11,8 +11,9 @@ const Fixed = preload("res://sim/fixed.gd")
 const GRID := 0.5
 
 
+## Snaps x/z to the grid; y keeps the ground height under the cursor.
 static func snap(ground: Vector3) -> Vector3:
-	return Vector3(snappedf(ground.x, GRID), 0.0, snappedf(ground.z, GRID))
+	return Vector3(snappedf(ground.x, GRID), ground.y, snappedf(ground.z, GRID))
 
 
 static func to_fixed(p: Vector3) -> Vector2i:

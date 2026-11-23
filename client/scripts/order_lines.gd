@@ -32,8 +32,8 @@ func _ready() -> void:
 	material_override = mat
 
 
-static func ground_height(_x: float, _z: float) -> float:
-	return 0.0
+static func ground_height(x: float, z: float) -> float:
+	return EntityViews.ground_y(x, z)
 
 
 func _process(_delta: float) -> void:

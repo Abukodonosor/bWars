@@ -14,6 +14,11 @@ const RING_OWN := Color("4dff5e")
 const RING_ENEMY := Color("ff4a3a")
 const RING_NEUTRAL := Color("ffd84a")
 
+## Terrain height at a world (x, z) point. Set by the game when a map with
+## heights is loaded; flat ground (0) otherwise. Everything that places things
+## on the ground (views, order lines, ghosts) goes through this one hook.
+static var height_at: Callable = Callable()
+
 var world: World
 var local_player := 0
 
@@ -29,7 +34,13 @@ static func player_color(owner: int) -> Color:
 
 
 static func to_3d(p: Vector2i) -> Vector3:
-	return Vector3(Fixed.to_float(p.x), 0.0, Fixed.to_float(p.y))
+	var x := Fixed.to_float(p.x)
+	var z := Fixed.to_float(p.y)
+	return Vector3(x, ground_y(x, z), z)
+
+
+static func ground_y(x: float, z: float) -> float:
+	return height_at.call(x, z) if height_at.is_valid() else 0.0
 
 
 ## Call right before world.step().
