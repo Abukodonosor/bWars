@@ -1,0 +1,31 @@
+{
+  "id": "queen_formic_spray",
+  "name": "Formic Spray",
+  "kind": "target",
+  "target": "point",
+  "range": 500,
+  "radius": 200,
+  "cooldown": 10,
+  "mana": 90,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 90,
+      "affects": "enemy",
+      "per_level": {
+        "amount": 55
+      }
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -2,
+      "duration": 8,
+      "affects": "enemy",
+      "per_level": {
+        "add": -1
+      }
+    }
+  ]
+}

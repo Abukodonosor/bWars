@@ -1,0 +1,21 @@
+{
+  "id": "queen_brood_call",
+  "name": "Brood Call",
+  "kind": "target",
+  "target": "point",
+  "range": 600,
+  "cooldown": 18,
+  "mana": 75,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "ant_broodling",
+      "count": 2,
+      "duration": 30,
+      "per_level": {
+        "count": 1
+      }
+    }
+  ]
+}

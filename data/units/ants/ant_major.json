@@ -1,0 +1,28 @@
+{
+  "id": "ant_major",
+  "name": "Major Ant",
+  "faction": "ants",
+  "tier": 2,
+  "hp": 780,
+  "armor": 4,
+  "speed": 260,
+  "attack": {
+    "dmg": 28,
+    "range": 100,
+    "cooldown": 1.5,
+    "targets": [
+      "ground"
+    ]
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "armored"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "abilities": []
+}

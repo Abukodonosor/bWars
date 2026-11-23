@@ -1,0 +1,23 @@
+{
+  "id": "ant_royal_altar",
+  "name": "Royal Altar",
+  "faction": "ants",
+  "tier": 1,
+  "hp": 800,
+  "armor": 3,
+  "cost": {
+    "food": 0,
+    "minerals": 180
+  },
+  "build_time": 50,
+  "produces": [
+    "hero_queen_ant"
+  ],
+  "mutates": [],
+  "requires": [
+    "ant_hive"
+  ],
+  "tags": [
+    "altar"
+  ]
+}

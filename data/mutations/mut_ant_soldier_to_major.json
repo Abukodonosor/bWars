@@ -1,0 +1,11 @@
+{
+  "id": "mut_ant_soldier_to_major",
+  "from_unit": "ant_soldier",
+  "building": "ant_caste_chamber",
+  "to_unit": "ant_major",
+  "cost": {
+    "food": 60,
+    "minerals": 120
+  },
+  "time": 25
+}

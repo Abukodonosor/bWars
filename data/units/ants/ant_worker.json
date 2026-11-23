@@ -1,0 +1,37 @@
+{
+  "id": "ant_worker",
+  "name": "Worker Ant",
+  "faction": "ants",
+  "tier": 1,
+  "hp": 120,
+  "armor": 0,
+  "speed": 270,
+  "attack": {
+    "dmg": 5,
+    "range": 90,
+    "cooldown": 1.5,
+    "targets": [
+      "ground"
+    ]
+  },
+  "tags": [
+    "ground",
+    "worker",
+    "builder",
+    "gatherer"
+  ],
+  "cost": {
+    "food": 50,
+    "minerals": 0
+  },
+  "build_time": 12,
+  "abilities": [],
+  "gather": {
+    "resources": [
+      "food",
+      "minerals"
+    ],
+    "carry": 5,
+    "gather_time": 2.0
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "queen_swarm_frenzy",
+  "name": "Swarm Frenzy",
+  "kind": "target",
+  "target": "self",
+  "radius": 900,
+  "cooldown": 150,
+  "mana": 200,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.4,
+      "duration": 15,
+      "affects": "ally"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.2,
+      "duration": 15,
+      "affects": "ally"
+    }
+  ]
+}

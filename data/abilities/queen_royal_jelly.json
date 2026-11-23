@@ -1,0 +1,22 @@
+{
+  "id": "queen_royal_jelly",
+  "name": "Royal Jelly",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally"
+  ],
+  "range": 500,
+  "cooldown": 12,
+  "mana": 70,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 200,
+      "per_level": {
+        "amount": 120
+      }
+    }
+  ]
+}

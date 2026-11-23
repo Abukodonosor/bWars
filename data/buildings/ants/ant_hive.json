@@ -1,0 +1,22 @@
+{
+  "id": "ant_hive",
+  "name": "Hive",
+  "faction": "ants",
+  "tier": 1,
+  "hp": 1500,
+  "armor": 5,
+  "cost": {
+    "food": 0,
+    "minerals": 350
+  },
+  "build_time": 90,
+  "produces": [
+    "ant_worker"
+  ],
+  "mutates": [],
+  "requires": [],
+  "tags": [
+    "townhall",
+    "dropoff"
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "ants",
+  "name": "Ants",
+  "description": "Swarm and economy: cheap fast workers, many mid-sized fighters.",
+  "resources": [
+    "food",
+    "minerals"
+  ],
+  "worker": "ant_worker",
+  "capital": "ant_rhino_beetle",
+  "start": {
+    "resources": {
+      "food": 200,
+      "minerals": 200
+    },
+    "buildings": [
+      "ant_hive"
+    ],
+    "units": [
+      {
+        "id": "ant_worker",
+        "count": 5
+      }
+    ]
+  },
+  "units": [
+    "ant_worker",
+    "ant_soldier",
+    "ant_spitter",
+    "ant_major",
+    "ant_rhino_beetle",
+    "ant_broodling"
+  ],
+  "buildings": [
+    "ant_hive",
+    "ant_chitin_forge",
+    "ant_venom_nest",
+    "ant_royal_altar",
+    "ant_caste_chamber",
+    "ant_beetle_pen"
+  ],
+  "mutations": [
+    "mut_ant_worker_to_soldier",
+    "mut_ant_worker_to_spitter",
+    "mut_ant_soldier_to_major",
+    "mut_ant_worker_to_rhino_beetle"
+  ],
+  "heroes": [
+    "hero_queen_ant"
+  ],
+  "species": [
+    "red_ants",
+    "yellow_ants"
+  ]
+}

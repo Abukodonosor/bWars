@@ -1,0 +1,21 @@
+{
+  "id": "ant_chitin_forge",
+  "name": "Chitin Forge",
+  "faction": "ants",
+  "tier": 1,
+  "hp": 700,
+  "armor": 3,
+  "cost": {
+    "food": 0,
+    "minerals": 140
+  },
+  "build_time": 40,
+  "produces": [],
+  "mutates": [
+    "mut_ant_worker_to_soldier"
+  ],
+  "requires": [
+    "ant_hive"
+  ],
+  "tags": []
+}

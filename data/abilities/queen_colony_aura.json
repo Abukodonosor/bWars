@@ -1,0 +1,20 @@
+{
+  "id": "queen_colony_aura",
+  "name": "Colony Aura",
+  "kind": "aura",
+  "radius": 800,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 1,
+      "affects": "ally",
+      "per_level": {
+        "add": 1
+      }
+    }
+  ]
+}

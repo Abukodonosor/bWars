@@ -1,0 +1,28 @@
+{
+  "id": "ant_spitter",
+  "name": "Spitter",
+  "faction": "ants",
+  "tier": 1,
+  "hp": 240,
+  "armor": 0,
+  "speed": 270,
+  "attack": {
+    "dmg": 15,
+    "range": 450,
+    "cooldown": 1.6,
+    "targets": [
+      "ground",
+      "air"
+    ]
+  },
+  "tags": [
+    "ground",
+    "ranged"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "abilities": []
+}

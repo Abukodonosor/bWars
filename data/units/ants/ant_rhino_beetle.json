@@ -1,0 +1,32 @@
+{
+  "id": "ant_rhino_beetle",
+  "name": "Rhino Beetle",
+  "faction": "ants",
+  "tier": 3,
+  "hp": 2200,
+  "armor": 6,
+  "speed": 220,
+  "attack": {
+    "dmg": 70,
+    "range": 150,
+    "cooldown": 2.5,
+    "targets": [
+      "ground"
+    ]
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "armored",
+    "siege",
+    "capital"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "abilities": [
+    "ant_beetle_charge"
+  ]
+}
