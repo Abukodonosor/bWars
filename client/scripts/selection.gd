@@ -10,6 +10,8 @@
 ## - Double-click / ctrl+click selects own units of the clicked type on screen.
 ## - Ctrl+N stores, Shift+N adds to, N recalls a control group.
 ## - Units that mutate keep their slot: the new unit replaces the old id.
+## - Tab cycles the active subgroup (one type at a time) for the portrait and
+##   type-specific buttons, as in SC2; shared orders still go to everyone.
 extends RefCounted
 
 const Entity = preload("res://sim/entity.gd")
@@ -24,6 +26,8 @@ var local_player: int
 var ids: Array[int] = []
 ## Group number -> Array[int].
 var groups: Dictionary = {}
+## Index into subgroup_types(); reset whenever the selection changes.
+var active_subgroup := 0
 
 
 func _init(sim_world: World, player: int) -> void:
@@ -171,6 +175,7 @@ func prune() -> void:
 		groups[n] = g
 	if kept.size() != ids.size():
 		ids = kept
+		active_subgroup = mini(active_subgroup, maxi(subgroup_types().size() - 1, 0))
 		changed.emit()
 
 
@@ -178,6 +183,48 @@ func _replace_ids(new_ids: Array[int]) -> void:
 	if new_ids == ids:
 		return
 	ids = new_ids.duplicate()
+	active_subgroup = 0
+	changed.emit()
+
+
+## Distinct types in the selection: units before buildings, then by type id,
+## so the order is stable no matter how the selection was built.
+func subgroup_types() -> Array[String]:
+	var units: Array[String] = []
+	var others: Array[String] = []
+	for id in ids:
+		var e: Entity = world.get_entity(id)
+		if e == null:
+			continue
+		var bucket := units if e.is_unit() else others
+		if not bucket.has(e.type_id):
+			bucket.append(e.type_id)
+	units.sort()
+	others.sort()
+	return units + others
+
+
+func active_type() -> String:
+	var types := subgroup_types()
+	return types[active_subgroup % types.size()] if not types.is_empty() else ""
+
+
+## Ids of the active subgroup, in selection order.
+func active_ids() -> Array[int]:
+	var t := active_type()
+	var out: Array[int] = []
+	for id in ids:
+		var e: Entity = world.get_entity(id)
+		if e != null and e.type_id == t:
+			out.append(id)
+	return out
+
+
+func cycle_subgroup(backwards: bool = false) -> void:
+	var n := subgroup_types().size()
+	if n < 2:
+		return
+	active_subgroup = posmod(active_subgroup + (-1 if backwards else 1), n)
 	changed.emit()
 
 
