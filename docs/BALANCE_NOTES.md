@@ -5,8 +5,10 @@ against, not tuned values. The goal of v0 is that the core loop works end to end
 factions feel different, not that they are balanced.
 
 ## Units and conventions
-- **Distances and speed** use WC3-style world units: 270 speed is "normal", melee range is 90-150,
-  ranged is 350-500. The sim loader should convert to fixed-point on load so the sim stays deterministic.
+- **Distances and speed** are in sim world units (a unit is about 0.5 radius, a building about 2.0), and speed is
+  in world units per second. This is WC3 scale divided by 100: speed 2.7 is "normal", melee range is
+  0.9-1.5, ranged is 3.5-5.0, and ability radius is 2-9. The sim loader converts to fixed-point so the
+  sim stays deterministic.
 - **Times** (`build_time`, mutation `time`, `cooldown`, `duration`) are in seconds; the sim converts to ticks.
 - **Armor** is assumed to work like WC3: each point reduces damage by about 6%, with diminishing returns.
   The table below uses `eHP = hp * (1 + 0.06 * armor)`.
@@ -26,24 +28,27 @@ factions feel different, not that they are balanced.
   comes from each entity's `faction` field, and the capital is the unit tagged `capital`.
 - `data/factions/species/<species>.json` is an overlay with `faction`, `color`, `add`, `remove` and
   `override`. Apply `remove`, then `add`, then `override`. A building whose `mutates[]` points at a removed
-  mutation drops that entry. The validator re-checks override values against the full entity schema, so a
-  nested object such as `attack` must be given in full.
+  mutation drops that entry. Overrides deep-merge objects and replace arrays and scalars, so
+  `attack: {dmg: 15}` alone is a valid patch.
+- Species-only content (e.g. `red_fire_spitter`, `yellow_tunnel_network`) is defined in the normal folders
+  with the base `faction`. Being listed in a species' `add` is what makes it species-only (rule agreed with
+  Agent A). There is no per-entity marker.
 - Hero ultimates have `"ultimate": true` on the ability, and the ultimate is always the 4th entry in
   `abilities` (unlocks at hero level 6). Ability scaling uses flat effect parameters: `<param>_per_level`
   is added for each level above 1 (e.g. `amount: 90, amount_per_level: 55`).
 
-## Fields still pending in schema/ (asked Agent A)
-These fields are in the data but the schemas don't accept them yet, so `tools/validate.py` currently fails on them:
-- `attack.targets` (`ground`/`air`): Bees are air, and Web Snare grounds flyers.
-- `unit.gather {resources[], carry, gather_time}` on workers: the economy loop.
+## Fields beyond the architecture sketch (agreed with Agent A, in schema/)
+- `attack.targets` (`ground`/`air`; omitted means ground only): Bees are air, and Web Snare grounds flyers.
+- `unit.gather {resources?, amount, time}` on workers. Our 5 per 2.0 s is deliberate; the sim's 1.0 s is
+  only a fallback for when `gather` is missing.
 - ability `max_level`, `target` (`unit`|`point`|`self`), `target_filter`, `trigger` (`on_attack`), `toggle`.
-- `building.produces` listing hero ids (altars train heroes).
-- faction `start {resources, buildings[], units[{id,count}]}`: `start_units` can't express a count or
-  starting resources.
-- unit/building `species`: marks species-only content, so the base faction doesn't also get it (or
-  Agent A adopts a rule instead).
+- `building.produces` may list hero ids (altars train heroes).
+- faction `start {resources, buildings[], units[{id,count}]}`. Town halls carry `tags: ["dropoff"]`,
+  which the sim reads.
 - Builders: any unit tagged `builder` can build any building in its resolved faction, so overlays don't
   need to patch a build list.
+
+`python3 tools/validate.py --data data` (Agent A's branch) passes on this data.
 
 ## Core loop (checked)
 A scratch checker resolved every variant (ants, red_ants, yellow_ants, spiders) and confirmed that:
@@ -90,17 +95,17 @@ Heroes: Queen Ant has 650 hp and 14.1 DPS at L1 and 1280 hp and 30 DPS at L10. M
   trade-off. The Major mutates from a Soldier instead of a Worker, so upgrading doesn't cost a second worker.
 - **Capitals are the most efficient units in the table, but they are gated.** They need the whole T3
   chain plus about 600-660 resources and more than 70 s of production. One Rhino Beetle or Tarantula
-  should beat about 4 T1 units of the same cost, and it is countered by kiting (speed 220-230).
+  should beat about 4 T1 units of the same cost, and it is countered by kiting (speed 2.2-2.3).
 - **Ants vs Spiders.** Ant workers are cheaper and faster (50f/12s vs 60f/14s), so ants expand and replace
   losses quicker. Spider units are fewer and tougher (Trapdoor 538 eHP vs Soldier 403 eHP) and get
   ambush bonuses: Burrow doubles the first strike, Great Web reveals the area and hides allies, and
   Egg Sac hatches after a delay. Spider costs are about 15-25% higher per fighter to pay for that.
-- **Red Ants** lose the Venom Nest/Spitter and get the Ember Nest/Fire Spitter: shorter range (350 vs 450)
+- **Red Ants** lose the Venom Nest/Spitter and get the Ember Nest/Fire Spitter: shorter range (3.5 vs 4.5)
   with a 6 DPS burn that doesn't stack. They are better at forcing fights and worse at sieging from range.
   Soldiers get +2 damage. Overall they hit harder in the early game with a weaker late-game poke.
 - **Yellow Ants** have workers that carry 6 instead of 5, which is about +20% income per trip. Workers also
-  move faster (300) but are more fragile (105 hp). Yellow loses the Major caste. Its T2 is the Tunnel
-  Network with the Runner raider (380 speed), and the Beetle Pen requires the Tunnel Network instead.
+  move faster (3.0) but are more fragile (105 hp). Yellow loses the Major caste. Its T2 is the Tunnel
+  Network with the Runner raider (3.8 speed), and the Beetle Pen requires the Tunnel Network instead.
   The +20% income is the biggest balance risk in v0. If it is too strong, reduce `carry` back to 5 and
   give a shorter `gather_time` (2.0 -> 1.8) instead.
 - **Heroes** cost 150f/300m. That is roughly 3-4 T1 fighters, the same ratio as WC3. Each hero has
