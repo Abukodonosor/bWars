@@ -147,6 +147,9 @@ python3 -m unittest discover -s tools/tests
 $G --headless --path client -s res://sim/tests/run_tests.gd       # sim, incl. map loading
 $G --headless --path client -s res://editor/tests/run_tests.gd    # editor: JSON IO, schema, history,
                                                                    # map IO/edit/undo, data edit round trips
+$G --headless --path client res://editor/tests/ui_smoke.tscn      # drives the real UI with synthetic
+                                                                   # mouse/keys: brush, undo, tunnels,
+                                                                   # box select, camps, data form, graph
 ```
 
 Screenshots (needs a display; writes `/tmp/bugwars/editor_*.png`):
