@@ -760,11 +760,13 @@ func _on_meta_edited(key: String, field: Control) -> void:
 
 
 func data_ids() -> Dictionary:
-	var ids := {"units": {}, "buildings": {}, "factions": {}, "tunnel_buildings": {}}
+	var ids := {"units": {}, "buildings": {}, "factions": {}, "tunnel_buildings": {}, "air_units": {}}
 	if repo == null:
 		return ids
 	for u: String in repo.ids("unit"):
 		ids["units"][u] = true
+		if repo.get_data("unit", u).get("movement") == "air":
+			ids["air_units"][u] = true
 	for b: String in repo.ids("building"):
 		ids["buildings"][b] = true
 		if repo.get_data("building", b).has("tunnel"):
