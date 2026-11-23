@@ -118,8 +118,22 @@ func _run() -> void:
 	print("map: box select, delete, undo")
 	var objects_before := _count_objects(doc)
 	await _key(KEY_Q)
-	var from := center + Vector2(-250, -150)
-	var to := center + Vector2(250, 150)
+	# Box around objects we can see, built from their screen positions so the
+	# test holds whatever framing the game camera uses.
+	var box := Rect2()
+	var picked := 0
+	var view_rect: Rect2 = view.get_global_rect().grow(-40)
+	for o: Dictionary in doc.map.doodads + doc.map.resources:
+		var sp := _screen_of(view, Vector2(o["x"], o["y"]))
+		if view_rect.has_point(sp) and not view.rig.camera.is_position_behind(Vector3(o["x"], 0, o["y"])):
+			box = Rect2(sp, Vector2.ZERO) if picked == 0 else box.expand(sp)
+			picked += 1
+			if picked >= 3:
+				break
+	check(picked > 0, "objects visible to box-select (%d)" % picked)
+	box = box.grow(12).intersection(view_rect)
+	var from := box.position
+	var to := box.end
 	await _move(from)
 	await _mouse(from, MOUSE_BUTTON_LEFT, true)
 	await _move((from + to) / 2.0)
