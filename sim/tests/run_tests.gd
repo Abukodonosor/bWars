@@ -9,6 +9,7 @@ const SUITES := [
 	preload("test_world.gd"),
 	preload("test_mutation.gd"),
 	preload("test_determinism.gd"),
+	preload("test_map.gd"),
 ]
 
 
