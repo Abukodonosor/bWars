@@ -48,17 +48,25 @@ const FALLBACK := {
 }
 
 ## Buildings: builder + size. Non-townhall buildings reuse the townhall look
-## smaller until they get their own models.
+## until they get their own models. Size 1.0 fills the default 2.0 footprint
+## radius; placeholders stay near it (sim footprint must match) but a little
+## smaller so the townhall still stands out. data/buildings is the source of
+## truth for ids: the model test fails when one is missing here.
 const BUILDINGS := {
 	"ant_hive": ["ant", 1.0],
 	"spider_nest": ["spider", 1.0],
-	"ant_beetle_pen": ["ant", 0.75], "ant_caste_chamber": ["ant", 0.7],
-	"ant_chitin_forge": ["ant", 0.75], "ant_royal_altar": ["ant", 0.65],
-	"ant_venom_nest": ["ant", 0.7], "red_ember_nest": ["ant", 0.7],
-	"yellow_tunnel_network": ["ant", 0.7],
-	"spider_ambush_burrow": ["spider", 0.65], "spider_brood_throne": ["spider", 0.8],
-	"spider_shrine": ["spider", 0.7], "spider_silk_loom": ["spider", 0.75],
-	"spider_venom_den": ["spider", 0.7],
+	"ant_beetle_pen": ["ant", 0.9], "ant_caste_chamber": ["ant", 0.85],
+	"ant_chitin_forge": ["ant", 0.9], "ant_royal_altar": ["ant", 0.85],
+	"ant_venom_nest": ["ant", 0.85], "red_ember_nest": ["ant", 0.85],
+	"yellow_tunnel_network": ["ant", 0.85], "yellow_tunnel_mouth": ["ant", 0.85],
+	"ant_fungus_garden": ["ant", 0.85], "ant_feeder": ["ant", 0.85],
+	"ant_evolution_tower": ["ant", 0.9],
+	"spider_ambush_burrow": ["spider", 0.85], "spider_brood_throne": ["spider", 0.9],
+	"spider_shrine": ["spider", 0.85], "spider_silk_loom": ["spider", 0.9],
+	"spider_venom_den": ["spider", 0.85], "spider_cocoon_larder": ["spider", 0.85],
+	"spider_feeder": ["spider", 0.85], "spider_evolution_tower": ["spider", 0.9],
+	# Neutral map tunnel (radius 1.5): untinted, belongs to nobody.
+	"neutral_burrow_entrance": ["neutral", 1.5],
 }
 
 ## Resource nodes. Agent C's model factory asks for "<kind>_node".
@@ -86,8 +94,11 @@ static func try_build(unit_id: String, team_color: Color, species := "") -> Node
 		return Structures.food_node() if RESOURCES[unit_id] == "food" else Structures.minerals_node()
 	if BUILDINGS.has(unit_id):
 		var b: Array = BUILDINGS[unit_id]
-		return Structures.ant_hive(team_color, b[1]) if b[0] == "ant" else Structures.spider_nest(
-				team_color, b[1])
+		match b[0]:
+			"ant": return Structures.ant_hive(team_color, b[1])
+			"spider": return Structures.spider_nest(team_color, b[1])
+			"neutral": return Structures.burrow(b[1])
+		return null
 	var spec := unit_spec(unit_id, species)
 	if spec.is_empty():
 		return null

@@ -163,6 +163,33 @@ static func spider_nest(team: Color, size := 1.0) -> Node3D:
 	return root
 
 
+## Neutral tunnel entrance: a low rocky ring around a dark shaft, no team
+## colour. `radius` is the sim footprint radius.
+static func burrow(radius: float) -> Node3D:
+	var root := Prop.new()
+	root.name = "Burrow"
+	var stone := Mat.matte(STONE.darkened(0.15), {"mottle_scale": 2.0, "mottling": 0.35})
+	var dirt := Mat.matte(DIRT_DARK, {"mottle_scale": 3.0})
+	var hole := Mat.matte(HOLE, {"rim": 0.0, "paint_gradient": 0.0})
+	var lip := PackedVector2Array([Vector2(radius, 0), Vector2(radius * 0.95, 0.25),
+		Vector2(radius * 0.75, 0.5), Vector2(radius * 0.55, 0.45), Vector2(radius * 0.5, 0.2)])
+	_part(root, _mesh("burrow_lip_%s" % radius, func(): return Kit.lathe(lip, 22, 0.22, 21)), dirt,
+			Vector3.ZERO)
+	# Flat dark disc slightly above ground: the shaft, without going below y=0.
+	_part(root, _mesh("burrow_shaft_%s" % radius, func(): return Kit.ellipsoid(
+			Vector3(radius * 0.56, 0.02, radius * 0.56), Callable(), 1.0)), hole, Vector3(0, 0.12, 0))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for i in 7:
+		var a := float(i) / 7 * TAU + rng.randf() * 0.4
+		var r := rng.randf_range(0.18, 0.32) * radius / 1.5
+		var rock := _part(root, _mesh("pebble", func(): return Kit.ellipsoid(Vector3(1, 0.6, 0.85),
+				Callable(), 0.6, 6, 8)), stone,
+				Vector3(cos(a), 0, sin(a)) * radius * 0.78 + Vector3(0, r * 0.55, 0))
+		rock.basis = Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * r)
+	return root
+
+
 static func food_node() -> Node3D:
 	var root := Prop.new()
 	root.name = "FoodNode"
