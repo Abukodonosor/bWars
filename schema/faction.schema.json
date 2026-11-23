@@ -15,8 +15,27 @@
       "$ref": "common.schema.json#/$defs/id_list"
     },
     "worker": { "$ref": "common.schema.json#/$defs/id" },
-    "start_units": { "$ref": "common.schema.json#/$defs/id_list" },
-    "start_buildings": { "$ref": "common.schema.json#/$defs/id_list" },
+    "start": {
+      "description": "What each player of this faction starts a melee match with.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "resources": { "$ref": "common.schema.json#/$defs/cost" },
+        "buildings": { "$ref": "common.schema.json#/$defs/id_list" },
+        "units": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "count"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "common.schema.json#/$defs/id" },
+              "count": { "$ref": "common.schema.json#/$defs/positive_int" }
+            }
+          }
+        }
+      }
+    },
     "heroes": { "$ref": "common.schema.json#/$defs/id_list" }
   }
 }

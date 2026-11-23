@@ -15,7 +15,10 @@
     "building": { "$ref": "common.schema.json#/$defs/id" },
     "to_unit": { "$ref": "common.schema.json#/$defs/id" },
     "cost": { "$ref": "common.schema.json#/$defs/cost" },
-    "time": { "$ref": "common.schema.json#/$defs/positive_number" },
+    "time": {
+      "description": "Seconds.",
+      "$ref": "common.schema.json#/$defs/positive_number"
+    },
     "requires": { "$ref": "common.schema.json#/$defs/id_list" }
   }
 }

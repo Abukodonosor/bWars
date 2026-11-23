@@ -15,12 +15,33 @@
     "hp": { "$ref": "common.schema.json#/$defs/positive_int" },
     "mana": { "$ref": "common.schema.json#/$defs/non_negative_int" },
     "armor": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-    "speed": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "speed": {
+      "description": "World units per second.",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
     "sight": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "radius": {
+      "description": "Footprint/contact radius in world units. Sim default 0.5.",
+      "$ref": "common.schema.json#/$defs/positive_number"
+    },
     "attack": { "$ref": "common.schema.json#/$defs/attack" },
+    "gather": {
+      "description": "Harvesting for workers: amount carried per trip, time in seconds to harvest it, resources it can gather (default: all of its faction's). Sim default for units tagged worker: 5 per 1.0s.",
+      "type": "object",
+      "required": ["amount", "time"],
+      "additionalProperties": false,
+      "properties": {
+        "resources": { "$ref": "common.schema.json#/$defs/id_list" },
+        "amount": { "$ref": "common.schema.json#/$defs/positive_int" },
+        "time": { "$ref": "common.schema.json#/$defs/positive_number" }
+      }
+    },
     "tags": { "$ref": "common.schema.json#/$defs/id_list" },
     "abilities": { "$ref": "common.schema.json#/$defs/id_list" },
     "cost": { "$ref": "common.schema.json#/$defs/cost" },
-    "build_time": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+    "build_time": {
+      "description": "Seconds.",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    }
   }
 }

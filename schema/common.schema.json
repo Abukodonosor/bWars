@@ -59,7 +59,14 @@
       "properties": {
         "dmg": { "$ref": "#/$defs/non_negative_number" },
         "range": { "$ref": "#/$defs/non_negative_number" },
-        "cooldown": { "$ref": "#/$defs/positive_number" }
+        "cooldown": { "$ref": "#/$defs/positive_number" },
+        "targets": {
+          "description": "Layers this attack can hit. Omitted means ground only.",
+          "type": "array",
+          "items": { "enum": ["ground", "air"] },
+          "minItems": 1,
+          "uniqueItems": true
+        }
       }
     }
   }

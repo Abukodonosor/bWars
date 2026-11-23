@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "species.schema.json",
   "title": "Species overlay",
-  "description": "Overlay on a base faction (e.g. Red Ants on ants). add/remove list ids of entities defined in normal data files; override patches fields of existing entities by id (id and faction cannot be overridden).",
+  "description": "Overlay on a base faction (e.g. Red Ants on ants). add lists ids of entities defined in normal data files; anything listed in some species' add is species-only and is NOT part of the base faction. remove drops base entities for this species. override patches existing entities by id: objects deep-merge, arrays and scalars replace; id and faction cannot be overridden.",
   "type": "object",
   "required": ["id", "faction", "name"],
   "additionalProperties": false,
