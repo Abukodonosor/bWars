@@ -80,6 +80,13 @@ sets it explicitly so the editor shows it.
   (Spitter, Fire Spitter, Weaver, Widow) and the Matriarch already have `attack.targets: ["ground","air"]`,
   so both factions have anti-air ready for Bees. Melee units stay ground only.
 
+- **Neutral map tunnels** (`neutral_burrow_entrance`, added for Agent E's skirmish map): faction `neutral`,
+  placed by the map in linked pairs, so players can't build it. `travel_time: 3`, `capacity: 0` (unlimited).
+  Unlimited is fine here, unlike Yellow's tunnels: both exits are fixed, visible on the map and the same
+  for both players, so an army coming through can be scouted and camped. Yellow's tunnels can be dug
+  anywhere, which is why they are capped at 6. It is tagged `invulnerable` so map tunnels can't be
+  destroyed. hp 800 / armor 5 only apply if the sim doesn't support that tag.
+
 ## Layout and ids
 - One entity per file, and the filename equals the `id`. All ids are global and lowercase snake_case.
   The file's type comes from its nearest folder (`units/`, `buildings/`, `mutations/`, `heroes/`,
