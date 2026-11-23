@@ -18,6 +18,8 @@ const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
 
 var data: GameData
+## Match setting, not data: the hard ceiling on supply cap (WC3: 100).
+var max_supply: int = 100
 var tick: int = 0
 var rng: Rng
 var queue := CommandQueue.new()
@@ -142,13 +144,13 @@ func supply_used(player: int) -> int:
 	return total
 
 
-## Supply cap from a player's buildings.
+## Supply cap from a player's buildings, clamped to the match's max_supply.
 func supply_cap(player: int) -> int:
 	var total := 0
 	for e in _entities:
 		if e.alive and e.kind == Entity.Kind.BUILDING and e.owner == player:
 			total += data.buildings[e.type_id].supply
-	return total
+	return mini(total, max_supply)
 
 
 ## Mutations running inside a building, oldest first:

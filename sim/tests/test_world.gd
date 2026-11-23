@@ -104,6 +104,16 @@ func test_spawn_faction_start() -> void:
 	check_eq(w.players[1], {"food": 200, "minerals": 100}, "start resources")
 
 
+func test_supply_cap_is_clamped_by_match_setting() -> void:
+	var w := H.make_world(1)
+	w.data.buildings["ant_hive"].supply = 60
+	check_eq(w.supply_cap(0), 60, "one hive")
+	w.spawn_building("ant_hive", 0, H.at(-20, -20))
+	check_eq(w.supply_cap(0), 100, "two hives clamp to max_supply")
+	w.max_supply = 150
+	check_eq(w.supply_cap(0), 120, "raised max")
+
+
 func test_non_gatherer_cannot_gather() -> void:
 	var w := H.make_world(1)
 	var soldier := w.spawn_unit("ant_soldier", 0, H.at(0, 6))
