@@ -1,0 +1,27 @@
+{
+  "id": "ant_soldier",
+  "name": "Soldier Ant",
+  "faction": "ants",
+  "tier": 1,
+  "hp": 360,
+  "armor": 2,
+  "speed": 2.8,
+  "attack": {
+    "dmg": 13,
+    "range": 0.9,
+    "cooldown": 1.2,
+    "targets": [
+      "ground"
+    ]
+  },
+  "tags": [
+    "ground",
+    "melee"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "abilities": []
+}

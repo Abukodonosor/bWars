@@ -1,0 +1,11 @@
+{
+  "id": "mut_ant_worker_to_rhino_beetle",
+  "from_unit": "ant_worker",
+  "building": "ant_beetle_pen",
+  "to_unit": "ant_rhino_beetle",
+  "cost": {
+    "food": 200,
+    "minerals": 350
+  },
+  "time": 60
+}

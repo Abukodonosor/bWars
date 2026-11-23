@@ -1,0 +1,28 @@
+{
+  "id": "ants",
+  "name": "Ants",
+  "description": "Swarm and economy: cheap fast workers, many mid-sized fighters.",
+  "resources": [
+    "food",
+    "minerals"
+  ],
+  "worker": "ant_worker",
+  "start": {
+    "resources": {
+      "food": 200,
+      "minerals": 200
+    },
+    "buildings": [
+      "ant_hive"
+    ],
+    "units": [
+      {
+        "id": "ant_worker",
+        "count": 5
+      }
+    ]
+  },
+  "heroes": [
+    "hero_queen_ant"
+  ]
+}

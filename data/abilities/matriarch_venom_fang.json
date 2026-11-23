@@ -1,0 +1,29 @@
+{
+  "id": "matriarch_venom_fang",
+  "name": "Venom Fang",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 4.5,
+  "cooldown": 8,
+  "mana": 60,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 15,
+      "duration": 8,
+      "affects": "enemy",
+      "dps_per_level": 10
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.7,
+      "duration": 8,
+      "affects": "enemy"
+    }
+  ]
+}

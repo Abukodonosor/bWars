@@ -1,0 +1,30 @@
+{
+  "id": "red_fire_spitter",
+  "name": "Fire Spitter",
+  "faction": "ants",
+  "tier": 1,
+  "hp": 240,
+  "armor": 0,
+  "speed": 2.8,
+  "attack": {
+    "dmg": 12,
+    "range": 3.5,
+    "cooldown": 1.4,
+    "targets": [
+      "ground",
+      "air"
+    ]
+  },
+  "tags": [
+    "ground",
+    "ranged"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "abilities": [
+    "red_burning_venom"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "mut_spider_spiderling_to_weaver",
+  "from_unit": "spider_spiderling",
+  "building": "spider_silk_loom",
+  "to_unit": "spider_weaver",
+  "cost": {
+    "food": 50,
+    "minerals": 70
+  },
+  "time": 20
+}

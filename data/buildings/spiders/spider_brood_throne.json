@@ -1,0 +1,21 @@
+{
+  "id": "spider_brood_throne",
+  "name": "Brood Throne",
+  "faction": "spiders",
+  "tier": 3,
+  "hp": 1250,
+  "armor": 5,
+  "cost": {
+    "food": 100,
+    "minerals": 330
+  },
+  "build_time": 80,
+  "produces": [],
+  "mutates": [
+    "mut_spider_spiderling_to_giant_tarantula"
+  ],
+  "requires": [
+    "spider_venom_den"
+  ],
+  "tags": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "spider_giant_tarantula",
+  "name": "Giant Tarantula",
+  "faction": "spiders",
+  "tier": 3,
+  "hp": 2600,
+  "armor": 5,
+  "speed": 2.3,
+  "attack": {
+    "dmg": 80,
+    "range": 1.2,
+    "cooldown": 2.4,
+    "targets": [
+      "ground"
+    ]
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "armored",
+    "siege",
+    "capital"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "abilities": [
+    "spider_tarantula_stomp"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "spider_neurotoxin",
+  "name": "Neurotoxin",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 8,
+      "duration": 4,
+      "affects": "enemy",
+      "stacks": false
+    }
+  ]
+}

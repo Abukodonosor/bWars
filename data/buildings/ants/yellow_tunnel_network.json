@@ -1,0 +1,21 @@
+{
+  "id": "yellow_tunnel_network",
+  "name": "Tunnel Network",
+  "faction": "ants",
+  "tier": 2,
+  "hp": 850,
+  "armor": 3,
+  "cost": {
+    "food": 50,
+    "minerals": 200
+  },
+  "build_time": 55,
+  "produces": [],
+  "mutates": [
+    "mut_yellow_worker_to_runner"
+  ],
+  "requires": [
+    "ant_chitin_forge"
+  ],
+  "tags": []
+}

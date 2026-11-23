@@ -1,0 +1,29 @@
+{
+  "id": "ant_beetle_charge",
+  "name": "Beetle Charge",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy",
+    "ground"
+  ],
+  "range": 7.0,
+  "cooldown": 25,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dash"
+    },
+    {
+      "type": "damage",
+      "amount": 150,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 1.0,
+      "affects": "enemy"
+    }
+  ]
+}

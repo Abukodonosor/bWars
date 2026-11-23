@@ -1,0 +1,39 @@
+{
+  "id": "hero_matriarch_spider",
+  "name": "Matriarch Spider",
+  "faction": "spiders",
+  "cost": {
+    "food": 150,
+    "minerals": 300
+  },
+  "build_time": 55,
+  "max_level": 10,
+  "base_stats": {
+    "hp": 575,
+    "mana": 330,
+    "armor": 2,
+    "speed": 2.8,
+    "attack": {
+      "dmg": 26,
+      "range": 4.0,
+      "cooldown": 1.8,
+      "targets": [
+        "ground",
+        "air"
+      ]
+    }
+  },
+  "per_level": {
+    "hp": 60,
+    "mana": 30,
+    "dmg": 3,
+    "armor": 0.4
+  },
+  "abilities": [
+    "matriarch_web_snare",
+    "matriarch_venom_fang",
+    "matriarch_egg_sac",
+    "matriarch_great_web"
+  ],
+  "aura": "matriarch_ambush_aura"
+}

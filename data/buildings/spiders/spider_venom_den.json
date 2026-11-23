@@ -1,0 +1,21 @@
+{
+  "id": "spider_venom_den",
+  "name": "Venom Den",
+  "faction": "spiders",
+  "tier": 2,
+  "hp": 900,
+  "armor": 3,
+  "cost": {
+    "food": 50,
+    "minerals": 230
+  },
+  "build_time": 60,
+  "produces": [],
+  "mutates": [
+    "mut_spider_spiderling_to_widow"
+  ],
+  "requires": [
+    "spider_silk_loom"
+  ],
+  "tags": []
+}

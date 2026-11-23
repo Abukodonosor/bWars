@@ -1,0 +1,11 @@
+{
+  "id": "mut_ant_worker_to_spitter",
+  "from_unit": "ant_worker",
+  "building": "ant_venom_nest",
+  "to_unit": "ant_spitter",
+  "cost": {
+    "food": 40,
+    "minerals": 70
+  },
+  "time": 18
+}

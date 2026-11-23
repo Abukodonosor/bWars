@@ -1,0 +1,11 @@
+{
+  "id": "mut_spider_spiderling_to_trapdoor",
+  "from_unit": "spider_spiderling",
+  "building": "spider_ambush_burrow",
+  "to_unit": "spider_trapdoor",
+  "cost": {
+    "food": 60,
+    "minerals": 80
+  },
+  "time": 22
+}

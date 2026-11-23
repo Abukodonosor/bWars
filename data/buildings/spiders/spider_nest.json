@@ -1,0 +1,22 @@
+{
+  "id": "spider_nest",
+  "name": "Nest",
+  "faction": "spiders",
+  "tier": 1,
+  "hp": 1700,
+  "armor": 5,
+  "cost": {
+    "food": 0,
+    "minerals": 380
+  },
+  "build_time": 95,
+  "produces": [
+    "spider_spiderling"
+  ],
+  "mutates": [],
+  "requires": [],
+  "tags": [
+    "townhall",
+    "dropoff"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "matriarch_great_web",
+  "name": "Great Web",
+  "kind": "target",
+  "ultimate": true,
+  "target": "point",
+  "range": 8.0,
+  "radius": 5.0,
+  "cooldown": 160,
+  "mana": 225,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.4,
+      "duration": 12,
+      "affects": "enemy"
+    },
+    {
+      "type": "reveal",
+      "duration": 12,
+      "affects": "enemy"
+    },
+    {
+      "type": "stealth",
+      "duration": 12,
+      "affects": "ally",
+      "condition": "idle"
+    }
+  ]
+}

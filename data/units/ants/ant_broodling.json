@@ -1,0 +1,28 @@
+{
+  "id": "ant_broodling",
+  "name": "Broodling",
+  "faction": "ants",
+  "tier": 1,
+  "hp": 150,
+  "armor": 0,
+  "speed": 3.0,
+  "attack": {
+    "dmg": 8,
+    "range": 0.9,
+    "cooldown": 1.0,
+    "targets": [
+      "ground"
+    ]
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "summoned"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "abilities": []
+}

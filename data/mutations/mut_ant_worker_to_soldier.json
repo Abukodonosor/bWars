@@ -1,0 +1,11 @@
+{
+  "id": "mut_ant_worker_to_soldier",
+  "from_unit": "ant_worker",
+  "building": "ant_chitin_forge",
+  "to_unit": "ant_soldier",
+  "cost": {
+    "food": 40,
+    "minerals": 50
+  },
+  "time": 16
+}

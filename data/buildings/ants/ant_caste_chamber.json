@@ -1,0 +1,21 @@
+{
+  "id": "ant_caste_chamber",
+  "name": "Caste Chamber",
+  "faction": "ants",
+  "tier": 2,
+  "hp": 900,
+  "armor": 4,
+  "cost": {
+    "food": 50,
+    "minerals": 220
+  },
+  "build_time": 60,
+  "produces": [],
+  "mutates": [
+    "mut_ant_soldier_to_major"
+  ],
+  "requires": [
+    "ant_chitin_forge"
+  ],
+  "tags": []
+}

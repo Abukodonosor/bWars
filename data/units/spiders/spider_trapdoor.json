@@ -1,0 +1,29 @@
+{
+  "id": "spider_trapdoor",
+  "name": "Trapdoor Spider",
+  "faction": "spiders",
+  "tier": 1,
+  "hp": 480,
+  "armor": 2,
+  "speed": 2.9,
+  "attack": {
+    "dmg": 22,
+    "range": 0.9,
+    "cooldown": 1.6,
+    "targets": [
+      "ground"
+    ]
+  },
+  "tags": [
+    "ground",
+    "melee"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "abilities": [
+    "spider_burrow"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "spiders",
+  "name": "Spiders",
+  "description": "Webs and ambush: fewer, tougher units that win by picking the fight.",
+  "resources": [
+    "food",
+    "minerals"
+  ],
+  "worker": "spider_spiderling",
+  "start": {
+    "resources": {
+      "food": 200,
+      "minerals": 200
+    },
+    "buildings": [
+      "spider_nest"
+    ],
+    "units": [
+      {
+        "id": "spider_spiderling",
+        "count": 5
+      }
+    ]
+  },
+  "heroes": [
+    "hero_matriarch_spider"
+  ]
+}

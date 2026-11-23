@@ -1,0 +1,23 @@
+{
+  "id": "spider_shrine",
+  "name": "Matriarch Shrine",
+  "faction": "spiders",
+  "tier": 1,
+  "hp": 800,
+  "armor": 3,
+  "cost": {
+    "food": 0,
+    "minerals": 180
+  },
+  "build_time": 50,
+  "produces": [
+    "hero_matriarch_spider"
+  ],
+  "mutates": [],
+  "requires": [
+    "spider_nest"
+  ],
+  "tags": [
+    "altar"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "ant_beetle_pen",
+  "name": "Beetle Pen",
+  "faction": "ants",
+  "tier": 3,
+  "hp": 1200,
+  "armor": 5,
+  "cost": {
+    "food": 100,
+    "minerals": 320
+  },
+  "build_time": 80,
+  "produces": [],
+  "mutates": [
+    "mut_ant_worker_to_rhino_beetle"
+  ],
+  "requires": [
+    "ant_caste_chamber"
+  ],
+  "tags": []
+}

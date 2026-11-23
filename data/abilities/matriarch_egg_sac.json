@@ -1,0 +1,20 @@
+{
+  "id": "matriarch_egg_sac",
+  "name": "Egg Sac",
+  "kind": "target",
+  "target": "point",
+  "range": 4.0,
+  "cooldown": 20,
+  "mana": 90,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "spider_hatchling",
+      "count": 2,
+      "delay": 4,
+      "duration": 40,
+      "count_per_level": 1
+    }
+  ]
+}

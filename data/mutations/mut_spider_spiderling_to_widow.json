@@ -1,0 +1,11 @@
+{
+  "id": "mut_spider_spiderling_to_widow",
+  "from_unit": "spider_spiderling",
+  "building": "spider_venom_den",
+  "to_unit": "spider_widow",
+  "cost": {
+    "food": 80,
+    "minerals": 140
+  },
+  "time": 28
+}
