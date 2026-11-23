@@ -11,7 +11,8 @@ func test_loads_fixtures() -> void:
 	check_eq(data.units.size(), 2, "units")
 	check_eq(data.buildings.size(), 2, "buildings")
 	check_eq(data.mutations.size(), 1, "mutations")
-	check_eq(data.skipped.size(), 1, "faction file skipped, not an error")
+	check_eq(data.factions.size(), 1, "factions")
+	check(data.skipped.is_empty(), "nothing skipped: %s" % [data.skipped])
 
 
 func test_normalises_units() -> void:
@@ -26,6 +27,27 @@ func test_normalises_units() -> void:
 	var m = data.mutations["ant_worker_to_soldier"]
 	check_eq(m.ticks, 5 * Fixed.TICK_RATE, "mutation seconds -> ticks")
 	check_eq(m.cost, {"food": 75, "minerals": 50}, "mutation cost")
+
+
+func test_display_stats_and_supply_defaults() -> void:
+	var data := H.fixture_data()
+	var s = data.units["ant_soldier"]
+	check_eq(s.name, "ant_soldier", "name falls back to id")
+	check_eq(s.armor, 2, "armor")
+	check_eq(s.attack_damage, 8, "attack damage")
+	check_eq(s.attack_range, Fixed.from_float(0.5), "attack range fixed-point")
+	check_eq(s.attack_cooldown_ticks, Fixed.seconds_to_ticks(1.2), "cooldown ticks")
+	check_eq(s.supply, 1, "units default to 1 supply")
+	check_eq(data.buildings["ant_hive"].supply, 0, "buildings default to no supply")
+
+
+func test_faction_start() -> void:
+	var data := H.fixture_data()
+	var f = data.factions["ants"]
+	check_eq(f.worker, "ant_worker", "worker")
+	check_eq(f.start_resources, {"food": 200, "minerals": 100}, "start resources")
+	check_eq(f.start_buildings, ["ant_hive"] as Array[String], "start buildings")
+	check_eq(f.start_units, [{"id": "ant_worker", "count": 4}] as Array[Dictionary], "start units")
 
 
 func test_dropoff_comes_from_tag() -> void:

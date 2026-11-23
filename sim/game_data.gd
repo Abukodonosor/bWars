@@ -7,8 +7,18 @@ extends RefCounted
 
 class UnitDef:
 	var id: String
+	## Display name; falls back to the id.
+	var name: String
 	var faction: String
 	var hp: int
+	var armor: int = 0
+	## Supply this unit uses (data field optional, default 1).
+	var supply: int = 1
+	## 0 when the unit has no attack.
+	var attack_damage: int = 0
+	## Fixed-point.
+	var attack_range: int = 0
+	var attack_cooldown_ticks: int = 0
 	## Fixed-point units per tick.
 	var speed: int
 	var radius: int
@@ -30,8 +40,12 @@ class UnitDef:
 
 class BuildingDef:
 	var id: String
+	var name: String
 	var faction: String
 	var hp: int
+	var armor: int = 0
+	## Supply cap this building provides (data field optional, default 0).
+	var supply: int = 0
 	var radius: int
 	var tags: Array[String] = []
 
@@ -53,6 +67,17 @@ class MutationDef:
 	var ticks: int
 
 
+## What a player starts a match with. Read from the faction file's "start".
+class FactionDef:
+	var id: String
+	var name: String
+	var worker: String
+	var start_resources: Dictionary = {}
+	var start_buildings: Array[String] = []
+	## [{"id": unit_id, "count": n}, ...]
+	var start_units: Array[Dictionary] = []
+
+
 ## Building tag that marks a resource drop-off (hive, nest).
 const TAG_DROPOFF := "dropoff"
 ## Unit tag for gatherers / mutation material.
@@ -61,6 +86,7 @@ const TAG_WORKER := "worker"
 var units: Dictionary = {}       # id -> UnitDef
 var buildings: Dictionary = {}   # id -> BuildingDef
 var mutations: Dictionary = {}   # id -> MutationDef
+var factions: Dictionary = {}    # id -> FactionDef
 ## Load/validation problems. A non-empty list means the data must not be used.
 var errors: Array[String] = []
 ## Files skipped because their type is not simulated yet (heroes, maps, ...).
