@@ -26,6 +26,8 @@ const OrderLines = preload("res://scripts/order_lines.gd")
 const CombatFx = preload("res://scripts/combat_fx.gd")
 const MapData = preload("res://sim/map_data.gd")
 const MapSetup = preload("res://sim/map_setup.gd")
+const TerrainGrid = preload("res://sim/terrain_grid.gd")
+const MinimapTerrain = preload("res://editor/map/minimap.gd")
 # Map rendering, sandbox setup and the placeholder AI come from the editor
 # (Agent E) so the editor's playtest and the game stay identical. The AI is
 # swapped for sim/ai/ (Agent F) once that lands, behind the same think().
@@ -115,6 +117,8 @@ func _ready() -> void:
 	add_child(combat_fx)
 	camera_rig.focus(start_focus)
 	hud.setup(world, LOCAL_PLAYER, views, camera_rig)
+	if map != null:
+		hud.minimap.terrain = ImageTexture.create_from_image(MinimapTerrain.terrain_image(map))
 	hud.command_card.species = species[LOCAL_PLAYER]
 	hud.action_pressed.connect(_on_card_action)
 	hud.tile_clicked.connect(_on_tile_clicked)
@@ -173,6 +177,8 @@ func _setup_map_match(data: GameData, path: String) -> String:
 			map = null
 			return "unknown faction '%s'" % factions[p]
 	world = World.new(data, int(opts["seed"]), maxi(map.players, 2))
+	# Water and cliffs block ground units; tunnels need diggable ground.
+	TerrainGrid.apply(world, map)
 	var res := MapSetup.populate(world, map, factions, MapSetup.read_faction_starts(DataLoader.default_data_dir()))
 	for e: String in res["errors"]:
 		push_warning("map: %s" % e)

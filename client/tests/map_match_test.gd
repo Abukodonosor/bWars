@@ -49,6 +49,14 @@ func _run() -> void:
 	var entrances: Array = w.entities().filter(func(e: Entity) -> bool: return e.type_id == "neutral_burrow_entrance")
 	check(entrances.size() == 2 and entrances[0].linked_to == entrances[1].id and entrances[1].linked_to == entrances[0].id,
 		"map tunnel pair (tunnel_id / linked_to) is linked in the sim")
+	check(g.hud.minimap.terrain != null, "minimap shows the map's terrain")
+	var water := Vector2i(-1, -1)
+	for y in g.map.height:
+		for x in g.map.width:
+			var c := Vector2((x + 0.5) * g.map.cell_size, (y + 0.5) * g.map.cell_size)
+			if water.x < 0 and not g.map.is_passable(c, "ground"):
+				water = Vector2i(int(c.x * 1000), int(c.y * 1000))
+	check(water.x >= 0 and not w.ground_passable(water), "the sim knows where water is (from the map)")
 	var creeps: Array = w.entities().filter(func(e: Entity) -> bool: return e.owner == -1 and e.is_unit())
 	check(not creeps.is_empty(), "neutral creeps from the map are spawned (%d)" % creeps.size())
 

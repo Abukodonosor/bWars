@@ -17,6 +17,9 @@ var world: World
 var camera_rig: Node3D
 var local_player := 0
 var selected: Array[int] = []
+## Map terrain (one pixel per cell, from the editor's minimap); null draws
+## the plain demo ground.
+var terrain: Texture2D
 
 var _dragging := false
 
@@ -56,11 +59,14 @@ func to_map(p: Vector3) -> Vector2:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("2a3217"))
-	# Soft terrain mottling so the map does not read as a flat placeholder.
-	for i in 6:
-		var c := Vector2(fposmod(i * 71.3, size.x), fposmod(i * 43.7 + 30, size.y))
-		draw_circle(c, size.x * 0.12, Color(0.22, 0.27, 0.12, 0.6))
+	if terrain != null:
+		draw_texture_rect(terrain, Rect2(Vector2.ZERO, size), false)
+	else:
+		draw_rect(Rect2(Vector2.ZERO, size), Color("2a3217"))
+		# Soft terrain mottling so the demo ground does not read as flat.
+		for i in 6:
+			var c := Vector2(fposmod(i * 71.3, size.x), fposmod(i * 43.7 + 30, size.y))
+			draw_circle(c, size.x * 0.12, Color(0.22, 0.27, 0.12, 0.6))
 	if world == null:
 		return
 	for e in world.entities():
