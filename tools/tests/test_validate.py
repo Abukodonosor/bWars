@@ -271,6 +271,21 @@ class SimFieldsTest(PackTestCase):
         self.unit("ant_soldier")["attack"]["targets"] = ["water"]
         self.assertError("'water' is not one of ['ground', 'air']")
 
+    def test_supply_fields(self):
+        self.unit("ant_soldier")["supply"] = 2
+        self.pack["buildings/ant_hive.json"]["supply"] = 10
+        self.assertValid()
+
+    def test_hero_supply(self):
+        self.pack["heroes/queen_ant.json"]["supply"] = 4
+        self.assertValid()
+        self.pack["heroes/queen_ant.json"]["supply"] = -1
+        self.assertError("$.supply: -1 is less than minimum 0")
+
+    def test_supply_cannot_be_negative(self):
+        self.pack["buildings/ant_hive.json"]["supply"] = -10
+        self.assertError("$.supply: -10 is less than minimum 0")
+
     def test_gather_needs_positive_amount(self):
         self.unit("ant_worker")["gather"]["amount"] = 0
         self.assertError("$.gather.amount: 0 is less than minimum 1")
