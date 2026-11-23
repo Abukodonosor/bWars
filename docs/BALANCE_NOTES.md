@@ -38,7 +38,7 @@ sets it explicitly so the editor shows it.
 - **Higher tiers pack more power into each supply.** This is the same trade-off as the mutation economy:
   with a supply cap, a Major (2) beats two Soldiers (2) on value per supply even though it costs more.
 - **Summons use 0 supply**, as in WC3, so the Queen and Matriarch summons never block production.
-- **Heroes have no supply field yet.** In WC3 a hero costs 5 food. I'd like 4 per hero; asked Agent A.
+- **Heroes use 4 supply**, slightly less than WC3's 5 food, because our caps are smaller (Hive 10).
 - **Upkeep**: there is no upkeep yet. With a supply cap, WC3-style upkeep tiers (income penalty above
   X supply) can be added later as a sim rule without data changes.
 
