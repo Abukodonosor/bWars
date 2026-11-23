@@ -101,5 +101,6 @@ func _draw() -> void:
 	var label: String = get_meta("label", "")
 	draw_string(font, Vector2(0, size.y - 6), label, HORIZONTAL_ALIGNMENT_CENTER, size.x, 11, col)
 	if not hotkey.is_empty():
-		draw_rect(Rect2(3, 3, 15, 15), Color(0, 0, 0, 0.55))
-		draw_string(font, Vector2(3, 15), hotkey, HORIZONTAL_ALIGNMENT_CENTER, 15, 12, accent)
+		var w := maxf(15.0, font.get_string_size(hotkey, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 6.0)
+		draw_rect(Rect2(3, 3, w, 15), Color(0, 0, 0, 0.55))
+		draw_string(font, Vector2(3, 15), hotkey, HORIZONTAL_ALIGNMENT_CENTER, w, 12, accent)

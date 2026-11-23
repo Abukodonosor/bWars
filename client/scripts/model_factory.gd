@@ -72,10 +72,14 @@ static func shadow_blob(radius: float) -> MeshInstance3D:
 	return mi
 
 
-## Height of the model's bounding box, for health bar and portrait placement.
+## Height of the model's bounding box, for health bar placement.
 static func model_height(model: Node3D) -> float:
-	var aabb := _merged_aabb(model, Transform3D.IDENTITY)
-	return maxf(aabb.end.y, 0.5)
+	return maxf(model_aabb(model).end.y, 0.5)
+
+
+## Bounding box of all meshes under the model, in the model's space.
+static func model_aabb(model: Node3D) -> AABB:
+	return _merged_aabb(model, Transform3D.IDENTITY)
 
 
 static func _from_library(type_id: String, team_color: Color) -> Node3D:

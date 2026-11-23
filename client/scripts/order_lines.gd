@@ -10,7 +10,9 @@ const OrderPaths = preload("res://scripts/order_paths.gd")
 const EntityViews = preload("res://scripts/entity_views.gd")
 
 const LIFT := 0.08
-const MARKER_RADIUS := 0.3
+const MARKER_RADIUS := 0.32
+## Ribbon half-width in world units; GL lines are 1 px and vanish at RTS range.
+const HALF_WIDTH := 0.07
 
 var world: World
 var views: Node3D
@@ -26,7 +28,7 @@ func _ready() -> void:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.vertex_color_use_as_albedo = true
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.no_depth_test = false
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material_override = mat
 
 
@@ -46,7 +48,7 @@ func _process(_delta: float) -> void:
 		if pts.size() < 2:
 			continue
 		if not any:
-			_mesh.surface_begin(Mesh.PRIMITIVE_LINES)
+			_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 			any = true
 		var start: Variant = views.interpolated_position(id)
 		var prev: Vector3 = start if start != null else EntityViews.to_3d(pts[0]["pos"])
@@ -61,23 +63,37 @@ func _process(_delta: float) -> void:
 		_mesh.surface_end()
 
 
-## Split into short pieces so the line can follow terrain height later.
+## A flat ribbon split into short pieces so it can follow terrain height.
 func _segment(a: Vector3, b: Vector3, col: Color) -> void:
-	var pieces := maxi(1, int(a.distance_to(b) / 2.0))
+	var dir := Vector3(b.x - a.x, 0, b.z - a.z)
+	if dir.length_squared() < 0.0001:
+		return
+	var side := Vector3(-dir.z, 0, dir.x).normalized() * HALF_WIDTH
+	var pieces := maxi(1, int(dir.length() / 2.0))
 	for i in pieces:
 		var p0 := a.lerp(b, float(i) / pieces)
 		var p1 := a.lerp(b, float(i + 1) / pieces)
-		_vertex(p0, col)
-		_vertex(p1, col)
+		_quad(p0 - side, p0 + side, p1 + side, p1 - side, col)
 
 
+## A filled disc with a darker rim so markers read on any ground colour.
 func _marker(c: Vector3, col: Color) -> void:
-	var n := 12
+	var n := 14
+	var rim := col.darkened(0.5)
 	for i in n:
 		var a0 := TAU * i / n
 		var a1 := TAU * (i + 1) / n
-		_vertex(c + Vector3(cos(a0), 0, sin(a0)) * MARKER_RADIUS, col)
-		_vertex(c + Vector3(cos(a1), 0, sin(a1)) * MARKER_RADIUS, col)
+		var o0 := Vector3(cos(a0), 0, sin(a0))
+		var o1 := Vector3(cos(a1), 0, sin(a1))
+		_vertex(c, col)
+		_vertex(c + o0 * MARKER_RADIUS * 0.75, col)
+		_vertex(c + o1 * MARKER_RADIUS * 0.75, col)
+		_quad(c + o0 * MARKER_RADIUS * 0.75, c + o0 * MARKER_RADIUS, c + o1 * MARKER_RADIUS, c + o1 * MARKER_RADIUS * 0.75, rim)
+
+
+func _quad(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, col: Color) -> void:
+	for p in [p0, p1, p2, p0, p2, p3]:
+		_vertex(p, col)
 
 
 func _vertex(p: Vector3, col: Color) -> void:
