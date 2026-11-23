@@ -16,6 +16,10 @@
     "armor": { "$ref": "common.schema.json#/$defs/non_negative_number" },
     "cost": { "$ref": "common.schema.json#/$defs/cost" },
     "build_time": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "supply": {
+      "description": "Supply cap this building PROVIDES (e.g. a hive 10). Sim default 0. (unit.supply means supply a unit uses.)",
+      "$ref": "common.schema.json#/$defs/non_negative_int"
+    },
     "radius": {
       "description": "Footprint/contact radius in world units. Sim default 2.0.",
       "$ref": "common.schema.json#/$defs/positive_number"
