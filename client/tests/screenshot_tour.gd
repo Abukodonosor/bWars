@@ -57,9 +57,9 @@ func _run() -> void:
 	d._button(rect.end, MOUSE_BUTTON_LEFT, false, false, false, false)
 	await d.frames(2)
 	var base := Vector3(g.BASES[0].x, 0, g.BASES[0].y)
-	await d.click(d.screen_of_ground(base + Vector3(-6, 0, 10)), MOUSE_BUTTON_RIGHT)
-	await d.click(d.screen_of_ground(base + Vector3(2, 0, 13)), MOUSE_BUTTON_RIGHT, true)
-	await d.click(d.screen_of_ground(base + Vector3(9, 0, 9)), MOUSE_BUTTON_RIGHT, true)
+	await d.click(d.screen_of_ground(base + Vector3(-9, 0, 3)), MOUSE_BUTTON_RIGHT)
+	await d.click(d.screen_of_ground(base + Vector3(-2, 0, 7)), MOUSE_BUTTON_RIGHT, true)
+	await d.click(d.screen_of_ground(base + Vector3(8, 0, 5)), MOUSE_BUTTON_RIGHT, true)
 	await d.sim_ticks(4)
 	await _shot("03_selection_and_queued_paths")
 

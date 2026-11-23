@@ -69,7 +69,7 @@ func _ready() -> void:
 	order_lines.world = world
 	order_lines.views = views
 	add_child(order_lines)
-	camera_rig.focus(Vector3(BASES[LOCAL_PLAYER].x, 0, BASES[LOCAL_PLAYER].y + 6))
+	camera_rig.focus(Vector3(BASES[LOCAL_PLAYER].x, 0, BASES[LOCAL_PLAYER].y + 3))
 	hud.setup(world, LOCAL_PLAYER, views, camera_rig)
 	hud.command_card.species = species[LOCAL_PLAYER]
 	hud.action_pressed.connect(_on_card_action)
@@ -127,12 +127,15 @@ func _setup_match() -> void:
 		var f: GameData.FactionDef = world.data.factions[picks[p]]
 		var mutators: Array[String] = []
 		for m: GameData.MutationDef in world.data.mutations.values():
-			if m.from_unit == f.worker and not mutators.has(m.building):
+			# Species-only buildings belong to a species pick, not the base faction.
+			if m.from_unit == f.worker and not mutators.has(m.building) \
+					and not world.data.species_only.has(m.building):
 				mutators.append(m.building)
 		mutators.sort()
-		for i in mutators.size():
-			world.spawn_building(mutators[i], p, _fp(base + Vector2(-8 + i * 8, -10)))
 		var side := 1.0 if p == 0 else -1.0
+		for i in mutators.size():
+			var offset := Vector2((i - (mutators.size() - 1) / 2.0) * 7.0, -8.0) * side
+			world.spawn_building(mutators[i], p, _fp(base + offset))
 		world.spawn_resource("food", RESOURCE_AMOUNT, _fp(base + Vector2(-12, 9) * side))
 		world.spawn_resource("food", RESOURCE_AMOUNT, _fp(base + Vector2(-15, 2) * side))
 		world.spawn_resource("minerals", RESOURCE_AMOUNT, _fp(base + Vector2(11, 10) * side))
