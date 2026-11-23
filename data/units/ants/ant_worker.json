@@ -18,7 +18,8 @@
     "ground",
     "worker",
     "builder",
-    "gatherer"
+    "gatherer",
+    "digger"
   ],
   "cost": {
     "food": 50,

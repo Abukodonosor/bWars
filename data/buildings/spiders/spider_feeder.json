@@ -1,0 +1,25 @@
+{
+  "id": "spider_feeder",
+  "name": "Feeder",
+  "faction": "spiders",
+  "tier": 1,
+  "hp": 550,
+  "armor": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 120
+  },
+  "build_time": 30,
+  "supply": 0,
+  "income": {
+    "food": 25
+  },
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "spider_nest"
+  ],
+  "tags": [
+    "dropoff"
+  ]
+}

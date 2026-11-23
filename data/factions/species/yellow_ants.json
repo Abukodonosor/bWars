@@ -9,7 +9,8 @@
       "yellow_runner"
     ],
     "buildings": [
-      "yellow_tunnel_network"
+      "yellow_tunnel_network",
+      "yellow_tunnel_mouth"
     ],
     "mutations": [
       "mut_yellow_worker_to_runner"

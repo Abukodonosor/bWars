@@ -42,6 +42,40 @@ sets it explicitly so the editor shows it.
 - **Upkeep**: there is no upkeep yet. With a supply cap, WC3-style upkeep tiers (income penalty above
   X supply) can be added later as a sim rule without data changes.
 
+## Feeder and Evolution Tower (requested by Agent C for the HUD)
+- **Feeder** (`ant_feeder`, `spider_feeder`): tier 1, 120 minerals, 30 s, requires the town hall. It is a
+  second `dropoff` (put it next to far resource nodes), and it gives passive `income` every 60 s:
+  ants +30 food, spiders +25 food.
+  - A worker on a nearby node brings in roughly 40-45 resources a minute (5 per trip, 2 s gather plus
+    the walk at speed 2.7). So a Feeder is worth about 2/3 of a worker, pays for itself in about 4 minutes,
+    and uses no supply.
+  - It softens the mutation economy without replacing it: income lost by mutating a worker into a fighter
+    can be partly bought back with minerals, but not fully. Keep Feeder income well below one worker's
+    income, or worker trades stop mattering.
+  - Ants get more income because they are the economy faction.
+- **Evolution Tower** (`ant_evolution_tower`, `spider_evolution_tower`): tier 2, 50 food and 150 minerals,
+  45 s. It requires the first tech building (Chitin Forge or Silk Loom) and is tagged `upgrade`. It is a
+  placeholder: it has no `produces` or `mutates` yet, because there is no upgrade data type. It will hold
+  the research that unlocks further mutation tiers.
+
+## Tunnels, burrow and air (requested by Agent C)
+- **Tunnels are Yellow Ants only**, because speed is Yellow's identity and tunnels are part of the "living
+  map" pillar. The Tunnel Network (the tech building) is also an entrance. The Tunnel Mouth
+  (`yellow_tunnel_mouth`) is a cheap extra entrance: 75 minerals, 20 s, tier 2, requires the Network.
+  Both use `tunnel {travel_time: 2, capacity: 6}`.
+  - Capacity is 6 instead of unlimited on purpose. A 2-second trip anywhere on the map with no limit
+    would let a whole army jump into a base with no counterplay. With 6 at a time, Runners can raid and
+    an army can be moved, but it trickles out and can be caught at the exit. Raise it if it feels bad.
+- **`digger`** is on `ant_worker` (inherited by all ant species). It is a sim capability tag; the meaning
+  belongs to Agent C's sim (e.g. building and using tunnels).
+- **`burrow`** is on `spider_trapdoor`. There is one way to burrow: the tag is the capability (the sim's
+  hidden state: underground, can't attack or be attacked), and the `spider_burrow` ability is the toggle
+  command that enters and leaves that state. The ability is only valid on units with the tag. Its extra
+  effect is the ambush bonus: double damage on the first attack after unburrowing.
+- **Air**: there are no flying units in v0, so nothing has `movement: "air"` yet. The ranged units
+  (Spitter, Fire Spitter, Weaver, Widow) and the Matriarch already have `attack.targets: ["ground","air"]`,
+  so both factions have anti-air ready for Bees. Melee units stay ground only.
+
 ## Layout and ids
 - One entity per file, and the filename equals the `id`. All ids are global and lowercase snake_case.
   The file's type comes from its nearest folder (`units/`, `buildings/`, `mutations/`, `heroes/`,
