@@ -77,6 +77,29 @@ func add_resources(player: int, amounts: Dictionary) -> void:
 		players[player][k] = players[player].get(k, 0) + int(amounts[k])
 
 
+## Spawns a faction's start block around `origin`: buildings in a row east of
+## it, units in a line south of it, and the starting resources.
+func spawn_faction_start(player: int, faction_id: String, origin: Vector2i) -> void:
+	var f: GameData.FactionDef = data.factions.get(faction_id)
+	assert(f != null, "unknown faction '%s'" % faction_id)
+	add_resources(player, f.start_resources)
+	var x := origin.x
+	for b_id in f.start_buildings:
+		var b := spawn_building(b_id, player, Vector2i(x, origin.y))
+		x += b.radius * 2 + Fixed.SCALE * 2
+	var n := 0
+	for entry in f.start_units:
+		for i in int(entry["count"]):
+			n += 1
+	var i := 0
+	var spacing := Fixed.SCALE * 3 / 2
+	var row_y := origin.y + Fixed.SCALE * 4
+	for entry in f.start_units:
+		for k in int(entry["count"]):
+			spawn_unit(entry["id"], player, Vector2i(origin.x + (i - n / 2) * spacing, row_y))
+			i += 1
+
+
 func _new_entity(kind: Entity.Kind, type_id: String, owner: int, pos: Vector2i) -> Entity:
 	var e := Entity.new()
 	e.id = _next_id
@@ -108,6 +131,36 @@ func count_units(owner: int, type_id: String) -> int:
 		if e.alive and e.kind == Entity.Kind.UNIT and e.owner == owner and e.type_id == type_id:
 			n += 1
 	return n
+
+
+## Supply used by a player's units, including workers mutating inside buildings.
+func supply_used(player: int) -> int:
+	var total := 0
+	for e in _entities:
+		if e.alive and e.kind == Entity.Kind.UNIT and e.owner == player:
+			total += data.units[e.type_id].supply
+	return total
+
+
+## Supply cap from a player's buildings.
+func supply_cap(player: int) -> int:
+	var total := 0
+	for e in _entities:
+		if e.alive and e.kind == Entity.Kind.BUILDING and e.owner == player:
+			total += data.buildings[e.type_id].supply
+	return total
+
+
+## Mutations running inside a building, oldest first:
+## [{"unit_id", "mutation_id", "to_unit", "elapsed", "total"}] in ticks.
+func mutations_in(building_id: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for e in _entities:
+		if e.alive and e.mutating and e.target_id == building_id:
+			var m: GameData.MutationDef = data.mutations[e.mutation_id]
+			out.append({"unit_id": e.id, "mutation_id": m.id, "to_unit": m.to_unit,
+				"elapsed": m.ticks - e.timer, "total": m.ticks})
+	return out
 
 
 # --- Stepping ---

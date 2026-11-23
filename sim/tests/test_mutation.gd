@@ -32,6 +32,25 @@ func test_worker_in_forge_becomes_soldier() -> void:
 	check_eq(soldier.hp, 120, "soldier stats from data")
 
 
+func test_progress_query_and_supply() -> void:
+	var w := H.make_world(1)
+	w.add_resources(0, {"food": 200, "minerals": 100})
+	var forge := H.first_id(w, 0, "chitin_forge")
+	check_eq(w.supply_used(0), 4, "4 workers use 4 supply")
+	w.issue(Command.mutate(0, 0, H.first_id(w, 0, "ant_worker"), forge))
+	H.run_until_event(w, "mutation_started")
+	check_eq(w.supply_used(0), 4, "mutating worker still counts")
+	w.run(10)
+	var running := w.mutations_in(forge)
+	check_eq(running.size(), 1, "one mutation running")
+	if running.size() == 1:
+		check_eq(running[0]["to_unit"], "ant_soldier", "target unit")
+		check_eq(running[0]["total"], MUTATION_TICKS, "total ticks")
+		check_eq(running[0]["elapsed"], 10, "elapsed ticks")
+	H.run_until_event(w, "mutated")
+	check(w.mutations_in(forge).is_empty(), "done")
+
+
 func test_mutation_is_explicit_by_id() -> void:
 	var w := H.make_world(1)
 	w.add_resources(0, {"food": 200, "minerals": 100})

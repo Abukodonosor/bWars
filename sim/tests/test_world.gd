@@ -96,6 +96,14 @@ func test_stop_halts_movement() -> void:
 	check_eq(w.get_entity(id).order, Entity.Order.IDLE, "idle")
 
 
+func test_spawn_faction_start() -> void:
+	var w := H.World.new(H.fixture_data(), 1, 2)
+	w.spawn_faction_start(1, "ants", H.at(10, 10))
+	check_eq(H.ids_of(w, 1, "ant_hive").size(), 1, "start building")
+	check_eq(w.count_units(1, "ant_worker"), 4, "start workers")
+	check_eq(w.players[1], {"food": 200, "minerals": 100}, "start resources")
+
+
 func test_non_gatherer_cannot_gather() -> void:
 	var w := H.make_world(1)
 	var soldier := w.spawn_unit("ant_soldier", 0, H.at(0, 6))
