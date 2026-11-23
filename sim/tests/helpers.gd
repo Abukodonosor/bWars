@@ -1,0 +1,69 @@
+## Shared fixtures and scenarios for sim tests.
+extends RefCounted
+
+const DataLoader = preload("res://sim/data_loader.gd")
+const GameData = preload("res://sim/game_data.gd")
+const World = preload("res://sim/world.gd")
+const Fixed = preload("res://sim/fixed.gd")
+
+const FIXTURES := "res://sim/tests/fixtures"
+const INVALID_FIXTURES := "res://sim/tests/fixtures_invalid"
+
+
+static func fixture_data() -> GameData:
+	var data := DataLoader.load_dir(ProjectSettings.globalize_path(FIXTURES))
+	assert(data.is_valid(), "fixtures invalid: %s" % [data.errors])
+	return data
+
+
+## World units -> fixed-point position.
+static func at(x: float, y: float) -> Vector2i:
+	return Vector2i(Fixed.from_float(x), Fixed.from_float(y))
+
+
+## Two-player base layout used by gameplay tests: per player a hive, a forge,
+## workers, and a food and a minerals node.
+static func make_world(seed_value: int) -> World:
+	var w := World.new(fixture_data(), seed_value, 2)
+	for p in 2:
+		var ox := 0.0 if p == 0 else 60.0
+		w.spawn_building("ant_hive", p, at(ox, 0))
+		w.spawn_building("chitin_forge", p, at(ox + 8, 0))
+		for i in 4:
+			w.spawn_unit("ant_worker", p, at(ox - 3 + i * 2, 4))
+		w.spawn_resource("food", 500, at(ox - 6, 10))
+		w.spawn_resource("minerals", 500, at(ox + 6, 10))
+	return w
+
+
+## Ids of live entities matching owner and type, in id order.
+static func ids_of(w: World, owner: int, type_id: String) -> Array[int]:
+	var out: Array[int] = []
+	for e in w.entities():
+		if e.alive and e.owner == owner and e.type_id == type_id:
+			out.append(e.id)
+	return out
+
+
+static func first_id(w: World, owner: int, type_id: String) -> int:
+	var ids := ids_of(w, owner, type_id)
+	return ids[0] if not ids.is_empty() else -1
+
+
+## Steps until an event of `type` is emitted. Returns the tick it happened on,
+## or -1 after `limit` ticks.
+static func run_until_event(w: World, type: String, limit: int = 2000) -> int:
+	for i in limit:
+		var t := w.tick
+		w.step()
+		for ev in w.events:
+			if ev["type"] == type:
+				return t
+	return -1
+
+
+static func has_event(w: World, type: String) -> bool:
+	for ev in w.events:
+		if ev["type"] == type:
+			return true
+	return false

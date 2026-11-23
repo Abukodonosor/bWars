@@ -1,0 +1,9 @@
+{
+  "id": "ant_hive",
+  "faction": "ants",
+  "hp": 1500,
+  "produces": ["ant_worker"],
+  "mutates": [],
+  "requires": [],
+  "tags": ["dropoff"]
+}
