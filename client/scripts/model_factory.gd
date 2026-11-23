@@ -9,6 +9,9 @@
 ##   3. a primitive placeholder sized from data
 ## Model conventions: origin on the ground at the footprint centre, facing -Z,
 ## 1 unit = 1 m. If the root has set_team_color(Color) it is called.
+## Flyers: `hover` is the data flight_height. The returned root stays on the
+## ground with a shadow blob; the model inside is lifted by `hover`. Models
+## themselves never bake in a hover (agreed with the models owner).
 extends RefCounted
 
 const LIBRARY_PATH := "res://scripts/models/model_library.gd"
@@ -32,7 +35,7 @@ static var _library_checked := false
 ## `radius` is the data footprint in world units; `is_worker` only changes the
 ## placeholder shape.
 static func create(type_id: String, category: Category, team_color: Color, radius: float,
-		is_worker: bool = false) -> Node3D:
+		is_worker: bool = false, hover: float = 0.0) -> Node3D:
 	var model := _from_library(type_id, team_color)
 	if model == null:
 		model = _from_scene(type_id)
@@ -40,7 +43,33 @@ static func create(type_id: String, category: Category, team_color: Color, radiu
 		model = _placeholder(category, type_id, team_color, radius, is_worker)
 	elif model.has_method("set_team_color"):
 		model.call("set_team_color", team_color)
-	return model
+	if hover <= 0.0:
+		return model
+	var root := Node3D.new()
+	root.name = "Flyer_%s" % type_id
+	model.position.y = hover
+	root.add_child(model)
+	root.add_child(shadow_blob(radius))
+	return root
+
+
+## Dark soft disc on the ground under a flyer, so its position reads.
+static func shadow_blob(radius: float) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = "ShadowBlob"
+	var disc := CylinderMesh.new()
+	disc.top_radius = radius * 0.9
+	disc.bottom_radius = radius * 0.9
+	disc.height = 0.02
+	mi.mesh = disc
+	mi.position.y = 0.02
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0, 0, 0, 0.45)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mi.material_override = mat
+	return mi
 
 
 ## Height of the model's bounding box, for health bar and portrait placement.
