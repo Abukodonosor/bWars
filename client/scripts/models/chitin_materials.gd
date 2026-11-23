@@ -79,3 +79,21 @@ static func retint(root: Node, team: Color) -> void:
 ## "emission" (only the glow does, e.g. silk egg sacs).
 static func team_glow(team: Color, energy := 2.0) -> ShaderMaterial:
 	return glow(team, energy, {"team_glow": "full"})
+
+
+const WING := preload("res://assets/shaders/wing.gdshader")
+
+
+## Translucent wing (or, with radial_fade > 0 and no veins, a flap-blur fan).
+static func wing(tint: Color, alpha: float, veins := 0.6, radial_fade := 0.0) -> ShaderMaterial:
+	var key := "wing|%s|%s|%s|%s" % [tint, alpha, veins, radial_fade]
+	if _cache.has(key):
+		return _cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = WING
+	m.set_shader_parameter("tint", tint)
+	m.set_shader_parameter("alpha", alpha)
+	m.set_shader_parameter("vein_strength", veins)
+	m.set_shader_parameter("radial_fade", radial_fade)
+	_cache[key] = m
+	return m
