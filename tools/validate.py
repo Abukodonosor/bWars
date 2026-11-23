@@ -151,8 +151,14 @@ def _canonical(value) -> str:
     return json.dumps(value, sort_keys=True)
 
 
-def validate_instance(value, schema, schemas: SchemaSet, base: str, path: str = "$") -> list[str]:
-    """Return human-readable errors for value against schema (empty list = valid)."""
+def validate_instance(
+    value, schema, schemas: SchemaSet, base: str, path: str = "$", partial: bool = False
+) -> list[str]:
+    """Return human-readable errors for value against schema (empty list = valid).
+
+    partial=True skips "required" at every depth: species overrides deep-merge, so a patch
+    may set attack.dmg alone without restating the rest of attack.
+    """
     if schema is True:
         return []
     if schema is False:
@@ -161,7 +167,7 @@ def validate_instance(value, schema, schemas: SchemaSet, base: str, path: str = 
     errors: list[str] = []
     if "$ref" in schema:
         target, target_base = schemas.resolve(schema["$ref"], base)
-        errors += validate_instance(value, target, schemas, target_base, path)
+        errors += validate_instance(value, target, schemas, target_base, path, partial)
 
     if "type" in schema:
         types = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
@@ -206,10 +212,10 @@ def validate_instance(value, schema, schemas: SchemaSet, base: str, path: str = 
                 seen.add(key)
         if "items" in schema:
             for i, item in enumerate(value):
-                errors += validate_instance(item, schema["items"], schemas, base, f"{path}[{i}]")
+                errors += validate_instance(item, schema["items"], schemas, base, f"{path}[{i}]", partial)
 
     if isinstance(value, dict):
-        for name in schema.get("required", []):
+        for name in [] if partial else schema.get("required", []):
             if name not in value:
                 errors.append(f"{path}: missing required field {name!r}")
         if "minProperties" in schema and len(value) < schema["minProperties"]:
@@ -225,13 +231,13 @@ def validate_instance(value, schema, schemas: SchemaSet, base: str, path: str = 
                     for e in validate_instance(name, schema["propertyNames"], schemas, base, child)
                 ]
             if name in props:
-                errors += validate_instance(item, props[name], schemas, base, child)
+                errors += validate_instance(item, props[name], schemas, base, child, partial)
             elif "additionalProperties" in schema:
                 extra = schema["additionalProperties"]
                 if extra is False:
                     errors.append(f"{path}: unknown field {name!r}")
                 else:
-                    errors += validate_instance(item, extra, schemas, base, child)
+                    errors += validate_instance(item, extra, schemas, base, child, partial)
     return errors
 
 
@@ -367,7 +373,10 @@ class CrossRefChecker:
 
     def check_building(self, ent: Entity) -> None:
         self.faction(ent)
-        self.refs(ent, "produces", "unit")
+        for pid in ent.obj["produces"]:
+            # Altars train heroes; ids are unique per type, so check both tables.
+            if pid not in self.index["unit"] and pid not in self.index["hero"]:
+                self.error(ent, f"produces: unknown unit or hero id {pid!r}")
         self.refs(ent, "requires", "building")
         for mid in ent.obj["mutates"]:
             mutation = self.ref(ent, "mutates", "mutation", mid)
@@ -403,15 +412,23 @@ class CrossRefChecker:
             self.error(ent, f"aura: ability {aura.id!r} has kind {aura.obj.get('kind')!r}, expected 'aura'")
 
     def check_ability(self, ent: Entity) -> None:
-        pass  # abilities only reference generic engine effect types, not other data
+        # These fields only mean something for one kind; elsewhere they signal a data mistake.
+        kind = ent.obj["kind"]
+        if "target" in ent.obj and kind != "target":
+            self.error(ent, f"target: only allowed for kind 'target', not {kind!r}")
+        if "trigger" in ent.obj and kind != "passive":
+            self.error(ent, f"trigger: only allowed for kind 'passive', not {kind!r}")
 
     def check_faction(self, ent: Entity) -> None:
         if ent.id == NEUTRAL_FACTION:
             self.error(ent, f"faction id {NEUTRAL_FACTION!r} is reserved for creeps")
         if "worker" in ent.obj:
             self.ref(ent, "worker", "unit", ent.obj["worker"])
-        self.refs(ent, "start_units", "unit")
-        self.refs(ent, "start_buildings", "building")
+        start = ent.obj.get("start", {})
+        for bid in start.get("buildings", []):
+            self.ref(ent, "start.buildings", "building", bid)
+        for entry in start.get("units", []):
+            self.ref(ent, "start.units", "unit", entry["id"])
         self.refs(ent, "heroes", "hero")
 
     def check_species(self, ent: Entity) -> None:
@@ -419,22 +436,31 @@ class CrossRefChecker:
         for action in ("add", "remove"):
             for section, target_type in OVERLAY_SECTIONS.items():
                 for target_id in ent.obj.get(action, {}).get(section, []):
-                    self.ref(ent, f"{action}.{section}", target_type, target_id)
+                    target = self.ref(ent, f"{action}.{section}", target_type, target_id)
+                    # Mutations carry no faction field; their faction is checked via their units.
+                    tf = target.obj.get("faction") if target else None
+                    if tf is not None and tf != ent.obj["faction"]:
+                        self.error(
+                            ent,
+                            f"{action}.{section}: {target_id!r} belongs to faction {tf!r}, "
+                            f"not {ent.obj['faction']!r}",
+                        )
         for section, patches in ent.obj.get("override", {}).items():
             target_type = OVERLAY_SECTIONS[section]
             schema, base = self.schemas.for_type(target_type)
-            partial = _partial_schema(schema)
+            patch_schema = _patch_schema(schema)
             for target_id, patch in patches.items():
                 where = f"override.{section}.{target_id}"
                 self.ref(ent, where, target_type, target_id)
-                for err in validate_instance(patch, partial, self.schemas, base, f"$.{where}"):
+                for err in validate_instance(
+                    patch, patch_schema, self.schemas, base, f"$.{where}", partial=True
+                ):
                     self.error(ent, err)
 
 
-def _partial_schema(schema: dict) -> dict:
-    """Entity schema for an override patch: every field optional, identity fields locked."""
+def _patch_schema(schema: dict) -> dict:
+    """Entity schema for an override patch: identity fields locked (required is skipped by partial=True)."""
     partial = copy.deepcopy(schema)
-    partial.pop("required", None)
     for locked in ("id", "faction"):
         partial.get("properties", {}).pop(locked, None)
     return partial

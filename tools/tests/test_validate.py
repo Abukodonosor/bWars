@@ -25,8 +25,11 @@ VALID_PACK = {
         "name": "Ants",
         "resources": ["food", "minerals"],
         "worker": "ant_worker",
-        "start_units": ["ant_worker"],
-        "start_buildings": ["ant_hive"],
+        "start": {
+            "resources": {"food": 200, "minerals": 150},
+            "buildings": ["ant_hive"],
+            "units": [{"id": "ant_worker", "count": 5}],
+        },
         "heroes": ["queen_ant"],
     },
     "factions/ants/species/red_ants.json": {
@@ -42,10 +45,11 @@ VALID_PACK = {
             "id": "ant_worker", "faction": "ants", "hp": 60, "armor": 0, "speed": 3.0,
             "attack": {"dmg": 4, "range": 0.5, "cooldown": 1.5},
             "tags": ["worker", "ground"], "cost": {"food": 50}, "build_time": 12,
+            "radius": 0.5, "gather": {"resources": ["food", "minerals"], "amount": 5, "time": 2.0},
         },
         {
             "id": "ant_soldier", "faction": "ants", "hp": 220, "armor": 2, "speed": 2.8,
-            "attack": {"dmg": 14, "range": 0.5, "cooldown": 1.2},
+            "attack": {"dmg": 14, "range": 0.5, "cooldown": 1.2, "targets": ["ground", "air"]},
             "tags": ["ground"], "cost": {"food": 25, "minerals": 75}, "build_time": 0,
         },
     ],
@@ -56,6 +60,11 @@ VALID_PACK = {
     "buildings/ant_hive.json": {
         "id": "ant_hive", "faction": "ants", "hp": 1500,
         "produces": ["ant_worker"], "mutates": [], "requires": [],
+        "tags": ["dropoff"], "radius": 2.0,
+    },
+    "buildings/ant_royal_altar.json": {
+        "id": "ant_royal_altar", "faction": "ants", "hp": 900,
+        "produces": ["queen_ant"], "mutates": [], "requires": ["ant_hive"],
     },
     "buildings/chitin_forge.json": {
         "id": "chitin_forge", "faction": "ants", "hp": 700, "cost": {"minerals": 150},
@@ -66,9 +75,9 @@ VALID_PACK = {
         "to_unit": "ant_soldier", "cost": {"minerals": 75}, "time": 20,
     },
     "abilities/queen.json": [
-        {"id": "acid_spray", "kind": "target", "effects": [{"type": "damage", "amount": 75}], "cooldown": 8, "mana": 75},
+        {"id": "acid_spray", "kind": "target", "target": "unit", "target_filter": ["enemy"], "max_level": 3, "effects": [{"type": "damage", "amount": 75}], "cooldown": 8, "mana": 75},
         {"id": "brood_call", "kind": "target", "effects": [{"type": "summon", "unit": "ant_worker", "count": 2}], "cooldown": 30, "mana": 100},
-        {"id": "hardened_shell", "kind": "passive", "effects": [{"type": "armor_bonus", "amount": 2}], "cooldown": 0, "mana": 0},
+        {"id": "hardened_shell", "kind": "passive", "trigger": "on_attack", "effects": [{"type": "armor_bonus", "amount": 2}], "cooldown": 0, "mana": 0},
         {"id": "swarm_frenzy", "kind": "target", "ultimate": True, "effects": [{"type": "haste", "pct": 50}], "cooldown": 120, "mana": 200},
         {"id": "royal_presence", "kind": "aura", "radius": 9, "effects": [{"type": "attack_speed_pct", "amount": 15}], "cooldown": 0, "mana": 0},
     ],
@@ -149,7 +158,7 @@ class SchemaFilesTest(unittest.TestCase):
 class ValidPackTest(PackTestCase):
     def test_valid_pack_passes(self):
         report = self.assertValid()
-        self.assertEqual(report.entities, 14)
+        self.assertEqual(report.entities, 15)
 
     def test_maps_are_skipped_with_a_note(self):
         report = self.assertValid()
@@ -233,7 +242,7 @@ class CrossReferenceTest(PackTestCase):
 
     def test_building_produces_unknown_unit(self):
         self.pack["buildings/ant_hive.json"]["produces"].append("ant_drone")
-        self.assertError("produces: unknown unit id 'ant_drone'")
+        self.assertError("produces: unknown unit or hero id 'ant_drone'")
 
     def test_hero_missing_ability(self):
         self.pack["heroes/queen_ant.json"]["abilities"][3] = "meteor"
@@ -257,6 +266,36 @@ class CrossReferenceTest(PackTestCase):
         self.assertEqual(len(report.errors), 1, report.errors)
 
 
+class SimFieldsTest(PackTestCase):
+    def test_attack_targets_enum(self):
+        self.unit("ant_soldier")["attack"]["targets"] = ["water"]
+        self.assertError("'water' is not one of ['ground', 'air']")
+
+    def test_gather_needs_positive_amount(self):
+        self.unit("ant_worker")["gather"]["amount"] = 0
+        self.assertError("$.gather.amount: 0 is less than minimum 1")
+
+    def test_altar_produces_unknown_hero(self):
+        self.pack["buildings/ant_royal_altar.json"]["produces"] = ["king_ant"]
+        self.assertError("produces: unknown unit or hero id 'king_ant'")
+
+    def test_target_only_for_target_kind(self):
+        self.ability("hardened_shell")["target"] = "self"
+        self.assertError("target: only allowed for kind 'target', not 'passive'")
+
+    def test_trigger_only_for_passive_kind(self):
+        self.ability("acid_spray")["trigger"] = "on_attack"
+        self.assertError("trigger: only allowed for kind 'passive', not 'target'")
+
+    def test_start_unit_count_must_be_positive(self):
+        self.pack["factions/ants/faction.json"]["start"]["units"][0]["count"] = 0
+        self.assertError("$.start.units[0].count: 0 is less than minimum 1")
+
+    def test_start_unknown_unit(self):
+        self.pack["factions/ants/faction.json"]["start"]["units"][0]["id"] = "ant_drone"
+        self.assertError("start.units: unknown unit id 'ant_drone'")
+
+
 class SpeciesOverlayTest(PackTestCase):
     def species(self):
         return self.pack["factions/ants/species/red_ants.json"]
@@ -277,6 +316,19 @@ class SpeciesOverlayTest(PackTestCase):
         self.species()["override"]["units"]["ant_soldier"]["faction"] = "spiders"
         self.assertError("unknown field 'faction'")
 
+    def test_override_nested_partial_patch(self):
+        # Overrides deep-merge, so attack.dmg alone must be enough.
+        self.species()["override"]["units"]["ant_soldier"]["attack"] = {"dmg": 18}
+        self.assertValid()
+
+    def test_override_nested_value_still_checked(self):
+        self.species()["override"]["units"]["ant_soldier"]["attack"] = {"dmg": -1}
+        self.assertError("$.override.units.ant_soldier.attack.dmg: -1 is less than minimum 0")
+
+    def test_add_entity_of_another_faction(self):
+        self.species()["add"]["units"].append("stag_beetle")
+        self.assertError("add.units: 'stag_beetle' belongs to faction 'neutral', not 'ants'")
+
     def test_bad_colour(self):
         self.species()["color"] = "red"
         self.assertError("$.color: 'red' does not match")
@@ -293,7 +345,7 @@ class CliTest(PackTestCase):
         self.write()
         code, out = self.run_cli("--data", str(self.data_dir))
         self.assertEqual(code, 0, out)
-        self.assertIn("OK: 14 entities", out)
+        self.assertIn("OK: 15 entities", out)
 
     def test_failing_data_exits_one(self):
         self.pack["mutations/worker_to_soldier.json"]["to_unit"] = "ghost"
