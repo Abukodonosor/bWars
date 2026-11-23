@@ -9,7 +9,7 @@ func test_loads_fixtures() -> void:
 	var data := DataLoader.load_dir(ProjectSettings.globalize_path(H.FIXTURES))
 	check(data.is_valid(), "no errors: %s" % [data.errors])
 	check_eq(data.units.size(), 2, "units")
-	check_eq(data.buildings.size(), 2, "buildings")
+	check_eq(data.buildings.size(), 5, "buildings")
 	check_eq(data.mutations.size(), 1, "mutations")
 	check_eq(data.factions.size(), 1, "factions")
 	check(data.skipped.is_empty(), "nothing skipped: %s" % [data.skipped])
@@ -38,7 +38,23 @@ func test_display_stats_and_supply_defaults() -> void:
 	check_eq(s.attack_range, Fixed.from_float(0.5), "attack range fixed-point")
 	check_eq(s.attack_cooldown_ticks, Fixed.seconds_to_ticks(1.2), "cooldown ticks")
 	check_eq(s.supply, 1, "units default to 1 supply")
-	check_eq(data.buildings["ant_hive"].supply, 0, "buildings default to no supply")
+	check_eq(data.buildings["chitin_forge"].supply, 0, "buildings default to no supply")
+	check_eq(data.buildings["ant_hive"].supply, 10, "hive provides supply")
+
+
+func test_build_fields_and_buildable_list() -> void:
+	var data := H.fixture_data()
+	var f = data.buildings["ant_feeder"]
+	check_eq(f.cost, {"minerals": 120}, "cost")
+	check_eq(f.build_ticks, 30 * Fixed.TICK_RATE, "build seconds -> ticks")
+	check_eq(f.income, {"food": 30}, "income")
+	check_eq(f.requires, ["ant_hive"] as Array[String], "requires")
+	var ids: Array[String] = []
+	for b in data.buildable_by("ant_worker"):
+		ids.append(b.id)
+	check_eq(ids, ["ant_feeder", "ant_fungus_garden", "ant_hive", "chitin_forge", "ant_evolution_tower"] as Array[String],
+		"builder list sorted by tier then id")
+	check(data.buildable_by("ant_soldier").is_empty(), "soldiers cannot build")
 
 
 func test_faction_start() -> void:

@@ -3,6 +3,15 @@
   "faction": "ants",
   "hp": 600,
   "produces": [],
-  "mutates": ["ant_worker_to_soldier"],
-  "requires": ["ant_hive"]
+  "mutates": [
+    "ant_worker_to_soldier"
+  ],
+  "requires": [
+    "ant_hive"
+  ],
+  "cost": {
+    "minerals": 140
+  },
+  "build_time": 40,
+  "tier": 1
 }

@@ -19,6 +19,12 @@ class UnitDef:
 	## Fixed-point.
 	var attack_range: int = 0
 	var attack_cooldown_ticks: int = 0
+	## Layers the attack can hit ("ground", "air"); data default is ground only.
+	var attack_targets: Array[String] = ["ground"]
+	## True for flying units ("movement": "air").
+	var air := false
+	## Fixed-point render/height hint for air units.
+	var flight_height: int = 0
 	## Fixed-point units per tick.
 	var speed: int
 	var radius: int
@@ -34,6 +40,12 @@ class UnitDef:
 	func has_tag(tag: String) -> bool:
 		return tags.has(tag)
 
+	func can_target_air() -> bool:
+		return attack_damage > 0 and attack_targets.has("air")
+
+	func can_target_ground() -> bool:
+		return attack_damage > 0 and attack_targets.has("ground")
+
 	func can_gather(resource_id: String) -> bool:
 		return gather_amount > 0 and (gather_resources.is_empty() or gather_resources.has(resource_id))
 
@@ -46,6 +58,20 @@ class BuildingDef:
 	var armor: int = 0
 	## Supply cap this building provides (data field optional, default 0).
 	var supply: int = 0
+	var tier: int = 1
+	var cost: Dictionary = {}
+	## 0 = cannot be built by workers (e.g. neutral structures).
+	var build_ticks: int = 0
+	var requires: Array[String] = []
+	var produces: Array[String] = []
+	## Resource id -> amount per minute while finished.
+	var income: Dictionary = {}
+	## Tunnel entrance settings, or travel_ticks 0 when not a tunnel.
+	var tunnel_travel_ticks: int = 0
+	var tunnel_capacity: int = 0
+
+	func is_tunnel() -> bool:
+		return tunnel_travel_ticks > 0
 	var radius: int
 	var tags: Array[String] = []
 
@@ -82,6 +108,12 @@ class FactionDef:
 const TAG_DROPOFF := "dropoff"
 ## Unit tag for gatherers / mutation material.
 const TAG_WORKER := "worker"
+## Unit tag: may construct buildings of its faction.
+const TAG_BUILDER := "builder"
+## Unit tag: may dig tunnel entrances.
+const TAG_DIGGER := "digger"
+## Unit tag: may burrow.
+const TAG_BURROW := "burrow"
 
 var units: Dictionary = {}       # id -> UnitDef
 var buildings: Dictionary = {}   # id -> BuildingDef
@@ -95,6 +127,23 @@ var skipped: Array[String] = []
 
 func is_valid() -> bool:
 	return errors.is_empty()
+
+
+## Buildings a unit can construct, by tier then id (command card order).
+## Tunnel entrances are dug by diggers, so they are listed for diggers only.
+func buildable_by(unit_id: String) -> Array[BuildingDef]:
+	var u: UnitDef = units.get(unit_id)
+	var out: Array[BuildingDef] = []
+	if u == null:
+		return out
+	for b: BuildingDef in buildings.values():
+		if b.faction != u.faction or b.build_ticks <= 0:
+			continue
+		if b.is_tunnel() and u.has_tag(TAG_DIGGER) or not b.is_tunnel() and u.has_tag(TAG_BUILDER):
+			out.append(b)
+	out.sort_custom(func(a: BuildingDef, b: BuildingDef) -> bool:
+		return a.tier < b.tier or (a.tier == b.tier and a.id < b.id))
+	return out
 
 
 ## Mutations a building offers, sorted by id so lookups are deterministic.

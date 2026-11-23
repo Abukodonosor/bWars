@@ -1,0 +1,22 @@
+{
+  "id": "ant_feeder",
+  "faction": "ants",
+  "tier": 1,
+  "hp": 500,
+  "cost": {
+    "minerals": 120
+  },
+  "build_time": 30,
+  "supply": 0,
+  "income": {
+    "food": 30
+  },
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "ant_hive"
+  ],
+  "tags": [
+    "dropoff"
+  ]
+}

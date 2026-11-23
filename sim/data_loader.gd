@@ -32,6 +32,7 @@ const DEFAULT_BUILDING_RADIUS := 2.0
 const DEFAULT_BUILD_TIME := 10.0
 const DEFAULT_GATHER_AMOUNT := 5
 const DEFAULT_GATHER_TIME := 1.0
+const DEFAULT_FLIGHT_HEIGHT := 2.5
 ## Refuse absurd files rather than parsing them (data is external input).
 const MAX_FILE_BYTES := 4 * 1024 * 1024
 
@@ -134,6 +135,14 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 		u.attack_damage = int(roundf(_num(attack, "dmg", 0.0, path, data)))
 		u.attack_range = Fixed.from_float(_num(attack, "range", 0.0, path, data))
 		u.attack_cooldown_ticks = Fixed.seconds_to_ticks(_num(attack, "cooldown", 1.0, path, data))
+		if attack.has("targets"):
+			u.attack_targets = _str_list(attack["targets"])
+	var movement := str(d.get("movement", "ground"))
+	if movement != "ground" and movement != "air":
+		data.errors.append("%s: movement must be 'ground' or 'air'" % path)
+	u.air = movement == "air"
+	if u.air:
+		u.flight_height = Fixed.from_float(_num(d, "flight_height", DEFAULT_FLIGHT_HEIGHT, path, data))
 	u.speed = Fixed.speed_per_tick(_num(d, "speed", DEFAULT_SPEED, path, data))
 	u.radius = Fixed.from_float(_num(d, "radius", DEFAULT_UNIT_RADIUS, path, data))
 	u.tags = _str_list(d.get("tags", []))
@@ -161,6 +170,17 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 	b.hp = _req_positive_int(d, "hp", path, data)
 	b.armor = int(_num(d, "armor", 0.0, path, data))
 	b.supply = int(_num(d, "supply", 0.0, path, data))
+	b.tier = int(_num(d, "tier", 1.0, path, data))
+	b.cost = _cost(d.get("cost", {}), path, data)
+	if d.has("build_time"):
+		b.build_ticks = Fixed.seconds_to_ticks(_num(d, "build_time", 0.0, path, data))
+	b.requires = _str_list(d.get("requires", []))
+	b.produces = _str_list(d.get("produces", []))
+	b.income = _cost(d.get("income", {}), path, data)
+	var tunnel: Variant = d.get("tunnel")
+	if tunnel is Dictionary:
+		b.tunnel_travel_ticks = Fixed.seconds_to_ticks(_num(tunnel, "travel_time", 2.0, path, data))
+		b.tunnel_capacity = int(_num(tunnel, "capacity", 0.0, path, data))
 	b.radius = Fixed.from_float(_num(d, "radius", DEFAULT_BUILDING_RADIUS, path, data))
 	b.tags = _str_list(d.get("tags", []))
 	data.buildings[id] = b

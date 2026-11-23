@@ -21,6 +21,11 @@ static func at(x: float, y: float) -> Vector2i:
 	return Vector2i(Fixed.from_float(x), Fixed.from_float(y))
 
 
+## Gives a player plenty of everything so tests can focus on one rule.
+static func rich(w: World, player: int) -> void:
+	w.add_resources(player, {"food": 5000, "minerals": 5000})
+
+
 ## Two-player base layout used by gameplay tests: per player a hive, a forge,
 ## workers, and a food and a minerals node.
 static func make_world(seed_value: int) -> World:

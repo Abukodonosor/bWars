@@ -1,0 +1,19 @@
+{
+  "id": "ant_fungus_garden",
+  "faction": "ants",
+  "tier": 1,
+  "hp": 400,
+  "cost": {
+    "minerals": 100
+  },
+  "build_time": 25,
+  "supply": 8,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "ant_hive"
+  ],
+  "tags": [
+    "supply"
+  ]
+}
