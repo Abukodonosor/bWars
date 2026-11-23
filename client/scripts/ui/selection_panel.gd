@@ -1,0 +1,403 @@
+## Centre of the bottom HUD: a live 3D portrait of the primary selection, then
+## either its details (name, HP, stats, status, mutation progress) or, for a
+## group, a grid of unit tiles (click = select only that, shift+click = drop).
+extends HBoxContainer
+
+const World = preload("res://sim/world.gd")
+const Entity = preload("res://sim/entity.gd")
+const GameData = preload("res://sim/game_data.gd")
+const Fixed = preload("res://sim/fixed.gd")
+const ModelFactory = preload("res://scripts/model_factory.gd")
+const EntityViews = preload("res://scripts/entity_views.gd")
+
+signal tile_clicked(id: int, shift: bool)
+
+const MAX_TILES := 24
+const HP_GREEN := Color("4fd64a")
+
+var world: World
+var local_player := 0
+
+var _ids: Array[int] = []
+## Active subgroup (Tab); its first unit drives the portrait.
+var _active: Array[int] = []
+var _portrait_type := ""
+var _portrait_owner := -99
+
+var _viewport: SubViewport
+var _portrait_pivot: Node3D
+var _portrait_camera: Camera3D
+var _portrait_frame: PanelContainer
+var _details: VBoxContainer
+var _name: Label
+var _subtitle: Label
+var _hp_bar: ProgressBar
+var _hp_text: Label
+var _stats: Label
+var _status: Label
+var _progress_box: VBoxContainer
+var _tiles: GridContainer
+var _empty_hint: Label
+
+
+func _ready() -> void:
+	add_theme_constant_override("separation", 14)
+	_build_portrait()
+	_build_details()
+	_tiles = GridContainer.new()
+	_tiles.columns = 8
+	_tiles.add_theme_constant_override("h_separation", 4)
+	_tiles.add_theme_constant_override("v_separation", 4)
+	_tiles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tiles.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	add_child(_tiles)
+	_empty_hint = Label.new()
+	_empty_hint.theme_type_variation = &"MutedLabel"
+	_empty_hint.text = "Nothing selected\nLeft-click or drag to select. Double-click selects all of a type.\nCtrl+1-9 sets a control group, 1-9 recalls it."
+	_empty_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_empty_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	add_child(_empty_hint)
+	set_selection([] as Array[int])
+
+
+func set_selection(ids: Array[int], active: Array[int] = []) -> void:
+	_ids = ids.duplicate()
+	_active = active.duplicate() if not active.is_empty() else ids.duplicate()
+	var multi := _ids.size() > 1
+	var any := not _ids.is_empty()
+	_portrait_frame.visible = any
+	_details.visible = any and not multi
+	_tiles.visible = multi
+	_empty_hint.visible = not any
+	if multi:
+		_rebuild_tiles()
+	_update_portrait()
+	update_values()
+
+
+## Per-frame refresh of the numbers (HP, progress, status).
+func update_values() -> void:
+	if world == null or _ids.is_empty():
+		return
+	if _ids.size() > 1:
+		_update_tiles()
+		return
+	var e := world.get_entity(_ids[0])
+	if e == null:
+		return
+	match e.kind:
+		Entity.Kind.UNIT:
+			_show_unit(e)
+		Entity.Kind.BUILDING:
+			_show_building(e)
+		Entity.Kind.RESOURCE:
+			_show_resource(e)
+
+
+func _process(_delta: float) -> void:
+	if _portrait_pivot != null and _portrait_frame.visible:
+		_portrait_pivot.rotation.y += _delta * 0.5
+
+
+# --- Single selection ---
+
+func _show_unit(e: Entity) -> void:
+	var d: GameData.UnitDef = world.data.units[e.type_id]
+	_name.text = d.name
+	_subtitle.text = "%s  ·  %s" % [_owner_text(e.owner), _faction_text(d.faction)]
+	_set_hp(e.hp, d.hp)
+	var parts: Array[String] = ["Armor %d" % d.armor]
+	if d.attack_damage > 0:
+		parts.append("Damage %d" % d.attack_damage)
+		parts.append("Range %.1f" % Fixed.to_float(d.attack_range))
+	parts.append("Speed %.1f" % (Fixed.to_float(d.speed) * World.TICK_RATE))
+	parts.append("Supply %d" % d.supply)
+	_stats.text = "     ".join(parts)
+	_status.text = _unit_status(e)
+	_set_progress_rows([])
+
+
+func _show_building(e: Entity) -> void:
+	var d: GameData.BuildingDef = world.data.buildings[e.type_id]
+	_name.text = d.name
+	_subtitle.text = "%s  ·  %s" % [_owner_text(e.owner), _faction_text(d.faction)]
+	_set_hp(e.hp, d.hp)
+	var parts: Array[String] = ["Armor %d" % d.armor]
+	if d.supply > 0:
+		parts.append("Supply +%d" % d.supply)
+	if d.is_dropoff():
+		parts.append("Resource drop-off")
+	_stats.text = "     ".join(parts)
+	var rows: Array[Dictionary] = []
+	if e.owner == local_player:
+		rows = world.mutations_in(e.id)
+	_status.text = "Idle" if rows.is_empty() else "Mutating"
+	var offers := world.data.mutations_for_building(e.type_id)
+	if rows.is_empty() and not offers.is_empty() and e.owner == local_player:
+		var names: Array[String] = []
+		for m in offers:
+			names.append("%s → %s" % [world.data.units[m.from_unit].name, world.data.units[m.to_unit].name])
+		_status.text = "Mutates: " + ", ".join(names)
+	_set_progress_rows(rows)
+
+
+func _show_resource(e: Entity) -> void:
+	_name.text = e.resource_kind.capitalize()
+	_subtitle.text = "Resource node"
+	_set_hp(e.resource_amount, maxi(e.resource_amount, 1500))
+	_hp_text.text = "%d remaining" % e.resource_amount
+	_stats.text = "Workers gather here and carry it to a drop-off."
+	_status.text = ""
+	_set_progress_rows([])
+
+
+func _unit_status(e: Entity) -> String:
+	match e.order:
+		Entity.Order.MOVE:
+			return "Moving"
+		Entity.Order.GATHER:
+			var node := world.get_entity(e.target_id)
+			var kind := node.resource_kind if node != null else "resources"
+			match e.gather_phase:
+				Entity.GatherPhase.HARVEST:
+					return "Harvesting %s" % kind
+				Entity.GatherPhase.TO_DROPOFF:
+					return "Returning %d %s" % [e.carry_amount, e.carry_resource]
+			return "Going to gather %s" % kind
+		Entity.Order.MUTATE:
+			var m: GameData.MutationDef = world.data.mutations.get(e.mutation_id)
+			return "Walking to mutate into %s" % world.data.units[m.to_unit].name if m != null else "Mutating"
+	return "Idle" if e.carry_amount == 0 else "Idle, carrying %d %s" % [e.carry_amount, e.carry_resource]
+
+
+func _set_hp(hp: int, max_hp: int) -> void:
+	_hp_bar.max_value = max_hp
+	_hp_bar.value = hp
+	_hp_text.text = "%d / %d" % [hp, max_hp]
+
+
+func _set_progress_rows(rows: Array) -> void:
+	while _progress_box.get_child_count() < rows.size():
+		_progress_box.add_child(_make_progress_row())
+	for i in _progress_box.get_child_count():
+		var row: HBoxContainer = _progress_box.get_child(i)
+		row.visible = i < rows.size()
+		if i < rows.size():
+			var r: Dictionary = rows[i]
+			(row.get_child(0) as Label).text = world.data.units[r["to_unit"]].name
+			var bar: ProgressBar = row.get_child(1)
+			bar.max_value = r["total"]
+			bar.value = r["elapsed"]
+			var secs := ceili(float(r["total"] - r["elapsed"]) / World.TICK_RATE)
+			(bar.get_child(0) as Label).text = "%ds" % secs
+
+
+func _make_progress_row() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var label := Label.new()
+	label.custom_minimum_size.x = 110
+	row.add_child(label)
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 16)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar.add_child(_centered_label())
+	row.add_child(bar)
+	return row
+
+
+# --- Multi selection ---
+
+func _rebuild_tiles() -> void:
+	for c in _tiles.get_children():
+		c.queue_free()
+	for i in mini(_ids.size(), MAX_TILES):
+		var id := _ids[i]
+		var e := world.get_entity(id)
+		if e == null:
+			continue
+		var tile := Button.new()
+		tile.theme_type_variation = &"TileButton"
+		tile.custom_minimum_size = Vector2(46, 46)
+		tile.focus_mode = Control.FOCUS_NONE
+		tile.tooltip_text = _display_name(e)
+		tile.set_meta("id", id)
+		tile.gui_input.connect(_on_tile_input.bind(id))
+		tile.draw.connect(_draw_tile.bind(tile))
+		_tiles.add_child(tile)
+
+
+func _update_tiles() -> void:
+	for t in _tiles.get_children():
+		(t as Control).queue_redraw()
+
+
+func _draw_tile(tile: Button) -> void:
+	var e := world.get_entity(tile.get_meta("id"))
+	if e == null:
+		return
+	var col := EntityViews.player_color(e.owner)
+	var font := tile.get_theme_default_font()
+	tile.draw_circle(tile.size / 2.0 - Vector2(0, 4), 13.0, col.darkened(0.2))
+	tile.draw_string(font, Vector2(0, tile.size.y / 2.0 + 1), _initials(_display_name(e)),
+		HORIZONTAL_ALIGNMENT_CENTER, tile.size.x, 13, Color("f2dcae"))
+	var max_hp := _max_hp(e)
+	var frac := float(e.hp) / max_hp
+	var r := Rect2(5, tile.size.y - 9, tile.size.x - 10, 4)
+	tile.draw_rect(r, Color(0, 0, 0, 0.7))
+	tile.draw_rect(Rect2(r.position, Vector2(r.size.x * frac, r.size.y)), HP_GREEN if frac > 0.6 else Color("e8c63a"))
+	if _active.has(e.id):
+		tile.draw_rect(Rect2(Vector2(1, 1), tile.size - Vector2(2, 2)), Color("e8a33a"), false, 2.0)
+
+
+func _on_tile_input(event: InputEvent, id: int) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		tile_clicked.emit(id, event.shift_pressed)
+
+
+# --- Portrait ---
+
+func _update_portrait() -> void:
+	if world == null or _active.is_empty():
+		return
+	var e := world.get_entity(_active[0])
+	if e == null or (e.type_id == _portrait_type and e.owner == _portrait_owner):
+		return
+	_portrait_type = e.type_id
+	_portrait_owner = e.owner
+	for c in _portrait_pivot.get_children():
+		c.queue_free()
+	var category := ModelFactory.Category.RESOURCE
+	var worker := false
+	if e.kind == Entity.Kind.UNIT:
+		category = ModelFactory.Category.UNIT
+		worker = world.data.units[e.type_id].has_tag(GameData.TAG_WORKER)
+	elif e.kind == Entity.Kind.BUILDING:
+		category = ModelFactory.Category.BUILDING
+	var radius := Fixed.to_float(e.radius)
+	var model := ModelFactory.create(e.type_id, category, EntityViews.player_color(e.owner), radius, worker)
+	_portrait_pivot.add_child(model)
+	var h := ModelFactory.model_height(model)
+	var extent := maxf(h, radius * 2.0)
+	_portrait_camera.position = Vector3(0, h * 0.75 + extent * 0.35, extent * 2.1)
+	_portrait_camera.look_at(Vector3(0, h * 0.45, 0))
+
+
+func _build_portrait() -> void:
+	_portrait_frame = PanelContainer.new()
+	_portrait_frame.theme_type_variation = &"InsetPanel"
+	add_child(_portrait_frame)
+	var container := SubViewportContainer.new()
+	container.stretch = true
+	container.custom_minimum_size = Vector2(140, 150)
+	_portrait_frame.add_child(container)
+	_viewport = SubViewport.new()
+	_viewport.own_world_3d = true
+	_viewport.transparent_bg = false
+	_viewport.msaa_3d = Viewport.MSAA_4X
+	container.add_child(_viewport)
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.background_mode = Environment.BG_COLOR
+	env.environment.background_color = Color("120d08")
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.environment.ambient_light_color = Color("6b5536")
+	env.environment.ambient_light_energy = 0.8
+	_viewport.add_child(env)
+	var key := DirectionalLight3D.new()
+	key.rotation_degrees = Vector3(-35, 35, 0)
+	key.light_energy = 1.4
+	_viewport.add_child(key)
+	var rim := DirectionalLight3D.new()
+	rim.rotation_degrees = Vector3(-20, 200, 0)
+	rim.light_color = Color("ffb347")
+	rim.light_energy = 0.9
+	_viewport.add_child(rim)
+	_portrait_pivot = Node3D.new()
+	_viewport.add_child(_portrait_pivot)
+	_portrait_camera = Camera3D.new()
+	_portrait_camera.fov = 32
+	_portrait_camera.current = true
+	_viewport.add_child(_portrait_camera)
+
+
+# --- Details ---
+
+func _build_details() -> void:
+	_details = VBoxContainer.new()
+	_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_details.add_theme_constant_override("separation", 5)
+	add_child(_details)
+	_name = Label.new()
+	_name.theme_type_variation = &"TitleLabel"
+	_details.add_child(_name)
+	_subtitle = Label.new()
+	_subtitle.theme_type_variation = &"MutedLabel"
+	_details.add_child(_subtitle)
+	_hp_bar = ProgressBar.new()
+	_hp_bar.show_percentage = false
+	_hp_bar.custom_minimum_size = Vector2(260, 20)
+	_hp_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = HP_GREEN.darkened(0.15)
+	fill.set_corner_radius_all(3)
+	_hp_bar.add_theme_stylebox_override("fill", fill)
+	_hp_text = _centered_label()
+	_hp_bar.add_child(_hp_text)
+	_details.add_child(_hp_bar)
+	_stats = Label.new()
+	_details.add_child(_stats)
+	_status = Label.new()
+	_status.theme_type_variation = &"ValueLabel"
+	_status.add_theme_color_override("font_color", Color("e8a33a"))
+	_details.add_child(_status)
+	_progress_box = VBoxContainer.new()
+	_details.add_child(_progress_box)
+
+
+func _centered_label() -> Label:
+	var l := Label.new()
+	l.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 13)
+	l.add_theme_constant_override("outline_size", 4)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	return l
+
+
+func _display_name(e: Entity) -> String:
+	match e.kind:
+		Entity.Kind.UNIT:
+			return world.data.units[e.type_id].name
+		Entity.Kind.BUILDING:
+			return world.data.buildings[e.type_id].name
+	return e.resource_kind.capitalize()
+
+
+func _max_hp(e: Entity) -> int:
+	if e.kind == Entity.Kind.UNIT:
+		return world.data.units[e.type_id].hp
+	if e.kind == Entity.Kind.BUILDING:
+		return world.data.buildings[e.type_id].hp
+	return 1
+
+
+func _owner_text(owner: int) -> String:
+	if owner < 0:
+		return "Neutral"
+	return "You" if owner == local_player else "Enemy (Player %d)" % (owner + 1)
+
+
+func _faction_text(faction_id: String) -> String:
+	var f: GameData.FactionDef = world.data.factions.get(faction_id)
+	return f.name if f != null else faction_id.capitalize()
+
+
+static func _initials(name: String) -> String:
+	var out := ""
+	for w in name.split(" ", false):
+		out += w[0]
+	return out.substr(0, 2).to_upper()

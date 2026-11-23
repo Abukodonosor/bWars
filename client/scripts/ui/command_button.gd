@@ -1,0 +1,105 @@
+## A command card slot: a vector icon, a hotkey badge, and a label. Icons are
+## drawn, not textures, so the card reads cleanly before icon art exists.
+extends Button
+
+enum Icon { NONE, MOVE, STOP, GATHER, MUTATE, BACK, UNIT, ATTACK, BUILD, BURROW, STRUCTURE }
+
+const AMBER := Color("e8a33a")
+const INK := Color("f2dcae")
+
+var icon_kind: Icon = Icon.NONE
+var hotkey := ""
+## Short text drawn as the icon for Icon.UNIT (target unit initials).
+var glyph := ""
+## Action id and argument passed back to the command card.
+var action := ""
+var arg := ""
+
+
+func _ready() -> void:
+	theme_type_variation = &"CommandButton"
+	custom_minimum_size = Vector2(66, 66)
+	focus_mode = Control.FOCUS_NONE
+	vertical_icon_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+func configure(kind: Icon, label: String, key: String, action_id: String, action_arg: String = "", unit_glyph: String = "") -> void:
+	icon_kind = kind
+	text = ""
+	hotkey = key
+	action = action_id
+	arg = action_arg
+	glyph = unit_glyph
+	set_meta("label", label)
+	visible = true
+	queue_redraw()
+
+
+func clear_slot() -> void:
+	icon_kind = Icon.NONE
+	action = ""
+	tooltip_text = ""
+	disabled = true
+	queue_redraw()
+
+
+func _draw() -> void:
+	if icon_kind == Icon.NONE:
+		return
+	var c := size / 2.0 + Vector2(0, -6)
+	var col := INK if not disabled else Color("5e5140")
+	var accent := AMBER if not disabled else Color("5e5140")
+	match icon_kind:
+		Icon.MOVE:
+			draw_line(c + Vector2(-14, 8), c + Vector2(10, -10), col, 4.0, true)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(14, -14), c + Vector2(1, -12), c + Vector2(12, -1)]), col)
+		Icon.STOP:
+			draw_rect(Rect2(c - Vector2(11, 11), Vector2(22, 22)), Color("c8402f") if not disabled else col)
+			draw_rect(Rect2(c - Vector2(11, 11), Vector2(22, 22)), Color(0, 0, 0, 0.5), false, 2.0)
+		Icon.GATHER:
+			# Pick over a crystal.
+			draw_colored_polygon(PackedVector2Array([c + Vector2(4, 0), c + Vector2(12, 8), c + Vector2(4, 16), c + Vector2(-4, 8)]), Color("5cb8ff") if not disabled else col)
+			draw_line(c + Vector2(-12, 10), c + Vector2(6, -10), col, 3.0, true)
+			draw_arc(c + Vector2(6, -10), 9.0, PI * 0.75, PI * 1.75, 12, accent, 3.0, true)
+		Icon.MUTATE:
+			# Double helix: the mutation economy's mark.
+			var a := PackedVector2Array()
+			var b := PackedVector2Array()
+			for i in 17:
+				var y := -14.0 + i * 1.75
+				a.append(c + Vector2(sin(i * 0.45) * 9.0, y))
+				b.append(c + Vector2(-sin(i * 0.45) * 9.0, y))
+			draw_polyline(a, accent, 3.0, true)
+			draw_polyline(b, col, 3.0, true)
+		Icon.BACK:
+			draw_line(c + Vector2(12, 0), c + Vector2(-8, 0), col, 4.0, true)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-14, 0), c + Vector2(-4, -9), c + Vector2(-4, 9)]), col)
+		Icon.ATTACK:
+			# Crossed mandibles.
+			draw_arc(c + Vector2(-5, 2), 12.0, -PI * 0.55, PI * 0.05, 10, col, 3.5, true)
+			draw_arc(c + Vector2(5, 2), 12.0, PI * 0.95, PI * 1.55, 10, Color("e8473a") if not disabled else col, 3.5, true)
+		Icon.BUILD:
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-13, 2), c + Vector2(0, -12), c + Vector2(13, 2)]), accent)
+			draw_rect(Rect2(c + Vector2(-9, 2), Vector2(18, 11)), col)
+			draw_rect(Rect2(c + Vector2(-3, 6), Vector2(6, 7)), Color(0, 0, 0, 0.6))
+		Icon.BURROW:
+			draw_line(c + Vector2(-14, 6), c + Vector2(14, 6), accent, 3.0)
+			draw_line(c + Vector2(0, -13), c + Vector2(0, 2), col, 4.0)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-7, -2), c + Vector2(7, -2), c + Vector2(0, 6)]), col)
+		Icon.STRUCTURE:
+			var f := get_theme_default_font()
+			draw_rect(Rect2(c - Vector2(15, 13), Vector2(30, 26)), Color(0, 0, 0, 0.35))
+			draw_rect(Rect2(c - Vector2(15, 13), Vector2(30, 26)), accent, false, 2.0)
+			draw_string(f, c + Vector2(-15, 6), glyph, HORIZONTAL_ALIGNMENT_CENTER, 30, 16, col)
+		Icon.UNIT:
+			var font := get_theme_default_font()
+			draw_circle(c, 15.0, Color(0, 0, 0, 0.35))
+			draw_arc(c, 15.0, 0, TAU, 32, accent, 2.0, true)
+			draw_string(font, c + Vector2(-15, 6), glyph, HORIZONTAL_ALIGNMENT_CENTER, 30, 17, col)
+	var font := get_theme_default_font()
+	var label: String = get_meta("label", "")
+	draw_string(font, Vector2(0, size.y - 6), label, HORIZONTAL_ALIGNMENT_CENTER, size.x, 11, col)
+	if not hotkey.is_empty():
+		draw_rect(Rect2(3, 3, 15, 15), Color(0, 0, 0, 0.55))
+		draw_string(font, Vector2(3, 15), hotkey, HORIZONTAL_ALIGNMENT_CENTER, 15, 12, accent)

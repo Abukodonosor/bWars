@@ -1,0 +1,79 @@
+## Screen-space overlay drawing HP bars over entities and mutation progress
+## over buildings. One Control drawing everything is far cheaper than a
+## widget per unit. Shown for selected or damaged entities; Alt shows all.
+extends Control
+
+const World = preload("res://sim/world.gd")
+const Entity = preload("res://sim/entity.gd")
+const GameData = preload("res://sim/game_data.gd")
+
+const UNIT_WIDTH := 34.0
+const BUILDING_WIDTH := 72.0
+const HEIGHT := 5.0
+const BG := Color(0.05, 0.035, 0.02, 0.85)
+const PROGRESS := Color("e8a33a")
+const CARRY_COLORS := {"food": Color("74d64e"), "minerals": Color("5cb8ff")}
+
+var world: World
+var views: Node3D
+var camera: Camera3D
+var selected: Array[int] = []
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+
+func _draw() -> void:
+	if world == null or camera == null:
+		return
+	var show_all := Input.is_key_pressed(KEY_ALT)
+	for e in world.entities():
+		if e.hidden or e.kind == Entity.Kind.RESOURCE:
+			continue
+		var max_hp := _max_hp(e)
+		var mutations: Array = world.mutations_in(e.id) if e.kind == Entity.Kind.BUILDING else []
+		var show := show_all or selected.has(e.id) or e.hp < max_hp or not mutations.is_empty()
+		var carrying := e.carry_amount > 0
+		if not show and not carrying:
+			continue
+		var anchor: Variant = views.bar_anchor(e.id)
+		if anchor == null or camera.is_position_behind(anchor):
+			continue
+		var p := camera.unproject_position(anchor)
+		if carrying:
+			draw_circle(p + Vector2(0, -9 if show else 0), 4.0, CARRY_COLORS.get(e.carry_resource, Color.WHITE))
+		if not show:
+			continue
+		var w := BUILDING_WIDTH if e.kind == Entity.Kind.BUILDING else UNIT_WIDTH
+		_bar(p, w, float(e.hp) / max_hp, _hp_color(float(e.hp) / max_hp))
+		if not mutations.is_empty():
+			var m: Dictionary = mutations[0]
+			_bar(p + Vector2(0, HEIGHT + 3), w, float(m["elapsed"]) / m["total"], PROGRESS)
+
+
+func _bar(center: Vector2, width: float, frac: float, color: Color) -> void:
+	var r := Rect2(center.x - width / 2.0, center.y, width, HEIGHT)
+	draw_rect(r.grow(1.0), BG)
+	draw_rect(Rect2(r.position, Vector2(width * clampf(frac, 0.0, 1.0), HEIGHT)), color)
+	# Bottom shade gives the flat bar a little depth.
+	draw_line(r.position + Vector2(0, HEIGHT), r.end, Color(0, 0, 0, 0.35), 1.0)
+
+
+static func _hp_color(frac: float) -> Color:
+	if frac > 0.6:
+		return Color("4fd64a")
+	if frac > 0.3:
+		return Color("e8c63a")
+	return Color("e8473a")
+
+
+func _max_hp(e: Entity) -> int:
+	if e.kind == Entity.Kind.BUILDING:
+		return (world.data.buildings[e.type_id] as GameData.BuildingDef).hp
+	return (world.data.units[e.type_id] as GameData.UnitDef).hp

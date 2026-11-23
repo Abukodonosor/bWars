@@ -1,0 +1,119 @@
+## Root of the in-game HUD. Owns layout and forwards between the game and the
+## HUD widgets; it reads the World but never writes to it.
+extends CanvasLayer
+
+const World = preload("res://sim/world.gd")
+
+## Re-emitted from the command card: "move" | "stop" | "gather" | "mutate".
+signal action_pressed(action: String, arg: String)
+signal tile_clicked(id: int, shift: bool)
+signal minimap_ground_clicked(world_pos: Vector3, button: int)
+signal minimap_focus_requested(world_pos: Vector3)
+
+var world: World
+var local_player := 0
+
+var _message_time := 0.0
+var _card_refresh := 0.0
+
+@onready var health_bars: Control = %HealthBars
+@onready var selection_box: Panel = %SelectionBox
+@onready var food_label: Label = %FoodValue
+@onready var minerals_label: Label = %MineralsValue
+@onready var supply_label: Label = %SupplyValue
+@onready var clock_label: Label = %ClockValue
+@onready var message_label: Label = %Message
+@onready var minimap: Control = %Minimap
+@onready var selection_panel: HBoxContainer = %SelectionPanel
+@onready var command_card: GridContainer = %CommandCard
+@onready var group_bar: HBoxContainer = %GroupBar
+@onready var targeting_hint: Label = %TargetingHint
+
+
+func setup(sim_world: World, player: int, views: Node3D, camera_rig: Node3D) -> void:
+	world = sim_world
+	local_player = player
+	health_bars.world = world
+	health_bars.views = views
+	health_bars.camera = camera_rig.camera
+	minimap.world = world
+	minimap.camera_rig = camera_rig
+	minimap.local_player = player
+	minimap.map_rect = camera_rig.bounds
+	selection_panel.world = world
+	selection_panel.local_player = player
+	command_card.world = world
+	command_card.local_player = player
+	command_card.action_pressed.connect(func(a: String, arg: String) -> void: action_pressed.emit(a, arg))
+	selection_panel.tile_clicked.connect(func(id: int, shift: bool) -> void: tile_clicked.emit(id, shift))
+	minimap.ground_clicked.connect(func(p: Vector3, b: int) -> void: minimap_ground_clicked.emit(p, b))
+	minimap.camera_focus_requested.connect(func(p: Vector3) -> void: minimap_focus_requested.emit(p))
+
+
+func set_selection(ids: Array[int], active: Array[int]) -> void:
+	health_bars.selected = ids
+	minimap.selected = ids
+	command_card.selected = ids
+	command_card.active = active
+	command_card.show_main_page()
+	selection_panel.set_selection(ids, active)
+
+
+func set_groups(groups: Dictionary) -> void:
+	for i in group_bar.get_child_count():
+		var slot: Label = group_bar.get_child(i)
+		var n := i + 1
+		var count: int = groups.get(n, []).size()
+		slot.visible = count > 0
+		slot.text = "%d · %d" % [n, count]
+
+
+func show_message(text: String, seconds: float = 3.0) -> void:
+	message_label.text = text
+	message_label.visible = true
+	_message_time = seconds
+
+
+func set_targeting(text: String) -> void:
+	targeting_hint.text = text
+	targeting_hint.visible = not text.is_empty()
+
+
+func set_drag_rect(rect: Rect2, visible_now: bool) -> void:
+	selection_box.visible = visible_now
+	selection_box.position = rect.position
+	selection_box.size = rect.size
+
+
+func _process(delta: float) -> void:
+	if world == null:
+		return
+	var res: Dictionary = world.players[local_player]
+	food_label.text = str(res.get("food", 0))
+	minerals_label.text = str(res.get("minerals", 0))
+	var used := world.supply_used(local_player)
+	var cap := world.supply_cap(local_player)
+	supply_label.text = "%d / %d" % [used, cap]
+	supply_label.add_theme_color_override("font_color", Color("e8473a") if used > cap else Color("f2dcae"))
+	var secs := world.tick / World.TICK_RATE
+	clock_label.text = "%02d:%02d" % [secs / 60, secs % 60]
+	selection_panel.update_values()
+	# Affordability changes as resources tick in; refresh the card a few times a second.
+	_card_refresh -= delta
+	if _card_refresh <= 0.0:
+		_card_refresh = 0.25
+		command_card.refresh()
+	if _message_time > 0.0:
+		_message_time -= delta
+		message_label.modulate.a = clampf(_message_time, 0.0, 1.0)
+		if _message_time <= 0.0:
+			message_label.visible = false
+
+
+## True if the screen point is over an opaque HUD panel (so world clicks there
+## are ignored even when an event slips past GUI handling).
+func is_over_hud(screen_pos: Vector2) -> bool:
+	for n: Control in [%BottomBar, %TopBar]:
+		if n.get_global_rect().has_point(screen_pos):
+			return true
+	return false
