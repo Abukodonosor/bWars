@@ -154,5 +154,25 @@ func _run() -> void:
 			break
 	await d.frames(5)
 	await _shot("14_victory")
+
+	# The same client on an editor map, as the editor's Play button starts it.
+	g.queue_free()
+	await d.frames(2)
+	var map_path := ProjectSettings.globalize_path("res://").path_join("../maps/twin_hollows.json").simplify_path()
+	await d.start(PackedStringArray(["--map=" + map_path, "--you=ants", "--ai=spiders", "--sandbox", "--seed=3"]))
+	g = d.game
+	w = g.world
+	g.hud.message_label.visible = false
+	var mine := d.ids_of(0, "ant_worker")
+	g.selection.box(d.entities(mine), false)
+	for i in 300:
+		g._step_sim()
+	await d.frames(10)
+	await _shot("15_map_base")
+	var tunnel: Entity = d.first_of_kind(-1, Entity.Kind.BUILDING, "neutral_burrow_entrance")
+	if tunnel != null:
+		g.camera_rig.focus(Vector3(tunnel.position.x / 1000.0, 0, tunnel.position.y / 1000.0 + 4))
+		await d.frames(8)
+		await _shot("16_map_tunnel_and_creeps")
 	print("done")
 	quit(0)

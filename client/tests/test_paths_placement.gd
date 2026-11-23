@@ -43,7 +43,7 @@ func test_idle_and_hidden_units_draw_nothing() -> void:
 
 func test_snap_and_ghost_validity_match_sim() -> void:
 	var w := H.make_world(1)
-	check_eq(Placement.snap(Vector3(1.26, 0.4, -3.74)), Vector3(1.5, 0, -3.5), "half-metre grid")
+	check_eq(Placement.snap(Vector3(1.26, 0.4, -3.74)), Vector3(1.5, 0.4, -3.5), "half-metre grid, ground height kept")
 	check_eq(Placement.check(w, 0, "ant_feeder", Vector3(-8, 0, -10)), "not enough minerals", "cost shown on ghost")
 	H.rich(w, 0)
 	check_eq(Placement.check(w, 0, "ant_feeder", Vector3(-8, 0, -10)), "", "green on open ground")

@@ -17,7 +17,12 @@ func _init(scene_tree: SceneTree) -> void:
 	tree = scene_tree
 
 
-func start() -> void:
+## `args` are launch flags (see game.gd); empty means the built-in demo base,
+## which scripted checks use because its layout never changes.
+func start(args: PackedStringArray = []) -> void:
+	var game_script: GDScript = load("res://scripts/game.gd")
+	game_script.force_demo = args.is_empty()
+	game_script.test_args = args
 	game = load("res://scenes/main.tscn").instantiate()
 	tree.root.add_child(game)
 	# Scripted runs have no real cursor (headless starts it at 0,0, a screen
