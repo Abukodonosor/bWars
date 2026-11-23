@@ -3,8 +3,10 @@
 ##
 ## Plan: keep every worker gathering (food and minerals balanced), mutate
 ## workers into fighters whenever it can afford it while keeping an economy,
-## and send the army at the enemy start once it has a group. A placeholder
-## until the game's real AI lands; swap it out behind the same think() call.
+## and send the army at the enemy start once it has a group. It uses only
+## move, gather and mutate, so it works on any sim version; it does not
+## build or micro. A placeholder until the game's AI (Agent F) lands; swap it
+## out behind the same think() call.
 extends RefCounted
 
 const Command = preload("res://sim/command.gd")
@@ -14,8 +16,7 @@ const Fixed = preload("res://sim/fixed.gd")
 
 ## Ticks between decisions (half a second): cheap, and reads as deliberate.
 const THINK_EVERY := 10
-## Workers kept gathering. Low because the sim cannot train new workers yet;
-## raise it once production lands.
+## Workers kept gathering. Low because this AI does not train workers.
 const MIN_WORKERS := 2
 const ATTACK_GROUP := 4
 

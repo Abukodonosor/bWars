@@ -44,26 +44,33 @@ func _process(_delta: float) -> void:
 
 
 func _render() -> void:
-	var img := Image.create(map.width, map.height, false, Image.FORMAT_RGB8)
-	var colors: Array[Color] = []
-	for t in map.terrain_types:
-		colors.append(Color(str(t.get("color", "#808080"))))
-	var light := Vector2(-0.7, -0.7)
-	for y in map.height:
-		for x in map.width:
-			var c := colors[map.terrain[y * map.width + x]]
-			var h00 := map.vertex_height(Vector2i(x, y))
-			var h11 := map.vertex_height(Vector2i(x + 1, y + 1))
-			var h10 := map.vertex_height(Vector2i(x + 1, y))
-			var h01 := map.vertex_height(Vector2i(x, y + 1))
-			var grad := Vector2((h10 + h11) - (h00 + h01), (h01 + h11) - (h00 + h10)) * map.height_scale
-			var shade := clampf(1.0 - grad.dot(light) * 0.35, 0.6, 1.35)
-			var elev := clampf((h00 + h11) * 0.5 * map.height_scale * 0.06, -0.2, 0.2)
-			img.set_pixel(x, y, (c * shade).lightened(maxf(elev, 0.0)).darkened(maxf(-elev, 0.0)))
+	var img := terrain_image(map)
 	if _tex == null or _tex.get_size() != Vector2(img.get_size()):
 		_tex = ImageTexture.create_from_image(img)
 	else:
 		_tex.update(img)
+
+
+## One pixel per cell: terrain colour with hill shading. Public so the game
+## client's minimap draws the same ground as the editor.
+static func terrain_image(m: MapData) -> Image:
+	var img := Image.create(m.width, m.height, false, Image.FORMAT_RGB8)
+	var colors: Array[Color] = []
+	for t in m.terrain_types:
+		colors.append(Color(str(t.get("color", "#808080"))))
+	var light := Vector2(-0.7, -0.7)
+	for y in m.height:
+		for x in m.width:
+			var c := colors[m.terrain[y * m.width + x]]
+			var h00 := m.vertex_height(Vector2i(x, y))
+			var h11 := m.vertex_height(Vector2i(x + 1, y + 1))
+			var h10 := m.vertex_height(Vector2i(x + 1, y))
+			var h01 := m.vertex_height(Vector2i(x, y + 1))
+			var grad := Vector2((h10 + h11) - (h00 + h01), (h01 + h11) - (h00 + h10)) * m.height_scale
+			var shade := clampf(1.0 - grad.dot(light) * 0.35, 0.6, 1.35)
+			var elev := clampf((h00 + h11) * 0.5 * m.height_scale * 0.06, -0.2, 0.2)
+			img.set_pixel(x, y, (c * shade).lightened(maxf(elev, 0.0)).darkened(maxf(-elev, 0.0)))
+	return img
 
 
 func _map_rect() -> Rect2:

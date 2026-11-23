@@ -123,7 +123,8 @@ editor-only and are stored in the user folder, never in `data/`.
   client's z).
 - Every placed object has an int `id` that is unique within the map.
 - **Pathing**: terrain types list the movement layers they allow, with the same spellings as `unit.movement`
-  (`ground`, `air`). Flyers ignore terrain. Water is `["air"]`.
+  (`ground`, `air`). Flyers ignore terrain. Water is `["air"]`, so ground units cannot cross it, and a ground
+  unit, building, resource, camp or start placed on it is reported as a problem.
 - **Burrowing**: digging is a unit tag (`digger`) and a terrain flag (`diggable`), not a separate layer
   (agreed with Agent A).
 - **Tunnels** (agreed with Agents A and C): two `buildings` entries share a `tunnel_id`, and each has
@@ -177,9 +178,9 @@ tools/                 screenshot tour
 
 ## Known gaps and hand-offs
 
-- The playtest uses the sim's current rules: move, gather and mutate. It has no combat or construction yet,
-  so a test match shows the economy and mutation loop, and the AI's army walks to your base. When the client
-  accepts `--map=… --you=… --ai=…`, point `play_from_here()` at the client's main scene instead.
+- Play launches the game client (`res://scenes/main.tscn`) when its `game.gd` documents `--map=` (Agent C's
+  client, with combat and construction), and otherwise falls back to `editor/playtest`, which runs the sim
+  with whatever rules it has. Both take the same `--map --you --ai --focus --sandbox --seed` arguments.
 - `skirmish_ai.gd` is a placeholder that uses Commands only. Swap in the real AI behind `think()`.
 - Unit and building visuals are primitives. When the client's model library lands, replace
   `object_visuals.make_unit/make_building`.

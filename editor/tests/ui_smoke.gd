@@ -105,8 +105,9 @@ func _run() -> void:
 	me._palette.select(0)
 	me._on_palette_pick(0)
 	await _frames()
-	await _click(center + Vector2(-120, 40))
-	await _click(center + Vector2(160, -60))
+	# Dry ground on the player-1 side of the creek (water now fails validation).
+	await _click(_screen_of(view, Vector2(24, 76)))
+	await _click(_screen_of(view, Vector2(44, 70)))
 	check(doc.map.buildings.size() == buildings_before + 2, "two clicks place both entrances")
 	var a: Dictionary = doc.map.buildings[-2]
 	var b: Dictionary = doc.map.buildings[-1]
@@ -203,6 +204,13 @@ func _run() -> void:
 
 	print("\n%s" % ("UI smoke passed" if _fails == 0 else "%d UI check(s) failed" % _fails))
 	get_tree().quit(0 if _fails == 0 else 1)
+
+
+## Window position of a ground point in the map view.
+func _screen_of(view, p: Vector2) -> Vector2:
+	var cam: Camera3D = view.rig.camera
+	var vp: Vector2 = cam.unproject_position(Vector3(p.x, view.doc.map.height_at(p), p.y))
+	return view.get_global_rect().position + vp * view.size / Vector2(view._viewport.size)
 
 
 func _all(n: Node) -> Array:
