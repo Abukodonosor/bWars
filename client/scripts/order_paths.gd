@@ -11,6 +11,7 @@ const Fixed = preload("res://sim/fixed.gd")
 const KIND_BY_ORDER := {
 	Entity.Order.MOVE: "move",
 	Entity.Order.ATTACK_MOVE: "attack",
+	Entity.Order.ATTACK: "attack",
 	Entity.Order.GATHER: "gather",
 	Entity.Order.BUILD: "build",
 	Entity.Order.MUTATE: "mutate",
@@ -35,7 +36,8 @@ static func waypoints(world: World, u: Entity) -> Array[Dictionary]:
 	if u == null or u.hidden or u.order == Entity.Order.IDLE:
 		return out
 	out.append({"pos": u.position, "kind": "start"})
-	var active := _point(world, u.order, u.target_pos, u.target_id)
+	var active_target := u.attack_target if u.order == Entity.Order.ATTACK else u.target_id
+	var active := _point(world, u.order, u.target_pos, active_target)
 	if active.is_empty():
 		return [] as Array[Dictionary]
 	out.append(active)

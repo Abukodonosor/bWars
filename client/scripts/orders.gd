@@ -10,7 +10,8 @@ const GameData = preload("res://sim/game_data.gd")
 const Fixed = preload("res://sim/fixed.gd")
 
 
-## Right-click, decided per unit: gather from a resource it can gather;
+## Right-click, decided per unit: attack an enemy it can hit; gather from a
+## resource it can gather;
 ## resume an own unfinished building (builders); enter an own linked tunnel
 ## (ground units); mutate in an own building that offers it; else move.
 ## `shift` appends to each unit's order queue (SC2 waypoints).
@@ -21,11 +22,14 @@ static func smart(world: World, player: int, ids: Array[int], target: Entity, gr
 	var gatherers: Array[int] = []
 	var tunnellers: Array[int] = []
 	var own_building := target != null and target.kind == Entity.Kind.BUILDING and target.owner == player
+	var attackers: Array[int] = []
 	for id in own_units(world, player, ids):
 		var u := world.get_entity(id)
 		var def: GameData.UnitDef = world.data.units[u.type_id]
 		if target != null and target.kind == Entity.Kind.RESOURCE and def.can_gather(target.resource_kind):
 			gatherers.append(id)
+		elif target != null and world.can_attack(u, target):
+			attackers.append(id)
 		elif own_building and target.constructing and def.has_tag(GameData.TAG_BUILDER):
 			out.append(Command.build_resume(world.tick, player, id, target.id, shift))
 		elif own_building and _is_linked_entrance(world, target) and not u.air:
@@ -36,6 +40,8 @@ static func smart(world: World, player: int, ids: Array[int], target: Entity, gr
 			movers.append(id)
 	if not gatherers.is_empty():
 		out.append(Command.gather(world.tick, player, gatherers, target.id, shift))
+	if not attackers.is_empty():
+		out.append(Command.attack(world.tick, player, attackers, target.id, shift))
 	if not tunnellers.is_empty():
 		out.append(Command.enter_tunnel(world.tick, player, tunnellers, target.id, shift))
 	if not movers.is_empty():

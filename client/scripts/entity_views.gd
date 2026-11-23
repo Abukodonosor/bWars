@@ -79,6 +79,11 @@ func bar_anchor(id: int) -> Variant:
 	return (v["root"] as Node3D).position + Vector3(0, v["height"] + 0.35, 0)
 
 
+func model_of(id: int) -> Node3D:
+	var v: Dictionary = _views.get(id, {})
+	return v.get("model") if not v.is_empty() else null
+
+
 func interpolated_position(id: int) -> Variant:
 	var v: Dictionary = _views.get(id, {})
 	return (v["root"] as Node3D).position if not v.is_empty() else null
