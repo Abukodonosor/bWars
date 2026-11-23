@@ -21,7 +21,7 @@ const _CATEGORY_BY_DIR := {
 	"heroes": "",
 	"abilities": "",
 	"factions": "faction",
-	"species": "",
+	"species": "species",
 	"maps": "",
 }
 
@@ -117,6 +117,17 @@ static func _load_def(item: Variant, category: String, path: String, data: GameD
 			_add_mutation(d, id, path, data)
 		"faction":
 			_add_faction(d, id, path, data)
+		"species":
+			# Only the add lists matter to the sim for now (species-only
+			# content); overrides apply when species are picked in matches.
+			data.species[id] = str(d.get("faction", ""))
+			var add: Variant = d.get("add", {})
+			if add is Dictionary:
+				for key: String in add:
+					for content_id in _str_list(add[key]):
+						if not data.species_only.has(content_id):
+							data.species_only[content_id] = []
+						data.species_only[content_id].append(id)
 
 
 static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -> void:

@@ -119,6 +119,10 @@ var units: Dictionary = {}       # id -> UnitDef
 var buildings: Dictionary = {}   # id -> BuildingDef
 var mutations: Dictionary = {}   # id -> MutationDef
 var factions: Dictionary = {}    # id -> FactionDef
+## Content id -> Array of species ids whose "add" list holds it. Anything in
+## here is excluded from the base faction (schema rule).
+var species_only: Dictionary = {}
+var species: Dictionary = {}      # id -> faction id
 ## Load/validation problems. A non-empty list means the data must not be used.
 var errors: Array[String] = []
 ## Files skipped because their type is not simulated yet (heroes, maps, ...).
@@ -131,13 +135,15 @@ func is_valid() -> bool:
 
 ## Buildings a unit can construct, by tier then id (command card order).
 ## Tunnel entrances are dug by diggers, so they are listed for diggers only.
-func buildable_by(unit_id: String) -> Array[BuildingDef]:
+func buildable_by(unit_id: String, species_id: String = "") -> Array[BuildingDef]:
 	var u: UnitDef = units.get(unit_id)
 	var out: Array[BuildingDef] = []
 	if u == null:
 		return out
 	for b: BuildingDef in buildings.values():
 		if b.faction != u.faction or b.build_ticks <= 0:
+			continue
+		if species_only.has(b.id) and not (species_only[b.id] as Array).has(species_id):
 			continue
 		if b.is_tunnel() and u.has_tag(TAG_DIGGER) or not b.is_tunnel() and u.has_tag(TAG_BUILDER):
 			out.append(b)

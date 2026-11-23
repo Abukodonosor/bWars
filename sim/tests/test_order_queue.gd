@@ -14,7 +14,7 @@ func test_queued_moves_run_in_order() -> void:
 	var u := w.get_entity(id)
 	w.issue(Command.move(0, 0, ids, H.at(0, 10)))
 	w.issue(Command.move(0, 0, ids, H.at(10, 10), true))
-	w.issue(Command.attack_move(0, 0, ids, H.at(10, 0), true))
+	w.issue(Command.attack_move(0, 0, ids, H.at(16, 10), true))
 	w.step()
 	check_eq(u.queue.size(), 2, "two queued")
 	var reached: Array[Vector2i] = []
@@ -25,7 +25,7 @@ func test_queued_moves_run_in_order() -> void:
 			reached.append(u.position)
 		if u.order == Entity.Order.IDLE and u.queue.is_empty():
 			break
-	check_eq(u.position, H.at(10, 0), "ends at the last waypoint")
+	check_eq(u.position, H.at(16, 10), "ends at the last waypoint")
 	check(reached.has(H.at(0, 10)) and reached.has(H.at(10, 10)), "passed every waypoint in order: %s" % [reached])
 
 

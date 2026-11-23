@@ -8,8 +8,8 @@ const Fixed = preload("res://sim/fixed.gd")
 func test_loads_fixtures() -> void:
 	var data := DataLoader.load_dir(ProjectSettings.globalize_path(H.FIXTURES))
 	check(data.is_valid(), "no errors: %s" % [data.errors])
-	check_eq(data.units.size(), 2, "units")
-	check_eq(data.buildings.size(), 5, "buildings")
+	check_eq(data.units.size(), 5, "units")
+	check_eq(data.buildings.size(), 6, "buildings")
 	check_eq(data.mutations.size(), 1, "mutations")
 	check_eq(data.factions.size(), 1, "factions")
 	check(data.skipped.is_empty(), "nothing skipped: %s" % [data.skipped])
@@ -53,7 +53,15 @@ func test_build_fields_and_buildable_list() -> void:
 	for b in data.buildable_by("ant_worker"):
 		ids.append(b.id)
 	check_eq(ids, ["ant_feeder", "ant_fungus_garden", "ant_hive", "chitin_forge", "ant_evolution_tower"] as Array[String],
-		"builder list sorted by tier then id")
+		"base ants: no species-only tunnel")
+	var yellow: Array[String] = []
+	for b in data.buildable_by("ant_worker", "yellow_ants"):
+		yellow.append(b.id)
+	check(yellow.has("ant_tunnel_mouth"), "yellow ants can dig tunnels: %s" % [yellow])
+	check(data.units["ant_flyer"].air, "movement air")
+	check_eq(data.units["ant_flyer"].flight_height, 3000, "flight height fixed-point")
+	check(data.units["ant_spitter"].can_target_air(), "anti-air from attack.targets")
+	check(not data.units["ant_soldier"].can_target_air(), "melee is ground only")
 	check(data.buildable_by("ant_soldier").is_empty(), "soldiers cannot build")
 
 

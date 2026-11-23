@@ -1,0 +1,19 @@
+{
+  "id": "ant_flyer",
+  "faction": "ants",
+  "hp": 80,
+  "armor": 0,
+  "speed": 4.0,
+  "movement": "air",
+  "flight_height": 3.0,
+  "cost": {
+    "food": 50
+  },
+  "build_time": 10,
+  "attack": {
+    "dmg": 6,
+    "range": 2.0,
+    "cooldown": 1.0
+  },
+  "tags": []
+}

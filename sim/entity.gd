@@ -7,7 +7,7 @@ extends RefCounted
 const StateHash = preload("state_hash.gd")
 
 enum Kind { UNIT, BUILDING, RESOURCE }
-enum Order { IDLE, MOVE, GATHER, MUTATE, ATTACK_MOVE, BUILD }
+enum Order { IDLE, MOVE, GATHER, MUTATE, ATTACK_MOVE, BUILD, ENTER_TUNNEL }
 enum GatherPhase { TO_NODE, HARVEST, TO_DROPOFF }
 
 var id: int
@@ -24,8 +24,23 @@ var speed: int = 0
 var radius: int = 0
 ## False once removed; the World drops dead entities at the end of a tick.
 var alive := true
-## True while a worker is inside a building mutating: not rendered, not selectable.
+## True while a worker is inside a building mutating or a unit travels a
+## tunnel: not rendered, not selectable, not targetable.
 var hidden := false
+## Flying unit (from data): ignores ground steering and tunnels.
+var air := false
+## Underground (burrow tag units): cannot move, attack, or be attacked.
+var burrowed := false
+
+# Tunnels. On entrances: tunnel_id (shared by linked ends) and linked_to (the
+# other entrance's id), the same names the map format uses. On a travelling
+# unit: in_tunnel, target_id = exit entrance, tunnel_from = entry entrance.
+var tunnel_id: int = -1
+var linked_to: int = -1
+var in_tunnel := false
+var tunnel_from: int = -1
+## On entrances: unit ids waiting for a free transit slot, first come first served.
+var tunnel_waiting: Array[int] = []
 
 ## A queued order (shift-click). Same fields as the live order state.
 class QueuedOrder:
@@ -106,6 +121,15 @@ func hash_into(h: StateHash) -> void:
 	h.add_int(1 if mutating else 0)
 	h.add_str(resource_kind)
 	h.add_int(resource_amount)
+	h.add_int(1 if air else 0)
+	h.add_int(1 if burrowed else 0)
+	h.add_int(tunnel_id)
+	h.add_int(linked_to)
+	h.add_int(1 if in_tunnel else 0)
+	h.add_int(tunnel_from)
+	h.add_int(tunnel_waiting.size())
+	for w in tunnel_waiting:
+		h.add_int(w)
 	h.add_int(queue.size())
 	for q in queue:
 		q.hash_into(h)

@@ -21,6 +21,16 @@ func test_move_arrives_in_expected_ticks() -> void:
 	check_eq(u.order, Entity.Order.IDLE, "idle after arrival")
 
 
+func test_move_into_building_stops_at_edge() -> void:
+	var w := H.make_world(1)
+	var hive := w.get_entity(H.first_id(w, 0, "ant_hive"))
+	var u := w.get_entity(H.first_id(w, 0, "ant_worker"))
+	w.issue(Command.move(0, 0, [u.id] as Array[int], hive.position))
+	w.run(200)
+	check_eq(u.order, Entity.Order.IDLE, "gives up at the footprint")
+	check(Fixed.dist(u.position, hive.position) >= hive.radius + u.radius - 1, "outside the footprint")
+
+
 func test_future_command_waits_for_its_tick() -> void:
 	var w := H.make_world(1)
 	var id := H.first_id(w, 0, "ant_worker")

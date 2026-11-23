@@ -1,0 +1,22 @@
+{
+  "id": "ant_tunnel_mouth",
+  "faction": "ants",
+  "tier": 1,
+  "hp": 300,
+  "cost": {
+    "minerals": 75
+  },
+  "build_time": 20,
+  "radius": 1.0,
+  "supply": 0,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "ant_hive"
+  ],
+  "tags": [],
+  "tunnel": {
+    "travel_time": 2,
+    "capacity": 2
+  }
+}

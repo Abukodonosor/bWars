@@ -64,6 +64,7 @@ func spawn_unit(type_id: String, owner: int, pos: Vector2i) -> Entity:
 	e.hp = def.hp
 	e.speed = def.speed
 	e.radius = def.radius
+	e.air = def.air
 	return e
 
 
@@ -312,6 +313,16 @@ func _apply(cmd: Command) -> void:
 				_clear_order(u)
 		Command.Type.TRAIN:
 			_apply_train(cmd)
+		Command.Type.BURROW:
+			_apply_burrow(cmd)
+		Command.Type.LINK_TUNNEL:
+			_apply_link(cmd)
+		Command.Type.COLLAPSE_TUNNEL:
+			var e := get_entity(cmd.target_id)
+			if e == null or e.owner != cmd.player or not _is_entrance(e):
+				_reject(cmd, "not your tunnel entrance")
+			else:
+				_collapse(e)
 		_:
 			for u in _commandable_units(cmd):
 				var q := _order_from(cmd, u)
@@ -337,6 +348,10 @@ func _commandable_units(cmd: Command) -> Array[Entity]:
 			_reject(cmd, "unit %d not controllable" % id)
 		elif u.mutating:
 			_reject(cmd, "unit is mutating")
+		elif u.in_tunnel:
+			_reject(cmd, "unit is in a tunnel")
+		elif u.burrowed and cmd.type != Command.Type.BURROW and cmd.type != Command.Type.STOP:
+			_reject(cmd, "unit is burrowed")
 		else:
 			out.append(u)
 	return out
@@ -369,6 +384,9 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 				reason = "no mutation for %s in %s" % [u.type_id, building.type_id]
 			else:
 				q.mutation_id = m.id
+		Command.Type.ENTER_TUNNEL:
+			q.order = Entity.Order.ENTER_TUNNEL
+			reason = _tunnel_error(u, get_entity(cmd.target_id))
 		Command.Type.BUILD:
 			q.order = Entity.Order.BUILD
 			if cmd.target_id >= 0:
@@ -418,6 +436,11 @@ func _start_order(u: Entity, q: Entity.QueuedOrder) -> bool:
 			u.order = Entity.Order.MUTATE
 			u.target_id = b.id
 			u.mutation_id = q.mutation_id
+		Entity.Order.ENTER_TUNNEL:
+			if not _tunnel_error(u, get_entity(q.target_id)).is_empty():
+				return false
+			u.order = Entity.Order.ENTER_TUNNEL
+			u.target_id = q.target_id
 		Entity.Order.BUILD:
 			if q.target_id >= 0:
 				var site := get_entity(q.target_id)
@@ -454,7 +477,9 @@ func _resolve_mutation(u: Entity, building: Entity, mutation_id: String) -> Game
 func _can_build(u: Entity, building_type: String) -> bool:
 	var ud: GameData.UnitDef = data.units[u.type_id]
 	var bd: GameData.BuildingDef = data.buildings.get(building_type)
-	return bd != null and ud.has_tag(GameData.TAG_BUILDER) and bd.faction == ud.faction and bd.build_ticks > 0
+	if bd == null or bd.faction != ud.faction or bd.build_ticks <= 0:
+		return false
+	return ud.has_tag(GameData.TAG_DIGGER) if bd.is_tunnel() else ud.has_tag(GameData.TAG_BUILDER)
 
 
 ## Checked when the order is given and again when the worker arrives, since
@@ -491,6 +516,8 @@ func _apply_train(cmd: Command) -> void:
 
 
 func _clear_order(u: Entity) -> void:
+	if u.order == Entity.Order.ENTER_TUNNEL and not u.in_tunnel:
+		_leave_line(u)
 	u.order = Entity.Order.IDLE
 	u.target_id = -1
 	u.timer = 0
@@ -504,8 +531,8 @@ func _update_unit(u: Entity) -> void:
 	match u.order:
 		Entity.Order.MOVE, Entity.Order.ATTACK_MOVE:
 			# ATTACK_MOVE engages enemies on the way once combat exists (M3).
-			u.position = Fixed.step_toward(u.position, u.target_pos, u.speed)
-			if u.position == u.target_pos:
+			_step_unit(u, u.target_pos, -1)
+			if u.position == u.target_pos or _goal_blocked(u):
 				_clear_order(u)
 		Entity.Order.GATHER:
 			_update_gather(u)
@@ -513,6 +540,8 @@ func _update_unit(u: Entity) -> void:
 			_update_mutate(u)
 		Entity.Order.BUILD:
 			_update_build(u)
+		Entity.Order.ENTER_TUNNEL:
+			_update_tunnel(u)
 
 
 ## Moves toward `target` until touching it. Returns true once touching.
@@ -520,8 +549,54 @@ func _approach(u: Entity, target: Entity) -> bool:
 	var reach := u.radius + target.radius
 	if Fixed.dist(u.position, target.position) <= reach:
 		return true
-	u.position = Fixed.step_toward(u.position, target.position, u.speed)
+	_step_unit(u, target.position, target.id)
 	return Fixed.dist(u.position, target.position) <= reach
+
+
+## True when a ground unit's move goal lies inside a building footprint and
+## the unit is already at that footprint's edge: as close as it can get.
+func _goal_blocked(u: Entity) -> bool:
+	if u.air:
+		return false
+	for b in _entities:
+		if b.alive and b.kind == Entity.Kind.BUILDING:
+			var clear := b.radius + u.radius
+			if Fixed.dist(u.target_pos, b.position) < clear and Fixed.dist(u.position, b.position) <= clear + u.speed:
+				return true
+	return false
+
+
+## One tick of movement. Air units fly straight. Ground units steer around
+## building footprints (except `ignore_id`, the building they are walking to):
+## if the straight step would enter a footprint they slide along its edge,
+## turning to the side the goal is on. Integer-only, iteration in id order.
+## This is local avoidance, not full pathfinding (that is a later milestone).
+func _step_unit(u: Entity, goal: Vector2i, ignore_id: int) -> void:
+	var next := Fixed.step_toward(u.position, goal, u.speed)
+	if u.air:
+		u.position = next
+		return
+	for b in _entities:
+		if not b.alive or b.kind != Entity.Kind.BUILDING or b.id == ignore_id:
+			continue
+		var clear := b.radius + u.radius
+		if Fixed.dist(next, b.position) >= clear:
+			continue
+		var away := u.position - b.position
+		if away == Vector2i.ZERO:
+			away = Vector2i(0, 1)
+		var to_goal := goal - u.position
+		# Tangent on the goal's side; cross-product sign picks it, ties go left.
+		var cross := away.x * to_goal.y - away.y * to_goal.x
+		var tangent := Vector2i(-away.y, away.x) if cross >= 0 else Vector2i(away.y, -away.x)
+		next = Fixed.step_toward(u.position, u.position + tangent, u.speed)
+		var d := Fixed.dist(next, b.position)
+		if d < clear and d > 0:
+			# Still clipping the footprint: push out to its edge.
+			var off := next - b.position
+			next = b.position + Vector2i(off.x * clear / d, off.y * clear / d)
+		break
+	u.position = next
 
 
 func _update_gather(u: Entity) -> void:
@@ -664,6 +739,8 @@ func _update_build(u: Entity) -> void:
 		b.constructing = false
 		b.hp = max_hp
 		_event("construction_finished", {"id": b.id, "building": b.type_id, "player": b.owner})
+		if _is_entrance(b):
+			_auto_link(b)
 		_clear_order(u)
 
 
@@ -691,6 +768,163 @@ func _update_income(b: Entity) -> void:
 			add_resources(b.owner, {r: whole})
 			acc -= whole * TICKS_PER_MINUTE
 		b.income_acc[r] = acc
+
+
+# --- Targeting rules (combat lands in M3 and calls these) ---
+
+## Whether `attacker` may target `target` at all, ignoring range. Air units
+## can be hit only by attacks with "air" in attack.targets; ground (and
+## buildings) only by "ground". Burrowed, mutating and tunnelling units can
+## neither attack nor be attacked. Tunnel entrances are ordinary targets.
+func can_attack(attacker: Entity, target: Entity) -> bool:
+	if attacker == null or target == null or not attacker.alive or not target.alive:
+		return false
+	if not attacker.is_unit() or attacker.hidden or attacker.burrowed:
+		return false
+	if target.kind == Entity.Kind.RESOURCE or target.owner == attacker.owner or target.owner < 0:
+		return false
+	if target.hidden or target.burrowed:
+		return false
+	var ad: GameData.UnitDef = data.units[attacker.type_id]
+	return ad.can_target_air() if target.air else ad.can_target_ground()
+
+
+# --- Burrow ---
+
+func _apply_burrow(cmd: Command) -> void:
+	var down := cmd.target_id == 1
+	for u in _commandable_units(cmd):
+		if u.air or not (data.units[u.type_id] as GameData.UnitDef).has_tag(GameData.TAG_BURROW):
+			_reject(cmd, "this unit cannot burrow")
+			continue
+		if u.burrowed == down:
+			continue
+		u.queue.clear()
+		_clear_order(u)
+		u.burrowed = down
+		_event("burrowed" if down else "unburrowed", {"id": u.id})
+
+
+# --- Tunnels ---
+
+func _is_entrance(e: Entity) -> bool:
+	return e.kind == Entity.Kind.BUILDING and (data.buildings[e.type_id] as GameData.BuildingDef).is_tunnel()
+
+
+## Links two finished own entrances. Each entrance has at most one partner;
+## linking drops any previous partner's link. tunnel_id is the lower id.
+func link_tunnels(a: Entity, b: Entity) -> void:
+	for e: Entity in [a, b]:
+		var old := get_entity(e.linked_to)
+		if old != null:
+			old.linked_to = -1
+			old.tunnel_id = -1
+	a.linked_to = b.id
+	b.linked_to = a.id
+	a.tunnel_id = mini(a.id, b.id)
+	b.tunnel_id = a.tunnel_id
+	_event("tunnel_linked", {"a": a.id, "b": b.id})
+
+
+func _apply_link(cmd: Command) -> void:
+	var a := get_entity(cmd.target_id)
+	var b := get_entity(cmd.unit_ids[0]) if not cmd.unit_ids.is_empty() else null
+	if a == null or b == null or a == b or a.owner != cmd.player or b.owner != cmd.player 			or not _is_entrance(a) or not _is_entrance(b):
+		_reject(cmd, "pick two of your tunnel entrances")
+	elif a.constructing or b.constructing:
+		_reject(cmd, "entrance is not finished")
+	else:
+		link_tunnels(a, b)
+
+
+## A newly dug entrance links itself to the player's oldest unlinked finished
+## entrance, so digging two holes makes a working tunnel without extra clicks.
+func _auto_link(e: Entity) -> void:
+	for other in _entities:
+		if other != e and other.alive and other.owner == e.owner and _is_entrance(other) 				and not other.constructing and other.linked_to < 0:
+			link_tunnels(other, e)
+			return
+
+
+func _collapse(e: Entity) -> void:
+	e.alive = false
+	var partner := get_entity(e.linked_to)
+	if partner != null:
+		partner.linked_to = -1
+		partner.tunnel_id = -1
+	_event("tunnel_collapsed", {"id": e.id})
+
+
+func _tunnel_error(u: Entity, e: Entity) -> String:
+	if u.air:
+		return "flying units cannot use tunnels"
+	if e == null or e.owner != u.owner or not _is_entrance(e):
+		return "not your tunnel entrance"
+	if e.constructing:
+		return "entrance is not finished"
+	if get_entity(e.linked_to) == null:
+		return "entrance is not linked"
+	return ""
+
+
+## Units currently underground on the link that `entrance` belongs to.
+func tunnel_in_transit(entrance: Entity) -> int:
+	var n := 0
+	for e in _entities:
+		if e.alive and e.in_tunnel and (e.tunnel_from == entrance.id or e.tunnel_from == entrance.linked_to):
+			n += 1
+	return n
+
+
+## Walk to the entrance, wait in its FIFO line if the link is at capacity,
+## travel hidden for travel_time, and come out at the linked exit. If the
+## exit collapsed meanwhile the unit comes back out where it went in.
+func _update_tunnel(u: Entity) -> void:
+	if u.in_tunnel:
+		u.timer -= 1
+		if u.timer > 0:
+			return
+		var exit := get_entity(u.target_id)
+		var back := get_entity(u.tunnel_from)
+		var out: Entity = exit if exit != null else back
+		u.in_tunnel = false
+		u.hidden = false
+		if out != null:
+			u.position = _exit_point(out)
+		_event("tunnel_exited", {"id": u.id, "at": out.id if out != null else -1})
+		u.tunnel_from = -1
+		_clear_order(u)
+		return
+	var entrance := get_entity(u.target_id)
+	var reason := _tunnel_error(u, entrance)
+	if not reason.is_empty():
+		_reject_unit(u, reason)
+		_leave_line(u)
+		_clear_order(u)
+		return
+	if not _approach(u, entrance):
+		return
+	if not entrance.tunnel_waiting.has(u.id):
+		entrance.tunnel_waiting.append(u.id)
+	var bd: GameData.BuildingDef = data.buildings[entrance.type_id]
+	var full := bd.tunnel_capacity > 0 and tunnel_in_transit(entrance) >= bd.tunnel_capacity
+	if full or entrance.tunnel_waiting[0] != u.id:
+		return
+	entrance.tunnel_waiting.pop_front()
+	u.queue.clear()
+	u.in_tunnel = true
+	u.hidden = true
+	u.tunnel_from = entrance.id
+	u.target_id = entrance.linked_to
+	u.timer = bd.tunnel_travel_ticks
+	u.position = entrance.position
+	_event("tunnel_entered", {"id": u.id, "entrance": entrance.id})
+
+
+func _leave_line(u: Entity) -> void:
+	for e in _entities:
+		if e.alive and e.kind == Entity.Kind.BUILDING:
+			e.tunnel_waiting.erase(u.id)
 
 
 ## Where a finished unit appears: the building's front edge, spread sideways

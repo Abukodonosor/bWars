@@ -1,0 +1,10 @@
+{
+  "id": "yellow_ants",
+  "faction": "ants",
+  "name": "Yellow Ants",
+  "add": {
+    "buildings": [
+      "ant_tunnel_mouth"
+    ]
+  }
+}

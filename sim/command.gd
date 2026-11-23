@@ -2,7 +2,7 @@
 ## ever talks to the sim through these.
 extends RefCounted
 
-enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN }
+enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL }
 
 var type: Type
 ## Tick on which the command takes effect. Lockstep schedules commands a few
@@ -65,6 +65,38 @@ static func train(at_tick: int, by_player: int, building_id: int, unit_type: Str
 	var c = _make(Type.TRAIN, at_tick, by_player, ids, false)
 	c.target_id = building_id
 	c.type_id = unit_type
+	return c
+
+
+## Toggle underground state for units with the burrow tag (the spider_burrow
+## ability in data is the button for this).
+static func burrow(at_tick: int, by_player: int, ids: Array[int], down: bool):
+	var c = _make(Type.BURROW, at_tick, by_player, ids, false)
+	c.target_id = 1 if down else 0
+	return c
+
+
+## Walk into an own linked entrance and come out at the other end.
+static func enter_tunnel(at_tick: int, by_player: int, ids: Array[int], entrance_id: int, shift := false):
+	var c = _make(Type.ENTER_TUNNEL, at_tick, by_player, ids, shift)
+	c.target_id = entrance_id
+	return c
+
+
+## Link two own finished entrances into one tunnel (re-linking unlinks old pairs).
+static func link_tunnel(at_tick: int, by_player: int, entrance_a: int, entrance_b: int):
+	var ids: Array[int] = []
+	var c = _make(Type.LINK_TUNNEL, at_tick, by_player, ids, false)
+	c.target_id = entrance_a
+	c.unit_ids = [entrance_b] as Array[int]
+	return c
+
+
+## Collapse (destroy) an own entrance; units travelling toward it come back out.
+static func collapse_tunnel(at_tick: int, by_player: int, entrance_id: int):
+	var ids: Array[int] = []
+	var c = _make(Type.COLLAPSE_TUNNEL, at_tick, by_player, ids, false)
+	c.target_id = entrance_id
 	return c
 
 
