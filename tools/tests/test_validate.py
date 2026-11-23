@@ -282,6 +282,12 @@ class SimFieldsTest(PackTestCase):
         self.pack["heroes/queen_ant.json"]["supply"] = -1
         self.assertError("$.supply: -1 is less than minimum 0")
 
+    def test_building_income(self):
+        self.pack["buildings/ant_hive.json"]["income"] = {"food": 30, "nectar": 5}
+        self.assertValid()
+        self.pack["buildings/ant_hive.json"]["income"] = {"food": -30}
+        self.assertError("$.income.food: -30 is less than minimum 0")
+
     def test_supply_cannot_be_negative(self):
         self.pack["buildings/ant_hive.json"]["supply"] = -10
         self.assertError("$.supply: -10 is less than minimum 0")
