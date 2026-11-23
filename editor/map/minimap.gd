@@ -20,7 +20,8 @@ var _dragging := false
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(200, 200)
+	if custom_minimum_size == Vector2.ZERO:
+		custom_minimum_size = Vector2(200, 200)
 	mouse_default_cursor_shape = Control.CURSOR_CROSS
 	tooltip_text = "Minimap: click or drag to move the camera"
 

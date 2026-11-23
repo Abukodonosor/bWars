@@ -99,7 +99,7 @@ func _start_match() -> String:
 	for e: String in res["errors"]:
 		push_warning(e)
 	if bool(opts["sandbox"]):
-		_add_sandbox_buildings(factions)
+		add_sandbox_buildings(world, map, factions)
 	_terrain.set_map(map)
 	_rig.bounds = Rect2(Vector2.ZERO, map.world_size())
 	_minimap.set_map(map)
@@ -126,17 +126,21 @@ func _start_match() -> String:
 
 
 func _start_of(player: int) -> Vector2:
-	for s in map.start_locations:
+	return start_of(map, player)
+
+
+static func start_of(m: MapData, player: int) -> Vector2:
+	for s in m.start_locations:
 		if int(s["player"]) == player:
 			return Vector2(s["x"], s["y"])
-	return map.world_size() / 2.0
+	return m.world_size() / 2.0
 
 
 ## Test-only: the sim cannot construct buildings yet, so a sandbox match hands
 ## each side its tier-1 mutation buildings to exercise the mutation economy.
-func _add_sandbox_buildings(factions: Dictionary) -> void:
+static func add_sandbox_buildings(world: World, map: MapData, factions: Dictionary) -> void:
 	for player: int in factions:
-		var origin := _start_of(player)
+		var origin := start_of(map, player)
 		var toward := (map.world_size() / 2.0 - origin).normalized()
 		var side := Vector2(-toward.y, toward.x)
 		var i := 0

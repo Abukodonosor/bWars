@@ -92,7 +92,7 @@ func _ready() -> void:
 # --- Left dock ---
 
 func _build_left() -> void:
-	var dock := W.dock(292)
+	var dock := W.dock(300)
 	dock.add_theme_stylebox_override("panel", ETheme.box(ETheme.PANEL, 0, ETheme.BORDER, 0, 0, 0))
 	add_child(dock)
 	_tabs = TabContainer.new()
@@ -241,6 +241,8 @@ func _build_map_tab() -> Control:
 	W.row(info, "Players", players, "Number of player slots", 70)
 	_meta_fields["players"] = players
 	var size_l := Label.new()
+	size_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	size_l.custom_minimum_size.x = 120
 	W.row(info, "Size", size_l, "", 70)
 	_meta_fields["size"] = size_l
 	var check := W.section(v, "Problems")
@@ -268,7 +270,7 @@ func _build_right(parent: Control) -> void:
 	dock.add_child(v)
 	var mm := W.section(v, "Minimap")
 	minimap = Minimap.new()
-	minimap.custom_minimum_size = Vector2(280, 230)
+	minimap.custom_minimum_size = Vector2(280, 280)
 	mm.add_child(minimap)
 	var props := W.section(v, "Properties")
 	var scroll := ScrollContainer.new()
@@ -725,9 +727,10 @@ func _refresh_terrain_list() -> void:
 		var t: Dictionary = doc.map.terrain_types[i]
 		var idx := _terrain_list.add_item("%s" % t.get("name", t["id"]), Icons.swatch(18, Color(str(t.get("color", "#808080")))))
 		var paths: Array = t.get("pathing", [])
+		var water_note := "\nWater shows where the ground is below water level: paint, then Lower." if not paths.has("ground") else ""
 		_terrain_list.set_item_tooltip(idx, "%s\nWalkable: %s · Buildable: %s · Diggable: %s · Speed ×%s" % [t["id"],
 			"yes" if paths.has("ground") else "flyers only", "yes" if t.get("buildable", false) else "no",
-			"yes" if t.get("diggable", false) else "no", t.get("speed", 1.0)])
+			"yes" if t.get("diggable", false) else "no", t.get("speed", 1.0)] + water_note)
 	_terrain_list.select(clampi(view.paint_index, 0, _terrain_list.item_count - 1))
 
 
@@ -737,7 +740,7 @@ func _load_meta() -> void:
 	(_meta_fields["author"] as LineEdit).text = doc.map.author
 	(_meta_fields["description"] as TextEdit).text = doc.map.description
 	(_meta_fields["players"] as SpinBox).set_value_no_signal(doc.map.players)
-	(_meta_fields["size"] as Label).text = "%d × %d cells  (%d × %d world units)" % [doc.map.width, doc.map.height,
+	(_meta_fields["size"] as Label).text = "%d × %d cells · %d × %d m" % [doc.map.width, doc.map.height,
 		doc.map.world_size().x, doc.map.world_size().y]
 
 
@@ -776,9 +779,11 @@ func _validate() -> int:
 	_problems.clear()
 	var problems := doc.problems(data_ids())
 	if problems.is_empty():
-		_problems.add_item("No problems: this map will load in the game.", Icons.get_icon("check", 16, ETheme.OK))
+		var ok := _problems.add_item("No problems found", Icons.get_icon("check", 16, ETheme.OK))
+		_problems.set_item_tooltip(ok, "This map passes the same checks as tools/validate_maps.py and will load in the game.")
 	for p in problems:
-		_problems.add_item(p, Icons.get_icon("warning", 16, ETheme.WARN))
+		var i := _problems.add_item(p, Icons.get_icon("warning", 16, ETheme.WARN))
+		_problems.set_item_tooltip(i, p)
 	return problems.size()
 
 

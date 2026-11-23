@@ -54,6 +54,14 @@ func _tour() -> void:
 	me._select_brush(me.MapDocument.Brush.RAISE)
 	await _frames(4)
 	Input.warp_mouse(Vector2(800, 430))
+	# A few real edits so the history panel shows steps (never saved).
+	var doc = me.doc
+	doc.begin_edit("Raise terrain")
+	for i in 12:
+		doc.apply_brush(doc.Brush.RAISE, Vector2(70 + i * 0.8, 52), 5.0, 0.6)
+	doc.commit_edit()
+	doc.edit("Paint terrain", func() -> void: doc.apply_brush(doc.Brush.PAINT, Vector2(58, 72), 3.0, 1.0, 3))
+	doc.edit("Place Minerals (small)", func() -> void: doc.add_object("resources", {"resource": "minerals", "amount": 1500, "x": 60.0, "y": 60.0}))
 	await _shot("02_map_terrain_brush")
 	me.toggle_grid()
 	# 3. Objects palette + a selected creep camp in the inspector.

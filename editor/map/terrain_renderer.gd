@@ -136,8 +136,12 @@ func _refresh_palette() -> void:
 	_colors.clear()
 	_water.clear()
 	for t in map.terrain_types:
-		_colors.append(Color(str(t.get("color", "#808080"))))
-		_water.append(not (t.get("pathing", []) as Array).has("ground"))
+		var c := Color(str(t.get("color", "#808080")))
+		var water := not (t.get("pathing", []) as Array).has("ground")
+		# The palette colour of water is for the minimap; the ground under
+		# the water sheet reads as a muddy bed.
+		_colors.append(c.lerp(Color("#7a6648"), 0.7) if water else c)
+		_water.append(water)
 
 
 ## Rebuilds the chunks overlapping a cell rect (vertex rects work too: the
@@ -239,8 +243,8 @@ func _build_chunk(key: Vector2i) -> void:
 ## Water is a level sheet like WC3's: at WATER_LEVEL where the bed dips
 ## below it, so shorelines fall where the bank rises through the surface. The
 ## mask is grown by one cell so the sheet tucks under the bank instead of
-## ending in a visible cell edge. Water painted on high ground becomes a
-## shallow pool just above its lowest corner.
+## ending in a visible cell edge. Water painted above the level shows as a
+## dry, muddy bed until it is lowered, as in WC3.
 func _water_mesh(x0: int, y0: int, x1: int, y1: int) -> Mesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -279,8 +283,7 @@ func _min_corner(x: int, y: int) -> float:
 func _water_level(x: int, y: int) -> float:
 	if x < 0 or y < 0 or x >= map.width or y >= map.height or not _water[map.terrain[y * map.width + x]]:
 		return NAN
-	var lo := _min_corner(x, y)
-	return WATER_LEVEL if lo < WATER_LEVEL else lo + 0.15
+	return WATER_LEVEL if _min_corner(x, y) < WATER_LEVEL else NAN
 
 
 ## Ground point under a ray, marching the heightfield then refining. Returns

@@ -10,6 +10,7 @@ const SUITES := [
 	preload("test_map_io.gd"),
 	preload("test_map_edit.gd"),
 	preload("test_data_edit.gd"),
+	preload("test_playtest.gd"),
 ]
 
 
