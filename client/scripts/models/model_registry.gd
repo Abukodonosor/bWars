@@ -20,8 +20,9 @@ const UNITS := {
 	"spider_spiderling": {"kind": "spider", "key": "spider_spiderling", "scale": 1.0},
 	"spider_trapdoor": {"kind": "spider", "key": "spider_trapdoor", "scale": 1.4, "fighter": true,
 		"abdomen": Vector3(0.3, 0.26, 0.36)},
-	# Flyers ("air": true). No bee data in data/ yet: ids follow the
-	# <faction>_<role> convention so the data pack can adopt them as-is.
+	# Flyers ("air": true). PLACEHOLDER ids: Bees are not in v0 data. The data
+	# owner expects bee_worker to stay but bee_fighter to be renamed after its
+	# mutation, so do not wire these ids into anything that needs them fixed.
 	"bee_worker": {"kind": "bee", "key": "bee_worker", "scale": 1.0, "air": true},
 	"bee_fighter": {"kind": "bee", "key": "bee_fighter", "scale": 1.25, "fighter": true, "air": true},
 }
@@ -41,6 +42,9 @@ const FALLBACK := {
 	"spider_weaver": ["spider_spiderling", {"scale": 1.25}],
 	"spider_widow": ["spider_trapdoor", {"scale": 1.3, "abdomen": Vector3(0.36, 0.33, 0.42)}],
 	"spider_giant_tarantula": ["spider_trapdoor", {"scale": 2.6}],
+	# Heroes: oversized versions until bespoke hero models exist.
+	"hero_queen_ant": ["ant_soldier", {"scale": 1.9, "gaster": Vector3(0.3, 0.25, 0.4)}],
+	"hero_matriarch_spider": ["spider_trapdoor", {"scale": 2.0, "abdomen": Vector3(0.36, 0.32, 0.42)}],
 }
 
 ## Buildings: builder + size. Non-townhall buildings reuse the townhall look
@@ -115,7 +119,8 @@ static func unit_spec(unit_id: String, species := "") -> Dictionary:
 	return spec
 
 
-## True for flying models. Their body hovers above the origin (which stays on
+## True for flying models. Data (unit.movement) is the authoritative air flag
+## for sim and editor; this only says how the model is built. Their body hovers above the origin (which stays on
 ## the ground), so the client can pick air layers, selection rings and health
 ## bar offsets. Built nodes also carry meta "air" = true.
 static func is_air(unit_id: String) -> bool:

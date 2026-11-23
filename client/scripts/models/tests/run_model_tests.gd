@@ -8,7 +8,7 @@ extends SceneTree
 const Registry := preload("res://scripts/models/model_registry.gd")
 const Library := preload("res://scripts/models/model_library.gd")
 
-const DATA_DIRS := ["res://../data/units", "res://../data/buildings"]
+const DATA_DIRS := ["res://../data/units", "res://../data/buildings", "res://../data/heroes"]
 
 var _fails: Array[String] = []
 
@@ -74,6 +74,11 @@ func _test_air_flag() -> void:
 	var bee := Registry.build("bee_worker", Color.BLUE)
 	_check(bee.get_meta("air", false), "bee node lacks air meta")
 	_check(bee.find_child("ShadowBlob", true, false) != null, "bee has no shadow blob")
+	bee.call("set_hover_height", 2.5)
+	_check(is_equal_approx(bee.call("get_hover_height"), 2.5), "hover height not applied")
+	bee.call("_pose", 0.1)
+	var body := bee.find_child("Body", true, false) as Node3D
+	_check(absf(body.position.y * bee.scale.y - 2.5) < 0.2, "body not at hover height after posing")
 	bee.free()
 
 
