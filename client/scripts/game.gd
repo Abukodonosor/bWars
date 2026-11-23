@@ -2,6 +2,13 @@
 ## routes player input (world clicks, hotkeys, HUD actions) through the
 ## Selection model and Orders builder into sim Commands. It never writes to sim
 ## entities (architecture rule: the client reads state and sends Commands).
+##
+## Launch options (the editor's "Play from here" uses the same flags):
+##   godot --path client -- --map=<map.json> --you=<faction> --ai=<faction>
+##         [--focus=x,y] [--sandbox] [--seed=N] [--no-ai]
+## Player 0 is you, player 1 the AI. Without --map the game opens
+## maps/twin_hollows.json in sandbox mode, or the built-in demo base if no map
+## is found (--demo forces it).
 extends Node3D
 
 const DataLoader = preload("res://sim/data_loader.gd")
@@ -17,8 +24,19 @@ const Placement = preload("res://scripts/placement.gd")
 const PlacementGhost = preload("res://scripts/placement_ghost.gd")
 const OrderLines = preload("res://scripts/order_lines.gd")
 const CombatFx = preload("res://scripts/combat_fx.gd")
+const MapData = preload("res://sim/map_data.gd")
+const MapSetup = preload("res://sim/map_setup.gd")
+# Map rendering, sandbox setup and the placeholder AI come from the editor
+# (Agent E) so the editor's playtest and the game stay identical. The AI is
+# swapped for sim/ai/ (Agent F) once that lands, behind the same think().
+const TerrainRenderer = preload("res://editor/map/terrain_renderer.gd")
+const ObjectVisuals = preload("res://editor/map/object_visuals.gd")
+const Playtest = preload("res://editor/playtest/playtest.gd")
+const SkirmishAI = preload("res://editor/playtest/skirmish_ai.gd")
 
 const FIXTURE_DIR := "res://sim/tests/fixtures"
+const DEFAULT_MAP := "../maps/twin_hollows.json"
+const AI_PLAYER := 1
 const MATCH_SEED := 1
 const TICK_SECONDS := 1.0 / Fixed.TICK_RATE
 const LOCAL_PLAYER := 0
@@ -30,8 +48,20 @@ const DRAG_THRESHOLD := 6.0
 ## Second press of a group key within this time centres the camera on it.
 const GROUP_DOUBLE_TAP := 0.35
 
+## Tests set this to get the deterministic built-in base instead of a map.
+static var force_demo := false
+## Tests set this instead of real command-line flags (same syntax).
+static var test_args: PackedStringArray = []
+
 var world: World
 var selection: Selection
+## Parsed launch options; see the header.
+var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": false,
+	"seed": MATCH_SEED, "no-ai": false, "demo": false}
+## The loaded map, or null in demo mode.
+var map: MapData
+var ai: SkirmishAI
+var terrain: Node3D
 ## "" or the command card action waiting for a target click
 ## ("move", "attack", "gather").
 var targeting := ""
@@ -58,15 +88,21 @@ var stats := {"killed": 0, "lost": 0, "razed": 0}
 
 
 func _ready() -> void:
-	world = World.new(_load_data(), MATCH_SEED, 2)
-	_setup_match()
+	_parse_args()
+	var data := _load_data()
+	var start_focus := Vector3(BASES[LOCAL_PLAYER].x, 0, BASES[LOCAL_PLAYER].y + 3)
+	var map_path := _map_path()
+	var map_error := ""
+	if not map_path.is_empty():
+		map_error = _setup_map_match(data, map_path)
+		if map_error.is_empty():
+			start_focus = _map_focus()
+	if map_path.is_empty() or not map_error.is_empty():
+		_setup_demo_world(data)
 	selection = Selection.new(world, LOCAL_PLAYER)
 	selection.changed.connect(_on_selection_changed)
 	views.world = world
 	views.local_player = LOCAL_PLAYER
-	camera_rig.bounds = Rect2(-MAP_HALF, -MAP_HALF, MAP_HALF * 2, MAP_HALF * 2)
-	var half := Fixed.from_float(MAP_HALF)
-	world.map_bounds = Rect2i(-half, -half, half * 2, half * 2)
 	ghost = PlacementGhost.new()
 	add_child(ghost)
 	order_lines = OrderLines.new()
@@ -77,15 +113,127 @@ func _ready() -> void:
 	combat_fx.world = world
 	combat_fx.views = views
 	add_child(combat_fx)
-	camera_rig.focus(Vector3(BASES[LOCAL_PLAYER].x, 0, BASES[LOCAL_PLAYER].y + 3))
+	camera_rig.focus(start_focus)
 	hud.setup(world, LOCAL_PLAYER, views, camera_rig)
 	hud.command_card.species = species[LOCAL_PLAYER]
 	hud.action_pressed.connect(_on_card_action)
 	hud.tile_clicked.connect(_on_tile_clicked)
 	hud.minimap_ground_clicked.connect(_on_minimap_clicked)
 	hud.minimap_focus_requested.connect(func(p: Vector3) -> void: camera_rig.focus(p))
-	hud.show_message("Data: %s" % _data_source, 4.0)
+	if not map_error.is_empty():
+		hud.show_message("Map failed, playing the demo base: %s" % map_error, 8.0)
+	elif map != null:
+		hud.show_message("%s: %s vs %s%s" % [map.name, str(opts["you"]).capitalize(), str(opts["ai"]).capitalize(),
+			"" if ai != null else " (no AI)"], 5.0)
+	else:
+		hud.show_message("Demo base (data: %s)" % _data_source, 4.0)
 	_on_selection_changed()
+
+
+func _parse_args() -> void:
+	for a in (test_args if not test_args.is_empty() else OS.get_cmdline_user_args()):
+		var kv := a.trim_prefix("--").split("=", true, 1)
+		var k := kv[0]
+		if not opts.has(k):
+			push_warning("unknown option --%s" % k)
+			continue
+		if kv.size() == 1:
+			opts[k] = true
+		elif opts[k] is int:
+			opts[k] = kv[1].to_int()
+		else:
+			opts[k] = kv[1]
+
+
+## The map to load, or "" for the demo base.
+func _map_path() -> String:
+	if force_demo or bool(opts["demo"]):
+		return ""
+	var path := str(opts["map"])
+	if path.is_empty():
+		path = ProjectSettings.globalize_path("res://").path_join(DEFAULT_MAP).simplify_path()
+		if not FileAccess.file_exists(path):
+			return ""
+		# A plain launch is a quick skirmish: give both sides their mutation
+		# buildings, as the editor's Play does by default.
+		opts["sandbox"] = true
+	return path
+
+
+## Builds the World from an editor map. Returns "" or an error to show.
+func _setup_map_match(data: GameData, path: String) -> String:
+	map = MapData.load_file(path)
+	if not map.is_valid():
+		var err: String = map.errors[0] if not map.errors.is_empty() else "invalid map"
+		map = null
+		return err
+	var factions := {LOCAL_PLAYER: str(opts["you"]), AI_PLAYER: str(opts["ai"])}
+	for p: int in factions:
+		if not data.factions.has(factions[p]):
+			map = null
+			return "unknown faction '%s'" % factions[p]
+	world = World.new(data, int(opts["seed"]), maxi(map.players, 2))
+	var res := MapSetup.populate(world, map, factions, MapSetup.read_faction_starts(DataLoader.default_data_dir()))
+	for e: String in res["errors"]:
+		push_warning("map: %s" % e)
+	_link_map_tunnels(res["entity_ids"])
+	if bool(opts["sandbox"]):
+		Playtest.add_sandbox_buildings(world, map, factions)
+	var size := map.world_size()
+	world.map_bounds = Rect2i(0, 0, Fixed.from_float(size.x), Fixed.from_float(size.y))
+	camera_rig.bounds = Rect2(Vector2.ZERO, size)
+	# Terrain replaces the flat demo ground; heights flow through one hook.
+	$Ground.visible = false
+	terrain = TerrainRenderer.new()
+	add_child(terrain)
+	terrain.set_map(map)
+	var m := map
+	EntityViews.height_at = func(x: float, z: float) -> float: return m.height_at(Vector2(x, z))
+	camera_rig.height_at = EntityViews.height_at
+	camera_rig.terrain_ray = func(o: Vector3, d: Vector3) -> Variant: return terrain.raycast(o, d)
+	for d in map.doodads:
+		var v: Node3D = ObjectVisuals.make_doodad(str(d["doodad"]), float(d.get("scale", 1.0)))
+		v.position = Vector3(d["x"], map.height_at(Vector2(d["x"], d["y"])), d["y"])
+		v.rotation.y = -deg_to_rad(float(d.get("facing", 0.0)))
+		add_child(v)
+	if not bool(opts["no-ai"]):
+		var target := Playtest.start_of(map, LOCAL_PLAYER)
+		ai = SkirmishAI.new(world, AI_PLAYER, Vector2i(Fixed.from_float(target.x), Fixed.from_float(target.y)))
+	return ""
+
+
+## Map tunnel pairs: both ends share tunnel_id and name each other in
+## linked_to (map object ids), which populate() maps to sim entity ids.
+func _link_map_tunnels(entity_ids: Dictionary) -> void:
+	for b in map.buildings:
+		if not b.has("tunnel_id") or not b.has("linked_to"):
+			continue
+		var a := world.get_entity(int(entity_ids.get(b["id"], -1)))
+		var c := world.get_entity(int(entity_ids.get(b["linked_to"], -1)))
+		if a == null or c == null or a.id > c.id:
+			continue
+		if world.data.buildings[a.type_id].is_tunnel() and world.data.buildings[c.type_id].is_tunnel():
+			world.link_tunnels(a, c)
+		else:
+			push_warning("map: tunnel %s links a building without a tunnel" % b["id"])
+
+
+func _map_focus() -> Vector3:
+	var p := Playtest.start_of(map, LOCAL_PLAYER)
+	var parts := str(opts["focus"]).split(",")
+	if parts.size() == 2:
+		p = Vector2(parts[0].to_float(), parts[1].to_float())
+	return Vector3(p.x, 0, p.y + 3)
+
+
+func _setup_demo_world(data: GameData) -> void:
+	map = null
+	EntityViews.height_at = Callable()
+	world = World.new(data, int(opts["seed"]), 2)
+	_setup_match()
+	camera_rig.bounds = Rect2(-MAP_HALF, -MAP_HALF, MAP_HALF * 2, MAP_HALF * 2)
+	var half := Fixed.from_float(MAP_HALF)
+	world.map_bounds = Rect2i(-half, -half, half * 2, half * 2)
 
 
 func _process(delta: float) -> void:
@@ -166,6 +314,8 @@ static func _fp3(v: Vector3) -> Vector2i:
 
 func _step_sim() -> void:
 	views.snapshot()
+	if ai != null:
+		ai.think()
 	world.step()
 	combat_fx.on_events(world.events)
 	for ev in world.events:
@@ -373,7 +523,9 @@ func _update_ghost(screen_pos: Vector2) -> void:
 		ghost.visible = false
 		return
 	ghost.visible = true
-	ghost.update(Placement.snap(ground), Placement.check(world, LOCAL_PLAYER, placing, ground).is_empty())
+	var site := Placement.snap(ground)
+	site.y = EntityViews.ground_y(site.x, site.z)
+	ghost.update(site, Placement.check(world, LOCAL_PLAYER, placing, ground).is_empty())
 
 
 func _cancel_targeting() -> void:
