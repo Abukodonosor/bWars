@@ -16,7 +16,8 @@
   },
   "tags": [
     "ground",
-    "melee"
+    "melee",
+    "burrow"
   ],
   "cost": {
     "food": 0,
