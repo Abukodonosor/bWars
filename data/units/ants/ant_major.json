@@ -5,10 +5,10 @@
   "tier": 2,
   "hp": 780,
   "armor": 4,
-  "speed": 260,
+  "speed": 2.6,
   "attack": {
     "dmg": 28,
-    "range": 100,
+    "range": 1.0,
     "cooldown": 1.5,
     "targets": [
       "ground"

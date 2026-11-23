@@ -12,10 +12,10 @@
     "hp": 650,
     "mana": 300,
     "armor": 3,
-    "speed": 290,
+    "speed": 2.9,
     "attack": {
       "dmg": 24,
-      "range": 100,
+      "range": 1.0,
       "cooldown": 1.7,
       "targets": [
         "ground"

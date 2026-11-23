@@ -3,7 +3,7 @@
   "name": "Brood Call",
   "kind": "target",
   "target": "point",
-  "range": 600,
+  "range": 6.0,
   "cooldown": 18,
   "mana": 75,
   "max_level": 3,

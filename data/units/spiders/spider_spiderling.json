@@ -5,10 +5,10 @@
   "tier": 1,
   "hp": 150,
   "armor": 0,
-  "speed": 250,
+  "speed": 2.5,
   "attack": {
     "dmg": 6,
-    "range": 90,
+    "range": 0.9,
     "cooldown": 1.4,
     "targets": [
       "ground"
@@ -31,7 +31,7 @@
       "food",
       "minerals"
     ],
-    "carry": 5,
-    "gather_time": 2.0
+    "amount": 5,
+    "time": 2.0
   }
 }

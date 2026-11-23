@@ -4,7 +4,7 @@
   "kind": "target",
   "ultimate": true,
   "target": "self",
-  "radius": 900,
+  "radius": 9.0,
   "cooldown": 150,
   "mana": 200,
   "max_level": 1,

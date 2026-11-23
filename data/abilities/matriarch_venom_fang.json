@@ -6,7 +6,7 @@
   "target_filter": [
     "enemy"
   ],
-  "range": 450,
+  "range": 4.5,
   "cooldown": 8,
   "mana": 60,
   "max_level": 3,

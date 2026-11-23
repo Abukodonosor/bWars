@@ -2,7 +2,7 @@
   "id": "queen_colony_aura",
   "name": "Colony Aura",
   "kind": "aura",
-  "radius": 800,
+  "radius": 8.0,
   "cooldown": 0,
   "mana": 0,
   "max_level": 3,

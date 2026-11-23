@@ -7,7 +7,7 @@
     "enemy",
     "ground"
   ],
-  "range": 700,
+  "range": 7.0,
   "cooldown": 25,
   "mana": 0,
   "max_level": 1,

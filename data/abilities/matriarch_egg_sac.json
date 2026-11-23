@@ -3,7 +3,7 @@
   "name": "Egg Sac",
   "kind": "target",
   "target": "point",
-  "range": 400,
+  "range": 4.0,
   "cooldown": 20,
   "mana": 90,
   "max_level": 3,

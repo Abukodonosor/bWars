@@ -2,14 +2,13 @@
   "id": "red_fire_spitter",
   "name": "Fire Spitter",
   "faction": "ants",
-  "species": "red_ants",
   "tier": 1,
   "hp": 240,
   "armor": 0,
-  "speed": 280,
+  "speed": 2.8,
   "attack": {
     "dmg": 12,
-    "range": 350,
+    "range": 3.5,
     "cooldown": 1.4,
     "targets": [
       "ground",

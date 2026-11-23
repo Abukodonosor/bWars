@@ -2,14 +2,13 @@
   "id": "yellow_runner",
   "name": "Runner Ant",
   "faction": "ants",
-  "species": "yellow_ants",
   "tier": 2,
   "hp": 300,
   "armor": 1,
-  "speed": 380,
+  "speed": 3.8,
   "attack": {
     "dmg": 12,
-    "range": 90,
+    "range": 0.9,
     "cooldown": 1.0,
     "targets": [
       "ground"

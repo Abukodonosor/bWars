@@ -2,7 +2,6 @@
   "id": "yellow_tunnel_network",
   "name": "Tunnel Network",
   "faction": "ants",
-  "species": "yellow_ants",
   "tier": 2,
   "hp": 850,
   "armor": 3,

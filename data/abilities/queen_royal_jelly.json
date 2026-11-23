@@ -6,7 +6,7 @@
   "target_filter": [
     "ally"
   ],
-  "range": 500,
+  "range": 5.0,
   "cooldown": 12,
   "mana": 70,
   "max_level": 3,

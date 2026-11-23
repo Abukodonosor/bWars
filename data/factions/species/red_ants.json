@@ -30,12 +30,7 @@
     "units": {
       "ant_soldier": {
         "attack": {
-          "dmg": 15,
-          "range": 90,
-          "cooldown": 1.2,
-          "targets": [
-            "ground"
-          ]
+          "dmg": 15
         }
       }
     }
