@@ -37,6 +37,8 @@ var _stats: Label
 var _status: Label
 var _progress_box: VBoxContainer
 var _tiles: GridContainer
+var _group_box: VBoxContainer
+var _group_title: Label
 var _empty_hint: Label
 
 
@@ -44,13 +46,18 @@ func _ready() -> void:
 	add_theme_constant_override("separation", 14)
 	_build_portrait()
 	_build_details()
+	_group_box = VBoxContainer.new()
+	_group_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_group_box.add_theme_constant_override("separation", 8)
+	add_child(_group_box)
+	_group_title = Label.new()
+	_group_title.theme_type_variation = &"TitleLabel"
+	_group_box.add_child(_group_title)
 	_tiles = GridContainer.new()
-	_tiles.columns = 8
+	_tiles.columns = 12
 	_tiles.add_theme_constant_override("h_separation", 4)
 	_tiles.add_theme_constant_override("v_separation", 4)
-	_tiles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_tiles.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	add_child(_tiles)
+	_group_box.add_child(_tiles)
 	_empty_hint = Label.new()
 	_empty_hint.theme_type_variation = &"MutedLabel"
 	_empty_hint.text = "Nothing selected\nLeft-click or drag to select. Double-click selects all of a type.\nCtrl+1-9 sets a control group, 1-9 recalls it."
@@ -67,7 +74,7 @@ func set_selection(ids: Array[int], active: Array[int] = []) -> void:
 	var any := not _ids.is_empty()
 	_portrait_frame.visible = any
 	_details.visible = any and not multi
-	_tiles.visible = multi
+	_group_box.visible = multi
 	_empty_hint.visible = not any
 	if multi:
 		_rebuild_tiles()
@@ -128,10 +135,19 @@ func _show_building(e: Entity) -> void:
 	if d.is_dropoff():
 		parts.append("Resource drop-off")
 	_stats.text = "     ".join(parts)
+	if e.constructing:
+		var pct := 100 * e.build_progress / maxi(e.build_total, 1)
+		_status.text = "Under construction  %d%%" % pct
+		_set_progress_rows([{"label": "Constructing", "elapsed": e.build_progress, "total": e.build_total}])
+		return
 	var rows: Array[Dictionary] = []
 	if e.owner == local_player:
 		rows = world.mutations_in(e.id)
-	_status.text = "Idle" if rows.is_empty() else "Mutating"
+		for i in e.production.size():
+			var ud: GameData.UnitDef = world.data.units[e.production[i]]
+			rows.append({"to_unit": ud.id, "elapsed": e.production_timer if i == 0 else 0, "total": ud.build_ticks,
+				"label": "%s%s" % [ud.name, "" if i == 0 else "  (queued)"]})
+	_status.text = "Idle" if rows.is_empty() else ("Training" if not e.production.is_empty() else "Mutating")
 	var offers := world.data.mutations_for_building(e.type_id)
 	if rows.is_empty() and not offers.is_empty() and e.owner == local_player:
 		var names: Array[String] = []
@@ -184,7 +200,7 @@ func _set_progress_rows(rows: Array) -> void:
 		row.visible = i < rows.size()
 		if i < rows.size():
 			var r: Dictionary = rows[i]
-			(row.get_child(0) as Label).text = world.data.units[r["to_unit"]].name
+			(row.get_child(0) as Label).text = r["label"] if r.has("label") else world.data.units[r["to_unit"]].name
 			var bar: ProgressBar = row.get_child(1)
 			bar.max_value = r["total"]
 			bar.value = r["elapsed"]
@@ -196,7 +212,7 @@ func _make_progress_row() -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	var label := Label.new()
-	label.custom_minimum_size.x = 110
+	label.custom_minimum_size.x = 150
 	row.add_child(label)
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
@@ -230,6 +246,25 @@ func _rebuild_tiles() -> void:
 
 
 func _update_tiles() -> void:
+	# "5 Worker Ants · 2 Soldier Ants   (Tab: Worker Ant)"
+	var counts := {}
+	var order: Array[String] = []
+	for id in _ids:
+		var e := world.get_entity(id)
+		if e == null:
+			continue
+		var n := _display_name(e)
+		if not counts.has(n):
+			counts[n] = 0
+			order.append(n)
+		counts[n] += 1
+	var parts: Array[String] = []
+	for n in order:
+		parts.append("%d %s" % [counts[n], n if counts[n] == 1 else n + "s"])
+	var title := "  ·  ".join(parts)
+	if order.size() > 1 and not _active.is_empty() and world.get_entity(_active[0]) != null:
+		title += "      Tab: %s" % _display_name(world.get_entity(_active[0]))
+	_group_title.text = title
 	for t in _tiles.get_children():
 		(t as Control).queue_redraw()
 
@@ -279,10 +314,12 @@ func _update_portrait() -> void:
 	var radius := Fixed.to_float(e.radius)
 	var model := ModelFactory.create(e.type_id, category, EntityViews.player_color(e.owner), radius, worker)
 	_portrait_pivot.add_child(model)
-	var h := ModelFactory.model_height(model)
-	var extent := maxf(h, radius * 2.0)
-	_portrait_camera.position = Vector3(0, h * 0.75 + extent * 0.35, extent * 2.1)
-	_portrait_camera.look_at(Vector3(0, h * 0.45, 0))
+	# Frame the whole bounding box: insects are long, not tall.
+	var aabb := ModelFactory.model_aabb(model)
+	var extent := maxf(maxf(aabb.size.x, aabb.size.z), maxf(aabb.size.y, radius * 2.0))
+	var centre := aabb.get_center()
+	_portrait_camera.position = centre + Vector3(extent * 0.55, extent * 0.55, extent * 1.6)
+	_portrait_camera.look_at(centre)
 
 
 func _build_portrait() -> void:

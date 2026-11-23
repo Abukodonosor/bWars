@@ -38,7 +38,8 @@ func _draw() -> void:
 			continue
 		var max_hp := _max_hp(e)
 		var mutations: Array = world.mutations_in(e.id) if e.kind == Entity.Kind.BUILDING else []
-		var show := show_all or selected.has(e.id) or e.hp < max_hp or not mutations.is_empty()
+		var show := show_all or selected.has(e.id) or e.hp < max_hp or not mutations.is_empty() \
+			or e.constructing or not e.production.is_empty()
 		var carrying := e.carry_amount > 0
 		if not show and not carrying:
 			continue
@@ -52,9 +53,15 @@ func _draw() -> void:
 			continue
 		var w := BUILDING_WIDTH if e.kind == Entity.Kind.BUILDING else UNIT_WIDTH
 		_bar(p, w, float(e.hp) / max_hp, _hp_color(float(e.hp) / max_hp))
-		if not mutations.is_empty():
-			var m: Dictionary = mutations[0]
-			_bar(p + Vector2(0, HEIGHT + 3), w, float(m["elapsed"]) / m["total"], PROGRESS)
+		var progress := -1.0
+		if e.constructing:
+			progress = float(e.build_progress) / maxi(e.build_total, 1)
+		elif not mutations.is_empty():
+			progress = float(mutations[0]["elapsed"]) / mutations[0]["total"]
+		elif not e.production.is_empty():
+			progress = float(e.production_timer) / (world.data.units[e.production[0]] as GameData.UnitDef).build_ticks
+		if progress >= 0.0:
+			_bar(p + Vector2(0, HEIGHT + 3), w, progress, PROGRESS)
 
 
 func _bar(center: Vector2, width: float, frac: float, color: Color) -> void:

@@ -19,6 +19,10 @@ func _ready() -> void:
 	_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	# Draw over everything: a red ghost overlapping a building would
+	# otherwise vanish inside that building's mesh.
+	_mat.no_depth_test = true
+	_mat.render_priority = 10
 	visible = false
 
 
