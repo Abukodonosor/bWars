@@ -1,0 +1,80 @@
+# Bug Wars: Architecture (draft v0)
+
+## Problem and "done"
+WC3-style RTS with insect factions plus a map/data editor. Done for v0: one map, two factions,
+workers gather food and minerals, a worker entering a building mutates into a new unit, one hero per
+faction, a match can be won or lost, and the same data can be edited in the editor.
+
+## Core principle
+Everything is data. Units, buildings, mutations, heroes, abilities, and maps are data files.
+Code only provides generic systems. A new faction should mean new data files and no new engine code.
+
+## Engine split (3 layers)
+1. sim-core (no rendering, no engine imports): fixed-tick, deterministic simulation.
+   Entities, orders, pathfinding, combat, economy, mutation, fog of war.
+   Deterministic means replays, tests, and lockstep multiplayer come cheaply.
+2. client (Godot 4): rendering, camera, input, UI, audio, selection boxes, minimap.
+   It sends commands to sim-core and reads state back. It never mutates game state itself.
+3. data: definitions in JSON/TOML, validated against a schema at load time.
+
+Commands flow one way: input -> Command -> sim tick -> state -> render.
+
+## Gameplay model
+- Factions: Ants, Bees, Spiders, Beetles, Termites (later). Each is a data pack.
+- Resources: Food, Minerals. A third (e.g. Nectar/Silk) can be a per-faction special.
+- Worker gathers -> returns to the hive/nest -> economy.
+- Mutation: rule = (source unit, building, cost, time) -> target unit.
+  Example: Worker + Venom Nest -> Spitter. Worker + Chitin Forge -> Soldier.
+  The building decides the path. Upgrades can unlock further mutation tiers.
+- Heroes (pack leaders): Queen Ant, Royal Wasp, Matriarch Spider. One per army,
+  with levels, 3 abilities + an ultimate, an aura for nearby units, and revive at the altar.
+- Capital units (siege/"kapitalci"): Rhino Beetle, Hornet Carrier, Giant Tarantula.
+  Expensive, slow to produce, gated by a tier-3 building.
+- Tech tiers: T1 workers + basic, T2 mutations, T3 capitals + hero ultimates.
+
+## Data schema (sketch)
+unit:     id, faction, hp, armor, speed, attack{dmg,range,cooldown}, tags[], cost, build_time
+building: id, faction, hp, produces[], mutates[], requires[]
+mutation: id, from_unit, building, to_unit, cost, time
+hero:     id, faction, base_stats, per_level, abilities[4], aura
+ability:  id, kind(target|aura|passive), effects[], cooldown, mana
+map:      size, tiles, resource_nodes, start_locations, triggers[], doodads
+
+## Editor (3 tools, shared data model)
+1. Map editor: terrain brush, place resource nodes, start spots, neutral creeps, triggers.
+2. Data editor: tables and forms for units, buildings, mutations, heroes, abilities, with
+   schema validation and a live balance preview (DPS, cost efficiency).
+3. Mutation graph editor: node view (unit -> building -> unit) for the tech tree.
+The editor uses the same loaders and schema as the game, so a saved map always loads in the game.
+"Play from here" launches a test match straight from the editor.
+
+## Repo layout
+bug-wars/
+  docs/            design and architecture
+  data/            factions/, units/, buildings/, heroes/, maps/
+  schema/          JSON schema for every data type
+  sim/             sim-core and its tests
+  client/          Godot project (render, input, UI)
+  editor/          editor tools (Godot, same project or plugin)
+  tools/           validators, balance scripts, CI helpers
+
+## Quality rules
+- sim-core has unit tests: mutation rules, combat math, pathing, and a replay test
+  (same seed + commands = same final state hash).
+- CI: schema validation of all data, tests, lint. No red builds merged.
+- One concern per commit, conventional messages.
+
+## Milestones
+M0 sim-core skeleton + data loader + tests (no graphics)
+M1 client: map, camera, select/move, worker gathers resources
+M2 buildings + mutation (worker -> soldier in a building)
+M3 combat + second faction + win/lose
+M4 hero + abilities, then capital unit
+M5 editor v1 (data editor first, map editor next, graph editor last)
+M6 AI opponent, then multiplayer (lockstep)
+
+## Open decisions
+- Godot 4 (default) or another client?
+- sim-core language: GDScript/C# inside Godot (simple) or Rust/Go as an external lib (fast, harder).
+  Default for v0: C# inside Godot, kept engine-free so it can be moved later.
+- 2D or 3D for the first prototype?
