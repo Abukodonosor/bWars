@@ -42,7 +42,23 @@ sets it explicitly so the editor shows it.
 - **Upkeep**: there is no upkeep yet. With a supply cap, WC3-style upkeep tiers (income penalty above
   X supply) can be added later as a sim rule without data changes.
 
-## Layout and ids
+## Feeder and Evolution Tower (requested by Agent C for the HUD)
+- **Feeder** (`ant_feeder`, `spider_feeder`): tier 1, 120 minerals, 30 s, requires the town hall. It is a
+  second `dropoff` (put it next to far resource nodes), and it gives passive `income` every 60 s:
+  ants +30 food, spiders +25 food.
+  - A worker on a nearby node brings in roughly 40-45 resources a minute (5 per trip, 2 s gather plus
+    the walk at speed 2.7). So a Feeder is worth about 2/3 of a worker, pays for itself in about 4 minutes,
+    and uses no supply.
+  - It softens the mutation economy without replacing it: income lost by mutating a worker into a fighter
+    can be partly bought back with minerals, but not fully. Keep Feeder income well below one worker's
+    income, or worker trades stop mattering.
+  - Ants get more income because they are the economy faction.
+- **Evolution Tower** (`ant_evolution_tower`, `spider_evolution_tower`): tier 2, 50 food and 150 minerals,
+  45 s. It requires the first tech building (Chitin Forge or Silk Loom) and is tagged `upgrade`. It is a
+  placeholder: it has no `produces` or `mutates` yet, because there is no upgrade data type. It will hold
+  the research that unlocks further mutation tiers.
+
+
 - One entity per file, and the filename equals the `id`. All ids are global and lowercase snake_case.
   The file's type comes from its nearest folder (`units/`, `buildings/`, `mutations/`, `heroes/`,
   `abilities/`, `factions/`, `species/`), following Agent A's validator (`tools/validate.py`).
