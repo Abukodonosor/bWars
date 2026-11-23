@@ -488,7 +488,8 @@ func tunnel_exit(entrance_id: int) -> Dictionary:
 
 ## Checks references into game data, given id sets from whichever loader the
 ## caller uses: {"units": {id: true}, "buildings": {...}, "factions": {...},
-## "tunnel_buildings": {...} (optional), "resources": {...} (optional)}.
+## "tunnel_buildings": {...} (optional), "resources": {...} (optional),
+## "air_units": {...} (optional: flyers may sit over water)}.
 func check_against(ids: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	for u in units:
@@ -503,6 +504,17 @@ func check_against(ids: Dictionary) -> Array[String]:
 	for s in start_locations:
 		if s.has("faction") and not ids.get("factions", {}).has(s["faction"]):
 			out.append("start_locations: unknown faction '%s'" % str(s["faction"]))
+	# Ground objects on terrain ground units cannot cross (e.g. creeps in a
+	# river) would be stuck there forever.
+	for list_name in ["units", "buildings", "resources", "creep_camps", "start_locations"]:
+		for o: Dictionary in get(list_name):
+			if not _has_xy(o) or not contains(Vector2(o["x"], o["y"])):
+				continue
+			if list_name == "units" and ids.get("air_units", {}).has(o.get("unit")):
+				continue
+			if not is_passable(Vector2(o["x"], o["y"]), "ground"):
+				var label := "player %s start" % str(o.get("player")) if list_name == "start_locations" else "%s %s" % [list_name, str(o.get("id"))]
+				out.append("%s: on %s, which ground units cannot cross" % [label, terrain_type_at(Vector2(o["x"], o["y"]))["id"]])
 	if ids.has("resources"):
 		for r in resources:
 			if not ids["resources"].has(r.get("resource")):

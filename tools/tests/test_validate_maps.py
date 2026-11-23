@@ -96,6 +96,12 @@ class MapCheckTest(unittest.TestCase):
         doc["units"][0]["owner"] = 0
         self.assertError(doc, "creeps in a camp must be neutral")
 
+    def test_ground_object_on_water(self):
+        doc = small_map()
+        doc["units"][0]["y"] = 7.0  # row 3 is water
+        doc["creep_camps"][0]["y"] = 7.0
+        self.assertError(doc, "$.units[0]: on 'water', which ground units cannot cross")
+
     def test_grid_size_mismatch(self):
         doc = small_map()
         doc["terrain"][2] = "000"

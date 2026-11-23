@@ -77,6 +77,16 @@ func test_check_against_data() -> void:
 	check_eq(bad.size(), 3, "unknown unit + two non-tunnel entrances: %s" % [bad])
 
 
+func test_ground_objects_on_water_are_reported() -> void:
+	var m := _tiny()
+	m.units[0]["y"] = 11.0   # row 5 is water
+	var ids := {"units": {"ant_soldier": true}, "buildings": {"ant_hive": true}, "factions": {"ants": true}}
+	var errs := m.check_against(ids)
+	check(errs.size() == 1 and errs[0].contains("units 6: on water"), "creep in water: %s" % [errs])
+	ids["air_units"] = {"ant_soldier": true}
+	check(m.check_against(ids).is_empty(), "flyers may hover over water")
+
+
 func test_populate_world() -> void:
 	var m := _tiny()
 	var w := World.new(H.fixture_data(), 1, 2)

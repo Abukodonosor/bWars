@@ -148,6 +148,29 @@ def _check_refs(doc: dict, data: DataIndex) -> list[str]:
     for i, r in enumerate(doc.get("resources", [])):
         if r["resource"] not in data.resources:
             errors.append(f"$.resources[{i}]: unknown resource {r['resource']!r}")
+    errors += _check_ground(doc, data)
+    return errors
+
+
+def _check_ground(doc: dict, data: DataIndex) -> list[str]:
+    """Ground objects on terrain ground units cannot cross (e.g. creeps in a river) would be stuck."""
+    errors = []
+    cs = doc.get("cell_size", 2.0)
+    types = doc["terrain_types"]
+
+    def walkable(x: float, y: float) -> tuple[bool, str]:
+        cx = min(int(x / cs), doc["width"] - 1)
+        cy = min(int(y / cs), doc["height"] - 1)
+        t = types[B36.index(doc["terrain"][cy][cx])]
+        return "ground" in t["pathing"], t["id"]
+
+    for list_name in ("units", "buildings", "resources", "creep_camps", "start_locations"):
+        for i, obj in enumerate(doc.get(list_name, [])):
+            if list_name == "units" and data.ids.get("unit", {}).get(obj["unit"], {}).get("movement") == "air":
+                continue
+            ok, terrain = walkable(obj["x"], obj["y"])
+            if not ok:
+                errors.append(f"$.{list_name}[{i}]: on {terrain!r}, which ground units cannot cross")
     return errors
 
 

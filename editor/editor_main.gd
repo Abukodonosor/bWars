@@ -678,6 +678,17 @@ func _confirm_discard(dirty: bool, question: String, then: Callable) -> void:
 
 # --- Play ---
 
+const GAME_SCENE := "res://scenes/main.tscn"
+const PLAYTEST_SCENE := "res://editor/playtest/playtest.tscn"
+
+
+## The game client takes the same --map/--you/--ai arguments once it can
+## start a match from a map (Agent C's client documents that usage line in
+## game.gd). Until then Play falls back to the editor's own test scene.
+static func client_supports_maps() -> bool:
+	var script := "res://scripts/game.gd"
+	return FileAccess.file_exists(script) and FileAccess.get_file_as_string(script).contains("--map=")
+
 func open_play_settings() -> void:
 	var w := 330
 	var h := mini(int(_play_popup.get_contents_minimum_size().y) + 12, 320)
@@ -701,7 +712,8 @@ func play_from_here() -> void:
 	var f := FileAccess.open(test_path, FileAccess.WRITE)
 	f.store_string(map_editor.doc.to_json())
 	f.close()
-	var args := PackedStringArray(["--path", Paths.client_dir(), "res://editor/playtest/playtest.tscn", "--",
+	var scene := GAME_SCENE if client_supports_maps() else PLAYTEST_SCENE
+	var args := PackedStringArray(["--path", Paths.client_dir(), scene, "--",
 		"--map=%s" % test_path, "--you=%s" % _play_settings["you"], "--ai=%s" % _play_settings["ai"]])
 	if _play_settings["sandbox"]:
 		args.append("--sandbox")
@@ -712,7 +724,8 @@ func play_from_here() -> void:
 	if pid <= 0:
 		show_status("Could not start the test match")
 	else:
-		show_status("Test match started (%s vs AI %s)" % [_play_settings["you"], _play_settings["ai"]])
+		show_status("Test match started in the %s (%s vs AI %s)" % ["game client" if scene == GAME_SCENE else "editor test scene",
+			_play_settings["you"], _play_settings["ai"]])
 
 
 # --- Quit ---
