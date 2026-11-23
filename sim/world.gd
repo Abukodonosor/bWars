@@ -809,7 +809,9 @@ func _update_income(b: Entity) -> void:
 
 # --- Targeting rules (combat lands in M3 and calls these) ---
 
-## Whether `attacker` may target `target` at all, ignoring range. Air units
+## Whether `attacker` may target `target` at all, ignoring range. Neutral
+## creeps and players are hostile to each other; invulnerable buildings (map
+## structures) are never targets. Air units
 ## can be hit only by attacks with "air" in attack.targets; ground (and
 ## buildings) only by "ground". Burrowed, mutating and tunnelling units can
 ## neither attack nor be attacked. Tunnel entrances are ordinary targets.
@@ -818,7 +820,9 @@ func can_attack(attacker: Entity, target: Entity) -> bool:
 		return false
 	if not attacker.is_unit() or attacker.hidden or attacker.burrowed:
 		return false
-	if target.kind == Entity.Kind.RESOURCE or target.owner == attacker.owner or target.owner < 0:
+	# Same owner never fights; neutral (-1) creeps fight players and players
+	# fight creeps, like WC3 creep camps. Resources are never targets.
+	if target.kind == Entity.Kind.RESOURCE or target.owner == attacker.owner:
 		return false
 	if target.kind == Entity.Kind.BUILDING and (data.buildings[target.type_id] as GameData.BuildingDef).has_tag(GameData.TAG_INVULNERABLE):
 		return false

@@ -111,6 +111,20 @@ func test_air_and_burrow_rules_hold_in_combat() -> void:
 	check(aa != null, "sanity")
 
 
+func test_neutral_creeps_fight_players() -> void:
+	var w := _arena()
+	var creep := w.spawn_unit("ant_soldier", -1, H.at(30, 30))
+	var mine := w.spawn_unit("ant_soldier", 0, H.at(33, 30))
+	check(w.can_attack(mine, creep), "players can attack creeps")
+	check(w.can_attack(creep, mine), "creeps attack players")
+	w.step()
+	check_eq(creep.attack_target, mine.id, "idle creep acquires a player unit in sight")
+	var other_creep := w.spawn_unit("ant_worker", -1, H.at(31, 30))
+	check(not w.can_attack(creep, other_creep), "creeps do not fight each other")
+	w.run(1500)
+	check(not w.game_over, "creeps dying never ends the match")
+
+
 func test_invulnerable_buildings_cannot_be_targeted() -> void:
 	var w := _arena()
 	w.data.buildings["chitin_forge"].tags.append("invulnerable")
