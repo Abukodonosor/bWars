@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hero.schema.json",
+  "title": "Hero",
+  "description": "Pack leader. abilities holds exactly 4 ability ids: 3 regular + the ultimate last. aura is the id of an ability with kind \"aura\".",
+  "type": "object",
+  "required": ["id", "faction", "base_stats", "per_level", "abilities", "aura"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "faction": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/text" },
+    "description": { "$ref": "common.schema.json#/$defs/text" },
+    "cost": { "$ref": "common.schema.json#/$defs/cost" },
+    "build_time": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "max_level": { "type": "integer", "minimum": 1, "maximum": 100 },
+    "base_stats": {
+      "type": "object",
+      "required": ["hp", "mana", "armor", "speed", "attack"],
+      "additionalProperties": false,
+      "properties": {
+        "hp": { "$ref": "common.schema.json#/$defs/positive_int" },
+        "mana": { "$ref": "common.schema.json#/$defs/non_negative_int" },
+        "armor": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "speed": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "sight": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "attack": { "$ref": "common.schema.json#/$defs/attack" }
+      }
+    },
+    "per_level": {
+      "description": "Flat gain per level above 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hp": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "mana": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "armor": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "dmg": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "speed": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+      }
+    },
+    "abilities": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/id" },
+      "minItems": 4,
+      "maxItems": 4,
+      "uniqueItems": true
+    },
+    "aura": { "$ref": "common.schema.json#/$defs/id" }
+  }
+}

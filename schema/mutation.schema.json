@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mutation.schema.json",
+  "title": "Mutation",
+  "description": "Rule: from_unit entering building, paying cost over time seconds, becomes to_unit. requires lists building ids (e.g. upgrades) that unlock this tier.",
+  "type": "object",
+  "required": ["id", "from_unit", "building", "to_unit", "cost", "time"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/text" },
+    "description": { "$ref": "common.schema.json#/$defs/text" },
+    "tier": { "$ref": "common.schema.json#/$defs/tier" },
+    "from_unit": { "$ref": "common.schema.json#/$defs/id" },
+    "building": { "$ref": "common.schema.json#/$defs/id" },
+    "to_unit": { "$ref": "common.schema.json#/$defs/id" },
+    "cost": { "$ref": "common.schema.json#/$defs/cost" },
+    "time": {
+      "description": "Seconds.",
+      "$ref": "common.schema.json#/$defs/positive_number"
+    },
+    "requires": { "$ref": "common.schema.json#/$defs/id_list" }
+  }
+}

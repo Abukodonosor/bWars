@@ -1,0 +1,514 @@
+#!/usr/bin/env python3
+"""Validate every Bug Wars data file against its JSON Schema and check cross-references.
+
+Usage:
+    python3 tools/validate.py [--data DIR] [--schema DIR]
+
+Exit codes: 0 = all valid, 1 = validation errors, 2 = usage / setup error.
+
+Stdlib only on purpose: CI and modders should not need a pip install to validate data.
+That means we ship a small JSON Schema (draft 2020-12) subset validator. Schemas using a
+keyword outside SUPPORTED_KEYWORDS are rejected at load time, so a schema can never
+silently rely on a check that is not actually enforced.
+
+Data layout: the data type of a file is taken from the nearest ancestor directory under
+the data root whose name is in TYPE_DIRS (e.g. data/factions/ants/units/worker.json is a
+unit, data/factions/ants/faction.json is a faction). A file holds one object or a JSON
+array of objects of that type. .toml files are accepted too (one object per file).
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import re
+import sys
+import tomllib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+# Directory name -> data type. The data type name is also the schema file stem.
+TYPE_DIRS = {
+    "units": "unit",
+    "buildings": "building",
+    "mutations": "mutation",
+    "heroes": "hero",
+    "abilities": "ability",
+    "factions": "faction",
+    "species": "species",
+}
+# Directories we know about but do not validate yet (no schema in v0).
+UNVALIDATED_DIRS = {"maps"}
+# Plural key used by species overlays (add/remove/override) -> data type.
+OVERLAY_SECTIONS = {
+    "units": "unit",
+    "buildings": "building",
+    "mutations": "mutation",
+    "heroes": "hero",
+    "abilities": "ability",
+}
+# Creeps and mercenaries belong to this faction; it has no faction file.
+NEUTRAL_FACTION = "neutral"
+
+ANNOTATION_KEYWORDS = {"$schema", "$id", "$defs", "title", "description", "$comment"}
+SUPPORTED_KEYWORDS = ANNOTATION_KEYWORDS | {
+    "$ref", "type", "enum", "const",
+    "properties", "required", "additionalProperties", "propertyNames",
+    "minProperties", "maxProperties",
+    "items", "minItems", "maxItems", "uniqueItems",
+    "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum",
+    "minLength", "maxLength", "pattern",
+}
+
+
+class SchemaError(Exception):
+    """A schema file is broken or uses an unsupported keyword (a tooling bug, not a data bug)."""
+
+
+# --------------------------------------------------------------------------- schema subset
+
+
+class SchemaSet:
+    """All schema documents in schema/, keyed by $id (which equals the file name)."""
+
+    def __init__(self, schema_dir: Path):
+        self.docs: dict[str, dict] = {}
+        for path in sorted(schema_dir.glob("*.schema.json")):
+            try:
+                doc = json.loads(path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError as exc:
+                raise SchemaError(f"{path}: invalid JSON: {exc}") from exc
+            doc_id = doc.get("$id", path.name)
+            if doc_id != path.name:
+                raise SchemaError(f"{path}: $id {doc_id!r} must equal the file name")
+            _check_keywords(doc, f"{path.name}#")
+            self.docs[doc_id] = doc
+        for doc_id, doc in self.docs.items():
+            self._check_refs(doc, doc_id)
+
+    def for_type(self, data_type: str) -> tuple[dict, str]:
+        doc_id = f"{data_type}.schema.json"
+        if doc_id not in self.docs:
+            raise SchemaError(f"missing schema {doc_id}")
+        return self.docs[doc_id], doc_id
+
+    def resolve(self, ref: str, base: str) -> tuple[dict, str]:
+        doc_part, _, pointer = ref.partition("#")
+        doc_id = doc_part or base
+        if doc_id not in self.docs:
+            raise SchemaError(f"{base}: $ref to unknown schema {ref!r}")
+        node = self.docs[doc_id]
+        for token in filter(None, pointer.split("/")):
+            token = token.replace("~1", "/").replace("~0", "~")
+            if not isinstance(node, dict) or token not in node:
+                raise SchemaError(f"{base}: unresolvable $ref {ref!r}")
+            node = node[token]
+        return node, doc_id
+
+    def _check_refs(self, node, base: str) -> None:
+        if isinstance(node, dict):
+            if "$ref" in node:
+                self.resolve(node["$ref"], base)
+            for value in node.values():
+                self._check_refs(value, base)
+        elif isinstance(node, list):
+            for value in node:
+                self._check_refs(value, base)
+
+
+def _check_keywords(schema, where: str) -> None:
+    if isinstance(schema, bool):
+        return
+    if not isinstance(schema, dict):
+        raise SchemaError(f"{where}: schema must be an object or boolean")
+    unknown = set(schema) - SUPPORTED_KEYWORDS
+    if unknown:
+        raise SchemaError(f"{where}: unsupported schema keyword(s) {sorted(unknown)}")
+    for key in ("properties", "$defs"):
+        for name, sub in schema.get(key, {}).items():
+            _check_keywords(sub, f"{where}/{key}/{name}")
+    for key in ("additionalProperties", "propertyNames", "items"):
+        if key in schema:
+            _check_keywords(schema[key], f"{where}/{key}")
+
+
+_TYPE_CHECKS = {
+    "object": lambda v: isinstance(v, dict),
+    "array": lambda v: isinstance(v, list),
+    "string": lambda v: isinstance(v, str),
+    "boolean": lambda v: isinstance(v, bool),
+    "null": lambda v: v is None,
+    # bool is a subclass of int in Python; JSON true is never a number.
+    "integer": lambda v: isinstance(v, int) and not isinstance(v, bool),
+    "number": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
+}
+
+
+def _canonical(value) -> str:
+    return json.dumps(value, sort_keys=True)
+
+
+def validate_instance(
+    value, schema, schemas: SchemaSet, base: str, path: str = "$", partial: bool = False
+) -> list[str]:
+    """Return human-readable errors for value against schema (empty list = valid).
+
+    partial=True skips "required" at every depth: species overrides deep-merge, so a patch
+    may set attack.dmg alone without restating the rest of attack.
+    """
+    if schema is True:
+        return []
+    if schema is False:
+        return [f"{path}: not allowed here"]
+
+    errors: list[str] = []
+    if "$ref" in schema:
+        target, target_base = schemas.resolve(schema["$ref"], base)
+        errors += validate_instance(value, target, schemas, target_base, path, partial)
+
+    if "type" in schema:
+        types = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
+        if not any(_TYPE_CHECKS[t](value) for t in types):
+            # Further checks would only produce noise for a value of the wrong type.
+            return errors + [f"{path}: expected {' or '.join(types)}, got {_json_type(value)}"]
+
+    if "enum" in schema and value not in schema["enum"]:
+        errors.append(f"{path}: {value!r} is not one of {schema['enum']}")
+    if "const" in schema and value != schema["const"]:
+        errors.append(f"{path}: must equal {schema['const']!r}")
+
+    if _TYPE_CHECKS["number"](value):
+        if "minimum" in schema and value < schema["minimum"]:
+            errors.append(f"{path}: {value} is less than minimum {schema['minimum']}")
+        if "maximum" in schema and value > schema["maximum"]:
+            errors.append(f"{path}: {value} is greater than maximum {schema['maximum']}")
+        if "exclusiveMinimum" in schema and value <= schema["exclusiveMinimum"]:
+            errors.append(f"{path}: {value} must be greater than {schema['exclusiveMinimum']}")
+        if "exclusiveMaximum" in schema and value >= schema["exclusiveMaximum"]:
+            errors.append(f"{path}: {value} must be less than {schema['exclusiveMaximum']}")
+
+    if isinstance(value, str):
+        if "minLength" in schema and len(value) < schema["minLength"]:
+            errors.append(f"{path}: string shorter than {schema['minLength']}")
+        if "maxLength" in schema and len(value) > schema["maxLength"]:
+            errors.append(f"{path}: string longer than {schema['maxLength']}")
+        if "pattern" in schema and not re.search(schema["pattern"], value):
+            errors.append(f"{path}: {value!r} does not match {schema['pattern']}")
+
+    if isinstance(value, list):
+        if "minItems" in schema and len(value) < schema["minItems"]:
+            errors.append(f"{path}: needs at least {schema['minItems']} item(s), has {len(value)}")
+        if "maxItems" in schema and len(value) > schema["maxItems"]:
+            errors.append(f"{path}: allows at most {schema['maxItems']} item(s), has {len(value)}")
+        if schema.get("uniqueItems"):
+            seen: set[str] = set()
+            for item in value:
+                key = _canonical(item)
+                if key in seen:
+                    errors.append(f"{path}: duplicate item {item!r}")
+                seen.add(key)
+        if "items" in schema:
+            for i, item in enumerate(value):
+                errors += validate_instance(item, schema["items"], schemas, base, f"{path}[{i}]", partial)
+
+    if isinstance(value, dict):
+        for name in [] if partial else schema.get("required", []):
+            if name not in value:
+                errors.append(f"{path}: missing required field {name!r}")
+        if "minProperties" in schema and len(value) < schema["minProperties"]:
+            errors.append(f"{path}: needs at least {schema['minProperties']} field(s)")
+        if "maxProperties" in schema and len(value) > schema["maxProperties"]:
+            errors.append(f"{path}: allows at most {schema['maxProperties']} field(s)")
+        props = schema.get("properties", {})
+        for name, item in value.items():
+            child = f"{path}.{name}"
+            if "propertyNames" in schema:
+                errors += [
+                    f"{child}: invalid field name ({e.split(': ', 1)[1]})"
+                    for e in validate_instance(name, schema["propertyNames"], schemas, base, child)
+                ]
+            if name in props:
+                errors += validate_instance(item, props[name], schemas, base, child, partial)
+            elif "additionalProperties" in schema:
+                extra = schema["additionalProperties"]
+                if extra is False:
+                    errors.append(f"{path}: unknown field {name!r}")
+                else:
+                    errors += validate_instance(item, extra, schemas, base, child, partial)
+    return errors
+
+
+def _json_type(value) -> str:
+    for name in ("null", "boolean", "integer", "number", "string", "array", "object"):
+        if _TYPE_CHECKS[name](value):
+            return name
+    return type(value).__name__
+
+
+# --------------------------------------------------------------------------- data loading
+
+
+@dataclass
+class Entity:
+    data_type: str
+    obj: dict
+    source: str  # "relative/path.json" or "relative/path.json[3]"
+    valid: bool = True
+
+    @property
+    def id(self):
+        return self.obj.get("id")
+
+
+@dataclass
+class Report:
+    errors: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+    files: int = 0
+    entities: int = 0
+
+    @property
+    def ok(self) -> bool:
+        return not self.errors
+
+
+def _data_type_for(rel: Path) -> str | None:
+    """Nearest ancestor dir in TYPE_DIRS wins; None means 'not validated'."""
+    for part in reversed(rel.parts[:-1]):
+        if part in TYPE_DIRS:
+            return TYPE_DIRS[part]
+        if part in UNVALIDATED_DIRS:
+            return None
+    raise LookupError
+
+
+def _load_file(path: Path):
+    if path.suffix == ".toml":
+        with path.open("rb") as fh:
+            return tomllib.load(fh)
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_entities(data_dir: Path, report: Report) -> list[Entity]:
+    entities: list[Entity] = []
+    for path in sorted(p for p in data_dir.rglob("*") if p.suffix in (".json", ".toml") and p.is_file()):
+        rel = path.relative_to(data_dir)
+        try:
+            data_type = _data_type_for(rel)
+        except LookupError:
+            report.errors.append(
+                f"{rel}: cannot tell the data type; put it under one of {sorted(TYPE_DIRS)}"
+            )
+            continue
+        if data_type is None:
+            report.notes.append(f"{rel}: skipped (no schema for this directory yet)")
+            continue
+        report.files += 1
+        try:
+            content = _load_file(path)
+        except (json.JSONDecodeError, tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
+            report.errors.append(f"{rel}: cannot parse: {exc}")
+            continue
+        items = content if isinstance(content, list) else [content]
+        for i, obj in enumerate(items):
+            source = f"{rel}[{i}]" if isinstance(content, list) else str(rel)
+            if not isinstance(obj, dict):
+                report.errors.append(f"{source}: expected an object, got {_json_type(obj)}")
+                continue
+            entities.append(Entity(data_type, obj, source))
+    return entities
+
+
+# --------------------------------------------------------------------------- cross-references
+
+
+class CrossRefChecker:
+    def __init__(self, entities: list[Entity], schemas: SchemaSet, report: Report):
+        self.schemas = schemas
+        self.report = report
+        # Index every entity with a usable id, even schema-invalid ones, so one bad file
+        # does not cascade into "unknown id" errors everywhere that references it.
+        self.index: dict[str, dict[str, Entity]] = {t: {} for t in TYPE_DIRS.values()}
+        for ent in entities:
+            if not isinstance(ent.id, str):
+                continue
+            table = self.index[ent.data_type]
+            if ent.id in table:
+                self.error(ent, f"duplicate {ent.data_type} id {ent.id!r} (also in {table[ent.id].source})")
+            else:
+                table[ent.id] = ent
+        self.entities = entities
+
+    def error(self, ent: Entity, msg: str) -> None:
+        self.report.errors.append(f"{ent.source}: {msg}")
+
+    def ref(self, ent: Entity, field_name: str, target_type: str, target_id) -> Entity | None:
+        target = self.index[target_type].get(target_id)
+        if target is None:
+            self.error(ent, f"{field_name}: unknown {target_type} id {target_id!r}")
+        return target
+
+    def refs(self, ent: Entity, field_name: str, target_type: str) -> None:
+        for target_id in ent.obj.get(field_name, []):
+            self.ref(ent, field_name, target_type, target_id)
+
+    def faction(self, ent: Entity, allow_neutral: bool = True) -> None:
+        fid = ent.obj["faction"]
+        if fid == NEUTRAL_FACTION and allow_neutral:
+            return
+        self.ref(ent, "faction", "faction", fid)
+
+    def run(self) -> None:
+        for ent in self.entities:
+            # Schema-invalid objects may have wrong field types; their errors are already reported.
+            if ent.valid:
+                getattr(self, f"check_{ent.data_type}")(ent)
+
+    def check_unit(self, ent: Entity) -> None:
+        self.faction(ent)
+        self.refs(ent, "abilities", "ability")
+
+    def check_building(self, ent: Entity) -> None:
+        self.faction(ent)
+        for pid in ent.obj["produces"]:
+            # Altars train heroes; ids are unique per type, so check both tables.
+            if pid not in self.index["unit"] and pid not in self.index["hero"]:
+                self.error(ent, f"produces: unknown unit or hero id {pid!r}")
+        self.refs(ent, "requires", "building")
+        for mid in ent.obj["mutates"]:
+            mutation = self.ref(ent, "mutates", "mutation", mid)
+            if mutation and mutation.obj.get("building") != ent.id:
+                self.error(
+                    ent,
+                    f"mutates: mutation {mid!r} happens in building "
+                    f"{mutation.obj.get('building')!r}, not {ent.id!r}",
+                )
+
+    def check_mutation(self, ent: Entity) -> None:
+        obj = ent.obj
+        src = self.ref(ent, "from_unit", "unit", obj["from_unit"])
+        bld = self.ref(ent, "building", "building", obj["building"])
+        dst = self.ref(ent, "to_unit", "unit", obj["to_unit"])
+        self.refs(ent, "requires", "building")
+        if obj["from_unit"] == obj["to_unit"]:
+            self.error(ent, "from_unit and to_unit are the same unit")
+        if src and bld and dst:
+            factions = {e.obj.get("faction") for e in (src, bld, dst)}
+            if len(factions) > 1:
+                self.error(
+                    ent,
+                    "from_unit, building and to_unit belong to different factions "
+                    f"({src.obj.get('faction')!r}, {bld.obj.get('faction')!r}, {dst.obj.get('faction')!r})",
+                )
+
+    def check_hero(self, ent: Entity) -> None:
+        self.faction(ent, allow_neutral=False)
+        self.refs(ent, "abilities", "ability")
+        aura = self.ref(ent, "aura", "ability", ent.obj["aura"])
+        if aura and aura.obj.get("kind") != "aura":
+            self.error(ent, f"aura: ability {aura.id!r} has kind {aura.obj.get('kind')!r}, expected 'aura'")
+
+    def check_ability(self, ent: Entity) -> None:
+        # These fields only mean something for one kind; elsewhere they signal a data mistake.
+        kind = ent.obj["kind"]
+        if "target" in ent.obj and kind != "target":
+            self.error(ent, f"target: only allowed for kind 'target', not {kind!r}")
+        if "trigger" in ent.obj and kind != "passive":
+            self.error(ent, f"trigger: only allowed for kind 'passive', not {kind!r}")
+
+    def check_faction(self, ent: Entity) -> None:
+        if ent.id == NEUTRAL_FACTION:
+            self.error(ent, f"faction id {NEUTRAL_FACTION!r} is reserved for creeps")
+        if "worker" in ent.obj:
+            self.ref(ent, "worker", "unit", ent.obj["worker"])
+        start = ent.obj.get("start", {})
+        for bid in start.get("buildings", []):
+            self.ref(ent, "start.buildings", "building", bid)
+        for entry in start.get("units", []):
+            self.ref(ent, "start.units", "unit", entry["id"])
+        self.refs(ent, "heroes", "hero")
+
+    def check_species(self, ent: Entity) -> None:
+        self.faction(ent, allow_neutral=False)
+        for action in ("add", "remove"):
+            for section, target_type in OVERLAY_SECTIONS.items():
+                for target_id in ent.obj.get(action, {}).get(section, []):
+                    target = self.ref(ent, f"{action}.{section}", target_type, target_id)
+                    # Mutations carry no faction field; their faction is checked via their units.
+                    tf = target.obj.get("faction") if target else None
+                    if tf is not None and tf != ent.obj["faction"]:
+                        self.error(
+                            ent,
+                            f"{action}.{section}: {target_id!r} belongs to faction {tf!r}, "
+                            f"not {ent.obj['faction']!r}",
+                        )
+        for section, patches in ent.obj.get("override", {}).items():
+            target_type = OVERLAY_SECTIONS[section]
+            schema, base = self.schemas.for_type(target_type)
+            patch_schema = _patch_schema(schema)
+            for target_id, patch in patches.items():
+                where = f"override.{section}.{target_id}"
+                self.ref(ent, where, target_type, target_id)
+                for err in validate_instance(
+                    patch, patch_schema, self.schemas, base, f"$.{where}", partial=True
+                ):
+                    self.error(ent, err)
+
+
+def _patch_schema(schema: dict) -> dict:
+    """Entity schema for an override patch: identity fields locked (required is skipped by partial=True)."""
+    partial = copy.deepcopy(schema)
+    for locked in ("id", "faction"):
+        partial.get("properties", {}).pop(locked, None)
+    return partial
+
+
+# --------------------------------------------------------------------------- entry points
+
+
+def validate_data(data_dir: Path, schema_dir: Path) -> Report:
+    """Validate a data tree. Raises SchemaError if the schemas themselves are broken."""
+    report = Report()
+    schemas = SchemaSet(schema_dir)
+    entities = load_entities(data_dir, report)
+    for ent in entities:
+        schema, base = schemas.for_type(ent.data_type)
+        errs = validate_instance(ent.obj, schema, schemas, base)
+        if errs:
+            ent.valid = False
+            report.errors += [f"{ent.source}: {e}" for e in errs]
+    report.entities = len(entities)
+    CrossRefChecker(entities, schemas, report).run()
+    return report
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--data", type=Path, default=REPO_ROOT / "data", help="data root (default: data/)")
+    parser.add_argument("--schema", type=Path, default=REPO_ROOT / "schema", help="schema dir (default: schema/)")
+    args = parser.parse_args(argv)
+
+    for label, path in (("data", args.data), ("schema", args.schema)):
+        if not path.is_dir():
+            print(f"error: {label} directory not found: {path}", file=sys.stderr)
+            return 2
+    try:
+        report = validate_data(args.data, args.schema)
+    except SchemaError as exc:
+        print(f"schema error: {exc}", file=sys.stderr)
+        return 2
+
+    for note in report.notes:
+        print(f"note: {note}")
+    for err in report.errors:
+        print(f"error: {err}")
+    status = "OK" if report.ok else f"FAILED with {len(report.errors)} error(s)"
+    print(f"{status}: {report.entities} entities in {report.files} file(s)")
+    return 0 if report.ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

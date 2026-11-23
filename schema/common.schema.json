@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common.schema.json",
+  "title": "Shared definitions",
+  "description": "Building blocks reused by every Bug Wars data schema. Reference as common.schema.json#/$defs/<name>.",
+  "$defs": {
+    "id": {
+      "description": "Stable snake_case identifier. Ids are what data files use to reference each other, so they must never contain spaces or capitals.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "maxLength": 64
+    },
+    "id_list": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/id" },
+      "uniqueItems": true
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "non_negative_int": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "positive_int": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "non_negative_number": {
+      "type": "number",
+      "minimum": 0
+    },
+    "positive_number": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "tier": {
+      "description": "Tech tier: 1 workers + basic, 2 mutations, 3 capitals + hero ultimates.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    },
+    "cost": {
+      "description": "Resource cost. Food and minerals are shared by all factions; any other key is a per-faction special resource (e.g. nectar, silk).",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/non_negative_int" },
+      "properties": {
+        "food": { "$ref": "#/$defs/non_negative_int" },
+        "minerals": { "$ref": "#/$defs/non_negative_int" }
+      }
+    },
+    "attack": {
+      "type": "object",
+      "required": ["dmg", "range", "cooldown"],
+      "additionalProperties": false,
+      "properties": {
+        "dmg": { "$ref": "#/$defs/non_negative_number" },
+        "range": { "$ref": "#/$defs/non_negative_number" },
+        "cooldown": { "$ref": "#/$defs/positive_number" },
+        "targets": {
+          "description": "Layers this attack can hit. Omitted means ground only.",
+          "type": "array",
+          "items": { "enum": ["ground", "air"] },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "building.schema.json",
+  "title": "Building",
+  "description": "A structure. produces = unit or hero ids trained here (an altar trains its hero); mutates = mutation ids a worker can enter here for; requires = building ids that must exist first.",
+  "type": "object",
+  "required": ["id", "faction", "hp", "produces", "mutates", "requires"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "faction": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/text" },
+    "description": { "$ref": "common.schema.json#/$defs/text" },
+    "tier": { "$ref": "common.schema.json#/$defs/tier" },
+    "hp": { "$ref": "common.schema.json#/$defs/positive_int" },
+    "armor": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "cost": { "$ref": "common.schema.json#/$defs/cost" },
+    "build_time": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "radius": {
+      "description": "Footprint/contact radius in world units. Sim default 2.0.",
+      "$ref": "common.schema.json#/$defs/positive_number"
+    },
+    "tags": {
+      "description": "Engine-meaningful tags, e.g. \"dropoff\" marks where workers return resources.",
+      "$ref": "common.schema.json#/$defs/id_list"
+    },
+    "produces": { "$ref": "common.schema.json#/$defs/id_list" },
+    "mutates": { "$ref": "common.schema.json#/$defs/id_list" },
+    "requires": { "$ref": "common.schema.json#/$defs/id_list" }
+  }
+}

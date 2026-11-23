@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "species.schema.json",
+  "title": "Species overlay",
+  "description": "Overlay on a base faction (e.g. Red Ants on ants). add lists ids of entities defined in normal data files; anything listed in some species' add is species-only and is NOT part of the base faction. remove drops base entities for this species. override patches existing entities by id: objects deep-merge, arrays and scalars replace; id and faction cannot be overridden.",
+  "type": "object",
+  "required": ["id", "faction", "name"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "faction": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/text" },
+    "description": { "$ref": "common.schema.json#/$defs/text" },
+    "color": {
+      "description": "Team/visual identity colour as #rrggbb.",
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "add": { "$ref": "#/$defs/id_sets" },
+    "remove": { "$ref": "#/$defs/id_sets" },
+    "override": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "units": { "$ref": "#/$defs/patches" },
+        "buildings": { "$ref": "#/$defs/patches" },
+        "mutations": { "$ref": "#/$defs/patches" },
+        "heroes": { "$ref": "#/$defs/patches" },
+        "abilities": { "$ref": "#/$defs/patches" }
+      }
+    }
+  },
+  "$defs": {
+    "id_sets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "units": { "$ref": "common.schema.json#/$defs/id_list" },
+        "buildings": { "$ref": "common.schema.json#/$defs/id_list" },
+        "mutations": { "$ref": "common.schema.json#/$defs/id_list" },
+        "heroes": { "$ref": "common.schema.json#/$defs/id_list" },
+        "abilities": { "$ref": "common.schema.json#/$defs/id_list" }
+      }
+    },
+    "patches": {
+      "description": "Map of entity id -> partial entity. Field values are re-validated against the entity's own schema by tools/validate.py.",
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+      "additionalProperties": { "type": "object", "minProperties": 1 }
+    }
+  }
+}
