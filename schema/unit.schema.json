@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "unit.schema.json",
+  "title": "Unit",
+  "description": "A trainable or mutated unit. Neutral creeps and mercenaries use this same schema with faction \"neutral\".",
+  "type": "object",
+  "required": ["id", "faction", "hp", "armor", "speed", "cost", "build_time"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "faction": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/text" },
+    "description": { "$ref": "common.schema.json#/$defs/text" },
+    "tier": { "$ref": "common.schema.json#/$defs/tier" },
+    "hp": { "$ref": "common.schema.json#/$defs/positive_int" },
+    "mana": { "$ref": "common.schema.json#/$defs/non_negative_int" },
+    "armor": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "speed": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "sight": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "attack": { "$ref": "common.schema.json#/$defs/attack" },
+    "tags": { "$ref": "common.schema.json#/$defs/id_list" },
+    "abilities": { "$ref": "common.schema.json#/$defs/id_list" },
+    "cost": { "$ref": "common.schema.json#/$defs/cost" },
+    "build_time": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+  }
+}

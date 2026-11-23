@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "faction.schema.json",
+  "title": "Faction",
+  "description": "Base faction pack. The id \"neutral\" is reserved for creeps and mercenaries and needs no faction file.",
+  "type": "object",
+  "required": ["id", "name"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/text" },
+    "description": { "$ref": "common.schema.json#/$defs/text" },
+    "resources": {
+      "description": "Resources this faction uses; food and minerals plus an optional special.",
+      "$ref": "common.schema.json#/$defs/id_list"
+    },
+    "worker": { "$ref": "common.schema.json#/$defs/id" },
+    "start_units": { "$ref": "common.schema.json#/$defs/id_list" },
+    "start_buildings": { "$ref": "common.schema.json#/$defs/id_list" },
+    "heroes": { "$ref": "common.schema.json#/$defs/id_list" }
+  }
+}
