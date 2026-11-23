@@ -20,11 +20,14 @@ Code only provides generic systems. A new faction should mean new data files and
 Commands flow one way: input -> Command -> sim tick -> state -> render.
 
 ## Gameplay model
-- Factions (each is a data pack). Roster is a draft:
-  Insects: Ants (swarm, economy), Bees (air, hero aura), Beetles (armor, capitals), Termites (builders).
-  Arachnids: Spiders (webs, ambush), Scorpions (poison, burrow).
-  Crawlers: Snakes (poison, ambush), Lizards (fast raiders), Crocodiles (heavy capitals).
-  Neutral creeps and mercenary camps use the same unit data, as in WC3.
+- Main factions (each is a data pack): Ants, Spiders, Bees, Leeches.
+  Ants: swarm and economy. Spiders: webs and ambush. Bees: air and hero auras. Leeches: drain, regen, water maps.
+- Each faction has several species (sub-types) that share the faction tree but differ in units and mutations.
+  Ants (draft): Fire Ants (burn, aggressive), Army Ants (huge swarms), Leafcutters (economy, farms),
+  Carpenter Ants (builders, siege), Bullet Ants (elite, heavy hitters).
+  Species are data: a base faction file plus a species overlay that adds or overrides units and mutations.
+- Later candidates: Beetles, Termites, Scorpions, Snakes, Lizards, Crocodiles.
+- Neutral creeps and mercenary camps use the same unit data, as in WC3.
 - Resources: Food, Minerals. A third (e.g. Nectar/Silk) can be a per-faction special.
 - Worker gathers -> returns to the hive/nest -> economy.
 - Mutation: rule = (source unit, building, cost, time) -> target unit.
