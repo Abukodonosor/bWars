@@ -1,14 +1,14 @@
 ## Flying insect models (bees now, wasps next). Same conventions as the
-## ground insects (origin on the ground, forward -Z) but the body hovers at
-## `hover` above the origin and a blob shadow marks the ground position, so
-## selection circles and health bars still anchor to the footprint.
+## ground units: origin at the bottom of the body, forward -Z, nothing below
+## y=0. Flight height and the ground shadow belong to the client (data
+## unit.flight_height decides how high the root is raised), so the model only
+## bobs a little upward from its origin.
 extends RefCounted
 
 const Kit := preload("res://scripts/models/mesh_kit.gd")
 const Mat := preload("res://scripts/models/chitin_materials.gd")
 const Rig := preload("res://scripts/models/insect_rig.gd")
 const Insects := preload("res://scripts/models/insect_builder.gd")
-const ShadowBlob := preload("res://scripts/models/shadow_blob.gd")
 
 const BEE_YELLOW := Color(1.0, 0.6, 0.04)
 const BEE_BLACK := Color(0.09, 0.07, 0.06)
@@ -20,7 +20,8 @@ const FLAP_BIAS := 0.35
 
 static func bee(spec: Dictionary, team: Color) -> Node3D:
 	var fighter: bool = spec.get("fighter", false)
-	var hover: float = spec.get("hover", 1.5)
+	# Body centre height that keeps the dangling legs at y >= 0.
+	var lift := 0.42
 	var root: Node3D = Rig.new()
 	root.name = String(spec.get("key", "Bee")).to_pascal_case()
 	root.scale = Vector3.ONE * float(spec.get("scale", 1.0))
@@ -38,11 +39,7 @@ static func bee(spec: Dictionary, team: Color) -> Node3D:
 	var eye_m := Mat.chitin(Color(0.05, 0.04, 0.06), team, 0.0, {"roughness": 0.06, "clearcoat": 1.0,
 			"rim": 0.9, "rim_tint": 0.2, "specular": 1.0, "mottling": 0.0})
 
-	var shadow := ShadowBlob.make(0.45, 0.5)
-	root.add_child(shadow)
-	rig.shadow = shadow
-
-	var body := Insects._node(root, "Body", Vector3(0, hover, 0))
+	var body := Insects._node(root, "Body", Vector3(0, lift, 0))
 	rig.body = body
 	# Fuzzy round thorax with a team-coloured collar behind the head.
 	Insects._part(body, Insects._mesh("bee_thorax", func(): return Kit.ellipsoid(

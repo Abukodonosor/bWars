@@ -35,7 +35,6 @@ var mandible_open := 0.25
 ## body hovers and banks, and wings flap. `wings` entries: {pivot, bias}.
 var flying := false
 var wings: Array[Dictionary] = []
-var shadow: Node3D                           ## Ground blob; stays on the ground.
 var flap_hz := 22.0                          ## Real bees ~200 Hz; this just reads.
 var flap_amp := 0.85
 var hover_bob := 0.06
@@ -48,7 +47,6 @@ var _last_pos := Vector3.ZERO
 var _has_last := false
 var _body_y := 0.0
 var _rest: Dictionary = {}   ## Node -> rest Transform3D
-var _shadow_scale := Vector3.ONE
 
 
 ## Call once after the builder has filled the pivots.
@@ -60,29 +58,12 @@ func finalize() -> void:
 		if n:
 			_rest[n] = n.transform
 	_body_y = body.position.y if body else 0.0
-	_shadow_scale = shadow.scale if shadow else Vector3.ONE
 	_pose(0.0)
 
 
 ## Model-factory hook: recolour team accents after instancing.
 func set_team_color(color: Color) -> void:
 	Mat.retint(self, color)
-
-
-## Flyers: body height above the origin in world units. The origin (and the
-## blob shadow) stays on the ground, so the client should pass the data's
-## flight_height here and NOT also raise the root, or the unit flies double.
-func set_hover_height(world_height: float) -> void:
-	if not flying or body == null:
-		return
-	var t: Transform3D = _rest[body]
-	t.origin.y = world_height / maxf(scale.y, 0.001)
-	_rest[body] = t
-	body.position.y = t.origin.y
-
-
-func get_hover_height() -> float:
-	return (_rest[body] as Transform3D).origin.y * scale.y if flying and body else 0.0
 
 
 ## Quick lunge + mandible snap. Purely cosmetic.
@@ -156,20 +137,18 @@ func _pose(delta: float) -> void:
 		m.transform = Transform3D(t.basis * Basis(Vector3.UP, side * open * mandible_open), t.origin)
 
 
-## Hover: bob and slow sway when idle; pitch nose-down and bank into the
+## Hover: upward bob and slow sway when idle; pitch nose-down and bank into the
 ## turn-free forward lean when moving. Wings flap every frame regardless.
 func _pose_flight(idle: float, atk: float) -> void:
-	var bob := sin(_time * 2.4) * hover_bob + sin(_time * 5.1) * hover_bob * 0.2
+	# Upward-only bob: the client places the origin at flight height, so the
+	# model must never dip below it.
+	var bob := (0.5 + 0.5 * sin(_time * 2.4)) * hover_bob + (0.5 + 0.5 * sin(_time * 5.1)) * hover_bob * 0.2
 	if body:
 		var t: Transform3D = _rest[body]
 		var pitch := -0.32 * _blend + sin(_time * 1.7) * 0.04 * idle - atk * 0.35
 		var roll := sin(_time * 1.1) * 0.06 * idle + sin(_phase) * 0.04 * _blend
 		body.transform = Transform3D(Basis(Vector3.BACK, roll) * Basis(Vector3.RIGHT, pitch),
 				t.origin + Vector3(0, bob, -atk * 0.25))
-		if shadow:
-			# Higher = smaller, softer blob; keeps the flyer visually grounded.
-			var k := 1.0 - bob * 1.5
-			shadow.scale = _shadow_scale * k
 	var beat := _time * flap_hz * TAU
 	for w in wings:
 		var pivot: Node3D = w.pivot
