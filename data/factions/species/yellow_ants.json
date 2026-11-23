@@ -1,0 +1,46 @@
+{
+  "id": "yellow_ants",
+  "name": "Yellow Ants",
+  "extends": "ants",
+  "description": "Economy and speed. Faster, bigger-carrying workers; no heavy Major caste, raids with Runners instead.",
+  "add": {
+    "units": [
+      "yellow_runner"
+    ],
+    "buildings": [
+      "yellow_tunnel_network"
+    ],
+    "mutations": [
+      "mut_yellow_worker_to_runner"
+    ]
+  },
+  "remove": {
+    "units": [
+      "ant_major"
+    ],
+    "buildings": [
+      "ant_caste_chamber"
+    ],
+    "mutations": [
+      "mut_ant_soldier_to_major"
+    ]
+  },
+  "override": {
+    "units": {
+      "ant_worker": {
+        "hp": 105,
+        "speed": 300,
+        "gather": {
+          "carry": 6
+        }
+      }
+    },
+    "buildings": {
+      "ant_beetle_pen": {
+        "requires": [
+          "yellow_tunnel_network"
+        ]
+      }
+    }
+  }
+}

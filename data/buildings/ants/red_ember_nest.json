@@ -1,0 +1,22 @@
+{
+  "id": "red_ember_nest",
+  "name": "Ember Nest",
+  "faction": "ants",
+  "species": "red_ants",
+  "tier": 1,
+  "hp": 650,
+  "armor": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 160
+  },
+  "build_time": 45,
+  "produces": [],
+  "mutates": [
+    "mut_red_worker_to_fire_spitter"
+  ],
+  "requires": [
+    "ant_hive"
+  ],
+  "tags": []
+}

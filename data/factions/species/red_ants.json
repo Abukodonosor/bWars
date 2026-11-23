@@ -1,0 +1,37 @@
+{
+  "id": "red_ants",
+  "name": "Red Ants",
+  "extends": "ants",
+  "description": "Aggressive, fire. Trades ranged poke for burning damage and harder-hitting soldiers.",
+  "add": {
+    "units": [
+      "red_fire_spitter"
+    ],
+    "buildings": [
+      "red_ember_nest"
+    ],
+    "mutations": [
+      "mut_red_worker_to_fire_spitter"
+    ]
+  },
+  "remove": {
+    "units": [
+      "ant_spitter"
+    ],
+    "buildings": [
+      "ant_venom_nest"
+    ],
+    "mutations": [
+      "mut_ant_worker_to_spitter"
+    ]
+  },
+  "override": {
+    "units": {
+      "ant_soldier": {
+        "attack": {
+          "dmg": 15
+        }
+      }
+    }
+  }
+}

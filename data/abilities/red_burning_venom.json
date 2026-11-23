@@ -1,0 +1,18 @@
+{
+  "id": "red_burning_venom",
+  "name": "Burning Venom",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 6,
+      "duration": 4,
+      "affects": "enemy",
+      "stacks": false
+    }
+  ]
+}

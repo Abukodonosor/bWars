@@ -1,0 +1,29 @@
+{
+  "id": "yellow_runner",
+  "name": "Runner Ant",
+  "faction": "ants",
+  "species": "yellow_ants",
+  "tier": 2,
+  "hp": 300,
+  "armor": 1,
+  "speed": 380,
+  "attack": {
+    "dmg": 12,
+    "range": 90,
+    "cooldown": 1.0,
+    "targets": [
+      "ground"
+    ]
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "raider"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "abilities": []
+}

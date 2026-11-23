@@ -1,0 +1,11 @@
+{
+  "id": "mut_red_worker_to_fire_spitter",
+  "from_unit": "ant_worker",
+  "building": "red_ember_nest",
+  "to_unit": "red_fire_spitter",
+  "cost": {
+    "food": 45,
+    "minerals": 70
+  },
+  "time": 18
+}
