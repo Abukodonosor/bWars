@@ -86,6 +86,14 @@ func labels() -> PackedStringArray:
 	return out
 
 
+## Redo labels, next-to-redo first (shown greyed after the current step).
+func redo_labels() -> PackedStringArray:
+	var out: PackedStringArray = []
+	for i in range(_redo.size() - 1, -1, -1):
+		out.append(_redo[i]["label"])
+	return out
+
+
 func mark_saved() -> void:
 	_saved_depth = _undo.size()
 	break_merge()

@@ -28,7 +28,7 @@ var selection: Array[int] = []
 
 var _before: Dictionary = {}
 var _edit_label := ""
-var _edit_what := {}
+var _edit_merge := ""
 var _flatten_height := 0
 
 
@@ -127,12 +127,14 @@ func restore(s: Dictionary) -> void:
 	selection_changed.emit()
 
 
-func begin_edit(label: String) -> void:
+## merge_key: consecutive edits with the same key become one undo step
+## (typing into a field, nudging a spin box).
+func begin_edit(label: String, merge_key: String = "") -> void:
 	if not _edit_label.is_empty():
 		commit_edit()
 	_before = snapshot()
 	_edit_label = label
-	_edit_what.clear()
+	_edit_merge = merge_key
 
 
 func is_editing() -> bool:
@@ -149,7 +151,7 @@ func commit_edit() -> void:
 	_before = {}
 	if _same_snapshot(before, after):
 		return
-	history.push(label, restore.bind(before), restore.bind(after))
+	history.push(label, restore.bind(before), restore.bind(after), _edit_merge)
 
 
 ## Drops the gesture's changes (Esc during a drag).
@@ -172,8 +174,8 @@ func _same_snapshot(a: Dictionary, b: Dictionary) -> bool:
 
 
 ## One-shot edit: begin, run `change`, commit.
-func edit(label: String, change: Callable) -> void:
-	begin_edit(label)
+func edit(label: String, change: Callable, merge_key: String = "") -> void:
+	begin_edit(label, merge_key)
 	change.call()
 	commit_edit()
 
@@ -322,7 +324,7 @@ func set_field(sel_id: int, key: String, value: Variant) -> void:
 
 ## Deletes objects and keeps references consistent: a deleted camp takes its
 ## creeps with it (WC3 behaviour), and deleting one tunnel end unlinks the other.
-func delete_objects(sel_ids: Array[int]) -> void:
+func delete_objects(sel_ids: Array) -> void:
 	var doomed := {}
 	for sid in sel_ids:
 		doomed[sid] = true
@@ -365,8 +367,10 @@ func link_tunnel(a_id: int, b_id: int) -> void:
 	map_changed.emit("objects", Rect2i())
 
 
-func set_selection(ids: Array[int]) -> void:
-	selection = ids.duplicate()
+func set_selection(ids: Array) -> void:
+	selection.clear()
+	for i: Variant in ids:
+		selection.append(int(i))
 	selection_changed.emit()
 
 
