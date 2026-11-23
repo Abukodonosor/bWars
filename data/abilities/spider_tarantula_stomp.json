@@ -1,0 +1,22 @@
+{
+  "id": "spider_tarantula_stomp",
+  "name": "Tarantula Stomp",
+  "kind": "target",
+  "target": "self",
+  "radius": 250,
+  "cooldown": 20,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 120,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 1.5,
+      "affects": "enemy"
+    }
+  ]
+}

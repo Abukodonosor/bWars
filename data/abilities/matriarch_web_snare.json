@@ -1,0 +1,31 @@
+{
+  "id": "matriarch_web_snare",
+  "name": "Web Snare",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 600,
+  "cooldown": 12,
+  "mana": 80,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "root",
+      "duration": 3,
+      "affects": "enemy",
+      "per_level": {
+        "duration": 1
+      }
+    },
+    {
+      "type": "ground_flyer",
+      "duration": 3,
+      "affects": "enemy",
+      "per_level": {
+        "duration": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "spider_burrow",
+  "name": "Burrow",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 5,
+  "mana": 0,
+  "max_level": 1,
+  "toggle": true,
+  "effects": [
+    {
+      "type": "burrow"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 2.0,
+      "trigger": "first_attack_from_stealth"
+    }
+  ]
+}

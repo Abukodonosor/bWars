@@ -1,0 +1,11 @@
+{
+  "id": "mut_spider_spiderling_to_giant_tarantula",
+  "from_unit": "spider_spiderling",
+  "building": "spider_brood_throne",
+  "to_unit": "spider_giant_tarantula",
+  "cost": {
+    "food": 220,
+    "minerals": 380
+  },
+  "time": 65
+}

@@ -1,0 +1,30 @@
+{
+  "id": "spider_weaver",
+  "name": "Silk Weaver",
+  "faction": "spiders",
+  "tier": 1,
+  "hp": 300,
+  "armor": 1,
+  "speed": 270,
+  "attack": {
+    "dmg": 14,
+    "range": 500,
+    "cooldown": 1.7,
+    "targets": [
+      "ground",
+      "air"
+    ]
+  },
+  "tags": [
+    "ground",
+    "ranged"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "abilities": [
+    "spider_web_shot"
+  ]
+}

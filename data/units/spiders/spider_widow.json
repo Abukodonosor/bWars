@@ -1,0 +1,30 @@
+{
+  "id": "spider_widow",
+  "name": "Widow",
+  "faction": "spiders",
+  "tier": 2,
+  "hp": 520,
+  "armor": 1,
+  "speed": 280,
+  "attack": {
+    "dmg": 32,
+    "range": 400,
+    "cooldown": 1.8,
+    "targets": [
+      "ground",
+      "air"
+    ]
+  },
+  "tags": [
+    "ground",
+    "ranged"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "abilities": [
+    "spider_neurotoxin"
+  ]
+}

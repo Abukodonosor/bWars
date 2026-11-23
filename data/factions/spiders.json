@@ -1,0 +1,52 @@
+{
+  "id": "spiders",
+  "name": "Spiders",
+  "description": "Webs and ambush: fewer, tougher units that win by picking the fight.",
+  "resources": [
+    "food",
+    "minerals"
+  ],
+  "worker": "spider_spiderling",
+  "capital": "spider_giant_tarantula",
+  "start": {
+    "resources": {
+      "food": 200,
+      "minerals": 200
+    },
+    "buildings": [
+      "spider_nest"
+    ],
+    "units": [
+      {
+        "id": "spider_spiderling",
+        "count": 5
+      }
+    ]
+  },
+  "units": [
+    "spider_spiderling",
+    "spider_weaver",
+    "spider_trapdoor",
+    "spider_widow",
+    "spider_giant_tarantula",
+    "spider_hatchling"
+  ],
+  "buildings": [
+    "spider_nest",
+    "spider_silk_loom",
+    "spider_ambush_burrow",
+    "spider_shrine",
+    "spider_venom_den",
+    "spider_brood_throne"
+  ],
+  "mutations": [
+    "mut_spider_spiderling_to_weaver",
+    "mut_spider_spiderling_to_trapdoor",
+    "mut_spider_spiderling_to_widow",
+    "mut_spider_spiderling_to_giant_tarantula"
+  ],
+  "heroes": [
+    "hero_matriarch_spider"
+  ],
+  "species": []
+}
