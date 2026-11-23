@@ -664,7 +664,9 @@ func _radius_px(sid: int, world: Vector3) -> float:
 
 func _finish_box(screen_rect: Rect2, additive: bool) -> void:
 	var r := Rect2(_to_viewport(screen_rect.position), _to_viewport(screen_rect.end) - _to_viewport(screen_rect.position))
-	var sel: Array[int] = doc.selection.duplicate() if additive else []
+	var sel: Array[int] = []
+	if additive:
+		sel.assign(doc.selection)
 	for sid: int in _visuals:
 		if doc.kind_of(sid) == "regions":
 			continue
