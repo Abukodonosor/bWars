@@ -55,23 +55,37 @@ static func _material(params: Dictionary) -> ShaderMaterial:
 
 
 ## Re-points every team-tinted surface under `root` at the material for
-## `team`. Used by set_team_color() after a model is instanced; untinted
-## surfaces keep their shared material.
+## `team`: material overrides (node-built props) and per-surface overrides
+## (skinned units). Untinted surfaces keep their shared material.
 static func retint(root: Node, team: Color) -> void:
 	for mi in root.find_children("*", "MeshInstance3D", true, false):
-		var m := (mi as MeshInstance3D).material_override as ShaderMaterial
-		if m == null or not m.has_meta("params"):
+		var inst := mi as MeshInstance3D
+		var m := _retinted(inst.material_override, team)
+		if m != null:
+			inst.material_override = m
+		if inst.mesh == null:
 			continue
-		var params: Dictionary = m.get_meta("params").duplicate()
-		var glow_mode: String = params.get("team_glow", "")
-		if float(params.get("team_mix", 0.0)) <= 0.0 and glow_mode == "":
-			continue
-		params["team_color"] = team
-		if glow_mode != "":
-			params["emission_color"] = team
-		if glow_mode == "full":
-			params["base_color"] = team.darkened(0.3)
-		(mi as MeshInstance3D).material_override = _material(params)
+		for s in inst.mesh.get_surface_count():
+			m = _retinted(inst.get_surface_override_material(s), team)
+			if m != null:
+				inst.set_surface_override_material(s, m)
+
+
+static func _retinted(mat: Material, team: Color) -> ShaderMaterial:
+	var m := mat as ShaderMaterial
+	if m == null or not m.has_meta("params"):
+		return null
+	var params: Dictionary = m.get_meta("params").duplicate()
+	var glow_mode: String = params.get("team_glow", "")
+	if float(params.get("team_mix", 0.0)) <= 0.0 and float(params.get("team_plate_mix", 0.0)) <= 0.0 \
+			and glow_mode == "":
+		return null
+	params["team_color"] = team
+	if glow_mode != "":
+		params["emission_color"] = team
+	if glow_mode == "full":
+		params["base_color"] = team.darkened(0.3)
+	return _material(params)
 
 
 ## Glow in the team colour (eyes, gems): retint() follows team changes.

@@ -1,7 +1,12 @@
-// Stylized chitin: hand-painted look for the procedural insect models.
-// The "painted" part is faked cheaply: a top-lit gradient, baked vertex AO
-// (COLOR.r from mesh_kit.gd), soft mottling and a tinted rim, on top of
-// regular PBR with clearcoat for the glossy chitin sheen.
+// Insect cuticle for the procedural models, aiming for "real insect, readable
+// at RTS distance": wet, glossy chitin (clearcoat over a darker, slightly
+// rough base), micro-pitting and striation as normal detail, faceted
+// compound eyes, velvety hair sheen and light bleeding through thin parts.
+// Vertex COLOR.r carries baked AO from mesh_kit.gd.
+//
+// Per-instance (set on the MeshInstance, not the shared material):
+//   hit_flash  0..1  brief bright flash when struck
+//   dissolve   0..1  death fade; noisy discard so it reads as crumbling away
 shader_type spatial;
 render_mode blend_mix, cull_back, diffuse_burley, specular_schlick_ggx;
 
@@ -12,6 +17,7 @@ uniform float team_mix : hint_range(0.0, 1.0) = 0.0;
 uniform float roughness : hint_range(0.0, 1.0) = 0.42;
 uniform float specular : hint_range(0.0, 1.0) = 0.5;
 uniform float clearcoat : hint_range(0.0, 1.0) = 0.35;
+uniform float clearcoat_roughness : hint_range(0.0, 1.0) = 0.12;
 uniform float rim : hint_range(0.0, 1.0) = 0.55;
 uniform float rim_tint : hint_range(0.0, 1.0) = 0.5;
 uniform float mottling : hint_range(0.0, 1.0) = 0.18;
@@ -22,12 +28,34 @@ uniform float paint_gradient : hint_range(0.0, 1.0) = 0.35;
 uniform float band_freq = 0.0;
 uniform vec3 band_axis = vec3(0.0, 0.0, 1.0);
 uniform float band_strength : hint_range(0.0, 1.0) = 0.35;
-// Colour the bands blend toward (dark by default; light for tarantula legs).
 uniform vec4 band_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float emission_energy = 0.0;
 // Fresnel-driven emission, for crystals and glowing eyes.
 uniform float fresnel_glow = 0.0;
+// Cuticle micro-relief: pits (punctation) and fine striae, as normal detail.
+uniform float pitting : hint_range(0.0, 1.0) = 0.25;
+uniform float pit_scale = 60.0;
+uniform float striae : hint_range(0.0, 1.0) = 0.0;
+uniform float striae_freq = 90.0;
+// Compound eye: hexagon-ish ommatidia cells (0 disables).
+uniform float facets : hint_range(0.0, 1.0) = 0.0;
+uniform float facet_scale = 70.0;
+// Hair sheen (bees, tarantulas): velvet-like grazing highlight, kills gloss.
+uniform float fuzz : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 fuzz_color : source_color = vec4(1.0, 0.85, 0.6, 1.0);
+// Light through thin chitin (legs, antennae, wing bases, silk).
+uniform float translucency : hint_range(0.0, 1.0) = 0.0;
+// Vertex-colour green channel marks team-plate areas painted by the builder
+// (1 = plate). Lets one mesh carry both body chitin and team armour.
+uniform float team_plate_mix : hint_range(0.0, 1.0) = 0.0;
+
+// Skinned units carry their part-space position in CUSTOM0 (see
+// skin_builder.gd); props use VERTEX directly.
+uniform bool skinned = false;
+
+instance uniform float hit_flash = 0.0;
+instance uniform float dissolve = 0.0;
 
 varying vec3 local_pos;
 varying vec3 world_normal;
@@ -48,13 +76,41 @@ float vnoise(vec3 x) {
 			mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
 }
 
+// Distance to the nearest jittered cell centre (F1) and that centre.
+vec4 cells(vec3 p) {
+	vec3 i = floor(p);
+	vec3 f = fract(p);
+	float best = 8.0;
+	vec3 best_c = vec3(0.0);
+	for (int z = -1; z <= 1; z++)
+	for (int y = -1; y <= 1; y++)
+	for (int x = -1; x <= 1; x++) {
+		vec3 g = vec3(float(x), float(y), float(z));
+		vec3 o = vec3(hash(i + g), hash(i + g + 17.1), hash(i + g + 31.7)) * 0.7 + 0.15;
+		vec3 d = g + o - f;
+		float dd = dot(d, d);
+		if (dd < best) {
+			best = dd;
+			best_c = d;
+		}
+	}
+	return vec4(best_c, sqrt(best));
+}
+
 void vertex() {
-	local_pos = VERTEX;
+	local_pos = skinned ? CUSTOM0.xyz : VERTEX;
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
 void fragment() {
-	vec3 col = mix(base_color.rgb, team_color.rgb, team_mix);
+	if (dissolve > 0.0) {
+		float dn = vnoise(local_pos * 9.0) * 0.7 + vnoise(local_pos * 31.0) * 0.3;
+		if (dn < dissolve * 1.15 - 0.05) {
+			discard;
+		}
+	}
+	float plate = clamp(COLOR.g < 0.5 ? 1.0 - COLOR.g * 2.0 : 0.0, 0.0, 1.0) * team_plate_mix;
+	vec3 col = mix(base_color.rgb, team_color.rgb, max(team_mix, plate));
 	float n = vnoise(local_pos * mottle_scale) * 0.6 + vnoise(local_pos * mottle_scale * 2.7) * 0.4;
 	col *= 1.0 + (n - 0.5) * 2.0 * mottling;
 	if (band_freq > 0.0) {
@@ -64,13 +120,54 @@ void fragment() {
 	float up = smoothstep(-0.4, 1.0, normalize(world_normal).y);
 	col *= mix(1.0 - paint_gradient * 0.5, 1.0 + paint_gradient * 0.35, up);
 	col *= COLOR.r;
+
+	// Micro-relief as a view-space normal tilt from a local-space gradient.
+	vec3 nrm = NORMAL;
+	mat3 to_view = mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX);
+	float rough_mod = 1.0;
+	if (pitting > 0.0) {
+		vec3 p = local_pos * pit_scale;
+		vec4 c = cells(p);
+		// A pit is a shallow dimple around each cell centre.
+		float pit = 1.0 - smoothstep(0.0, 0.32, c.w);
+		vec3 tilt = to_view * (-c.xyz) * pit * pitting * 1.6;
+		nrm = normalize(nrm + tilt - NORMAL * dot(tilt, NORMAL));
+		col *= 1.0 - pit * pitting * 0.25;
+		rough_mod += pit * pitting * 0.6;
+	}
+	if (striae > 0.0) {
+		float s = sin(dot(local_pos, vec3(0.31, 0.12, 1.0)) * striae_freq + vnoise(local_pos * 20.0) * 3.0);
+		vec3 tilt = to_view * vec3(0.31, 0.12, 1.0) * s * striae * 0.25;
+		nrm = normalize(nrm + tilt - NORMAL * dot(tilt, NORMAL));
+	}
+	float facet_edge = 0.0;
+	if (facets > 0.0) {
+		vec4 c = cells(local_pos * facet_scale);
+		// Each ommatidium is a tiny lens: bulge toward its centre, dark rim.
+		vec3 tilt = to_view * (-c.xyz) * facets * 0.9;
+		nrm = normalize(nrm + tilt - NORMAL * dot(tilt, NORMAL));
+		facet_edge = smoothstep(0.38, 0.55, c.w) * facets;
+		col *= 1.0 - facet_edge * 0.5;
+	}
+	NORMAL = nrm;
+
+	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
+	vec3 emit = emission_color.rgb * (emission_energy + fres * fresnel_glow);
+	if (fuzz > 0.0) {
+		// Velvet: hair scatters light at grazing angles and never looks wet.
+		float v = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.6);
+		col = mix(col, col * 0.75 + fuzz_color.rgb * 0.25, fuzz * 0.5);
+		emit += fuzz_color.rgb * v * fuzz * 0.12 * up;
+	}
+	emit += vec3(1.0, 0.92, 0.85) * hit_flash * 1.4;
+
 	ALBEDO = col;
-	ROUGHNESS = clamp(roughness * (0.8 + 0.4 * n), 0.04, 1.0);
-	SPECULAR = specular;
-	CLEARCOAT = clearcoat;
-	CLEARCOAT_ROUGHNESS = 0.2;
+	ROUGHNESS = clamp(roughness * (0.8 + 0.4 * n) * rough_mod + fuzz * 0.5, 0.04, 1.0);
+	SPECULAR = specular * (1.0 - fuzz * 0.6);
+	CLEARCOAT = clearcoat * (1.0 - fuzz) * (1.0 - facet_edge * 0.5);
+	CLEARCOAT_ROUGHNESS = clearcoat_roughness;
 	RIM = rim;
 	RIM_TINT = rim_tint;
-	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
-	EMISSION = emission_color.rgb * (emission_energy + fres * fresnel_glow);
+	BACKLIGHT = col * translucency * 1.5;
+	EMISSION = emit;
 }

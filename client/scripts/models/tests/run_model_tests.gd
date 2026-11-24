@@ -33,6 +33,7 @@ func _init() -> void:
 	_test_air_flag()
 	_test_team_recolour()
 	_test_animation_steps()
+	_test_feet_stay_planted()
 	_test_library_returns_null_for_unknown()
 	if errors.count > 0:
 		_fails.append("engine/script errors: %d, last: %s" % [errors.count, errors.last])
@@ -70,6 +71,9 @@ func _test_models_sit_on_ground_and_face_forward() -> void:
 		var head := n.find_child("Head", true, false) as Node3D
 		if head:
 			_check(_local_pos(n, head).z < 0.0, "%s head not toward -Z" % id)
+		var skel := n.find_child("Skeleton", true, false) as Skeleton3D
+		if skel and skel.find_bone("Head") >= 0:
+			_check(skel.get_bone_global_rest(skel.find_bone("Head")).origin.z < 0.0, "%s head not toward -Z" % id)
 		n.free()
 
 
@@ -94,10 +98,16 @@ func _test_team_recolour() -> void:
 	n.set_team_color(Color.GREEN)
 	var found := false
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
-		var m := (mi as MeshInstance3D).material_override as ShaderMaterial
-		if m and float(m.get_shader_parameter("team_mix")) > 0.5:
-			found = true
-			_check(m.get_shader_parameter("team_color") == Color.GREEN, "team part not recoloured")
+		var inst := mi as MeshInstance3D
+		var mats: Array = [inst.material_override]
+		for s in inst.mesh.get_surface_count():
+			mats.append(inst.get_surface_override_material(s))
+		for mat in mats:
+			var m := mat as ShaderMaterial
+			var pm: Dictionary = m.get_meta("params", {}) if m else {}
+			if float(pm.get("team_mix", 0.0)) > 0.5 or float(pm.get("team_plate_mix", 0.0)) > 0.5:
+				found = true
+				_check(m.get_shader_parameter("team_color") == Color.GREEN, "team part not recoloured")
 	_check(found, "soldier has no team-coloured parts")
 	n.free()
 	var hive := Registry.build("ant_hive", Color.RED)
@@ -109,15 +119,57 @@ func _test_animation_steps() -> void:
 	for id in ["ant_worker", "spider_trapdoor", "bee_fighter"]:
 		var n := Registry.build(id, Color.RED)
 		n.set("auto_speed", false)
-		var leg := n.find_child("Leg", true, false) as Node3D
-		var before := leg.basis
+		var skel := n.find_child("Skeleton", true, false) as Skeleton3D
+		_check(skel != null, "%s has no skeleton" % id)
+		if skel == null:
+			n.free()
+			continue
+		var femur := skel.find_bone("Femur")
+		var before := skel.get_bone_pose(femur)
 		n.set("move_speed", 1.5)
 		for i in 30:
 			n.call("_pose", 1.0 / 60.0)
-		_check(not leg.basis.is_equal_approx(before), "%s legs did not move" % id)
-		n.call("strike")
+		_check(not skel.get_bone_pose(femur).is_equal_approx(before), "%s legs did not move" % id)
+		for kind in ["melee", "ranged"]:
+			n.call("set_windup", 1.0, kind)
+			n.call("_pose", 0.3)
+			n.call("strike", kind)
+			n.call("_pose", 0.1)
+		n.call("hit", Vector3.RIGHT, 1.0)
 		n.call("_pose", 0.1)
+		var t: float = n.call("die")
+		_check(t > 0.5 and t < 6.0, "%s death time %.2f" % [id, t])
+		for i in 40:
+			n.call("_pose", 0.1)
 		n.free()
+
+
+## Planted feet: walking on the treadmill, a foot in stance must move with
+## the ground (backwards at walk speed), never skate forward.
+func _test_feet_stay_planted() -> void:
+	var n := Registry.build("ant_worker", Color.RED)
+	n.set("auto_speed", false)
+	n.set("move_speed", 0.6)
+	for i in 20:
+		n.call("_pose", 1.0 / 60.0)
+	var legs: Array = n.get("legs")
+	for leg in legs:
+		if leg.swinging:
+			continue
+		var before: Vector3 = leg.foot
+		n.call("_pose", 1.0 / 60.0)
+		if not leg.swinging:
+			var dz: float = leg.foot.z - before.z
+			_check(absf(dz - 0.6 / 60.0) < 0.002, "stance foot slid (dz %.4f)" % dz)
+			_check(absf(leg.foot.y) < 0.01, "stance foot off the ground (y %.3f)" % leg.foot.y)
+		break
+	# Stopping settles every foot onto the ground.
+	n.set("move_speed", 0.0)
+	for i in 90:
+		n.call("_pose", 1.0 / 60.0)
+	for leg in legs:
+		_check(absf(leg.foot.y) < 0.01, "foot left in the air after stopping (y %.3f)" % leg.foot.y)
+	n.free()
 
 
 func _test_library_returns_null_for_unknown() -> void:
