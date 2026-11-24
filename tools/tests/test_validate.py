@@ -423,6 +423,32 @@ class CombatFieldsTest(PackTestCase):
         self.assertError("only one damage table is allowed")
 
 
+class BuildBlockTest(PackTestCase):
+    def forge(self):
+        return self.pack["buildings/chitin_forge.json"]
+
+    def test_build_block_is_valid(self):
+        self.forge()["build"] = {"workers_required": 2, "workers_max": 4, "time": 40, "speedup": 35, "cancel_refund": 75}
+        self.assertValid()
+
+    def test_build_block_needs_required_and_time(self):
+        self.forge()["build"] = {"workers_max": 2}
+        report = self.assertError("$.build: missing required field 'workers_required'")
+        self.assertTrue(any("missing required field 'time'" in e for e in report.errors))
+
+    def test_workers_max_below_required(self):
+        self.forge()["build"] = {"workers_required": 3, "workers_max": 2, "time": 40}
+        self.assertError("build.workers_max: must be at least workers_required (3)")
+
+    def test_build_time_and_build_block_do_not_mix(self):
+        self.forge().update(build_time=40, build={"workers_required": 1, "time": 40})
+        self.assertError("build_time: legacy field, do not combine with build.time")
+
+    def test_refund_is_a_percentage(self):
+        self.forge()["build"] = {"workers_required": 1, "time": 40, "cancel_refund": 150}
+        self.assertError("$.build.cancel_refund: 150 is greater than maximum 100")
+
+
 class SpeciesOverlayTest(PackTestCase):
     def species(self):
         return self.pack["factions/ants/species/red_ants.json"]

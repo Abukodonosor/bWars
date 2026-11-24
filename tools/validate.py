@@ -405,6 +405,12 @@ class CrossRefChecker:
 
     def check_building(self, ent: Entity) -> None:
         self.faction(ent)
+        build = ent.obj.get("build")
+        if build is not None:
+            if "build_time" in ent.obj:
+                self.error(ent, "build_time: legacy field, do not combine with build.time")
+            if build.get("workers_max", build["workers_required"]) < build["workers_required"]:
+                self.error(ent, f"build.workers_max: must be at least workers_required ({build['workers_required']})")
         for pid in ent.obj["produces"]:
             # Altars train heroes; ids are unique per type, so check both tables.
             if pid not in self.index["unit"] and pid not in self.index["hero"]:
