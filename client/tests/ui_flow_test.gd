@@ -40,21 +40,59 @@ func _run() -> void:
 	var workers := d.ids_of(0, "ant_worker")
 	check(workers.size() == 5, "match starts with 5 workers (got %d)" % workers.size())
 
-	# --- Edge scrolling arms only after the pointer was inside the window ---
+	# --- Edge scrolling (pointer and focus fed in; no window needed) ---
 	var rig = g.camera_rig
 	var size: Vector2 = rig.get_viewport().get_visible_rect().size
+	var ptr := [size / 2.0]
+	var focused := [true]
+	rig.pointer_source = func() -> Vector2: return ptr[0]
+	rig.focus_source = func() -> bool: return focused[0]
 	rig.edge_pan_enabled = true
-	rig._mouse_seen = false
-	d._motion(Vector2(size.x * 0.3, size.y - 3))
-	await d.frames(1)
-	check(rig.edge_dir(size) == Vector2.ZERO, "pointer arriving on the bottom edge (window opened under it) does not scroll")
-	d._motion(size / 2.0)
-	d._motion(Vector2(size.x * 0.3, size.y - 3))
-	await d.frames(1)
-	check(rig.edge_dir(size) == Vector2(0, 1), "after visiting the interior, the bottom edge scrolls down")
+	ptr[0] = Vector2(size.x * 0.3, size.y - 1)
+	check(rig.edge_dir(size).y > 0.9 and rig.edge_dir(size).x == 0.0,
+		"pointer on the bottom edge scrolls down with no prior mouse move (%s)" % rig.edge_dir(size))
+	ptr[0] = Vector2(0, 0)
+	check(rig.edge_dir(size).x < -0.9 and rig.edge_dir(size).y < -0.9, "top-left corner scrolls diagonally")
+	ptr[0] = size / 2.0
+	check(rig.edge_dir(size) == Vector2.ZERO, "middle of the screen: no scroll")
+	ptr[0] = Vector2(size.x * 0.3, size.y - 1)
+	focused[0] = false
+	check(rig.edge_dir(size) == Vector2.ZERO, "window unfocused: no scroll")
+	focused[0] = true
 	rig._notification(Node.NOTIFICATION_WM_MOUSE_EXIT)
-	check(rig.edge_dir(size) == Vector2.ZERO, "leaving the window disarms edge scroll")
+	check(rig.edge_dir(size) == Vector2.ZERO, "pointer left the window (unconfined): no scroll from its last spot")
+	ptr[0] = Vector2(size.x * 0.5, size.y + 300)
+	rig.selection_dragging = true
+	check(rig.edge_dir(size).y > 0.9, "dragging a selection box out past the bottom edge keeps scrolling")
+	rig.selection_dragging = false
+	rig._notification(Node.NOTIFICATION_WM_MOUSE_ENTER)
+	ptr[0] = Vector2(size.x * 0.3, size.y - 1)
+	rig._middle_drag = true
+	check(rig.edge_dir(size) == Vector2.ZERO, "no edge scroll during a middle-mouse drag")
+	rig._middle_drag = false
+	# Over the bottom HUD but away from the edge: no scroll; on the edge: scroll.
+	ptr[0] = Vector2(size.x * 0.9, size.y - 120)
+	check(g.hud.is_over_hud(ptr[0]) and rig.edge_dir(size) == Vector2.ZERO, "over the command card away from the edge: no scroll")
+	# Real movement: a second at the right edge pans right, faster zoomed out.
+	var start: Vector3 = rig.position
+	ptr[0] = Vector2(size.x - 1, size.y * 0.4)
+	for i in 30:
+		rig._process(1.0 / 30.0)
+	var near_move: float = rig.position.x - start.x
+	rig.position = start
+	rig._velocity = Vector2.ZERO
+	rig.distance = rig.max_distance
+	rig._target_distance = rig.max_distance
+	for i in 30:
+		rig._process(1.0 / 30.0)
+	var far_move: float = rig.position.x - start.x
+	check(near_move > 2.0 and far_move > near_move * 1.1, "edge scroll pans right, faster when zoomed out (%.1f vs %.1f)" % [near_move, far_move])
+	rig.distance = 34.0
+	rig._target_distance = 34.0
+	rig.focus(start)
+	ptr[0] = size / 2.0
 	rig.edge_pan_enabled = false
+	check(rig.letter_keys_pan, "WASD pans while no units are selected")
 
 	# --- Box select ---
 	var rect := Rect2(d.screen_of(workers[0]), Vector2.ZERO)
@@ -63,6 +101,8 @@ func _run() -> void:
 	rect = rect.grow(30)
 	await d.drag(rect.position, rect.end)
 	check(g.selection.ids == workers, "drag-box selects exactly the 5 workers (got %s)" % [g.selection.ids])
+	await d.frames(1)
+	check(not rig.letter_keys_pan, "with units selected, A/S/W/D are commands, not camera pan")
 
 	# --- Right-click move, then shift-queue a second waypoint ---
 	var p1 := Vector3(g.BASES[0].x, 0, g.BASES[0].y + 12)

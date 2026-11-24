@@ -1,8 +1,18 @@
 ## StarCraft 2 style RTS camera: fixed steep pitch, no rotation, pan and zoom
 ## clamped to the map.
 ##
-## Pan: arrow keys, screen edges, or middle-mouse drag. Letter keys are left
-## free for commands (A attack, S stop, H hold, ...), as in SC2.
+## Pan: arrow keys, WASD (only while `letter_keys_pan`; the game turns it off
+## when units are selected, because A/S are attack/stop then), screen-edge
+## scrolling, or middle-mouse drag.
+##
+## Edge scrolling, as in WC3/SC2: with the window focused, a cursor within
+## `edge_margin_px` of a window edge pans that way (corners diagonally),
+## faster the closer it is to the edge, scaled by zoom and `edge_speed`. It
+## reads the real cursor every frame, so it works right after launch or an
+## alt-tab without a first mouse move. The game confines the mouse to the
+## window during a match, so windowed and fullscreen behave the same; if the
+## pointer is outside an unconfined window, scrolling stops, except while a
+## selection box is being dragged past the edge.
 ##
 ## The rig node sits on the ground at the look-at point; the Camera3D child
 ## sits behind and above it at `distance`. Pan velocity eases in and out so
@@ -13,8 +23,13 @@ extends Node3D
 @export var fov := 42.0
 @export var pan_speed := 30.0              ## World units/s at default distance.
 @export var pan_acceleration := 9.0        ## Higher = snappier start/stop.
-@export var edge_margin_px := 14
+@export var edge_margin_px := 16
 @export var edge_pan_enabled := true
+## Edge scroll speed multiplier (player setting).
+@export var edge_speed := 1.0
+## Fraction of full speed at the inner border of the edge zone; full speed
+## right at the window edge.
+@export var edge_ramp_min := 0.5
 @export var min_distance := 16.0
 @export var max_distance := 46.0
 @export var zoom_step := 3.5
@@ -35,14 +50,23 @@ var focus_anchor := Vector2(0.5, 0.5)
 var distance := 34.0
 var _target_distance := 34.0
 var _velocity := Vector2.ZERO
-## Edge scrolling arms only once the cursor has been in the window's interior
-## (away from the edges), and disarms when the pointer leaves or focus goes.
-## A window opening under a cursor that rests near an edge gets "enter"
-## motion events at the edge; without this the camera slid off the base.
-var _mouse_seen := false
-## Last pointer position from motion events (viewport coordinates).
-var _mouse_pos := Vector2(-1, -1)
 var _middle_drag := false
+
+## WASD pans (the game clears it while letters are unit commands).
+var letter_keys_pan := true
+## Set by the game while a selection box is dragged: keeps scrolling when
+## the pointer leaves the window past an edge.
+var selection_dragging := false
+## Where the pointer is, in viewport coordinates. Overridable for tests.
+var pointer_source: Callable = func() -> Vector2: return get_viewport().get_mouse_position()
+## Whether the window has focus. Overridable for tests. Headless runs have no
+## pointer at all (it reads as 0,0: a corner), so they never edge-scroll.
+var focus_source: Callable = func() -> bool:
+	return DisplayServer.window_is_focused() and DisplayServer.get_name() != "headless"
+## False after the pointer leaves the window (until it re-enters). Starts
+## true: the match is opened by clicking Start in this same window, or a
+## confined mouse is inside by definition.
+var pointer_inside := true
 
 @onready var camera: Camera3D = $Camera3D
 
@@ -68,11 +92,8 @@ func _process(delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		_mouse_pos = event.position
-		var size := get_viewport().get_visible_rect().size
-		var inner := Rect2(Vector2.ZERO, size).grow(-edge_margin_px * 3.0)
-		if inner.has_point(event.position):
-			_mouse_seen = true
+		# Motion only arrives while the pointer is over the window.
+		pointer_inside = true
 		if _middle_drag:
 			_drag_pan(event.relative)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE and not event.pressed:
@@ -80,9 +101,11 @@ func _input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_MOUSE_EXIT or what == NOTIFICATION_APPLICATION_FOCUS_OUT \
-			or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
-		_mouse_seen = false
+	# The root window forwards these to every node.
+	if what == NOTIFICATION_WM_MOUSE_EXIT:
+		pointer_inside = false
+	elif what == NOTIFICATION_WM_MOUSE_ENTER:
+		pointer_inside = true
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -135,41 +158,63 @@ func screen_to_ground(screen_pos: Vector2) -> Variant:
 	return Plane(Vector3.UP, 0.0).intersects_ray(origin, normal)
 
 
+## Keys plus edge scroll, as a velocity factor (1 = pan_speed).
 func _pan_input() -> Vector2:
 	var dir := Vector2.ZERO
-	if Input.is_physical_key_pressed(KEY_UP):
-		dir.y -= 1
-	if Input.is_physical_key_pressed(KEY_DOWN):
-		dir.y += 1
-	if Input.is_physical_key_pressed(KEY_LEFT):
-		dir.x -= 1
-	if Input.is_physical_key_pressed(KEY_RIGHT):
-		dir.x += 1
-	if DisplayServer.window_is_focused():
-		dir += edge_dir(get_viewport().get_visible_rect().size)
-	return dir.limit_length(1.0)
+	var up := Input.is_physical_key_pressed(KEY_UP) or letter_keys_pan and Input.is_physical_key_pressed(KEY_W)
+	var down := Input.is_physical_key_pressed(KEY_DOWN) or letter_keys_pan and Input.is_physical_key_pressed(KEY_S)
+	var left := Input.is_physical_key_pressed(KEY_LEFT) or letter_keys_pan and Input.is_physical_key_pressed(KEY_A)
+	var right := Input.is_physical_key_pressed(KEY_RIGHT) or letter_keys_pan and Input.is_physical_key_pressed(KEY_D)
+	dir.y += (1.0 if down else 0.0) - (1.0 if up else 0.0)
+	dir.x += (1.0 if right else 0.0) - (1.0 if left else 0.0)
+	dir = dir.limit_length(1.0)
+	var edge := edge_dir(get_viewport().get_visible_rect().size) * edge_speed
+	return (dir + edge).limit_length(maxf(1.0, edge_speed))
 
 
-## Screen-edge scroll direction for the last pointer position: zero until
-## the pointer has been in the window's interior (see _mouse_seen), while
-## middle-dragging, and while the pointer is outside the window (a cursor on
-## a second monitor must not scroll forever).
+## Edge scroll vector for the current pointer, or zero when edge scrolling
+## is off, the window is unfocused, the camera is being middle-dragged, or
+## the pointer has left the window (unless a selection box is being dragged:
+## then the pointer is treated as sitting on the nearest edge).
 func edge_dir(size: Vector2) -> Vector2:
-	var dir := Vector2.ZERO
-	if not edge_pan_enabled or not _mouse_seen or _middle_drag:
-		return dir
-	var mouse := _mouse_pos
-	if not Rect2(Vector2.ZERO, size).has_point(mouse):
-		return dir
-	if mouse.x <= edge_margin_px:
-		dir.x -= 1
-	elif mouse.x >= size.x - edge_margin_px:
-		dir.x += 1
-	if mouse.y <= edge_margin_px:
-		dir.y -= 1
-	elif mouse.y >= size.y - edge_margin_px:
-		dir.y += 1
-	return dir
+	if not edge_pan_enabled or _middle_drag or not focus_source.call():
+		return Vector2.ZERO
+	var p: Vector2 = pointer_source.call()
+	var outside := not Rect2(Vector2.ZERO, size).has_point(p)
+	if outside or not pointer_inside:
+		if not selection_dragging:
+			return Vector2.ZERO
+		p = p.clamp(Vector2.ZERO, size - Vector2.ONE)
+	return edge_vector(p, size, edge_margin_px, edge_ramp_min)
+
+
+## Pure edge-zone maths (tested headless). Per axis: 0 outside the zone,
+## else a signed strength from `ramp_min` at the zone's inner border to 1
+## at the window edge. Corners give both axes (diagonal). Points outside
+## the rect count as on the edge.
+static func edge_vector(p: Vector2, size: Vector2, margin: float, ramp_min := 0.5) -> Vector2:
+	if margin <= 0.0 or size.x <= margin * 2.0 or size.y <= margin * 2.0:
+		return Vector2.ZERO
+	return Vector2(_edge_axis(p.x, size.x, margin, ramp_min), _edge_axis(p.y, size.y, margin, ramp_min))
+
+
+static func _edge_axis(v: float, length: float, margin: float, ramp_min: float) -> float:
+	# Distance into the zone, 0 at its inner border .. margin at the edge
+	# pixel (the last pixel is length - 1).
+	var low := margin - v
+	var high := v - (length - 1.0 - margin)
+	if low > 0.0:
+		return -lerpf(ramp_min, 1.0, clampf(low / margin, 0.0, 1.0))
+	if high > 0.0:
+		return lerpf(ramp_min, 1.0, clampf(high / margin, 0.0, 1.0))
+	return 0.0
+
+
+## Applies the player's settings (see settings.gd).
+func apply_settings(s: RefCounted) -> void:
+	edge_pan_enabled = s.edge_scroll
+	edge_speed = s.edge_speed
+	edge_margin_px = s.edge_margin
 
 
 ## The look-at point stays inside the map. The far (top) edge gets extra room

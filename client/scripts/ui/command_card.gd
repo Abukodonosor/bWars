@@ -22,9 +22,9 @@ signal denied(reason: String)
 
 const SLOTS := 12
 ## Generated hotkeys (build/mutate/train pages) skip the letters the main
-## page uses, so muscle memory never fires the wrong thing; digits stay
-## control groups and arrows pan the camera.
-const RESERVED_KEYS := "MSHAGBUVPQWERT"
+## page uses (and W/A/S/D, which pan the camera when no units are selected),
+## so muscle memory never fires the wrong thing; digits stay control groups.
+const RESERVED_KEYS := "MSHAGBUVPQWERTD"
 const FALLBACK_KEYS := "ZXCVBNRTFGEQ"
 
 var world: World
