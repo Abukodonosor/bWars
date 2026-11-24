@@ -127,6 +127,11 @@ var _owner_has: Array[bool] = []
 var _owner_lo: Array[Vector2i] = []
 var _owner_hi: Array[Vector2i] = []
 var _max_target_radius := 0
+## Per owner index: bounding box of everything hostile to it (all other
+## owners), so an idle unit with no enemy anywhere near skips its scan.
+var _enemy_has: Array[bool] = []
+var _enemy_lo: Array[Vector2i] = []
+var _enemy_hi: Array[Vector2i] = []
 ## A footprint appeared or vanished: every unit re-checks collisions once.
 var _wake_all := true
 ## node id * 256 + slot -> unit id that claimed it. A lookup table only:
@@ -870,6 +875,21 @@ func _rebuild_indices() -> void:
 			_owner_lo[o] = Vector2i(mini(_owner_lo[o].x, p.x), mini(_owner_lo[o].y, p.y))
 			_owner_hi[o] = Vector2i(maxi(_owner_hi[o].x, p.x), maxi(_owner_hi[o].y, p.y))
 		_max_target_radius = maxi(_max_target_radius, e.radius)
+	_enemy_has.resize(owners)
+	_enemy_lo.resize(owners)
+	_enemy_hi.resize(owners)
+	for o in owners:
+		_enemy_has[o] = false
+		for q in owners:
+			if q == o or not _owner_has[q]:
+				continue
+			if not _enemy_has[o]:
+				_enemy_has[o] = true
+				_enemy_lo[o] = _owner_lo[q]
+				_enemy_hi[o] = _owner_hi[q]
+			else:
+				_enemy_lo[o] = Vector2i(mini(_enemy_lo[o].x, _owner_lo[q].x), mini(_enemy_lo[o].y, _owner_lo[q].y))
+				_enemy_hi[o] = Vector2i(maxi(_enemy_hi[o].x, _owner_hi[q].x), maxi(_enemy_hi[o].y, _owner_hi[q].y))
 
 
 func _ensure_static_index() -> void:
@@ -1357,6 +1377,16 @@ func _push_weight(u: Entity) -> int:
 ## Units that neither moved nor were pushed since their last check sleep:
 ## a pair of sleepers is skipped.
 func _resolve_collisions() -> void:
+	# Everyone asleep (nothing moved or was pushed): nothing can overlap
+	# that did not overlap before, so the whole pass is skipped.
+	if not _wake_all:
+		var any := false
+		for u in _entities:
+			if u.kind == Entity.Kind.UNIT and u.position != u.last_pos and u.alive:
+				any = true
+				break
+		if not any:
+			return
 	_cu.clear()
 	var n := 0
 	var max_r := 0
@@ -2079,14 +2109,27 @@ func _engage(u: Entity) -> bool:
 	var ud: GameData.UnitDef = u.def
 	if ud.attack_damage <= 0:
 		return false
-	var t := get_entity(u.attack_target)
+	var t := get_entity(u.attack_target) if u.attack_target >= 0 else null
 	if t == null or not can_attack(u, t) or _surface_dist(t, u.position) > ud.acquire_range:
-		t = _acquire(u, ud)
+		t = _acquire(u, ud) if _enemy_maybe_near(u, ud.acquire_range) else null
 		u.attack_target = t.id if t != null else -1
 	if t == null:
 		return false
 	_fight(u, t)
 	return true
+
+
+## Cheap pre-check: is anything hostile within `r` of u's bounding box
+## of all enemies (as of the start of the tick)?
+func _enemy_maybe_near(u: Entity, r: int) -> bool:
+	var i := u.owner + 1
+	if i < 0 or i >= _enemy_has.size() or not _enemy_has[i]:
+		return false
+	var reach := r + _max_target_radius + INDEX_PAD
+	var p := u.position
+	var lo := _enemy_lo[i]
+	var hi := _enemy_hi[i]
+	return not (p.x + reach < lo.x or p.x - reach > hi.x or p.y + reach < lo.y or p.y - reach > hi.y)
 
 
 ## Nearest attackable enemy in sight; ties go to the lower id. Candidates
