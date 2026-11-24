@@ -5,15 +5,20 @@
   "tier": 1,
   "hp": 240,
   "armor": 0,
+  "armor_type": "light",
   "speed": 2.7,
   "attack": {
+    "kind": "ranged",
     "dmg": 15,
     "range": 4.5,
     "cooldown": 1.6,
-    "targets": [
-      "ground",
-      "air"
-    ]
+    "windup": 0.4,
+    "projectile_speed": 9.0,
+    "homing": false,
+    "splash_radius": 0.6,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "acid"
   },
   "tags": [
     "ground",

@@ -53,7 +53,8 @@ Commands flow one way: input -> Command -> sim tick -> state -> render.
 - Tech tiers: T1 workers + basic, T2 mutations, T3 capitals + hero ultimates.
 
 ## Data schema (sketch)
-unit:     id, faction, hp, armor, speed, attack{dmg,range,cooldown}, tags[], cost, build_time
+unit:     id, faction, hp, armor, armor_type, speed, attack{kind,dmg,range,cooldown,windup,...}, tags[], cost, build_time
+          (attack fields, damage table and the combat event API: docs/COMBAT.md)
 building: id, faction, hp, produces[], mutates[], requires[]
 mutation: id, from_unit, building, to_unit, cost, time
 hero:     id, faction, base_stats, per_level, abilities[4], aura

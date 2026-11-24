@@ -22,6 +22,7 @@ const _CATEGORY_BY_DIR := {
 	"abilities": "",
 	"factions": "faction",
 	"species": "species",
+	"combat": "damage_table",
 	"maps": "",
 }
 
@@ -35,6 +36,10 @@ const DEFAULT_GATHER_TIME := 1.0
 const DEFAULT_FLIGHT_HEIGHT := 2.5
 ## Acquire range when a unit has no "sight" (world units).
 const DEFAULT_SIGHT := 8.0
+## Legacy attacks without "kind" longer than this are ranged (world units).
+const LEGACY_MELEE_MAX_RANGE := 1.5
+## World units per second when a ranged attack has no projectile_speed.
+const DEFAULT_PROJECTILE_SPEED := 12.0
 ## Refuse absurd files rather than parsing them (data is external input).
 const MAX_FILE_BYTES := 4 * 1024 * 1024
 
@@ -119,6 +124,8 @@ static func _load_def(item: Variant, category: String, path: String, data: GameD
 			_add_mutation(d, id, path, data)
 		"faction":
 			_add_faction(d, id, path, data)
+		"damage_table":
+			_add_damage_table(d, path, data)
 		"species":
 			# Only the add lists matter to the sim for now (species-only
 			# content); overrides apply when species are picked in matches.
@@ -144,13 +151,10 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.armor = int(_num(d, "armor", 0.0, path, data))
 	u.supply = int(_num(d, "supply", 1.0, path, data))
 	u.acquire_range = Fixed.from_float(_num(d, "sight", DEFAULT_SIGHT, path, data))
+	u.armor_type = _enum(d, "armor_type", "medium", GameData.ARMOR_TYPES, path, data)
 	var attack: Variant = d.get("attack")
 	if attack is Dictionary:
-		u.attack_damage = int(roundf(_num(attack, "dmg", 0.0, path, data)))
-		u.attack_range = Fixed.from_float(_num(attack, "range", 0.0, path, data))
-		u.attack_cooldown_ticks = Fixed.seconds_to_ticks(_num(attack, "cooldown", 1.0, path, data))
-		if attack.has("targets"):
-			u.attack_targets = _str_list(attack["targets"])
+		_load_attack(u, attack, path, data)
 	var movement := str(d.get("movement", "ground"))
 	if movement != "ground" and movement != "air":
 		data.errors.append("%s: movement must be 'ground' or 'air'" % path)
@@ -171,6 +175,60 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 		u.gather_amount = DEFAULT_GATHER_AMOUNT
 		u.gather_ticks = Fixed.seconds_to_ticks(DEFAULT_GATHER_TIME)
 	data.units[id] = u
+
+
+static func _load_attack(u: GameData.UnitDef, attack: Dictionary, path: String, data: GameData) -> void:
+	u.attack_damage = int(roundf(_num(attack, "dmg", 0.0, path, data)))
+	var range_f := _num(attack, "range", 0.0, path, data)
+	u.attack_range = Fixed.from_float(range_f)
+	u.attack_min_range = Fixed.from_float(_num(attack, "min_range", 0.0, path, data))
+	u.attack_cooldown_ticks = Fixed.seconds_to_ticks(_num(attack, "cooldown", 1.0, path, data))
+	var windup := _num(attack, "windup", 0.0, path, data)
+	# Clamped so a strike always lands before the next attack may start.
+	u.attack_windup_ticks = mini(Fixed.seconds_to_ticks(windup), u.attack_cooldown_ticks) if windup > 0.0 else 0
+	var default_kind := "ranged" if range_f > LEGACY_MELEE_MAX_RANGE else "melee"
+	var kind := _enum(attack, "kind", default_kind, ["melee", "ranged"], path, data)
+	u.attack_kind = GameData.ATTACK_RANGED if kind == "ranged" else GameData.ATTACK_MELEE
+	if u.is_ranged():
+		u.projectile_speed = maxi(1, Fixed.speed_per_tick(_num(attack, "projectile_speed", DEFAULT_PROJECTILE_SPEED, path, data)))
+		u.projectile_homing = bool(attack.get("homing", true))
+	u.splash_radius = Fixed.from_float(_num(attack, "splash_radius", 0.0, path, data))
+	u.damage_type = _enum(attack, "damage_type", "pierce" if u.is_ranged() else "bite", GameData.DAMAGE_TYPES, path, data)
+	var bonus: Variant = attack.get("bonus_vs", {})
+	if bonus is Dictionary:
+		for tag: Variant in bonus:
+			u.bonus_vs[str(tag)] = int(_num(bonus, tag, 100.0, path, data))
+	# can_target_* win over the deprecated "targets" list.
+	if attack.has("targets"):
+		u.attack_targets = _str_list(attack["targets"])
+	if attack.has("can_target_ground") or attack.has("can_target_air"):
+		u.attack_targets = []
+		if bool(attack.get("can_target_ground", true)):
+			u.attack_targets.append("ground")
+		if bool(attack.get("can_target_air", false)):
+			u.attack_targets.append("air")
+
+
+static func _add_damage_table(d: Dictionary, path: String, data: GameData) -> void:
+	if not data.damage_table.is_empty():
+		data.errors.append("%s: only one damage table is allowed" % path)
+		return
+	var rows: Variant = d.get("multipliers", {})
+	if not rows is Dictionary:
+		data.errors.append("%s: multipliers must be an object" % path)
+		return
+	for dt: Variant in rows:
+		var row: Variant = rows[dt]
+		if not GameData.DAMAGE_TYPES.has(str(dt)) or not row is Dictionary:
+			data.errors.append("%s: bad damage type row '%s'" % [path, dt])
+			continue
+		var out := {}
+		for at: Variant in row:
+			if not GameData.ARMOR_TYPES.has(str(at)):
+				data.errors.append("%s: unknown armor type '%s'" % [path, at])
+				continue
+			out[str(at)] = int(_num(row, at, 100.0, path, data))
+		data.damage_table[str(dt)] = out
 
 
 static func _add_building(d: Dictionary, id: String, path: String, data: GameData) -> void:
@@ -197,6 +255,7 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 		b.tunnel_capacity = int(_num(tunnel, "capacity", 0.0, path, data))
 	b.radius = Fixed.from_float(_num(d, "radius", DEFAULT_BUILDING_RADIUS, path, data))
 	b.tags = _str_list(d.get("tags", []))
+	b.armor_type = _enum(d, "armor_type", "structure", GameData.ARMOR_TYPES, path, data)
 	data.buildings[id] = b
 
 
@@ -275,6 +334,16 @@ static func _num(d: Dictionary, key: String, fallback: float, path: String, data
 		data.errors.append("%s: '%s' must be a non-negative number" % [path, key])
 		return fallback
 	return float(v)
+
+
+static func _enum(d: Dictionary, key: String, fallback: String, allowed: Array, path: String, data: GameData) -> String:
+	if not d.has(key):
+		return fallback
+	var v := str(d[key])
+	if not allowed.has(v):
+		data.errors.append("%s: '%s' must be one of %s" % [path, key, allowed])
+		return fallback
+	return v
 
 
 static func _req_positive_int(d: Dictionary, key: String, path: String, data: GameData) -> int:
