@@ -11,14 +11,14 @@
   "supply": 4,
   "max_level": 10,
   "base_stats": {
-    "hp": 575,
-    "mana": 330,
-    "armor": 2,
+    "hp": 100,
+    "mana": 0,
+    "armor": 0,
     "armor_type": "hero",
     "speed": 2.8,
     "attack": {
       "kind": "ranged",
-      "dmg": 26,
+      "dmg": 4,
       "range": 4.0,
       "cooldown": 1.8,
       "windup": 0.45,
@@ -28,14 +28,26 @@
       "can_target_air": true,
       "damage_type": "poison"
     },
-    "mana_regen": 0.75,
-    "hp_regen": 0.4
+    "mana_regen": 0,
+    "hp_regen": 0
   },
   "per_level": {
-    "hp": 60,
-    "mana": 30,
-    "dmg": 3,
-    "armor": 0.4
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "int",
+    "str": {
+      "base": 19,
+      "per_level": 2.0
+    },
+    "agi": {
+      "base": 13,
+      "per_level": 1.6
+    },
+    "int": {
+      "base": 22,
+      "per_level": 3.0
+    }
   },
   "abilities": [
     "matriarch_web_snare",

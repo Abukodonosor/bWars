@@ -181,8 +181,8 @@ func attack_damage(u: Entity, base: int) -> int:
 func attack_cooldown(u: Entity, base: int) -> int:
 	if u.ability_state == null:
 		return base
-	var m := _mods(u, "attack_speed")
-	return maxi(1, base * 100 / maxi(MIN_ATTACK_SPEED_PCT, 100 + m.x))
+	var pct: int = 100 + _mods(u, "attack_speed").x + world.heroes.stats(u).attack_speed_pct
+	return maxi(1, base * 100 / maxi(MIN_ATTACK_SPEED_PCT, pct))
 
 
 func armor(e: Entity, base: int) -> int:
@@ -677,9 +677,10 @@ func _tick_state(e: Entity) -> void:
 	if not e.is_unit():
 		return
 	var ud: GameData.UnitDef = world.data.units[e.type_id]
-	var regen := ud.mana_regen_milli + _mods(e, "mana_regen").y / Fixed.TICK_RATE
-	s.mana_milli = clampi(s.mana_milli + regen, 0, max_mana(e) * 1000)
-	var hp_regen := ud.hp_regen_milli + _mods(e, "hp_regen").y / Fixed.TICK_RATE
+	var hs = world.heroes.stats(e)
+	var regen: int = ud.mana_regen_milli + hs.mana_regen_milli + _mods(e, "mana_regen").y / Fixed.TICK_RATE
+	s.mana_milli = clampi(s.mana_milli + regen, 0, hs.max_mana * 1000)
+	var hp_regen: int = ud.hp_regen_milli + hs.hp_regen_milli + _mods(e, "hp_regen").y / Fixed.TICK_RATE
 	if hp_regen > 0 and e.hp < max_hp(e):
 		s.hp_acc += hp_regen
 		var gain := s.hp_acc / 1000

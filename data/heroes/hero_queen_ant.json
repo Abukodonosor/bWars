@@ -11,14 +11,14 @@
   "supply": 4,
   "max_level": 10,
   "base_stats": {
-    "hp": 650,
-    "mana": 300,
-    "armor": 3,
+    "hp": 100,
+    "mana": 30,
+    "armor": 0,
     "armor_type": "hero",
     "speed": 2.9,
     "attack": {
       "kind": "melee",
-      "dmg": 24,
+      "dmg": 2,
       "range": 1.0,
       "cooldown": 1.7,
       "windup": 0.4,
@@ -26,14 +26,26 @@
       "can_target_air": false,
       "damage_type": "bite"
     },
-    "mana_regen": 0.8,
-    "hp_regen": 0.5
+    "mana_regen": 0,
+    "hp_regen": 0
   },
   "per_level": {
-    "hp": 70,
-    "mana": 25,
-    "dmg": 3,
-    "armor": 0.5
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "str",
+    "str": {
+      "base": 22,
+      "per_level": 2.7
+    },
+    "agi": {
+      "base": 12,
+      "per_level": 1.5
+    },
+    "int": {
+      "base": 18,
+      "per_level": 2.0
+    }
   },
   "abilities": [
     "queen_lay_eggs",

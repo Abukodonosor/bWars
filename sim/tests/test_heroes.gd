@@ -299,3 +299,49 @@ func test_level_damage_lands_through_combat() -> void:
 	w.issue(Command.attack(0, 0, [q.id] as Array[int], foe.id))
 	var ev := H.step_until(w, "damaged", 60)
 	check_eq(ev.get("amount"), 28, "level 3 hit (worker armor 0, no damage table)")
+
+
+## Attributes -> derived stats, all in heroes.stats(). Hunter (fixture):
+## str 20 (+2), agi 10 (+2.5, primary), int 10 (+1); WC3 default rules.
+func test_attributes_derive_stats() -> void:
+	var w := H.hero_world()
+	var u := w.spawn_unit("hero_test_hunter", 0, H.at(0, 0))
+	var st = w.heroes.stats(u)
+	check_eq([st.str_pts, st.agi_pts, st.int_pts], [20, 10, 10], "level 1 attributes")
+	check_eq(w.max_hp(u), 100 + 20 * 25, "str: 25 hp each")
+	check_eq(u.hp, 600, "spawns at full derived hp")
+	check_eq(w.abilities.max_mana(u), 10 * 15, "int: 15 mana each")
+	check_eq(w._armor(u), 3, "agi: 0.3 armor each")
+	var dmg1: int = w.data.units["hero_test_hunter"].attack_damage
+	check_eq(dmg1, 15, "level 1 baked into the unit: 5 + 10 primary agi")
+	check_eq(w.data.units["hero_test_hunter"].hp, 600, "and its hp")
+	check_eq(w.abilities.attack_damage(u, dmg1), 15, "no extra at level 1")
+	check_eq(w.abilities.attack_cooldown(u, 20), 18, "agi: +10% attack speed")
+	check_eq(st.hp_regen_milli, 50, "str: 0.05 hp/s each = 1 hp/s")
+	check_eq(st.mana_regen_milli, 25, "int: 0.05 mana/s each")
+	u.hp = 300
+	w.heroes.add_xp(u, 700)  # level 5
+	st = w.heroes.stats(u)
+	check_eq([st.str_pts, st.agi_pts, st.int_pts], [28, 20, 14], "level 5 attributes")
+	check_eq(w.max_hp(u), 800, "grows with strength")
+	check_eq(u.hp, 500, "level-up adds the new hp to current hp")
+	check_eq(w._armor(u), 6, "and armor with agility")
+	check_eq(w.abilities.attack_cooldown(u, 20), 16, "+20% attack speed")
+	check_eq(w.abilities.attack_damage(u, dmg1), 25, "primary damage grows: +1 per agi point")
+	check_eq(st.speed_bonus, 4 * Fixed.speed_per_tick(0.2), "small move speed growth per level")
+
+
+func test_mother_attributes_from_data() -> void:
+	var data = load("res://sim/data_loader.gd").load_dir(load("res://sim/data_loader.gd").default_data_dir())
+	var w := World.new(data, 1, 2)
+	var q := w.spawn_unit("hero_queen_ant", 0, Vector2i.ZERO)
+	check_eq(w.heroes.stats(q).primary, "str", "queen is a strength hero")
+	check_eq(w.max_hp(q), 650, "100 + 22 str * 25")
+	check_eq(w.abilities.max_mana(q), 300, "30 + 18 int * 15")
+	check_eq(w._armor(q), 3, "12 agi * 0.3")
+	check_eq(w.abilities.attack_damage(q, data.units["hero_queen_ant"].attack_damage), 24, "2 + 22 primary")
+	var m := w.spawn_unit("hero_matriarch_spider", 1, Vector2i(10000, 0))
+	check_eq(w.heroes.stats(m).primary, "int", "matriarch is an intelligence caster")
+	check_eq(w.max_hp(m), 575, "100 + 19 str * 25")
+	check_eq(w.abilities.max_mana(m), 330, "22 int * 15")
+	check_eq(w.abilities.attack_damage(m, data.units["hero_matriarch_spider"].attack_damage), 26, "4 + 22 primary")

@@ -50,6 +50,8 @@ const EFFECT_TYPES: Array[String] = ["damage", "heal", "dot", "stat_mod", "stun"
 const LEGACY_MELEE_MAX_RANGE := 1.5
 ## World units per second when a ranged attack has no projectile_speed.
 const DEFAULT_PROJECTILE_SPEED := 12.0
+## Hero attribute keys (Strength, Agility, Intelligence).
+const ATTRIBUTES: Array[String] = ["str", "agi", "int"]
 ## Refuse absurd files rather than parsing them (data is external input).
 const MAX_FILE_BYTES := 4 * 1024 * 1024
 
@@ -355,6 +357,27 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		h.dmg_per_level_milli = int(roundf(_num(per, "dmg", 0.0, path, data) * 1000.0))
 		h.armor_per_level_milli = int(roundf(_num(per, "armor", 0.0, path, data) * 1000.0))
 		h.speed_per_level = Fixed.speed_per_tick(_num(per, "speed", 0.0, path, data))
+	var attrs: Variant = d.get("attributes", {})
+	if attrs is Dictionary and not (attrs as Dictionary).is_empty():
+		h.primary = str(attrs.get("primary", ""))
+		if not ATTRIBUTES.has(h.primary):
+			data.errors.append("%s: attributes.primary must be str, agi or int" % path)
+		for a in ATTRIBUTES:
+			var spec: Variant = attrs.get(a, {})
+			if not spec is Dictionary:
+				data.errors.append("%s: attributes.%s must be an object" % [path, a])
+				continue
+			h.attr_base_milli[a] = int(roundf(_num(spec, "base", 0.0, path, data) * 1000.0))
+			h.attr_per_level_milli[a] = int(roundf(_num(spec, "per_level", 0.0, path, data) * 1000.0))
+	var rules: Variant = d.get("attribute_rules", {})
+	if rules is Dictionary:
+		h.hp_per_str = int(_num(rules, "hp_per_str", 25.0, path, data))
+		h.hp_regen_per_str_milli = int(roundf(_num(rules, "hp_regen_per_str", 0.05, path, data) * 1000.0))
+		h.armor_per_agi_milli = int(roundf(_num(rules, "armor_per_agi", 0.3, path, data) * 1000.0))
+		h.attack_speed_per_agi_milli = int(roundf(_num(rules, "attack_speed_percent_per_agi", 1.0, path, data) * 1000.0))
+		h.mana_per_int = int(_num(rules, "mana_per_int", 15.0, path, data))
+		h.mana_regen_per_int_milli = int(roundf(_num(rules, "mana_regen_per_int", 0.05, path, data) * 1000.0))
+		h.damage_per_primary_milli = int(roundf(_num(rules, "damage_per_primary", 1.0, path, data) * 1000.0))
 	var xp: Variant = d.get("xp", {})
 	if xp is Dictionary:
 		var table: Array[int] = []
@@ -374,6 +397,15 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		h.revive_cost_per_level_pct = int(_num(revive, "cost_per_level_percent", 10.0, path, data))
 		h.revive_ticks = _ticks(_num(revive, "time", 20.0, path, data))
 		h.revive_per_level_ticks = _ticks(_num(revive, "time_per_level", 5.0, path, data))
+	# Bake level 1 attributes into the unit side, so everything reading the
+	# UnitDef (panels, balance, the editor) sees the real level 1 hero.
+	if not h.primary.is_empty():
+		var lv1: Dictionary = h.derived(1)
+		var u: GameData.UnitDef = data.units[id]
+		u.hp += lv1["hp"]
+		u.mana += lv1["mana"]
+		u.armor += lv1["armor"]
+		u.attack_damage += lv1["damage"]
 	data.heroes[id] = h
 
 

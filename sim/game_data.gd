@@ -242,6 +242,20 @@ class HeroDef:
 	var dmg_per_level_milli: int = 0
 	var armor_per_level_milli: int = 0
 	var speed_per_level: int = 0
+	## WC3-style attributes: "str" | "agi" | "int" -> milli-points at level 1
+	## and per level. Empty = a hero without attributes (stats from base_stats
+	## and per_level only). `primary` also adds damage.
+	var primary: String = ""
+	var attr_base_milli: Dictionary = {}
+	var attr_per_level_milli: Dictionary = {}
+	## What one attribute point gives (data "attribute_rules", WC3 defaults).
+	var hp_per_str: int = 25
+	var hp_regen_per_str_milli: int = 50
+	var armor_per_agi_milli: int = 300
+	var attack_speed_per_agi_milli: int = 1000
+	var mana_per_int: int = 15
+	var mana_regen_per_int_milli: int = 50
+	var damage_per_primary_milli: int = 1000
 	## Total XP needed for level i + 2 (index 0 = level 2).
 	var xp_table: Array[int] = []
 	## Fixed-point radius in which heroes share kill XP.
@@ -260,6 +274,27 @@ class HeroDef:
 	var revive_cost_per_level_pct: int = 10
 	var revive_ticks: int = 0
 	var revive_per_level_ticks: int = 0
+
+	## Everything level and attributes add at `level`, as whole numbers:
+	## {"str", "agi", "int", "hp", "mana", "damage", "armor", "attack_speed_pct",
+	##  "hp_regen_milli", "mana_regen_milli" (per second)}. The single source
+	## for hero growth: the loader bakes level 1 into the hero's UnitDef and
+	## heroes.gd adds derived(level) - derived(1) on top.
+	func derived(level: int, bonus_milli: Dictionary = {}) -> Dictionary:
+		var lv := level - 1
+		var pts := {}
+		for a in ["str", "agi", "int"]:
+			pts[a] = (int(attr_base_milli.get(a, 0)) + int(attr_per_level_milli.get(a, 0)) * lv
+				+ int(bonus_milli.get(a, 0))) / 1000
+		var primary_pts: int = pts.get(primary, 0)
+		return {"str": pts["str"], "agi": pts["agi"], "int": pts["int"],
+			"hp": hp_per_level * lv + hp_per_str * pts["str"],
+			"mana": mana_per_level * lv + mana_per_int * pts["int"],
+			"damage": (dmg_per_level_milli * lv + damage_per_primary_milli * primary_pts) / 1000,
+			"armor": (armor_per_level_milli * lv + armor_per_agi_milli * pts["agi"]) / 1000,
+			"attack_speed_pct": attack_speed_per_agi_milli * pts["agi"] / 1000,
+			"hp_regen_milli": hp_regen_per_str_milli * pts["str"],
+			"mana_regen_milli": mana_regen_per_int_milli * pts["int"]}
 
 	func xp_for_level(level: int) -> int:
 		if level <= 1:

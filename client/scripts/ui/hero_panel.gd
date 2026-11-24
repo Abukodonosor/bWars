@@ -14,7 +14,7 @@ const CommandCard = preload("command_card.gd")
 signal hero_selected(id: int, focus: bool)
 signal revive_requested(hero_type: String)
 
-const CARD_SIZE := Vector2(250, 70)
+const CARD_SIZE := Vector2(250, 86)
 
 var world: World
 var local_player := 0
@@ -91,6 +91,13 @@ class HeroCard extends Control:
 		draw_string(font, Vector2(x, 46), info["mana_text"], HORIZONTAL_ALIGNMENT_CENTER, w, 10, Color(1, 1, 1, 0.9))
 		_bar(Rect2(x, 52, w, 5), info["xp_frac"], Color("c89a2a"))
 		draw_string(font, Vector2(x, 67), info["xp_text"], HORIZONTAL_ALIGNMENT_LEFT, w, 10, Color("b89a6a"))
+		# Attributes, primary in gold (WC3 shows it the same way).
+		var ax := 8.0
+		for attr: Array in info["attrs"]:
+			var text := "%s %d" % [attr[0], attr[1]]
+			draw_string(font, Vector2(ax, 81), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12,
+				Color("ffd34a") if attr[2] else Color("d8c8a0"))
+			ax += font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 14.0
 
 	func _bar(r: Rect2, frac: float, color: Color) -> void:
 		draw_rect(r.grow(1.0), Color(0, 0, 0, 0.8))
@@ -151,6 +158,9 @@ func card_info(i: int) -> Dictionary:
 	var prev: int = world.data.heroes[r.type_id].xp_for_level(r.level)
 	info["xp_frac"] = 1.0 if next < 0 else float(r.xp - prev) / maxi(next - prev, 1)
 	info["xp_text"] = "Max level" if next < 0 else "XP %d / %d" % [r.xp, next]
+	var st = world.heroes.stats(e)
+	info["attrs"] = [] if st.primary.is_empty() else [["STR", st.str_pts, st.primary == "str"],
+		["AGI", st.agi_pts, st.primary == "agi"], ["INT", st.int_pts, st.primary == "int"]]
 	return info
 
 

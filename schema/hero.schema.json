@@ -4,6 +4,17 @@
   "title": "Hero",
   "description": "Pack leader (WC3-style hero). abilities holds exactly 4 ability ids: 3 regular (rank n needs hero level 1 + ability_level_step * (n - 1)) + the ultimate last (needs ultimate_level). aura is the id of an ability with kind \"aura\"; it is innate and ranks up every ability_level_step levels. The sim also builds a unit (tag hero) from base_stats, so a hero trains, fights and is selected like any unit.",
   "type": "object",
+  "$defs": {
+    "attribute": {
+      "type": "object",
+      "required": ["base", "per_level"],
+      "additionalProperties": false,
+      "properties": {
+        "base": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "per_level": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+      }
+    }
+  },
   "required": ["id", "faction", "base_stats", "per_level", "abilities", "aura"],
   "additionalProperties": false,
   "properties": {
@@ -57,6 +68,32 @@
       "uniqueItems": true
     },
     "aura": { "$ref": "common.schema.json#/$defs/id" },
+    "attributes": {
+      "description": "WC3-style Strength / Agility / Intelligence. Strength adds HP and HP regen, Agility armor and attack speed, Intelligence mana and mana regen; the primary attribute also adds damage (see attribute_rules). With attributes, base_stats hp / mana / armor / attack.dmg are the values before attributes.",
+      "type": "object",
+      "required": ["primary", "str", "agi", "int"],
+      "additionalProperties": false,
+      "properties": {
+        "primary": { "enum": ["str", "agi", "int"] },
+        "str": { "$ref": "#/$defs/attribute" },
+        "agi": { "$ref": "#/$defs/attribute" },
+        "int": { "$ref": "#/$defs/attribute" }
+      }
+    },
+    "attribute_rules": {
+      "description": "What one attribute point gives. Defaults (WC3): hp_per_str 25, hp_regen_per_str 0.05, armor_per_agi 0.3, attack_speed_percent_per_agi 1, mana_per_int 15, mana_regen_per_int 0.05, damage_per_primary 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hp_per_str": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "hp_regen_per_str": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "armor_per_agi": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "attack_speed_percent_per_agi": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "mana_per_int": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "mana_regen_per_int": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "damage_per_primary": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+      }
+    },
     "xp": {
       "description": "Experience. A kill gives the killer's heroes within radius XP, split evenly: hero victims hero_per_level * their level, units their xp field or unit_base + unit_per_tier * (tier - 1); neutral creeps creep_percent of that.",
       "type": "object",

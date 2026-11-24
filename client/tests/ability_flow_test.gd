@@ -69,6 +69,8 @@ func _run() -> void:
 	# --- Hero panel: a card per hero, click selects ---
 	var card: Control = g.hud.hero_panel.get_node_or_null("Hero0")
 	check(card != null and card.visible, "hero panel shows a card for the queen")
+	var attrs: Array = g.hud.hero_panel.card_info(0)["attrs"]
+	check(attrs.size() == 3 and attrs[0][0] == "STR" and attrs[0][2], "card lists attributes, strength primary (%s)" % [attrs])
 	await d.click(card.get_global_rect().get_center())
 	check(g.selection.ids == ([hero.id] as Array[int]), "clicking the card selects the hero")
 	var bar = g.hud.ability_bar

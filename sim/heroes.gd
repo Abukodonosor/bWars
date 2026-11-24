@@ -99,32 +99,77 @@ func xp_to_next(r: HeroRecord) -> int:
 	return -1 if r.level >= h.max_level else h.xp_for_level(r.level + 1)
 
 
-func max_hp(e: Entity) -> int:
-	var base: int = world.data.units[e.type_id].hp
+## Everything a hero's level and attributes add, in one place. Integer
+## math throughout (attributes in milli-points), so every peer derives the
+## same numbers. Recomputed on demand; level-ups and form changes therefore
+## apply instantly.
+class HeroStats:
+	## Whole attribute points (str, agi, int) and which one is primary.
+	var str_pts: int = 0
+	var agi_pts: int = 0
+	var int_pts: int = 0
+	var primary: String = ""
+	var max_hp: int = 0
+	var max_mana: int = 0
+	## Added to the unit's base attack damage / armor.
+	var damage_bonus: int = 0
+	var armor_bonus: int = 0
+	## Percent added to attack speed (agility).
+	var attack_speed_pct: int = 0
+	## Milli-hp / milli-mana per tick added to the unit's own regen.
+	var hp_regen_milli: int = 0
+	var mana_regen_milli: int = 0
+	## Fixed-point speed per tick added to the base speed.
+	var speed_bonus: int = 0
+
+
+func stats(e: Entity) -> HeroStats:
+	var st := HeroStats.new()
+	var ud: GameData.UnitDef = world.data.units[e.type_id]
+	st.max_hp = ud.hp
+	st.max_mana = ud.mana
 	var r := record_of(e)
-	return base if r == null else base + def_of(r).hp_per_level * (r.level - 1)
+	if r == null:
+		return st
+	var h := def_of(r)
+	# The UnitDef already holds level 1 (loader); add only what came since.
+	var now: Dictionary = h.derived(r.level)
+	var first: Dictionary = h.derived(1)
+	st.str_pts = now["str"]
+	st.agi_pts = now["agi"]
+	st.int_pts = now["int"]
+	st.primary = h.primary
+	st.max_hp += now["hp"] - first["hp"]
+	st.max_mana += now["mana"] - first["mana"]
+	st.damage_bonus = now["damage"] - first["damage"]
+	st.armor_bonus = now["armor"] - first["armor"]
+	# Attack speed and regen are not in the UnitDef, so they count in full.
+	st.attack_speed_pct = now["attack_speed_pct"]
+	st.hp_regen_milli = now["hp_regen_milli"] / Fixed.TICK_RATE
+	st.mana_regen_milli = now["mana_regen_milli"] / Fixed.TICK_RATE
+	st.speed_bonus = h.speed_per_level * (r.level - 1)
+	return st
+
+
+func max_hp(e: Entity) -> int:
+	return stats(e).max_hp
 
 
 func max_mana(e: Entity) -> int:
-	var base: int = world.data.units[e.type_id].mana
-	var r := record_of(e)
-	return base if r == null else base + def_of(r).mana_per_level * (r.level - 1)
+	return stats(e).max_mana
 
 
-## Flat bonuses from levels, for the combat hooks.
+## Flat bonuses from level and attributes, for the combat hooks.
 func bonus_damage(e: Entity) -> int:
-	var r := record_of(e)
-	return 0 if r == null else def_of(r).dmg_per_level_milli * (r.level - 1) / 1000
+	return stats(e).damage_bonus
 
 
 func bonus_armor(e: Entity) -> int:
-	var r := record_of(e)
-	return 0 if r == null else def_of(r).armor_per_level_milli * (r.level - 1) / 1000
+	return stats(e).armor_bonus
 
 
 func bonus_speed(e: Entity) -> int:
-	var r := record_of(e)
-	return 0 if r == null else def_of(r).speed_per_level * (r.level - 1)
+	return stats(e).speed_bonus
 
 
 ## Hero level needed to learn the next rank of `ability_id` (WC3: ranks at
