@@ -1,0 +1,30 @@
+{
+  "id": "spider_silk_tunnel",
+  "name": "Silk Tunnel",
+  "faction": "spiders",
+  "tier": 2,
+  "description": "A silk-lined burrow pair for ambush redeployment: medium speed, room for four.",
+  "hp": 500,
+  "armor": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 110
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 2,
+    "time": 25,
+    "speedup": 50
+  },
+  "supply": 0,
+  "tunnel": {
+    "travel_time": 3,
+    "capacity": 4
+  },
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "spider_silk_loom"
+  ],
+  "tags": []
+}

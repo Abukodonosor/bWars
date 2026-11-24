@@ -21,7 +21,8 @@
       "ant_major"
     ],
     "buildings": [
-      "ant_caste_chamber"
+      "ant_caste_chamber",
+      "ant_tunnel_entrance"
     ],
     "mutations": [
       "mut_ant_soldier_to_major"
