@@ -42,7 +42,7 @@ sets it explicitly so the editor shows it.
 - **Upkeep**: there is no upkeep yet. With a supply cap, WC3-style upkeep tiers (income penalty above
   X supply) can be added later as a sim rule without data changes.
 
-## Feeder and Evolution Tower (requested by Agent C for the HUD)
+## Feeder and Evolution Spire (requested by Agent C for the HUD)
 - **Feeder** (`ant_feeder`, `spider_feeder`): tier 1, 120 minerals, 30 s, requires the town hall. It is a
   second `dropoff` (put it next to far resource nodes), and it gives passive `income` every 60 s:
   ants +30 food, spiders +25 food.
@@ -53,10 +53,10 @@ sets it explicitly so the editor shows it.
     can be partly bought back with minerals, but not fully. Keep Feeder income well below one worker's
     income, or worker trades stop mattering.
   - Ants get more income because they are the economy faction.
-- **Evolution Tower** (`ant_evolution_tower`, `spider_evolution_tower`): tier 2, 50 food and 150 minerals,
-  45 s. It requires the first tech building (Chitin Forge or Silk Loom) and is tagged `upgrade`. It is a
-  placeholder: it has no `produces` or `mutates` yet, because there is no upgrade data type. It will hold
-  the research that unlocks further mutation tiers.
+- **Evolution Spire** (`ant_upgrade_spire`, `spider_upgrade_spire`; formerly `*_evolution_tower`): tier 2,
+  50 food and 150 minerals, 45 s, 3 workers. It requires the first tech building (Chitin Forge or Silk
+  Loom) and is tagged `upgrade`. It is the tier-2 gate: the Caste Chamber, Tunnel Network and Venom Den
+  require it. It will also hold research once there is an upgrade data type.
 
 ## Tunnels, burrow and air (requested by Agent C)
 - **Yellow Ants have the best tunnels**, because speed is Yellow's identity and tunnels are part of the "living
@@ -129,9 +129,10 @@ fighter, the hero and the single `capital` can be reached from the start state t
 mutation chains; and no overlay leaves a dangling reference.
 
 Ant tech: Hive -> Chitin Forge (Worker -> Soldier), Venom Nest (Worker -> Spitter), Royal Altar (Queen)
--> T2 Caste Chamber (Soldier -> Major) -> T3 Beetle Pen (Worker -> Rhino Beetle).
+-> Evolution Spire -> T2 Caste Chamber (Soldier -> Major) -> T3 Beetle Pen (Worker -> Rhino Beetle).
 Spider tech: Nest -> Silk Loom (-> Weaver), Ambush Burrow (-> Trapdoor), Shrine (Matriarch)
--> T2 Venom Den (-> Widow) -> T3 Brood Throne (-> Giant Tarantula).
+-> Evolution Spire -> T2 Venom Den (-> Widow) -> T3 Brood Throne (-> Giant Tarantula).
+The full per-building catalog (ids, roles, looks) is docs/BUILDINGS.md.
 
 ## Snapshot
 `power/cost²` = DPS × eHP / total_cost². It is a crude Lanchester-style efficiency score that ignores
@@ -249,11 +250,11 @@ docs/CONSTRUCTION.md.
 | house (Fungus Garden, Cocoon Larder), Tunnel Mouth/Entrance, Silk Tunnel, Web Trap | 1-2 | 50 | 1.5x |
 | feeder | 1-2 | 40 | 1.4x |
 | mutation buildings, altars, Spitter Mound | 2-4 (Mound 2-3) | 35 (Mound 40) | 1.52x (Mound 1.40x) |
-| Evolution Tower | 3-5 | 30 | 1.45x |
+| Evolution Spire | 3-5 | 30 | 1.45x |
 | town hall (Hive, Nest) | 3-6 | 30 | 1.55x |
 
 - **Why crews:** a crew is mining time spent. A Forge (2 workers, 40 s) costs about 80 worker-seconds,
-  roughly 60 resources of lost income on top of its price. An Evolution Tower or an expansion Hive takes
+  roughly 60 resources of lost income on top of its price. An Evolution Spire or an expansion Hive takes
   3 workers off the line. Big tech and expansions should be a visible commitment, and a raid that kills
   one builder stalls the whole site.
 - **Times did not change.** Multi-worker buildings are therefore more expensive in practice than before.
@@ -274,7 +275,7 @@ docs/CONSTRUCTION.md.
 | mutation: T2 elite | Caste Chamber (Major); Yellow: Tunnel Network (Runner) | Venom Den (Widow) |
 | mutation: T3 capital | Beetle Pen | Brood Throne |
 | hero altar | Royal Altar | Shrine |
-| upgrade tower | Evolution Tower | Evolution Tower |
+| upgrade (T2 gate) | Evolution Spire | Evolution Spire |
 | defense | **Spitter Mound** (new) | **Web Trap** (new) |
 | tunnel | **Tunnel Entrance** (new); Yellow: Tunnel Network + Mouth | **Silk Tunnel** (new) |
 

@@ -99,7 +99,7 @@ silk sheets and guy-lines. Forms are tall, angular, tented and suspended, the op
 | spider_feeder | Feeder | Economy: a second drop-off, plus +25 food a minute. | A wide horizontal sheet web stretched between four leaning posts, with wrapped prey bundles caught in it. Faint teal dewdrops glint on the threads. Low and wide but airy, not a mound. |
 | spider_silk_loom | Silk Loom | Mutation, ranged support: Spiderling -> Weaver. | A vertical loom: two tall bone posts with taut silk strands strung between them like a harp. The strands glow silk teal, and team colour runs on the cross-thread. |
 | spider_ambush_burrow | Ambush Burrow | Mutation, ambusher: Spiderling -> Trapdoor Spider. | Almost flat: a round trapdoor lid hinged half open over a silk-lined pit, with a few trip-lines fanning out. Dim violet glow from the pit. Low profile, so it reads as "hidden". |
-| spider_shrine | Shrine | Utility: trains and revives the Matriarch hero. | Eight black obsidian standing stones leaning inward like spider legs around a central altar web. Violet glow at the centre. Ritual and radial. |
+| spider_shrine | Matriarch Shrine | Utility: trains and revives the Matriarch hero. | Eight black obsidian standing stones leaning inward like spider legs around a central altar web. Violet glow at the centre. Ritual and radial. |
 | spider_web_trap | Web Trap | Defense: a cheap close-range poison burst on ground enemies, re-arming every 4 s. | Ground-hugging and nearly invisible: a radial web flat on the ground (radius 1.0) with a few beaded venom-green droplets. No height, so it reads as a hazard rather than a structure. |
 | spider_upgrade_spire | Evolution Spire | Upgrade: the tier-2 gate (unlocks the Venom Den), and future research. 3 workers. | The tallest spider structure: a thin black needle spire with silk spiralling up it and a violet crystal hanging from a thread at the top, pulsing slowly. Angular and wrapped, never confused with the ant spire's earthen rings. |
 | spider_silk_tunnel | Silk Tunnel | Utility: a tunnel pair (3 s, 4 at a time) for moving ambushers. | A small burrow mouth under a tented silk dome collar held up by three bone pegs. Teal glow inside. |
@@ -110,7 +110,7 @@ silk sheets and guy-lines. Forms are tall, angular, tented and suspended, the op
 
 | id | name | purpose | visual brief |
 |---|---|---|---|
-| neutral_burrow_entrance | Old Burrow | Map structure: linked tunnel pairs open to everyone, invulnerable, cannot be built. | An ancient stone-ringed burrow mouth with moss, roots and weathered carvings. No faction colour or team colour, and a neutral dim light inside. |
+| neutral_burrow_entrance | Burrow Entrance | Map structure: linked tunnel pairs open to everyone, invulnerable, cannot be built. | An ancient stone-ringed burrow mouth with moss, roots and weathered carvings. No faction colour or team colour, and a neutral dim light inside. |
 
 ## Uniqueness check (per faction roster)
 

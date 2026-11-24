@@ -83,6 +83,11 @@ class BuildingsDocTest(unittest.TestCase):
         for bid, d in self.buildings.items():
             self.assertIn("role", d, bid)
 
+    def test_display_names_match(self):
+        text = DOC.read_text(encoding="utf-8").split("<!-- catalog:end -->", 1)[1]
+        for bid, d in self.buildings.items():
+            self.assertIn(f"| {bid} | {d.get('name', bid)} |", text, f"{bid}: doc name != data name")
+
     def test_every_building_has_a_visual_brief(self):
         text = DOC.read_text(encoding="utf-8").split("<!-- catalog:end -->", 1)[1]
         for bid in self.buildings:
