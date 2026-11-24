@@ -265,6 +265,7 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 	b.radius = Fixed.from_float(_num(d, "radius", DEFAULT_BUILDING_RADIUS, path, data))
 	b.tags = _str_list(d.get("tags", []))
 	b.armor_type = _enum(d, "armor_type", "structure", GameData.ARMOR_TYPES, path, data)
+	b.role = _enum(d, "role", "", GameData.BUILDING_ROLES, path, data)
 	var attack: Variant = d.get("attack")
 	if attack is Dictionary:
 		var wpn := GameData.UnitDef.new()

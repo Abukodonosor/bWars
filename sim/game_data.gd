@@ -118,6 +118,9 @@ class BuildingDef:
 	var tags: Array[String] = []
 	## One of ARMOR_TYPES.
 	var armor_type: String = "structure"
+	## One of BUILDING_ROLES ("" when data has none): what the building is for
+	## (docs/BUILDINGS.md), e.g. for grouping the build menu.
+	var role: String = ""
 	## Defensive buildings (towers, traps): the attack profile, or null.
 	## Fights in place once finished; never moves.
 	var weapon: UnitDef = null
@@ -156,6 +159,8 @@ const ATTACK_RANGED := 1
 ## Same enums as schema/common.schema.json.
 const DAMAGE_TYPES: Array[String] = ["pierce", "chitin", "acid", "poison", "bite"]
 const ARMOR_TYPES: Array[String] = ["light", "medium", "armored", "hero", "structure"]
+## Same enum as schema/building.schema.json "role".
+const BUILDING_ROLES: Array[String] = ["base", "supply", "economy", "mutation", "upgrade", "defense", "utility"]
 
 ## Building tag that marks a resource drop-off (hive, nest).
 const TAG_DROPOFF := "dropoff"

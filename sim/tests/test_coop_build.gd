@@ -338,14 +338,16 @@ func test_shipped_crews_follow_building_roles() -> void:
 	var data := DataLoader.load_dir(DataLoader.default_data_dir())
 	check(data.is_valid(), "loads: %s" % [data.errors])
 	for b: GameData.BuildingDef in data.buildings.values():
+		check(GameData.BUILDING_ROLES.has(b.role), "%s has a role" % b.id)
 		if b.build_ticks <= 0:
 			continue
 		check(b.workers_max >= b.workers_required, "%s max >= required" % b.id)
-		if b.has_tag("townhall") or b.has_tag("upgrade"):
-			check_eq(b.workers_required, 3, "%s needs 3" % b.id)
-		elif b.has_tag("supply"):
-			check_eq(b.workers_required, 1, "%s house needs 1" % b.id)
-		elif b.id.ends_with("_feeder"):
-			check(b.workers_required == 1 and b.workers_max == 2, "%s feeder 1-2" % b.id)
-		elif not data.mutations_for_building(b.id).is_empty():
-			check_eq(b.workers_required, 2, "%s mutation building needs 2" % b.id)
+		match b.role:
+			"base", "upgrade":
+				check_eq(b.workers_required, 3, "%s (%s) needs 3" % [b.id, b.role])
+			"supply":
+				check_eq(b.workers_required, 1, "%s house needs 1" % b.id)
+			"economy":
+				check(b.workers_required == 1 and b.workers_max == 2, "%s feeder 1-2" % b.id)
+			"mutation":
+				check_eq(b.workers_required, 2, "%s mutation building needs 2" % b.id)
