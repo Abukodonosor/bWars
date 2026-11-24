@@ -1,0 +1,72 @@
+# Playing Bug Wars
+
+## Start
+    /home/energma-dev/tools/godot/Godot_v4.7.2-stable_linux.x86_64 --path client
+
+The start screen opens. Pick a map (every `maps/*.json`), your side (Red Ants, Yellow Ants, Ants base,
+Spiders) and the AI's side, then press **Start** (or Enter). **Sandbox** gives both sides their mutation
+buildings from the start; untick **AI opponent plays** for a passive enemy base. **F10** (or Shift+Esc)
+in a match returns to this screen; the end screen also has **Main menu**.
+
+Skip the menu (scripts, the editor's Play from here):
+
+    godot --path client -- --map=$PWD/maps/twin_hollows.json --you=red_ants --ai=spiders [--sandbox] [--no-ai]
+
+![Start screen](screenshots/play_01_start_menu.jpg)
+
+## Controls (SC2 style)
+| Input | Does |
+|---|---|
+| Left-click / drag a box | Select (Shift adds, Ctrl-click or double-click selects that type on screen) |
+| Right-click ground | Move (green ring) |
+| Right-click enemy | Attack it (red ring) |
+| Right-click food or minerals | Gather (workers) |
+| Right-click own mutation building | Walk in and mutate (worker) |
+| Right-click with a building selected | Set its rally point (on a resource: new workers start gathering) |
+| Shift + any order | Queue it |
+| **M** then click | Move |
+| **A** then click | Attack: an enemy = attack it, ground = attack-move |
+| **S** | Stop |
+| **H** | Hold position |
+| **G** then click a node | Gather |
+| **B** | Build menu; the letter on each button places it, left-click to build |
+| **U** | Mutate menu; pick a mutation, then click the building to enter |
+| **V** | Burrow (units that can) |
+| Esc / right-click | Cancel targeting or placement; back out of a sub-menu |
+| Ctrl+1..9 / 1..9 (twice: jump) | Control groups |
+| Tab | Next type in a mixed selection |
+| Arrow keys, screen edge, middle-drag | Scroll the camera; mouse wheel zooms; left-click the minimap to jump |
+
+Food, minerals and supply are at the top centre. Refused actions show a red notice above the HUD
+("Not enough minerals", "Supply is full: build more houses"). Buttons show their cost in the corner.
+
+## A first game
+1. Drag a box around your 5 workers and right-click a mineral node; send two to a food bush.
+2. Click the Hive, right-click the minerals (rally), press **O** to train workers.
+3. Select a worker, **B**, **N** (Fungus Garden, +8 supply), click open ground.
+4. **B**, **C** (Chitin Forge). When it is done, select a worker and right-click the forge: the worker walks
+   in, a "Soldier Ant NN%" bar shows over the forge, and a Soldier Ant walks out (still selected).
+5. Box the soldiers, **Ctrl+1**, **A**, then click the enemy base on the minimap.
+
+![Move](screenshots/play_02_box_select_right_click_move.jpg)
+![Mutation](screenshots/play_05_mutation_progress.jpg)
+![Errors](screenshots/play_06_mutate_menu_red_error.jpg)
+![Attack](screenshots/play_07_attack_ai_base.jpg)
+
+## Tests
+Headless (no window; safe to run while someone uses the desktop):
+
+    G=/home/energma-dev/tools/godot/Godot_v4.7.2-stable_linux.x86_64
+    $G --headless --path client -s res://tests/menu_map_input_test.gd  # menu -> Start -> map: select, move (arrives), gather
+    $G --headless --path client -s res://tests/ui_flow_test.gd         # every control, edge scroll, errors, mutation, victory
+    $G --headless --path client -s res://tests/real_input_test.gd      # menu, move, gather, M/S/H/B, house, mutate, attack
+    $G --headless --path client -s res://tests/playthrough.gd          # a short full game vs the AI, logged
+    $G --headless --path client -s res://tests/run_tests.gd            # client logic
+    $G --headless --path client -s res://sim/tests/run_tests.gd        # sim
+    python3 tools/validate.py
+
+Headless runs feed events through `Viewport.push_input` (GUI -> `_input` -> `_unhandled_input` -> picking).
+`real_input_test.gd` and `playthrough.gd` can also run in a real window (drop `--headless`; add
+`BUGWARS_WINDOW=2400x1350` for a scaled window): they then go through `Input.parse_input_event` at window
+coordinates and save screenshots to /tmp/bugwars. A windowed run takes over the mouse and keyboard, so only
+start one when you are at the machine and expect it.

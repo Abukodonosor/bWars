@@ -1,5 +1,5 @@
 ## WC3-style command card: a fixed 4x3 grid. Pages:
-##   units    Move M, Stop S, Hold H, Attack A / Gather G, Build B, Mutate U, Burrow R
+##   units    Move M, Stop S, Hold H, Attack A / Gather G, Build B, Mutate U, Burrow V
 ##   build    the buildings the active builder type can place (from data)
 ##   mutate   mutations the selection can start (from data)
 ##   building Train buttons for the active building type (from data)
@@ -136,7 +136,7 @@ func _fill_unit_page(units: Array[int]) -> void:
 	_slot(5, CommandButton.Icon.BUILD, "Build", "build_page", "", "B",
 		"Build\nPlace a new building." if not buildable.is_empty() else "Build\nThis unit type cannot build.",
 		not buildable.is_empty(), "", "This unit cannot build")
-	var options := Orders.mutation_options(world, local_player, active)
+	var options := Orders.mutation_options(world, local_player, active, species)
 	_slot(6, CommandButton.Icon.MUTATE, "Mutate", "mutate_page", "", "U",
 		"Mutate\nPick a mutation, then the worker walks into the building and comes out changed.\n" +
 		"Shortcut: right-click a mutation building." if not options.is_empty()
@@ -177,7 +177,7 @@ func _fill_build_page() -> void:
 func _fill_mutate_page() -> void:
 	var used := ""
 	var i := 0
-	for opt in Orders.mutation_options(world, local_player, active):
+	for opt in Orders.mutation_options(world, local_player, active, species):
 		if i >= SLOTS - 1:
 			break
 		var m: GameData.MutationDef = opt["mutation"]

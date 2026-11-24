@@ -35,11 +35,13 @@ var focus_anchor := Vector2(0.5, 0.5)
 var distance := 34.0
 var _target_distance := 34.0
 var _velocity := Vector2.ZERO
-## Edge scrolling waits for a real mouse motion inside the window: a cursor
-## resting on a screen edge when the window opens (or a stale position the
-## compositor reports before the pointer enters) must not drag the camera
-## away from the base.
+## Edge scrolling arms only once the cursor has been in the window's interior
+## (away from the edges), and disarms when the pointer leaves or focus goes.
+## A window opening under a cursor that rests near an edge gets "enter"
+## motion events at the edge; without this the camera slid off the base.
 var _mouse_seen := false
+## Last pointer position from motion events (viewport coordinates).
+var _mouse_pos := Vector2(-1, -1)
 var _middle_drag := false
 
 @onready var camera: Camera3D = $Camera3D
@@ -66,11 +68,21 @@ func _process(delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		_mouse_seen = true
+		_mouse_pos = event.position
+		var size := get_viewport().get_visible_rect().size
+		var inner := Rect2(Vector2.ZERO, size).grow(-edge_margin_px * 3.0)
+		if inner.has_point(event.position):
+			_mouse_seen = true
 		if _middle_drag:
 			_drag_pan(event.relative)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE and not event.pressed:
 		_middle_drag = false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_MOUSE_EXIT or what == NOTIFICATION_APPLICATION_FOCUS_OUT \
+			or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_mouse_seen = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -133,22 +145,31 @@ func _pan_input() -> Vector2:
 		dir.x -= 1
 	if Input.is_physical_key_pressed(KEY_RIGHT):
 		dir.x += 1
-	if edge_pan_enabled and _mouse_seen and not _middle_drag and DisplayServer.window_is_focused():
-		var vp := get_viewport()
-		var mouse := vp.get_mouse_position()
-		var size := vp.get_visible_rect().size
-		# Only while the cursor is inside the window, or a cursor resting on a
-		# second monitor would scroll forever.
-		if Rect2(Vector2.ZERO, size).has_point(mouse):
-			if mouse.x <= edge_margin_px:
-				dir.x -= 1
-			elif mouse.x >= size.x - edge_margin_px:
-				dir.x += 1
-			if mouse.y <= edge_margin_px:
-				dir.y -= 1
-			elif mouse.y >= size.y - edge_margin_px:
-				dir.y += 1
+	if DisplayServer.window_is_focused():
+		dir += edge_dir(get_viewport().get_visible_rect().size)
 	return dir.limit_length(1.0)
+
+
+## Screen-edge scroll direction for the last pointer position: zero until
+## the pointer has been in the window's interior (see _mouse_seen), while
+## middle-dragging, and while the pointer is outside the window (a cursor on
+## a second monitor must not scroll forever).
+func edge_dir(size: Vector2) -> Vector2:
+	var dir := Vector2.ZERO
+	if not edge_pan_enabled or not _mouse_seen or _middle_drag:
+		return dir
+	var mouse := _mouse_pos
+	if not Rect2(Vector2.ZERO, size).has_point(mouse):
+		return dir
+	if mouse.x <= edge_margin_px:
+		dir.x -= 1
+	elif mouse.x >= size.x - edge_margin_px:
+		dir.x += 1
+	if mouse.y <= edge_margin_px:
+		dir.y -= 1
+	elif mouse.y >= size.y - edge_margin_px:
+		dir.y += 1
+	return dir
 
 
 ## The look-at point stays inside the map. The far (top) edge gets extra room

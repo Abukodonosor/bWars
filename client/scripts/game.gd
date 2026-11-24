@@ -79,9 +79,13 @@ var terrain: Node3D
 var targeting := ""
 ## Mutation id picked on the card while targeting == "mutate".
 var targeting_arg := ""
-## Rally points: own building id -> ground point new units walk to. Kept in the
-## client and sent as ordinary move Commands when a unit appears.
+## Rally points: own building id -> {"at": Vector3, "target": entity id or -1}.
+## Kept in the client and sent as ordinary Commands when a unit appears: a
+## rally on a resource node puts new workers straight to work (SC2).
 var rally := {}
+## Units that were selected when they walked into a building to mutate; the
+## unit that comes out is selected again unless the player moved on.
+var _reselect_on_exit := {}
 ## Building type being placed with the ghost, or "".
 var placing := ""
 ## Species per player ("" = base faction); picks species-only buildings.
@@ -388,10 +392,16 @@ func _step_sim() -> void:
 				if ev["player"] == LOCAL_PLAYER:
 					hud.show_message("%s ready" % world.data.units[ev["unit"]].name, 2.0)
 					if rally.has(ev["building"]):
-						var to: Vector3 = rally[ev["building"]]
-						world.issue(Command.move(world.tick, LOCAL_PLAYER, [ev["id"]] as Array[int], _fp3(to)))
+						_send_to_rally(ev["id"], rally[ev["building"]])
+			"mutation_started":
+				if selection.has(ev["id"]):
+					_reselect_on_exit[ev["id"]] = true
 			"mutated":
 				selection.replace_id(ev["from_id"], ev["to_id"])
+				if _reselect_on_exit.has(ev["from_id"]):
+					_reselect_on_exit.erase(ev["from_id"])
+					if selection.ids.is_empty():
+						selection.click(world.get_entity(ev["to_id"]), false)
 				hud.set_groups(selection.groups)
 				var m: GameData.MutationDef = world.data.mutations[ev["mutation"]]
 				if world.get_entity(ev["to_id"]).owner == LOCAL_PLAYER:
@@ -523,22 +533,33 @@ func _smart_command(target: Entity, ground: Variant, shift := false) -> void:
 	if ground == null:
 		return
 	if not selection.is_commandable():
-		_set_rally(ground)
+		_set_rally(ground, target)
 		return
 	_issue(Orders.smart(world, LOCAL_PLAYER, selection.ids, target, _fp3(ground), shift), ground)
 
 
-## Right-click with only own buildings selected: new units walk there.
-func _set_rally(at: Vector3) -> void:
+## Right-click with only own buildings selected: new units go there.
+func _set_rally(at: Vector3, target: Entity = null) -> void:
 	var set_any := false
 	for id in selection.ids:
 		var e := world.get_entity(id)
 		if e != null and e.kind == Entity.Kind.BUILDING and e.owner == LOCAL_PLAYER:
-			rally[id] = at
+			rally[id] = {"at": at, "target": target.id if target != null else -1}
 			set_any = true
 	if set_any:
 		_spawn_order_marker(at, Color("ffcf5a"))
-		hud.show_message("Rally point set", 1.5)
+		var on_node := target != null and target.kind == Entity.Kind.RESOURCE
+		hud.show_message("Rally point set%s" % (": new workers gather there" if on_node else ""), 1.5)
+
+
+func _send_to_rally(unit_id: int, r: Dictionary) -> void:
+	var ids: Array[int] = [unit_id]
+	var node := world.get_entity(int(r["target"]))
+	var cmds := Orders.gather(world, LOCAL_PLAYER, ids, node) if node != null else [] as Array[Command]
+	if cmds.is_empty():
+		cmds = Orders.move(world, LOCAL_PLAYER, ids, _fp3(r["at"]))
+	for c in cmds:
+		world.issue(c)
 
 
 func _ground_under(e: Entity) -> Vector3:
@@ -674,6 +695,8 @@ func _issue(cmds: Array[Command], ground: Variant = null) -> void:
 func _spawn_order_marker(at: Vector3, color: Color = MOVE_COLOR) -> void:
 	var marker := MeshInstance3D.new()
 	marker.name = "OrderMarker"
+	# Sibling names must be unique, so later rings get auto names: tag them.
+	marker.add_to_group(&"order_markers")
 	var torus := TorusMesh.new()
 	torus.inner_radius = 0.5
 	torus.outer_radius = 0.62
@@ -776,13 +799,16 @@ func _on_minimap_clicked(at: Vector3, button: int) -> void:
 ## ground well behind it. Units win over buildings they stand in front of.
 func _entity_at(screen_pos: Vector2) -> Entity:
 	var cam: Camera3D = camera_rig.camera
+	# Things far off screen project to huge, meaningless coordinates near the
+	# camera plane; only consider what is (nearly) in view.
+	var view := get_viewport().get_visible_rect().grow(200.0)
 	var best: Entity = null
 	var best_score := INF
 	for e in world.entities():
 		if e.hidden:
 			continue
 		var pos: Variant = views.interpolated_position(e.id)
-		if pos == null or cam.is_position_behind(pos):
+		if pos == null or cam.is_position_behind(pos) or not view.has_point(cam.unproject_position(pos)):
 			continue
 		var r: float = Fixed.to_float(e.radius)
 		var top: Variant = views.bar_anchor(e.id)

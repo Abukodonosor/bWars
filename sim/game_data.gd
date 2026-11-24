@@ -279,6 +279,9 @@ var heroes: Dictionary = {}      # id -> HeroDef (each also in units)
 ## here is excluded from the base faction (schema rule).
 var species_only: Dictionary = {}
 var species: Dictionary = {}      # id -> faction id
+## Content id -> Array of species ids whose "remove" list drops it (Red Ants
+## lose the Venom Nest and Spitter, for example).
+var species_removed: Dictionary = {}
 ## Load/validation problems. A non-empty list means the data must not be used.
 var errors: Array[String] = []
 ## Files skipped because their type is not simulated yet (maps, ...).
@@ -287,6 +290,14 @@ var skipped: Array[String] = []
 
 func is_valid() -> bool:
 	return errors.is_empty()
+
+
+## False for content another species owns, or that this species removes.
+## species_id "" is the base faction.
+func available_to_species(content_id: String, species_id: String) -> bool:
+	if species_only.has(content_id) and not (species_only[content_id] as Array).has(species_id):
+		return false
+	return not (species_removed.has(content_id) and (species_removed[content_id] as Array).has(species_id))
 
 
 ## Buildings a unit can construct, by tier then id (command card order).
@@ -299,7 +310,7 @@ func buildable_by(unit_id: String, species_id: String = "") -> Array[BuildingDef
 	for b: BuildingDef in buildings.values():
 		if b.faction != u.faction or b.build_ticks <= 0:
 			continue
-		if species_only.has(b.id) and not (species_only[b.id] as Array).has(species_id):
+		if not available_to_species(b.id, species_id):
 			continue
 		if b.is_tunnel() and u.has_tag(TAG_DIGGER) or not b.is_tunnel() and u.has_tag(TAG_BUILDER):
 			out.append(b)
