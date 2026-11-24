@@ -137,6 +137,9 @@ var _wake_all := true
 ## node id * 256 + slot -> unit id that claimed it. A lookup table only:
 ## a claim counts while that unit still gathers the node from that slot.
 var _slot_owner := {}
+## Move groups in which some unit has arrived. Only units of these groups
+## can stop on an arrived groupmate, so the others skip that check (exact).
+var _arrived_groups := {}
 ## Largest unit radius in the data: static obstacles are indexed this much
 ## wider so one lookup finds every footprint a unit could touch.
 var _max_unit_radius := 0
@@ -830,6 +833,8 @@ func _finish_move(u: Entity) -> void:
 	var group := u.move_group
 	_clear_order(u)
 	u.arrived_group = group
+	if group >= 0:
+		_arrived_groups[group] = true
 
 
 # --- Movement ---
@@ -1106,7 +1111,8 @@ func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, foot: Entity = 
 			u.path_version = -1
 		if u.stall_ticks >= STALL_GIVE_UP:
 			return BLOCKED
-	if u.move_group >= 0 and (u.stall_ticks >= STALL_ARRIVE and u.stall_ticks % 8 == 0 \
+	if u.move_group >= 0 and _arrived_groups.has(u.move_group) \
+			and (u.stall_ticks >= STALL_ARRIVE and u.stall_ticks % 8 == 0 \
 			or _wp_final and goal_d <= _crowd_radius(u)) and _touches_arrived_groupmate(u):
 		u.velocity = Vector2i.ZERO
 		return ARRIVED
