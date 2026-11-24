@@ -39,6 +39,7 @@ TYPE_DIRS = {
     "abilities": "ability",
     "factions": "faction",
     "species": "species",
+    "combat": "damage_table",
 }
 # Directories we know about but do not validate yet (no schema in v0).
 UNVALIDATED_DIRS = {"maps"}
@@ -52,6 +53,10 @@ OVERLAY_SECTIONS = {
 }
 # Creeps and mercenaries belong to this faction; it has no faction file.
 NEUTRAL_FACTION = "neutral"
+# Attacks with no "kind" longer than this are ranged (matches the sim's legacy rule).
+LEGACY_MELEE_MAX_RANGE = 1.5
+# Attack fields that only make sense on a projectile.
+RANGED_ONLY_ATTACK_FIELDS = ("projectile_speed", "homing", "min_range")
 
 ANNOTATION_KEYWORDS = {"$schema", "$id", "$defs", "title", "description", "$comment"}
 SUPPORTED_KEYWORDS = ANNOTATION_KEYWORDS | {
@@ -366,10 +371,35 @@ class CrossRefChecker:
             # Schema-invalid objects may have wrong field types; their errors are already reported.
             if ent.valid:
                 getattr(self, f"check_{ent.data_type}")(ent)
+        tables = self.index["damage_table"]
+        if len(tables) > 1:
+            for ent in list(tables.values())[1:]:
+                self.error(ent, "only one damage table is allowed (the sim reads a single table)")
+
+    def attack(self, ent: Entity, attack: dict | None, where: str) -> None:
+        """Rules between attack fields that a schema subset without if/then cannot express."""
+        if not isinstance(attack, dict):
+            return
+        kind = attack.get("kind") or ("ranged" if attack["range"] > LEGACY_MELEE_MAX_RANGE else "melee")
+        if kind == "melee":
+            for name in RANGED_ONLY_ATTACK_FIELDS:
+                if name in attack:
+                    self.error(ent, f"{where}.{name}: only allowed on ranged attacks")
+        elif "projectile_speed" not in attack:
+            self.error(ent, f"{where}.projectile_speed: required for ranged attacks")
+        if attack.get("windup", 0) > attack["cooldown"]:
+            self.error(ent, f"{where}.windup: must not exceed cooldown ({attack['cooldown']})")
+        if "min_range" in attack and attack["min_range"] >= attack["range"]:
+            self.error(ent, f"{where}.min_range: must be less than range ({attack['range']})")
+        if "targets" in attack and ("can_target_air" in attack or "can_target_ground" in attack):
+            self.error(ent, f"{where}.targets: deprecated, do not combine with can_target_air/can_target_ground")
+        if attack["dmg"] > 0 and attack.get("can_target_air") is False and attack.get("can_target_ground") is False:
+            self.error(ent, f"{where}: can target neither air nor ground")
 
     def check_unit(self, ent: Entity) -> None:
         self.faction(ent)
         self.refs(ent, "abilities", "ability")
+        self.attack(ent, ent.obj.get("attack"), "attack")
         if "flight_height" in ent.obj and ent.obj.get("movement") != "air":
             self.error(ent, "flight_height: only allowed with movement 'air'")
 
@@ -409,6 +439,7 @@ class CrossRefChecker:
     def check_hero(self, ent: Entity) -> None:
         self.faction(ent, allow_neutral=False)
         self.refs(ent, "abilities", "ability")
+        self.attack(ent, ent.obj["base_stats"].get("attack"), "base_stats.attack")
         aura = self.ref(ent, "aura", "ability", ent.obj["aura"])
         if aura and aura.obj.get("kind") != "aura":
             self.error(ent, f"aura: ability {aura.id!r} has kind {aura.obj.get('kind')!r}, expected 'aura'")
@@ -420,6 +451,9 @@ class CrossRefChecker:
             self.error(ent, f"target: only allowed for kind 'target', not {kind!r}")
         if "trigger" in ent.obj and kind != "passive":
             self.error(ent, f"trigger: only allowed for kind 'passive', not {kind!r}")
+
+    def check_damage_table(self, ent: Entity) -> None:
+        pass  # Completeness (every damage type x armor type) is enforced by the schema.
 
     def check_faction(self, ent: Entity) -> None:
         if ent.id == NEUTRAL_FACTION:

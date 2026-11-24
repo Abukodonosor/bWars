@@ -337,6 +337,92 @@ class SimFieldsTest(PackTestCase):
         self.assertError("start.units: unknown unit id 'ant_drone'")
 
 
+DAMAGE_TABLE = {
+    "id": "damage_table",
+    "multipliers": {
+        t: {"light": 100, "medium": 100, "armored": 100, "hero": 100, "structure": 100}
+        for t in ("pierce", "chitin", "acid", "poison", "bite")
+    },
+}
+
+
+class CombatFieldsTest(PackTestCase):
+    def spitter(self, **attack):
+        unit = copy.deepcopy(self.unit("ant_soldier"))
+        unit["id"] = "ant_spitter"
+        unit["attack"] = {"kind": "ranged", "dmg": 10, "range": 4.5, "cooldown": 1.5, "projectile_speed": 9.0}
+        unit["attack"].update(attack)
+        self.pack["units/ants.json"].append(unit)
+        return unit
+
+    def test_full_ranged_attack_is_valid(self):
+        self.spitter(windup=0.4, homing=False, splash_radius=1.0, min_range=1.0, can_target_air=True,
+                     can_target_ground=True, damage_type="acid", bonus_vs={"armored": 150})
+        self.unit("ant_soldier")["armor_type"] = "armored"
+        self.pack["combat/damage_table.json"] = DAMAGE_TABLE
+        self.assertValid()
+
+    def test_ranged_needs_projectile_speed(self):
+        del self.spitter()["attack"]["projectile_speed"]
+        self.assertError("attack.projectile_speed: required for ranged attacks")
+
+    def test_kind_omitted_is_inferred_from_range(self):
+        # Legacy data: range 4.5 without kind is ranged, so it needs a projectile speed too.
+        attack = self.spitter()["attack"]
+        del attack["kind"], attack["projectile_speed"]
+        self.assertError("attack.projectile_speed: required for ranged attacks")
+
+    def test_projectile_fields_only_on_ranged(self):
+        self.unit("ant_soldier")["attack"].update(homing=True, min_range=0.2)
+        report = self.assertError("attack.homing: only allowed on ranged attacks")
+        self.assertTrue(any("attack.min_range: only allowed on ranged" in e for e in report.errors))
+
+    def test_kind_enum(self):
+        self.unit("ant_soldier")["attack"]["kind"] = "magic"
+        self.assertError("'magic' is not one of ['melee', 'ranged']")
+
+    def test_windup_not_longer_than_cooldown(self):
+        self.unit("ant_soldier")["attack"]["windup"] = 2.0
+        self.assertError("attack.windup: must not exceed cooldown (1.2)")
+
+    def test_min_range_below_range(self):
+        self.spitter(min_range=4.5)
+        self.assertError("attack.min_range: must be less than range (4.5)")
+
+    def test_targets_and_can_target_do_not_mix(self):
+        self.unit("ant_soldier")["attack"]["can_target_air"] = False
+        self.assertError("attack.targets: deprecated, do not combine")
+
+    def test_attack_must_hit_some_layer(self):
+        self.spitter(can_target_air=False, can_target_ground=False)
+        self.assertError("attack: can target neither air nor ground")
+
+    def test_damage_and_armor_type_enums(self):
+        self.spitter(damage_type="fire")
+        self.unit("ant_worker")["armor_type"] = "paper"
+        report = self.assertError("'fire' is not one of")
+        self.assertTrue(any("'paper' is not one of" in e for e in report.errors))
+
+    def test_bonus_vs_is_a_percent(self):
+        self.spitter(bonus_vs={"armored": 1.5})
+        self.assertError("$.attack.bonus_vs.armored: expected integer")
+
+    def test_hero_attack_is_checked(self):
+        self.pack["heroes/queen_ant.json"]["base_stats"]["attack"]["kind"] = "ranged"
+        self.assertError("base_stats.attack.projectile_speed: required for ranged attacks")
+
+    def test_damage_table_must_be_complete(self):
+        table = copy.deepcopy(DAMAGE_TABLE)
+        del table["multipliers"]["acid"]["structure"]
+        self.pack["combat/damage_table.json"] = table
+        self.assertError("$.multipliers.acid: missing required field 'structure'")
+
+    def test_only_one_damage_table(self):
+        self.pack["combat/damage_table.json"] = DAMAGE_TABLE
+        self.pack["combat/other.json"] = dict(DAMAGE_TABLE, id="other_table")
+        self.assertError("only one damage table is allowed")
+
+
 class SpeciesOverlayTest(PackTestCase):
     def species(self):
         return self.pack["factions/ants/species/red_ants.json"]
