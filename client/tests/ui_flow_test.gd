@@ -77,8 +77,12 @@ func _run() -> void:
 	check(soldier_btn != null, "Mutate page lists the soldier mutation")
 	if soldier_btn != null:
 		await d.click(soldier_btn)
+	check(g.targeting == "mutate", "picking the mutation arms building targeting")
+	var forge_type: String = w.data.mutations["mut_ant_worker_to_soldier"].building
+	var forge: Entity = d.first_of_kind(0, Entity.Kind.BUILDING, forge_type)
+	await d.click(d.screen_of(forge.id))
 	await d.sim_ticks(1)
-	check(w.get_entity(worker).order == Entity.Order.MUTATE, "clicking the card button sends the worker to mutate")
+	check(w.get_entity(worker).order == Entity.Order.MUTATE, "clicking the building sends the worker to mutate")
 	var mutated := false
 	for i in 2000:
 		g._step_sim()
@@ -158,10 +162,13 @@ func _run() -> void:
 	await d.sim_ticks(1)
 	check(w.get_entity(w3).order == Entity.Order.GATHER, "clicking a food node starts gathering")
 
-	# --- Stop via hotkey ---
+	# --- Hold and stop via hotkeys ---
 	await d.key(KEY_H)
 	await d.sim_ticks(1)
-	check(w.get_entity(w3).order == Entity.Order.IDLE, "H stops the unit")
+	check(w.get_entity(w3).order == Entity.Order.HOLD, "H holds position")
+	await d.key(KEY_S)
+	await d.sim_ticks(1)
+	check(w.get_entity(w3).order == Entity.Order.IDLE, "S stops the unit")
 
 	# --- Combat: right-click an enemy attacks; razing their base wins ---
 	var army: Array[int] = []

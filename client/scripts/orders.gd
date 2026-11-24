@@ -56,6 +56,27 @@ static func move(world: World, player: int, ids: Array[int], ground: Vector2i, s
 	return [Command.move(world.tick, player, units, ground, shift)]
 
 
+## Explicit attack on one target (A + click an enemy). Units that cannot
+## hit it are left out; [] when none can.
+static func attack(world: World, player: int, ids: Array[int], target: Entity, shift := false) -> Array[Command]:
+	if target == null:
+		return []
+	var attackers: Array[int] = []
+	for id in own_units(world, player, ids):
+		if world.can_attack(world.get_entity(id), target):
+			attackers.append(id)
+	if attackers.is_empty():
+		return []
+	return [Command.attack(world.tick, player, attackers, target.id, shift)]
+
+
+static func hold(world: World, player: int, ids: Array[int]) -> Array[Command]:
+	var units := own_units(world, player, ids)
+	if units.is_empty():
+		return []
+	return [Command.hold(world.tick, player, units)]
+
+
 static func attack_move(world: World, player: int, ids: Array[int], ground: Vector2i, shift := false) -> Array[Command]:
 	var units := own_units(world, player, ids)
 	if units.is_empty():
@@ -160,6 +181,22 @@ static func mutate(world: World, player: int, ids: Array[int], mutation_id: Stri
 		var b := nearest_building(world, player, m.building, u.position)
 		if b != null:
 			out.append(Command.mutate(world.tick, player, id, b.id, m.id, shift))
+	return out
+
+
+## Mutate in a clicked building: every selected unit that is the mutation's
+## source enters `building`. [] unless it is the player's finished building
+## of the mutation's type.
+static func mutate_at(world: World, player: int, ids: Array[int], mutation_id: String, building: Entity,
+		shift := false) -> Array[Command]:
+	var m: GameData.MutationDef = world.data.mutations.get(mutation_id)
+	var out: Array[Command] = []
+	if m == null or building == null or building.kind != Entity.Kind.BUILDING or building.owner != player \
+			or building.constructing or building.type_id != m.building:
+		return out
+	for id in own_units(world, player, ids):
+		if world.get_entity(id).type_id == m.from_unit:
+			out.append(Command.mutate(world.tick, player, id, building.id, m.id, shift))
 	return out
 
 
