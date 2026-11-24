@@ -1,7 +1,8 @@
 ## Visual check for heroes and abilities: plays a scripted scene in the real
 ## renderer and saves screenshots (default docs/screenshots/, or the dir after --).
 ##   godot --path client -s res://tests/hero_screenshots.gd [-- /some/dir]
-## Needs a display (not --headless).
+## Needs a display (not --headless), so it opens a visible window that takes the
+## mouse and keyboard focus: run it only when the user asks for screenshots.
 extends SceneTree
 
 const Driver = preload("scenario_driver.gd")
