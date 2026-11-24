@@ -2,6 +2,7 @@
   "id": "red_ember_nest",
   "name": "Ember Nest",
   "faction": "ants",
+  "role": "mutation",
   "tier": 1,
   "hp": 650,
   "armor": 2,

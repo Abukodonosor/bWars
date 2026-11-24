@@ -1,7 +1,8 @@
 {
-  "id": "ant_evolution_tower",
+  "id": "ant_upgrade_spire",
   "name": "Evolution Tower",
   "faction": "ants",
+  "role": "upgrade",
   "tier": 2,
   "hp": 750,
   "armor": 2,

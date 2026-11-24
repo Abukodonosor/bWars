@@ -2,6 +2,7 @@
   "id": "ant_hive",
   "name": "Hive",
   "faction": "ants",
+  "role": "base",
   "tier": 1,
   "hp": 1500,
   "armor": 5,

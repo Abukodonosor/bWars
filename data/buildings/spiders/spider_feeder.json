@@ -2,6 +2,7 @@
   "id": "spider_feeder",
   "name": "Feeder",
   "faction": "spiders",
+  "role": "economy",
   "tier": 1,
   "hp": 550,
   "armor": 2,

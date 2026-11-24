@@ -2,6 +2,7 @@
   "id": "spider_ambush_burrow",
   "name": "Ambush Burrow",
   "faction": "spiders",
+  "role": "mutation",
   "tier": 1,
   "hp": 750,
   "armor": 3,

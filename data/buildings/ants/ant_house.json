@@ -1,7 +1,8 @@
 {
-  "id": "ant_fungus_garden",
+  "id": "ant_house",
   "name": "Fungus Garden",
   "faction": "ants",
+  "role": "supply",
   "tier": 1,
   "hp": 450,
   "armor": 1,

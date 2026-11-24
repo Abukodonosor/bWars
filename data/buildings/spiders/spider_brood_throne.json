@@ -2,6 +2,7 @@
   "id": "spider_brood_throne",
   "name": "Brood Throne",
   "faction": "spiders",
+  "role": "mutation",
   "tier": 3,
   "hp": 1250,
   "armor": 5,

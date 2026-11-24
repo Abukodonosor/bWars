@@ -2,6 +2,7 @@
   "id": "ant_spitter_mound",
   "name": "Spitter Mound",
   "faction": "ants",
+  "role": "defense",
   "tier": 1,
   "description": "Defensive tower: a mound of spitter ants that lob homing acid at anything in range, air included.",
   "hp": 600,

@@ -2,6 +2,7 @@
   "id": "spider_silk_loom",
   "name": "Silk Loom",
   "faction": "spiders",
+  "role": "mutation",
   "tier": 1,
   "hp": 700,
   "armor": 2,

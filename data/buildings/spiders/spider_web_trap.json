@@ -2,6 +2,7 @@
   "id": "spider_web_trap",
   "name": "Web Trap",
   "faction": "spiders",
+  "role": "defense",
   "tier": 1,
   "description": "Trap: a low, cheap web that bursts venom on every ground enemy close by, then needs a while to re-arm.",
   "hp": 300,

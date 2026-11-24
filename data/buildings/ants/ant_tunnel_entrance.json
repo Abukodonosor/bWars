@@ -2,6 +2,7 @@
   "id": "ant_tunnel_entrance",
   "name": "Tunnel Entrance",
   "faction": "ants",
+  "role": "utility",
   "tier": 2,
   "description": "A plain dug entrance. Slower and narrower than Yellow's tunnel network, but any ant colony can dig it.",
   "hp": 450,

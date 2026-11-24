@@ -2,6 +2,7 @@
   "id": "spider_venom_den",
   "name": "Venom Den",
   "faction": "spiders",
+  "role": "mutation",
   "tier": 2,
   "hp": 900,
   "armor": 3,
@@ -20,7 +21,7 @@
     "mut_spider_spiderling_to_widow"
   ],
   "requires": [
-    "spider_silk_loom"
+    "spider_upgrade_spire"
   ],
   "tags": []
 }

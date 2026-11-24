@@ -2,6 +2,7 @@
   "id": "ant_feeder",
   "name": "Feeder",
   "faction": "ants",
+  "role": "economy",
   "tier": 1,
   "hp": 500,
   "armor": 1,

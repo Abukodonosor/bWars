@@ -2,6 +2,7 @@
   "id": "spider_shrine",
   "name": "Matriarch Shrine",
   "faction": "spiders",
+  "role": "utility",
   "tier": 1,
   "hp": 800,
   "armor": 3,

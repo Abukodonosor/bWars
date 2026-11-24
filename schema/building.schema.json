@@ -9,6 +9,10 @@
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },
     "faction": { "$ref": "common.schema.json#/$defs/id" },
+    "role": {
+      "description": "What the building is for (docs/BUILDINGS.md): base = town hall, supply = raises the supply cap, economy = income/drop-off, mutation = workers/units mutate inside, upgrade = tech gate and research, defense = fights in place, utility = heroes, tunnels and other services.",
+      "enum": ["base", "supply", "economy", "mutation", "upgrade", "defense", "utility"]
+    },
     "name": { "$ref": "common.schema.json#/$defs/text" },
     "description": { "$ref": "common.schema.json#/$defs/text" },
     "tier": { "$ref": "common.schema.json#/$defs/tier" },

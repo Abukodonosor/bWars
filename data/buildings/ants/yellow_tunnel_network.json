@@ -2,6 +2,7 @@
   "id": "yellow_tunnel_network",
   "name": "Tunnel Network",
   "faction": "ants",
+  "role": "mutation",
   "tier": 2,
   "hp": 850,
   "armor": 3,
@@ -24,7 +25,7 @@
     "mut_yellow_worker_to_runner"
   ],
   "requires": [
-    "ant_chitin_forge"
+    "ant_upgrade_spire"
   ],
   "tags": []
 }

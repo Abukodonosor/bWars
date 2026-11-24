@@ -1,7 +1,8 @@
 {
-  "id": "spider_evolution_tower",
+  "id": "spider_upgrade_spire",
   "name": "Evolution Tower",
   "faction": "spiders",
+  "role": "upgrade",
   "tier": 2,
   "hp": 800,
   "armor": 2,

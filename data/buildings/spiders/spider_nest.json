@@ -2,6 +2,7 @@
   "id": "spider_nest",
   "name": "Nest",
   "faction": "spiders",
+  "role": "base",
   "tier": 1,
   "hp": 1700,
   "armor": 5,

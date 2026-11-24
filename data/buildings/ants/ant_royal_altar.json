@@ -2,6 +2,7 @@
   "id": "ant_royal_altar",
   "name": "Royal Altar",
   "faction": "ants",
+  "role": "utility",
   "tier": 1,
   "hp": 800,
   "armor": 3,
