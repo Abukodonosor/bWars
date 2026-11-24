@@ -3,6 +3,10 @@
 How the game looks and why, for whoever touches `client/scripts/models/`,
 `client/scripts/graphics_quality.gd`, `combat_fx.gd` or `entity_views.gd`.
 Screenshots: `docs/screenshots/visual_*.jpg` (before/after pairs and model sheets).
+They predate the ellipsoid winding fix (`fix(models): turn inside-out
+ellipsoids...`): heads, abdomens, eyes and eggs now show their outer, lit
+top and the team paint on it, so the current game looks brighter on top than
+those shots. Re-shoot them in a window when convenient.
 
 ## Renderer and quality presets
 
