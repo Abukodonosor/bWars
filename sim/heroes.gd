@@ -257,17 +257,27 @@ func on_death(victim: Entity, killer_owner: int) -> void:
 				takers.append(e)
 	if takers.is_empty():
 		return
+	var vd: GameData.UnitDef = world.data.units[victim.type_id]
+	var victim_level: int = r.level if r != null else vd.level
 	for e in takers:
 		var h: GameData.HeroDef = world.data.heroes[e.type_id]
 		var amount := 0
 		if r != null:
 			amount = h.xp_hero_per_level * r.level
 		else:
-			var ud: GameData.UnitDef = world.data.units[victim.type_id]
-			amount = ud.xp_bounty if ud.xp_bounty >= 0 else h.xp_unit_base + h.xp_unit_per_tier * (ud.tier - 1)
+			amount = vd.xp_bounty if vd.xp_bounty >= 0 else h.xp_unit_base + h.xp_unit_per_tier * (vd.tier - 1)
 		if victim.owner < 0:
 			amount = amount * h.xp_creep_pct / 100
+		amount = amount * xp_scale_pct(h, level_of(e), victim_level) / 100
 		add_xp(e, amount / takers.size())
+
+
+## Percent of kill XP a hero of `hero_level` gets for a victim of
+## `victim_level`: full at or below the victim's level, then minus
+## xp_falloff_pct per level above it, never under xp_min_pct.
+static func xp_scale_pct(h: GameData.HeroDef, hero_level: int, victim_level: int) -> int:
+	var above := maxi(0, hero_level - victim_level)
+	return clampi(100 - h.xp_falloff_pct * above, mini(h.xp_min_pct, 100), 100)
 
 
 # --- Revive ---

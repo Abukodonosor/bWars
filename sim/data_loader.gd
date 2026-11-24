@@ -39,8 +39,8 @@ const DEFAULT_FLIGHT_HEIGHT := 2.5
 const DEFAULT_SIGHT := 8.0
 ## Heroes are bigger than line units unless data says otherwise.
 const DEFAULT_HERO_RADIUS := 0.8
-## WC3-like hero XP curve: total XP for levels 2..6.
-const DEFAULT_XP_TABLE: Array[int] = [200, 500, 900, 1400, 2000]
+## WC3-like hero XP curve: total XP for levels 2..10 (each step costs 100 more).
+const DEFAULT_XP_TABLE: Array[int] = [200, 500, 900, 1400, 2000, 2700, 3500, 4400, 5400]
 const DEFAULT_XP_RADIUS := 12.0
 ## Effect types the sim runs. reveal / stealth are accepted but only drive
 ## client visuals until fog of war exists.
@@ -202,6 +202,7 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 		u.gather_amount = DEFAULT_GATHER_AMOUNT
 		u.gather_ticks = Fixed.seconds_to_ticks(DEFAULT_GATHER_TIME)
 	u.tier = int(_num(d, "tier", 1.0, path, data))
+	u.level = maxi(1, int(_num(d, "level", float(u.tier), path, data)))
 	u.mana = int(_num(d, "mana", 0.0, path, data))
 	u.mana_regen_milli = _per_tick_milli(_num(d, "mana_regen", 0.0, path, data))
 	u.hp_regen_milli = _per_tick_milli(_num(d, "hp_regen", 0.0, path, data))
@@ -344,7 +345,7 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 	h.faction = str(d.get("faction", ""))
 	h.abilities = _str_list(d.get("abilities", []))
 	h.aura = str(d.get("aura", ""))
-	h.max_level = maxi(1, int(_num(d, "max_level", 6.0, path, data)))
+	h.max_level = maxi(1, int(_num(d, "max_level", 10.0, path, data)))
 	h.ultimate_level = maxi(1, int(_num(d, "ultimate_level", 6.0, path, data)))
 	h.ability_level_step = maxi(1, int(_num(d, "ability_level_step", 2.0, path, data)))
 	var per: Variant = d.get("per_level", {})
@@ -365,6 +366,8 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		h.xp_unit_per_tier = int(_num(xp, "unit_per_tier", 15.0, path, data))
 		h.xp_hero_per_level = int(_num(xp, "hero_per_level", 100.0, path, data))
 		h.xp_creep_pct = int(_num(xp, "creep_percent", 100.0, path, data))
+		h.xp_falloff_pct = int(_num(xp, "level_falloff_percent", 0.0, path, data))
+		h.xp_min_pct = mini(100, int(_num(xp, "min_percent", 100.0, path, data)))
 	var revive: Variant = d.get("revive", {})
 	if revive is Dictionary:
 		h.revive_cost_pct = int(_num(revive, "cost_percent", 40.0, path, data))
@@ -524,8 +527,9 @@ static func _validate_refs(data: GameData) -> void:
 		for ab in all:
 			if not data.abilities.has(ab):
 				data.errors.append("hero '%s': unknown ability '%s'" % [h.id, ab])
-		if h.xp_table.is_empty():
-			data.errors.append("hero '%s': xp.table must not be empty" % h.id)
+		if h.xp_table.size() < h.max_level - 1:
+			data.errors.append("hero '%s': xp.table needs %d entries (one per level above 1 up to max_level %d)" % [
+				h.id, h.max_level - 1, h.max_level])
 	for a: GameData.AbilityDef in data.abilities.values():
 		for f in a.effects:
 			if (f.type == "summon" or f.type == "spawn_eggs") and not data.units.has(f.unit):

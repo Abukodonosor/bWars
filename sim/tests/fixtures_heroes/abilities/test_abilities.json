@@ -12,7 +12,7 @@
     "cooldown": 5, "mana": 30, "max_level": 3, "autocast": true,
     "effects": [ { "type": "heal", "amount": 60, "amount_per_level": 40 } ] },
   { "id": "test_ult", "kind": "target", "target": "self", "ultimate": true, "radius": 6.0, "cast_time": 0.2,
-    "channel_time": 2, "channel_interval": 1, "cooldown": 60, "mana": 100, "max_level": 1,
+    "channel_time": 2, "channel_interval": 1, "cooldown": 60, "mana": 100, "max_level": 3,
     "effects": [
       { "type": "stat_mod", "stat": "attack_speed", "mul": 1.5, "duration": 10, "affects": "ally" },
       { "type": "summon", "unit": "test_brood", "count": 2, "duration": 20, "channel": true }

@@ -449,6 +449,14 @@ class CrossRefChecker:
         aura = self.ref(ent, "aura", "ability", ent.obj["aura"])
         if aura and aura.obj.get("kind") != "aura":
             self.error(ent, f"aura: ability {aura.id!r} has kind {aura.obj.get('kind')!r}, expected 'aura'")
+        xp = ent.obj.get("xp", {})
+        table = xp.get("table")
+        max_level = ent.obj.get("max_level", 10)
+        if table is not None:
+            if len(table) < max_level - 1:
+                self.error(ent, f"xp.table: needs {max_level - 1} entries for max_level {max_level}, has {len(table)}")
+            if any(b <= a for a, b in zip(table, table[1:])):
+                self.error(ent, "xp.table: totals must strictly increase")
         # The bar and the learn rules assume 3 regular abilities and the ultimate last.
         for i, aid in enumerate(ent.obj["abilities"]):
             ab = self.index["ability"].get(aid)

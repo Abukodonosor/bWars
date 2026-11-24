@@ -9,7 +9,13 @@ Client files: `client/scripts/ui/ability_bar.gd`, `client/scripts/ui/hero_panel.
   `base_stats`), so training, combat, selection and models need no special case, and as a `HeroDef`
   (`per_level` growth, `xp`, `revive`, `max_level`, `ultimate_level`, `ability_level_step`).
   `abilities` = 3 regular + the ultimate last; `aura` is innate and ranks up every `ability_level_step` levels.
-  Rank n of a regular ability needs hero level `1 + step*(n-1)` (1/3/5); the ultimate needs `ultimate_level` (6).
+  Heroes level 1 to 10 (`max_level`), one skill point per level (10 in total). Rank n of a regular ability
+  needs hero level `1 + step*(n-1)` (1/3/5, 3 ranks each); ultimate rank n needs `ultimate_level + step*(n-1)`
+  (6/8/10, 3 ranks). That is 12 ranks for 10 points, so every build skips two ranks: the choice is the point.
+  XP: `xp.table` holds the total XP for each level 2..10 (WC3 curve 200, 500, 900 ... 5400; each step costs
+  100 more). Kill XP is split between the killer's heroes in `xp.radius`; creeps give `creep_percent`; and
+  `level_falloff_percent` removes that much per level the hero is above the victim (unit level = its `level`
+  field, else tier), floored at `min_percent`, so a level 10 hero cannot farm small creeps.
 - **Ability** (`data/abilities/*.json`). Cast types:
 
   | data | cast type |

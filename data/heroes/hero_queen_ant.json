@@ -9,7 +9,7 @@
   },
   "build_time": 55,
   "supply": 4,
-  "max_level": 6,
+  "max_level": 10,
   "base_stats": {
     "hp": 650,
     "mana": 300,
@@ -50,13 +50,19 @@
       500,
       900,
       1400,
-      2000
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
     ],
     "radius": 12.0,
     "unit_base": 10,
     "unit_per_tier": 15,
     "hero_per_level": 100,
-    "creep_percent": 120
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
   },
   "revive": {
     "cost_percent": 40,

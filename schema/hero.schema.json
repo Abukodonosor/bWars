@@ -17,7 +17,7 @@
       "description": "Supply this hero USES, like unit.supply. Sim default 1.",
       "$ref": "common.schema.json#/$defs/non_negative_int"
     },
-    "max_level": { "description": "Level cap. Sim default 6.", "type": "integer", "minimum": 1, "maximum": 100 },
+    "max_level": { "description": "Level cap. Sim default 10.", "type": "integer", "minimum": 1, "maximum": 100 },
     "ultimate_level": { "description": "Hero level needed for the ultimate. Sim default 6.", "type": "integer", "minimum": 1, "maximum": 100 },
     "ability_level_step": { "description": "Hero levels between ability ranks. Sim default 2.", "type": "integer", "minimum": 1, "maximum": 10 },
     "radius": { "description": "Footprint radius in world units. Sim default 0.8.", "$ref": "common.schema.json#/$defs/positive_number" },
@@ -63,7 +63,7 @@
       "additionalProperties": false,
       "properties": {
         "table": {
-          "description": "Total XP needed for level 2, 3, ... (one entry per level above 1).",
+          "description": "Total XP needed for level 2, 3, ... (at least max_level - 1 entries, increasing).",
           "type": "array",
           "items": { "$ref": "common.schema.json#/$defs/positive_int" },
           "minItems": 1
@@ -72,7 +72,15 @@
         "unit_base": { "$ref": "common.schema.json#/$defs/non_negative_int" },
         "unit_per_tier": { "$ref": "common.schema.json#/$defs/non_negative_int" },
         "hero_per_level": { "$ref": "common.schema.json#/$defs/non_negative_int" },
-        "creep_percent": { "$ref": "common.schema.json#/$defs/non_negative_int" }
+        "creep_percent": { "$ref": "common.schema.json#/$defs/non_negative_int" },
+        "level_falloff_percent": {
+          "description": "Kill XP drops this percent per level the hero is above the victim (unit level = its level field, else tier; hero = its level).",
+          "$ref": "common.schema.json#/$defs/non_negative_int"
+        },
+        "min_percent": {
+          "description": "Floor for the falloff, in percent of full XP.",
+          "$ref": "common.schema.json#/$defs/non_negative_int"
+        }
       }
     },
     "revive": {

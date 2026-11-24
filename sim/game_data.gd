@@ -58,6 +58,8 @@ class UnitDef:
 	## Resource ids this unit may gather; empty means any.
 	var gather_resources: Array[String] = []
 	var tier: int = 1
+	## Level for hero XP falloff (data "level", default = tier); creeps set it.
+	var level: int = 1
 	## Mana pool and regen in milli-mana per tick (abilities.gd keeps mana in milli).
 	var mana: int = 0
 	var mana_regen_milli: int = 0
@@ -249,6 +251,10 @@ class HeroDef:
 	var xp_hero_per_level: int = 100
 	## Neutral creep kills give this percent of the normal XP.
 	var xp_creep_pct: int = 100
+	## Level-difference scaling: XP drops this percent per level the hero is
+	## above the victim, down to xp_min_pct (so maxed heroes cannot farm creeps).
+	var xp_falloff_pct: int = 0
+	var xp_min_pct: int = 100
 	## Revive at an altar: percent of the hero cost and time, growing per level.
 	var revive_cost_pct: int = 40
 	var revive_cost_per_level_pct: int = 10

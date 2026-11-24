@@ -277,11 +277,20 @@ class CrossReferenceTest(PackTestCase):
 
     def test_hero_xp_and_revive(self):
         hero = self.pack["heroes/queen_ant.json"]
-        hero["xp"] = {"table": [200, 500], "radius": 12}
+        hero["xp"] = {"table": [200, 500, 900, 1400, 2000, 2700, 3500, 4400, 5400], "radius": 12,
+                      "level_falloff_percent": 10, "min_percent": 20}
         hero["revive"] = {"cost_percent": 40, "time": 20}
         self.assertValid()
         hero["xp"]["table"] = []
         self.assertError("xp.table")
+
+    def test_hero_xp_table_covers_max_level(self):
+        hero = self.pack["heroes/queen_ant.json"]
+        hero["max_level"] = 10
+        hero["xp"] = {"table": [200, 500, 900]}
+        self.assertError("needs 9 entries for max_level 10")
+        hero["xp"]["table"] = [200, 500, 400, 1400, 2000, 2700, 3500, 4400, 5400]
+        self.assertError("must strictly increase")
 
     def test_unknown_faction(self):
         self.unit("ant_worker")["faction"] = "termites"

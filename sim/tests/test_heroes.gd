@@ -64,6 +64,56 @@ func test_learn_rules() -> void:
 	check_eq(w.abilities.level_of(q, "test_nuke"), 3, "rank 3 at level 5+")
 	check_eq(w.abilities.level_of(q, "test_ult"), 1, "ultimate at 6")
 	check_eq(w.heroes.record_of(q).points, 2, "6 points - 4 spent")
+	w.issue(Command.learn(w.tick, 0, q.id, "test_ult"))
+	w.step()
+	check(H.events_of(w, "rejected").any(func(e) -> bool: return e["reason"] == "requires hero level 8"),
+		"ultimate rank 2 needs level 8")
+	w.heroes.add_xp(q, 1900)  # level 8
+	w.issue(Command.learn(w.tick, 0, q.id, "test_ult"))
+	w.step()
+	check_eq(w.abilities.level_of(q, "test_ult"), 2, "ultimate rank 2 at 8")
+
+
+## Ten levels give ten points: 3 regular abilities x 3 ranks + 3 ultimate ranks
+## is 12, so a maxed hero still has to pick which two ranks to skip.
+func test_ten_levels_ten_points() -> void:
+	var w := H.hero_world()
+	var q := _queen(w)
+	w.heroes.add_xp(q, 3200)
+	var r = w.heroes.record_of(q)
+	check_eq(r.level, 10, "level 10")
+	check_eq(r.points, 10, "one point per level")
+	check_eq(w.heroes.xp_to_next(r), -1, "no next level")
+	var spent := 0
+	for ab in ["test_ult", "test_ult", "test_ult", "test_nuke", "test_nuke", "test_nuke",
+			"test_heal", "test_heal", "test_heal", "test_lay_eggs", "test_lay_eggs"]:
+		if w.heroes.learn_error(q, ab).is_empty():
+			w.heroes.learn(q, ab)
+			spent += 1
+	check_eq(spent, 10, "all ten points spendable")
+	check_eq(w.abilities.level_of(q, "test_ult"), 3, "ultimate ranks at 6, 8, 10")
+	check_eq(w.heroes.learn_error(q, "test_lay_eggs"), "no skill points", "then out of points")
+
+
+func test_xp_falls_off_with_level_difference() -> void:
+	var data := H.hero_data()
+	var h = data.heroes[QUEEN]
+	var Heroes = load("res://sim/heroes.gd")
+	check_eq(Heroes.xp_scale_pct(h, 1, 1), 100, "same level: full")
+	check_eq(Heroes.xp_scale_pct(h, 1, 3), 100, "below the victim: full, never a bonus")
+	check_eq(Heroes.xp_scale_pct(h, 3, 1), 60, "two levels above: -20% each")
+	check_eq(Heroes.xp_scale_pct(h, 9, 1), 30, "floored at min_percent")
+	var w := H.hero_world()
+	var q := _queen(w)
+	w.heroes.add_xp(q, 450)  # level 4
+	var before: int = w.heroes.record_of(q).xp
+	var victim := w.spawn_unit("ant_worker", 1, H.at(1, 1))
+	victim.hp = 1
+	var killer := w.spawn_unit("ant_soldier", 0, H.at(1, 2))
+	w.issue(Command.attack(0, 0, [killer.id] as Array[int], victim.id))
+	H.step_until(w, "died")
+	# Worker tier 1 = level 1; hero level 4 is 3 above: 20 xp * 40%.
+	check_eq(w.heroes.record_of(q).xp - before, 8, "falloff applied to a real kill")
 
 
 func test_kill_xp_shares_and_creeps() -> void:
@@ -105,7 +155,8 @@ func test_level_up_grows_stats() -> void:
 	check_eq(w._armor(q), 2 + 1 + 2, "armor 2 + 2 * 0.5, plus own aura rank 2 (+2)")
 	check_eq(w.heroes.aura_level(q), 2, "aura ranks up at level 3")
 	w.heroes.add_xp(q, 100000)
-	check_eq(r.level, 6, "capped at max level")
+	check_eq(r.level, 10, "capped at max level 10")
+	check_eq(w.max_hp(q), 500 + 9 * 50, "growth applies all the way to 10")
 
 
 func test_level_up_event_from_kill() -> void:

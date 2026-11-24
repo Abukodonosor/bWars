@@ -8,19 +8,21 @@
   "radius": 5.0,
   "cooldown": 160,
   "mana": 225,
-  "max_level": 1,
+  "max_level": 3,
   "effects": [
     {
       "type": "stat_mod",
       "stat": "speed",
       "mul": 0.4,
       "duration": 12,
-      "affects": "enemy"
+      "affects": "enemy",
+      "duration_per_level": 2
     },
     {
       "type": "root",
       "duration": 2,
-      "affects": "enemy"
+      "affects": "enemy",
+      "duration_per_level": 0.5
     },
     {
       "type": "reveal",
@@ -34,5 +36,7 @@
       "condition": "idle"
     }
   ],
-  "cast_time": 0.6
+  "cast_time": 0.6,
+  "cooldown_per_level": -15,
+  "description": "Ultimate (ranks at hero levels 6, 8, 10). A great web over an area: enemies are rooted, then slowed for a long time while allies lie in ambush. Higher ranks hold longer."
 }
