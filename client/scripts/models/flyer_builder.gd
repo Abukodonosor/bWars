@@ -49,6 +49,7 @@ static func bee(spec: Dictionary, team: Color) -> Node3D:
 	var rig := root as Rig
 	rig.mesh = SkinB.instance(tmpl, root, mats)
 	rig.skeleton = rig.mesh.get_parent() as Skeleton3D
+	rig.set_meta("template", tmpl)
 	Insects.apply_rig(rig, tmpl.rig)
 	rig.flying = true
 	rig.flap_amp = FLAP_AMP

@@ -500,6 +500,7 @@ static func _instance(spec: Dictionary, tmpl: Dictionary, mats: Dictionary) -> N
 	var rig := root as Rig
 	rig.mesh = SkinB.instance(tmpl, root, mats)
 	rig.skeleton = rig.mesh.get_parent() as Skeleton3D
+	rig.set_meta("template", tmpl)
 	apply_rig(rig, tmpl.rig)
 	return root
 

@@ -1,6 +1,14 @@
-## Mirrors sim entities as 3D nodes: one model (via ModelFactory) plus a
-## selection ring per entity, positions interpolated between sim ticks.
-## Read-only with respect to the sim.
+## Mirrors sim entities as 3D nodes: one model (via ModelFactory) per entity,
+## positions and facing interpolated between sim ticks (rendering runs at the
+## display rate, the sim at its tick rate). Read-only with respect to the sim.
+##
+## Scaling to big armies (see render_settings.gd for the budgets):
+##  * unit LOD: only near, on-screen units within the animated budget pose
+##    every frame; the next band poses at half rate; far units freeze and are
+##    drawn as instanced statues (one MultiMesh per unit type and team);
+##    off-screen units stop processing. Shadows are capped to near units.
+##  * selection rings are one MultiMesh per ring colour, not a mesh per unit.
+##  * buffers are reused, so a steady frame allocates nothing here.
 extends Node3D
 
 const World = preload("res://sim/world.gd")
@@ -8,6 +16,12 @@ const Entity = preload("res://sim/entity.gd")
 const GameData = preload("res://sim/game_data.gd")
 const Fixed = preload("res://sim/fixed.gd")
 const ModelFactory = preload("res://scripts/model_factory.gd")
+const RenderSettings = preload("res://scripts/render_settings.gd")
+const PerfStats = preload("res://scripts/perf_stats.gd")
+
+## Unit LOD is re-ranked every this many frames (cheap enough, and LOD
+## changes every few frames are not visible).
+const LOD_EVERY := 4
 
 const PLAYER_COLORS: Array[Color] = [Color("d8432b"), Color("7b4fd6"), Color("e0b02a"), Color("2fa5c9")]
 const RING_OWN := Color("4dff5e")
@@ -38,7 +52,20 @@ var _last_sync_usec := 0
 var _warm_queue: Variant = null
 ## id -> sim position before the last step.
 var _prev: Dictionary = {}
-var _ring_materials: Dictionary = {}
+## Reused per frame (no allocations in the steady state).
+var _live: Dictionary = {}
+var _selected: Dictionary = {}
+## Ring colour -> MultiMeshInstance3D, and how many are used this frame.
+var _rings: Dictionary = {}
+var _ring_used: Dictionary = {}
+static var _ring_mesh: TorusMesh
+## LOD bookkeeping.
+var _frame := 0
+var _lod_order: Array = []          ## [distance, id] pairs, reused
+var _statue_rigs: Array[Node3D] = []
+## Statue mesh -> MultiMeshInstance3D, and instances used this frame.
+var _statues: Dictionary = {}
+var _statue_used: Dictionary = {}
 
 
 static func player_color(owner: int) -> Color:
@@ -57,6 +84,7 @@ static func ground_y(x: float, z: float) -> float:
 
 ## Call right before world.step().
 func snapshot() -> void:
+	PerfStats.sim_begin()
 	_prev.clear()
 	for e in world.entities():
 		_prev[e.id] = e.position
@@ -67,9 +95,15 @@ func sync(alpha: float, selected: Array[int]) -> void:
 	var now := Time.get_ticks_usec()
 	var dt := clampf((now - _last_sync_usec) / 1e6, 0.0, 0.1) if _last_sync_usec > 0 else 0.0
 	_last_sync_usec = now
-	var live := {}
+	_live.clear()
+	_selected.clear()
+	for id in selected:
+		_selected[id] = true
+	for key in _ring_used:
+		_ring_used[key] = 0
+	var units := 0
 	for e in world.entities():
-		live[e.id] = true
+		_live[e.id] = true
 		var v: Dictionary = _views.get(e.id, {})
 		if v.is_empty():
 			v = _create(e)
@@ -80,17 +114,25 @@ func sync(alpha: float, selected: Array[int]) -> void:
 		var from := to_3d(prev)
 		root.position = from.lerp(target, alpha)
 		if e.is_unit():
+			units += 1
 			_turn(e, v, root, from, target, dt)
 		root.visible = not e.hidden
-		(v["ring"] as MeshInstance3D).visible = selected.has(e.id)
+		if _selected.has(e.id) and not e.hidden:
+			_ring(v, root.position)
 		if e.kind == Entity.Kind.RESOURCE:
 			var s := 0.45 + 0.55 * clampf(e.resource_amount / 1500.0, 0.0, 1.0)
 			(v["model"] as Node3D).scale = Vector3(s, s, s)
 		elif e.kind == Entity.Kind.BUILDING:
 			_sync_building(e, v["model"])
 	for id: int in _views.keys():
-		if not live.has(id):
+		if not _live.has(id):
 			_remove(id)
+	_frame += 1
+	if _frame % LOD_EVERY == 1:
+		_update_lod()
+	_draw_statues()
+	_finish_rings()
+	PerfStats.units = units
 	_warm_next()
 
 
@@ -111,6 +153,154 @@ func _warm_next() -> void:
 	var queue: Array[String] = _warm_queue
 	if not queue.is_empty():
 		ModelFactory.warm(queue.pop_front())
+
+
+# --- unit LOD ---
+
+## Ranks on-screen units by camera distance and gives each a LOD level and
+## shadow setting (render_settings.lod_for / casts_shadow).
+func _update_lod() -> void:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var p: Dictionary = RenderSettings.current
+	_lod_order.clear()
+	_statue_rigs.clear()
+	var animated := 0
+	for id: int in _views:
+		var v: Dictionary = _views[id]
+		var rig: Node3D = v.get("rig")
+		if rig == null:
+			continue
+		var root: Node3D = v["root"]
+		if cam == null:
+			rig.call("set_lod", RenderSettings.Lod.FULL)
+			continue
+		if not root.visible or not _in_view(cam, root.position, v["radius"], v["height"]):
+			rig.call("set_lod", RenderSettings.Lod.HIDDEN)
+			continue
+		_lod_order.append([cam.global_position.distance_to(root.position), id])
+	_lod_order.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for rank in _lod_order.size():
+		var dist: float = _lod_order[rank][0]
+		var v: Dictionary = _views[_lod_order[rank][1]]
+		var rig: Node3D = v["rig"]
+		var lod := RenderSettings.lod_for(dist, rank, true, p)
+		if lod == RenderSettings.Lod.STATUE and (bool(v["air"]) or rig.call("statue_for_team") == null):
+			lod = RenderSettings.Lod.HALF   # flyers (wings) and odd models keep posing
+		rig.call("set_lod", lod)
+		var mesh: GeometryInstance3D = rig.get("mesh")
+		if mesh != null:
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON \
+					if RenderSettings.casts_shadow(dist, lod, p) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if lod == RenderSettings.Lod.STATUE:
+			_statue_rigs.append(rig)
+		else:
+			animated += 1
+	PerfStats.animated = animated
+	PerfStats.statues = _statue_rigs.size()
+
+
+## Generous frustum test: centre, top and the four footprint edges.
+static func _in_view(cam: Camera3D, p: Vector3, r: float, h: float) -> bool:
+	if cam.is_position_in_frustum(p) or cam.is_position_in_frustum(p + Vector3(0, h, 0)):
+		return true
+	for o in [Vector3(r, 0, 0), Vector3(-r, 0, 0), Vector3(0, 0, r), Vector3(0, 0, -r)]:
+		if cam.is_position_in_frustum(p + o):
+			return true
+	return false
+
+
+## Fills one MultiMesh per (unit type, team) with the frozen far units.
+func _draw_statues() -> void:
+	for key in _statue_used:
+		_statue_used[key] = 0
+	for rig in _statue_rigs:
+		if not is_instance_valid(rig) or rig.get("lod") != RenderSettings.Lod.STATUE:
+			continue
+		var mesh: ArrayMesh = rig.call("statue_for_team")
+		var mmi: MultiMeshInstance3D = _statues.get(mesh)
+		if mmi == null:
+			mmi = MultiMeshInstance3D.new()
+			mmi.name = "Statues"
+			mmi.set_meta("statues", true)
+			mmi.multimesh = MultiMesh.new()
+			mmi.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+			mmi.multimesh.mesh = mesh
+			add_child(mmi)
+			_statues[mesh] = mmi
+			_statue_used[mesh] = 0
+		var n: int = _statue_used[mesh]
+		var mm := mmi.multimesh
+		_ensure_capacity(mm, n + 1)
+		mm.set_instance_transform(n, rig.global_transform)
+		_statue_used[mesh] = n + 1
+	var shadows: bool = RenderSettings.current.far_shadows
+	for mesh in _statues:
+		var mmi: MultiMeshInstance3D = _statues[mesh]
+		mmi.multimesh.visible_instance_count = _statue_used[mesh]
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+# --- selection rings (batched) ---
+
+func _ring(v: Dictionary, at: Vector3) -> void:
+	var color: Color = v["ring_color"]
+	var mmi: MultiMeshInstance3D = _rings.get(color)
+	if mmi == null:
+		mmi = _make_ring_batch(color)
+		_rings[color] = mmi
+		_ring_used[color] = 0
+	var n: int = _ring_used[color]
+	var mm := mmi.multimesh
+	_ensure_capacity(mm, n + 1)
+	var r: float = maxf(v["radius"], 0.35) * 1.15
+	mm.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(r, r * 0.15, r)), at + Vector3(0, 0.04, 0)))
+	_ring_used[color] = n + 1
+
+
+## Grows a MultiMesh without losing the instances already written this frame
+## (changing instance_count clears the buffer). Allocates only when growing.
+static func _ensure_capacity(mm: MultiMesh, needed: int) -> void:
+	if needed <= mm.instance_count:
+		return
+	var old := mm.buffer
+	mm.instance_count = maxi(16, maxi(needed, mm.instance_count * 2))
+	if old.is_empty():
+		return
+	var grown := mm.buffer
+	for i in old.size():
+		grown[i] = old[i]
+	mm.buffer = grown
+
+
+func _finish_rings() -> void:
+	for color in _rings:
+		(_rings[color] as MultiMeshInstance3D).multimesh.visible_instance_count = _ring_used[color]
+
+
+func _make_ring_batch(color: Color) -> MultiMeshInstance3D:
+	if _ring_mesh == null:
+		# Unit radius 1 (scaled per unit), thin band.
+		_ring_mesh = TorusMesh.new()
+		_ring_mesh.inner_radius = 1.0
+		_ring_mesh.outer_radius = 1.12
+		_ring_mesh.rings = 48
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "Rings"
+	mmi.set_meta("rings", true)
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mmi.multimesh = MultiMesh.new()
+	mmi.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	mmi.multimesh.mesh = _ring_mesh
+	mmi.multimesh.instance_count = 16
+	mmi.multimesh.visible_instance_count = 0
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.emission_enabled = true
+	mat.emission = color
+	mmi.material_override = mat
+	add_child(mmi)
+	return mmi
 
 
 ## Construction stage and damage state from the sim. Models without the
@@ -188,7 +378,6 @@ func _remove(id: int) -> void:
 		root.queue_free()
 		return
 	_dying.erase(id)
-	(v["ring"] as MeshInstance3D).visible = false
 	var rig := animated_model(v["model"])
 	if rig == null or not rig.has_method("die"):
 		root.queue_free()
@@ -248,37 +437,14 @@ func _create(e: Entity) -> Dictionary:
 			category = ModelFactory.Category.BUILDING
 	var model := ModelFactory.create(e.type_id, category, player_color(e.owner), radius, worker, hover)
 	root.add_child(model)
-	var ring := _make_ring(radius, _ring_color(e))
-	root.add_child(ring)
 	add_child(root)
-	return {"root": root, "model": model, "ring": ring, "height": ModelFactory.model_height(model)}
+	var anim := animated_model(model)
+	var rig: Node3D = anim if anim != null and anim.has_method("set_lod") else null
+	return {"root": root, "model": model, "height": ModelFactory.model_height(model), "radius": radius,
+		"ring_color": _ring_color(e), "rig": rig, "air": hover > 0.0}
 
 
 func _ring_color(e: Entity) -> Color:
 	if e.owner == local_player:
 		return RING_OWN
 	return RING_NEUTRAL if e.owner < 0 else RING_ENEMY
-
-
-func _make_ring(radius: float, color: Color) -> MeshInstance3D:
-	var ring := MeshInstance3D.new()
-	ring.name = "Ring"
-	var torus := TorusMesh.new()
-	var r := maxf(radius, 0.35) * 1.15
-	torus.inner_radius = r
-	torus.outer_radius = r + clampf(r * 0.12, 0.06, 0.22)
-	torus.rings = 48
-	ring.mesh = torus
-	ring.scale = Vector3(1, 0.15, 1)
-	ring.position.y = 0.04
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if not _ring_materials.has(color):
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = color
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.emission_enabled = true
-		mat.emission = color
-		_ring_materials[color] = mat
-	ring.material_override = _ring_materials[color]
-	ring.visible = false
-	return ring
