@@ -6,6 +6,7 @@
 ## Launch options (the editor's "Play from here" uses the same flags):
 ##   godot --path client -- --map=<map.json> --you=<faction> --ai=<faction>
 ##         [--focus=x,y] [--sandbox] [--seed=N] [--no-ai]
+##         [--speed=slow|normal|fast|faster]  (default: user://settings.cfg, else faster)
 ## Player 0 is you, player 1 the AI. Without --map the game opens
 ## maps/twin_hollows.json in sandbox mode, or the built-in demo base if no map
 ## is found (--demo forces it).
@@ -40,7 +41,8 @@ const FIXTURE_DIR := "res://sim/tests/fixtures"
 const DEFAULT_MAP := "../maps/twin_hollows.json"
 const AI_PLAYER := 1
 const MATCH_SEED := 1
-const TICK_SECONDS := 1.0 / Fixed.TICK_RATE
+const GameSpeed = preload("res://sim/game_speed.gd")
+const Settings = preload("res://scripts/settings.gd")
 const LOCAL_PLAYER := 0
 const MAP_HALF := 60.0
 const BASES: Array[Vector2] = [Vector2(-30, -22), Vector2(30, 22)]
@@ -59,7 +61,11 @@ var world: World
 var selection: Selection
 ## Parsed launch options; see the header.
 var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": false,
-	"seed": MATCH_SEED, "no-ai": false, "demo": false}
+	"seed": MATCH_SEED, "no-ai": false, "demo": false, "speed": ""}
+## Game speed (GameSpeed.Speed) and the real seconds between sim ticks. The
+## sim steps at a fixed rate from an accumulator, independent of frame rate.
+var game_speed: int = GameSpeed.DEFAULT
+var tick_seconds := GameSpeed.tick_seconds(GameSpeed.DEFAULT)
 ## The loaded map, or null in demo mode.
 var map: MapData
 var ai: SkirmishAI
@@ -91,6 +97,8 @@ var stats := {"killed": 0, "lost": 0, "razed": 0}
 
 func _ready() -> void:
 	_parse_args()
+	var speed := Settings.load_speed() if str(opts["speed"]).is_empty() else GameSpeed.from_name(str(opts["speed"]))
+	set_game_speed(speed, false)
 	var data := _load_data()
 	var start_focus := Vector3(BASES[LOCAL_PLAYER].x, 0, BASES[LOCAL_PLAYER].y + 3)
 	var map_path := _map_path()
@@ -253,17 +261,26 @@ func _process(delta: float) -> void:
 	_accumulator += delta
 	# Cap catch-up so a long hitch does not freeze the game simulating backlog.
 	var steps := 0
-	while _accumulator >= TICK_SECONDS and steps < 5:
+	while _accumulator >= tick_seconds and steps < 5:
 		_step_sim()
-		_accumulator -= TICK_SECONDS
+		_accumulator -= tick_seconds
 		steps += 1
 	if steps == 5:
 		_accumulator = 0.0
 	selection.prune()
-	views.sync(_accumulator / TICK_SECONDS, selection.ids)
+	views.sync(_accumulator / tick_seconds, selection.ids)
 	order_lines.selected = selection.ids
 	if not placing.is_empty():
 		_update_ghost(get_viewport().get_mouse_position())
+
+
+## Changes how fast game time runs (not what happens: the sim tick is fixed),
+## and remembers it in user://settings.cfg when `persist`.
+func set_game_speed(speed: int, persist: bool = true) -> void:
+	game_speed = clampi(speed, 0, GameSpeed.NAMES.size() - 1)
+	tick_seconds = GameSpeed.tick_seconds(game_speed)
+	if persist:
+		Settings.save_speed(game_speed)
 
 
 # --- Data and match setup ---
