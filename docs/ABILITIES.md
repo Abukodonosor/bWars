@@ -41,7 +41,7 @@ Client files: `client/scripts/ui/ability_bar.gd`, `client/scripts/ui/hero_panel.
 | `Command.learn(tick, player, hero_id, ability)` | Spend a skill point |
 | `Command.autocast(tick, player, ids, ability, on)` | Switch autocast |
 | `Command.revive(tick, player, altar_id, hero_type)` | Revive a dead hero (pays now) |
-| `Command.hold(tick, player, ids, shift)` | Hold position |
+| `Command.hold(tick, player, ids, shift)` | Hold position (Agent I) |
 | `Command.patrol(tick, player, ids, pos, shift)` | Patrol; shift while patrolling adds a waypoint |
 
 New orders: `Entity.Order.CAST`, `HOLD`, `PATROL`. A cast is an order, so any new order (move, stop) or a stun
@@ -73,11 +73,11 @@ keeps running (see `test_micro.test_stutter_step_keeps_cooldown`). When combat a
 must cancel only the pre-damage windup.
 
 ## Controls
-Order hotkeys (fixed by the user): A attack-move, S stop (X alias), M move, H hold, P patrol (shift adds
-waypoints), G gather, B build. Q W E R (T) cast from the ability bar; Ctrl+key or the "+" button learns;
+Order hotkeys (fixed by the user): A attack, S stop (X alias), M move, H hold, P patrol (shift adds
+waypoints), G gather, B build, U mutate, V burrow. Hold is Agent I's `world._hold`; patrol is `sim/micro_orders.gd`. Q W E R (T) cast from the ability bar; Ctrl+key or the "+" button learns;
 right-click a slot toggles autocast. Unit/point abilities arm targeting, which shows a range circle and an
 AoE disc; Shift keeps the cursor armed and queues casts; Esc or right-click cancels. `--smartcast` casts at
 the cursor on the hotkey. With a group selected, one ready caster (the closest) casts. Tab cycles subgroups,
 with heroes first. Right-click an enemy with many units selected to focus fire. F1 selects the hero (twice
-centres the camera). Click a fallen hero's portrait to revive at the altar. W/A/S/D stop panning the camera
-while own units are selected (arrows and screen edges still pan).
+centres the camera). Click a fallen hero's portrait to revive at the altar. The camera pans
+with arrows, screen edges and middle-mouse drag (no WASD), so letters are free for hotkeys.
