@@ -22,8 +22,17 @@ static var height_at: Callable = Callable()
 var world: World
 var local_player := 0
 
-## id -> {"root": Node3D, "ring": MeshInstance3D, "height": float}
+## Turn rate for the facing interpolation (rad/s) and how fast it eases in.
+## SC2 units snap round quickly but never pop: a capped, eased turn.
+const TURN_RATE := 9.0
+const TURN_EASE := 14.0
+
+## id -> {"root": Node3D, "ring": MeshInstance3D, "height": float, "yaw": float}
 var _views: Dictionary = {}
+## Ids the sim reported dead this step: their models play a death instead of
+## vanishing (combat_fx marks them from "died" events).
+var _dying: Dictionary = {}
+var _last_sync_usec := 0
 ## id -> sim position before the last step.
 var _prev: Dictionary = {}
 var _ring_materials: Dictionary = {}
@@ -52,6 +61,9 @@ func snapshot() -> void:
 
 ## `alpha` is the fraction of the way to the next tick; `selected` the ids to ring.
 func sync(alpha: float, selected: Array[int]) -> void:
+	var now := Time.get_ticks_usec()
+	var dt := clampf((now - _last_sync_usec) / 1e6, 0.0, 0.1) if _last_sync_usec > 0 else 0.0
+	_last_sync_usec = now
 	var live := {}
 	for e in world.entities():
 		live[e.id] = true
@@ -64,9 +76,8 @@ func sync(alpha: float, selected: Array[int]) -> void:
 		var target := to_3d(e.position)
 		var from := to_3d(prev)
 		root.position = from.lerp(target, alpha)
-		if e.is_unit() and from.distance_squared_to(target) > 0.0001:
-			# Face the walking direction (models face -Z).
-			root.rotation.y = atan2(-(target.x - from.x), -(target.z - from.z))
+		if e.is_unit():
+			_turn(e, v, root, from, target, dt)
 		root.visible = not e.hidden
 		(v["ring"] as MeshInstance3D).visible = selected.has(e.id)
 		if e.kind == Entity.Kind.RESOURCE:
@@ -78,8 +89,93 @@ func sync(alpha: float, selected: Array[int]) -> void:
 			(v["model"] as Node3D).scale = Vector3(1.0, p, 1.0)
 	for id: int in _views.keys():
 		if not live.has(id):
-			(_views[id]["root"] as Node3D).queue_free()
-			_views.erase(id)
+			_remove(id)
+
+
+## Facing from sim state: the sim's own facing when it exposes one, else the
+## movement direction of the last tick, else toward the attack target. The
+## model turns toward it at a capped rate, so path corners and retargets
+## read as turns, not pops.
+func _turn(e: Entity, v: Dictionary, root: Node3D, from: Vector3, target: Vector3, dt: float) -> void:
+	var want: Variant = sim_facing(e)
+	if want == null and from.distance_squared_to(target) > 0.000025:
+		want = atan2(-(target.x - from.x), -(target.z - from.z))
+	if want == null:
+		var t: Entity = world.get_entity(e.attack_target) if e.attack_target >= 0 else null
+		if t != null:
+			var tp := to_3d(t.position)
+			var p := root.position
+			if Vector2(tp.x - p.x, tp.z - p.z).length_squared() > 0.0001:
+				want = atan2(-(tp.x - p.x), -(tp.z - p.z))
+	var yaw: float = v.get("yaw", root.rotation.y)
+	if want != null:
+		if dt <= 0.0:
+			yaw = want
+		else:
+			var diff := wrapf(float(want) - yaw, -PI, PI)
+			var step := diff * (1.0 - exp(-TURN_EASE * dt))
+			yaw += clampf(step, -TURN_RATE * dt, TURN_RATE * dt)
+	v["yaw"] = yaw
+	root.rotation.y = yaw
+
+
+## The sim's facing for `e` as a model yaw, or null when the sim has none.
+## Accepts a `facing` angle (float radians or Fixed int, measured from +x
+## toward +y in sim space) or a direction vector, and a `velocity` vector.
+static func sim_facing(e: Entity) -> Variant:
+	var f: Variant = e.get("facing")
+	var dir := Vector2.ZERO
+	if f is float:
+		dir = Vector2(cos(f), sin(f))
+	elif f is int:
+		var a := Fixed.to_float(f)
+		dir = Vector2(cos(a), sin(a))
+	elif f is Vector2 or f is Vector2i:
+		dir = Vector2(f)
+	if dir == Vector2.ZERO:
+		var vel: Variant = e.get("velocity")
+		if vel is Vector2 or vel is Vector2i:
+			dir = Vector2(vel)
+	if dir.length_squared() < 1e-6:
+		return null
+	return atan2(-dir.x, -dir.y)
+
+
+## Marks an entity as killed this step (call before the next sync()).
+func mark_dying(id: int) -> void:
+	_dying[id] = true
+
+
+func _remove(id: int) -> void:
+	var v: Dictionary = _views[id]
+	_views.erase(id)
+	var root: Node3D = v["root"]
+	if not _dying.has(id):
+		root.queue_free()
+		return
+	_dying.erase(id)
+	(v["ring"] as MeshInstance3D).visible = false
+	var rig := animated_model(v["model"])
+	if rig == null or not rig.has_method("die"):
+		root.queue_free()
+		return
+	# The corpse stays in the world until its death animation is over.
+	var t: float = rig.call("die")
+	root.name = "Corpse_%d" % id
+	get_tree().create_timer(t).timeout.connect(root.queue_free)
+
+
+## The node with the animation API (strike/hit/die): flyers are wrapped in a
+## ground root with the model one level in.
+static func animated_model(model: Node) -> Node:
+	if model == null:
+		return null
+	if model.has_method("die") or model.has_method("strike"):
+		return model
+	for c in model.get_children():
+		if c.has_method("die") or c.has_method("strike"):
+			return c
+	return model
 
 
 ## World-space point above the entity for health bars, or null if unknown.
