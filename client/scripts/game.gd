@@ -24,6 +24,7 @@ const Placement = preload("res://scripts/placement.gd")
 const PlacementGhost = preload("res://scripts/placement_ghost.gd")
 const OrderLines = preload("res://scripts/order_lines.gd")
 const CombatFx = preload("res://scripts/combat_fx.gd")
+const CollisionOverlay = preload("res://scripts/collision_overlay.gd")
 const MapData = preload("res://sim/map_data.gd")
 const MapSetup = preload("res://sim/map_setup.gd")
 const MinimapTerrain = preload("res://editor/map/minimap.gd")
@@ -114,6 +115,11 @@ func _ready() -> void:
 	combat_fx.world = world
 	combat_fx.views = views
 	add_child(combat_fx)
+	# F9: sim collision shapes (debug).
+	var overlay := CollisionOverlay.new()
+	overlay.world = world
+	overlay.views = views
+	add_child(overlay)
 	camera_rig.focus(start_focus)
 	hud.setup(world, LOCAL_PLAYER, views, camera_rig)
 	if map != null:
