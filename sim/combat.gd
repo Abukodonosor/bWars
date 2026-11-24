@@ -28,6 +28,9 @@ const Projectile = preload("projectile.gd")
 const MELEE_LEEWAY := Fixed.SCALE / 2
 ## A homing shot chasing something faster than itself gives up after this.
 const PROJECTILE_MAX_TICKS := 10 * Fixed.TICK_RATE
+## Units busy with a low-priority target look for a threat this often
+## (staggered by id), so a big army is not an every-tick O(n^2) scan.
+const RETARGET_TICKS := 10
 
 ## The World (untyped: world.gd preloads this file). Held weakly: the World
 ## owns this object, and a strong back-reference would be a RefCounted cycle
@@ -121,7 +124,8 @@ func engage(u: Entity) -> bool:
 	var t: Entity = world.get_entity(u.attack_target)
 	if t != null and not _acquirable(u, ud, t):
 		t = null
-	if t == null or _rank(u, t) > 0:
+	var recheck: bool = t != null and _rank(u, t) > 0 and (world.tick + u.id) % RETARGET_TICKS == 0
+	if t == null or recheck:
 		var best := acquire(u, ud)
 		if best != null and (t == null or _rank(u, best) < _rank(u, t)):
 			t = best
