@@ -28,12 +28,15 @@ class ErrorCounter extends Logger:
 func _init() -> void:
 	var errors := ErrorCounter.new()
 	OS.add_logger(errors)
+	_test_lazy_loading()
 	_test_every_data_id_has_model()
 	_test_models_sit_on_ground_and_face_forward()
 	_test_air_flag()
 	_test_team_recolour()
 	_test_animation_steps()
 	_test_feet_stay_planted()
+	_test_buildings_distinct()
+	_test_building_stages()
 	_test_library_returns_null_for_unknown()
 	if errors.count > 0:
 		_fails.append("engine/script errors: %d, last: %s" % [errors.count, errors.last])
@@ -46,6 +49,17 @@ func _init() -> void:
 func _check(cond: bool, msg: String) -> void:
 	if not cond:
 		_fails.append(msg)
+
+
+## Must run first: building one ant loads only that model's script.
+func _test_lazy_loading() -> void:
+	_check(Registry.loaded_scripts().is_empty(), "registry preloaded scripts: %s" % Registry.loaded_scripts())
+	var n := Registry.build("ant_worker", Color.RED)
+	n.free()
+	var loaded := Registry.loaded_scripts()
+	_check(loaded.size() == 1 and loaded[0].ends_with("units/ant_worker.gd"), "ant_worker loaded more: %s" % loaded)
+	for path in loaded:
+		_check(not path.contains("spider") and not path.contains("bee"), "ant build loaded %s" % path)
 
 
 func _test_every_data_id_has_model() -> void:
@@ -170,6 +184,35 @@ func _test_feet_stay_planted() -> void:
 	for leg in legs:
 		_check(absf(leg.foot.y) < 0.01, "foot left in the air after stopping (y %.3f)" % leg.foot.y)
 	n.free()
+
+
+## Every building type has its own silhouette: no two share the same
+## bounding box shape (size rounded to 5 cm).
+func _test_buildings_distinct() -> void:
+	var seen := {}
+	for id: String in Registry.BUILDINGS:
+		var n := Registry.build(id, Color.RED)
+		var box := _aabb(n, Transform3D.IDENTITY)
+		var key := "%d_%d_%d" % [roundi(box.size.x * 20), roundi(box.size.y * 20), roundi(box.size.z * 20)]
+		_check(not seen.has(key), "%s has the same silhouette box as %s" % [id, seen.get(key, "")])
+		seen[key] = id
+		n.free()
+
+
+func _test_building_stages() -> void:
+	for id in ["ant_hive", "spider_nest", "ant_chitin_forge", "bee_hive"]:
+		var n := Registry.build(id, Color.RED)
+		_check(n.has_method("set_construction") and n.has_method("set_damage"), "%s lacks stage API" % id)
+		var scaffold := n.find_child("Scaffold", false, false) as Node3D
+		var body := n.find_child("Body", false, false) as Node3D
+		_check(scaffold != null and scaffold.get_child_count() > 0, "%s has no scaffold" % id)
+		n.call("set_construction", 0.1)
+		_check(scaffold.visible and body.scale.y < 0.3, "%s scaffold stage wrong" % id)
+		n.call("set_construction", 1.0)
+		_check(not scaffold.visible and is_equal_approx(body.scale.y, 1.0), "%s not finished at 1.0" % id)
+		n.call("set_damage", 0.8)
+		_check(is_equal_approx(n.call("damage"), 0.8), "%s damage not stored" % id)
+		n.free()
 
 
 func _test_library_returns_null_for_unknown() -> void:

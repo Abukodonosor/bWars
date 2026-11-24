@@ -34,7 +34,7 @@ uniform float emission_energy = 0.0;
 // Fresnel-driven emission, for crystals and glowing eyes.
 uniform float fresnel_glow = 0.0;
 // Cuticle micro-relief: pits (punctation) and fine striae, as normal detail.
-uniform float pitting : hint_range(0.0, 1.0) = 0.25;
+uniform float pitting : hint_range(0.0, 1.0) = 0.0;
 uniform float pit_scale = 60.0;
 uniform float striae : hint_range(0.0, 1.0) = 0.0;
 uniform float striae_freq = 90.0;
@@ -56,6 +56,8 @@ uniform bool skinned = false;
 
 instance uniform float hit_flash = 0.0;
 instance uniform float dissolve = 0.0;
+// Buildings: 0..1 battle damage (cracks, soot, embers in the cracks).
+instance uniform float damage = 0.0;
 
 varying vec3 local_pos;
 varying vec3 world_normal;
@@ -97,6 +99,28 @@ vec4 cells(vec3 p) {
 	return vec4(best_c, sqrt(best));
 }
 
+// F2 - F1 of a jittered grid: near 0 on the borders between cells (cracks).
+float cell_edge(vec3 p) {
+	vec3 i = floor(p);
+	vec3 f = fract(p);
+	float f1 = 8.0;
+	float f2 = 8.0;
+	for (int z = -1; z <= 1; z++)
+	for (int y = -1; y <= 1; y++)
+	for (int x = -1; x <= 1; x++) {
+		vec3 g = vec3(float(x), float(y), float(z));
+		vec3 o = vec3(hash(i + g), hash(i + g + 17.1), hash(i + g + 31.7)) * 0.8 + 0.1;
+		float d = length(g + o - f);
+		if (d < f1) {
+			f2 = f1;
+			f1 = d;
+		} else if (d < f2) {
+			f2 = d;
+		}
+	}
+	return f2 - f1;
+}
+
 void vertex() {
 	local_pos = skinned ? CUSTOM0.xyz : VERTEX;
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -129,10 +153,12 @@ void fragment() {
 		vec3 p = local_pos * pit_scale;
 		vec4 c = cells(p);
 		// A pit is a shallow dimple around each cell centre.
-		float pit = 1.0 - smoothstep(0.0, 0.32, c.w);
-		vec3 tilt = to_view * (-c.xyz) * pit * pitting * 1.6;
+		float pit = 1.0 - smoothstep(0.05, 0.42, c.w);
+		vec3 tilt = to_view * (-c.xyz) * pit * pitting * 1.4;
 		nrm = normalize(nrm + tilt - NORMAL * dot(tilt, NORMAL));
-		col *= 1.0 - pit * pitting * 0.25;
+		// Fade the pits out with distance: sub-pixel dimples only shimmer.
+		float near = 1.0 - smoothstep(12.0, 40.0, length(VERTEX));
+		col *= 1.0 - pit * pitting * 0.12 * near;
 		rough_mod += pit * pitting * 0.6;
 	}
 	if (striae > 0.0) {
@@ -151,6 +177,18 @@ void fragment() {
 	}
 	NORMAL = nrm;
 
+	vec3 ember = vec3(0.0);
+	if (damage > 0.0) {
+		// Cracks along cell borders appear in patches as damage grows.
+		float edge = cell_edge(local_pos * 2.2);
+		float patch = vnoise(local_pos * 1.3 + 7.0);
+		float crack = (1.0 - smoothstep(0.02, 0.07, edge)) * smoothstep(patch - 0.1, patch + 0.1, damage * 1.2);
+		float soot = smoothstep(0.35, 0.85, vnoise(local_pos * 1.1 + 3.0) + damage * 0.5) * damage;
+		col = mix(col, col * 0.35, soot * 0.6);
+		col *= 1.0 - crack * 0.8;
+		ember = vec3(1.0, 0.35, 0.06) * crack * smoothstep(0.6, 1.0, damage) * 1.5;
+	}
+
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
 	vec3 emit = emission_color.rgb * (emission_energy + fres * fresnel_glow);
 	if (fuzz > 0.0) {
@@ -159,7 +197,7 @@ void fragment() {
 		col = mix(col, col * 0.75 + fuzz_color.rgb * 0.25, fuzz * 0.5);
 		emit += fuzz_color.rgb * v * fuzz * 0.12 * up;
 	}
-	emit += vec3(1.0, 0.92, 0.85) * hit_flash * 1.4;
+	emit += vec3(1.0, 0.85, 0.7) * hit_flash * 0.45 + ember;
 
 	ALBEDO = col;
 	ROUGHNESS = clamp(roughness * (0.8 + 0.4 * n) * rough_mod + fuzz * 0.5, 0.04, 1.0);

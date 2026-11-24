@@ -84,12 +84,23 @@ func sync(alpha: float, selected: Array[int]) -> void:
 			var s := 0.45 + 0.55 * clampf(e.resource_amount / 1500.0, 0.0, 1.0)
 			(v["model"] as Node3D).scale = Vector3(s, s, s)
 		elif e.kind == Entity.Kind.BUILDING:
-			# Sites rise out of the ground as construction progresses.
-			var p := 1.0 if not e.constructing else 0.2 + 0.8 * float(e.build_progress) / maxi(e.build_total, 1)
-			(v["model"] as Node3D).scale = Vector3(1.0, p, 1.0)
+			_sync_building(e, v["model"])
 	for id: int in _views.keys():
 		if not live.has(id):
 			_remove(id)
+
+
+## Construction stage and damage state from the sim. Models without the
+## stage API just rise out of the ground.
+func _sync_building(e: Entity, model: Node3D) -> void:
+	var p := 1.0 if not e.constructing else float(e.build_progress) / maxi(e.build_total, 1)
+	if not model.has_method("set_construction"):
+		model.scale = Vector3(1.0, 0.2 + 0.8 * p, 1.0)
+		return
+	model.call("set_construction", p)
+	var bd = world.data.buildings.get(e.type_id)
+	if bd != null and bd.hp > 0 and not e.constructing:
+		model.call("set_damage", 1.0 - clampf(float(e.hp) / bd.hp, 0.0, 1.0))
 
 
 ## Facing from sim state: the sim's own facing when it exposes one, else the

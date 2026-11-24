@@ -162,7 +162,9 @@ static func loft(spine: PackedVector3Array, rx: PackedFloat32Array, ry: PackedFl
 		else:
 			t = pts[i + 1] - pts[i - 1]
 		t = t.normalized()
-		var h := t.cross(Vector3.UP).normalized()
+		# Level sections; a near-vertical spine (towers) uses a fixed ref instead.
+		var ref := Vector3.UP if absf(t.dot(Vector3.UP)) < 0.9 else Vector3.BACK
+		var h := t.cross(ref).normalized()
 		var v := t.cross(h)
 		# Domed caps: shrink the first/last few rings along a quarter circle.
 		var cap := 1.0

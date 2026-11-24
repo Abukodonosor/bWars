@@ -15,6 +15,7 @@ var _max_life := 0.5
 var _gravity := 9.0
 var _drag := 1.5
 var _stretch := 0.0
+var _grow := 0.0
 var _t := 0.0
 
 static var _sphere: SphereMesh
@@ -88,6 +89,22 @@ static func splash(at: Vector3, color: Color, strength := 1.0) -> Node3D:
 	return b
 
 
+## A slow, rising puff of smoke over a damaged building.
+static func smoke(at: Vector3, strength := 1.0) -> Node3D:
+	var b := new()
+	var n := 3
+	var m := _material("smoke", Color(0.22, 0.2, 0.19, 0.5), 0.0)
+	b._setup(at, n, m, _shape("sphere"), 2.2, -0.6, 0.6)
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for i in n:
+		b._vel[i] = Vector3(rng.randf_range(-0.2, 0.2), rng.randf_range(0.5, 0.9), rng.randf_range(-0.2, 0.2))
+		b._size[i] = rng.randf_range(0.18, 0.3) * (0.7 + 0.5 * strength)
+		b._life[i] = rng.randf_range(1.4, 2.2)
+	b._grow = 0.35
+	return b
+
+
 func _setup(at: Vector3, n: int, mat: Material, mesh: Mesh, life: float, gravity: float, drag: float) -> void:
 	name = "Burst"
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -108,6 +125,12 @@ func _setup(at: Vector3, n: int, mat: Material, mesh: Mesh, life: float, gravity
 	_pos.fill(Vector3.ZERO)
 
 
+## Ground splats live on their own (not in the burst) and are capped: in a
+## big fight hundreds of hits would otherwise pile up fading decals.
+const MAX_SPLATS := 48
+static var _splats: Array[MeshInstance3D] = []
+
+
 func _add_splat(at: Vector3, color: Color, radius: float) -> void:
 	if _splat_mat == null:
 		_splat_mat = ShaderMaterial.new()
@@ -115,6 +138,9 @@ func _add_splat(at: Vector3, color: Color, radius: float) -> void:
 		_splat_mesh = QuadMesh.new()
 		_splat_mesh.orientation = PlaneMesh.FACE_Y
 		_splat_mesh.size = Vector2.ONE
+	_splats = _splats.filter(func(n: MeshInstance3D) -> bool: return is_instance_valid(n))
+	if _splats.size() >= MAX_SPLATS:
+		_splats.pop_front().queue_free()
 	var s := MeshInstance3D.new()
 	s.name = "Splat"
 	s.mesh = _splat_mesh
@@ -123,32 +149,37 @@ func _add_splat(at: Vector3, color: Color, radius: float) -> void:
 	s.set_instance_shader_parameter("splat_color", color.darkened(0.2))
 	s.set_instance_shader_parameter("seed", randf() * 10.0)
 	s.set_instance_shader_parameter("fade", 1.0)
-	add_child(s)
-	s.top_level = true
-	s.ready.connect(func() -> void:
-		var gy := EntityViews.ground_y(at.x, at.z)
-		s.global_position = Vector3(at.x, gy + 0.02, at.z)
-		s.rotation.y = randf() * TAU
-		s.scale = Vector3.ONE * radius * 2.0
-		var tw := s.create_tween()
-		tw.tween_interval(2.5)
-		tw.tween_method(func(f: float) -> void: s.set_instance_shader_parameter("fade", f), 1.0, 0.0, 1.5))
+	_splats.append(s)
+	# Parent to the burst's parent once we are in the tree, so the splat
+	# outlives the burst.
+	tree_entered.connect(func() -> void:
+		get_parent().add_child.call_deferred(s)
+		s.ready.connect(func() -> void:
+			s.global_position = Vector3(at.x, EntityViews.ground_y(at.x, at.z) + 0.02, at.z)
+			s.rotation.y = randf() * TAU
+			s.scale = Vector3.ONE * radius * 2.0
+			var tw := s.create_tween()
+			tw.tween_interval(2.5)
+			tw.tween_method(func(f: float) -> void: s.set_instance_shader_parameter("fade", f), 1.0, 0.0, 1.5)
+			tw.tween_callback(s.queue_free)), CONNECT_ONE_SHOT)
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	var alive := false
 	var g := Vector3(0, -_gravity, 0)
+	var damp := 1.0 / (1.0 + _drag * delta)
 	for i in _pos.size():
+		if _life[i] <= 0.0:
+			continue
+		_life[i] -= delta
 		if _life[i] <= 0.0:
 			multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), _pos[i]))
 			continue
 		alive = true
-		_life[i] -= delta
-		_vel[i] += g * delta
-		_vel[i] *= 1.0 / (1.0 + _drag * delta)
+		_vel[i] = (_vel[i] + g * delta) * damp
 		_pos[i] += _vel[i] * delta
-		var s := _size[i] * clampf(_life[i] / 0.15, 0.0, 1.0)
+		var s := _size[i] * clampf(_life[i] / 0.15, 0.0, 1.0) + _grow * _t
 		var basis := Basis.from_scale(Vector3.ONE * s)
 		if _stretch > 0.0 and _vel[i].length_squared() > 0.01:
 			# Sparks stretch along their velocity: motion-blur streaks.
@@ -157,8 +188,7 @@ func _process(delta: float) -> void:
 			var side := fwd.cross(Vector3.UP if absf(fwd.y) < 0.95 else Vector3.RIGHT).normalized()
 			basis = Basis(side * s, fwd.cross(side) * s, fwd * (s + v.length() * _stretch))
 		multimesh.set_instance_transform(i, Transform3D(basis, _pos[i]))
-	var splat_alive := get_child_count() > 0 and _t < 4.2
-	if not alive and not splat_alive:
+	if not alive:
 		queue_free()
 
 
@@ -190,5 +220,9 @@ static func _material(key: String, color: Color, emission: float) -> Material:
 		m.emission_energy_multiplier = emission
 	if key == "spark":
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	if key == "smoke":
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.roughness = 1.0
+		m.metallic_specular = 0.0
 	_mats[key] = m
 	return m
