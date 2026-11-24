@@ -16,6 +16,8 @@ const CommandQueue = preload("command_queue.gd")
 const Abilities = preload("abilities.gd")
 const Heroes = preload("heroes.gd")
 const MicroOrders = preload("micro_orders.gd")
+const Combat = preload("combat.gd")
+const Projectile = preload("projectile.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -27,7 +29,8 @@ const MAX_PRODUCTION := 5
 const BUILD_START_HP_PERCENT := 10
 ## Gap kept between buildings and resource nodes so workers can mine.
 const RESOURCE_CLEARANCE := Fixed.SCALE
-## Attacks longer than this are "ranged" (client draws a projectile).
+## Legacy rule for data without attack.kind: longer attacks are ranged.
+## Prefer GameData.UnitDef.is_ranged().
 const MELEE_MAX_RANGE := Fixed.SCALE * 3 / 2
 
 var data: GameData
@@ -42,7 +45,11 @@ var queue := CommandQueue.new()
 var players: Array[Dictionary] = []
 ## Things that happened during the last step(), for the client and tests:
 ## {"type": "rejected"|"mutated"|"deposited"|..., ...}. Cleared every step.
+## Combat events (attack_windup, attack_hit, projectile_spawned, ...) are
+## listed in docs/COMBAT.md.
 var events: Array[Dictionary] = []
+## Combat rules and projectiles in flight (combat.gd).
+var combat: Combat
 ## Match result: game_over turns true once at most one player still has
 ## buildings; winner is that player, or -1 for a draw.
 var game_over := false
@@ -74,6 +81,7 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
 	rng = Rng.new(seed_value)
 	abilities = Abilities.new(self)
 	heroes = Heroes.new(self)
+	combat = Combat.new(self)
 	for i in player_count:
 		var res := {}
 		for r in RESOURCES:
@@ -202,6 +210,12 @@ func entities() -> Array[Entity]:
 	return _entities
 
 
+## Projectiles in flight, in id order (their own id sequence). Treat as
+## read-only. Not part of entities(): they cannot be selected or targeted.
+func projectiles() -> Array[Projectile]:
+	return combat.projectiles()
+
+
 func count_units(owner: int, type_id: String) -> int:
 	var n := 0
 	for e in _entities:
@@ -307,6 +321,7 @@ func step() -> void:
 	events.clear()
 	for cmd in queue.pop_due(tick):
 		_apply(cmd)
+	combat.update_projectiles()
 	# Snapshot: entities spawned this tick start acting next tick.
 	for e in _entities.duplicate():
 		if not e.alive:
@@ -345,6 +360,7 @@ func state_hash() -> int:
 		e.hash_into(h)
 	abilities.hash_into(h)
 	heroes.hash_into(h)
+	combat.hash_into(h)
 	return h.value
 
 
@@ -623,6 +639,7 @@ func _clear_order(u: Entity) -> void:
 	if u.order == Entity.Order.CAST:
 		abilities.on_cast_cleared(u)
 	u.patrol.clear()
+	combat.cancel_windup(u)
 	u.order = Entity.Order.IDLE
 	u.target_id = -1
 	u.timer = 0
@@ -636,7 +653,11 @@ func _clear_order(u: Entity) -> void:
 func _update_unit(u: Entity) -> void:
 	if u.attack_cooldown > 0:
 		u.attack_cooldown -= 1
+	# Stunned units (or rooted ones trying to walk) do nothing this tick.
 	if abilities.blocks_update(u):
+		return
+	# Mid-swing units finish (or lose) the attack before doing anything else.
+	if combat.update_windup(u):
 		return
 	match u.order:
 		Entity.Order.IDLE:
@@ -934,35 +955,14 @@ func can_attack(attacker: Entity, target: Entity) -> bool:
 		return false
 	# Same owner never fights; neutral (-1) creeps fight players and players
 	# fight creeps, like WC3 creep camps. Resources are never targets.
-	if target.kind == Entity.Kind.RESOURCE or target.owner == attacker.owner:
-		return false
-	if target.kind == Entity.Kind.BUILDING and (data.buildings[target.type_id] as GameData.BuildingDef).has_tag(GameData.TAG_INVULNERABLE):
-		return false
-	if target.hidden or target.burrowed:
-		return false
-	var ad: GameData.UnitDef = data.units[attacker.type_id]
-	return ad.can_target_air() if target.air else ad.can_target_ground()
+	return combat.can_damage(attacker.owner, data.units[attacker.type_id], target)
 
 
 # --- Combat ---
 
-## Auto-acquire for idle and attack-moving units: keep fighting the current
-## target while it stays valid and in sight, else pick the nearest valid
-## enemy in sight (lowest id wins ties). Returns false when there is none.
+## Rules live in combat.gd; these keep the unit-update call sites short.
 func _engage(u: Entity) -> bool:
-	if u.hidden or u.burrowed:
-		return false
-	var ud: GameData.UnitDef = data.units[u.type_id]
-	if ud.attack_damage <= 0:
-		return false
-	var t := get_entity(u.attack_target)
-	if t == null or not can_attack(u, t) or Fixed.dist(u.position, t.position) > ud.acquire_range + t.radius:
-		t = _acquire(u, ud)
-		u.attack_target = t.id if t != null else -1
-	if t == null:
-		return false
-	_fight(u, t)
-	return true
+	return combat.engage(u)
 
 
 ## Hold position: fight only targets already within attack range, never step
@@ -992,38 +992,8 @@ func _in_attack_range(u: Entity, ud: GameData.UnitDef, t: Entity) -> bool:
 	return Fixed.dist(u.position, t.position) <= ud.attack_range + u.radius + t.radius
 
 
-func _acquire(u: Entity, ud: GameData.UnitDef) -> Entity:
-	var best: Entity = null
-	var best_d := 0
-	for e in _entities:
-		if not can_attack(u, e):
-			continue
-		var d := Fixed.dist(u.position, e.position) - e.radius
-		if d <= ud.acquire_range and (best == null or d < best_d):
-			best = e
-			best_d = d
-	return best
-
-
-## Strike when in range and off cooldown, otherwise close the distance.
 func _fight(u: Entity, t: Entity) -> void:
-	var ud: GameData.UnitDef = data.units[u.type_id]
-	if Fixed.dist(u.position, t.position) > ud.attack_range + u.radius + t.radius:
-		_step_unit(u, t.position, t.id)
-		return
-	if u.attack_cooldown > 0:
-		return
-	u.attack_cooldown = abilities.attack_cooldown(u, ud.attack_cooldown_ticks)
-	var dmg := damage_against(abilities.attack_damage(u, ud.attack_damage), _armor(t))
-	t.hp -= dmg
-	_event("attacked", {"attacker": u.id, "target": t.id, "damage": dmg,
-		"ranged": ud.attack_range > MELEE_MAX_RANGE})
-	if t.hp <= 0:
-		_kill(t, u)
-		if u.order == Entity.Order.ATTACK:
-			_clear_order(u)
-		else:
-			u.attack_target = -1
+	combat.fight(u, t)
 
 
 ## Armor reduces damage by a diminishing percentage (6% per point, as in WC3)
@@ -1043,7 +1013,7 @@ func max_hp(e: Entity) -> int:
 	return abilities.max_hp(e)
 
 
-func _kill(t: Entity, killer: Entity) -> void:
+func _kill(t: Entity, killer_id: int) -> void:
 	t.alive = false
 	t.hp = 0
 	if t.kind == Entity.Kind.BUILDING and _is_entrance(t):
@@ -1052,7 +1022,7 @@ func _kill(t: Entity, killer: Entity) -> void:
 			partner.linked_to = -1
 			partner.tunnel_id = -1
 	_event("died", {"id": t.id, "type_id": t.type_id, "kind": t.kind, "owner": t.owner,
-		"killer": killer.id if killer != null else -1})
+		"killer": killer_id, "pos": t.position})
 
 
 func _check_victory() -> void:

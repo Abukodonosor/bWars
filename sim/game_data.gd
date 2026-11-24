@@ -16,9 +16,28 @@ class UnitDef:
 	var supply: int = 1
 	## 0 when the unit has no attack.
 	var attack_damage: int = 0
-	## Fixed-point.
+	## ATTACK_MELEE or ATTACK_RANGED.
+	var attack_kind: int = ATTACK_MELEE
+	## Fixed-point, edge to edge (both radii are added).
 	var attack_range: int = 0
+	## Fixed-point, edge to edge: ranged units cannot fire at anything closer.
+	var attack_min_range: int = 0
+	## Ticks from one attack start to the next.
 	var attack_cooldown_ticks: int = 0
+	## Ticks from attack start to the strike (melee) or launch (ranged).
+	var attack_windup_ticks: int = 0
+	## Fixed-point units per tick (ranged only).
+	var projectile_speed: int = 0
+	## Homing projectiles follow the target; ballistic ones fly to where it stood.
+	var projectile_homing := true
+	## Fixed-point; 0 = single target.
+	var splash_radius: int = 0
+	## One of DAMAGE_TYPES.
+	var damage_type: String = "bite"
+	## Target tag -> percent multiplier.
+	var bonus_vs: Dictionary = {}
+	## One of ARMOR_TYPES.
+	var armor_type: String = "medium"
 	## Fixed-point distance at which idle / attack-moving units notice enemies.
 	var acquire_range: int = 0
 	## Layers the attack can hit ("ground", "air"); data default is ground only.
@@ -58,6 +77,9 @@ class UnitDef:
 	func can_target_ground() -> bool:
 		return attack_damage > 0 and attack_targets.has("ground")
 
+	func is_ranged() -> bool:
+		return attack_kind == ATTACK_RANGED
+
 	func can_gather(resource_id: String) -> bool:
 		return gather_amount > 0 and (gather_resources.is_empty() or gather_resources.has(resource_id))
 
@@ -86,6 +108,8 @@ class BuildingDef:
 		return tunnel_travel_ticks > 0
 	var radius: int
 	var tags: Array[String] = []
+	## One of ARMOR_TYPES.
+	var armor_type: String = "structure"
 
 	func has_tag(tag: String) -> bool:
 		return tags.has(tag)
@@ -251,6 +275,12 @@ class FactionDef:
 	var max_heroes: int = 1
 
 
+const ATTACK_MELEE := 0
+const ATTACK_RANGED := 1
+## Same enums as schema/common.schema.json.
+const DAMAGE_TYPES: Array[String] = ["pierce", "chitin", "acid", "poison", "bite"]
+const ARMOR_TYPES: Array[String] = ["light", "medium", "armored", "hero", "structure"]
+
 ## Building tag that marks a resource drop-off (hive, nest).
 const TAG_DROPOFF := "dropoff"
 ## Unit tag for gatherers / mutation material.
@@ -282,6 +312,9 @@ var species: Dictionary = {}      # id -> faction id
 ## Content id -> Array of species ids whose "remove" list drops it (Red Ants
 ## lose the Venom Nest and Spitter, for example).
 var species_removed: Dictionary = {}
+## damage_type -> armor_type -> percent (data/combat/damage_table.json).
+## Missing pairs (or no table at all) mean 100%.
+var damage_table: Dictionary = {}
 ## Load/validation problems. A non-empty list means the data must not be used.
 var errors: Array[String] = []
 ## Files skipped because their type is not simulated yet (maps, ...).
@@ -298,6 +331,10 @@ func available_to_species(content_id: String, species_id: String) -> bool:
 	if species_only.has(content_id) and not (species_only[content_id] as Array).has(species_id):
 		return false
 	return not (species_removed.has(content_id) and (species_removed[content_id] as Array).has(species_id))
+
+## Percent damage `damage_type` does to `armor_type` (100 = full).
+func damage_percent(damage_type: String, armor_type: String) -> int:
+	return (damage_table.get(damage_type, {}) as Dictionary).get(armor_type, 100)
 
 
 ## Buildings a unit can construct, by tier then id (command card order).

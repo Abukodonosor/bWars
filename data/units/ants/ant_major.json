@@ -5,14 +5,17 @@
   "tier": 2,
   "hp": 780,
   "armor": 4,
+  "armor_type": "armored",
   "speed": 2.6,
   "attack": {
+    "kind": "melee",
     "dmg": 28,
     "range": 1.0,
     "cooldown": 1.5,
-    "targets": [
-      "ground"
-    ]
+    "windup": 0.5,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin"
   },
   "tags": [
     "ground",

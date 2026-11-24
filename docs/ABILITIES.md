@@ -65,12 +65,16 @@ revive_left), `xp_to_next(r)`, `learn_error(e, ab)`, `required_level(r, ab)`, `a
 
 ## World hooks (one line each, for merging with combat and movement)
 `spawn_unit -> abilities.on_spawn`; `step -> abilities.tick()` before `_remove_dead`; `_update_unit` returns
-early on `abilities.blocks_update(u)` (stun, or root while walking); `_fight` uses `abilities.attack_damage`
-and `abilities.attack_cooldown`; `_armor` uses `abilities.armor`; `_clear_order -> abilities.on_cast_cleared`;
-`_apply_train` checks `heroes.train_error`; `state_hash` includes both modules. Combat has no attack windup
-yet, so stutter-step works by construction: a move right after the damage point is free, and the attack cooldown
-keeps running (see `test_micro.test_stutter_step_keeps_cooldown`). When combat adds a damage point, a move
-must cancel only the pre-damage windup.
+early on `abilities.blocks_update(u)` (stun, or root while walking) before `combat.update_windup`;
+`_armor` uses `abilities.armor`; `_clear_order -> abilities.on_cast_cleared` (next to `combat.cancel_windup`);
+`_apply_train` checks `heroes.train_error`; `state_hash` includes both modules. In `sim/combat.gd`:
+`fight` sets the cooldown through `abilities.attack_cooldown`, and `damage_for(ad, target, attacker)` adds
+`abilities.attack_damage` (hero level, damage buffs) when the attacker is alive. On-attack passives ride on
+`damaged` events that are not splash; a stun calls `combat.cancel_windup`.
+
+Stutter-step with combat windups: any new order during the windup cancels the swing and refunds the cooldown
+(`combat.cancel_windup`). Once the strike lands or the projectile is launched, moving is free and the cooldown
+keeps running (see `test_micro.test_stutter_step_keeps_cooldown`).
 
 ## Controls
 Order hotkeys (fixed by the user): A attack, S stop (X alias), M move, H hold, P patrol (shift adds

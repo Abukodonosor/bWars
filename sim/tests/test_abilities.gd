@@ -235,7 +235,8 @@ func test_on_attack_passive_poisons() -> void:
 	var foe := w.spawn_unit("ant_worker", 1, H.at(3, 0))
 	foe.speed = 0
 	w.issue(Command.attack(0, 0, _ids(c), foe.id))
-	H.step_until(w, "attacked")
+	# Range 4 is a ranged attack: the poison rides on the projectile's hit.
+	H.step_until(w, "damaged")
 	check_eq(foe.hp, 40 - 6, "the hit")
 	check(foe.ability_state != null and foe.ability_state.has_buff_type("dot"), "venom applied")
 	c.attack_cooldown = 1000

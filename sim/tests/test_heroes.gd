@@ -234,3 +234,17 @@ func test_hero_fight_is_deterministic() -> void:
 	var a := _scenario_hash(5)
 	check_eq(_scenario_hash(5), a, "same seed and commands, same hashes")
 	check(a[0] != a[-1], "state actually changed")
+
+
+## Hero level damage must reach the target through combat.gd's damage path
+## (damage table, armor), not only abilities.attack_damage.
+func test_level_damage_lands_through_combat() -> void:
+	var w := H.hero_world()
+	var q := _queen(w)
+	w.heroes.add_xp(q, 250)  # level 3: 20 + 2 * 4
+	var foe := w.spawn_unit("ant_worker", 1, H.at(1.5, 0))
+	foe.hp = 1000
+	foe.speed = 0
+	w.issue(Command.attack(0, 0, [q.id] as Array[int], foe.id))
+	var ev := H.step_until(w, "damaged", 60)
+	check_eq(ev.get("amount"), 28, "level 3 hit (worker armor 0, no damage table)")

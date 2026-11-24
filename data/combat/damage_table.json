@@ -1,0 +1,41 @@
+{
+  "id": "damage_table",
+  "description": "Percent damage by damage_type (rows) against armor_type (columns), before armor points. See docs/BALANCE_NOTES.md.",
+  "multipliers": {
+    "pierce": {
+      "light": 125,
+      "medium": 100,
+      "armored": 60,
+      "hero": 90,
+      "structure": 50
+    },
+    "chitin": {
+      "light": 90,
+      "medium": 100,
+      "armored": 125,
+      "hero": 100,
+      "structure": 125
+    },
+    "acid": {
+      "light": 100,
+      "medium": 100,
+      "armored": 110,
+      "hero": 90,
+      "structure": 150
+    },
+    "poison": {
+      "light": 125,
+      "medium": 110,
+      "armored": 75,
+      "hero": 100,
+      "structure": 25
+    },
+    "bite": {
+      "light": 100,
+      "medium": 110,
+      "armored": 85,
+      "hero": 100,
+      "structure": 70
+    }
+  }
+}

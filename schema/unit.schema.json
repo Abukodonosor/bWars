@@ -21,6 +21,7 @@
       "$ref": "common.schema.json#/$defs/non_negative_int"
     },
     "armor": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "armor_type": { "$ref": "common.schema.json#/$defs/armor_type" },
     "speed": {
       "description": "World units per second.",
       "$ref": "common.schema.json#/$defs/non_negative_number"

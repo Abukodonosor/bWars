@@ -185,3 +185,16 @@ func test_hold_position_fights_in_range_but_never_chases() -> void:
 	near.speed = 0
 	check(H.run_until_event(w, "attacked") >= 0, "hits an enemy in melee reach")
 	check_eq(a.position, start, "still on the spot")
+
+
+## Regression: overlapping bodies (gap < 0) used to count as "inside
+## min_range" even for attacks without one, so touching units never fought.
+func test_overlapping_units_still_fight() -> void:
+	var w := _arena()
+	var a := w.spawn_unit("ant_soldier", 0, H.at(30, 30))
+	var b := w.spawn_unit("ant_worker", 1, H.at(30.3, 30))
+	w.issue(Command.attack(0, 0, [a.id] as Array[int], b.id))
+	check(H.run_until_event(w, "attack_windup", 40) >= 0, "attacks a target its body overlaps")
+	var c := w.spawn_unit("ant_soldier", 0, H.at(40, 40))
+	w.spawn_unit("ant_worker", 1, H.at(40.2, 40))
+	check(H.run_until_event(w, "attack_windup", 40) >= 0 and c.attack_target >= 0, "auto-acquires an overlapping enemy")

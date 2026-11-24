@@ -36,8 +36,12 @@ var burrowed := false
 # Combat
 ## Enemy currently being fought (explicit ATTACK target or auto-acquired).
 var attack_target: int = -1
-## Ticks until the next strike is allowed.
+## Ticks until the next attack may start.
 var attack_cooldown: int = 0
+## Ticks left in the current attack's windup (0 = not winding up). The strike
+## or launch happens when it reaches 0, against windup_target.
+var windup_timer: int = 0
+var windup_target: int = -1
 
 # Tunnels. On entrances: tunnel_id (shared by linked ends) and linked_to (the
 # other entrance's id), the same names the map format uses. On a travelling
@@ -141,6 +145,8 @@ func hash_into(h: StateHash) -> void:
 	h.add_int(resource_amount)
 	h.add_int(attack_target)
 	h.add_int(attack_cooldown)
+	h.add_int(windup_timer)
+	h.add_int(windup_target)
 	h.add_int(1 if air else 0)
 	h.add_int(1 if burrowed else 0)
 	h.add_int(tunnel_id)

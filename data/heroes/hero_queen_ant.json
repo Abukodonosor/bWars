@@ -14,14 +14,17 @@
     "hp": 650,
     "mana": 300,
     "armor": 3,
+    "armor_type": "hero",
     "speed": 2.9,
     "attack": {
+      "kind": "melee",
       "dmg": 24,
       "range": 1.0,
       "cooldown": 1.7,
-      "targets": [
-        "ground"
-      ]
+      "windup": 0.4,
+      "can_target_ground": true,
+      "can_target_air": false,
+      "damage_type": "bite"
     },
     "mana_regen": 0.8,
     "hp_regen": 0.5

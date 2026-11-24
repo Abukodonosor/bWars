@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "damage_table.schema.json",
+  "title": "Damage table",
+  "description": "Percent damage multiplier for every damage_type against every armor_type (100 = full damage), applied before armor points. Lives in data/combat/; there must be exactly one.",
+  "type": "object",
+  "required": ["id", "multipliers"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "description": { "$ref": "common.schema.json#/$defs/text" },
+    "multipliers": {
+      "type": "object",
+      "required": ["pierce", "chitin", "acid", "poison", "bite"],
+      "additionalProperties": false,
+      "properties": {
+        "pierce": { "$ref": "#/$defs/row" },
+        "chitin": { "$ref": "#/$defs/row" },
+        "acid": { "$ref": "#/$defs/row" },
+        "poison": { "$ref": "#/$defs/row" },
+        "bite": { "$ref": "#/$defs/row" }
+      }
+    }
+  },
+  "$defs": {
+    "row": {
+      "description": "armor_type -> percent.",
+      "type": "object",
+      "required": ["light", "medium", "armored", "hero", "structure"],
+      "additionalProperties": false,
+      "properties": {
+        "light": { "$ref": "common.schema.json#/$defs/percent" },
+        "medium": { "$ref": "common.schema.json#/$defs/percent" },
+        "armored": { "$ref": "common.schema.json#/$defs/percent" },
+        "hero": { "$ref": "common.schema.json#/$defs/percent" },
+        "structure": { "$ref": "common.schema.json#/$defs/percent" }
+      }
+    }
+  }
+}

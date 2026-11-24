@@ -523,8 +523,11 @@ func _apply_one(caster: Entity, a: GameData.AbilityDef, index: int, f: GameData.
 			b.source_id = caster.id
 			b.level = lvl
 			_add_buff(t, b, f)
-			if f.type == "stun" and t.order == Entity.Order.CAST:
-				world._clear_order(t)
+			if f.type == "stun":
+				# A stun interrupts both a spell windup and an attack windup.
+				world.combat.cancel_windup(t)
+				if t.order == Entity.Order.CAST:
+					world._clear_order(t)
 
 
 func _add_buff(t: Entity, b: Buff, f: GameData.EffectDef) -> void:
@@ -557,7 +560,7 @@ func deal_damage(source: Entity, t: Entity, amount: int, ability_id: String) -> 
 	world._event("ability_damage", {"id": t.id, "amount": amount, "ability": ability_id,
 		"source": source.id if source != null else -1})
 	if t.hp <= 0:
-		world._kill(t, source)
+		world._kill(t, source.id if source != null else -1)
 
 
 func _summon(caster: Entity, f: GameData.EffectDef, lvl: int, at: Vector2i) -> void:
@@ -669,7 +672,7 @@ func _tick_state(e: Entity) -> void:
 		if whole > 0:
 			e.hp -= whole
 			if e.hp <= 0:
-				world._kill(e, world.get_entity(source))
+				world._kill(e, source)
 				return
 	if not e.is_unit():
 		return
@@ -686,7 +689,7 @@ func _tick_state(e: Entity) -> void:
 		s.life_left -= 1
 		if s.life_left == 0:
 			world._event("expired", {"id": e.id})
-			world._kill(e, null)
+			world._kill(e, -1)
 
 
 ## Speed and layer follow buffs and hero level; recomputed every tick so an
@@ -701,14 +704,15 @@ func _derive(e: Entity) -> void:
 	e.air = ud.air and not e.ability_state.has_buff_type("ground_flyer")
 
 
-## On-attack passives from data (e.g. burning venom) ride on this tick's hits.
+## On-attack passives from data (e.g. burning venom) ride on this tick's hits:
+## the primary target of a landed melee strike or projectile (not splash).
 func _on_attack_passives(limit: int) -> void:
 	for i in limit:
 		var ev: Dictionary = world.events[i]
-		if ev["type"] != "attacked":
+		if ev["type"] != "damaged" or ev["splash"]:
 			continue
 		var u: Entity = world.get_entity(ev["attacker"])
-		var t: Entity = world.get_entity(ev["target"])
+		var t: Entity = world.get_entity(ev["id"])
 		if u == null or t == null or not t.is_unit():
 			continue
 		for ab in abilities_of(u):
