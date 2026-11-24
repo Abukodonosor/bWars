@@ -1,4 +1,6 @@
-## Builds the ant and spider unit models from small spec dictionaries.
+## Shared helpers for the unit anatomies (ant_anatomy.gd, spider_anatomy.gd,
+## beetle_anatomy.gd, leech_anatomy.gd, flyer_builder.gd): materials, legs,
+## skinning, wings, veil and the geometry caches.
 ##
 ## Anatomy follows the real animals closely enough to read as "an ant" up
 ## close (heart-shaped head with compound eyes, elbowed antennae ending in a
@@ -56,178 +58,6 @@ static func _eye(team: Color, glint := 0.0) -> ShaderMaterial:
 		"team_glow": "emission" if glint > 0.0 else ""})
 
 
-# --- ants ---
-
-static func ant(spec: Dictionary, team: Color) -> Node3D:
-	var pal: Dictionary = ANT_PALETTES.get(spec.get("species", ""), ANT_PALETTES[""])
-	var soldier: bool = spec.get("soldier", false)
-	var hr: Vector3 = spec.get("head", Vector3(0.16, 0.12, 0.15))
-	var gr: Vector3 = spec.get("gaster", Vector3(0.21, 0.18, 0.27))
-	var ml: float = spec.get("mandible", 1.0)
-	var glow: Variant = spec.get("gaster_glow")
-	var key := "ant|%s|%s|%s|%s|%s" % [soldier, hr, gr, ml, glow != null]
-	var tmpl: Dictionary = _templates.get(key, {})
-	if tmpl.is_empty():
-		tmpl = _ant_template(soldier, hr, gr, ml, glow != null)
-		_templates[key] = tmpl
-
-	var mats := {
-		"body": _chitin(pal.body, team, {"striae": 0.25, "striae_freq": 110.0}),
-		"head": _chitin(pal.head, team, {"striae": 0.35, "striae_freq": 140.0}),
-		"gaster": _chitin(pal.gaster, team, {"clearcoat": 1.0, "roughness": 0.3, "pitting": 0.2,
-			"band_freq": 0.0}),
-		"leg": _chitin(pal.leg, team, {"translucency": 0.35, "pitting": 0.1, "rim": 0.3}),
-		"dark": _chitin(pal.head.darkened(0.45), team, {"roughness": 0.25, "pitting": 0.0}),
-		"eye": _eye(team),
-	}
-	if glow != null:
-		# Acid-filled gaster: amber-green, lit from inside.
-		mats.gaster = Mat.glow(glow, 0.35, {"base_color": pal.gaster.lerp(glow, 0.55), "fresnel_glow": 1.4,
-			"clearcoat": 1.0, "roughness": 0.2, "translucency": 0.8, "pitting": 0.0, "team_plate_mix": 0.85, "skinned": true,
-			"team_color": team})
-	var root := _instance(spec, tmpl, mats)
-	var rig := root as Rig
-	rig.stride = 0.42
-	rig.step_height = 0.075
-	rig.full_walk_speed = 0.45
-	rig.melee_style = "bite"
-	rig.ranged_style = "spray"
-	rig.default_kind = "ranged" if glow != null else "melee"
-	rig.mandible_open = 0.45 if soldier else 0.35
-	rig.finalize()
-	return root
-
-
-static func _ant_template(soldier: bool, hr: Vector3, gr: Vector3, ml: float, glowing: bool) -> Dictionary:
-	var b := SkinB.new()
-	var hip_h := 0.3
-	var body := b.bone("Body", 0, Transform3D(Basis.IDENTITY, Vector3(0, hip_h, 0)))
-	var tw := 1.2 if soldier else 1.0   # thorax width factor
-
-	# Mesosoma: pronotum hump, mesonotum dip, propodeum: the ant profile.
-	var spine := PackedVector3Array([Vector3(0, -0.02, -0.25), Vector3(0, 0.01, -0.21), Vector3(0, 0.04, -0.13),
-		Vector3(0, 0.035, -0.05), Vector3(0, 0.0, 0.03), Vector3(0, 0.02, 0.1), Vector3(0, 0.01, 0.17),
-		Vector3(0, -0.02, 0.21)])
-	var rx := PackedFloat32Array([0.035, 0.075, 0.1, 0.09, 0.06, 0.07, 0.065, 0.03])
-	var ry := PackedFloat32Array([0.035, 0.07, 0.095, 0.08, 0.055, 0.065, 0.06, 0.03])
-	for i in rx.size():
-		rx[i] *= tw
-		ry[i] *= lerpf(1.0, tw, 0.6)
-	var meso := _cached("ant_meso_%s" % tw, func() -> Mesh:
-		var m := Kit.loft(spine, rx, ry, 18, 4)
-		# Team armour on the pronotum shield: the part seen from above.
-		return Kit.paint_plate(m, func(p: Vector3) -> float:
-			return smoothstep(0.03, 0.07, p.y) * (1.0 - smoothstep(-0.07, -0.03, p.z)) * smoothstep(-0.22, -0.17, p.z)))
-	b.add(body, meso, "body")
-	if soldier:
-		# Propodeal spines: paired thorns at the back of the thorax.
-		b.add(body, _cached("ant_prop_spines", func() -> Mesh: return Kit.bristles(
-				PackedVector3Array([Vector3(0.04, 0.06, 0.13), Vector3(-0.04, 0.06, 0.13)]),
-				PackedVector3Array([Vector3(0.4, 1.0, 0.6), Vector3(-0.4, 1.0, 0.6)]), 0.09, 0.022)), "body")
-	# Petiole: a narrow stalk with an upright scale, the ant "waist".
-	b.add(body, _cached("ant_petiole", func() -> Mesh: return Kit.merge([
-			[Kit.limb(0.09, 0.022, 0.02, 1.0, 8), Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(0, -0.01, 0.2))],
-			[Kit.ellipsoid(Vector3(0.042, 0.06, 0.028), Callable(), 0.6, 8, 10), Transform3D(Basis(Vector3.RIGHT, 0.2), Vector3(0, 0.03, 0.25))]])),
-			"body")
-
-	# Gaster: four overlapping tergites (shingled profile), tipped down.
-	var abd := b.bone("Abdomen", body, Transform3D(Basis(Vector3.RIGHT, 0.18), Vector3(0, 0.0, 0.29)))
-	var gaster := _cached("ant_gaster_%s" % gr, func() -> Mesh:
-		var m := Kit.ellipsoid(gr, func(t: float) -> float:
-			var shingle := 0.94 + 0.06 * smoothstep(0.0, 1.0, fmod(t * 4.0 + 0.15, 1.0))
-			return (1.0 - 0.3 * pow(1.0 - t, 3.0)) * shingle, 0.5, 32, 18)
-		# First tergite in team colour: a coloured "saddle" visible from above.
-		return Kit.paint_plate(m, func(p: Vector3) -> float:
-			return smoothstep(0.0, gr.y * 0.35, p.y) * smoothstep(gr.z * 0.3, gr.z * 0.45, p.z) * (1.0 - smoothstep(gr.z * 0.62, gr.z * 0.75, p.z))))
-	b.add(abd, gaster, "gaster", Transform3D(Basis.IDENTITY, Vector3(0, 0.02, gr.z * 0.95)))
-	# Sparse setae on the rear tergites: fine detail that catches the light.
-	b.add(abd, _cached("ant_setae_%s" % gr, func() -> Mesh:
-		var roots := PackedVector3Array()
-		var dirs := PackedVector3Array()
-		var rng := RandomNumberGenerator.new()
-		rng.seed = 11
-		for i in 22:
-			var a := rng.randf_range(-2.4, 2.4) + PI * 0.5
-			var z := rng.randf_range(0.2, 0.95)
-			var r := sqrt(maxf(1.0 - pow(z * 2.0 - 1.0, 2.0), 0.05))
-			var p := Vector3(cos(a) * gr.x * r, sin(a) * gr.y * r, 0.02 + z * gr.z * 1.9)
-			roots.append(p)
-			dirs.append((Vector3(p.x, p.y, 0).normalized() + Vector3(0, 0, 0.7)).normalized())
-		return Kit.bristles(roots, dirs, 0.05, 0.004)), "leg")
-
-	# Head: broad, flattened, heart-shaped from above (occipital lobes), with
-	# a clypeus over the mandibles and frontal carinae between the antennae.
-	var head := b.bone("Head", body, Transform3D(Basis(Vector3.RIGHT, -0.08), Vector3(0, 0.05, -0.25)))
-	var hc := Vector3(0, 0.0, -hr.z * 0.95)
-	var head_mesh := _cached("ant_head_%s_%s" % [hr, soldier], func() -> Mesh:
-		var parts := [[Kit.ellipsoid(hr, func(t: float) -> float: return 0.86 + 0.14 * sin(t * PI), 0.55, 16, 20),
-			Transform3D(Basis.IDENTITY, hc)]]
-		for sx in [-1.0, 1.0]:
-			# Occipital lobes: the heart-shaped back of the head.
-			parts.append([Kit.ellipsoid(Vector3(hr.x * 0.5, hr.y * 0.78, hr.z * 0.5), Callable(), 0.55, 10, 12),
-				Transform3D(Basis.IDENTITY, hc + Vector3(sx * hr.x * 0.4, -hr.y * 0.1, hr.z * 0.38))])
-		parts.append([Kit.ellipsoid(Vector3(hr.x * 0.5, hr.y * 0.32, hr.z * 0.25), Callable(), 0.6, 8, 10),
-			Transform3D(Basis.IDENTITY, hc + Vector3(0, -hr.y * 0.3, -hr.z * 0.85))])
-		var m := Kit.merge(parts)
-		if not soldier:
-			return m
-		# Soldier crest: team armour over the whole crown of the head.
-		return Kit.paint_plate(m, func(p: Vector3) -> float: return smoothstep(hr.y * 0.35, hr.y * 0.7, p.y - hc.y)))
-	b.add(head, head_mesh, "head")
-	# Compound eyes on the sides, slightly forward.
-	var eye := _cached("ant_eye_%s" % hr, func() -> Mesh: return Kit.ellipsoid(
-			Vector3(hr.x * 0.2, hr.y * 0.32, hr.z * 0.3), Callable(), 0.9, 10, 12))
-	for sx in [-1.0, 1.0]:
-		b.add(head, eye, "eye", Transform3D(Basis(Vector3.UP, sx * 0.35), hc + Vector3(sx * hr.x * 0.88, hr.y * 0.18, -hr.z * 0.2)))
-
-	# Mandibles: flat toothed blades hinged at the front corners of the head.
-	var mands: Array[int] = []
-	for sx in [-1.0, 1.0]:
-		var piv := b.bone("Mandible", head, Transform3D(Basis.IDENTITY,
-				hc + Vector3(sx * hr.x * 0.45, -hr.y * 0.42, -hr.z * 0.78)))
-		b.add(piv, _cached("ant_mand_%s_%s_%s" % [ml, sx, soldier], func() -> Mesh: return _mandible(sx, ml, soldier)), "dark")
-		mands.append(piv)
-
-	# Elbowed antennae: long scape up and back, then the funiculus forward
-	# with a three-segment club.
-	var ants: Array[int] = []
-	var funs: Array[int] = []
-	var scape_len := 0.2
-	for sx in [-1.0, 1.0]:
-		var socket := hc + Vector3(sx * hr.x * 0.25, hr.y * 0.4, -hr.z * 0.72)
-		var scape := b.bone("Antenna", head, Transform3D(Basis.IDENTITY, socket))
-		var sdir := Vector3(sx * 0.45, 0.6, 0.55).normalized()
-		b.add(scape, _cached("ant_scape_%s" % sx, func() -> Mesh: return Kit.tube(
-				PackedVector3Array([Vector3.ZERO, sdir * scape_len * 0.5, sdir * scape_len]),
-				PackedFloat32Array([0.013, 0.012, 0.016]), 7)), "leg")
-		var fun := b.bone("Funiculus", scape, Transform3D(Basis.IDENTITY, sdir * scape_len))
-		b.add(fun, _cached("ant_funic_%s" % sx, func() -> Mesh: return _funiculus(sx)), "leg")
-		ants.append(scape)
-		funs.append(fun)
-
-	# Six legs: coxa, femur, tibia (with spurs), five tarsomeres and claws.
-	var hips := [Vector3(0, -0.05, -0.15), Vector3(0, -0.045, -0.02), Vector3(0, -0.04, 0.08)]
-	var yaws := [0.8, -0.05, -0.72]
-	var l1 := [0.24, 0.26, 0.31]
-	var l2 := [0.24, 0.27, 0.33]
-	var l3 := [0.2, 0.22, 0.26]
-	var thick := 1.25 if soldier else 1.0
-	var legs := []
-	for pair in 3:
-		for side_i in 2:
-			var sx := 1.0 if side_i == 0 else -1.0
-			var spec := {"hip": hips[pair] + Vector3(sx * 0.055 * tw, 0, 0),
-				"yaw": yaws[pair] if sx > 0.0 else PI - yaws[pair], "coxa": Vector2(0.05, -0.035),
-				"l1": l1[pair], "l2": l2[pair], "l3": l3[pair], "r": 0.022 * thick, "ta": 0.45,
-				"reach": 0.64, "side": sx, "pair": pair, "offset": 0.0 if (pair + side_i) % 2 == 0 else 0.5,
-				"spur": pair > 0, "spines": 0, "body_y": hip_h, "kind": "ant%s" % thick}
-			legs.append(_build_leg(b, body, spec))
-	var tmpl := b.commit()
-	tmpl.rig = {"body": body, "head": head, "abdomen": abd, "mandibles": mands, "antennae": ants,
-		"funiculi": funs, "legs": legs}
-	return tmpl
-
-
 ## Mandible blade in pivot space: wide and flat, curving in to a sharp tip,
 ## teeth along the inner (masticatory) edge.
 static func _mandible(sx: float, ml: float, soldier: bool) -> ArrayMesh:
@@ -250,14 +80,14 @@ static func _mandible(sx: float, ml: float, soldier: bool) -> ArrayMesh:
 
 
 ## Funiculus: ten bead segments sweeping forward and down, last three
-## swollen into the club.
-static func _funiculus(sx: float) -> ArrayMesh:
+## swollen into the club. `al` scales the length (long-antennaed runners).
+static func _funiculus(sx: float, al := 1.0) -> ArrayMesh:
 	var parts := []
 	var p := Vector3.ZERO
 	var dir := Vector3(sx * 0.2, 0.05, -1.0).normalized()
 	for i in 10:
 		var club := i >= 7
-		var seg_len := 0.034 if club else 0.026
+		var seg_len := (0.034 if club else 0.026) * al
 		var r := 0.013 if club else 0.0095
 		var a := p
 		dir = (dir + Vector3(0, -0.06, 0)).normalized()
@@ -267,148 +97,54 @@ static func _funiculus(sx: float) -> ArrayMesh:
 	return Kit.merge(parts)
 
 
-# --- spiders ---
-
-static func spider(spec: Dictionary, team: Color) -> Node3D:
-	var fighter: bool = spec.get("fighter", false)
-	var ar: Vector3 = spec.get("abdomen", Vector3(0.26, 0.22, 0.32))
-	var key := "spider|%s|%s" % [fighter, ar]
-	var tmpl: Dictionary = _templates.get(key, {})
-	if tmpl.is_empty():
-		tmpl = _spider_template(fighter, ar)
-		_templates[key] = tmpl
-	var pal := SPIDER_PALETTE
-	var mats := {
-		"body": _chitin(pal.body, team, {"fuzz": 0.35, "fuzz_color": Color(0.7, 0.6, 0.5), "clearcoat": 0.45,
-			"roughness": 0.5, "striae": 0.4, "striae_freq": 60.0, "pitting": 0.2}),
-		"abdomen": _chitin(pal.abdomen, team, {"fuzz": 0.75, "fuzz_color": Color(0.75, 0.62, 0.5), "clearcoat": 0.2,
-			"roughness": 0.7, "mottling": 0.25, "mottle_scale": 10.0, "pitting": 0.0, "team_plate_mix": 0.9}),
-		"leg": _chitin(pal.leg, team, {"fuzz": 0.5, "fuzz_color": Color(0.7, 0.6, 0.5), "band_freq": 4.0,
-			"band_axis": Vector3(1, 0, 0), "band_strength": 0.45, "band_color": pal.band, "roughness": 0.55,
-			"clearcoat": 0.25, "pitting": 0.0, "translucency": 0.25}),
-		"dark": _chitin(pal.fang, team, {"roughness": 0.15, "clearcoat": 1.0, "pitting": 0.0}),
-		"bristle": _chitin(Color(0.08, 0.06, 0.05), team, {"roughness": 0.4, "pitting": 0.0, "rim": 0.5,
-			"rim_tint": 0.8, "translucency": 0.5}),
-		"eye": _eye(team, 0.9),
-	}
-	var root := _instance(spec, tmpl, mats)
-	var rig := root as Rig
-	rig.stride = 0.6
-	rig.step_height = 0.1
-	rig.full_walk_speed = 0.55
-	rig.bob_amp = 0.012
-	rig.melee_style = "fang"
-	rig.ranged_style = "spit"
-	rig.default_kind = "melee"
-	rig.mandible_open = 0.35
-	rig.finalize()
-	return root
+## Cache key from the geometry-relevant spec entries.
+static func shape_key(spec: Dictionary, keys: Array) -> String:
+	var out := ""
+	for k: String in keys:
+		if spec.has(k):
+			out += "%s=%s;" % [k, spec[k]]
+	return out
 
 
-static func _spider_template(fighter: bool, ar: Vector3) -> Dictionary:
-	var b := SkinB.new()
-	var hip_h := 0.22
-	var fs := 1.4 if fighter else 1.0
-	var body := b.bone("Body", 0, Transform3D(Basis.IDENTITY, Vector3(0, hip_h, 0)))
-	# Prosoma (cephalothorax): flat, raised at the head end, rounded margin.
-	b.add(body, _cached("sp_prosoma_%s" % fighter, func() -> Mesh: return Kit.loft(
-			PackedVector3Array([Vector3(0, 0.0, 0.17), Vector3(0, 0.01, 0.12), Vector3(0, 0.02, 0.04),
-				Vector3(0, 0.03, -0.04), Vector3(0, 0.04, -0.11), Vector3(0, 0.035, -0.16), Vector3(0, 0.02, -0.19)]),
-			PackedFloat32Array([0.04, 0.13, 0.17, 0.17, 0.14, 0.1, 0.04]),
-			PackedFloat32Array([0.03, 0.065, 0.08, 0.085, 0.085, 0.07, 0.03]), 18, 4)), "body")
-	# Sternum and coxae ring underneath so the leg roots are covered.
-	b.add(body, _cached("sp_sternum", func() -> Mesh: return Kit.ellipsoid(Vector3(0.1, 0.035, 0.13), Callable(), 0.5, 8, 12)),
-			"body", Transform3D(Basis.IDENTITY, Vector3(0, -0.045, 0.0)))
-
-	# Opisthosoma: big, soft, hairy; team-coloured folium (chevron pattern).
-	var abd := b.bone("Abdomen", body, Transform3D(Basis(Vector3.RIGHT, -0.22), Vector3(0, 0.03, 0.17)))
-	var ac := Vector3(0, 0.05, ar.z * 0.95)
-	var abd_mesh := _cached("sp_abd_%s" % ar, func() -> Mesh:
-		var m := Kit.ellipsoid(ar, func(t: float) -> float: return 1.0 - 0.25 * pow(1.0 - t, 2.0), 0.55, 20, 22)
-		return Kit.paint_plate(m, func(p: Vector3) -> float:
-			var top := smoothstep(ar.y * 0.05, ar.y * 0.35, p.y)
-			var u := p.z / ar.z * 0.5 + 0.5    # 0..1 along the abdomen
-			var chev := fmod(u * 2.6 + absf(p.x) / ar.x * 1.1, 1.0)
-			var band := smoothstep(0.0, 0.06, chev) * (1.0 - smoothstep(0.5, 0.58, chev))
-			return top * band * smoothstep(0.08, 0.2, u) * (1.0 - smoothstep(0.9, 0.98, u))))
-	b.add(abd, abd_mesh, "abdomen", Transform3D(Basis.IDENTITY, ac))
-	b.add(abd, _cached("sp_pedicel", func() -> Mesh: return Kit.limb(0.08, 0.035, 0.04, 1.0, 8)), "body",
-			Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(0, -0.01, -0.03)))
-	# Long guard hairs over the abdomen.
-	b.add(abd, _cached("sp_abd_hair_%s" % ar, func() -> Mesh:
-		var roots := PackedVector3Array()
-		var dirs := PackedVector3Array()
-		var rng := RandomNumberGenerator.new()
-		rng.seed = 3
-		for i in 60:
-			var n := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.3, 1), rng.randf_range(-1, 1)).normalized()
-			roots.append(ac + n * ar * 0.97)
-			dirs.append((n + Vector3(0, 0.2, 0.6)).normalized())
-		return Kit.bristles(roots, dirs, 0.06, 0.005)), "bristle")
-	# Spinnerets at the tip.
-	b.add(abd, _cached("sp_spinnerets", func() -> Mesh:
-		var parts := []
-		for sx in [-1.0, 0.0, 1.0]:
-			parts.append([Kit.limb(0.05, 0.016, 0.01, 1.0, 6), Transform3D(Basis(Vector3.UP, -PI * 0.5 + sx * 0.35) * Basis(Vector3.BACK, -0.4),
-					Vector3(sx * 0.02, -0.02, 0))])
-		return Kit.merge(parts)), "body", Transform3D(Basis.IDENTITY, ac + Vector3(0, -ar.y * 0.25, ar.z * 0.92)))
-
-	# Head end: eight eyes on the front of the carapace, chelicerae with
-	# fangs, pedipalps.
-	var head := b.bone("Head", body, Transform3D(Basis.IDENTITY, Vector3(0, 0.03, -0.15)))
-	# [x, y, z, radius]: AME (big front pair), ALE, PME, PLE.
-	var eyes := [[0.028, 0.035, -0.045, 0.026], [0.07, 0.03, -0.03, 0.018], [0.03, 0.065, -0.015, 0.017],
-		[0.075, 0.055, 0.01, 0.019]]
-	for e in eyes:
-		for sx in [-1.0, 1.0]:
-			b.add(head, _cached("sp_eye_%s" % e[3], func() -> Mesh: return Kit.ellipsoid(Vector3.ONE * e[3], Callable(), 1.0, 8, 10)),
-					"eye", Transform3D(Basis.IDENTITY, Vector3(sx * e[0], e[1], e[2])))
-	var fangs: Array[int] = []
-	var palps: Array[int] = []
+## Wings riding the Body bone (queens: stubs or folded wings). Separate nodes
+## because the wing shader needs unskinned local positions; static, so the
+## rig does not flap them.
+static func add_body_wings(rig: Rig, tmpl: Dictionary, mat: Material) -> void:
+	var ws: Dictionary = tmpl.get("wing_spec", {})
+	if ws.is_empty():
+		return
+	var Flyers: GDScript = load("res://scripts/models/flyer_builder.gd")
+	var mount := BoneAttachment3D.new()
+	mount.name = "WingMount"
+	rig.skeleton.add_child(mount)
+	mount.bone_name = "Body"
 	for sx in [-1.0, 1.0]:
-		var piv := b.bone("Fang", head, Transform3D(Basis.IDENTITY, Vector3(sx * 0.038, -0.0, -0.05)))
-		b.add(piv, _cached("sp_chel_%s_%s" % [fs, sx], func() -> Mesh:
-			var parts := [[Kit.ellipsoid(Vector3(0.036, 0.055, 0.04) * fs, func(t: float) -> float: return 0.75 + 0.25 * t, 0.6, 10, 10),
-				Transform3D(Basis(Vector3.RIGHT, -0.35), Vector3(0, -0.035, -0.02) * fs)]]
-			# Fang: curved, folding inward under the chelicera.
-			var path := Kit.smooth_path(PackedVector3Array([Vector3(0, -0.08, -0.035) * fs,
-					Vector3(-sx * 0.015, -0.105, -0.045) * fs, Vector3(-sx * 0.04, -0.115, -0.02) * fs]),
-					PackedFloat32Array([0.014 * fs, 0.01 * fs, 0.002]), 4)
-			parts.append([Kit.tube(path[0], path[1], 7)])
-			if fighter:
-				# Rastellum: the trapdoor spider's digging rake of spines.
-				parts.append([Kit.bristles(PackedVector3Array([Vector3(sx * 0.015, -0.06, -0.06) * fs, Vector3(-sx * 0.005, -0.065, -0.062) * fs,
-						Vector3(sx * 0.005, -0.07, -0.06) * fs]), PackedVector3Array([Vector3(0, 0.2, -1), Vector3(0, 0.1, -1), Vector3(0, 0, -1)]), 0.03, 0.006)])
-			return Kit.merge(parts)), "dark")
-		fangs.append(piv)
-		var palp := b.bone("Palp", head, Transform3D(Basis.IDENTITY, Vector3(sx * 0.07, -0.025, -0.04)))
-		var path := Kit.smooth_path(PackedVector3Array([Vector3.ZERO, Vector3(sx * 0.04, 0.05, -0.06),
-				Vector3(sx * 0.055, 0.03, -0.13), Vector3(sx * 0.05, -0.05, -0.17)]),
-				PackedFloat32Array([0.02, 0.019, 0.017, 0.019]), 3)
-		b.add(palp, _cached("sp_palp_%s" % sx, func() -> Mesh: return Kit.tube(path[0], path[1], 7)), "leg")
-		palps.append(palp)
+		for k in 2:
+			var length: float = ws.length * (1.0 if k == 0 else 0.75)
+			var mesh := _cached("bodywing|%s|%s" % [length, ws.width], func() -> Mesh: return Flyers.call("_wing_mesh", length, ws.width))
+			var mi := MeshInstance3D.new()
+			mi.mesh = mesh
+			mi.material_override = mat
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var yaw: float = (-ws.yaw - k * 0.15) if sx > 0.0 else (PI + ws.yaw + k * 0.15)
+			mi.transform = Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, ws.lift), ws.at + Vector3(sx * 0.04, k * 0.005, k * 0.05))
+			mount.add_child(mi)
 
-	# Eight legs: knees high above the body, metatarsus angled steeply down.
-	var yaws := [1.05, 0.38, -0.3, -0.95]
-	var l1 := [0.4, 0.36, 0.33, 0.4]
-	var l2 := [0.38, 0.33, 0.3, 0.37]
-	var l3 := [0.3, 0.27, 0.25, 0.31]
-	var thick := 1.25 if fighter else 0.95
-	var legs := []
-	for pair in 4:
-		for side_i in 2:
-			var sx := 1.0 if side_i == 0 else -1.0
-			var yaw: float = yaws[pair] if sx > 0.0 else PI - yaws[pair]
-			var hp := Vector3(cos(yaw) * 0.1, -0.02, -sin(yaw) * 0.12 + 0.0)
-			var spec := {"hip": hp, "yaw": yaw, "coxa": Vector2(0.05, 0.015), "l1": l1[pair], "l2": l2[pair],
-				"l3": l3[pair], "r": 0.022 * thick, "ta": 1.05, "reach": 0.62, "side": sx, "pair": pair,
-				"offset": 0.0 if (pair + side_i) % 2 == 0 else 0.5, "spur": false, "spines": 3 if fighter else 2,
-				"body_y": hip_h, "kind": "sp%s" % thick, "knee_cap": true}
-			legs.append(_build_leg(b, body, spec))
-	var tmpl := b.commit()
-	tmpl.rig = {"body": body, "head": head, "abdomen": abd, "mandibles": fangs, "antennae": palps,
-		"funiculi": [], "legs": legs}
-	return tmpl
+
+## Silk veil (the Matriarch): a translucent web sheet draped from the head
+## back over the body, riding the Head bone.
+static func add_veil(rig: Rig, tmpl: Dictionary) -> void:
+	var BK: GDScript = load("res://scripts/models/buildings/building_kit.gd")
+	var mount := BoneAttachment3D.new()
+	mount.name = "VeilMount"
+	rig.skeleton.add_child(mount)
+	mount.bone_name = "Head"
+	var mi := MeshInstance3D.new()
+	mi.mesh = _cached("veil", func() -> Mesh: return BK.call("web_sheet", 0.04, 0.0, 0.42, -0.18, 9))
+	mi.material_override = BK.call("silk_sheet")
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.transform = Transform3D(Basis.from_scale(Vector3(0.9, 0.8, 1.3)), Vector3(0, 0.13, 0.12))
+	mount.add_child(mi)
 
 
 # --- legs ---

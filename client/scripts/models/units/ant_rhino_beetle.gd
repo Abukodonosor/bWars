@@ -1,13 +1,12 @@
-## Rhino beetle: PLACEHOLDER, a huge soldier until the beetle model exists.
+## Rhino beetle (ant capital, tier 3): its own beetle body plan: domed pronotum, great curved head horn, team-plated elytra with a gold seam, short thick legs.
 ## Unit model script: SPEC is read by model_registry.unit_spec(); the shared
-## anatomy builder does the geometry (cached per shape).
+## anatomy builds the geometry (cached per shape).
 extends RefCounted
 
-const Anatomy := preload("res://scripts/models/insect_builder.gd")
+const Anatomy := preload("res://scripts/models/beetle_anatomy.gd")
 
-const SPEC := {"kind": "ant", "key": "ant_rhino_beetle", "scale": 2.3, "soldier": true,
-	"head": Vector3(0.21, 0.15, 0.19), "mandible": 1.55, "gaster": Vector3(0.2, 0.17, 0.25)}
+const SPEC := {"kind": "beetle", "key": "ant_rhino_beetle", "scale": 1.8, "tier": 3, "horn": 1.1}
 
 
 static func build(spec: Dictionary, team: Color) -> Node3D:
-	return Anatomy.ant(spec, team)
+	return Anatomy.build(spec, team)

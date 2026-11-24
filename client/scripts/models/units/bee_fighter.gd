@@ -1,6 +1,6 @@
 ## Bee fighter (PLACEHOLDER id): armoured thorax, long barbed stinger.
 ## Unit model script: SPEC is read by model_registry.unit_spec(); the shared
-## anatomy builder does the geometry (cached per shape).
+## anatomy builds the geometry (cached per shape).
 extends RefCounted
 
 const Anatomy := preload("res://scripts/models/flyer_builder.gd")

@@ -41,6 +41,8 @@ var melee_style := "bite"
 var ranged_style := "spray"
 var default_kind := "melee"
 var mandible_open := 0.3
+## Front legs held up permanently (0..1): the Matriarch's threat posture.
+var front_raise := 0.0
 
 ## Flight (bees). When `flying`, legs dangle, the body hovers and banks, wings flap.
 var flying := false
@@ -582,9 +584,9 @@ func _pose_legs(body_xf: Transform3D, speed: float, back: float, env: float, sty
 		# Overrides: rearing front legs, grooming leg.
 		var w := 0.0
 		var raise := Vector3.ZERO
-		if leg.pair == 0 and (style == "fang" or style == "spit"):
-			w = back * 0.85
-			raise = leg.rest_foot + Vector3(0, 0.28, -0.08)
+		if leg.pair == 0 and (front_raise > 0.0 or style == "fang" or style == "spit"):
+			w = maxf(back * 0.85, front_raise)
+			raise = leg.rest_foot + Vector3(0, 0.3, -0.1)
 		if _fidget == "groom" and leg.pair == 0 and leg.side == _fidget_side:
 			w = maxf(w, _fidget_env())
 			raise = Vector3(leg.side * 0.06, 0.24, leg.rest_foot.z - 0.02)

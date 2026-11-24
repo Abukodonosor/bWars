@@ -21,10 +21,11 @@ const FLAP_BIAS := 0.35
 
 static func bee(spec: Dictionary, team: Color) -> Node3D:
 	var fighter: bool = spec.get("fighter", false)
-	var key := "bee|%s" % fighter
+	var queen: bool = spec.get("queen", false)
+	var key := "bee|%s|%s" % [fighter, queen]
 	var tmpl: Dictionary = Insects._templates.get(key, {})
 	if tmpl.is_empty():
-		tmpl = _bee_template(fighter)
+		tmpl = _bee_template(fighter, queen)
 		Insects._templates[key] = tmpl
 	var hair := {"fuzz": 0.85, "fuzz_color": Color(1.0, 0.82, 0.45), "roughness": 0.9, "clearcoat": 0.0,
 		"mottling": 0.25, "mottle_scale": 90.0, "rim": 0.5, "rim_tint": 0.9, "pitting": 0.0, "skinned": true,
@@ -67,7 +68,7 @@ static func bee(spec: Dictionary, team: Color) -> Node3D:
 	mount.bone_name = "Body"
 	var wing_m := Mat.wing(Color(0.85, 0.92, 1.0), 0.28)
 	var fan_m := Mat.wing(Color(0.9, 0.95, 1.0), 0.08, 0.0, 0.25)
-	var fw := 0.55 if fighter else 0.48
+	var fw := 0.62 if queen else (0.55 if fighter else 0.48)
 	for sx in [-1.0, 1.0]:
 		var yaw := -0.45 if sx > 0.0 else PI + 0.45   # swept back
 		for k in 2:
@@ -91,7 +92,9 @@ static func bee(spec: Dictionary, team: Color) -> Node3D:
 	return root
 
 
-static func _bee_template(fighter: bool) -> Dictionary:
+## `queen`: the bee hero placeholder: long tapering abdomen, gold crown,
+## bigger wings and a team sash.
+static func _bee_template(fighter: bool, queen := false) -> Dictionary:
 	# Body centre height that keeps the dangling legs at y >= 0.
 	var lift := 0.42
 	var b := SkinB.new()
@@ -114,8 +117,8 @@ static func _bee_template(fighter: bool) -> Dictionary:
 
 	# Abdomen: tergite bands overlapping like plates, ending in the stinger.
 	var abd := b.bone("Abdomen", body, Transform3D(Basis(Vector3.RIGHT, 0.35), Vector3(0, -0.01, 0.13)))
-	var seg_f := [0.82, 1.0, 0.98, 0.85, 0.62]
-	var seg_len := 0.25 if fighter else 0.22
+	var seg_f := [0.82, 1.0, 0.98, 0.85, 0.62] if not queen else [0.85, 1.05, 1.08, 1.02, 0.92, 0.75, 0.55]
+	var seg_len := 0.25 if fighter else (0.24 if queen else 0.22)
 	var z := 0.06
 	for i in seg_f.size():
 		var f: float = seg_f[i]
@@ -138,6 +141,15 @@ static func _bee_template(fighter: bool) -> Dictionary:
 	var head := b.bone("Head", body, Transform3D(Basis.IDENTITY, Vector3(0, 0.02, -0.2)))
 	b.add(head, Insects._cached("bee_head", func() -> Mesh: return Kit.ellipsoid(Vector3(0.14, 0.13, 0.09),
 			func(t: float) -> float: return 0.85 + 0.15 * sin(t * PI), 0.55, 12, 16)), "black", Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.06)))
+	if queen:
+		b.add(head, Insects._cached("bee_crown", func() -> Mesh:
+			var parts := []
+			for i in 5:
+				var a := lerpf(-1.0, 1.0, i / 4.0)
+				var base := Vector3(sin(a) * 0.08, 0.1, -0.04 + cos(a) * 0.02)
+				parts.append([Kit.tube(PackedVector3Array([base, base + Vector3(0, 0.07, 0.01), base + Vector3(0, 0.12, 0.02)]),
+					PackedFloat32Array([0.016, 0.01, 0.002]), 6)])
+			return Kit.merge(parts)), "pollen")
 	var eye := Insects._cached("bee_eye", func() -> Mesh: return Kit.ellipsoid(Vector3(0.055, 0.1, 0.07), Callable(), 0.9, 12, 14))
 	var mands: Array[int] = []
 	var ants: Array[int] = []

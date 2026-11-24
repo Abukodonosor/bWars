@@ -14,16 +14,19 @@ extends RefCounted
 const UNIT_DIR := "res://scripts/models/units/%s.gd"
 const BUILDING_DIR := "res://scripts/models/buildings/%s.gd"
 
-## Unit ids with a model script. Several are placeholders that reuse another
-## unit's anatomy at a different size (see each script's comment).
+## Unit ids with a model script. Each has its own body-plan spec on a shared
+## anatomy (ant, spider, beetle, bee, leech); see each script's comment.
 const UNIT_IDS: Array[String] = [
-	"ant_worker", "ant_soldier", "ant_broodling", "ant_major", "ant_spitter", "red_fire_spitter",
-	"yellow_runner", "ant_rhino_beetle", "hero_queen_ant",
-	"spider_spiderling", "spider_hatchling", "spider_weaver", "spider_trapdoor", "spider_widow",
+	"ant_worker", "ant_broodling", "ant_soldier", "ant_major", "ant_spitter", "red_fire_spitter", "yellow_runner",
+	"ant_rhino_beetle", "hero_queen_ant",
+	"spider_spiderling", "spider_hatchling", "spider_weaver", "spider_widow", "spider_trapdoor",
 	"spider_giant_tarantula", "hero_matriarch_spider",
-	# PLACEHOLDER ids: bees are not in v0 data. The data owner expects
-	# bee_worker to stay but bee_fighter to be renamed after its mutation.
-	"bee_worker", "bee_fighter",
+	# Hero evolution forms (levels 5 and 10, Agent K's hero system). Model ids
+	# only until data defines them.
+	"hero_queen_ant_hybrid", "hero_queen_ant_apex", "hero_matriarch_spider_hybrid", "hero_matriarch_spider_apex",
+	# PLACEHOLDER ids, not in data yet: an elite ant, bees (bee_fighter may be
+	# renamed after its mutation), and future bee and leech heroes.
+	"ant_bullet_elite", "bee_worker", "bee_fighter", "hero_bee_queen", "hero_leech_lord",
 ]
 
 ## Building id -> model size (1.0 fills the default 2.0 footprint radius;
