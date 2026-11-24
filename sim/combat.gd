@@ -118,8 +118,8 @@ static func gap(a: Entity, b: Entity) -> int:
 func engage(u: Entity) -> bool:
 	if u.hidden or u.burrowed:
 		return false
-	var ud: GameData.UnitDef = world.data.units[u.type_id]
-	if ud.attack_damage <= 0:
+	var ud: GameData.UnitDef = world.data.attack_def(u.type_id)
+	if ud == null or ud.attack_damage <= 0:
 		return false
 	var t: Entity = world.get_entity(u.attack_target)
 	if t != null and not _acquirable(u, ud, t):
@@ -161,23 +161,25 @@ func _acquirable(u: Entity, ud: GameData.UnitDef, e: Entity) -> bool:
 	return gap(u, e) >= ud.attack_min_range
 
 
-## Target preference: 0 = a unit that can hurt `u` back, 1 = any other unit,
-## 2 = a building. Units shoot whatever is shooting them before workers and
-## walls.
+## Target preference: 0 = anything that can hurt `u` back (units, towers),
+## 1 = any other unit, 2 = any other building. Units shoot whatever is
+## shooting them before workers and walls.
 func _rank(u: Entity, e: Entity) -> int:
-	if e.kind == Entity.Kind.BUILDING:
-		return 2
-	return 0 if world.can_attack(e, u) else 1
+	if world.can_attack(e, u):
+		return 0
+	return 2 if e.kind == Entity.Kind.BUILDING else 1
 
 
 # --- Attacking ---
 
 ## Close in until in range, then start an attack when off cooldown.
+## Buildings never move: out of range they just wait.
 func fight(u: Entity, t: Entity) -> void:
-	var ud: GameData.UnitDef = world.data.units[u.type_id]
+	var ud: GameData.UnitDef = world.data.attack_def(u.type_id)
 	var g := gap(u, t)
 	if g > ud.attack_range:
-		world._step_unit(u, t.position, t.id)
+		if u.is_unit():
+			world._step_unit(u, t.position, t.id)
 		return
 	if g < ud.attack_min_range or u.attack_cooldown > 0:
 		return
@@ -189,6 +191,18 @@ func fight(u: Entity, t: Entity) -> void:
 		"damage_type": ud.damage_type})
 	if u.windup_timer == 0:
 		_release(u)
+
+
+## One tick of a finished building's weapon (towers, traps): same cycle as
+## units, without moving.
+func update_building(b: Entity) -> void:
+	if world.data.attack_def(b.type_id) == null:
+		return
+	if b.attack_cooldown > 0:
+		b.attack_cooldown -= 1
+	if update_windup(b):
+		return
+	engage(b)
 
 
 ## Ticks a running windup. Returns true while the unit is busy winding up
@@ -216,7 +230,7 @@ func cancel_windup(u: Entity) -> void:
 
 ## The windup finished: strike or launch.
 func _release(u: Entity) -> void:
-	var ud: GameData.UnitDef = world.data.units[u.type_id]
+	var ud: GameData.UnitDef = world.data.attack_def(u.type_id)
 	var t: Entity = world.get_entity(u.windup_target)
 	u.windup_target = -1
 	if t == null or not world.can_attack(u, t):
@@ -290,7 +304,7 @@ func update_projectiles() -> void:
 ## launch-time position and hits only if the target is still within its own
 ## radius of that point. Splash lands on the impact point either way.
 func _update_projectile(p: Projectile) -> bool:
-	var ad: GameData.UnitDef = world.data.units[p.attacker_type]
+	var ad: GameData.UnitDef = world.data.attack_def(p.attacker_type)
 	var t: Entity = world.get_entity(p.target_id)
 	var valid := t != null and can_damage(p.owner, ad, t)
 	if p.homing and valid:

@@ -118,6 +118,9 @@ class BuildingDef:
 	var tags: Array[String] = []
 	## One of ARMOR_TYPES.
 	var armor_type: String = "structure"
+	## Defensive buildings (towers, traps): the attack profile, or null.
+	## Fights in place once finished; never moves.
+	var weapon: UnitDef = null
 
 	func has_tag(tag: String) -> bool:
 		return tags.has(tag)
@@ -187,6 +190,15 @@ var skipped: Array[String] = []
 
 func is_valid() -> bool:
 	return errors.is_empty()
+
+
+## Attack profile of a unit or building type (a building's weapon), or null.
+func attack_def(type_id: String) -> UnitDef:
+	var u: UnitDef = units.get(type_id)
+	if u != null:
+		return u
+	var b: BuildingDef = buildings.get(type_id)
+	return b.weapon if b != null else null
 
 
 ## Percent damage `damage_type` does to `armor_type` (100 = full).

@@ -48,6 +48,10 @@
         }
       }
     },
+    "attack": {
+      "description": "Defensive buildings (towers, traps): fights in place once finished, never moves. Same fields and rules as a unit attack; sight equals range.",
+      "$ref": "common.schema.json#/$defs/attack"
+    },
     "tunnel": {
       "description": "Present = this building is a tunnel entrance. Linking (tunnel_id, linked_to) is runtime/map state, not data.",
       "type": "object",

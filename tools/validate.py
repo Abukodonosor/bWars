@@ -405,6 +405,7 @@ class CrossRefChecker:
 
     def check_building(self, ent: Entity) -> None:
         self.faction(ent)
+        self.attack(ent, ent.obj.get("attack"), "attack")
         build = ent.obj.get("build")
         if build is not None:
             if "build_time" in ent.obj:

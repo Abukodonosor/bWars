@@ -444,6 +444,12 @@ class BuildBlockTest(PackTestCase):
         self.forge().update(build_time=40, build={"workers_required": 1, "time": 40})
         self.assertError("build_time: legacy field, do not combine with build.time")
 
+    def test_building_attack_uses_attack_rules(self):
+        self.forge()["attack"] = {"kind": "ranged", "dmg": 10, "range": 6, "cooldown": 1.5, "projectile_speed": 10}
+        self.assertValid()
+        del self.forge()["attack"]["projectile_speed"]
+        self.assertError("attack.projectile_speed: required for ranged attacks")
+
     def test_refund_is_a_percentage(self):
         self.forge()["build"] = {"workers_required": 1, "time": 40, "cancel_refund": 150}
         self.assertError("$.build.cancel_refund: 150 is greater than maximum 100")

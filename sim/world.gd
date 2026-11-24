@@ -328,6 +328,7 @@ func step() -> void:
 		elif e.kind == Entity.Kind.BUILDING and not e.constructing:
 			_update_production(e)
 			_update_income(e)
+			combat.update_building(e)
 		elif e.kind == Entity.Kind.BUILDING:
 			construction.update_site(e)
 	_remove_dead()
@@ -879,11 +880,15 @@ func _update_income(b: Entity) -> void:
 func can_attack(attacker: Entity, target: Entity) -> bool:
 	if attacker == null or target == null or not attacker.alive or not target.alive:
 		return false
-	if not attacker.is_unit() or attacker.hidden or attacker.burrowed:
+	if attacker.hidden or attacker.burrowed or attacker.constructing:
+		return false
+	# Units, and finished buildings with a weapon (towers, traps).
+	var ad := data.attack_def(attacker.type_id)
+	if ad == null:
 		return false
 	# Same owner never fights; neutral (-1) creeps fight players and players
 	# fight creeps, like WC3 creep camps. Resources are never targets.
-	return combat.can_damage(attacker.owner, data.units[attacker.type_id], target)
+	return combat.can_damage(attacker.owner, ad, target)
 
 
 # --- Combat ---

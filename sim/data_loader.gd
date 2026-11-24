@@ -265,6 +265,19 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 	b.radius = Fixed.from_float(_num(d, "radius", DEFAULT_BUILDING_RADIUS, path, data))
 	b.tags = _str_list(d.get("tags", []))
 	b.armor_type = _enum(d, "armor_type", "structure", GameData.ARMOR_TYPES, path, data)
+	var attack: Variant = d.get("attack")
+	if attack is Dictionary:
+		var wpn := GameData.UnitDef.new()
+		wpn.id = id
+		wpn.name = b.name
+		wpn.faction = b.faction
+		wpn.hp = b.hp
+		wpn.armor_type = b.armor_type
+		wpn.tags = b.tags
+		_load_attack(wpn, attack, path, data)
+		# A tower notices exactly what it can shoot (edge to edge).
+		wpn.acquire_range = wpn.attack_range + b.radius
+		b.weapon = wpn
 	data.buildings[id] = b
 
 
