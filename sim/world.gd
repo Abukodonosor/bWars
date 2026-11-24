@@ -15,6 +15,7 @@ const Command = preload("command.gd")
 const CommandQueue = preload("command_queue.gd")
 const Pathfinder = preload("pathfinder.gd")
 const SpatialIndex = preload("spatial_index.gd")
+const CollisionDef = preload("collision_def.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -36,7 +37,12 @@ const UNIT_CELL := 2 * Fixed.SCALE
 const STATIC_CELL := 4 * Fixed.SCALE
 const TARGET_CELL := 8 * Fixed.SCALE
 ## Slack for index queries: units move after the index is built.
-const INDEX_PAD := Fixed.SCALE / 2
+const INDEX_PAD := Fixed.SCALE * 2 / 5
+## Unit neighbour lists are refreshed every CONTACT_PERIOD ticks (staggered
+## by id), padded by CONTACT_PAD to cover what two units can close in that
+## time. Halves the spatial queries, the biggest cost with large armies.
+const CONTACT_PERIOD := 2
+const CONTACT_PAD := Fixed.SCALE * 6 / 10
 ## Moving units start steering apart this far before they touch.
 const SEP_MARGIN := Fixed.SCALE / 4
 ## Advance to the next waypoint once this close to the current one.
@@ -48,9 +54,6 @@ const REPLAN_DRIFT := 2 * Fixed.SCALE
 const STALL_ARRIVE := 4
 const STALL_REPLAN := 15
 const STALL_GIVE_UP := 3 * TICK_RATE
-## Air units only resolve this fraction of an overlap per tick (they drift
-## apart softly instead of colliding).
-const AIR_PUSH_DIV := 4
 ## Magic box: a move target inside the group's bounding box (grown by this)
 ## makes everyone converge on the point instead of keeping formation.
 const FORMATION_BOX_PAD := Fixed.SCALE
@@ -60,10 +63,20 @@ const FORMATION_GAP := Fixed.SCALE / 5
 const MOVING := 0
 const ARRIVED := 1
 const BLOCKED := 2
-## Push priorities for overlap resolution: the lower one gives way.
-const PRIO_IDLE := 0
-const PRIO_MOVING := 1
-const PRIO_BUSY := 2
+## Push weight multipliers on top of data mass: idle units give way to
+## moving ones, which give way to units busy standing their ground
+## (attacking, harvesting, building). Unpushable units weigh UNPUSHABLE.
+const WEIGHT_IDLE := 1
+const WEIGHT_MOVING := 8
+const WEIGHT_BUSY := 16
+const UNPUSHABLE := 1 << 40
+## Harvest slots around a resource node are this far apart (plus diameters).
+const SLOT_GAP := Fixed.SCALE / 10
+const SLOT_NONE := -1
+const SLOT_WAITING := -2
+## Free-spot search around buildings: rings tried and gap between units.
+const EXIT_RINGS := 8
+const EXIT_GAP := Fixed.SCALE / 10
 
 var data: GameData
 ## Match setting, not data: the hard ceiling on supply cap (WC3: 100).
@@ -107,6 +120,17 @@ var _unit_idx := SpatialIndex.new(UNIT_CELL)
 var _static_idx := SpatialIndex.new(STATIC_CELL)
 var _target_idx := SpatialIndex.new(TARGET_CELL)
 var _static_dirty := true
+var _target_idx_tick := -1
+## Largest unit radius in the data: static obstacles are indexed this much
+## wider so one lookup finds every footprint a unit could touch.
+var _max_unit_radius := 0
+## Largest gatherer radius: sets the spacing of harvest slots.
+var _max_gatherer_radius := 0
+## Unit id -> units within steering range at the end of the last tick (a
+## candidate list derived from positions; every use re-checks distances).
+## Kept here rather than on entities so entities never reference each other.
+var _contacts := {}
+const _NO_CONTACTS: Array = []
 ## Scratch candidate lists (reused to avoid per-query allocations).
 var _near: Array = []
 var _near2: Array = []
@@ -119,6 +143,12 @@ var _wp_short := false
 func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
 	data = game_data
 	rng = Rng.new(seed_value)
+	for ud: GameData.UnitDef in data.units.values():
+		_max_unit_radius = maxi(_max_unit_radius, ud.radius)
+		if ud.gather_amount > 0:
+			_max_gatherer_radius = maxi(_max_gatherer_radius, ud.radius)
+	if _max_gatherer_radius == 0:
+		_max_gatherer_radius = maxi(_max_unit_radius, Fixed.SCALE / 2)
 	for i in player_count:
 		var res := {}
 		for r in RESOURCES:
@@ -138,6 +168,10 @@ func spawn_unit(type_id: String, owner: int, pos: Vector2i) -> Entity:
 	e.turn_rate = def.turn_rate
 	e.radius = def.radius
 	e.air = def.air
+	e.mass = def.mass
+	e.layer = def.layer
+	e.pushable = def.can_be_pushed
+	e.blocks_pathing = def.blocks_pathing
 	return e
 
 
@@ -149,6 +183,9 @@ func spawn_building(type_id: String, owner: int, pos: Vector2i, constructing: bo
 	var e := _new_entity(Entity.Kind.BUILDING, type_id, owner, pos)
 	_had_building[owner] = true
 	e.radius = def.radius
+	e.half_extents = def.half_extents
+	e.pushable = false
+	e.blocks_pathing = def.blocks_pathing
 	_add_obstacle(e)
 	e.hp = def.hp
 	if constructing:
@@ -163,6 +200,8 @@ func spawn_resource(resource_kind: String, amount: int, pos: Vector2i, radius: i
 	e.resource_kind = resource_kind
 	e.resource_amount = amount
 	e.radius = radius
+	e.pushable = false
+	e.blocks_pathing = true
 	_add_obstacle(e)
 	return e
 
@@ -219,8 +258,8 @@ func set_terrain(width: int, height: int, cell_size: int, passable: PackedByteAr
 	# Footprints placed before the grid existed are re-applied on top of it.
 	nav.setup_terrain(width, height, cell_size, passable)
 	for e in _entities:
-		if e.alive and e.kind != Entity.Kind.UNIT:
-			nav.block_circle(e.position, e.radius, 1)
+		if e.alive and (e.kind != Entity.Kind.UNIT and e.blocks_pathing or e.nav_blocked):
+			nav.block_shape(e.position, e.radius, e.half_extents, 1)
 
 
 func ground_passable(p: Vector2i) -> bool:
@@ -312,12 +351,13 @@ func placement_error(type_id: String, pos: Vector2i) -> String:
 	var def: GameData.BuildingDef = data.buildings.get(type_id)
 	if def == null:
 		return "unknown building"
-	var r := def.radius
-	if pos.x - r < map_bounds.position.x or pos.y - r < map_bounds.position.y \
-			or pos.x + r > map_bounds.end.x or pos.y + r > map_bounds.end.y:
+	var h := def.half_extents
+	if pos.x - h.x < map_bounds.position.x or pos.y - h.y < map_bounds.position.y \
+			or pos.x + h.x > map_bounds.end.x or pos.y + h.y > map_bounds.end.y:
 		return "outside the map"
-	# Centre and the four footprint edges must be walkable ground.
-	for off: Vector2i in [Vector2i.ZERO, Vector2i(r, 0), Vector2i(-r, 0), Vector2i(0, r), Vector2i(0, -r)]:
+	# Centre, edge midpoints and (just inside) corners must be walkable ground.
+	for off: Vector2i in [Vector2i.ZERO, Vector2i(h.x, 0), Vector2i(-h.x, 0), Vector2i(0, h.y), Vector2i(0, -h.y),
+			Vector2i(h.x - 1, h.y - 1), Vector2i(1 - h.x, h.y - 1), Vector2i(h.x - 1, 1 - h.y), Vector2i(1 - h.x, 1 - h.y)]:
 		if not ground_passable(pos + off):
 			return "can't build on water or cliffs"
 	if def.is_tunnel() and not diggable(pos):
@@ -325,9 +365,10 @@ func placement_error(type_id: String, pos: Vector2i) -> String:
 	for e in _entities:
 		if not e.alive:
 			continue
-		if e.kind == Entity.Kind.BUILDING and Fixed.dist(pos, e.position) < r + e.radius:
+		if e.kind == Entity.Kind.BUILDING and absi(pos.x - e.position.x) < h.x + e.half_extents.x \
+				and absi(pos.y - e.position.y) < h.y + e.half_extents.y:
 			return "overlaps a building"
-		if e.kind == Entity.Kind.RESOURCE and Fixed.dist(pos, e.position) < r + e.radius + RESOURCE_CLEARANCE:
+		if e.kind == Entity.Kind.RESOURCE and _rect_dist(pos, h, e.position) < e.radius + RESOURCE_CLEARANCE:
 			return "too close to resources"
 	return ""
 
@@ -376,6 +417,7 @@ func step() -> void:
 			_update_production(e)
 			_update_income(e)
 	_resolve_collisions()
+	_update_unit_nav_blocks()
 	_remove_dead()
 	_check_victory()
 	tick += 1
@@ -410,9 +452,13 @@ func _remove_dead() -> void:
 			kept.append(e)
 		else:
 			_by_id.erase(e.id)
+			_contacts.erase(e.id)
 			if e.kind != Entity.Kind.UNIT:
-				nav.block_circle(e.position, e.radius, -1)
+				if e.blocks_pathing:
+					nav.block_shape(e.position, e.radius, e.half_extents, -1)
 				_static_dirty = true
+			elif e.nav_blocked:
+				nav.block_circle(e.position, e.radius, -1)
 	_entities = kept
 
 
@@ -677,6 +723,7 @@ func _clear_order(u: Entity) -> void:
 	u.speed_cap = 0
 	u.move_group = -1
 	u.group_size = 1
+	u.gather_slot = SLOT_NONE
 
 
 # --- Unit behaviour ---
@@ -713,12 +760,19 @@ func _update_unit(u: Entity) -> void:
 
 ## Moves toward `target` until touching it. Returns true once touching.
 func _approach(u: Entity, target: Entity) -> bool:
-	var reach := u.radius + target.radius
-	if _dist(u.position, target.position) <= reach:
+	if _touching(u, target, 0):
 		_face(u, target.position)
 		return true
-	_move_toward(u, target.position, reach, target.radius if target.kind != Entity.Kind.UNIT else 0)
-	return _dist(u.position, target.position) <= reach
+	if target.kind == Entity.Kind.UNIT:
+		_move_toward(u, target.position, u.radius + target.radius)
+	else:
+		_move_toward(u, target.position, 0, target)
+	return _touching(u, target, 0)
+
+
+## Whether u's edge is within `gap` of t's shape (circle or footprint).
+func _touching(u: Entity, t: Entity, gap: int) -> bool:
+	return _surface_dist(t, u.position) <= u.radius + gap
 
 
 func _finish_move(u: Entity) -> void:
@@ -734,41 +788,150 @@ func _finish_move(u: Entity) -> void:
 # goal, turns at its turn rate (slowing while facing away), accelerates
 # toward the desired velocity, steers softly away from other moving units,
 # and slides along footprints and shores. After all units acted,
-# _resolve_collisions pushes overlapping units apart: lower push priority
-# gives way (idle < moving < busy), so movers shove idle friendlies aside
-# while attacking or building units hold their ground. Harvesting workers
-# ignore unit collisions entirely (SC2 mineral walk).
+# _resolve_collisions pushes every overlapping pair apart, each layer
+# (ground, air, burrowed) on its own: the displacement is split by weight
+# (data mass x state: idle < moving < busy), so movers shove idle friendlies
+# aside while attacking or harvesting units hold their ground; a unit that
+# cannot move (terrain, footprint) hands its share to the other. Workers
+# walking a gather route pass through other units (SC2 mineral walk) but are
+# solid while harvesting at their slot or waiting for one.
 
 
 func _rebuild_indices() -> void:
 	_unit_idx.clear()
-	_target_idx.clear()
-	if _static_dirty:
-		_static_idx.clear()
+	_ensure_static_index()
 	for e in _entities:
-		if not e.alive:
-			continue
-		if e.kind == Entity.Kind.UNIT:
-			if not e.hidden:
-				_target_idx.insert(e, e.owner + 2)
-				if _collides(e):
-					_unit_idx.insert(e, 1 if e.air else 0)
-		else:
-			if e.kind == Entity.Kind.BUILDING:
-				_target_idx.insert(e, e.owner + 2)
-			if _static_dirty:
-				_static_idx.insert(e, 0)
+		if e.alive and e.kind == Entity.Kind.UNIT and _collides(e):
+			_unit_idx.insert(e, _layer_of(e))
+
+
+func _ensure_static_index() -> void:
+	if not _static_dirty:
+		return
+	_static_idx.clear()
+	for e in _entities:
+		if e.alive and e.kind != Entity.Kind.UNIT:
+			_static_idx.insert_area(e, e.radius + _max_unit_radius + INDEX_PAD)
 	_static_dirty = false
 
 
+## Built on the first target scan of a tick: armies that are only walking
+## never pay for it.
+func _ensure_target_index() -> void:
+	if _target_idx_tick == tick:
+		return
+	_target_idx_tick = tick
+	_target_idx.clear()
+	for e in _entities:
+		if e.alive and not e.hidden and e.kind != Entity.Kind.RESOURCE:
+			_target_idx.insert(e, e.owner + 2)
+
+
 func _add_obstacle(e: Entity) -> void:
-	nav.block_circle(e.position, e.radius, 1)
+	if e.blocks_pathing:
+		nav.block_shape(e.position, e.radius, e.half_extents, 1)
 	_static_dirty = true
 
 
-## Takes part in unit-unit collision: visible, above ground, not harvesting.
+## Takes part in unit-unit collision: everything visible, except workers
+## walking a gather route (they stand solid while harvesting or waiting).
 func _collides(u: Entity) -> bool:
-	return not u.hidden and not u.burrowed and u.order != Entity.Order.GATHER
+	if u.hidden:
+		return false
+	if u.order == Entity.Order.GATHER:
+		return u.gather_phase == Entity.GatherPhase.HARVEST or u.gather_slot == SLOT_WAITING
+	return true
+
+
+## Collision layer right now: burrowed units leave the ground layer.
+static func _layer_of(u: Entity) -> int:
+	return CollisionDef.LAYER_BURROWED if u.burrowed else u.layer
+
+
+# --- Shapes: circles (units, resources) and rectangles (buildings) ---
+
+static func _rect_dist(c: Vector2i, half: Vector2i, p: Vector2i) -> int:
+	var dx := maxi(absi(p.x - c.x) - half.x, 0)
+	var dy := maxi(absi(p.y - c.y) - half.y, 0)
+	return Fixed.isqrt(dx * dx + dy * dy)
+
+
+## Distance from `p` to e's solid shape (0 inside it).
+static func _surface_dist(e: Entity, p: Vector2i) -> int:
+	if e.half_extents == Vector2i.ZERO:
+		return maxi(0, Fixed.dist(p, e.position) - e.radius)
+	return _rect_dist(e.position, e.half_extents, p)
+
+
+## Displacement that moves a circle (p, r) clear of e's shape, or zero.
+## Rounded up so the result is really clear. `salt` picks a fixed direction
+## when p is exactly on e's centre.
+static func _push_out(e: Entity, p: Vector2i, r: int, salt: int) -> Vector2i:
+	var c := e.position
+	var h := e.half_extents
+	if h == Vector2i.ZERO:
+		var off := p - c
+		var reach := r + e.radius
+		var dd := off.x * off.x + off.y * off.y
+		if dd >= reach * reach:
+			return Vector2i.ZERO
+		var d := Fixed.isqrt(dd)
+		var k := reach - d
+		if d == 0:
+			off = _tiebreak_dir(salt, e.id)
+			d = Fixed.TRIG_ONE
+		return Vector2i((off.x * k + (d - 1) * signi(off.x)) / d, (off.y * k + (d - 1) * signi(off.y)) / d)
+	var lx := p.x - c.x
+	var ly := p.y - c.y
+	var ax := absi(lx)
+	var ay := absi(ly)
+	if ax >= h.x + r or ay >= h.y + r:
+		return Vector2i.ZERO
+	var sx := 1 if lx > 0 or lx == 0 and (salt & 1) == 0 else -1
+	var sy := 1 if ly > 0 or ly == 0 and (salt & 2) == 0 else -1
+	if ax <= h.x and ay <= h.y:
+		# Centre inside: out through the nearer side.
+		var px := h.x + r - ax
+		var py := h.y + r - ay
+		return Vector2i(sx * px, 0) if px <= py else Vector2i(0, sy * py)
+	if ax <= h.x:
+		return Vector2i(0, sy * (h.y + r - ay))
+	if ay <= h.y:
+		return Vector2i(sx * (h.x + r - ax), 0)
+	# Near a corner: away from the corner point.
+	var q := Vector2i(c.x + sx * h.x, c.y + sy * h.y)
+	var off2 := p - q
+	var dd2 := off2.x * off2.x + off2.y * off2.y
+	if dd2 >= r * r:
+		return Vector2i.ZERO
+	var d2 := Fixed.isqrt(dd2)
+	var k2 := r - d2
+	return Vector2i((off2.x * k2 + (d2 - 1) * signi(off2.x)) / d2, (off2.y * k2 + (d2 - 1) * signi(off2.y)) / d2)
+
+
+## The point `gap` outside e's shape nearest to `p` (where a unit of radius
+## gap stands to touch it).
+static func _approach_point(e: Entity, p: Vector2i, gap: int) -> Vector2i:
+	var c := e.position
+	var h := e.half_extents
+	if h == Vector2i.ZERO:
+		var off := p - c
+		var d := Fixed.isqrt(off.x * off.x + off.y * off.y)
+		if d == 0:
+			off = Vector2i(0, 1)
+			d = 1
+		var r := e.radius + gap
+		return c + Vector2i(off.x * r / d, off.y * r / d)
+	var q := Vector2i(clampi(p.x, c.x - h.x, c.x + h.x), clampi(p.y, c.y - h.y, c.y + h.y))
+	if q != p:
+		var o := p - q
+		var od := Fixed.isqrt(o.x * o.x + o.y * o.y)
+		return q + Vector2i(o.x * gap / od, o.y * gap / od)
+	var lx := p.x - c.x
+	var ly := p.y - c.y
+	if h.x - absi(lx) <= h.y - absi(ly):
+		return Vector2i(c.x + (1 if lx >= 0 else -1) * (h.x + gap), p.y)
+	return Vector2i(p.x, c.y + (1 if ly >= 0 else -1) * (h.y + gap))
 
 
 static func _dist(a: Vector2i, b: Vector2i) -> int:
@@ -796,11 +959,11 @@ func _turn_toward(u: Entity, heading: int) -> int:
 
 
 ## One tick of steering toward `goal`, stopping `stop_dist` short of it.
-## `goal_radius` > 0 means the goal is a footprint (building, resource): the
-## path leads to its near edge. Returns MOVING, ARRIVED, or BLOCKED (no
-## progress for STALL_GIVE_UP ticks, or a dead-end short of an unreachable
-## goal).
-func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, goal_radius: int = 0) -> int:
+## With `foot` (a building or resource), the goal is its shape: the unit
+## walks to the nearest point of it and stops with its edge `stop_dist` from
+## it. Returns MOVING, ARRIVED, or BLOCKED (no progress for STALL_GIVE_UP
+## ticks, or a dead-end short of an unreachable goal).
+func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, foot: Entity = null) -> int:
 	u.moved_tick = tick
 	var pos := u.position
 	var max_s := u.speed
@@ -819,21 +982,30 @@ func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, goal_radius: in
 	if u.air:
 		u.path_goal = goal
 	else:
-		aim = _waypoint(u, goal, goal_radius)
+		aim = _waypoint(u, goal, foot)
 		if _wp_short:
 			u.velocity = Vector2i.ZERO
 			return BLOCKED
+	if foot != null:
+		if _wp_final:
+			# Stand just touching (2 units inside, walked out next pass).
+			aim = _approach_point(foot, pos, u.radius + stop_dist - 2)
+		stop_dist = 0
 	var to := aim - pos
-	var d := _len(to)
-	var goal_d := d if _wp_final else _dist(pos, goal)
+	var d := Fixed.isqrt(to.x * to.x + to.y * to.y)
+	# Distance left to the goal; only exact on the final leg (where it is
+	# used), elsewhere "at least d" is enough.
+	var goal_d := d if _wp_final else d + stop_dist + 1
 	if goal_d <= stop_dist:
 		u.velocity = Vector2i.ZERO
 		return ARRIVED
 	# Progress bookkeeping: stalls trigger re-planning, crowd arrival, give
-	# up. Progress is measured along the path, so detours count.
-	var left := goal_d if _wp_final else d + _path_length_from(u, u.path_index, goal)
-	if u.stall_ticks == 0 and u.best_dist == 0 or left < u.best_dist - maxi(1, max_s / 8):
-		u.best_dist = left
+	# up. Progress is getting closer to the current waypoint; reaching one
+	# resets it (see _waypoint), so detours on a path count as progress.
+	if u.best_dist == 0:
+		u.best_dist = d
+	elif d < u.best_dist - maxi(1, max_s / 8):
+		u.best_dist = d
 		u.stall_ticks = 0
 	else:
 		u.stall_ticks += 1
@@ -841,7 +1013,7 @@ func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, goal_radius: in
 			u.path_version = -1
 		if u.stall_ticks >= STALL_GIVE_UP:
 			return BLOCKED
-	if u.move_group >= 0 and (u.stall_ticks >= STALL_ARRIVE or goal_d <= _crowd_radius(u)) \
+	if u.move_group >= 0 and (u.stall_ticks >= STALL_ARRIVE or _wp_final and goal_d <= _crowd_radius(u)) \
 			and _touches_arrived_groupmate(u):
 		u.velocity = Vector2i.ZERO
 		return ARRIVED
@@ -849,25 +1021,40 @@ func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, goal_radius: in
 	var want := max_s
 	if _wp_final and not _continues_moving(u):
 		want = mini(want, Fixed.isqrt(2 * u.accel * (goal_d - stop_dist)))
-	var err := _turn_toward(u, Fixed.atan2i(to.y, to.x)) if d > 0 else 0
+	var err := 0
+	if d > 0:
+		# Already facing the way (within ~0.5 degrees): skip the atan2.
+		var fc := Fixed.cos_of(u.facing)
+		var fs := Fixed.sin_of(u.facing)
+		var dot := fc * to.x + fs * to.y
+		var cr := fc * to.y - fs * to.x
+		if dot <= 0 or absi(cr) * 128 > dot:
+			err = _turn_toward(u, Fixed.atan2i(to.y, to.x))
 	want = want * Fixed.cos_of(err) / Fixed.TRIG_ONE if err < Fixed.ANGLE_QUARTER else 0
 	var vd := Vector2i.ZERO
 	if d > 0:
 		vd = Vector2i(to.x * want / d, to.y * want / d)
 	vd += _separation(u, to, max_s)
+	if u.stall_ticks >= STALL_ARRIVE and d > 0:
+		# Stuck behind something: sidestep, switching sides every 8 ticks.
+		var side := 1 if ((u.id + u.stall_ticks / 8) & 1) == 0 else -1
+		vd += Vector2i(-to.y * side * (max_s / 2) / d, to.x * side * (max_s / 2) / d)
 	var dv := vd - u.velocity
-	var dvl := _len(dv)
-	if dvl > u.accel:
-		dv = Vector2i(dv.x * u.accel / dvl, dv.y * u.accel / dvl)
+	var acc := u.accel
+	if dv.x * dv.x + dv.y * dv.y > acc * acc:
+		var dvl := _len(dv)
+		dv = Vector2i(dv.x * acc / dvl, dv.y * acc / dvl)
 	var v := u.velocity + dv
-	var vl := _len(v)
-	if vl > max_s:
+	var v2 := v.x * v.x + v.y * v.y
+	if v2 > max_s * max_s:
+		var vl := _len(v)
 		v = Vector2i(v.x * max_s / vl, v.y * max_s / vl)
-		vl = max_s
+		v2 = v.x * v.x + v.y * v.y
 	u.velocity = v
 	var next := pos + v
 	var status := MOVING
-	if _wp_final and vl > 0 and goal_d - stop_dist <= vl:
+	var rest := goal_d - stop_dist
+	if _wp_final and v2 > 0 and rest * rest <= v2:
 		# Land exactly: on the point, or just inside stop_dist (attack range).
 		if stop_dist == 0:
 			next = aim
@@ -876,7 +1063,7 @@ func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, goal_radius: in
 			next = pos + Vector2i(to.x * m / d, to.y * m / d)
 		status = ARRIVED
 	if not u.air:
-		next = _collide_static(u, pos, next, goal if goal_radius > 0 else Vector2i(1 << 40, 0))
+		next = _collide_static(u, pos, next, foot.id if foot != null else -1)
 		next = _terrain_step(pos, next)
 	u.position = next
 	if status == ARRIVED and stop_dist == 0 and next != aim:
@@ -889,11 +1076,11 @@ func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, goal_radius: in
 ## Next point to steer at, maintaining u.path. Sets _wp_final when steering
 ## at the goal itself, _wp_short when the path dead-ends before an
 ## unreachable goal (MOVE gives up there; approaches keep pushing at it).
-func _waypoint(u: Entity, goal: Vector2i, goal_radius: int) -> Vector2i:
+func _waypoint(u: Entity, goal: Vector2i, foot: Entity) -> Vector2i:
 	var need_plan := u.path_version < 0
 	if not need_plan and u.path_goal != goal:
 		var drift := _dist(u.path_goal, goal)
-		if goal_radius == 0 and u.path_complete and drift <= REPLAN_DRIFT and not u.path.is_empty():
+		if foot == null and u.path_complete and drift <= REPLAN_DRIFT and not u.path.is_empty():
 			u.path[u.path.size() - 1] = goal
 			u.path_goal = goal
 		else:
@@ -905,13 +1092,9 @@ func _waypoint(u: Entity, goal: Vector2i, goal_radius: int) -> Vector2i:
 			need_plan = true
 	if need_plan:
 		var plan_goal := goal
-		if goal_radius > 0:
-			# Plan to the footprint's near edge, not into it.
-			var away := u.position - goal
-			var al := _len(away)
-			if al > 0:
-				var r := goal_radius + u.radius + nav.cell
-				plan_goal = goal + Vector2i(away.x * r / al, away.y * r / al)
+		if foot != null:
+			# Plan to just outside the footprint's near side, not into it.
+			plan_goal = _approach_point(foot, u.position, u.radius + nav.cell)
 		var res: Variant = nav.plan(u.position, plan_goal)
 		if res == null:
 			# Over this tick's planning budget: head straight for now.
@@ -919,22 +1102,33 @@ func _waypoint(u: Entity, goal: Vector2i, goal_radius: int) -> Vector2i:
 			return goal
 		u.path = res["points"]
 		u.path_index = 0
+		u.best_dist = 0
 		u.path_goal = goal
 		u.path_version = nav.version
-		u.path_complete = res["complete"] and goal_radius == 0
+		u.path_complete = res["complete"] and foot == null
 	var n := u.path.size()
 	if n == 0 or u.path_index >= n:
 		# No reachable point at all, or past the end: the last stretch to a
 		# footprint goes straight at it (path_index == n marks that leg).
 		_wp_final = true
-		_wp_short = goal_radius == 0 and n == 0
+		_wp_short = foot == null and n == 0
 		return goal
-	while u.path_index < n - 1 and _d2(u.position, u.path[u.path_index]) <= WAYPOINT_REACH * WAYPOINT_REACH:
+	var at := u.path_index
+	var p := u.position
+	while u.path_index < n - 1:
+		var w: Vector2i = u.path[u.path_index]
+		var wx := w.x - p.x
+		var wy := w.y - p.y
+		if wx * wx + wy * wy > WAYPOINT_REACH * WAYPOINT_REACH:
+			break
 		u.path_index += 1
 	# Cheap periodic shortcut when pushed off the line or the path bends.
-	if u.path_index < n - 1 and (tick + u.id) % 8 == 0 and nav.has_budget() \
+	if u.path_index < n - 1 and (tick + u.id) % 32 == 0 and nav.has_budget() \
 			and nav.los(u.position, u.path[u.path_index + 1]):
 		u.path_index += 1
+	if u.path_index != at:
+		u.best_dist = 0
+		u.stall_ticks = 0
 	if u.path_index < n - 1:
 		_wp_final = false
 		return u.path[u.path_index]
@@ -943,26 +1137,16 @@ func _waypoint(u: Entity, goal: Vector2i, goal_radius: int) -> Vector2i:
 		return goal
 	# Last point of a path that ends short of the goal.
 	var last := u.path[n - 1]
-	if goal_radius > 0 and _d2(u.position, last) <= WAYPOINT_REACH * WAYPOINT_REACH:
+	if foot != null and _d2(u.position, last) <= WAYPOINT_REACH * WAYPOINT_REACH:
 		u.path_index = n
+		u.best_dist = 0
 		_wp_final = true
 		return goal
-	if goal_radius == 0 and _d2(u.position, last) <= WAYPOINT_REACH * WAYPOINT_REACH / 4:
+	if foot == null and _d2(u.position, last) <= WAYPOINT_REACH * WAYPOINT_REACH / 4:
 		_wp_short = true
 		return last
-	_wp_final = goal_radius == 0
+	_wp_final = foot == null
 	return last
-
-
-## Length of u.path from waypoint `i` on, plus the hop to `goal`.
-func _path_length_from(u: Entity, i: int, goal: Vector2i) -> int:
-	var total := 0
-	var n := u.path.size()
-	for k in range(i, n - 1):
-		total += _dist(u.path[k], u.path[k + 1])
-	if n > 0 and i < n and u.path[n - 1] != goal and not u.path_complete:
-		total += _dist(u.path[n - 1], goal)
-	return total
 
 
 static func _d2(a: Vector2i, b: Vector2i) -> int:
@@ -987,9 +1171,7 @@ func _crowd_radius(u: Entity) -> int:
 
 
 func _touches_arrived_groupmate(u: Entity) -> bool:
-	_near2.clear()
-	_unit_idx.query(u.position, u.radius + _unit_idx.max_radius + INDEX_PAD, 1 if u.air else 0, _near2)
-	for n: Entity in _near2:
+	for n: Entity in _contacts.get(u.id, _NO_CONTACTS):
 		if n == u or not n.alive or n.arrived_group != u.move_group or n.order != Entity.Order.IDLE:
 			continue
 		var reach := u.radius + n.radius + SEP_MARGIN
@@ -1002,13 +1184,11 @@ func _touches_arrived_groupmate(u: Entity) -> bool:
 ## shoved aside by _resolve_collisions instead): push away in proportion to
 ## how deep the margin is entered, and sidestep units standing in the way.
 func _separation(u: Entity, to: Vector2i, max_s: int) -> Vector2i:
-	if not _collides(u):
-		return Vector2i.ZERO
-	_near.clear()
-	_unit_idx.query(u.position, u.radius + _unit_idx.max_radius + SEP_MARGIN + INDEX_PAD, 1 if u.air else 0, _near)
 	var push := Vector2i.ZERO
-	for n: Entity in _near:
-		if n == u or not n.alive or not _collides(n):
+	if not _collides(u):
+		return push
+	for n: Entity in _contacts.get(u.id, _NO_CONTACTS):
+		if not n.alive or not _collides(n):
 			continue
 		var idle_friend := n.owner == u.owner and n.order == Entity.Order.IDLE
 		var off := u.position - n.position
@@ -1039,44 +1219,37 @@ static func _tiebreak_dir(a: int, b: int) -> Vector2i:
 	return Vector2i(Fixed.cos_of(ang), Fixed.sin_of(ang))
 
 
-## Keeps a ground step out of building/resource footprints (except the one
-## at `ignore_at`, which the unit is walking up to): slide along the edge on
-## the goal's side, else stop at the edge.
-func _collide_static(u: Entity, from: Vector2i, to: Vector2i, ignore_at: Vector2i) -> Vector2i:
-	_near2.clear()
-	_static_idx.query(to, u.radius + _static_idx.max_radius, 0, _near2)
-	for b: Entity in _near2:
-		if not b.alive or b.position == ignore_at:
+## Keeps a ground step out of building/resource footprints (except
+## `ignore_id`, the one the unit is walking up to): the step is projected
+## onto the footprint's surface, so the unit slides along walls. A unit
+## already inside (footprint placed on top of it) may only move outward;
+## _walk_out takes it the rest of the way.
+func _collide_static(u: Entity, from: Vector2i, to: Vector2i, ignore_id: int) -> Vector2i:
+	var near: Variant = _static_idx.at(to)
+	if near == null:
+		return to
+	for b: Entity in near:
+		if not b.alive or b.id == ignore_id:
 			continue
-		var clear := b.radius + u.radius
-		if _d2(to, b.position) >= clear * clear:
+		var push := _push_out(b, to, u.radius, u.id)
+		if push == Vector2i.ZERO:
 			continue
-		var away := from - b.position
-		if away == Vector2i.ZERO:
-			away = Vector2i(0, 1)
-		var dl := _len(away)
-		if dl < clear:
-			# Already inside (a footprint appeared on top of us):
-			# _resolve_collisions walks the unit out; do not go deeper.
-			return to if _d2(to, b.position) >= _d2(from, b.position) else from
-		var to_goal := to - from
-		var cross := away.x * to_goal.y - away.y * to_goal.x
-		var tangent := Vector2i(-away.y, away.x) if cross >= 0 else Vector2i(away.y, -away.x)
-		var step := _len(to_goal)
-		var next := from + Vector2i(tangent.x * step / dl, tangent.y * step / dl)
-		var nd := _dist(next, b.position)
-		if nd < clear and nd > 0:
-			var off := next - b.position
-			next = b.position + Vector2i(off.x * clear / nd, off.y * clear / nd)
-		return next
+		if _push_out(b, from, u.radius, u.id) != Vector2i.ZERO:
+			return to if _surface_dist(b, to) >= _surface_dist(b, from) else from
+		to += push
 	return to
 
 
 ## Ground units do not enter impassable cells: try the full step, then each
 ## axis alone (sliding along a shore), else stay put. Air never calls this.
 func _terrain_step(from: Vector2i, to: Vector2i) -> Vector2i:
-	if _passable.is_empty() or ground_passable(to):
+	if _passable.is_empty():
 		return to
+	if to.x >= 0 and to.y >= 0:
+		var cx := to.x / _cell
+		var cy := to.y / _cell
+		if cx < _grid_w and cy < _grid_h and _passable[cy * _grid_w + cx] == 1:
+			return to
 	var slide_x := Vector2i(to.x, from.y)
 	if slide_x != from and ground_passable(slide_x):
 		return slide_x
@@ -1086,61 +1259,112 @@ func _terrain_step(from: Vector2i, to: Vector2i) -> Vector2i:
 	return from
 
 
-func _push_priority(u: Entity) -> int:
-	if u.moved_tick == tick and u.velocity != Vector2i.ZERO:
-		return PRIO_MOVING
-	if u.order == Entity.Order.IDLE:
-		return PRIO_IDLE
-	return PRIO_BUSY
+func _is_moving(u: Entity) -> bool:
+	return u.moved_tick == tick and u.velocity != Vector2i.ZERO
+
+
+func _is_idle(u: Entity) -> bool:
+	return u.order == Entity.Order.IDLE and not _is_moving(u) \
+		or u.order == Entity.Order.GATHER and u.gather_slot == SLOT_WAITING
+
+
+## Push weight: data mass times state (idle < moving < busy).
+func _push_weight(u: Entity) -> int:
+	if not u.pushable:
+		return UNPUSHABLE
+	if _is_moving(u):
+		return u.mass * WEIGHT_MOVING
+	if _is_idle(u):
+		return u.mass * WEIGHT_IDLE
+	return u.mass * WEIGHT_BUSY
 
 
 ## Separates overlapping units (one Gauss-Seidel pass in id order) and walks
 ## ground units out of footprints, e.g. a building placed on top of them.
 func _resolve_collisions() -> void:
 	for u in _entities:
-		if not u.alive or u.kind != Entity.Kind.UNIT or not _collides(u):
+		if u.kind != Entity.Kind.UNIT or not u.alive:
 			continue
-		_near.clear()
-		var layer := 1 if u.air else 0
-		_unit_idx.query(u.position, u.radius + _unit_idx.max_radius + INDEX_PAD, layer, _near)
-		for n: Entity in _near:
-			if n.id <= u.id or not n.alive or not _collides(n):
+		var uid := u.id
+		if not _collides(u):
+			_contacts.erase(uid)
+			if not u.air and not u.hidden:
+				_walk_out(u)
+			continue
+		var contacts: Variant = _contacts.get(uid)
+		if contacts == null or (uid + tick) % CONTACT_PERIOD == 0:
+			if contacts == null:
+				# Became solid this tick (stopped to harvest, spawned): not in
+				# the tick's index yet, so later units would miss it.
+				contacts = []
+				_contacts[uid] = contacts
+				_unit_idx.insert(u, _layer_of(u))
+			_refresh_contacts(u, contacts)
+		# A pair is in either unit's list (lists refresh on different ticks);
+		# once resolved from one side the other side finds it clear.
+		for n: Entity in contacts:
+			if not n.alive or not _collides(n) or _layer_of(n) != _layer_of(u):
 				continue
 			var off := u.position - n.position
-			var reach := u.radius + n.radius
 			var dd := off.x * off.x + off.y * off.y
+			var reach := u.radius + n.radius
 			if dd >= reach * reach:
 				continue
 			var d := Fixed.isqrt(dd)
 			if d == 0:
 				off = _tiebreak_dir(u.id, n.id)
 				d = Fixed.TRIG_ONE
-			var overlap := reach - Fixed.isqrt(dd)
-			if u.air:
-				overlap = maxi(1, overlap / AIR_PUSH_DIV)
-			var pu := _push_priority(u)
-			var pn := _push_priority(n)
-			# Enemies never shove each other aside, and arrived groupmates
-			# are bumped, not bulldozed, by the rest of their group.
+			# +1: integer rounding must never leave a sliver of overlap.
+			var overlap := reach - Fixed.isqrt(dd) + 1
+			var wu := _push_weight(u)
+			var wn := _push_weight(n)
+			# Enemies shove by raw mass only (no "make way"), and arrived
+			# groupmates are bumped, not bulldozed, by the rest of the group.
 			if u.owner != n.owner or u.arrived_group >= 0 and u.arrived_group == n.move_group \
 					or n.arrived_group >= 0 and n.arrived_group == u.move_group:
-				pu = PRIO_MOVING
-				pn = PRIO_MOVING
-			var share_u := 2 if pu < pn else (0 if pu > pn else 1)
-			var mu := overlap * share_u / 2
+				wu = u.mass if u.pushable else UNPUSHABLE
+				wn = n.mass if n.pushable else UNPUSHABLE
+			if wu == UNPUSHABLE and wn == UNPUSHABLE:
+				wu = 1
+				wn = 1
+			# The heavier unit is displaced less: u moves by wn / (wu + wn).
+			var mu := overlap * wn / (wu + wn)
 			var mn := overlap - mu
-			if mu > 0:
-				_shove(u, Vector2i(off.x * mu / d, off.y * mu / d) + _aside(u, n, mu))
-			if mn > 0:
-				_shove(n, Vector2i(-off.x * mn / d, -off.y * mn / d) + _aside(n, u, mn))
+			var want_u := Vector2i(off.x * mu / d, off.y * mu / d) + _aside(u, n, mu)
+			var want_n := Vector2i(-off.x * mn / d, -off.y * mn / d) + _aside(n, u, mn)
+			var got_u := _shove(u, want_u) if mu > 0 else Vector2i.ZERO
+			var got_n := _shove(n, want_n) if mn > 0 else Vector2i.ZERO
+			# Whoever is blocked (shore, wall) hands the rest to the other.
+			if mn > 0 and got_n != want_n and u.pushable:
+				_shove(u, got_n - want_n)
+			elif mu > 0 and got_u != want_u and n.pushable:
+				_shove(n, got_u - want_u)
 		if not u.air:
 			_walk_out(u)
+
+
+## Units of the same layer that could come within steering range of `u`
+## before its next refresh.
+func _refresh_contacts(u: Entity, contacts: Array) -> void:
+	contacts.clear()
+	_near.clear()
+	var pad := SEP_MARGIN + CONTACT_PAD + INDEX_PAD
+	_unit_idx.query(u.position, u.radius + _unit_idx.max_radius + pad, _layer_of(u), _near)
+	var p := u.position
+	for n: Entity in _near:
+		if n == u:
+			continue
+		var dx := p.x - n.position.x
+		var dy := p.y - n.position.y
+		var cr := u.radius + n.radius + pad
+		if dx * dx + dy * dy < cr * cr:
+			contacts.append(n)
 
 
 ## Extra sideways nudge for an idle unit shoved by a moving one, so it steps
 ## out of the mover's lane instead of being bulldozed ahead of it.
 func _aside(idle: Entity, mover: Entity, amount: int) -> Vector2i:
-	if _push_priority(idle) != PRIO_IDLE or _push_priority(mover) != PRIO_MOVING:
+	if not _is_idle(idle) or not _is_moving(mover) or idle.owner != mover.owner:
 		return Vector2i.ZERO
 	var v := mover.velocity
 	var vl := _len(v)
@@ -1154,32 +1378,171 @@ func _aside(idle: Entity, mover: Entity, amount: int) -> Vector2i:
 	return Vector2i(perp.x * amount / vl, perp.y * amount / vl)
 
 
-func _shove(u: Entity, by: Vector2i) -> void:
-	var to := u.position + by
-	u.position = to if u.air else _terrain_step(u.position, to)
+## Moves u by `by` as far as terrain and footprints allow; returns how far
+## it actually moved.
+func _shove(u: Entity, by: Vector2i) -> Vector2i:
+	var from := u.position
+	var to := from + by
+	if not u.air:
+		to = _terrain_step(from, _collide_static(u, from, to, -1))
+	u.position = to
+	return to - from
 
 
 ## Pushes a ground unit out of any footprint it overlaps: small overlaps at
 ## once, deep ones (a building placed on top) at twice its walking speed.
 func _walk_out(u: Entity) -> void:
-	_near2.clear()
-	_static_idx.query(u.position, u.radius + _static_idx.max_radius, 0, _near2)
-	for b: Entity in _near2:
+	var near: Variant = _static_idx.at(u.position)
+	if near == null:
+		return
+	for b: Entity in near:
 		if not b.alive:
 			continue
-		var clear := b.radius + u.radius
-		var off := u.position - b.position
-		var dd := off.x * off.x + off.y * off.y
-		if dd >= clear * clear:
+		var push := _push_out(b, u.position, u.radius, u.id)
+		if push == Vector2i.ZERO:
 			continue
-		var d := Fixed.isqrt(dd)
-		if d == 0:
-			off = _tiebreak_dir(u.id, b.id)
-			d = Fixed.TRIG_ONE
-		var pen := clear - Fixed.isqrt(dd)
-		var step := pen if pen <= u.radius else maxi(u.speed * 2, Fixed.SCALE / 10)
-		step = mini(step, pen)
-		_shove(u, Vector2i(off.x * step / d, off.y * step / d))
+		var pen := _len(push)
+		var step := maxi(u.speed * 2, Fixed.SCALE / 10)
+		if pen > u.radius and pen > step:
+			push = Vector2i(push.x * step / pen, push.y * step / pen)
+		u.position = _terrain_step(u.position, u.position + push)
+
+
+## Units whose data says blocks_pathing stamp their circle into the nav
+## grid while standing idle, and lift it as soon as they move.
+func _update_unit_nav_blocks() -> void:
+	for u in _entities:
+		if not u.blocks_pathing or u.kind != Entity.Kind.UNIT:
+			continue
+		var want := u.alive and not u.hidden and not u.air and u.order == Entity.Order.IDLE \
+			and u.velocity == Vector2i.ZERO
+		if want != u.nav_blocked:
+			nav.block_circle(u.position, u.radius, 1 if want else -1)
+			u.nav_blocked = want
+
+
+# --- Free spots ---
+
+## Nearest spot around `b` where a unit of radius `r` stands clear of other
+## units (same layer), footprints and water: rings outward from the
+## building's edge, starting at its front (+y, seeded spread so batches fan
+## out) and alternating sides.
+func _exit_point(b: Entity, r: int, air := false) -> Vector2i:
+	var spread := Fixed.ANGLE_FULL / 16
+	var base := Fixed.ANGLE_QUARTER + rng.range_int(-spread, spread)
+	var step_out := 2 * r + EXIT_GAP
+	var reach := b.radius + r + EXIT_RINGS * step_out + _max_unit_radius
+	var layer := CollisionDef.LAYER_AIR if air else CollisionDef.LAYER_GROUND
+	var near: Array = []
+	for e in _entities:
+		if e.alive and e.kind == Entity.Kind.UNIT and _collides(e) and _layer_of(e) == layer \
+				and absi(e.position.x - b.position.x) <= reach and absi(e.position.y - b.position.y) <= reach:
+			near.append(e)
+	_ensure_static_index()
+	for ring in EXIT_RINGS:
+		var out := r + EXIT_GAP + ring * step_out
+		var around := b.radius + out
+		var count := maxi(8, around * 6283 / 1000 / step_out)
+		for k in count:
+			var idx := (k + 1) / 2 * (1 if k % 2 == 1 else -1)
+			var ang := base + idx * Fixed.ANGLE_FULL / count
+			var c := Fixed.cos_of(ang)
+			var s := Fixed.sin_of(ang)
+			# Distance from the centre to the footprint edge along (c, s).
+			var edge := b.radius
+			if b.half_extents != Vector2i.ZERO:
+				var tx := b.half_extents.x * Fixed.TRIG_ONE / absi(c) if c != 0 else 1 << 40
+				var ty := b.half_extents.y * Fixed.TRIG_ONE / absi(s) if s != 0 else 1 << 40
+				edge = mini(tx, ty)
+			var p := b.position + Vector2i(c * (edge + out) / Fixed.TRIG_ONE, s * (edge + out) / Fixed.TRIG_ONE)
+			if _spot_free(p, r, air, near):
+				return p
+	return b.position + Vector2i(0, b.radius + r + EXIT_GAP)
+
+
+func _spot_free(p: Vector2i, r: int, air: bool, near: Array) -> bool:
+	if not air:
+		if not ground_passable(p):
+			return false
+		var statics: Variant = _static_idx.at(p)
+		if statics != null:
+			for s: Entity in statics:
+				if s.alive and _push_out(s, p, r, 0) != Vector2i.ZERO:
+					return false
+	for n: Entity in near:
+		var reach := r + n.radius
+		if _d2(p, n.position) < reach * reach:
+			return false
+	return true
+
+
+# --- Harvest slots ---
+
+func _slot_count(node: Entity) -> int:
+	var around := node.radius + _max_gatherer_radius
+	return maxi(1, around * 6283 / 1000 / (2 * _max_gatherer_radius + SLOT_GAP))
+
+
+func _slot_point(u: Entity, node: Entity, slot: int) -> Vector2i:
+	var ang := slot * Fixed.ANGLE_FULL / _slot_count(node)
+	var r := node.radius + u.radius
+	return node.position + Vector2i(Fixed.cos_of(ang) * r / Fixed.TRIG_ONE, Fixed.sin_of(ang) * r / Fixed.TRIG_ONE)
+
+
+## Free harvest slot nearest to the worker (lowest index on ties), or -1.
+func _claim_slot(u: Entity, node: Entity) -> int:
+	var taken := {}
+	for e in _entities:
+		if e != u and e.alive and e.order == Entity.Order.GATHER and e.target_id == node.id and e.gather_slot >= 0:
+			taken[e.gather_slot] = true
+	var best := -1
+	var best_d := 0
+	for s in _slot_count(node):
+		if taken.has(s):
+			continue
+		var p := _slot_point(u, node, s)
+		if not u.air and not _slot_open(u, node, p):
+			continue
+		var d := _d2(u.position, p)
+		if best < 0 or d < best_d:
+			best = s
+			best_d = d
+	return best
+
+
+## Walks a gathering worker to its slot: straight in when the slot is close
+## in angle, else along the outer ring in eighth-turn hops (never through
+## the node).
+func _step_to_slot(u: Entity, node: Entity, sp: Vector2i) -> void:
+	var rel := u.position - node.position
+	var cur := Fixed.atan2i(rel.y, rel.x)
+	var want := Fixed.atan2i(sp.y - node.position.y, sp.x - node.position.x)
+	var diff := Fixed.angle_diff(cur, want)
+	var aim := sp
+	if absi(diff) > Fixed.ANGLE_FULL / 8:
+		var ang := cur + (Fixed.ANGLE_FULL / 8 if diff > 0 else -Fixed.ANGLE_FULL / 8)
+		var r := node.radius + 3 * u.radius + SLOT_GAP
+		aim = node.position + Vector2i(Fixed.cos_of(ang) * r / Fixed.TRIG_ONE, Fixed.sin_of(ang) * r / Fixed.TRIG_ONE)
+	var next := Fixed.step_toward(u.position, aim, maxi(u.speed, 1))
+	u.velocity = next - u.position
+	u.moved_tick = tick
+	if u.velocity != Vector2i.ZERO:
+		_turn_toward(u, Fixed.atan2i(u.velocity.y, u.velocity.x))
+	u.position = next if u.air else _terrain_step(u.position, next)
+
+
+## A slot is usable when a worker standing there is on dry ground and clear
+## of every footprint except the node itself.
+func _slot_open(u: Entity, node: Entity, p: Vector2i) -> bool:
+	if not ground_passable(p):
+		return false
+	_ensure_static_index()
+	var statics: Variant = _static_idx.at(p)
+	if statics != null:
+		for s: Entity in statics:
+			if s != node and s.alive and _push_out(s, p, u.radius, 0) != Vector2i.ZERO:
+				return false
+	return true
 
 
 # --- Group moves ---
@@ -1257,9 +1620,29 @@ func _update_gather(u: Entity) -> void:
 			var node := get_entity(u.target_id)
 			if node == null:
 				_clear_order(u)
-			elif _approach(u, node):
-				u.gather_phase = Entity.GatherPhase.HARVEST
-				u.timer = def.gather_ticks
+				return
+			if u.gather_slot < 0:
+				# Walk up to the outer ring (passing through other workers),
+				# then take the nearest free slot; with none free, wait there,
+				# solid, clear of the workers harvesting on the inner ring.
+				var queue_gap := 2 * u.radius + SLOT_GAP
+				if not _touching(u, node, queue_gap + 2):
+					_move_toward(u, node.position, queue_gap, node)
+					if not _touching(u, node, queue_gap + 2):
+						return
+				var s := _claim_slot(u, node)
+				u.gather_slot = s if s >= 0 else SLOT_WAITING
+				if s < 0:
+					u.velocity = Vector2i.ZERO
+					return
+			var sp := _slot_point(u, node, u.gather_slot)
+			if u.position != sp:
+				_step_to_slot(u, node, sp)
+				if u.position != sp:
+					return
+			_face(u, node.position)
+			u.gather_phase = Entity.GatherPhase.HARVEST
+			u.timer = def.gather_ticks
 		Entity.GatherPhase.HARVEST:
 			var node := get_entity(u.target_id)
 			if node == null:
@@ -1275,6 +1658,7 @@ func _update_gather(u: Entity) -> void:
 				_event("depleted", {"id": node.id})
 			u.carry_resource = node.resource_kind
 			u.carry_amount = amount
+			u.gather_slot = SLOT_NONE
 			u.gather_phase = Entity.GatherPhase.TO_DROPOFF
 		Entity.GatherPhase.TO_DROPOFF:
 			var drop := _nearest_dropoff(u)
@@ -1348,7 +1732,8 @@ func _update_mutate(u: Entity) -> void:
 	u.timer -= 1
 	if u.timer > 0:
 		return
-	var out := spawn_unit(m.to_unit, u.owner, _exit_point(building))
+	var to_def: GameData.UnitDef = data.units[m.to_unit]
+	var out := spawn_unit(m.to_unit, u.owner, _exit_point(building, to_def.radius, to_def.air))
 	u.alive = false
 	_event("mutated", {"from_id": u.id, "to_id": out.id, "mutation": m.id})
 
@@ -1359,9 +1744,11 @@ func _update_mutate(u: Entity) -> void:
 func _update_build(u: Entity) -> void:
 	if u.target_id < 0:
 		var def: GameData.BuildingDef = data.buildings[u.build_type]
-		if Fixed.dist(u.position, u.target_pos) > u.radius + def.radius:
-			_move_toward(u, u.target_pos, u.radius + def.radius)
-			if Fixed.dist(u.position, u.target_pos) > u.radius + def.radius:
+		# Close enough once the worker's edge reaches the future footprint.
+		var reach := u.radius + mini(def.half_extents.x, def.half_extents.y)
+		if Fixed.dist(u.position, u.target_pos) > reach:
+			_move_toward(u, u.target_pos, reach)
+			if Fixed.dist(u.position, u.target_pos) > reach:
 				return
 		var reason := _build_order_error(u, u.build_type, u.target_pos)
 		if reason.is_empty() and not _can_afford(u.owner, def.cost):
@@ -1405,7 +1792,7 @@ func _update_production(b: Entity) -> void:
 		return
 	b.production.pop_front()
 	b.production_timer = 0
-	var out := spawn_unit(ud.id, b.owner, _exit_point(b))
+	var out := spawn_unit(ud.id, b.owner, _exit_point(b, ud.radius, ud.air))
 	out.facing = Fixed.ANGLE_QUARTER
 	_event("trained", {"id": out.id, "unit": ud.id, "building": b.id, "player": b.owner})
 
@@ -1460,7 +1847,7 @@ func _engage(u: Entity) -> bool:
 	if ud.attack_damage <= 0:
 		return false
 	var t := get_entity(u.attack_target)
-	if t == null or not can_attack(u, t) or Fixed.dist(u.position, t.position) > ud.acquire_range + t.radius:
+	if t == null or not can_attack(u, t) or _surface_dist(t, u.position) > ud.acquire_range:
 		t = _acquire(u, ud)
 		u.attack_target = t.id if t != null else -1
 	if t == null:
@@ -1475,6 +1862,7 @@ func _engage(u: Entity) -> bool:
 func _acquire(u: Entity, ud: GameData.UnitDef) -> Entity:
 	var best: Entity = null
 	var best_d := 0
+	_ensure_target_index()
 	_near2.clear()
 	var r := ud.acquire_range + _target_idx.max_radius + INDEX_PAD
 	for o in range(-1, players.size()):
@@ -1483,7 +1871,7 @@ func _acquire(u: Entity, ud: GameData.UnitDef) -> Entity:
 	for e: Entity in _near2:
 		if not can_attack(u, e):
 			continue
-		var d := Fixed.dist(u.position, e.position) - e.radius
+		var d := _surface_dist(e, u.position)
 		if d <= ud.acquire_range and (best == null or d < best_d or d == best_d and e.id < best.id):
 			best = e
 			best_d = d
@@ -1493,11 +1881,13 @@ func _acquire(u: Entity, ud: GameData.UnitDef) -> Entity:
 ## Strike when in range and off cooldown, otherwise close the distance.
 func _fight(u: Entity, t: Entity) -> void:
 	var ud: GameData.UnitDef = data.units[u.type_id]
-	var reach := ud.attack_range + u.radius + t.radius
-	if Fixed.dist(u.position, t.position) > reach:
+	if not _touching(u, t, ud.attack_range):
 		# Walk until exactly in range, then stand and shoot (no overshoot).
-		_move_toward(u, t.position, reach, t.radius if t.kind != Entity.Kind.UNIT else 0)
-		if Fixed.dist(u.position, t.position) > reach:
+		if t.kind == Entity.Kind.UNIT:
+			_move_toward(u, t.position, ud.attack_range + u.radius + t.radius)
+		else:
+			_move_toward(u, t.position, ud.attack_range, t)
+		if not _touching(u, t, ud.attack_range):
 			return
 	_face(u, t.position)
 	if u.attack_cooldown > 0:
@@ -1670,7 +2060,7 @@ func _update_tunnel(u: Entity) -> void:
 		u.in_tunnel = false
 		u.hidden = false
 		if out != null:
-			u.position = _exit_point(out)
+			u.position = _exit_point(out, u.radius, u.air)
 		_event("tunnel_exited", {"id": u.id, "at": out.id if out != null else -1})
 		u.tunnel_from = -1
 		_clear_order(u)
@@ -1709,10 +2099,6 @@ func _leave_line(u: Entity) -> void:
 
 ## Where a finished unit appears: the building's front edge, spread sideways
 ## by the seeded RNG so a batch does not stack on one spot.
-func _exit_point(building: Entity) -> Vector2i:
-	var spread := building.radius
-	var dx := rng.range_int(-spread, spread)
-	return building.position + Vector2i(dx, building.radius + Fixed.SCALE / 2)
 
 
 func _can_afford(player: int, cost: Dictionary) -> bool:

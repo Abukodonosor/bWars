@@ -12,6 +12,7 @@ extends RefCounted
 
 const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
+const CollisionDef = preload("collision_def.gd")
 
 ## Folder name -> category. "" marks data that is valid but not simulated yet.
 const _CATEGORY_BY_DIR := {
@@ -32,8 +33,6 @@ const DEFAULT_SPEED := 3.0
 const DEFAULT_ACCELERATION := 20.0
 ## Degrees per second: a full about-face takes ~0.25 s.
 const DEFAULT_TURN_RATE := 720.0
-const DEFAULT_UNIT_RADIUS := 0.5
-const DEFAULT_BUILDING_RADIUS := 2.0
 const DEFAULT_BUILD_TIME := 10.0
 const DEFAULT_GATHER_AMOUNT := 5
 const DEFAULT_GATHER_TIME := 1.0
@@ -165,7 +164,13 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.speed = Fixed.speed_per_tick(_num(d, "speed", DEFAULT_SPEED, path, data))
 	u.acceleration = Fixed.accel_per_tick(_num(d, "acceleration", DEFAULT_ACCELERATION, path, data))
 	u.turn_rate = Fixed.turn_rate_per_tick(_num(d, "turn_rate", DEFAULT_TURN_RATE, path, data))
-	u.radius = Fixed.from_float(_num(d, "radius", DEFAULT_UNIT_RADIUS, path, data))
+	u.radius = Fixed.from_float(CollisionDef.unit_radius(d))
+	u.mass = maxi(1, roundi(CollisionDef.unit_mass(d) * 100.0))
+	u.layer = CollisionDef.LAYERS[CollisionDef.unit_layer(d)]
+	if (u.layer == CollisionDef.LAYER_AIR) != u.air:
+		data.errors.append("%s: collision.layer does not match movement" % path)
+	u.can_be_pushed = CollisionDef.can_be_pushed(d)
+	u.blocks_pathing = CollisionDef.blocks_pathing(d, false)
 	u.tags = _str_list(d.get("tags", []))
 	u.cost = _cost(d.get("cost", {}), path, data)
 	u.build_ticks = Fixed.seconds_to_ticks(_num(d, "build_time", DEFAULT_BUILD_TIME, path, data))
@@ -202,7 +207,10 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 	if tunnel is Dictionary:
 		b.tunnel_travel_ticks = Fixed.seconds_to_ticks(_num(tunnel, "travel_time", 2.0, path, data))
 		b.tunnel_capacity = int(_num(tunnel, "capacity", 0.0, path, data))
-	b.radius = Fixed.from_float(_num(d, "radius", DEFAULT_BUILDING_RADIUS, path, data))
+	var fp := CollisionDef.footprint(d)
+	b.half_extents = Vector2i(fp.x * Fixed.SCALE / 2, fp.y * Fixed.SCALE / 2)
+	b.radius = maxi(b.half_extents.x, b.half_extents.y)
+	b.blocks_pathing = CollisionDef.blocks_pathing(d, true)
 	b.tags = _str_list(d.get("tags", []))
 	data.buildings[id] = b
 

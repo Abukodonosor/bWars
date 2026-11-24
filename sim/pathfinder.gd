@@ -136,15 +136,27 @@ func walkable_at(p: Vector2i) -> bool:
 
 ## Adds (delta 1) or removes (delta -1) a circular footprint.
 func block_circle(pos: Vector2i, radius: int, delta: int) -> void:
-	var reach := radius + CLEARANCE
-	var lo := cell_of(pos - Vector2i(reach, reach))
-	var hi := cell_of(pos + Vector2i(reach, reach))
+	block_shape(pos, radius, Vector2i.ZERO, delta)
+
+
+## Adds or removes a footprint: a rectangle of `half` extents when non-zero,
+## else a circle of `radius`. Cells whose centre is within CLEARANCE of the
+## shape are blocked.
+func block_shape(pos: Vector2i, radius: int, half: Vector2i, delta: int) -> void:
+	var ext := Vector2i(radius, radius) if half == Vector2i.ZERO else half
+	var reach := CLEARANCE if half != Vector2i.ZERO else radius + CLEARANCE
+	var lo := cell_of(pos - ext - Vector2i(CLEARANCE, CLEARANCE))
+	var hi := cell_of(pos + ext + Vector2i(CLEARANCE, CLEARANCE))
 	var newly_blocked := false
 	for cy in range(lo.y, hi.y + 1):
 		for cx in range(lo.x, hi.x + 1):
 			var c := center(Vector2i(cx, cy))
 			var dx := c.x - pos.x
 			var dy := c.y - pos.y
+			if half != Vector2i.ZERO:
+				# Distance from the cell centre to the rectangle.
+				dx = maxi(absi(dx) - half.x, 0)
+				dy = maxi(absi(dy) - half.y, 0)
 			if dx * dx + dy * dy >= reach * reach:
 				continue
 			if bounded:
@@ -166,7 +178,8 @@ func block_circle(pos: Vector2i, radius: int, delta: int) -> void:
 	_cache.clear()
 	_shared.clear()
 	if newly_blocked:
-		_changed(Rect2i(pos - Vector2i(reach, reach), Vector2i(reach * 2, reach * 2)))
+		var r := ext + Vector2i(CLEARANCE, CLEARANCE)
+		_changed(Rect2i(pos - r, r * 2))
 
 
 func _changed(r: Rect2i) -> void:

@@ -45,12 +45,48 @@ func insert(e, layer: int) -> void:
 ## Appends to `out` every entity of `layer` in cells overlapping the square
 ## of half-size `r` around `p`.
 func query(p: Vector2i, r: int, layer: int, out: Array) -> void:
-	var x0 := _fdiv(p.x - r, cell)
-	var x1 := _fdiv(p.x + r, cell)
-	var y0 := _fdiv(p.y - r, cell)
-	var y1 := _fdiv(p.y + r, cell)
-	for y in range(y0, y1 + 1):
-		for x in range(x0, x1 + 1):
-			var b: Variant = _buckets.get(_key(x, y) * 16 + layer)
+	var c := cell
+	var ax := p.x - r
+	var bx := p.x + r
+	var ay := p.y - r
+	var by := p.y + r
+	# Inlined floor division (hot path).
+	var x0 := ax / c if ax >= 0 else -((-ax + c - 1) / c)
+	var x1 := bx / c if bx >= 0 else -((-bx + c - 1) / c)
+	var y0 := ay / c if ay >= 0 else -((-ay + c - 1) / c)
+	var y1 := by / c if by >= 0 else -((-by + c - 1) / c)
+	var y := y0
+	while y <= y1:
+		var row := y << 32
+		var x := x0
+		while x <= x1:
+			var b: Variant = _buckets.get((row + (x & 0xFFFFFFFF)) * 16 + layer)
 			if b != null:
 				out.append_array(b)
+			x += 1
+		y += 1
+
+
+## Inserts `e` into every cell its square of half-size `reach` overlaps, so
+## at() answers "what could touch this point" with a single lookup. Used for
+## static obstacles, which are few, large and rarely change.
+func insert_area(e, reach: int) -> void:
+	var lo := Vector2i(_fdiv(e.position.x - reach, cell), _fdiv(e.position.y - reach, cell))
+	var hi := Vector2i(_fdiv(e.position.x + reach, cell), _fdiv(e.position.y + reach, cell))
+	for y in range(lo.y, hi.y + 1):
+		for x in range(lo.x, hi.x + 1):
+			var k := _key(x, y) * 16
+			var b: Array = _buckets.get(k, [])
+			if b.is_empty():
+				_buckets[k] = b
+			b.append(e)
+	if e.radius > max_radius:
+		max_radius = e.radius
+
+
+## Entities inserted with insert_area whose area covers `p`, or null.
+func at(p: Vector2i) -> Variant:
+	var c := cell
+	var x := p.x / c if p.x >= 0 else -((-p.x + c - 1) / c)
+	var y := p.y / c if p.y >= 0 else -((-p.y + c - 1) / c)
+	return _buckets.get(((y << 32) + (x & 0xFFFFFFFF)) * 16)

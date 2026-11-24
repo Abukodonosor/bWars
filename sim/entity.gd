@@ -23,8 +23,19 @@ var speed: int = 0
 ## Fixed-point units per tick^2 and angle units per tick (from data).
 var accel: int = 1
 var turn_rate: int = 1
-## Fixed-point interaction radius (how close others must get to "touch" it).
+## Fixed-point contact radius. Buildings are rectangles (half_extents);
+## their radius is the larger half side, for spacing and visuals.
 var radius: int = 0
+## Buildings: half width/height of the solid footprint (zero = a circle).
+var half_extents := Vector2i.ZERO
+## Collision from data: mass x100, layer (CollisionDef.LAYER_*, before
+## burrowing), pushable by others, blocks pathing while standing still.
+var mass: int = 100
+var layer: int = 0
+var pushable := true
+var blocks_pathing := false
+## True while this unit's footprint is stamped into the nav grid.
+var nav_blocked := false
 ## False once removed; the World drops dead entities at the end of a tick.
 var alive := true
 ## True while a worker is inside a building mutating or a unit travels a
@@ -114,6 +125,8 @@ var timer: int = 0
 var gather_phase: GatherPhase = GatherPhase.TO_NODE
 var carry_resource: String = ""
 var carry_amount: int = 0
+## Harvest slot around the resource node (-1 none, -2 waiting for one).
+var gather_slot: int = -1
 
 ## Orders to run after the current one, oldest first.
 var queue: Array[QueuedOrder] = []
@@ -181,6 +194,8 @@ func hash_into(h: StateHash) -> void:
 	h.add_int(move_group)
 	h.add_int(group_size)
 	h.add_int(arrived_group)
+	h.add_int(gather_slot)
+	h.add_int(1 if nav_blocked else 0)
 	h.add_int(1 if air else 0)
 	h.add_int(1 if burrowed else 0)
 	h.add_int(tunnel_id)
