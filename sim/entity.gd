@@ -7,7 +7,7 @@ extends RefCounted
 const StateHash = preload("state_hash.gd")
 
 enum Kind { UNIT, BUILDING, RESOURCE }
-enum Order { IDLE, MOVE, GATHER, MUTATE, ATTACK_MOVE, BUILD, ENTER_TUNNEL, ATTACK }
+enum Order { IDLE, MOVE, GATHER, MUTATE, ATTACK_MOVE, BUILD, ENTER_TUNNEL, ATTACK, HOLD }
 enum GatherPhase { TO_NODE, HARVEST, TO_DROPOFF }
 
 var id: int

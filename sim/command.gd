@@ -2,7 +2,7 @@
 ## ever talks to the sim through these.
 extends RefCounted
 
-enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL, ATTACK }
+enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL, ATTACK, HOLD }
 
 var type: Type
 ## Tick on which the command takes effect. Lockstep schedules commands a few
@@ -120,6 +120,12 @@ static func _make(t: Type, at_tick: int, by_player: int, ids: Array[int], shift:
 ## going (the cost is paid; WC3/SC2 morphs are not interruptible by Stop).
 static func stop(at_tick: int, by_player: int, ids: Array[int]):
 	return _make(Type.STOP, at_tick, by_player, ids, false)
+
+
+## Hold position: stay put and only fight what comes into attack range.
+## New types go at the end of the enum so recorded replays keep their meaning.
+static func hold(at_tick: int, by_player: int, ids: Array[int], shift := false):
+	return _make(Type.HOLD, at_tick, by_player, ids, shift)
 
 
 ## `mut_id` may be empty: the World then picks the first mutation the building
