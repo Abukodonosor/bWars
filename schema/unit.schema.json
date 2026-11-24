@@ -20,6 +20,18 @@
       "$ref": "common.schema.json#/$defs/non_negative_number"
     },
     "sight": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "movement": {
+      "description": "Movement layer. Default ground. Burrowing and digging are tags (\"burrow\", \"digger\"), not layers.",
+      "enum": ["ground", "air"]
+    },
+    "flight_height": {
+      "description": "Only for movement air: height above ground in world units. Sim default 2.5.",
+      "$ref": "common.schema.json#/$defs/positive_number"
+    },
+    "supply": {
+      "description": "Supply this unit USES. Sim default 1. (building.supply means the cap a building PROVIDES.)",
+      "$ref": "common.schema.json#/$defs/non_negative_int"
+    },
     "radius": {
       "description": "Footprint/contact radius in world units. Sim default 0.5.",
       "$ref": "common.schema.json#/$defs/positive_number"

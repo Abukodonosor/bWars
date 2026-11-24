@@ -1,0 +1,22 @@
+{
+  "id": "ant_evolution_tower",
+  "name": "Evolution Tower",
+  "faction": "ants",
+  "tier": 2,
+  "hp": 750,
+  "armor": 2,
+  "cost": {
+    "food": 50,
+    "minerals": 150
+  },
+  "build_time": 45,
+  "supply": 0,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "ant_chitin_forge"
+  ],
+  "tags": [
+    "upgrade"
+  ]
+}

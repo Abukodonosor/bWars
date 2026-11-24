@@ -1,0 +1,19 @@
+{
+  "id": "ant_burrower",
+  "faction": "ants",
+  "hp": 200,
+  "armor": 1,
+  "speed": 2.5,
+  "cost": {
+    "food": 60
+  },
+  "build_time": 10,
+  "attack": {
+    "dmg": 12,
+    "range": 0.9,
+    "cooldown": 1.2
+  },
+  "tags": [
+    "burrow"
+  ]
+}

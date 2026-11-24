@@ -1,0 +1,105 @@
+## Minimap: terrain, resources, buildings, units, and the camera's view.
+## Left click/drag moves the camera; right click asks for a move order there.
+## The game decides what an order means, so this only emits signals.
+extends Control
+
+const World = preload("res://sim/world.gd")
+const Entity = preload("res://sim/entity.gd")
+const Fixed = preload("res://sim/fixed.gd")
+const EntityViews = preload("res://scripts/entity_views.gd")
+
+signal camera_focus_requested(world_pos: Vector3)
+signal ground_clicked(world_pos: Vector3, button: int)
+
+## World-space rect (x, z) the minimap shows.
+var map_rect := Rect2(-60, -60, 120, 120)
+var world: World
+var camera_rig: Node3D
+var local_player := 0
+var selected: Array[int] = []
+## Map terrain (one pixel per cell, from the editor's minimap); null draws
+## the plain demo ground.
+var terrain: Texture2D
+
+var _dragging := false
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	custom_minimum_size = Vector2(196, 196)
+	clip_contents = true
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			_dragging = mb.pressed
+			if mb.pressed:
+				ground_clicked.emit(to_world(mb.position), MOUSE_BUTTON_LEFT)
+		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
+			ground_clicked.emit(to_world(mb.position), MOUSE_BUTTON_RIGHT)
+		accept_event()
+	elif event is InputEventMouseMotion and _dragging:
+		camera_focus_requested.emit(to_world(event.position))
+		accept_event()
+
+
+func to_world(p: Vector2) -> Vector3:
+	var t := p / size
+	return Vector3(map_rect.position.x + t.x * map_rect.size.x, 0.0, map_rect.position.y + t.y * map_rect.size.y)
+
+
+func to_map(p: Vector3) -> Vector2:
+	return Vector2((p.x - map_rect.position.x) / map_rect.size.x, (p.z - map_rect.position.y) / map_rect.size.y) * size
+
+
+func _draw() -> void:
+	if terrain != null:
+		draw_texture_rect(terrain, Rect2(Vector2.ZERO, size), false)
+	else:
+		draw_rect(Rect2(Vector2.ZERO, size), Color("2a3217"))
+		# Soft terrain mottling so the demo ground does not read as flat.
+		for i in 6:
+			var c := Vector2(fposmod(i * 71.3, size.x), fposmod(i * 43.7 + 30, size.y))
+			draw_circle(c, size.x * 0.12, Color(0.22, 0.27, 0.12, 0.6))
+	if world == null:
+		return
+	for e in world.entities():
+		if e.hidden:
+			continue
+		var p := to_map(EntityViews.to_3d(e.position))
+		match e.kind:
+			Entity.Kind.RESOURCE:
+				var col := Color("74d64e") if e.resource_kind == "food" else Color("5cb8ff")
+				draw_rect(Rect2(p - Vector2(2.5, 2.5), Vector2(5, 5)), col)
+			Entity.Kind.BUILDING:
+				var s := maxf(6.0, Fixed.to_float(e.radius) / map_rect.size.x * size.x * 2.0)
+				draw_rect(Rect2(p - Vector2(s, s) / 2.0, Vector2(s, s)), EntityViews.player_color(e.owner))
+				draw_rect(Rect2(p - Vector2(s, s) / 2.0, Vector2(s, s)), Color(0, 0, 0, 0.6), false, 1.0)
+			Entity.Kind.UNIT:
+				if selected.has(e.id):
+					draw_circle(p, 3.2, Color.WHITE)
+				draw_circle(p, 2.2, EntityViews.player_color(e.owner).lightened(0.15))
+	_draw_view_frustum()
+	draw_rect(Rect2(Vector2.ZERO, size), Color("8a5d22"), false, 2.0)
+
+
+## The camera's ground footprint (a trapezoid for an angled camera).
+func _draw_view_frustum() -> void:
+	if camera_rig == null:
+		return
+	var vp := camera_rig.get_viewport().get_visible_rect().size
+	var corners := [Vector2(0, 0), Vector2(vp.x, 0), Vector2(vp.x, vp.y), Vector2(0, vp.y)]
+	var pts := PackedVector2Array()
+	for c: Vector2 in corners:
+		var g: Variant = camera_rig.screen_to_ground(c)
+		if g == null:
+			return
+		pts.append(to_map(g))
+	pts.append(pts[0])
+	draw_polyline(pts, Color(1, 1, 1, 0.85), 1.5, true)

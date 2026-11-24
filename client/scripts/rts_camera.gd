@@ -1,25 +1,33 @@
-## Angled top-down RTS camera (WC3 style).
+## StarCraft 2 style RTS camera: fixed steep pitch, no rotation, pan and zoom
+## clamped to the map.
 ##
 ## The rig node sits on the ground at the look-at point; the Camera3D child
-## orbits it at `distance`. Panning moves the rig, zoom changes the distance and
-## flattens the pitch a little when close, so close-ups show more horizon.
+## sits behind and above it at `distance`. Pan velocity eases in and out so
+## edge scrolling and keys feel smooth instead of snapping to full speed.
 extends Node3D
 
-@export var pan_speed := 28.0              ## World units/s at reference distance.
-@export var edge_margin_px := 12
+@export var pitch_deg := 57.0
+@export var fov := 42.0
+@export var pan_speed := 30.0              ## World units/s at default distance.
+@export var pan_acceleration := 9.0        ## Higher = snappier start/stop.
+@export var edge_margin_px := 14
 @export var edge_pan_enabled := true
-@export var min_distance := 10.0
-@export var max_distance := 60.0
-@export var zoom_step := 4.0
+@export var min_distance := 16.0
+@export var max_distance := 46.0
+@export var zoom_step := 3.5
 @export var zoom_smoothing := 10.0
-@export var pitch_near_deg := 45.0         ## Pitch at min_distance.
-@export var pitch_far_deg := 60.0          ## Pitch at max_distance.
-@export var fov := 50.0
 ## Pan limits on the ground plane (x, z). Set by the game from the map size.
-@export var bounds := Rect2(-80, -80, 160, 160)
+@export var bounds := Rect2(-60, -60, 120, 120)
 
-var distance := 32.0
-var _target_distance := 32.0
+## Optional terrain picking: (origin, dir) -> Vector3 hit or null. Without
+## it the camera picks against the flat y = 0 plane.
+var terrain_ray: Callable = Callable()
+## Optional terrain height (x, z) -> float for the look-at point.
+var height_at: Callable = Callable()
+
+var distance := 34.0
+var _target_distance := 34.0
+var _velocity := Vector2.ZERO
 
 @onready var camera: Camera3D = $Camera3D
 
@@ -31,14 +39,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var dir := _pan_input()
-	if dir != Vector2.ZERO:
-		# Scale with zoom so panning feels the same on screen at every height.
-		var speed := pan_speed * (distance / 32.0)
-		position.x += dir.x * speed * delta
-		position.z += dir.y * speed * delta
-	position.x = clampf(position.x, bounds.position.x, bounds.end.x)
-	position.z = clampf(position.z, bounds.position.y, bounds.end.y)
+	# Pan speed scales with zoom so the screen moves at the same visual rate.
+	var target_velocity := _pan_input() * pan_speed * (distance / 34.0)
+	_velocity = _velocity.lerp(target_velocity, 1.0 - exp(-pan_acceleration * delta))
+	if _velocity.length_squared() < 0.0001:
+		_velocity = Vector2.ZERO
+	position.x += _velocity.x * delta
+	position.z += _velocity.y * delta
+	_clamp_to_bounds()
 	distance = lerpf(distance, _target_distance, 1.0 - exp(-zoom_smoothing * delta))
 	_place_camera()
 
@@ -53,7 +61,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func focus(ground_point: Vector3) -> void:
-	position = Vector3(ground_point.x, 0.0, ground_point.z)
+	position = Vector3(ground_point.x, position.y, ground_point.z)
+	_velocity = Vector2.ZERO
+	_clamp_to_bounds()
 
 
 ## Ground-plane (y = 0) point under a screen position, or null if the ray
@@ -61,6 +71,10 @@ func focus(ground_point: Vector3) -> void:
 func screen_to_ground(screen_pos: Vector2) -> Variant:
 	var origin := camera.project_ray_origin(screen_pos)
 	var normal := camera.project_ray_normal(screen_pos)
+	if terrain_ray.is_valid():
+		var hit: Variant = terrain_ray.call(origin, normal)
+		if hit != null:
+			return hit
 	return Plane(Vector3.UP, 0.0).intersects_ray(origin, normal)
 
 
@@ -92,8 +106,16 @@ func _pan_input() -> Vector2:
 	return dir.limit_length(1.0)
 
 
+## The look-at point stays inside the map. The far (top) edge gets extra room
+## because the angled view shows less ground above the look-at point.
+func _clamp_to_bounds() -> void:
+	position.x = clampf(position.x, bounds.position.x, bounds.end.x)
+	position.z = clampf(position.z, bounds.position.y + 6.0, bounds.end.y)
+	# Look at the ground under the rig so hills do not swallow the view.
+	position.y = height_at.call(position.x, position.z) if height_at.is_valid() else 0.0
+
+
 func _place_camera() -> void:
-	var t := inverse_lerp(min_distance, max_distance, distance)
-	var pitch := deg_to_rad(lerpf(pitch_near_deg, pitch_far_deg, clampf(t, 0.0, 1.0)))
+	var pitch := deg_to_rad(pitch_deg)
 	camera.position = Vector3(0.0, sin(pitch) * distance, cos(pitch) * distance)
-	camera.look_at(global_position, Vector3.UP)
+	camera.rotation = Vector3(-pitch, 0.0, 0.0)

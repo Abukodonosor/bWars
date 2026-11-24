@@ -20,8 +20,8 @@ const _CATEGORY_BY_DIR := {
 	"mutations": "mutation",
 	"heroes": "",
 	"abilities": "",
-	"factions": "",
-	"species": "",
+	"factions": "faction",
+	"species": "species",
 	"maps": "",
 }
 
@@ -32,6 +32,9 @@ const DEFAULT_BUILDING_RADIUS := 2.0
 const DEFAULT_BUILD_TIME := 10.0
 const DEFAULT_GATHER_AMOUNT := 5
 const DEFAULT_GATHER_TIME := 1.0
+const DEFAULT_FLIGHT_HEIGHT := 2.5
+## Acquire range when a unit has no "sight" (world units).
+const DEFAULT_SIGHT := 8.0
 ## Refuse absurd files rather than parsing them (data is external input).
 const MAX_FILE_BYTES := 4 * 1024 * 1024
 
@@ -114,6 +117,19 @@ static func _load_def(item: Variant, category: String, path: String, data: GameD
 			_add_building(d, id, path, data)
 		"mutation":
 			_add_mutation(d, id, path, data)
+		"faction":
+			_add_faction(d, id, path, data)
+		"species":
+			# Only the add lists matter to the sim for now (species-only
+			# content); overrides apply when species are picked in matches.
+			data.species[id] = str(d.get("faction", ""))
+			var add: Variant = d.get("add", {})
+			if add is Dictionary:
+				for key: String in add:
+					for content_id in _str_list(add[key]):
+						if not data.species_only.has(content_id):
+							data.species_only[content_id] = []
+						data.species_only[content_id].append(id)
 
 
 static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -> void:
@@ -122,8 +138,25 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 		return
 	var u := GameData.UnitDef.new()
 	u.id = id
+	u.name = str(d.get("name", id))
 	u.faction = str(d.get("faction", ""))
 	u.hp = _req_positive_int(d, "hp", path, data)
+	u.armor = int(_num(d, "armor", 0.0, path, data))
+	u.supply = int(_num(d, "supply", 1.0, path, data))
+	u.acquire_range = Fixed.from_float(_num(d, "sight", DEFAULT_SIGHT, path, data))
+	var attack: Variant = d.get("attack")
+	if attack is Dictionary:
+		u.attack_damage = int(roundf(_num(attack, "dmg", 0.0, path, data)))
+		u.attack_range = Fixed.from_float(_num(attack, "range", 0.0, path, data))
+		u.attack_cooldown_ticks = Fixed.seconds_to_ticks(_num(attack, "cooldown", 1.0, path, data))
+		if attack.has("targets"):
+			u.attack_targets = _str_list(attack["targets"])
+	var movement := str(d.get("movement", "ground"))
+	if movement != "ground" and movement != "air":
+		data.errors.append("%s: movement must be 'ground' or 'air'" % path)
+	u.air = movement == "air"
+	if u.air:
+		u.flight_height = Fixed.from_float(_num(d, "flight_height", DEFAULT_FLIGHT_HEIGHT, path, data))
 	u.speed = Fixed.speed_per_tick(_num(d, "speed", DEFAULT_SPEED, path, data))
 	u.radius = Fixed.from_float(_num(d, "radius", DEFAULT_UNIT_RADIUS, path, data))
 	u.tags = _str_list(d.get("tags", []))
@@ -146,8 +179,22 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 		return
 	var b := GameData.BuildingDef.new()
 	b.id = id
+	b.name = str(d.get("name", id))
 	b.faction = str(d.get("faction", ""))
 	b.hp = _req_positive_int(d, "hp", path, data)
+	b.armor = int(_num(d, "armor", 0.0, path, data))
+	b.supply = int(_num(d, "supply", 0.0, path, data))
+	b.tier = int(_num(d, "tier", 1.0, path, data))
+	b.cost = _cost(d.get("cost", {}), path, data)
+	if d.has("build_time"):
+		b.build_ticks = Fixed.seconds_to_ticks(_num(d, "build_time", 0.0, path, data))
+	b.requires = _str_list(d.get("requires", []))
+	b.produces = _str_list(d.get("produces", []))
+	b.income = _cost(d.get("income", {}), path, data)
+	var tunnel: Variant = d.get("tunnel")
+	if tunnel is Dictionary:
+		b.tunnel_travel_ticks = Fixed.seconds_to_ticks(_num(tunnel, "travel_time", 2.0, path, data))
+		b.tunnel_capacity = int(_num(tunnel, "capacity", 0.0, path, data))
 	b.radius = Fixed.from_float(_num(d, "radius", DEFAULT_BUILDING_RADIUS, path, data))
 	b.tags = _str_list(d.get("tags", []))
 	data.buildings[id] = b
@@ -169,6 +216,28 @@ static func _add_mutation(d: Dictionary, id: String, path: String, data: GameDat
 	data.mutations[id] = m
 
 
+static func _add_faction(d: Dictionary, id: String, path: String, data: GameData) -> void:
+	if data.factions.has(id):
+		data.errors.append("%s: duplicate faction id '%s'" % [path, id])
+		return
+	var f := GameData.FactionDef.new()
+	f.id = id
+	f.name = str(d.get("name", id))
+	f.worker = str(d.get("worker", ""))
+	var start: Variant = d.get("start", {})
+	if start is Dictionary:
+		f.start_resources = _cost(start.get("resources", {}), path, data)
+		f.start_buildings = _str_list(start.get("buildings", []))
+		var units: Variant = start.get("units", [])
+		if units is Array:
+			for entry: Variant in units:
+				if entry is Dictionary and entry.has("id"):
+					f.start_units.append({"id": str(entry["id"]), "count": maxi(0, int(entry.get("count", 1)))})
+				else:
+					data.errors.append("%s: start.units entries need an id" % path)
+	data.factions[id] = f
+
+
 ## Cross-file checks, run once everything is loaded.
 static func _validate_refs(data: GameData) -> void:
 	for m: GameData.MutationDef in data.mutations.values():
@@ -178,6 +247,15 @@ static func _validate_refs(data: GameData) -> void:
 			data.errors.append("mutation '%s': unknown to_unit '%s'" % [m.id, m.to_unit])
 		if not data.buildings.has(m.building):
 			data.errors.append("mutation '%s': unknown building '%s'" % [m.id, m.building])
+	for f: GameData.FactionDef in data.factions.values():
+		if not f.worker.is_empty() and not data.units.has(f.worker):
+			data.errors.append("faction '%s': unknown worker '%s'" % [f.id, f.worker])
+		for b in f.start_buildings:
+			if not data.buildings.has(b):
+				data.errors.append("faction '%s': unknown start building '%s'" % [f.id, b])
+		for entry in f.start_units:
+			if not data.units.has(entry["id"]):
+				data.errors.append("faction '%s': unknown start unit '%s'" % [f.id, entry["id"]])
 
 
 # --- Field helpers ---

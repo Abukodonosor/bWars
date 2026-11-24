@@ -1,1 +1,10 @@
-{ "id": "ants", "name": "Ants", "worker": "ant_worker" }
+{
+  "id": "ants",
+  "name": "Ants",
+  "worker": "ant_worker",
+  "start": {
+    "resources": { "food": 200, "minerals": 100 },
+    "buildings": ["ant_hive"],
+    "units": [{ "id": "ant_worker", "count": 4 }]
+  }
+}

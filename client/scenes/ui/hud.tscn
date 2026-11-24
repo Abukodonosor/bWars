@@ -1,0 +1,319 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
+[ext_resource type="Theme" path="res://scenes/ui/chitin_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/ui/health_bars.gd" id="3_bars"]
+[ext_resource type="Script" path="res://scripts/ui/resource_icon.gd" id="4_icon"]
+[ext_resource type="Script" path="res://scripts/ui/minimap.gd" id="5_minimap"]
+[ext_resource type="Script" path="res://scripts/ui/selection_panel.gd" id="6_selection"]
+[ext_resource type="Script" path="res://scripts/ui/command_card.gd" id="7_card"]
+[ext_resource type="Script" path="res://scripts/ui/end_screen.gd" id="8_end"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_drag"]
+bg_color = Color(0.3, 1, 0.37, 0.12)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 1, 0.37, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_group"]
+bg_color = Color(0.08, 0.06, 0.04, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.54, 0.36, 0.13, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="HealthBars" type="Control" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3_bars")
+
+[node name="SelectionBox" type="Panel" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_drag")
+
+[node name="TopBar" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -560.0
+offset_right = -24.0
+offset_bottom = 44.0
+grow_horizontal = 0
+theme_type_variation = &"TopBarPanel"
+
+[node name="Row" type="HBoxContainer" parent="Root/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="FoodIcon" type="Control" parent="Root/TopBar/Row"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("4_icon")
+
+[node name="FoodValue" type="Label" parent="Root/TopBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+tooltip_text = "Food"
+mouse_filter = 1
+theme_type_variation = &"ValueLabel"
+text = "0"
+
+[node name="MineralsIcon" type="Control" parent="Root/TopBar/Row"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("4_icon")
+kind = "minerals"
+
+[node name="MineralsValue" type="Label" parent="Root/TopBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+tooltip_text = "Minerals"
+mouse_filter = 1
+theme_type_variation = &"ValueLabel"
+text = "0"
+
+[node name="SupplyIcon" type="Control" parent="Root/TopBar/Row"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("4_icon")
+kind = "supply"
+
+[node name="SupplyValue" type="Label" parent="Root/TopBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 0)
+layout_mode = 2
+tooltip_text = "Supply used / cap"
+mouse_filter = 1
+theme_type_variation = &"ValueLabel"
+text = "0 / 0"
+
+[node name="Sep" type="VSeparator" parent="Root/TopBar/Row"]
+layout_mode = 2
+
+[node name="ClockIcon" type="Control" parent="Root/TopBar/Row"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("4_icon")
+kind = "time"
+
+[node name="ClockValue" type="Label" parent="Root/TopBar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ValueLabel"
+text = "00:00"
+
+[node name="GroupBar" type="HBoxContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 240.0
+offset_top = -284.0
+offset_right = 900.0
+offset_bottom = -258.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Group1" type="Label" parent="Root/GroupBar"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBox_group")
+text = "1"
+
+[node name="Group2" type="Label" parent="Root/GroupBar"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBox_group")
+text = "2"
+
+[node name="Group3" type="Label" parent="Root/GroupBar"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBox_group")
+text = "3"
+
+[node name="Group4" type="Label" parent="Root/GroupBar"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBox_group")
+text = "4"
+
+[node name="Group5" type="Label" parent="Root/GroupBar"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBox_group")
+text = "5"
+
+[node name="Group6" type="Label" parent="Root/GroupBar"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBox_group")
+text = "6"
+
+[node name="Group7" type="Label" parent="Root/GroupBar"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBox_group")
+text = "7"
+
+[node name="Group8" type="Label" parent="Root/GroupBar"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBox_group")
+text = "8"
+
+[node name="Group9" type="Label" parent="Root/GroupBar"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBox_group")
+text = "9"
+
+[node name="Message" type="Label" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -330.0
+offset_right = 400.0
+offset_bottom = -300.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"MessageLabel"
+horizontal_alignment = 1
+
+[node name="TargetingHint" type="Label" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -296.0
+offset_right = 400.0
+offset_bottom = -266.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"ValueLabel"
+theme_override_colors/font_color = Color(0.3, 1, 0.37, 1)
+horizontal_alignment = 1
+
+[node name="BottomBar" type="PanelContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -250.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"HudFrame"
+
+[node name="Row" type="HBoxContainer" parent="Root/BottomBar"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="MinimapFrame" type="PanelContainer" parent="Root/BottomBar/Row"]
+layout_mode = 2
+theme_type_variation = &"InsetPanel"
+
+[node name="Minimap" type="Control" parent="Root/BottomBar/Row/MinimapFrame"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(206, 206)
+layout_mode = 2
+script = ExtResource("5_minimap")
+
+[node name="SelectionFrame" type="PanelContainer" parent="Root/BottomBar/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"InsetPanel"
+
+[node name="Margin" type="MarginContainer" parent="Root/BottomBar/Row/SelectionFrame"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="SelectionPanel" type="HBoxContainer" parent="Root/BottomBar/Row/SelectionFrame/Margin"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("6_selection")
+
+[node name="CardFrame" type="PanelContainer" parent="Root/BottomBar/Row"]
+layout_mode = 2
+theme_type_variation = &"InsetPanel"
+
+[node name="CommandCard" type="GridContainer" parent="Root/BottomBar/Row/CardFrame"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 4
+script = ExtResource("7_card")
+
+[node name="EndScreen" type="Control" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("8_end")

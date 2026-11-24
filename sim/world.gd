@@ -16,8 +16,22 @@ const CommandQueue = preload("command_queue.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
+## Income in data is per minute.
+const TICKS_PER_MINUTE := 60 * TICK_RATE
+## Max units waiting in one building's production queue (WC3/SC2: 5).
+const MAX_PRODUCTION := 5
+## A new building's HP at placement, as a fraction of max (WC3 starts ~10%).
+const BUILD_START_HP_PERCENT := 10
+## Gap kept between buildings and resource nodes so workers can mine.
+const RESOURCE_CLEARANCE := Fixed.SCALE
+## Attacks longer than this are "ranged" (client draws a projectile).
+const MELEE_MAX_RANGE := Fixed.SCALE * 3 / 2
 
 var data: GameData
+## Match setting, not data: the hard ceiling on supply cap (WC3: 100).
+var max_supply: int = 100
+## Match setting: buildings must be placed inside this rect (fixed-point).
+var map_bounds := Rect2i(-1_000_000_000, -1_000_000_000, 2_000_000_000, 2_000_000_000)
 var tick: int = 0
 var rng: Rng
 var queue := CommandQueue.new()
@@ -26,11 +40,27 @@ var players: Array[Dictionary] = []
 ## Things that happened during the last step(), for the client and tests:
 ## {"type": "rejected"|"mutated"|"deposited"|..., ...}. Cleared every step.
 var events: Array[Dictionary] = []
+## Match result: game_over turns true once at most one player still has
+## buildings; winner is that player, or -1 for a draw.
+var game_over := false
+var winner: int = -1
+## Players knocked out (had buildings, now have none).
+var defeated: Array[int] = []
 
 ## Ascending by id; ids are never reused, so append keeps it sorted.
 var _entities: Array[Entity] = []
 var _by_id: Dictionary = {}
 var _next_id := 1
+## Players that ever owned a building: only they can be "defeated".
+var _had_building: Dictionary = {}
+
+# Terrain grid (static map data, set once). Empty = open ground everywhere,
+# which is what tests and the demo base use.
+var _grid_w := 0
+var _grid_h := 0
+var _cell: int = 0
+var _passable := PackedByteArray()
+var _diggable := PackedByteArray()
 
 
 func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
@@ -52,15 +82,23 @@ func spawn_unit(type_id: String, owner: int, pos: Vector2i) -> Entity:
 	e.hp = def.hp
 	e.speed = def.speed
 	e.radius = def.radius
+	e.air = def.air
 	return e
 
 
-func spawn_building(type_id: String, owner: int, pos: Vector2i) -> Entity:
+## `constructing` creates an unfinished site (used by the BUILD order);
+## match setup spawns finished buildings.
+func spawn_building(type_id: String, owner: int, pos: Vector2i, constructing: bool = false) -> Entity:
 	var def: GameData.BuildingDef = data.buildings.get(type_id)
 	assert(def != null, "unknown building '%s'" % type_id)
 	var e := _new_entity(Entity.Kind.BUILDING, type_id, owner, pos)
-	e.hp = def.hp
+	_had_building[owner] = true
 	e.radius = def.radius
+	e.hp = def.hp
+	if constructing:
+		e.constructing = true
+		e.build_total = def.build_ticks
+		e.hp = maxi(1, def.hp * BUILD_START_HP_PERCENT / 100)
 	return e
 
 
@@ -77,6 +115,28 @@ func add_resources(player: int, amounts: Dictionary) -> void:
 		players[player][k] = players[player].get(k, 0) + int(amounts[k])
 
 
+## Spawns a faction's start block around `origin`: buildings in a row east of
+## it, units in a line south of it, and the starting resources.
+func spawn_faction_start(player: int, faction_id: String, origin: Vector2i) -> void:
+	var f: GameData.FactionDef = data.factions.get(faction_id)
+	assert(f != null, "unknown faction '%s'" % faction_id)
+	add_resources(player, f.start_resources)
+	var x := origin.x
+	for b_id in f.start_buildings:
+		var b := spawn_building(b_id, player, Vector2i(x, origin.y))
+		x += b.radius * 2 + Fixed.SCALE * 2
+	var n := 0
+	for entry in f.start_units:
+		n += int(entry["count"])
+	var i := 0
+	var spacing := Fixed.SCALE * 3 / 2
+	var row_y := origin.y + Fixed.SCALE * 4
+	for entry in f.start_units:
+		for k in int(entry["count"]):
+			spawn_unit(entry["id"], player, Vector2i(origin.x + (i - n / 2) * spacing, row_y))
+			i += 1
+
+
 func _new_entity(kind: Entity.Kind, type_id: String, owner: int, pos: Vector2i) -> Entity:
 	var e := Entity.new()
 	e.id = _next_id
@@ -88,6 +148,37 @@ func _new_entity(kind: Entity.Kind, type_id: String, owner: int, pos: Vector2i) 
 	_entities.append(e)
 	_by_id[e.id] = e
 	return e
+
+
+## Installs the map's terrain grid: per cell (row-major) 1 = ground units may
+## walk there / tunnels may be dug there. See terrain_grid.gd.
+func set_terrain(width: int, height: int, cell_size: int, passable: PackedByteArray, diggable: PackedByteArray) -> void:
+	assert(passable.size() == width * height and diggable.size() == width * height)
+	_grid_w = width
+	_grid_h = height
+	_cell = cell_size
+	_passable = passable
+	_diggable = diggable
+
+
+func ground_passable(p: Vector2i) -> bool:
+	return _cell_flag(_passable, p)
+
+
+func diggable(p: Vector2i) -> bool:
+	return _cell_flag(_diggable, p)
+
+
+func _cell_flag(grid: PackedByteArray, p: Vector2i) -> bool:
+	if grid.is_empty():
+		return true
+	if p.x < 0 or p.y < 0:
+		return false
+	var cx := p.x / _cell
+	var cy := p.y / _cell
+	if cx >= _grid_w or cy >= _grid_h:
+		return false
+	return grid[cy * _grid_w + cx] == 1
 
 
 # --- Queries ---
@@ -110,6 +201,93 @@ func count_units(owner: int, type_id: String) -> int:
 	return n
 
 
+## Supply in use: units (a mutating worker already counts as its target),
+## plus units queued in production (reserved when queued, as in SC2).
+func supply_used(player: int) -> int:
+	var total := 0
+	for e in _entities:
+		if not e.alive or e.owner != player:
+			continue
+		if e.kind == Entity.Kind.UNIT:
+			if e.mutating:
+				total += data.units[data.mutations[e.mutation_id].to_unit].supply
+			else:
+				total += data.units[e.type_id].supply
+		elif e.kind == Entity.Kind.BUILDING:
+			for u in e.production:
+				total += data.units[u].supply
+	return total
+
+
+## Supply cap from a player's finished buildings, clamped to max_supply.
+func supply_cap(player: int) -> int:
+	var total := 0
+	for e in _entities:
+		if e.alive and e.kind == Entity.Kind.BUILDING and e.owner == player and not e.constructing:
+			total += data.buildings[e.type_id].supply
+	return mini(total, max_supply)
+
+
+func has_supply_for(player: int, extra: int) -> bool:
+	return extra <= 0 or supply_used(player) + extra <= supply_cap(player)
+
+
+## Mutations running inside a building, oldest first:
+## [{"unit_id", "mutation_id", "to_unit", "elapsed", "total"}] in ticks.
+func mutations_in(building_id: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for e in _entities:
+		if e.alive and e.mutating and e.target_id == building_id:
+			var m: GameData.MutationDef = data.mutations[e.mutation_id]
+			out.append({"unit_id": e.id, "mutation_id": m.id, "to_unit": m.to_unit,
+				"elapsed": m.ticks - e.timer, "total": m.ticks})
+	return out
+
+
+## Why `type_id` cannot be placed at `pos`, or "" if it can. Units do not
+## block placement (they get out of the way, as in SC2).
+func placement_error(type_id: String, pos: Vector2i) -> String:
+	var def: GameData.BuildingDef = data.buildings.get(type_id)
+	if def == null:
+		return "unknown building"
+	var r := def.radius
+	if pos.x - r < map_bounds.position.x or pos.y - r < map_bounds.position.y \
+			or pos.x + r > map_bounds.end.x or pos.y + r > map_bounds.end.y:
+		return "outside the map"
+	# Centre and the four footprint edges must be walkable ground.
+	for off: Vector2i in [Vector2i.ZERO, Vector2i(r, 0), Vector2i(-r, 0), Vector2i(0, r), Vector2i(0, -r)]:
+		if not ground_passable(pos + off):
+			return "can't build on water or cliffs"
+	if def.is_tunnel() and not diggable(pos):
+		return "ground here can't be dug"
+	for e in _entities:
+		if not e.alive:
+			continue
+		if e.kind == Entity.Kind.BUILDING and Fixed.dist(pos, e.position) < r + e.radius:
+			return "overlaps a building"
+		if e.kind == Entity.Kind.RESOURCE and Fixed.dist(pos, e.position) < r + e.radius + RESOURCE_CLEARANCE:
+			return "too close to resources"
+	return ""
+
+
+## Building ids from `requires` the player does not own finished, in data order.
+func missing_requirements(player: int, building_type: String) -> Array[String]:
+	var missing: Array[String] = []
+	var def: GameData.BuildingDef = data.buildings[building_type]
+	for req in def.requires:
+		if not _has_finished_building(player, req):
+			missing.append(req)
+	return missing
+
+
+func _has_finished_building(player: int, type_id: String) -> bool:
+	for e in _entities:
+		if e.alive and e.kind == Entity.Kind.BUILDING and e.owner == player and e.type_id == type_id \
+				and not e.constructing:
+			return true
+	return false
+
+
 # --- Stepping ---
 
 func issue(cmd: Command) -> void:
@@ -120,11 +298,19 @@ func step() -> void:
 	events.clear()
 	for cmd in queue.pop_due(tick):
 		_apply(cmd)
-	# Snapshot: units spawned this tick start acting next tick.
+	# Snapshot: entities spawned this tick start acting next tick.
 	for e in _entities.duplicate():
-		if e.alive and e.kind == Entity.Kind.UNIT:
+		if not e.alive:
+			continue
+		if e.kind == Entity.Kind.UNIT:
+			if e.order == Entity.Order.IDLE and not e.queue.is_empty():
+				_start_next_queued(e)
 			_update_unit(e)
+		elif e.kind == Entity.Kind.BUILDING and not e.constructing:
+			_update_production(e)
+			_update_income(e)
 	_remove_dead()
+	_check_victory()
 	tick += 1
 
 
@@ -167,22 +353,47 @@ func _event(type: String, fields: Dictionary = {}) -> void:
 
 
 func _reject(cmd: Command, reason: String) -> void:
-	_event("rejected", {"command": cmd.describe(), "reason": reason})
+	_event("rejected", {"command": cmd.describe(), "reason": reason, "player": cmd.player})
+
+
+func _reject_unit(u: Entity, reason: String) -> void:
+	_event("rejected", {"command": "unit %d" % u.id, "reason": reason, "player": u.owner})
 
 
 # --- Commands ---
 
 func _apply(cmd: Command) -> void:
 	match cmd.type:
-		Command.Type.MOVE:
+		Command.Type.STOP:
 			for u in _commandable_units(cmd):
+				u.queue.clear()
 				_clear_order(u)
-				u.order = Entity.Order.MOVE
-				u.target_pos = cmd.target_pos
-		Command.Type.GATHER:
-			_apply_gather(cmd)
-		Command.Type.MUTATE:
-			_apply_mutate(cmd)
+		Command.Type.TRAIN:
+			_apply_train(cmd)
+		Command.Type.BURROW:
+			_apply_burrow(cmd)
+		Command.Type.LINK_TUNNEL:
+			_apply_link(cmd)
+		Command.Type.COLLAPSE_TUNNEL:
+			var e := get_entity(cmd.target_id)
+			if e == null or e.owner != cmd.player or not _is_entrance(e):
+				_reject(cmd, "not your tunnel entrance")
+			else:
+				_collapse(e)
+		_:
+			for u in _commandable_units(cmd):
+				var q := _order_from(cmd, u)
+				if q == null:
+					continue
+				var busy := u.order != Entity.Order.IDLE or not u.queue.is_empty()
+				if cmd.queued and busy:
+					if u.queue.size() >= Entity.MAX_QUEUE:
+						_reject(cmd, "order queue full")
+					else:
+						u.queue.append(q)
+				else:
+					u.queue.clear()
+					_start_order(u, q)
 
 
 ## Units in the command that the issuing player may control right now.
@@ -193,73 +404,232 @@ func _commandable_units(cmd: Command) -> Array[Entity]:
 		if u == null or not u.is_unit() or u.owner != cmd.player:
 			_reject(cmd, "unit %d not controllable" % id)
 		elif u.mutating:
-			_reject(cmd, "unit %d is mutating" % id)
+			_reject(cmd, "unit is mutating")
+		elif u.in_tunnel:
+			_reject(cmd, "unit is in a tunnel")
+		elif u.burrowed and cmd.type != Command.Type.BURROW and cmd.type != Command.Type.STOP:
+			_reject(cmd, "unit is burrowed")
 		else:
 			out.append(u)
 	return out
 
 
-func _apply_gather(cmd: Command) -> void:
-	var node := get_entity(cmd.target_id)
+## Validates a command for one unit and turns it into an order record, or
+## returns null (and emits a rejection).
+func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
+	var q := Entity.QueuedOrder.new()
+	q.target_pos = cmd.target_pos
+	q.target_id = cmd.target_id
+	var reason := ""
+	match cmd.type:
+		Command.Type.MOVE:
+			q.order = Entity.Order.MOVE
+		Command.Type.ATTACK_MOVE:
+			q.order = Entity.Order.ATTACK_MOVE
+		Command.Type.GATHER:
+			q.order = Entity.Order.GATHER
+			reason = _gather_error(u, get_entity(cmd.target_id))
+		Command.Type.MUTATE:
+			q.order = Entity.Order.MUTATE
+			var building := get_entity(cmd.target_id)
+			var m := _resolve_mutation(u, building, cmd.mutation_id)
+			if building == null or building.kind != Entity.Kind.BUILDING or building.owner != cmd.player:
+				reason = "target is not your building"
+			elif building.constructing:
+				reason = "building is not finished"
+			elif m == null:
+				reason = "no mutation for %s in %s" % [u.type_id, building.type_id]
+			else:
+				q.mutation_id = m.id
+		Command.Type.ATTACK:
+			q.order = Entity.Order.ATTACK
+			if not can_attack(u, get_entity(cmd.target_id)):
+				reason = "cannot attack that"
+		Command.Type.ENTER_TUNNEL:
+			q.order = Entity.Order.ENTER_TUNNEL
+			reason = _tunnel_error(u, get_entity(cmd.target_id))
+		Command.Type.BUILD:
+			q.order = Entity.Order.BUILD
+			if cmd.target_id >= 0:
+				var site := get_entity(cmd.target_id)
+				if site == null or site.kind != Entity.Kind.BUILDING or site.owner != cmd.player or not site.constructing:
+					reason = "nothing to build there"
+				elif not _can_build(u, site.type_id):
+					reason = "this unit cannot build that"
+			else:
+				q.build_type = cmd.type_id
+				reason = _build_order_error(u, cmd.type_id, cmd.target_pos)
+		_:
+			reason = "unsupported command"
+	if not reason.is_empty():
+		_reject(cmd, reason)
+		return null
+	return q
+
+
+func _start_next_queued(u: Entity) -> void:
+	while not u.queue.is_empty():
+		var q: Entity.QueuedOrder = u.queue.pop_front()
+		if _start_order(u, q):
+			return
+
+
+## Starts an order now. Returns false (unit stays idle) when a queued order's
+## target has gone away since it was queued.
+func _start_order(u: Entity, q: Entity.QueuedOrder) -> bool:
+	_clear_order(u)
+	match q.order:
+		Entity.Order.MOVE, Entity.Order.ATTACK_MOVE:
+			u.order = q.order
+			u.target_pos = q.target_pos
+		Entity.Order.GATHER:
+			var node := get_entity(q.target_id)
+			if not _gather_error(u, node).is_empty():
+				return false
+			u.order = Entity.Order.GATHER
+			u.target_id = node.id
+			# Carrying something already: bank it first, as players expect.
+			u.gather_phase = Entity.GatherPhase.TO_DROPOFF if u.carry_amount > 0 else Entity.GatherPhase.TO_NODE
+		Entity.Order.MUTATE:
+			var b := get_entity(q.target_id)
+			if b == null or b.constructing:
+				return false
+			u.order = Entity.Order.MUTATE
+			u.target_id = b.id
+			u.mutation_id = q.mutation_id
+		Entity.Order.ATTACK:
+			if not can_attack(u, get_entity(q.target_id)):
+				return false
+			u.order = Entity.Order.ATTACK
+			u.attack_target = q.target_id
+		Entity.Order.ENTER_TUNNEL:
+			if not _tunnel_error(u, get_entity(q.target_id)).is_empty():
+				return false
+			u.order = Entity.Order.ENTER_TUNNEL
+			u.target_id = q.target_id
+		Entity.Order.BUILD:
+			if q.target_id >= 0:
+				var site := get_entity(q.target_id)
+				if site == null or not site.constructing:
+					return false
+				u.target_id = site.id
+			u.order = Entity.Order.BUILD
+			u.target_pos = q.target_pos
+			u.build_type = q.build_type
+	return true
+
+
+func _gather_error(u: Entity, node: Entity) -> String:
 	if node == null or node.kind != Entity.Kind.RESOURCE:
-		_reject(cmd, "target %d is not a resource node" % cmd.target_id)
-		return
-	for u in _commandable_units(cmd):
-		var def: GameData.UnitDef = data.units[u.type_id]
-		if not def.can_gather(node.resource_kind):
-			_reject(cmd, "unit %d cannot gather %s" % [u.id, node.resource_kind])
-			continue
-		_clear_order(u)
-		u.order = Entity.Order.GATHER
-		u.target_id = node.id
-		u.gather_phase = Entity.GatherPhase.TO_NODE
-		# Carrying something already: bank it first, as players expect.
-		if u.carry_amount > 0:
-			u.gather_phase = Entity.GatherPhase.TO_DROPOFF
+		return "target is not a resource node"
+	if not (data.units[u.type_id] as GameData.UnitDef).can_gather(node.resource_kind):
+		return "this unit cannot gather %s" % node.resource_kind
+	return ""
 
 
-func _apply_mutate(cmd: Command) -> void:
-	var units := _commandable_units(cmd)
-	if units.is_empty():
-		return
-	var worker: Entity = units[0]
-	var building := get_entity(cmd.target_id)
-	if building == null or building.kind != Entity.Kind.BUILDING or building.owner != cmd.player:
-		_reject(cmd, "target %d is not an own building" % cmd.target_id)
-		return
+func _resolve_mutation(u: Entity, building: Entity, mutation_id: String) -> GameData.MutationDef:
+	if building == null:
+		return null
 	var m: GameData.MutationDef
-	if cmd.mutation_id.is_empty():
-		m = data.find_mutation(worker.type_id, building.type_id)
+	if mutation_id.is_empty():
+		m = data.find_mutation(u.type_id, building.type_id)
 	else:
-		m = data.mutations.get(cmd.mutation_id)
-	if m == null or m.from_unit != worker.type_id or m.building != building.type_id:
-		_reject(cmd, "no mutation for %s in %s" % [worker.type_id, building.type_id])
+		m = data.mutations.get(mutation_id)
+	if m == null or m.from_unit != u.type_id or m.building != building.type_id:
+		return null
+	return m
+
+
+func _can_build(u: Entity, building_type: String) -> bool:
+	var ud: GameData.UnitDef = data.units[u.type_id]
+	var bd: GameData.BuildingDef = data.buildings.get(building_type)
+	if bd == null or bd.faction != ud.faction or bd.build_ticks <= 0:
+		return false
+	return ud.has_tag(GameData.TAG_DIGGER) if bd.is_tunnel() else ud.has_tag(GameData.TAG_BUILDER)
+
+
+## Checked when the order is given and again when the worker arrives, since
+## the site or the bank can change in between.
+func _build_order_error(u: Entity, building_type: String, pos: Vector2i) -> String:
+	if not _can_build(u, building_type):
+		return "this unit cannot build that"
+	var missing := missing_requirements(u.owner, building_type)
+	if not missing.is_empty():
+		return "requires %s" % data.buildings[missing[0]].name
+	return placement_error(building_type, pos)
+
+
+func _apply_train(cmd: Command) -> void:
+	var b := get_entity(cmd.target_id)
+	if b == null or b.kind != Entity.Kind.BUILDING or b.owner != cmd.player:
+		_reject(cmd, "target is not your building")
 		return
-	_clear_order(worker)
-	worker.order = Entity.Order.MUTATE
-	worker.target_id = building.id
-	worker.mutation_id = m.id
+	var bd: GameData.BuildingDef = data.buildings[b.type_id]
+	var ud: GameData.UnitDef = data.units.get(cmd.type_id)
+	if b.constructing:
+		_reject(cmd, "building is not finished")
+	elif ud == null or not bd.produces.has(cmd.type_id):
+		_reject(cmd, "%s cannot train %s" % [bd.name, cmd.type_id])
+	elif b.production.size() >= MAX_PRODUCTION:
+		_reject(cmd, "production queue is full")
+	elif not _can_afford(cmd.player, ud.cost):
+		_reject(cmd, "not enough resources")
+	elif not has_supply_for(cmd.player, ud.supply):
+		_reject(cmd, "not enough supply")
+	else:
+		_pay(cmd.player, ud.cost)
+		b.production.append(ud.id)
 
 
 func _clear_order(u: Entity) -> void:
+	if u.order == Entity.Order.ENTER_TUNNEL and not u.in_tunnel:
+		_leave_line(u)
 	u.order = Entity.Order.IDLE
 	u.target_id = -1
 	u.timer = 0
 	u.mutation_id = ""
+	u.build_type = ""
+	u.attack_target = -1
 
 
 # --- Unit behaviour ---
 
 func _update_unit(u: Entity) -> void:
+	if u.attack_cooldown > 0:
+		u.attack_cooldown -= 1
 	match u.order:
+		Entity.Order.IDLE:
+			_engage(u)
+		Entity.Order.ATTACK:
+			var t := get_entity(u.attack_target)
+			if t == null or not can_attack(u, t):
+				_clear_order(u)
+			else:
+				_fight(u, t)
+		Entity.Order.ATTACK_MOVE:
+			if _engage(u):
+				return
+			var before_am := u.position
+			_step_unit(u, u.target_pos, -1)
+			if u.position == u.target_pos or u.position == before_am or _goal_blocked(u):
+				_clear_order(u)
 		Entity.Order.MOVE:
-			u.position = Fixed.step_toward(u.position, u.target_pos, u.speed)
-			if u.position == u.target_pos:
-				u.order = Entity.Order.IDLE
+			var before_mv := u.position
+			_step_unit(u, u.target_pos, -1)
+			# Stuck (water or cliffs in the way, no slide possible): stop.
+			if u.position == before_mv and u.position != u.target_pos:
+				_clear_order(u)
+				return
+			if u.position == u.target_pos or _goal_blocked(u):
+				_clear_order(u)
 		Entity.Order.GATHER:
 			_update_gather(u)
 		Entity.Order.MUTATE:
 			_update_mutate(u)
+		Entity.Order.BUILD:
+			_update_build(u)
+		Entity.Order.ENTER_TUNNEL:
+			_update_tunnel(u)
 
 
 ## Moves toward `target` until touching it. Returns true once touching.
@@ -267,8 +637,68 @@ func _approach(u: Entity, target: Entity) -> bool:
 	var reach := u.radius + target.radius
 	if Fixed.dist(u.position, target.position) <= reach:
 		return true
-	u.position = Fixed.step_toward(u.position, target.position, u.speed)
+	_step_unit(u, target.position, target.id)
 	return Fixed.dist(u.position, target.position) <= reach
+
+
+## True when a ground unit's move goal lies inside a building footprint and
+## the unit is already at that footprint's edge: as close as it can get.
+func _goal_blocked(u: Entity) -> bool:
+	if u.air:
+		return false
+	for b in _entities:
+		if b.alive and b.kind == Entity.Kind.BUILDING:
+			var clear := b.radius + u.radius
+			if Fixed.dist(u.target_pos, b.position) < clear and Fixed.dist(u.position, b.position) <= clear + u.speed:
+				return true
+	return false
+
+
+## One tick of movement. Air units fly straight. Ground units steer around
+## building footprints (except `ignore_id`, the building they are walking to):
+## if the straight step would enter a footprint they slide along its edge,
+## turning to the side the goal is on. Integer-only, iteration in id order.
+## This is local avoidance, not full pathfinding (that is a later milestone).
+func _step_unit(u: Entity, goal: Vector2i, ignore_id: int) -> void:
+	var next := Fixed.step_toward(u.position, goal, u.speed)
+	if u.air:
+		u.position = next
+		return
+	for b in _entities:
+		if not b.alive or b.kind != Entity.Kind.BUILDING or b.id == ignore_id:
+			continue
+		var clear := b.radius + u.radius
+		if Fixed.dist(next, b.position) >= clear:
+			continue
+		var away := u.position - b.position
+		if away == Vector2i.ZERO:
+			away = Vector2i(0, 1)
+		var to_goal := goal - u.position
+		# Tangent on the goal's side; cross-product sign picks it, ties go left.
+		var cross := away.x * to_goal.y - away.y * to_goal.x
+		var tangent := Vector2i(-away.y, away.x) if cross >= 0 else Vector2i(away.y, -away.x)
+		next = Fixed.step_toward(u.position, u.position + tangent, u.speed)
+		var d := Fixed.dist(next, b.position)
+		if d < clear and d > 0:
+			# Still clipping the footprint: push out to its edge.
+			var off := next - b.position
+			next = b.position + Vector2i(off.x * clear / d, off.y * clear / d)
+		break
+	u.position = _terrain_step(u.position, next)
+
+
+## Ground units do not enter impassable cells: try the full step, then each
+## axis alone (sliding along a shore), else stay put. Air never calls this.
+func _terrain_step(from: Vector2i, to: Vector2i) -> Vector2i:
+	if _passable.is_empty() or ground_passable(to):
+		return to
+	var slide_x := Vector2i(to.x, from.y)
+	if slide_x != from and ground_passable(slide_x):
+		return slide_x
+	var slide_y := Vector2i(from.x, to.y)
+	if slide_y != from and ground_passable(slide_y):
+		return slide_y
+	return from
 
 
 func _update_gather(u: Entity) -> void:
@@ -313,12 +743,12 @@ func _update_gather(u: Entity) -> void:
 					_clear_order(u)
 
 
-## Nearest own drop-off building; ties go to the lower id (iteration order).
+## Nearest own finished drop-off building; ties go to the lower id.
 func _nearest_dropoff(u: Entity) -> Entity:
 	var best: Entity = null
 	var best_d := 0
 	for e in _entities:
-		if not e.alive or e.kind != Entity.Kind.BUILDING or e.owner != u.owner:
+		if not e.alive or e.kind != Entity.Kind.BUILDING or e.owner != u.owner or e.constructing:
 			continue
 		if not data.buildings[e.type_id].is_dropoff():
 			continue
@@ -331,8 +761,8 @@ func _nearest_dropoff(u: Entity) -> Entity:
 
 ## Worker walks to the building, pays on entry, waits `ticks` inside, then is
 ## replaced by the target unit. Paying on entry (not on order) means the
-## player can still cancel the walk for free. Each worker mutates on its own
-## timer; building queues/slots come later.
+## player can still cancel the walk for free. Supply is checked on entry for
+## the difference between the two units.
 func _update_mutate(u: Entity) -> void:
 	var building := get_entity(u.target_id)
 	var m: GameData.MutationDef = data.mutations[u.mutation_id]
@@ -349,10 +779,16 @@ func _update_mutate(u: Entity) -> void:
 		if not _approach(u, building):
 			return
 		if not _can_afford(u.owner, m.cost):
-			_event("rejected", {"command": "mutate %d" % u.id, "reason": "not enough resources"})
+			_reject_unit(u, "not enough resources")
+			_clear_order(u)
+			return
+		var extra: int = data.units[m.to_unit].supply - data.units[m.from_unit].supply
+		if not has_supply_for(u.owner, extra):
+			_reject_unit(u, "not enough supply")
 			_clear_order(u)
 			return
 		_pay(u.owner, m.cost)
+		u.queue.clear()
 		u.mutating = true
 		u.hidden = true
 		u.position = building.position
@@ -366,6 +802,346 @@ func _update_mutate(u: Entity) -> void:
 	var out := spawn_unit(m.to_unit, u.owner, _exit_point(building))
 	u.alive = false
 	_event("mutated", {"from_id": u.id, "to_id": out.id, "mutation": m.id})
+
+
+## Worker walks to the site, pays and lays the foundation on arrival, then
+## stays to construct it; HP grows with progress (WC3 style). If the worker
+## is pulled away the site waits unfinished until a worker resumes it.
+func _update_build(u: Entity) -> void:
+	if u.target_id < 0:
+		var def: GameData.BuildingDef = data.buildings[u.build_type]
+		if Fixed.dist(u.position, u.target_pos) > u.radius + def.radius:
+			u.position = Fixed.step_toward(u.position, u.target_pos, u.speed)
+			return
+		var reason := _build_order_error(u, u.build_type, u.target_pos)
+		if reason.is_empty() and not _can_afford(u.owner, def.cost):
+			reason = "not enough resources"
+		if not reason.is_empty():
+			_reject_unit(u, reason)
+			_clear_order(u)
+			return
+		_pay(u.owner, def.cost)
+		var site := spawn_building(u.build_type, u.owner, u.target_pos, true)
+		u.target_id = site.id
+		_event("construction_started", {"id": site.id, "builder": u.id, "building": site.type_id})
+		return
+
+	var b := get_entity(u.target_id)
+	if b == null or not b.constructing:
+		_clear_order(u)
+		return
+	if not _approach(u, b):
+		return
+	var max_hp: int = data.buildings[b.type_id].hp
+	var start_hp := maxi(1, max_hp * BUILD_START_HP_PERCENT / 100)
+	b.build_progress += 1
+	# Recomputed from progress rather than incremented, so rounding never drifts.
+	b.hp = start_hp + (max_hp - start_hp) * b.build_progress / b.build_total
+	if b.build_progress >= b.build_total:
+		b.constructing = false
+		b.hp = max_hp
+		_event("construction_finished", {"id": b.id, "building": b.type_id, "player": b.owner})
+		if _is_entrance(b):
+			_auto_link(b)
+		_clear_order(u)
+
+
+func _update_production(b: Entity) -> void:
+	if b.production.is_empty():
+		return
+	b.production_timer += 1
+	var ud: GameData.UnitDef = data.units[b.production[0]]
+	if b.production_timer < ud.build_ticks:
+		return
+	b.production.pop_front()
+	b.production_timer = 0
+	var out := spawn_unit(ud.id, b.owner, _exit_point(b))
+	_event("trained", {"id": out.id, "unit": ud.id, "building": b.id, "player": b.owner})
+
+
+## Per-minute income, accumulated per tick so it is exact over time and
+## independent of when the building finished.
+func _update_income(b: Entity) -> void:
+	var income: Dictionary = data.buildings[b.type_id].income
+	for r: String in income:
+		var acc: int = b.income_acc.get(r, 0) + income[r]
+		var whole := acc / TICKS_PER_MINUTE
+		if whole > 0:
+			add_resources(b.owner, {r: whole})
+			acc -= whole * TICKS_PER_MINUTE
+		b.income_acc[r] = acc
+
+
+# --- Targeting rules (combat lands in M3 and calls these) ---
+
+## Whether `attacker` may target `target` at all, ignoring range. Neutral
+## creeps and players are hostile to each other; invulnerable buildings (map
+## structures) are never targets. Air units
+## can be hit only by attacks with "air" in attack.targets; ground (and
+## buildings) only by "ground". Burrowed, mutating and tunnelling units can
+## neither attack nor be attacked. Tunnel entrances are ordinary targets.
+func can_attack(attacker: Entity, target: Entity) -> bool:
+	if attacker == null or target == null or not attacker.alive or not target.alive:
+		return false
+	if not attacker.is_unit() or attacker.hidden or attacker.burrowed:
+		return false
+	# Same owner never fights; neutral (-1) creeps fight players and players
+	# fight creeps, like WC3 creep camps. Resources are never targets.
+	if target.kind == Entity.Kind.RESOURCE or target.owner == attacker.owner:
+		return false
+	if target.kind == Entity.Kind.BUILDING and (data.buildings[target.type_id] as GameData.BuildingDef).has_tag(GameData.TAG_INVULNERABLE):
+		return false
+	if target.hidden or target.burrowed:
+		return false
+	var ad: GameData.UnitDef = data.units[attacker.type_id]
+	return ad.can_target_air() if target.air else ad.can_target_ground()
+
+
+# --- Combat ---
+
+## Auto-acquire for idle and attack-moving units: keep fighting the current
+## target while it stays valid and in sight, else pick the nearest valid
+## enemy in sight (lowest id wins ties). Returns false when there is none.
+func _engage(u: Entity) -> bool:
+	if u.hidden or u.burrowed:
+		return false
+	var ud: GameData.UnitDef = data.units[u.type_id]
+	if ud.attack_damage <= 0:
+		return false
+	var t := get_entity(u.attack_target)
+	if t == null or not can_attack(u, t) or Fixed.dist(u.position, t.position) > ud.acquire_range + t.radius:
+		t = _acquire(u, ud)
+		u.attack_target = t.id if t != null else -1
+	if t == null:
+		return false
+	_fight(u, t)
+	return true
+
+
+func _acquire(u: Entity, ud: GameData.UnitDef) -> Entity:
+	var best: Entity = null
+	var best_d := 0
+	for e in _entities:
+		if not can_attack(u, e):
+			continue
+		var d := Fixed.dist(u.position, e.position) - e.radius
+		if d <= ud.acquire_range and (best == null or d < best_d):
+			best = e
+			best_d = d
+	return best
+
+
+## Strike when in range and off cooldown, otherwise close the distance.
+func _fight(u: Entity, t: Entity) -> void:
+	var ud: GameData.UnitDef = data.units[u.type_id]
+	if Fixed.dist(u.position, t.position) > ud.attack_range + u.radius + t.radius:
+		_step_unit(u, t.position, t.id)
+		return
+	if u.attack_cooldown > 0:
+		return
+	u.attack_cooldown = ud.attack_cooldown_ticks
+	var dmg := damage_against(ud.attack_damage, _armor(t))
+	t.hp -= dmg
+	_event("attacked", {"attacker": u.id, "target": t.id, "damage": dmg,
+		"ranged": ud.attack_range > MELEE_MAX_RANGE})
+	if t.hp <= 0:
+		_kill(t, u)
+		if u.order == Entity.Order.ATTACK:
+			_clear_order(u)
+		else:
+			u.attack_target = -1
+
+
+## Armor reduces damage by a diminishing percentage (6% per point, as in WC3)
+## in integer math; every hit does at least 1.
+static func damage_against(damage: int, armor: int) -> int:
+	return maxi(1, damage * 100 / (100 + 6 * maxi(armor, 0)))
+
+
+func _armor(e: Entity) -> int:
+	if e.kind == Entity.Kind.BUILDING:
+		return data.buildings[e.type_id].armor
+	return data.units[e.type_id].armor
+
+
+func _kill(t: Entity, killer: Entity) -> void:
+	t.alive = false
+	t.hp = 0
+	if t.kind == Entity.Kind.BUILDING and _is_entrance(t):
+		var partner := get_entity(t.linked_to)
+		if partner != null:
+			partner.linked_to = -1
+			partner.tunnel_id = -1
+	_event("died", {"id": t.id, "type_id": t.type_id, "kind": t.kind, "owner": t.owner,
+		"killer": killer.id if killer != null else -1})
+
+
+func _check_victory() -> void:
+	if game_over:
+		return
+	var alive_players: Array[int] = []
+	for p in players.size():
+		if defeated.has(p):
+			continue
+		var has_building := false
+		for e in _entities:
+			if e.alive and e.kind == Entity.Kind.BUILDING and e.owner == p:
+				has_building = true
+				break
+		if has_building:
+			alive_players.append(p)
+		elif _ever_had_building(p):
+			defeated.append(p)
+			_event("player_defeated", {"player": p})
+	# A match only ends once someone has actually been knocked out, so worlds
+	# set up without buildings (tests, sandboxes) never end by themselves.
+	if not defeated.is_empty() and alive_players.size() <= 1:
+		game_over = true
+		winner = alive_players[0] if alive_players.size() == 1 else -1
+		_event("game_over", {"winner": winner})
+
+
+func _ever_had_building(p: int) -> bool:
+	return _had_building.has(p)
+
+
+# --- Burrow ---
+
+func _apply_burrow(cmd: Command) -> void:
+	var down := cmd.target_id == 1
+	for u in _commandable_units(cmd):
+		if u.air or not (data.units[u.type_id] as GameData.UnitDef).has_tag(GameData.TAG_BURROW):
+			_reject(cmd, "this unit cannot burrow")
+			continue
+		if u.burrowed == down:
+			continue
+		u.queue.clear()
+		_clear_order(u)
+		u.burrowed = down
+		_event("burrowed" if down else "unburrowed", {"id": u.id})
+
+
+# --- Tunnels ---
+
+func _is_entrance(e: Entity) -> bool:
+	return e.kind == Entity.Kind.BUILDING and (data.buildings[e.type_id] as GameData.BuildingDef).is_tunnel()
+
+
+## Links two finished own entrances. Each entrance has at most one partner;
+## linking drops any previous partner's link. tunnel_id is the lower id.
+func link_tunnels(a: Entity, b: Entity) -> void:
+	for e: Entity in [a, b]:
+		var old := get_entity(e.linked_to)
+		if old != null:
+			old.linked_to = -1
+			old.tunnel_id = -1
+	a.linked_to = b.id
+	b.linked_to = a.id
+	a.tunnel_id = mini(a.id, b.id)
+	b.tunnel_id = a.tunnel_id
+	_event("tunnel_linked", {"a": a.id, "b": b.id})
+
+
+func _apply_link(cmd: Command) -> void:
+	var a := get_entity(cmd.target_id)
+	var b := get_entity(cmd.unit_ids[0]) if not cmd.unit_ids.is_empty() else null
+	if a == null or b == null or a == b or a.owner != cmd.player or b.owner != cmd.player 			or not _is_entrance(a) or not _is_entrance(b):
+		_reject(cmd, "pick two of your tunnel entrances")
+	elif a.constructing or b.constructing:
+		_reject(cmd, "entrance is not finished")
+	else:
+		link_tunnels(a, b)
+
+
+## A newly dug entrance links itself to the player's oldest unlinked finished
+## entrance, so digging two holes makes a working tunnel without extra clicks.
+func _auto_link(e: Entity) -> void:
+	for other in _entities:
+		if other != e and other.alive and other.owner == e.owner and _is_entrance(other) 				and not other.constructing and other.linked_to < 0:
+			link_tunnels(other, e)
+			return
+
+
+func _collapse(e: Entity) -> void:
+	e.alive = false
+	var partner := get_entity(e.linked_to)
+	if partner != null:
+		partner.linked_to = -1
+		partner.tunnel_id = -1
+	_event("tunnel_collapsed", {"id": e.id})
+
+
+func _tunnel_error(u: Entity, e: Entity) -> String:
+	if u.air:
+		return "flying units cannot use tunnels"
+	# Neutral (map) entrances are open to every player's ground units.
+	if e == null or (e.owner != u.owner and e.owner >= 0) or not _is_entrance(e):
+		return "not your tunnel entrance"
+	if e.constructing:
+		return "entrance is not finished"
+	if get_entity(e.linked_to) == null:
+		return "entrance is not linked"
+	return ""
+
+
+## Units currently underground on the link that `entrance` belongs to.
+func tunnel_in_transit(entrance: Entity) -> int:
+	var n := 0
+	for e in _entities:
+		if e.alive and e.in_tunnel and (e.tunnel_from == entrance.id or e.tunnel_from == entrance.linked_to):
+			n += 1
+	return n
+
+
+## Walk to the entrance, wait in its FIFO line if the link is at capacity,
+## travel hidden for travel_time, and come out at the linked exit. If the
+## exit collapsed meanwhile the unit comes back out where it went in.
+func _update_tunnel(u: Entity) -> void:
+	if u.in_tunnel:
+		u.timer -= 1
+		if u.timer > 0:
+			return
+		var exit := get_entity(u.target_id)
+		var back := get_entity(u.tunnel_from)
+		var out: Entity = exit if exit != null else back
+		u.in_tunnel = false
+		u.hidden = false
+		if out != null:
+			u.position = _exit_point(out)
+		_event("tunnel_exited", {"id": u.id, "at": out.id if out != null else -1})
+		u.tunnel_from = -1
+		_clear_order(u)
+		return
+	var entrance := get_entity(u.target_id)
+	var reason := _tunnel_error(u, entrance)
+	if not reason.is_empty():
+		_reject_unit(u, reason)
+		_leave_line(u)
+		_clear_order(u)
+		return
+	if not _approach(u, entrance):
+		return
+	if not entrance.tunnel_waiting.has(u.id):
+		entrance.tunnel_waiting.append(u.id)
+	var bd: GameData.BuildingDef = data.buildings[entrance.type_id]
+	var full := bd.tunnel_capacity > 0 and tunnel_in_transit(entrance) >= bd.tunnel_capacity
+	if full or entrance.tunnel_waiting[0] != u.id:
+		return
+	entrance.tunnel_waiting.pop_front()
+	u.queue.clear()
+	u.in_tunnel = true
+	u.hidden = true
+	u.tunnel_from = entrance.id
+	u.target_id = entrance.linked_to
+	u.timer = bd.tunnel_travel_ticks
+	u.position = entrance.position
+	_event("tunnel_entered", {"id": u.id, "entrance": entrance.id})
+
+
+func _leave_line(u: Entity) -> void:
+	for e in _entities:
+		if e.alive and e.kind == Entity.Kind.BUILDING:
+			e.tunnel_waiting.erase(u.id)
 
 
 ## Where a finished unit appears: the building's front edge, spread sideways

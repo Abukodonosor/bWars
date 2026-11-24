@@ -1,0 +1,20 @@
+{
+  "id": "neutral_burrow_entrance",
+  "name": "Burrow Entrance",
+  "description": "Neutral tunnel mouth. Linked pairs let any ground unit travel between them.",
+  "faction": "neutral",
+  "hp": 800,
+  "armor": 5,
+  "radius": 1.5,
+  "tags": [
+    "tunnel",
+    "invulnerable"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "tunnel": {
+    "travel_time": 3,
+    "capacity": 0
+  }
+}

@@ -10,6 +10,10 @@
     "minerals": 200
   },
   "build_time": 55,
+  "tunnel": {
+    "travel_time": 2,
+    "capacity": 6
+  },
   "produces": [],
   "mutates": [
     "mut_yellow_worker_to_runner"

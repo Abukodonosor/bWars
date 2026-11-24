@@ -17,6 +17,76 @@ factions feel different, not that they are balanced.
 - **Food vs minerals**: workers cost food only, buildings cost mostly minerals, and fighters cost both.
   Saturating minerals builds tech; saturating food makes more bodies. Both matter, so expanding is worth it.
 
+## Supply
+`unit.supply` is the supply a unit uses, and `building.supply` is the cap a building provides. Every unit
+sets it explicitly so the editor shows it.
+
+| | Ants | Spiders |
+|---|---|---|
+| worker | 1 | 1 |
+| T1 fighters | Soldier 1, Spitter 1, Fire Spitter 1 | Weaver 2, Trapdoor 2 |
+| T2 | Major 2, Runner 1 | Widow 3 |
+| capital | Rhino Beetle 6 | Giant Tarantula 7 |
+| summons (Broodling, Hatchling) | 0 | 0 |
+| town hall | Hive +10 | Nest +10 |
+| supply building | Fungus Garden +8 (100m, 25 s) | Cocoon Larder +10 (130m, 30 s) |
+
+- **Ants have cheap, small supply** (12.5 minerals per supply). Every ant fighter is 1 supply except the
+  Major and the Beetle, so ants fill a supply cap with bodies.
+- **Spiders spend 2-3 supply per fighter.** At the same supply, a spider army is smaller but each unit is
+  tougher, which fits "fewer, tougher". The Larder costs about the same per supply (13 minerals).
+- **Higher tiers pack more power into each supply.** This is the same trade-off as the mutation economy:
+  with a supply cap, a Major (2) beats two Soldiers (2) on value per supply even though it costs more.
+- **Summons use 0 supply**, as in WC3, so the Queen and Matriarch summons never block production.
+- **Heroes use 4 supply**, slightly less than WC3's 5 food, because our caps are smaller (Hive 10).
+- **Upkeep**: there is no upkeep yet. With a supply cap, WC3-style upkeep tiers (income penalty above
+  X supply) can be added later as a sim rule without data changes.
+
+## Feeder and Evolution Tower (requested by Agent C for the HUD)
+- **Feeder** (`ant_feeder`, `spider_feeder`): tier 1, 120 minerals, 30 s, requires the town hall. It is a
+  second `dropoff` (put it next to far resource nodes), and it gives passive `income` every 60 s:
+  ants +30 food, spiders +25 food.
+  - A worker on a nearby node brings in roughly 40-45 resources a minute (5 per trip, 2 s gather plus
+    the walk at speed 2.7). So a Feeder is worth about 2/3 of a worker, pays for itself in about 4 minutes,
+    and uses no supply.
+  - It softens the mutation economy without replacing it: income lost by mutating a worker into a fighter
+    can be partly bought back with minerals, but not fully. Keep Feeder income well below one worker's
+    income, or worker trades stop mattering.
+  - Ants get more income because they are the economy faction.
+- **Evolution Tower** (`ant_evolution_tower`, `spider_evolution_tower`): tier 2, 50 food and 150 minerals,
+  45 s. It requires the first tech building (Chitin Forge or Silk Loom) and is tagged `upgrade`. It is a
+  placeholder: it has no `produces` or `mutates` yet, because there is no upgrade data type. It will hold
+  the research that unlocks further mutation tiers.
+
+## Tunnels, burrow and air (requested by Agent C)
+- **Tunnels are Yellow Ants only**, because speed is Yellow's identity and tunnels are part of the "living
+  map" pillar. The Tunnel Network (the tech building) is also an entrance. The Tunnel Mouth
+  (`yellow_tunnel_mouth`) is a cheap extra entrance: 75 minerals, 20 s, tier 2, requires the Network.
+  Both use `tunnel {travel_time: 2, capacity: 6}`.
+  - Capacity is units in transit per network link at once. Extra units queue at the entrance in order
+    (FIFO), and the HUD shows "n/6 in transit". Any friendly ground unit can use a tunnel; air units never can.
+  - Capacity is 6 instead of unlimited on purpose. A 2-second trip anywhere on the map with no limit
+    would let a whole army jump into a base with no counterplay. With 6 at a time, Runners can raid and
+    an army can be moved, but it trickles out and can be caught at the exit. Raise it if it feels bad.
+- **`digger`** is on `ant_worker` (inherited by all ant species). It means the unit can dig (build) tunnel
+  entrances, i.e. buildings with a `tunnel` object. Only Yellow Ants have such buildings today, so the tag
+  does nothing for base and Red Ants until they get tunnels.
+- **`burrow`** is on `spider_trapdoor`. There is one way to burrow: the tag is the capability (the sim's
+  hidden state: underground, can't attack or be attacked), and the `spider_burrow` ability is the toggle
+  command that enters and leaves that state (agreed with Agent C). The sim allows it, and the HUD shows
+  its button, only on units with the tag. Its extra effect is the ambush bonus: double damage on the first
+  attack after unburrowing. The sim reads that from the ability's effects once combat lands (M3).
+- **Air**: there are no flying units in v0, so nothing has `movement: "air"` yet. The ranged units
+  (Spitter, Fire Spitter, Weaver, Widow) and the Matriarch already have `attack.targets: ["ground","air"]`,
+  so both factions have anti-air ready for Bees. Melee units stay ground only.
+
+- **Neutral map tunnels** (`neutral_burrow_entrance`, added for Agent E's skirmish map): faction `neutral`,
+  placed by the map in linked pairs, so players can't build it. `travel_time: 3`, `capacity: 0` (unlimited).
+  Unlimited is fine here, unlike Yellow's tunnels: both exits are fixed, visible on the map and the same
+  for both players, so an army coming through can be scouted and camped. Yellow's tunnels can be dug
+  anywhere, which is why they are capped at 6. It is tagged `invulnerable` so map tunnels can't be
+  destroyed. hp 800 / armor 5 only apply if the sim doesn't support that tag.
+
 ## Layout and ids
 - One entity per file, and the filename equals the `id`. All ids are global and lowercase snake_case.
   The file's type comes from its nearest folder (`units/`, `buildings/`, `mutations/`, `heroes/`,
@@ -114,8 +184,7 @@ Heroes: Queen Ant has 650 hp and 14.1 DPS at L1 and 1280 hp and 30 DPS at L10. M
   (a counter to Bees), poison plus slow, delayed summon, and a zone ult. Her aura gives +10/15/20% damage.
 
 ## Open questions
-- Upkeep and supply. WC3 upkeep is a design pillar, but "Food" is already a resource. We need a
-  separate cap (e.g. "Colony size") before balancing army size.
+- Hard supply maximum (WC3 100, SC2 200) is a sim/match setting, not data. 100 is my suggestion.
 - A third resource per faction (Silk for spiders, Nectar for bees) is out of v0 scope.
 - `ant_broodling` and `spider_hatchling` are summon-only, are tagged `summoned`, and have zero cost.
   Neutral creeps will reuse the unit data later.

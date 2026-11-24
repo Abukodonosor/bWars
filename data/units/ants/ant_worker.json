@@ -18,13 +18,15 @@
     "ground",
     "worker",
     "builder",
-    "gatherer"
+    "gatherer",
+    "digger"
   ],
   "cost": {
     "food": 50,
     "minerals": 0
   },
   "build_time": 12,
+  "supply": 1,
   "abilities": [],
   "gather": {
     "resources": [

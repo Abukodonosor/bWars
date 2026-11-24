@@ -8,10 +8,11 @@ const Fixed = preload("res://sim/fixed.gd")
 func test_loads_fixtures() -> void:
 	var data := DataLoader.load_dir(ProjectSettings.globalize_path(H.FIXTURES))
 	check(data.is_valid(), "no errors: %s" % [data.errors])
-	check_eq(data.units.size(), 2, "units")
-	check_eq(data.buildings.size(), 2, "buildings")
+	check_eq(data.units.size(), 5, "units")
+	check_eq(data.buildings.size(), 6, "buildings")
 	check_eq(data.mutations.size(), 1, "mutations")
-	check_eq(data.skipped.size(), 1, "faction file skipped, not an error")
+	check_eq(data.factions.size(), 1, "factions")
+	check(data.skipped.is_empty(), "nothing skipped: %s" % [data.skipped])
 
 
 func test_normalises_units() -> void:
@@ -26,6 +27,51 @@ func test_normalises_units() -> void:
 	var m = data.mutations["ant_worker_to_soldier"]
 	check_eq(m.ticks, 5 * Fixed.TICK_RATE, "mutation seconds -> ticks")
 	check_eq(m.cost, {"food": 75, "minerals": 50}, "mutation cost")
+
+
+func test_display_stats_and_supply_defaults() -> void:
+	var data := H.fixture_data()
+	var s = data.units["ant_soldier"]
+	check_eq(s.name, "ant_soldier", "name falls back to id")
+	check_eq(s.armor, 2, "armor")
+	check_eq(s.attack_damage, 8, "attack damage")
+	check_eq(s.attack_range, Fixed.from_float(0.5), "attack range fixed-point")
+	check_eq(s.attack_cooldown_ticks, Fixed.seconds_to_ticks(1.2), "cooldown ticks")
+	check_eq(s.supply, 1, "units default to 1 supply")
+	check_eq(data.buildings["chitin_forge"].supply, 0, "buildings default to no supply")
+	check_eq(data.buildings["ant_hive"].supply, 10, "hive provides supply")
+
+
+func test_build_fields_and_buildable_list() -> void:
+	var data := H.fixture_data()
+	var f = data.buildings["ant_feeder"]
+	check_eq(f.cost, {"minerals": 120}, "cost")
+	check_eq(f.build_ticks, 30 * Fixed.TICK_RATE, "build seconds -> ticks")
+	check_eq(f.income, {"food": 30}, "income")
+	check_eq(f.requires, ["ant_hive"] as Array[String], "requires")
+	var ids: Array[String] = []
+	for b in data.buildable_by("ant_worker"):
+		ids.append(b.id)
+	check_eq(ids, ["ant_feeder", "ant_fungus_garden", "ant_hive", "chitin_forge", "ant_evolution_tower"] as Array[String],
+		"base ants: no species-only tunnel")
+	var yellow: Array[String] = []
+	for b in data.buildable_by("ant_worker", "yellow_ants"):
+		yellow.append(b.id)
+	check(yellow.has("ant_tunnel_mouth"), "yellow ants can dig tunnels: %s" % [yellow])
+	check(data.units["ant_flyer"].air, "movement air")
+	check_eq(data.units["ant_flyer"].flight_height, 3000, "flight height fixed-point")
+	check(data.units["ant_spitter"].can_target_air(), "anti-air from attack.targets")
+	check(not data.units["ant_soldier"].can_target_air(), "melee is ground only")
+	check(data.buildable_by("ant_soldier").is_empty(), "soldiers cannot build")
+
+
+func test_faction_start() -> void:
+	var data := H.fixture_data()
+	var f = data.factions["ants"]
+	check_eq(f.worker, "ant_worker", "worker")
+	check_eq(f.start_resources, {"food": 200, "minerals": 100}, "start resources")
+	check_eq(f.start_buildings, ["ant_hive"] as Array[String], "start buildings")
+	check_eq(f.start_units, [{"id": "ant_worker", "count": 4}] as Array[Dictionary], "start units")
 
 
 func test_dropoff_comes_from_tag() -> void:

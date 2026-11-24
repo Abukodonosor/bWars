@@ -16,6 +16,30 @@
     "armor": { "$ref": "common.schema.json#/$defs/non_negative_number" },
     "cost": { "$ref": "common.schema.json#/$defs/cost" },
     "build_time": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "tunnel": {
+      "description": "Present = this building is a tunnel entrance. Linking (tunnel_id, linked_to) is runtime/map state, not data.",
+      "type": "object",
+      "required": ["travel_time", "capacity"],
+      "additionalProperties": false,
+      "properties": {
+        "travel_time": {
+          "description": "Seconds to travel between linked entrances.",
+          "$ref": "common.schema.json#/$defs/positive_number"
+        },
+        "capacity": {
+          "description": "Max units in transit; 0 = unlimited.",
+          "$ref": "common.schema.json#/$defs/non_negative_int"
+        }
+      }
+    },
+    "income": {
+      "description": "Resources granted every 60 seconds while the building is complete, e.g. {\"food\": 30}. Same keys as cost.",
+      "$ref": "common.schema.json#/$defs/cost"
+    },
+    "supply": {
+      "description": "Supply cap this building PROVIDES (e.g. a hive 10). Sim default 0. (unit.supply means supply a unit uses.)",
+      "$ref": "common.schema.json#/$defs/non_negative_int"
+    },
     "radius": {
       "description": "Footprint/contact radius in world units. Sim default 2.0.",
       "$ref": "common.schema.json#/$defs/positive_number"

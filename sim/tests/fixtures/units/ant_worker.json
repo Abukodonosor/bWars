@@ -4,8 +4,17 @@
   "hp": 40,
   "armor": 0,
   "speed": 3.0,
-  "cost": { "food": 50 },
+  "cost": {
+    "food": 50
+  },
   "build_time": 12,
-  "gather": { "amount": 5, "time": 2.0 },
-  "tags": ["worker"]
+  "gather": {
+    "amount": 5,
+    "time": 2.0
+  },
+  "tags": [
+    "worker",
+    "builder",
+    "digger"
+  ]
 }

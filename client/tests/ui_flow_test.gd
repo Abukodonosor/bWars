@@ -1,0 +1,200 @@
+## End-to-end controls test: drives the real main scene with synthetic mouse
+## and keyboard events and checks the sim received the right orders.
+##   godot --headless --path client -s res://tests/ui_flow_test.gd
+## Exits 0 on success, 1 on any failed check.
+extends SceneTree
+
+const Driver = preload("scenario_driver.gd")
+const Entity = preload("res://sim/entity.gd")
+const OrderPaths = preload("res://scripts/order_paths.gd")
+const TestRunner = preload("res://sim/tests/test_runner.gd")
+
+var d: Driver
+var failures: Array[String] = []
+var checks := 0
+var _errors: TestRunner.ErrorCounter
+
+
+func _init() -> void:
+	_errors = TestRunner.ErrorCounter.new()
+	OS.add_logger(_errors)
+	_run.call_deferred()
+	# Watchdog: a broken await chain must fail the run, not hang CI.
+	create_timer(120.0).timeout.connect(func() -> void:
+		print("TIMEOUT: UI flow did not finish")
+		quit(1))
+
+
+func check(cond: bool, msg: String) -> void:
+	checks += 1
+	print(("  ok    " if cond else "  FAIL  ") + msg)
+	if not cond:
+		failures.append(msg)
+
+
+func _run() -> void:
+	d = Driver.new(self)
+	await d.start()
+	var g := d.game
+	var w = g.world
+	var workers := d.ids_of(0, "ant_worker")
+	check(workers.size() == 5, "match starts with 5 workers (got %d)" % workers.size())
+
+	# --- Box select ---
+	var rect := Rect2(d.screen_of(workers[0]), Vector2.ZERO)
+	for id in workers:
+		rect = rect.expand(d.screen_of(id))
+	rect = rect.grow(30)
+	await d.drag(rect.position, rect.end)
+	check(g.selection.ids == workers, "drag-box selects exactly the 5 workers (got %s)" % [g.selection.ids])
+
+	# --- Right-click move, then shift-queue a second waypoint ---
+	var p1 := Vector3(g.BASES[0].x, 0, g.BASES[0].y + 12)
+	var p2 := p1 + Vector3(8, 0, 0)
+	await d.click(d.screen_of_ground(p1), MOUSE_BUTTON_RIGHT)
+	await d.sim_ticks(1)
+	check(workers.all(func(id: int) -> bool: return w.get_entity(id).order == Entity.Order.MOVE),
+		"right-click on ground gives every worker a MOVE")
+	await d.click(d.screen_of_ground(p2), MOUSE_BUTTON_RIGHT, true)
+	await d.sim_ticks(1)
+	var u0: Entity = w.get_entity(workers[0])
+	check(u0.queue.size() == 1, "shift+right-click queues a waypoint (queue %d)" % u0.queue.size())
+	var pts := OrderPaths.waypoints(w, u0)
+	check(pts.size() == 3 and pts[1]["kind"] == "move" and pts[2]["kind"] == "move",
+		"order line data: unit -> waypoint -> waypoint (%d points)" % pts.size())
+
+	# --- Single click, control group, mutate via command card ---
+	var worker := workers[0]
+	await d.click(d.screen_of(worker))
+	var only_worker: Array[int] = [worker]
+	check(g.selection.ids == only_worker, "left-click selects one worker")
+	await d.key(KEY_1, true)
+	check(g.selection.groups.get(1, []) == [worker], "ctrl+1 stores the group")
+	var mutate_btn: Variant = d.card_slot("mutate_page")
+	check(mutate_btn != null, "command card shows Mutate for a worker")
+	await d.click(mutate_btn)
+	var soldier_btn: Variant = d.card_slot("mutate", "mut_ant_worker_to_soldier")
+	check(soldier_btn != null, "Mutate page lists the soldier mutation")
+	if soldier_btn != null:
+		await d.click(soldier_btn)
+	await d.sim_ticks(1)
+	check(w.get_entity(worker).order == Entity.Order.MUTATE, "clicking the card button sends the worker to mutate")
+	var mutated := false
+	for i in 2000:
+		g._step_sim()
+		for ev in w.events:
+			if ev["type"] == "mutated":
+				mutated = true
+		if mutated:
+			break
+	await d.frames(2)
+	check(mutated, "the mutation completes")
+	await d.key(KEY_1)
+	var sel: Array[int] = g.selection.ids
+	check(sel.size() == 1 and w.get_entity(sel[0]).type_id == "ant_soldier",
+		"group 1 now recalls the soldier that replaced the worker")
+
+	# --- Tab cycles subgroups ---
+	var w2 := d.ids_of(0, "ant_worker")[0]
+	await d.click(d.screen_of(w2), MOUSE_BUTTON_LEFT, true)
+	var types_before: String = g.selection.active_type()
+	await d.key(KEY_TAB)
+	check(g.selection.subgroup_types().size() == 2 and g.selection.active_type() != types_before,
+		"Tab switches the active subgroup (%s -> %s)" % [types_before, g.selection.active_type()])
+
+	# --- Double-click selects all workers on screen ---
+	await d.click(d.screen_of(w2), MOUSE_BUTTON_LEFT, false, false, true)
+	var all_workers: bool = g.selection.ids.size() >= 2 and g.selection.ids.all(
+		func(id: int) -> bool: return w.get_entity(id).type_id == "ant_worker")
+	check(all_workers, "double-click selects every worker on screen (%d)" % g.selection.ids.size())
+
+	# --- Build via B hotkey + ghost placement ---
+	await d.click(d.screen_of(w2))
+	await d.key(KEY_B)
+	check(g.hud.command_card.page() == "build", "B opens the build menu")
+	var feeder_btn: Variant = d.card_slot("build", "ant_feeder")
+	check(feeder_btn != null, "build menu lists the Feeder from data")
+	if feeder_btn != null:
+		await d.click(feeder_btn)
+	check(g.placing == "ant_feeder", "choosing it enters placement mode")
+	var hive: Entity = d.first_of_kind(0, Entity.Kind.BUILDING, "ant_hive")
+	await d.click(d.screen_of(hive.id))
+	await d.sim_ticks(1)
+	check(g.placing == "ant_feeder" and w.get_entity(w2).order != Entity.Order.BUILD,
+		"clicking on the hive is refused and placement stays armed")
+	var site := Vector3(g.BASES[0].x - 14, 0, g.BASES[0].y - 2)
+	await d.frames(2)
+	check(g.ghost.visible, "ghost follows the cursor")
+	await d.click(d.screen_of_ground(site))
+	await d.sim_ticks(1)
+	check(w.get_entity(w2).order == Entity.Order.BUILD, "a valid click sends the worker to build")
+	check(g.placing.is_empty(), "placement ends after a normal click")
+	var built := false
+	for i in 4000:
+		g._step_sim()
+		if w.events.any(func(ev) -> bool: return ev["type"] == "construction_finished"):
+			built = true
+			break
+	check(built, "the feeder gets built")
+
+	# --- Train from the hive ---
+	await d.click(d.screen_of(hive.id))
+	var train_btn: Variant = d.card_slot("train", "ant_worker")
+	check(train_btn != null, "selecting the hive shows Train Worker")
+	if train_btn != null:
+		await d.click(train_btn)
+	await d.sim_ticks(1)
+	check(hive.production.size() == 1, "clicking Train queues a worker")
+
+	# --- Gather via hotkey + target click ---
+	var w3 := d.ids_of(0, "ant_worker")[1]
+	await d.click(d.screen_of(w3))
+	await d.key(KEY_G)
+	check(g.targeting == "gather", "G arms gather targeting")
+	var food: Entity = d.first_of_kind(-1, Entity.Kind.RESOURCE, "food_node")
+	g.camera_rig.focus(Vector3(food.position.x / 1000.0, 0, food.position.y / 1000.0 + 6))
+	await d.frames(3)
+	await d.click(d.screen_of(food.id))
+	await d.sim_ticks(1)
+	check(w.get_entity(w3).order == Entity.Order.GATHER, "clicking a food node starts gathering")
+
+	# --- Stop via hotkey ---
+	await d.key(KEY_H)
+	await d.sim_ticks(1)
+	check(w.get_entity(w3).order == Entity.Order.IDLE, "H stops the unit")
+
+	# --- Combat: right-click an enemy attacks; razing their base wins ---
+	var army: Array[int] = []
+	var enemy_base := Vector3(g.BASES[1].x, 0, g.BASES[1].y)
+	for i in 8:
+		army.append(w.spawn_unit("ant_soldier", 0, Vector2i(int((enemy_base.x - 8 + i) * 1000), int((enemy_base.z + 8) * 1000))).id)
+	g.camera_rig.focus(enemy_base + Vector3(0, 0, 4))
+	await d.frames(3)
+	g.selection.box(d.entities(army), false)
+	var enemy_hive: Entity = d.first_of_kind(1, Entity.Kind.BUILDING, "spider_nest")
+	if enemy_hive == null:
+		enemy_hive = d.first_of_kind(1, Entity.Kind.BUILDING)
+	await d.click(d.screen_of(enemy_hive.id), MOUSE_BUTTON_RIGHT)
+	await d.sim_ticks(1)
+	check(army.all(func(id: int) -> bool: return w.get_entity(id).order == Entity.Order.ATTACK),
+		"right-click on an enemy building orders an attack")
+	var path := OrderPaths.waypoints(w, w.get_entity(army[0]))
+	check(path.size() == 2 and path[1]["kind"] == "attack", "attack path is drawn as an attack (red) segment")
+	for b in w.entities().filter(func(e: Entity) -> bool: return e.owner == 1 and e.kind == Entity.Kind.BUILDING):
+		for c in g.Orders.smart(w, 0, army, b, b.position, true):
+			w.issue(c)
+	for i in 30000:
+		g._step_sim()
+		if w.game_over:
+			break
+	await d.frames(3)
+	check(w.game_over and w.winner == 0, "destroying every enemy building wins the match")
+	check(g.hud.end_screen.visible and g.hud.end_screen._title.text == "VICTORY", "Victory screen is shown")
+	check(g.stats["razed"] >= 1, "end screen counts razed buildings (%d)" % g.stats["razed"])
+	var keep: Button = g.hud.end_screen.find_child("KeepWatching", true, false)
+	await d.click(keep.get_global_rect().get_center())
+	check(not g.hud.end_screen.visible, "Keep watching closes the end screen")
+
+	check(_errors.count == 0, "no script errors during the run (%s)" % _errors.last)
+	print("\n%d checks, %d failed" % [checks, failures.size()])
+	quit(0 if failures.is_empty() else 1)

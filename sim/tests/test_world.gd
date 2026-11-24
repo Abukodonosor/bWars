@@ -21,6 +21,16 @@ func test_move_arrives_in_expected_ticks() -> void:
 	check_eq(u.order, Entity.Order.IDLE, "idle after arrival")
 
 
+func test_move_into_building_stops_at_edge() -> void:
+	var w := H.make_world(1)
+	var hive := w.get_entity(H.first_id(w, 0, "ant_hive"))
+	var u := w.get_entity(H.first_id(w, 0, "ant_worker"))
+	w.issue(Command.move(0, 0, [u.id] as Array[int], hive.position))
+	w.run(200)
+	check_eq(u.order, Entity.Order.IDLE, "gives up at the footprint")
+	check(Fixed.dist(u.position, hive.position) >= hive.radius + u.radius - 1, "outside the footprint")
+
+
 func test_future_command_waits_for_its_tick() -> void:
 	var w := H.make_world(1)
 	var id := H.first_id(w, 0, "ant_worker")
@@ -81,6 +91,37 @@ func test_gather_respects_resource_list() -> void:
 	w.issue(Command.gather(w.tick, 0, [id], H.first_id(w, -1, "food_node")))
 	w.step()
 	check_eq(w.get_entity(id).order, Entity.Order.GATHER, "but can gather food")
+
+
+func test_stop_halts_movement() -> void:
+	var w := H.make_world(1)
+	var id := H.first_id(w, 0, "ant_worker")
+	w.issue(Command.move(0, 0, [id], H.at(40, 0)))
+	w.run(5)
+	w.issue(Command.stop(w.tick, 0, [id]))
+	w.step()
+	var stopped_at := w.get_entity(id).position
+	w.run(10)
+	check_eq(w.get_entity(id).position, stopped_at, "no movement after stop")
+	check_eq(w.get_entity(id).order, Entity.Order.IDLE, "idle")
+
+
+func test_spawn_faction_start() -> void:
+	var w := H.World.new(H.fixture_data(), 1, 2)
+	w.spawn_faction_start(1, "ants", H.at(10, 10))
+	check_eq(H.ids_of(w, 1, "ant_hive").size(), 1, "start building")
+	check_eq(w.count_units(1, "ant_worker"), 4, "start workers")
+	check_eq(w.players[1], {"food": 200, "minerals": 100}, "start resources")
+
+
+func test_supply_cap_is_clamped_by_match_setting() -> void:
+	var w := H.make_world(1)
+	w.data.buildings["ant_hive"].supply = 60
+	check_eq(w.supply_cap(0), 60, "one hive")
+	w.spawn_building("ant_hive", 0, H.at(-20, -20))
+	check_eq(w.supply_cap(0), 100, "two hives clamp to max_supply")
+	w.max_supply = 150
+	check_eq(w.supply_cap(0), 120, "raised max")
 
 
 func test_non_gatherer_cannot_gather() -> void:

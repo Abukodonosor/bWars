@@ -2,7 +2,7 @@
 ## ever talks to the sim through these.
 extends RefCounted
 
-enum Type { MOVE, GATHER, MUTATE }
+enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL, ATTACK }
 
 var type: Type
 ## Tick on which the command takes effect. Lockstep schedules commands a few
@@ -14,43 +14,124 @@ var target_pos := Vector2i.ZERO
 ## Resource node (GATHER) or building (MUTATE).
 var target_id: int = -1
 var mutation_id: String = ""
+## Building type (BUILD) or unit type (TRAIN).
+var type_id: String = ""
+## Shift-click: append to each unit's order queue instead of replacing it.
+var queued := false
 ## Set by CommandQueue; breaks ties so same-tick commands apply in issue order.
 var seq: int = -1
 
 
-static func move(at_tick: int, by_player: int, ids: Array[int], pos: Vector2i):
-	var c = new()
-	c.type = Type.MOVE
-	c.tick = at_tick
-	c.player = by_player
-	c.unit_ids = ids.duplicate()
+static func move(at_tick: int, by_player: int, ids: Array[int], pos: Vector2i, shift := false):
+	var c = _make(Type.MOVE, at_tick, by_player, ids, shift)
 	c.target_pos = pos
 	return c
 
 
-static func gather(at_tick: int, by_player: int, ids: Array[int], node_id: int):
-	var c = new()
-	c.type = Type.GATHER
-	c.tick = at_tick
-	c.player = by_player
-	c.unit_ids = ids.duplicate()
+## Move, fighting any enemy met on the way, then continue to the point.
+static func attack_move(at_tick: int, by_player: int, ids: Array[int], pos: Vector2i, shift := false):
+	var c = _make(Type.ATTACK_MOVE, at_tick, by_player, ids, shift)
+	c.target_pos = pos
+	return c
+
+
+## Attack one enemy unit or building until it dies (chasing it).
+static func attack(at_tick: int, by_player: int, ids: Array[int], target: int, shift := false):
+	var c = _make(Type.ATTACK, at_tick, by_player, ids, shift)
+	c.target_id = target
+	return c
+
+
+static func gather(at_tick: int, by_player: int, ids: Array[int], node_id: int, shift := false):
+	var c = _make(Type.GATHER, at_tick, by_player, ids, shift)
 	c.target_id = node_id
 	return c
 
 
-## `mut_id` may be empty: the World then picks the first mutation the building
-## offers for that worker type.
-static func mutate(at_tick: int, by_player: int, worker_id: int, building_id: int, mut_id: String = ""):
+## Worker places `building_type` centred on `pos` and constructs it. Use
+## build_resume to send a worker back to an unfinished building.
+static func build(at_tick: int, by_player: int, worker_id: int, building_type: String, pos: Vector2i, shift := false):
+	var ids: Array[int] = [worker_id]
+	var c = _make(Type.BUILD, at_tick, by_player, ids, shift)
+	c.type_id = building_type
+	c.target_pos = pos
+	return c
+
+
+static func build_resume(at_tick: int, by_player: int, worker_id: int, building_id: int, shift := false):
+	var ids: Array[int] = [worker_id]
+	var c = _make(Type.BUILD, at_tick, by_player, ids, shift)
+	c.target_id = building_id
+	return c
+
+
+## Queue a unit in a building's production (cost paid now, supply reserved now).
+static func train(at_tick: int, by_player: int, building_id: int, unit_type: String):
+	var ids: Array[int] = []
+	var c = _make(Type.TRAIN, at_tick, by_player, ids, false)
+	c.target_id = building_id
+	c.type_id = unit_type
+	return c
+
+
+## Toggle underground state for units with the burrow tag (the spider_burrow
+## ability in data is the button for this).
+static func burrow(at_tick: int, by_player: int, ids: Array[int], down: bool):
+	var c = _make(Type.BURROW, at_tick, by_player, ids, false)
+	c.target_id = 1 if down else 0
+	return c
+
+
+## Walk into an own linked entrance and come out at the other end.
+static func enter_tunnel(at_tick: int, by_player: int, ids: Array[int], entrance_id: int, shift := false):
+	var c = _make(Type.ENTER_TUNNEL, at_tick, by_player, ids, shift)
+	c.target_id = entrance_id
+	return c
+
+
+## Link two own finished entrances into one tunnel (re-linking unlinks old pairs).
+static func link_tunnel(at_tick: int, by_player: int, entrance_a: int, entrance_b: int):
+	var ids: Array[int] = []
+	var c = _make(Type.LINK_TUNNEL, at_tick, by_player, ids, false)
+	c.target_id = entrance_a
+	c.unit_ids = [entrance_b] as Array[int]
+	return c
+
+
+## Collapse (destroy) an own entrance; units travelling toward it come back out.
+static func collapse_tunnel(at_tick: int, by_player: int, entrance_id: int):
+	var ids: Array[int] = []
+	var c = _make(Type.COLLAPSE_TUNNEL, at_tick, by_player, ids, false)
+	c.target_id = entrance_id
+	return c
+
+
+static func _make(t: Type, at_tick: int, by_player: int, ids: Array[int], shift: bool):
 	var c = new()
-	c.type = Type.MUTATE
+	c.type = t
 	c.tick = at_tick
 	c.player = by_player
+	c.unit_ids = ids.duplicate()
+	c.queued = shift
+	return c
+
+
+## Drops the current order. Units already inside a building mutating keep
+## going (the cost is paid; WC3/SC2 morphs are not interruptible by Stop).
+static func stop(at_tick: int, by_player: int, ids: Array[int]):
+	return _make(Type.STOP, at_tick, by_player, ids, false)
+
+
+## `mut_id` may be empty: the World then picks the first mutation the building
+## offers for that worker type.
+static func mutate(at_tick: int, by_player: int, worker_id: int, building_id: int, mut_id: String = "", shift := false):
 	var ids: Array[int] = [worker_id]
-	c.unit_ids = ids
+	var c = _make(Type.MUTATE, at_tick, by_player, ids, shift)
 	c.target_id = building_id
 	c.mutation_id = mut_id
 	return c
 
 
 func describe() -> String:
-	return "%s@%d p%d %s -> %s/%d %s" % [Type.keys()[type], tick, player, unit_ids, target_pos, target_id, mutation_id]
+	return "%s@%d p%d %s -> %s/%d %s%s%s" % [Type.keys()[type], tick, player, unit_ids, target_pos, target_id,
+		mutation_id, type_id, " (queued)" if queued else ""]

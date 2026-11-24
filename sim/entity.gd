@@ -7,7 +7,7 @@ extends RefCounted
 const StateHash = preload("state_hash.gd")
 
 enum Kind { UNIT, BUILDING, RESOURCE }
-enum Order { IDLE, MOVE, GATHER, MUTATE }
+enum Order { IDLE, MOVE, GATHER, MUTATE, ATTACK_MOVE, BUILD, ENTER_TUNNEL, ATTACK }
 enum GatherPhase { TO_NODE, HARVEST, TO_DROPOFF }
 
 var id: int
@@ -24,8 +24,48 @@ var speed: int = 0
 var radius: int = 0
 ## False once removed; the World drops dead entities at the end of a tick.
 var alive := true
-## True while a worker is inside a building mutating: not rendered, not selectable.
+## True while a worker is inside a building mutating or a unit travels a
+## tunnel: not rendered, not selectable, not targetable.
 var hidden := false
+## Flying unit (from data): ignores ground steering and tunnels.
+var air := false
+## Underground (burrow tag units): cannot move, attack, or be attacked.
+var burrowed := false
+
+# Combat
+## Enemy currently being fought (explicit ATTACK target or auto-acquired).
+var attack_target: int = -1
+## Ticks until the next strike is allowed.
+var attack_cooldown: int = 0
+
+# Tunnels. On entrances: tunnel_id (shared by linked ends) and linked_to (the
+# other entrance's id), the same names the map format uses. On a travelling
+# unit: in_tunnel, target_id = exit entrance, tunnel_from = entry entrance.
+var tunnel_id: int = -1
+var linked_to: int = -1
+var in_tunnel := false
+var tunnel_from: int = -1
+## On entrances: unit ids waiting for a free transit slot, first come first served.
+var tunnel_waiting: Array[int] = []
+
+## A queued order (shift-click). Same fields as the live order state.
+class QueuedOrder:
+	var order: int
+	var target_pos := Vector2i.ZERO
+	var target_id: int = -1
+	var mutation_id: String = ""
+	var build_type: String = ""
+
+	func hash_into(h) -> void:
+		h.add_int(order)
+		h.add_vec(target_pos)
+		h.add_int(target_id)
+		h.add_str(mutation_id)
+		h.add_str(build_type)
+
+
+## Upper bound on queued orders per unit (commands are external input).
+const MAX_QUEUE := 16
 
 # --- Order state ---
 var order: Order = Order.IDLE
@@ -37,6 +77,22 @@ var timer: int = 0
 var gather_phase: GatherPhase = GatherPhase.TO_NODE
 var carry_resource: String = ""
 var carry_amount: int = 0
+
+## Orders to run after the current one, oldest first.
+var queue: Array[QueuedOrder] = []
+
+# Building construction (BUILD order on the worker; fields below on the building)
+## Building type the worker will place (BUILD order, before the site exists).
+var build_type: String = ""
+var constructing := false
+var build_progress: int = 0
+var build_total: int = 0
+
+# Production (buildings): unit type ids, head is in progress.
+var production: Array[String] = []
+var production_timer: int = 0
+## Income accumulators, resource id -> partial amount (see World._update_income).
+var income_acc: Dictionary = {}
 
 # Mutation
 var mutation_id: String = ""
@@ -71,3 +127,30 @@ func hash_into(h: StateHash) -> void:
 	h.add_int(1 if mutating else 0)
 	h.add_str(resource_kind)
 	h.add_int(resource_amount)
+	h.add_int(attack_target)
+	h.add_int(attack_cooldown)
+	h.add_int(1 if air else 0)
+	h.add_int(1 if burrowed else 0)
+	h.add_int(tunnel_id)
+	h.add_int(linked_to)
+	h.add_int(1 if in_tunnel else 0)
+	h.add_int(tunnel_from)
+	h.add_int(tunnel_waiting.size())
+	for w in tunnel_waiting:
+		h.add_int(w)
+	h.add_int(queue.size())
+	for q in queue:
+		q.hash_into(h)
+	h.add_str(build_type)
+	h.add_int(1 if constructing else 0)
+	h.add_int(build_progress)
+	h.add_int(build_total)
+	h.add_int(production.size())
+	for p in production:
+		h.add_str(p)
+	h.add_int(production_timer)
+	var keys := income_acc.keys()
+	keys.sort()
+	for k: String in keys:
+		h.add_str(k)
+		h.add_int(income_acc[k])

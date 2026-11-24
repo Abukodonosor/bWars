@@ -1,0 +1,212 @@
+## Turns player intent (right-click target, command card button) into sim
+## Commands. Pure functions over a read-only World so they are unit-testable;
+## the sim still validates everything again on its side.
+extends RefCounted
+
+const World = preload("res://sim/world.gd")
+const Entity = preload("res://sim/entity.gd")
+const Command = preload("res://sim/command.gd")
+const GameData = preload("res://sim/game_data.gd")
+const Fixed = preload("res://sim/fixed.gd")
+
+
+## Right-click, decided per unit: attack an enemy it can hit; gather from a
+## resource it can gather;
+## resume an own unfinished building (builders); enter an own linked tunnel
+## (ground units); mutate in an own building that offers it; else move.
+## `shift` appends to each unit's order queue (SC2 waypoints).
+static func smart(world: World, player: int, ids: Array[int], target: Entity, ground: Vector2i,
+		shift := false) -> Array[Command]:
+	var out: Array[Command] = []
+	var movers: Array[int] = []
+	var gatherers: Array[int] = []
+	var tunnellers: Array[int] = []
+	var own_building := target != null and target.kind == Entity.Kind.BUILDING and target.owner == player
+	var attackers: Array[int] = []
+	for id in own_units(world, player, ids):
+		var u := world.get_entity(id)
+		var def: GameData.UnitDef = world.data.units[u.type_id]
+		if target != null and target.kind == Entity.Kind.RESOURCE and def.can_gather(target.resource_kind):
+			gatherers.append(id)
+		elif target != null and world.can_attack(u, target):
+			attackers.append(id)
+		elif own_building and target.constructing and def.has_tag(GameData.TAG_BUILDER):
+			out.append(Command.build_resume(world.tick, player, id, target.id, shift))
+		elif own_building and _is_linked_entrance(world, target) and not u.air:
+			tunnellers.append(id)
+		elif own_building and not target.constructing and world.data.find_mutation(u.type_id, target.type_id) != null:
+			out.append(Command.mutate(world.tick, player, id, target.id, "", shift))
+		else:
+			movers.append(id)
+	if not gatherers.is_empty():
+		out.append(Command.gather(world.tick, player, gatherers, target.id, shift))
+	if not attackers.is_empty():
+		out.append(Command.attack(world.tick, player, attackers, target.id, shift))
+	if not tunnellers.is_empty():
+		out.append(Command.enter_tunnel(world.tick, player, tunnellers, target.id, shift))
+	if not movers.is_empty():
+		out.append(Command.move(world.tick, player, movers, ground, shift))
+	return out
+
+
+static func move(world: World, player: int, ids: Array[int], ground: Vector2i, shift := false) -> Array[Command]:
+	var units := own_units(world, player, ids)
+	if units.is_empty():
+		return []
+	return [Command.move(world.tick, player, units, ground, shift)]
+
+
+static func attack_move(world: World, player: int, ids: Array[int], ground: Vector2i, shift := false) -> Array[Command]:
+	var units := own_units(world, player, ids)
+	if units.is_empty():
+		return []
+	return [Command.attack_move(world.tick, player, units, ground, shift)]
+
+
+## Build menu placement: the selected builder closest to the site goes (SC2).
+## Returns [] when nobody selected can build it.
+static func build(world: World, player: int, ids: Array[int], building_type: String, site: Vector2i,
+		shift := false) -> Array[Command]:
+	var best: Entity = null
+	var best_d := 0
+	for id in own_units(world, player, ids):
+		var u := world.get_entity(id)
+		if not world._can_build(u, building_type):
+			continue
+		var d := Fixed.dist(u.position, site)
+		if best == null or d < best_d:
+			best = u
+			best_d = d
+	if best == null:
+		return []
+	return [Command.build(world.tick, player, best.id, building_type, site, shift)]
+
+
+## Train from the selected own building with the shortest queue that can
+## produce the unit (SC2 spreads production across selected buildings).
+static func train(world: World, player: int, ids: Array[int], unit_type: String) -> Array[Command]:
+	var best: Entity = null
+	for id in ids:
+		var b := world.get_entity(id)
+		if b == null or b.kind != Entity.Kind.BUILDING or b.owner != player or b.constructing:
+			continue
+		if not world.data.buildings[b.type_id].produces.has(unit_type):
+			continue
+		if best == null or b.production.size() < best.production.size():
+			best = b
+	if best == null:
+		return []
+	return [Command.train(world.tick, player, best.id, unit_type)]
+
+
+## Unit types the selected own finished buildings can train, in data order.
+static func trainable(world: World, player: int, ids: Array[int]) -> Array[String]:
+	var out: Array[String] = []
+	for id in ids:
+		var b := world.get_entity(id)
+		if b == null or b.kind != Entity.Kind.BUILDING or b.owner != player or b.constructing:
+			continue
+		for u in world.data.buildings[b.type_id].produces:
+			if world.data.units.has(u) and not out.has(u):
+				out.append(u)
+	return out
+
+
+static func burrow(world: World, player: int, ids: Array[int], down: bool) -> Array[Command]:
+	var units: Array[int] = []
+	for id in own_units(world, player, ids, true):
+		if world.data.units[world.get_entity(id).type_id].has_tag(GameData.TAG_BURROW):
+			units.append(id)
+	if units.is_empty():
+		return []
+	return [Command.burrow(world.tick, player, units, down)]
+
+
+static func _is_linked_entrance(world: World, e: Entity) -> bool:
+	return world.data.buildings[e.type_id].is_tunnel() and not e.constructing and world.get_entity(e.linked_to) != null
+
+
+static func stop(world: World, player: int, ids: Array[int]) -> Array[Command]:
+	var units := own_units(world, player, ids)
+	if units.is_empty():
+		return []
+	return [Command.stop(world.tick, player, units)]
+
+
+## Gather on an explicit node; units that cannot gather it are left out.
+static func gather(world: World, player: int, ids: Array[int], node: Entity, shift := false) -> Array[Command]:
+	if node == null or node.kind != Entity.Kind.RESOURCE:
+		return []
+	var gatherers: Array[int] = []
+	for id in own_units(world, player, ids):
+		if world.data.units[world.get_entity(id).type_id].can_gather(node.resource_kind):
+			gatherers.append(id)
+	if gatherers.is_empty():
+		return []
+	return [Command.gather(world.tick, player, gatherers, node.id, shift)]
+
+
+## Command-card mutation: every selected unit that is the mutation's source
+## walks to the nearest own building of the right type.
+static func mutate(world: World, player: int, ids: Array[int], mutation_id: String, shift := false) -> Array[Command]:
+	var m: GameData.MutationDef = world.data.mutations.get(mutation_id)
+	var out: Array[Command] = []
+	if m == null:
+		return out
+	for id in own_units(world, player, ids):
+		var u := world.get_entity(id)
+		if u.type_id != m.from_unit:
+			continue
+		var b := nearest_building(world, player, m.building, u.position)
+		if b != null:
+			out.append(Command.mutate(world.tick, player, id, b.id, m.id, shift))
+	return out
+
+
+## Mutations the selection could start, for the command card:
+## [{"mutation": MutationDef, "available": bool (player owns the building),
+##   "affordable": bool}], sorted by mutation id.
+static func mutation_options(world: World, player: int, ids: Array[int]) -> Array[Dictionary]:
+	var types := {}
+	for id in own_units(world, player, ids):
+		types[world.get_entity(id).type_id] = true
+	var keys := world.data.mutations.keys()
+	keys.sort()
+	var out: Array[Dictionary] = []
+	for mid: String in keys:
+		var m: GameData.MutationDef = world.data.mutations[mid]
+		if not types.has(m.from_unit):
+			continue
+		var affordable := true
+		for r: String in m.cost:
+			if world.players[player].get(r, 0) < m.cost[r]:
+				affordable = false
+		out.append({"mutation": m,
+			"available": nearest_building(world, player, m.building, Vector2i.ZERO) != null,
+			"affordable": affordable})
+	return out
+
+
+static func nearest_building(world: World, player: int, type_id: String, from: Vector2i) -> Entity:
+	var best: Entity = null
+	var best_d := 0
+	for e in world.entities():
+		if e.alive and e.kind == Entity.Kind.BUILDING and e.owner == player and e.type_id == type_id \
+				and not e.constructing:
+			var d := Fixed.dist(from, e.position)
+			if best == null or d < best_d:
+				best = e
+				best_d = d
+	return best
+
+
+## Ids the player can order right now (own, alive, not inside a building or
+## tunnel, and not burrowed unless `allow_burrowed`).
+static func own_units(world: World, player: int, ids: Array[int], allow_burrowed := false) -> Array[int]:
+	var out: Array[int] = []
+	for id in ids:
+		var e := world.get_entity(id)
+		if e != null and e.is_unit() and e.owner == player and not e.mutating and not e.in_tunnel \
+				and (allow_burrowed or not e.burrowed):
+			out.append(id)
+	return out

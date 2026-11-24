@@ -1,6 +1,14 @@
-## Owns the sim World, steps it at the fixed tick rate, and mirrors its state
-## into placeholder 3D primitives. Input becomes Commands; this script never
-## writes to sim entities (architecture rule: client reads, sim decides).
+## Match controller: owns the sim World, steps it at the fixed tick rate, and
+## routes player input (world clicks, hotkeys, HUD actions) through the
+## Selection model and Orders builder into sim Commands. It never writes to sim
+## entities (architecture rule: the client reads state and sends Commands).
+##
+## Launch options (the editor's "Play from here" uses the same flags):
+##   godot --path client -- --map=<map.json> --you=<faction> --ai=<faction>
+##         [--focus=x,y] [--sandbox] [--seed=N] [--no-ai]
+## Player 0 is you, player 1 the AI. Without --map the game opens
+## maps/twin_hollows.json in sandbox mode, or the built-in demo base if no map
+## is found (--demo forces it).
 extends Node3D
 
 const DataLoader = preload("res://sim/data_loader.gd")
@@ -9,43 +17,233 @@ const World = preload("res://sim/world.gd")
 const Entity = preload("res://sim/entity.gd")
 const Command = preload("res://sim/command.gd")
 const Fixed = preload("res://sim/fixed.gd")
+const Selection = preload("res://scripts/selection.gd")
+const Orders = preload("res://scripts/orders.gd")
+const EntityViews = preload("res://scripts/entity_views.gd")
+const Placement = preload("res://scripts/placement.gd")
+const PlacementGhost = preload("res://scripts/placement_ghost.gd")
+const OrderLines = preload("res://scripts/order_lines.gd")
+const CombatFx = preload("res://scripts/combat_fx.gd")
+const MapData = preload("res://sim/map_data.gd")
+const MapSetup = preload("res://sim/map_setup.gd")
+const MinimapTerrain = preload("res://editor/map/minimap.gd")
+# Map rendering, sandbox setup and the placeholder AI come from the editor
+# (Agent E) so the editor's playtest and the game stay identical. The AI is
+# swapped for sim/ai/ (Agent F) once that lands, behind the same think().
+const TerrainRenderer = preload("res://editor/map/terrain_renderer.gd")
+const ObjectVisuals = preload("res://editor/map/object_visuals.gd")
+const Playtest = preload("res://editor/playtest/playtest.gd")
+const SkirmishAI = preload("res://editor/playtest/skirmish_ai.gd")
 
 const FIXTURE_DIR := "res://sim/tests/fixtures"
+const DEFAULT_MAP := "../maps/twin_hollows.json"
+const AI_PLAYER := 1
 const MATCH_SEED := 1
 const TICK_SECONDS := 1.0 / Fixed.TICK_RATE
-const PLAYER_COLORS: Array[Color] = [Color(0.85, 0.2, 0.15), Color(0.95, 0.75, 0.15)]
-const RESOURCE_COLORS := {"food": Color(0.35, 0.8, 0.25), "minerals": Color(0.3, 0.6, 0.95)}
 const LOCAL_PLAYER := 0
+const MAP_HALF := 60.0
+const BASES: Array[Vector2] = [Vector2(-30, -22), Vector2(30, 22)]
+const RESOURCE_AMOUNT := 1500
 ## Drag distance (px) before a left click becomes a box select.
 const DRAG_THRESHOLD := 6.0
+## Second press of a group key within this time centres the camera on it.
+const GROUP_DOUBLE_TAP := 0.35
+
+## Tests set this to get the deterministic built-in base instead of a map.
+static var force_demo := false
+## Tests set this instead of real command-line flags (same syntax).
+static var test_args: PackedStringArray = []
 
 var world: World
+var selection: Selection
+## Parsed launch options; see the header.
+var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": false,
+	"seed": MATCH_SEED, "no-ai": false, "demo": false}
+## The loaded map, or null in demo mode.
+var map: MapData
+var ai: SkirmishAI
+var terrain: Node3D
+## "" or the command card action waiting for a target click
+## ("move", "attack", "gather").
+var targeting := ""
+## Building type being placed with the ghost, or "".
+var placing := ""
+## Species per player ("" = base faction); picks species-only buildings.
+var species: Array[String] = ["", ""]
+
 var _accumulator := 0.0
-## Entity id -> Node3D visual.
-var _visuals: Dictionary = {}
-## Entity id -> sim position before the last step, for render interpolation.
-var _prev_pos: Dictionary = {}
-var _selected: Array[int] = []
 var _drag_start := Vector2.ZERO
 var _dragging := false
+var _last_group_key := 0
+var _last_group_time := -1.0
 var _data_source := ""
-var _message := ""
-var _message_time := 0.0
 
 @onready var camera_rig: Node3D = $CameraRig
-@onready var entity_root: Node3D = $Entities
-@onready var info_label: Label = $HUD/Info
-@onready var selection_box: ColorRect = $HUD/SelectionBox
+@onready var views: Node3D = $Entities
+@onready var hud: CanvasLayer = $HUD
+var ghost: Node3D
+var order_lines: MeshInstance3D
+var combat_fx: Node3D
+## Local player's match stats for the end screen.
+var stats := {"killed": 0, "lost": 0, "razed": 0}
 
 
 func _ready() -> void:
+	_parse_args()
 	var data := _load_data()
-	world = World.new(data, MATCH_SEED, 2)
-	var start := _setup_demo_match()
-	camera_rig.focus(start)
+	var start_focus := Vector3(BASES[LOCAL_PLAYER].x, 0, BASES[LOCAL_PLAYER].y + 3)
+	var map_path := _map_path()
+	var map_error := ""
+	if not map_path.is_empty():
+		map_error = _setup_map_match(data, map_path)
+		if map_error.is_empty():
+			start_focus = _map_focus()
+	if map_path.is_empty() or not map_error.is_empty():
+		_setup_demo_world(data)
+	selection = Selection.new(world, LOCAL_PLAYER)
+	selection.changed.connect(_on_selection_changed)
+	views.world = world
+	views.local_player = LOCAL_PLAYER
+	ghost = PlacementGhost.new()
+	add_child(ghost)
+	order_lines = OrderLines.new()
+	order_lines.world = world
+	order_lines.views = views
+	add_child(order_lines)
+	combat_fx = CombatFx.new()
+	combat_fx.world = world
+	combat_fx.views = views
+	add_child(combat_fx)
+	camera_rig.focus(start_focus)
+	hud.setup(world, LOCAL_PLAYER, views, camera_rig)
+	if map != null:
+		hud.minimap.terrain = ImageTexture.create_from_image(MinimapTerrain.terrain_image(map))
+	hud.command_card.species = species[LOCAL_PLAYER]
+	hud.action_pressed.connect(_on_card_action)
+	hud.tile_clicked.connect(_on_tile_clicked)
+	hud.minimap_ground_clicked.connect(_on_minimap_clicked)
+	hud.minimap_focus_requested.connect(func(p: Vector3) -> void: camera_rig.focus(p))
+	if not map_error.is_empty():
+		hud.show_message("Map failed, playing the demo base: %s" % map_error, 8.0)
+	elif map != null:
+		hud.show_message("%s: %s vs %s%s" % [map.name, str(opts["you"]).capitalize(), str(opts["ai"]).capitalize(),
+			"" if ai != null else " (no AI)"], 5.0)
+	else:
+		hud.show_message("Demo base (data: %s)" % _data_source, 4.0)
+	_on_selection_changed()
+
+
+func _parse_args() -> void:
+	for a in (test_args if not test_args.is_empty() else OS.get_cmdline_user_args()):
+		var kv := a.trim_prefix("--").split("=", true, 1)
+		var k := kv[0]
+		if not opts.has(k):
+			push_warning("unknown option --%s" % k)
+			continue
+		if kv.size() == 1:
+			opts[k] = true
+		elif opts[k] is int:
+			opts[k] = kv[1].to_int()
+		else:
+			opts[k] = kv[1]
+
+
+## The map to load, or "" for the demo base.
+func _map_path() -> String:
+	if force_demo or bool(opts["demo"]):
+		return ""
+	var path := str(opts["map"])
+	if path.is_empty():
+		path = ProjectSettings.globalize_path("res://").path_join(DEFAULT_MAP).simplify_path()
+		if not FileAccess.file_exists(path):
+			return ""
+		# A plain launch is a quick skirmish: give both sides their mutation
+		# buildings, as the editor's Play does by default.
+		opts["sandbox"] = true
+	return path
+
+
+## Builds the World from an editor map. Returns "" or an error to show.
+func _setup_map_match(data: GameData, path: String) -> String:
+	map = MapData.load_file(path)
+	if not map.is_valid():
+		var err: String = map.errors[0] if not map.errors.is_empty() else "invalid map"
+		map = null
+		return err
+	var factions := {LOCAL_PLAYER: str(opts["you"]), AI_PLAYER: str(opts["ai"])}
+	for p: int in factions:
+		if not data.factions.has(factions[p]):
+			map = null
+			return "unknown faction '%s'" % factions[p]
+	world = World.new(data, int(opts["seed"]), maxi(map.players, 2))
+	# populate() also installs the terrain grid (water/cliffs, diggable).
+	var res := MapSetup.populate(world, map, factions, MapSetup.read_faction_starts(DataLoader.default_data_dir()))
+	for e: String in res["errors"]:
+		push_warning("map: %s" % e)
+	_link_map_tunnels(res["entity_ids"])
+	if bool(opts["sandbox"]):
+		Playtest.add_sandbox_buildings(world, map, factions)
+	var size := map.world_size()
+	world.map_bounds = Rect2i(0, 0, Fixed.from_float(size.x), Fixed.from_float(size.y))
+	camera_rig.bounds = Rect2(Vector2.ZERO, size)
+	# Terrain replaces the flat demo ground; heights flow through one hook.
+	$Ground.visible = false
+	terrain = TerrainRenderer.new()
+	add_child(terrain)
+	terrain.set_map(map)
+	var m := map
+	EntityViews.height_at = func(x: float, z: float) -> float: return m.height_at(Vector2(x, z))
+	camera_rig.height_at = EntityViews.height_at
+	camera_rig.terrain_ray = func(o: Vector3, d: Vector3) -> Variant: return terrain.raycast(o, d)
+	for d in map.doodads:
+		var v: Node3D = ObjectVisuals.make_doodad(str(d["doodad"]), float(d.get("scale", 1.0)))
+		v.position = Vector3(d["x"], map.height_at(Vector2(d["x"], d["y"])), d["y"])
+		v.rotation.y = -deg_to_rad(float(d.get("facing", 0.0)))
+		add_child(v)
+	if not bool(opts["no-ai"]):
+		var target := Playtest.start_of(map, LOCAL_PLAYER)
+		ai = SkirmishAI.new(world, AI_PLAYER, Vector2i(Fixed.from_float(target.x), Fixed.from_float(target.y)))
+	return ""
+
+
+## Map tunnel pairs: both ends share tunnel_id and name each other in
+## linked_to (map object ids), which populate() maps to sim entity ids.
+func _link_map_tunnels(entity_ids: Dictionary) -> void:
+	for b in map.buildings:
+		if not b.has("tunnel_id") or not b.has("linked_to"):
+			continue
+		var a := world.get_entity(int(entity_ids.get(b["id"], -1)))
+		var c := world.get_entity(int(entity_ids.get(b["linked_to"], -1)))
+		if a == null or c == null or a.id > c.id:
+			continue
+		if world.data.buildings[a.type_id].is_tunnel() and world.data.buildings[c.type_id].is_tunnel():
+			world.link_tunnels(a, c)
+		else:
+			push_warning("map: tunnel %s links a building without a tunnel" % b["id"])
+
+
+func _map_focus() -> Vector3:
+	var p := Playtest.start_of(map, LOCAL_PLAYER)
+	var parts := str(opts["focus"]).split(",")
+	if parts.size() == 2:
+		p = Vector2(parts[0].to_float(), parts[1].to_float())
+	return Vector3(p.x, 0, p.y + 3)
+
+
+func _setup_demo_world(data: GameData) -> void:
+	map = null
+	EntityViews.height_at = Callable()
+	world = World.new(data, int(opts["seed"]), 2)
+	_setup_match()
+	camera_rig.bounds = Rect2(-MAP_HALF, -MAP_HALF, MAP_HALF * 2, MAP_HALF * 2)
+	var half := Fixed.from_float(MAP_HALF)
+	world.map_bounds = Rect2i(-half, -half, half * 2, half * 2)
 
 
 func _process(delta: float) -> void:
+	# The match is decided: freeze the sim, keep rendering for the end screen.
+	if world.game_over:
+		delta = 0.0
 	_accumulator += delta
 	# Cap catch-up so a long hitch does not freeze the game simulating backlog.
 	var steps := 0
@@ -55,280 +253,387 @@ func _process(delta: float) -> void:
 		steps += 1
 	if steps == 5:
 		_accumulator = 0.0
-	_sync_visuals(_accumulator / TICK_SECONDS)
-	_update_hud(delta)
+	selection.prune()
+	views.sync(_accumulator / TICK_SECONDS, selection.ids)
+	order_lines.selected = selection.ids
+	if not placing.is_empty():
+		_update_ghost(get_viewport().get_mouse_position())
 
 
 # --- Data and match setup ---
 
-## Prefers the shared data/ folder; falls back to the test fixtures when it is
-## missing, invalid, or lacks what the demo needs (data/ is still being built).
+## Prefers the shared data/ folder; falls back to test fixtures when it is
+## missing or invalid so the client always starts.
 func _load_data() -> GameData:
 	var dir := DataLoader.default_data_dir()
 	var data := DataLoader.load_dir(dir)
-	if data.is_valid() and not _demo_defs(data).is_empty():
-		_data_source = dir
+	if data.is_valid() and not data.factions.is_empty():
+		_data_source = dir.get_file()
 		return data
-	if not data.is_valid():
-		print("[game] data/ not usable (%d errors), first: %s" % [data.errors.size(),
-			data.errors[0] if data.errors.size() > 0 else "-"])
-	else:
-		print("[game] data/ has no worker + dropoff + mutation building set yet")
-	_data_source = FIXTURE_DIR
+	push_warning("data/ not usable (%d errors), using test fixtures. First: %s" % [data.errors.size(),
+		data.errors[0] if not data.errors.is_empty() else "no factions"])
+	_data_source = "test fixtures"
 	return DataLoader.load_dir(ProjectSettings.globalize_path(FIXTURE_DIR))
 
 
-## Picks a worker, its faction's drop-off building, and a building that mutates
-## the worker, straight from data, so the demo works with any faction pack.
-func _demo_defs(data: GameData) -> Dictionary:
-	var mutation_ids := data.mutations.keys()
-	mutation_ids.sort()
-	var building_ids := data.buildings.keys()
-	building_ids.sort()
-	for mid: String in mutation_ids:
-		var m: GameData.MutationDef = data.mutations[mid]
-		var worker: GameData.UnitDef = data.units.get(m.from_unit)
-		if worker == null or not worker.has_tag(GameData.TAG_WORKER):
-			continue
-		for bid: String in building_ids:
-			var b: GameData.BuildingDef = data.buildings[bid]
-			if b.is_dropoff() and b.faction == worker.faction:
-				return {"worker": worker.id, "dropoff": b.id, "mutator": m.building}
-	return {}
-
-
-## Two mirrored bases. Returns the local player's base position (3D).
-func _setup_demo_match() -> Vector3:
-	var defs := _demo_defs(world.data)
-	var bases: Array[Vector2] = [Vector2(-20, -12), Vector2(20, 12)]
+## Each player gets their faction's start block, resource fields, and (until
+## building construction exists in M2) one of each building that mutates
+## their worker, so the mutation economy can be played now.
+func _setup_match() -> void:
+	var faction_ids := world.data.factions.keys()
+	faction_ids.sort()
+	var picks: Array[String] = ["ants" if world.data.factions.has("ants") else faction_ids[0]]
+	picks.append(faction_ids[1] if faction_ids.size() > 1 and faction_ids[1] != picks[0] else faction_ids[0])
 	for p in 2:
-		var o := bases[p]
-		world.spawn_building(defs["dropoff"], p, _fp(o))
-		world.spawn_building(defs["mutator"], p, _fp(o + Vector2(9, 0)))
-		for i in 5:
-			world.spawn_unit(defs["worker"], p, _fp(o + Vector2(-4 + i * 2, 5)))
-		world.spawn_resource("food", 1000, _fp(o + Vector2(-9, 10)))
-		world.spawn_resource("minerals", 1000, _fp(o + Vector2(7, 11)))
-		world.add_resources(p, {"food": 200, "minerals": 100})
-	return Vector3(bases[LOCAL_PLAYER].x, 0, bases[LOCAL_PLAYER].y + 4)
+		var base := BASES[p]
+		world.spawn_faction_start(p, picks[p], _fp(base))
+		var f: GameData.FactionDef = world.data.factions[picks[p]]
+		var mutators: Array[String] = []
+		for m: GameData.MutationDef in world.data.mutations.values():
+			# Species-only buildings belong to a species pick, not the base faction.
+			if m.from_unit == f.worker and not mutators.has(m.building) \
+					and not world.data.species_only.has(m.building):
+				mutators.append(m.building)
+		mutators.sort()
+		var side := 1.0 if p == 0 else -1.0
+		for i in mutators.size():
+			var offset := Vector2((i - (mutators.size() - 1) / 2.0) * 7.0, -8.0) * side
+			world.spawn_building(mutators[i], p, _fp(base + offset))
+		world.spawn_resource("food", RESOURCE_AMOUNT, _fp(base + Vector2(-12, 9) * side))
+		world.spawn_resource("food", RESOURCE_AMOUNT, _fp(base + Vector2(-15, 2) * side))
+		world.spawn_resource("minerals", RESOURCE_AMOUNT, _fp(base + Vector2(11, 10) * side))
+		world.spawn_resource("minerals", RESOURCE_AMOUNT, _fp(base + Vector2(15, 3) * side))
+	world.spawn_resource("minerals", RESOURCE_AMOUNT * 2, _fp(Vector2.ZERO))
 
 
 static func _fp(v: Vector2) -> Vector2i:
 	return Vector2i(Fixed.from_float(v.x), Fixed.from_float(v.y))
 
 
-static func _to_3d(p: Vector2i) -> Vector3:
-	return Vector3(Fixed.to_float(p.x), 0.0, Fixed.to_float(p.y))
+static func _fp3(v: Vector3) -> Vector2i:
+	return Vector2i(Fixed.from_float(v.x), Fixed.from_float(v.z))
 
 
 # --- Sim stepping ---
 
 func _step_sim() -> void:
-	_prev_pos.clear()
-	for e in world.entities():
-		_prev_pos[e.id] = e.position
+	views.snapshot()
+	if ai != null:
+		ai.think()
 	world.step()
+	combat_fx.on_events(world.events)
 	for ev in world.events:
 		match ev["type"]:
+			"died":
+				if ev["owner"] == LOCAL_PLAYER:
+					stats["lost"] += 1
+				elif ev["owner"] >= 0:
+					stats["killed" if ev["kind"] == Entity.Kind.UNIT else "razed"] += 1
+			"game_over":
+				_cancel_targeting()
+				var result := "draw" if ev["winner"] < 0 else ("victory" if ev["winner"] == LOCAL_PLAYER else "defeat")
+				var s := stats.duplicate()
+				s["time"] = world.tick / World.TICK_RATE
+				hud.message_label.visible = false
+				hud.end_screen.show_result(result, s)
 			"rejected":
-				_show_message("Rejected: %s" % ev["reason"])
+				if ev.get("player", LOCAL_PLAYER) == LOCAL_PLAYER:
+					hud.show_message(String(ev["reason"]).capitalize())
+			"construction_finished":
+				if ev["player"] == LOCAL_PLAYER:
+					hud.show_message("%s complete" % world.data.buildings[ev["building"]].name)
+			"trained":
+				if ev["player"] == LOCAL_PLAYER:
+					hud.show_message("%s ready" % world.data.units[ev["unit"]].name, 2.0)
 			"mutated":
-				_show_message("Mutation complete: %s" % ev["mutation"])
+				selection.replace_id(ev["from_id"], ev["to_id"])
+				hud.set_groups(selection.groups)
+				var m: GameData.MutationDef = world.data.mutations[ev["mutation"]]
+				if world.get_entity(ev["to_id"]).owner == LOCAL_PLAYER:
+					hud.show_message("%s ready" % world.data.units[m.to_unit].name)
 
 
-# --- Rendering ---
-
-func _sync_visuals(alpha: float) -> void:
-	var live := {}
-	for e in world.entities():
-		live[e.id] = true
-		var v: Node3D = _visuals.get(e.id)
-		if v == null:
-			v = _make_visual(e)
-			_visuals[e.id] = v
-			entity_root.add_child(v)
-		var prev: Vector2i = _prev_pos.get(e.id, e.position)
-		v.position = _to_3d(prev).lerp(_to_3d(e.position), alpha)
-		v.visible = not e.hidden
-		v.get_node("Ring").visible = _selected.has(e.id)
-		if e.kind == Entity.Kind.RESOURCE:
-			# Shrink nodes as they deplete so progress is visible at a glance.
-			var s := 0.4 + 0.6 * clampf(e.resource_amount / 1000.0, 0.0, 1.0)
-			v.get_node("Body").scale = Vector3(s, s, s)
-	for id: int in _visuals.keys():
-		if not live.has(id):
-			_visuals[id].queue_free()
-			_visuals.erase(id)
-	var still_selected: Array[int] = []
-	for id in _selected:
-		if live.has(id) and not world.get_entity(id).hidden:
-			still_selected.append(id)
-	_selected = still_selected
-
-
-func _make_visual(e: Entity) -> Node3D:
-	var root := Node3D.new()
-	root.name = "E%d" % e.id
-	var r := Fixed.to_float(e.radius)
-	var body := MeshInstance3D.new()
-	body.name = "Body"
-	var color := Color.WHITE
-	match e.kind:
-		Entity.Kind.UNIT:
-			var def: GameData.UnitDef = world.data.units[e.type_id]
-			var cap := CapsuleMesh.new()
-			var worker := def.has_tag(GameData.TAG_WORKER)
-			cap.radius = r
-			cap.height = maxf(r * (2.4 if worker else 3.6), r * 2.0)
-			body.mesh = cap
-			body.position.y = cap.height / 2.0
-			color = PLAYER_COLORS[e.owner].lightened(0.25) if worker else PLAYER_COLORS[e.owner].darkened(0.3)
-		Entity.Kind.BUILDING:
-			var box := BoxMesh.new()
-			var h := r * 1.2
-			box.size = Vector3(r * 1.6, h, r * 1.6)
-			body.mesh = box
-			body.position.y = h / 2.0
-			var def: GameData.BuildingDef = world.data.buildings[e.type_id]
-			color = PLAYER_COLORS[e.owner].darkened(0.1 if def.is_dropoff() else 0.45)
-		Entity.Kind.RESOURCE:
-			var sphere := SphereMesh.new()
-			sphere.radius = r
-			sphere.height = r * 1.4
-			body.mesh = sphere
-			body.position.y = r * 0.5
-			color = RESOURCE_COLORS.get(e.resource_kind, Color.GRAY)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 0.6
-	body.material_override = mat
-	root.add_child(body)
-
-	var ring := MeshInstance3D.new()
-	ring.name = "Ring"
-	var torus := TorusMesh.new()
-	torus.inner_radius = r + 0.1
-	torus.outer_radius = r + 0.25
-	ring.mesh = torus
-	ring.position.y = 0.05
-	var ring_mat := StandardMaterial3D.new()
-	ring_mat.albedo_color = Color(0.3, 1.0, 0.4)
-	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ring.material_override = ring_mat
-	ring.visible = false
-	root.add_child(ring)
-	return root
-
-
-# --- Input -> Commands ---
+# --- World input ---
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
+	if event is InputEventMouseButton and event.pressed:
 		var mb := event as InputEventMouseButton
+		if hud.is_over_hud(mb.position):
+			return
 		if mb.button_index == MOUSE_BUTTON_LEFT:
-			if mb.pressed:
+			if not placing.is_empty():
+				_place_building(mb.position, mb.shift_pressed)
+			elif not targeting.is_empty():
+				_resolve_target(_entity_at(mb.position), camera_rig.screen_to_ground(mb.position), mb.shift_pressed)
+			elif mb.double_click:
+				selection.select_same_type(_entity_at(mb.position), _on_screen_entities(), mb.shift_pressed)
+			else:
 				_drag_start = mb.position
 				_dragging = true
-			elif _dragging:
-				_dragging = false
-				selection_box.visible = false
-				_finish_selection(mb.position, mb.shift_pressed)
-		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
-			_issue_smart_command(mb.position)
-	elif event is InputEventMouseMotion and _dragging:
+			get_viewport().set_input_as_handled()
+		elif mb.button_index == MOUSE_BUTTON_RIGHT:
+			if not targeting.is_empty() or not placing.is_empty():
+				_cancel_targeting()
+			else:
+				_smart_command(_entity_at(mb.position), camera_rig.screen_to_ground(mb.position), mb.shift_pressed)
+			get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if _handle_key(event as InputEventKey):
+			get_viewport().set_input_as_handled()
+
+
+## Drag tracking lives in _input so a release over the HUD still ends the box.
+func _input(event: InputEvent) -> void:
+	if not _dragging:
+		return
+	if event is InputEventMouseMotion:
 		var rect := Rect2(_drag_start, event.position - _drag_start).abs()
-		selection_box.visible = rect.size.length() > DRAG_THRESHOLD
-		selection_box.position = rect.position
-		selection_box.size = rect.size
+		hud.set_drag_rect(rect, rect.size.length() > DRAG_THRESHOLD)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_dragging = false
+		hud.set_drag_rect(Rect2(), false)
+		_finish_left_click(event.position, event.shift_pressed, event.ctrl_pressed)
 
 
-func _finish_selection(release_pos: Vector2, additive: bool) -> void:
-	if not additive:
-		_selected.clear()
+func _finish_left_click(release_pos: Vector2, shift: bool, ctrl: bool) -> void:
 	var rect := Rect2(_drag_start, release_pos - _drag_start).abs()
-	var cam: Camera3D = camera_rig.camera
 	if rect.size.length() > DRAG_THRESHOLD:
-		for e in world.entities():
-			if _selectable(e) and not cam.is_position_behind(_to_3d(e.position)) \
-					and rect.has_point(cam.unproject_position(_to_3d(e.position))):
-				_add_selection(e.id)
+		selection.box(_entities_in_rect(rect), shift)
 		return
 	var hit := _entity_at(release_pos)
-	if hit != null and _selectable(hit):
-		_add_selection(hit.id)
+	if ctrl and hit != null:
+		selection.select_same_type(hit, _on_screen_entities(), shift)
+	else:
+		selection.click(hit, shift)
 
 
-func _selectable(e: Entity) -> bool:
-	return e.is_unit() and e.owner == LOCAL_PLAYER and not e.hidden
+func _handle_key(k: InputEventKey) -> bool:
+	var code := k.physical_keycode
+	if code >= KEY_1 and code <= KEY_9:
+		_group_key(code - KEY_0, k.ctrl_pressed, k.shift_pressed)
+		return true
+	if code == KEY_ESCAPE and (not targeting.is_empty() or not placing.is_empty()):
+		_cancel_targeting()
+		return true
+	if code == KEY_TAB:
+		selection.cycle_subgroup(k.shift_pressed)
+		return true
+	if selection.is_commandable():
+		return hud.command_card.handle_hotkey(k.keycode)
+	return false
 
 
-func _add_selection(id: int) -> void:
-	if not _selected.has(id):
-		_selected.append(id)
+func _group_key(n: int, ctrl: bool, shift: bool) -> void:
+	if ctrl:
+		selection.assign_group(n)
+		hud.show_message("Group %d set" % n, 1.5)
+	elif shift:
+		selection.add_to_group(n)
+	else:
+		var now := Time.get_ticks_msec() / 1000.0
+		var double_tap := n == _last_group_key and now - _last_group_time < GROUP_DOUBLE_TAP
+		_last_group_key = n
+		_last_group_time = now
+		if selection.recall_group(n) and double_tap:
+			_focus_on_selection()
+	hud.set_groups(selection.groups)
 
 
-## Right click: gather from a resource, mutate in an own building that offers
-## a mutation for the unit, otherwise move. Decided per unit so a mixed
-## selection does the sensible thing for each member.
-func _issue_smart_command(screen_pos: Vector2) -> void:
-	if _selected.is_empty():
+func _focus_on_selection() -> void:
+	var sum := Vector3.ZERO
+	for id in selection.ids:
+		sum += EntityViews.to_3d(world.get_entity(id).position)
+	if not selection.ids.is_empty():
+		camera_rig.focus(sum / selection.ids.size())
+
+
+# --- Orders ---
+
+func _smart_command(target: Entity, ground: Variant, shift := false) -> void:
+	if ground == null or not selection.is_commandable():
 		return
+	_issue(Orders.smart(world, LOCAL_PLAYER, selection.ids, target, _fp3(ground), shift), ground)
+
+
+func _on_card_action(action: String, arg: String) -> void:
+	match action:
+		"stop":
+			_issue(Orders.stop(world, LOCAL_PLAYER, selection.ids))
+		"mutate":
+			var cmds := Orders.mutate(world, LOCAL_PLAYER, selection.active_ids(), arg, Input.is_key_pressed(KEY_SHIFT))
+			if cmds.is_empty():
+				hud.show_message("No finished building for that mutation")
+			_issue(cmds)
+		"train":
+			_issue(Orders.train(world, LOCAL_PLAYER, selection.active_ids(), arg))
+		"burrow", "unburrow":
+			_issue(Orders.burrow(world, LOCAL_PLAYER, selection.ids, action == "burrow"))
+		"build":
+			_cancel_targeting()
+			placing = arg
+			var def: GameData.BuildingDef = world.data.buildings[arg]
+			ghost.show_for(arg, Fixed.to_float(def.radius))
+			hud.set_targeting("Place %s: left-click   (Shift keeps placing, right-click or Esc cancels)" % def.name)
+		"move", "gather", "attack":
+			_cancel_targeting()
+			targeting = action
+			var what := "resource node" if action == "gather" else "point"
+			hud.set_targeting("%s: left-click a %s   (Shift queues, right-click or Esc cancels)" % [
+				"Attack-move" if action == "attack" else action.capitalize(), what])
+			Input.set_default_cursor_shape(Input.CURSOR_CROSS)
+
+
+func _resolve_target(target: Entity, ground: Variant, shift := false) -> void:
+	if ground == null:
+		return
+	match targeting:
+		"move":
+			_issue(Orders.move(world, LOCAL_PLAYER, selection.ids, _fp3(ground), shift), ground)
+		"attack":
+			_issue(Orders.attack_move(world, LOCAL_PLAYER, selection.ids, _fp3(ground), shift), ground)
+		"gather":
+			var cmds := Orders.gather(world, LOCAL_PLAYER, selection.ids, target, shift)
+			if cmds.is_empty():
+				# WC3 keeps the cursor armed after an invalid target.
+				hud.show_message("Must target a resource node")
+				return
+			_issue(cmds, ground)
+	# SC2: holding shift keeps the targeting cursor for the next waypoint.
+	if not shift:
+		_cancel_targeting()
+
+
+func _place_building(screen_pos: Vector2, shift: bool) -> void:
 	var ground: Variant = camera_rig.screen_to_ground(screen_pos)
 	if ground == null:
 		return
-	var target := _entity_at(screen_pos)
-	var movers: Array[int] = []
-	var gatherers: Array[int] = []
-	for id in _selected:
-		var u := world.get_entity(id)
-		var def: GameData.UnitDef = world.data.units[u.type_id]
-		if target != null and target.kind == Entity.Kind.RESOURCE and def.can_gather(target.resource_kind):
-			gatherers.append(id)
-		elif target != null and target.kind == Entity.Kind.BUILDING and target.owner == LOCAL_PLAYER \
-				and world.data.find_mutation(u.type_id, target.type_id) != null:
-			world.issue(Command.mutate(world.tick, LOCAL_PLAYER, id, target.id))
+	var reason := Placement.check(world, LOCAL_PLAYER, placing, ground)
+	if not reason.is_empty():
+		hud.show_message("Can't build there: %s" % reason)
+		return
+	var site: Vector3 = Placement.snap(ground)
+	var cmds := Orders.build(world, LOCAL_PLAYER, selection.active_ids(), placing, Placement.to_fixed(site), shift)
+	if cmds.is_empty():
+		hud.show_message("No selected worker can build that")
+		return
+	_issue(cmds, site)
+	if not shift:
+		_cancel_targeting()
+
+
+func _update_ghost(screen_pos: Vector2) -> void:
+	var ground: Variant = camera_rig.screen_to_ground(screen_pos)
+	if ground == null or hud.is_over_hud(screen_pos):
+		ghost.visible = false
+		return
+	ghost.visible = true
+	var site := Placement.snap(ground)
+	site.y = EntityViews.ground_y(site.x, site.z)
+	ghost.update(site, Placement.check(world, LOCAL_PLAYER, placing, ground).is_empty())
+
+
+func _cancel_targeting() -> void:
+	targeting = ""
+	placing = ""
+	if ghost != null:
+		ghost.hide_ghost()
+	hud.set_targeting("")
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+
+
+func _issue(cmds: Array[Command], ground: Variant = null) -> void:
+	for c in cmds:
+		world.issue(c)
+	if not cmds.is_empty() and ground != null:
+		_spawn_order_marker(ground)
+
+
+## Short green pulse where an order was given, as in WC3/SC2.
+func _spawn_order_marker(at: Vector3) -> void:
+	var marker := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.45
+	torus.outer_radius = 0.6
+	marker.mesh = torus
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("4dff5e")
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	marker.material_override = mat
+	marker.position = at + Vector3(0, 0.05, 0)
+	marker.scale = Vector3(1.4, 0.1, 1.4)
+	add_child(marker)
+	var tw := create_tween().set_parallel()
+	tw.tween_property(marker, "scale", Vector3(0.3, 0.1, 0.3), 0.45)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.45)
+	tw.chain().tween_callback(marker.queue_free)
+
+
+# --- HUD callbacks ---
+
+func _on_selection_changed() -> void:
+	if (not targeting.is_empty() or not placing.is_empty()) and not selection.is_commandable():
+		_cancel_targeting()
+	hud.set_selection(selection.ids, selection.active_ids())
+
+
+func _on_tile_clicked(id: int, shift: bool) -> void:
+	selection.click(world.get_entity(id), shift)
+
+
+func _on_minimap_clicked(at: Vector3, button: int) -> void:
+	if button == MOUSE_BUTTON_LEFT:
+		if targeting.is_empty():
+			camera_rig.focus(at)
 		else:
-			movers.append(id)
-	if not gatherers.is_empty():
-		world.issue(Command.gather(world.tick, LOCAL_PLAYER, gatherers, target.id))
-	if not movers.is_empty():
-		world.issue(Command.move(world.tick, LOCAL_PLAYER, movers, _fp(Vector2(ground.x, ground.z))))
+			_resolve_target(_entity_at_world(Vector2(at.x, at.z), 1.5), at, Input.is_key_pressed(KEY_SHIFT))
+	elif button == MOUSE_BUTTON_RIGHT:
+		_smart_command(_entity_at_world(Vector2(at.x, at.z), 1.5), at, Input.is_key_pressed(KEY_SHIFT))
 
 
-## Closest visible entity whose footprint contains the ground point under the
-## cursor (with a little slack so small units are clickable).
+# --- Picking ---
+
 func _entity_at(screen_pos: Vector2) -> Entity:
 	var ground: Variant = camera_rig.screen_to_ground(screen_pos)
 	if ground == null:
 		return null
-	var p := Vector2(ground.x, ground.z)
+	return _entity_at_world(Vector2(ground.x, ground.z), 0.6)
+
+
+## Entity whose footprint (plus `slack`) contains the point, preferring the one
+## the point is most centred on so small units win over big buildings behind.
+func _entity_at_world(p: Vector2, slack: float) -> Entity:
 	var best: Entity = null
-	var best_d := INF
+	var best_score := INF
 	for e in world.entities():
 		if e.hidden:
 			continue
-		var d := p.distance_to(Vector2(Fixed.to_float(e.position.x), Fixed.to_float(e.position.y)))
-		if d <= Fixed.to_float(e.radius) + 0.6 and d < best_d:
+		var pos: Vector3 = views.interpolated_position(e.id) if views.interpolated_position(e.id) != null \
+			else EntityViews.to_3d(e.position)
+		var reach := Fixed.to_float(e.radius) + slack
+		var d := p.distance_to(Vector2(pos.x, pos.z))
+		if d <= reach and d / reach < best_score:
 			best = e
-			best_d = d
+			best_score = d / reach
 	return best
 
 
-# --- HUD ---
+func _entities_in_rect(rect: Rect2) -> Array[Entity]:
+	var out: Array[Entity] = []
+	var cam: Camera3D = camera_rig.camera
+	for e in world.entities():
+		var pos: Variant = views.interpolated_position(e.id)
+		if e.hidden or pos == null or cam.is_position_behind(pos):
+			continue
+		if rect.has_point(cam.unproject_position(pos)):
+			out.append(e)
+	return out
 
-func _show_message(text: String) -> void:
-	_message = text
-	_message_time = 3.0
 
-
-func _update_hud(delta: float) -> void:
-	_message_time = maxf(0.0, _message_time - delta)
-	var res: Dictionary = world.players[LOCAL_PLAYER]
-	var lines: Array[String] = [
-		"Food %d   Minerals %d   |   tick %d   |   selected %d" % [res.get("food", 0), res.get("minerals", 0), world.tick, _selected.size()],
-		"WASD/arrows/screen edge: pan   wheel: zoom   LMB/drag: select   RMB: move / gather / mutate (on forge)",
-		"data: %s" % _data_source,
-	]
-	if _message_time > 0.0:
-		lines.append(_message)
-	info_label.text = "\n".join(lines)
+func _on_screen_entities() -> Array[Entity]:
+	var vp := get_viewport().get_visible_rect()
+	var out: Array[Entity] = []
+	for e in _entities_in_rect(vp):
+		if not hud.is_over_hud(camera_rig.camera.unproject_position(views.interpolated_position(e.id))):
+			out.append(e)
+	return out

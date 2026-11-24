@@ -1,0 +1,15 @@
+## Headless client logic tests (selection, orders):
+##   godot --headless --path client -s res://tests/run_tests.gd
+## Exits 0 when every test passes, 1 otherwise.
+extends SceneTree
+
+const TestRunner = preload("res://sim/tests/test_runner.gd")
+const SUITES := [
+	preload("test_selection.gd"),
+	preload("test_orders.gd"),
+	preload("test_paths_placement.gd"),
+]
+
+
+func _init() -> void:
+	quit(0 if TestRunner.run(SUITES) == 0 else 1)

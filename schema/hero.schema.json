@@ -13,6 +13,10 @@
     "description": { "$ref": "common.schema.json#/$defs/text" },
     "cost": { "$ref": "common.schema.json#/$defs/cost" },
     "build_time": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "supply": {
+      "description": "Supply this hero USES, like unit.supply. Sim default 1.",
+      "$ref": "common.schema.json#/$defs/non_negative_int"
+    },
     "max_level": { "type": "integer", "minimum": 1, "maximum": 100 },
     "base_stats": {
       "type": "object",

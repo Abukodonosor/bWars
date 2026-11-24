@@ -1,0 +1,21 @@
+{
+  "id": "ant_spitter",
+  "faction": "ants",
+  "hp": 150,
+  "armor": 1,
+  "speed": 2.5,
+  "cost": {
+    "food": 60
+  },
+  "build_time": 10,
+  "attack": {
+    "dmg": 10,
+    "range": 4.5,
+    "cooldown": 1.5,
+    "targets": [
+      "ground",
+      "air"
+    ]
+  },
+  "tags": []
+}
