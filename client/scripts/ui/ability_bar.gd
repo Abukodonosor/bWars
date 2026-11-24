@@ -18,7 +18,8 @@ signal learn_pressed(ability_id: String)
 signal autocast_pressed(ability_id: String)
 
 const SLOT_SIZE := Vector2(60, 60)
-const MAX_SLOTS := 8
+const MAX_SLOTS := 12
+const COLUMNS := 6
 const AMBER := Color("e8a33a")
 const INK := Color("f2dcae")
 const MANA := Color("4a8cff")
@@ -30,8 +31,7 @@ var active: Array[int] = []
 
 var _title: Label
 var _points: Label
-var _learn_row: HBoxContainer
-var _slot_row: HBoxContainer
+var _grid: GridContainer
 var _slots: Array[AbilitySlot] = []
 var _learn: Array[Button] = []
 ## The unit the bar currently describes, and its ability ids in slot order.
@@ -55,6 +55,8 @@ class AbilitySlot extends Button:
 	var toggled_on := false
 	var passive := false
 	var low_mana := false
+	## > 0: a hero unlock not owned yet (or a choice not taken); drawn greyed with its level.
+	var locked_level := 0
 	var _phase := 0.0
 
 	func _ready() -> void:
@@ -117,6 +119,10 @@ class AbilitySlot extends Button:
 		if not hotkey.is_empty():
 			draw_rect(Rect2(3, 3, 15, 15), Color(0, 0, 0, 0.6))
 			draw_string(font, Vector2(3, 15), hotkey, HORIZONTAL_ALIGNMENT_CENTER, 15, 12, AMBER if learned else DIM)
+		if locked_level > 0:
+			draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.55))
+			draw_string(font, Vector2(0, size.y / 2 + 6), "Lv %d" % locked_level, HORIZONTAL_ALIGNMENT_CENTER,
+				size.x, 15, Color("c8b080"))
 		if toggled_on:
 			draw_rect(Rect2(Vector2.ONE * 1.5, size - Vector2.ONE * 3), Color("4dff5e"), false, 3.0)
 		if autocast_on:
@@ -158,13 +164,17 @@ func _ready() -> void:
 	_points.name = "Points"
 	_points.add_theme_color_override("font_color", Color("ffd34a"))
 	head.add_child(_points)
-	_learn_row = HBoxContainer.new()
-	_learn_row.add_theme_constant_override("separation", 6)
-	col.add_child(_learn_row)
-	_slot_row = HBoxContainer.new()
-	_slot_row.add_theme_constant_override("separation", 6)
-	col.add_child(_slot_row)
+	# Each cell: its learn "+" over the slot; bottom-aligned so rows line up.
+	_grid = GridContainer.new()
+	_grid.columns = COLUMNS
+	_grid.add_theme_constant_override("h_separation", 6)
+	_grid.add_theme_constant_override("v_separation", 4)
+	col.add_child(_grid)
 	for i in MAX_SLOTS:
+		var cell := VBoxContainer.new()
+		cell.alignment = BoxContainer.ALIGNMENT_END
+		cell.add_theme_constant_override("separation", 2)
+		_grid.add_child(cell)
 		var plus := Button.new()
 		plus.name = "Learn%d" % i
 		plus.text = "+"
@@ -172,13 +182,13 @@ func _ready() -> void:
 		plus.custom_minimum_size = Vector2(SLOT_SIZE.x, 18)
 		plus.add_theme_font_size_override("font_size", 13)
 		plus.pressed.connect(func() -> void: learn_pressed.emit(_abilities[i]))
-		_learn_row.add_child(plus)
+		cell.add_child(plus)
 		_learn.append(plus)
 		var s := AbilitySlot.new()
 		s.name = "Slot%d" % i
 		s.gui_input.connect(_on_slot_input.bind(i))
 		s.pressed.connect(func() -> void: _press(i))
-		_slot_row.add_child(s)
+		cell.add_child(s)
 		_slots.append(s)
 	visible = false
 
@@ -259,6 +269,7 @@ func refresh() -> void:
 	for i in MAX_SLOTS:
 		var s := _slots[i]
 		var plus := _learn[i]
+		s.get_parent().visible = i < _abilities.size()
 		if i >= _abilities.size():
 			s.visible = false
 			plus.visible = false
@@ -284,7 +295,24 @@ func refresh() -> void:
 		s.autocast_on = world.abilities.autocast_on(u, ab)
 		s.toggled_on = world.abilities.toggled_on(u, ab)
 		s.tooltip_text = _tooltip(u, a, lvl, rec)
+		# Hero unlocks not owned yet: greyed with the level that brings them.
+		var unlock_at: int = world.heroes.unlock_level(u, ab) if rec != null else 0
+		s.locked_level = unlock_at if lvl <= 0 and unlock_at > 0 else 0
+		if s.locked_level > 0:
+			var why: String = world.heroes.learn_error(u, ab)
+			var head := "Unlocks at level %d" % unlock_at
+			if rec.level >= unlock_at:
+				head = "Choice: pick with + (free, final)" if why.is_empty() else "Not chosen"
+			s.tooltip_text = head + "\n" + s.tooltip_text
 		s.queue_redraw()
+		# Choice options: free "+" while the pick is open.
+		var is_choice: bool = s.locked_level > 0 and rec.level >= unlock_at
+		if is_choice:
+			plus.visible = world.heroes.learn_error(u, ab).is_empty()
+			plus.disabled = false
+			plus.tooltip_text = "Choose %s (free; the other option is lost)" % a.name
+			any_learnable = any_learnable or plus.visible
+			continue
 		# Learn buttons: heroes only, for its own 4 abilities (the aura ranks itself).
 		var learnable: bool = rec != null and world.heroes.def_of(rec).abilities.has(ab)
 		plus.visible = learnable and rec.points > 0
@@ -294,7 +322,6 @@ func refresh() -> void:
 			plus.tooltip_text = "Learn %s rank %d%s" % [a.name, lvl + 1,
 				"" if reason.is_empty() else "\n" + reason.capitalize()]
 			any_learnable = any_learnable or reason.is_empty()
-	_learn_row.visible = rec != null and rec.points > 0
 	_points.modulate.a = 0.6 + 0.4 * absf(sin(Time.get_ticks_msec() / 300.0)) if any_learnable else 1.0
 
 

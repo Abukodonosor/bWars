@@ -76,6 +76,13 @@ func _run() -> void:
 	var bar = g.hud.ability_bar
 	check(bar.visible, "ability bar shows for the hero")
 	check(not g.camera_rig.letter_keys_pan, "with the hero selected, W is an ability key, not camera pan")
+	await d.frames(2)
+	var hk: Array = [bar._slots[0].hotkey, bar._slots[1].hotkey, bar._slots[2].hotkey, bar._slots[3].hotkey]
+	check(hk == ["Q", "W", "E", "R"], "Q W E R are the queen's own four abilities (%s)" % [hk])
+	var egg_slot: int = bar._abilities.find("queen_soldier_egg")
+	check(egg_slot >= 4 and bar._slots[egg_slot].locked_level == 3, "Soldier Egg shown greyed: unlocks at level 3")
+	check(bar._slots[egg_slot].tooltip_text.begins_with("Unlocks at level 3"), "with that in its tooltip")
+	check(g.hud.hero_panel.card_info(0)["next"] == "Next at 2: Royal Succession", "card shows the next unlock")
 	check(bar._slots[0].hotkey == "Q", "first slot is Q")
 
 	# --- Learn with Ctrl+Q ---
@@ -113,6 +120,11 @@ func _run() -> void:
 			break
 	check(saw("hero_level_up"), "kill XP levels the hero")
 	check(g.hud.message_label.text.contains("reached level 3"), "level-up message: %s" % g.hud.message_label.text)
+	check(g.hud.message_label.text.contains("Unlocked: Soldier Egg"), "with the unlock popup")
+	check(seen.any(func(e: Dictionary) -> bool: return e["type"] == "hero_level_up" and e["level"] == 3 \
+		and e["unlocks"] == [{"kind": "ability", "name": "Soldier Egg"}]), "level-up event lists the unlock")
+	await d.frames(2)
+	check(bar._slots[egg_slot].locked_level == 0 and bar._slots[egg_slot].hotkey == "T", "Soldier Egg now castable on T")
 	await d.frames(3)
 	var plus: Button = bar._learn[1]
 	check(plus.visible and not plus.disabled, "learn + button for Formic Spray")

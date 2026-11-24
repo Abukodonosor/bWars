@@ -12,7 +12,7 @@ const Orders = preload("res://scripts/orders.gd")
 ## Bar hotkeys by slot: three regular abilities + ultimate, then abilities
 ## granted by hero forms and unlocks. D is free here: W/A/S/D only pan the
 ## camera while nothing is selected.
-const HOTKEYS: Array[String] = ["Q", "W", "E", "R", "T", "D", "F", "Z"]
+const HOTKEYS: Array[String] = ["Q", "W", "E", "R", "T", "D", "F", "Z", "C", "Y"]
 
 
 ## The unit whose abilities the bar shows for the active subgroup: the first
@@ -31,7 +31,15 @@ static func bar_abilities(world: World, e: Entity) -> Array[String]:
 	var out: Array[String] = []
 	if e == null:
 		return out
-	for ab in world.abilities.abilities_of(e):
+	# Heroes: the full path (locked unlocks included, greyed by the bar) so
+	# slots and hotkeys never move as the hero levels.
+	var source: Array[String] = world.abilities.abilities_of(e)
+	var h: GameData.HeroDef = world.data.heroes.get(e.type_id)
+	if h != null:
+		source = world.heroes.bar_order(e)
+		if not h.aura.is_empty():
+			source.append(h.aura)
+	for ab in source:
 		var a: GameData.AbilityDef = world.data.abilities.get(ab)
 		if a == null or a.effects.any(func(f: GameData.EffectDef) -> bool: return f.type == "burrow"):
 			continue
@@ -44,8 +52,16 @@ static func hotkey_for(world: World, e: Entity, ability_id: String) -> String:
 	var a: GameData.AbilityDef = world.data.abilities.get(ability_id)
 	if a == null or a.is_aura() or a.is_passive():
 		return ""
-	var i := bar_abilities(world, e).find(ability_id)
-	return HOTKEYS[i] if i >= 0 and i < HOTKEYS.size() else ""
+	# Keys go to castable slots in order, so Q W E R are the hero's own four.
+	var i := 0
+	for ab in bar_abilities(world, e):
+		var d: GameData.AbilityDef = world.data.abilities[ab]
+		if d.is_aura() or d.is_passive():
+			continue
+		if ab == ability_id:
+			return HOTKEYS[i] if i < HOTKEYS.size() else ""
+		i += 1
+	return ""
 
 
 ## Own selected units that know the ability (rank > 0).

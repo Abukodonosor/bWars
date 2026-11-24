@@ -177,11 +177,19 @@ func on_events(events: Array[Dictionary]) -> Array[String]:
 					_float_at(ev["id"], "+%d xp" % ev["amount"], Color("c9a2ff"), 18)
 			"hero_level_up":
 				_float_at(ev["id"], "LEVEL %d!" % ev["level"], Color("ffd34a"), 40, 2.2)
+				# Unlock popup: floating text stacked above the hero, and one notice
+				# (the HUD shows a single message) listing everything new.
+				var names: Array[String] = []
+				for u: Dictionary in ev.get("unlocks", []):
+					if u["kind"] == "form":
+						continue  # hero_transformed announces forms
+					names.append(u["name"])
+					_float_at(ev["id"], "Unlocked: %s" % u["name"], Color("8fe0ff"), 22, 2.6, names.size() * 0.45)
 				if ev["player"] == local_player:
 					var e := world.get_entity(ev["id"])
-					notes.append("%s reached level %d. %d skill point%s to spend (Ctrl+Q/W/E/R)" % [
+					notes.append("%s reached level %d. %d skill point%s to spend (Ctrl+Q/W/E/R)%s" % [
 						world.data.units[e.type_id].name if e != null else "Hero", ev["level"], ev["points"],
-						"" if ev["points"] == 1 else "s"])
+						"" if ev["points"] == 1 else "s", ("   Unlocked: " + ", ".join(names)) if not names.is_empty() else ""])
 			"hero_died":
 				if ev["player"] == local_player:
 					notes.append("Your %s has fallen. Revive at the altar." % world.data.units[ev["hero"]].name)
@@ -218,7 +226,7 @@ func on_events(events: Array[Dictionary]) -> Array[String]:
 	return notes
 
 
-func _float_at(id: int, text: String, color: Color, size: int, seconds := 1.3) -> void:
+func _float_at(id: int, text: String, color: Color, size: int, seconds := 1.3, lift := 0.0) -> void:
 	var e := world.get_entity(id)
 	if e == null or e.hidden:
 		return
@@ -234,7 +242,7 @@ func _float_at(id: int, text: String, color: Color, size: int, seconds := 1.3) -
 	label.no_depth_test = true
 	label.fixed_size = false
 	label.pixel_size = 0.01
-	label.position = p + Vector3(0, 2.2, 0)
+	label.position = p + Vector3(0, 2.2 + lift, 0)
 	add_child(label)
 	var tw := create_tween().set_parallel()
 	tw.tween_property(label, "position:y", label.position.y + 1.6, seconds).set_ease(Tween.EASE_OUT)
