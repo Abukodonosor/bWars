@@ -29,7 +29,7 @@ const MAX_EXPANSIONS := 40000
 ## Work units (A* expansions + LOS cell steps) allowed per tick. Requests over
 ## budget wait for the next tick, so a 400-unit command costs a few ticks of
 ## spread-out work instead of one long spike.
-const WORK_PER_TICK := 24000
+const WORK_PER_TICK := 6000
 ## Rings searched for the nearest walkable cell around a blocked goal.
 const NEAREST_RINGS := 12
 ## Paths remembered per goal region for sharing, and region size in cells.
