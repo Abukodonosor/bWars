@@ -4,6 +4,8 @@ Owner: Agent K. Sim files: `sim/abilities.gd`, `sim/heroes.gd`, `sim/ability_sta
 Client files: `client/scripts/ui/ability_bar.gd`, `client/scripts/ui/hero_panel.gd`,
 `client/scripts/ability_input.gd`, `client/scripts/ability_orders.gd`. All numbers live in `data/`.
 
+See `docs/HEROES.md` for levels, attributes, forms and unlocks.
+
 ## Data model
 - **Hero** (`data/heroes/*.json`). The loader registers it twice: as a `UnitDef` tagged `hero` (stats from
   `base_stats`), so training, combat, selection and models need no special case, and as a `HeroDef`
