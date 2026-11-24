@@ -77,9 +77,9 @@ VALID_PACK = {
     "abilities/queen.json": [
         {"id": "acid_spray", "kind": "target", "target": "unit", "target_filter": ["enemy"], "max_level": 3, "effects": [{"type": "damage", "amount": 75}], "cooldown": 8, "mana": 75},
         {"id": "brood_call", "kind": "target", "effects": [{"type": "summon", "unit": "ant_worker", "count": 2}], "cooldown": 30, "mana": 100},
-        {"id": "hardened_shell", "kind": "passive", "trigger": "on_attack", "effects": [{"type": "armor_bonus", "amount": 2}], "cooldown": 0, "mana": 0},
-        {"id": "swarm_frenzy", "kind": "target", "ultimate": True, "effects": [{"type": "haste", "pct": 50}], "cooldown": 120, "mana": 200},
-        {"id": "royal_presence", "kind": "aura", "radius": 9, "effects": [{"type": "attack_speed_pct", "amount": 15}], "cooldown": 0, "mana": 0},
+        {"id": "hardened_shell", "kind": "passive", "trigger": "on_attack", "effects": [{"type": "stat_mod", "stat": "armor", "add": 2, "duration": 3}], "cooldown": 0, "mana": 0},
+        {"id": "swarm_frenzy", "kind": "target", "ultimate": True, "effects": [{"type": "stat_mod", "stat": "attack_speed", "mul": 1.5, "duration": 10}], "cooldown": 120, "mana": 200},
+        {"id": "royal_presence", "kind": "aura", "radius": 9, "effects": [{"type": "stat_mod", "stat": "attack_speed", "mul": 1.15}], "cooldown": 0, "mana": 0},
     ],
     "heroes/queen_ant.json": {
         "id": "queen_ant", "faction": "ants",
@@ -251,6 +251,37 @@ class CrossReferenceTest(PackTestCase):
     def test_hero_aura_must_be_aura_kind(self):
         self.pack["heroes/queen_ant.json"]["aura"] = "acid_spray"
         self.assertError("has kind 'target', expected 'aura'")
+
+    def test_ability_unknown_effect_type(self):
+        self.ability("acid_spray")["effects"][0]["type"] = "meteor"
+        self.assertError("unknown effect type 'meteor'")
+
+    def test_ability_stat_mod_stat(self):
+        self.ability("royal_presence")["effects"][0]["stat"] = "luck"
+        self.assertError("stat_mod stat 'luck' is not supported")
+
+    def test_ability_summon_unknown_unit(self):
+        self.ability("brood_call")["effects"][0]["unit"] = "ant_drone"
+        self.assertError("effects[0].unit: unknown unit id 'ant_drone'")
+
+    def test_autocast_needs_no_cast_time(self):
+        self.ability("acid_spray")["autocast"] = True
+        self.ability("acid_spray")["cast_time"] = 0.5
+        self.assertError("autocast abilities must have no cast_time")
+
+    def test_hero_ultimate_last(self):
+        abilities = self.pack["heroes/queen_ant.json"]["abilities"]
+        abilities[0], abilities[3] = abilities[3], abilities[0]
+        self.assertError("must be listed last")
+        self.assertError("must be the ultimate")
+
+    def test_hero_xp_and_revive(self):
+        hero = self.pack["heroes/queen_ant.json"]
+        hero["xp"] = {"table": [200, 500], "radius": 12}
+        hero["revive"] = {"cost_percent": 40, "time": 20}
+        self.assertValid()
+        hero["xp"]["table"] = []
+        self.assertError("xp.table")
 
     def test_unknown_faction(self):
         self.unit("ant_worker")["faction"] = "termites"

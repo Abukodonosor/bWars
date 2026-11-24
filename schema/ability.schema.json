@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "ability.schema.json",
   "title": "Ability",
-  "description": "A hero or unit ability. effects are generic engine effects: each needs a type, the remaining keys are that effect's parameters.",
+  "description": "A hero or unit ability. Cast types: kind target + target unit (target_unit), + target point (target_ground; radius = area), + target self (no_target; radius = around the caster); toggle (flips at once, keeps the current order); kind aura (passive aura); kind passive + trigger on_attack. effects are generic engine effects (damage, heal, dot, stat_mod, stun, root, summon, spawn_eggs, knockback, dash, burrow, ground_flyer, mana, reveal, stealth): each needs a type, the remaining keys are its parameters. A numeric key may have a <key>_per_level companion. Effects may also set min_level (only from that rank), channel (pulses every channel_interval while channelling) and stacks / max_stacks (default: the same buff refreshes).",
   "type": "object",
   "required": ["id", "kind", "effects", "cooldown", "mana"],
   "additionalProperties": false,
@@ -50,6 +50,28 @@
     "mana": { "$ref": "common.schema.json#/$defs/non_negative_int" },
     "range": { "$ref": "common.schema.json#/$defs/non_negative_number" },
     "radius": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-    "duration": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+    "duration": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "cast_time": {
+      "description": "Seconds of windup before the effect lands. Any new order during it cancels the cast; nothing is spent.",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
+    "channel_time": {
+      "description": "Seconds the caster keeps channelling after the effect lands; any new order interrupts it.",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
+    "channel_interval": {
+      "description": "Seconds between channel pulses. Default 1.",
+      "$ref": "common.schema.json#/$defs/positive_number"
+    },
+    "cooldown_per_level": { "description": "Cooldown change per rank above 1 (may be negative).", "type": "number" },
+    "mana_per_level": { "description": "Mana change per rank above 1 (may be negative).", "type": "integer" },
+    "cost": {
+      "description": "Resources paid per cast (e.g. eggs cost food).",
+      "$ref": "common.schema.json#/$defs/cost"
+    },
+    "autocast": {
+      "description": "The player may switch autocast on. Autocast abilities must have no cast_time.",
+      "type": "boolean"
+    }
   }
 }

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "hero.schema.json",
   "title": "Hero",
-  "description": "Pack leader. abilities holds exactly 4 ability ids: 3 regular + the ultimate last. aura is the id of an ability with kind \"aura\".",
+  "description": "Pack leader (WC3-style hero). abilities holds exactly 4 ability ids: 3 regular (rank n needs hero level 1 + ability_level_step * (n - 1)) + the ultimate last (needs ultimate_level). aura is the id of an ability with kind \"aura\"; it is innate and ranks up every ability_level_step levels. The sim also builds a unit (tag hero) from base_stats, so a hero trains, fights and is selected like any unit.",
   "type": "object",
   "required": ["id", "faction", "base_stats", "per_level", "abilities", "aura"],
   "additionalProperties": false,
@@ -17,7 +17,10 @@
       "description": "Supply this hero USES, like unit.supply. Sim default 1.",
       "$ref": "common.schema.json#/$defs/non_negative_int"
     },
-    "max_level": { "type": "integer", "minimum": 1, "maximum": 100 },
+    "max_level": { "description": "Level cap. Sim default 6.", "type": "integer", "minimum": 1, "maximum": 100 },
+    "ultimate_level": { "description": "Hero level needed for the ultimate. Sim default 6.", "type": "integer", "minimum": 1, "maximum": 100 },
+    "ability_level_step": { "description": "Hero levels between ability ranks. Sim default 2.", "type": "integer", "minimum": 1, "maximum": 10 },
+    "radius": { "description": "Footprint radius in world units. Sim default 0.8.", "$ref": "common.schema.json#/$defs/positive_number" },
     "base_stats": {
       "type": "object",
       "required": ["hp", "mana", "armor", "speed", "attack"],
@@ -28,6 +31,8 @@
         "armor": { "$ref": "common.schema.json#/$defs/non_negative_number" },
         "speed": { "$ref": "common.schema.json#/$defs/non_negative_number" },
         "sight": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "mana_regen": { "description": "Mana per second.", "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "hp_regen": { "description": "HP per second.", "$ref": "common.schema.json#/$defs/non_negative_number" },
         "attack": { "$ref": "common.schema.json#/$defs/attack" }
       }
     },
@@ -50,6 +55,35 @@
       "maxItems": 4,
       "uniqueItems": true
     },
-    "aura": { "$ref": "common.schema.json#/$defs/id" }
+    "aura": { "$ref": "common.schema.json#/$defs/id" },
+    "xp": {
+      "description": "Experience. A kill gives the killer's heroes within radius XP, split evenly: hero victims hero_per_level * their level, units their xp field or unit_base + unit_per_tier * (tier - 1); neutral creeps creep_percent of that.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "table": {
+          "description": "Total XP needed for level 2, 3, ... (one entry per level above 1).",
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/positive_int" },
+          "minItems": 1
+        },
+        "radius": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "unit_base": { "$ref": "common.schema.json#/$defs/non_negative_int" },
+        "unit_per_tier": { "$ref": "common.schema.json#/$defs/non_negative_int" },
+        "hero_per_level": { "$ref": "common.schema.json#/$defs/non_negative_int" },
+        "creep_percent": { "$ref": "common.schema.json#/$defs/non_negative_int" }
+      }
+    },
+    "revive": {
+      "description": "Revive at an altar that produces this hero: (cost_percent + cost_per_level_percent * (level - 1))% of the hero cost, time + time_per_level * (level - 1) seconds.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cost_percent": { "$ref": "common.schema.json#/$defs/non_negative_int" },
+        "cost_per_level_percent": { "$ref": "common.schema.json#/$defs/non_negative_int" },
+        "time": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "time_per_level": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+      }
+    }
   }
 }

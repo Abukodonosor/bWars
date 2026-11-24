@@ -52,6 +52,12 @@ OVERLAY_SECTIONS = {
 }
 # Creeps and mercenaries belong to this faction; it has no faction file.
 NEUTRAL_FACTION = "neutral"
+# Ability effect types the sim runs (keep in sync with sim/data_loader.gd EFFECT_TYPES).
+EFFECT_TYPES = {
+    "damage", "heal", "dot", "stat_mod", "stun", "root", "summon", "spawn_eggs",
+    "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana",
+}
+STAT_MOD_STATS = {"damage", "armor", "speed", "attack_speed", "hp_regen", "mana_regen"}
 
 ANNOTATION_KEYWORDS = {"$schema", "$id", "$defs", "title", "description", "$comment"}
 SUPPORTED_KEYWORDS = ANNOTATION_KEYWORDS | {
@@ -412,6 +418,16 @@ class CrossRefChecker:
         aura = self.ref(ent, "aura", "ability", ent.obj["aura"])
         if aura and aura.obj.get("kind") != "aura":
             self.error(ent, f"aura: ability {aura.id!r} has kind {aura.obj.get('kind')!r}, expected 'aura'")
+        # The bar and the learn rules assume 3 regular abilities and the ultimate last.
+        for i, aid in enumerate(ent.obj["abilities"]):
+            ab = self.index["ability"].get(aid)
+            if ab is None:
+                continue
+            is_ult = bool(ab.obj.get("ultimate", False))
+            if i == len(ent.obj["abilities"]) - 1 and not is_ult:
+                self.error(ent, f"abilities: the last ability {aid!r} must be the ultimate (ultimate: true)")
+            elif i < len(ent.obj["abilities"]) - 1 and is_ult:
+                self.error(ent, f"abilities: ultimate {aid!r} must be listed last")
 
     def check_ability(self, ent: Entity) -> None:
         # These fields only mean something for one kind; elsewhere they signal a data mistake.
@@ -420,6 +436,16 @@ class CrossRefChecker:
             self.error(ent, f"target: only allowed for kind 'target', not {kind!r}")
         if "trigger" in ent.obj and kind != "passive":
             self.error(ent, f"trigger: only allowed for kind 'passive', not {kind!r}")
+        if ent.obj.get("autocast") and ent.obj.get("cast_time", 0) > 0:
+            self.error(ent, "autocast: autocast abilities must have no cast_time")
+        for i, eff in enumerate(ent.obj["effects"]):
+            etype = eff["type"]
+            if etype not in EFFECT_TYPES:
+                self.error(ent, f"effects[{i}]: unknown effect type {etype!r}")
+            if etype == "stat_mod" and eff.get("stat") not in STAT_MOD_STATS:
+                self.error(ent, f"effects[{i}]: stat_mod stat {eff.get('stat')!r} is not supported")
+            if etype in ("summon", "spawn_eggs"):
+                self.ref(ent, f"effects[{i}].unit", "unit", eff.get("unit"))
 
     def check_faction(self, ent: Entity) -> None:
         if ent.id == NEUTRAL_FACTION:
