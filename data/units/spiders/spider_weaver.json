@@ -5,15 +5,19 @@
   "tier": 1,
   "hp": 300,
   "armor": 1,
+  "armor_type": "light",
   "speed": 2.7,
   "attack": {
+    "kind": "ranged",
     "dmg": 14,
     "range": 5.0,
     "cooldown": 1.7,
-    "targets": [
-      "ground",
-      "air"
-    ]
+    "windup": 0.4,
+    "projectile_speed": 14.0,
+    "homing": true,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce"
   },
   "tags": [
     "ground",

@@ -5,14 +5,20 @@
   "tier": 1,
   "hp": 480,
   "armor": 2,
+  "armor_type": "medium",
   "speed": 2.9,
   "attack": {
+    "kind": "melee",
     "dmg": 22,
     "range": 0.9,
     "cooldown": 1.6,
-    "targets": [
-      "ground"
-    ]
+    "windup": 0.4,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite",
+    "bonus_vs": {
+      "ranged": 125
+    }
   },
   "tags": [
     "ground",

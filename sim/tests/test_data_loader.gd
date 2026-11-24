@@ -99,3 +99,44 @@ func test_reports_invalid_data() -> void:
 func test_missing_dir_is_an_error() -> void:
 	var data := DataLoader.load_dir("/nonexistent/bug-wars-data")
 	check(not data.is_valid(), "missing dir flagged")
+
+
+func test_legacy_attack_defaults() -> void:
+	var data := H.fixture_data()
+	var soldier = data.units["ant_soldier"]
+	check(not soldier.is_ranged(), "range 0.5 without kind: melee")
+	check_eq(soldier.damage_type, "bite", "melee default damage type")
+	check_eq(soldier.armor_type, "medium", "unit default armor type")
+	check_eq(soldier.attack_windup_ticks, 0, "no windup by default")
+	var spitter = data.units["ant_spitter"]
+	check(spitter.is_ranged(), "range 4.5 without kind: ranged")
+	check_eq(spitter.damage_type, "pierce", "ranged default damage type")
+	check_eq(spitter.projectile_speed, Fixed.speed_per_tick(DataLoader.DEFAULT_PROJECTILE_SPEED), "default projectile speed")
+	check(spitter.projectile_homing, "homing by default")
+	check(spitter.can_target_air() and spitter.can_target_ground(), "legacy targets list still read")
+	check_eq(data.buildings["ant_hive"].armor_type, "structure", "building default armor type")
+	check_eq(data.damage_percent("acid", "structure"), 100, "no table: 100%")
+
+
+func test_shipped_attack_fields() -> void:
+	var data := DataLoader.load_dir(DataLoader.default_data_dir())
+	check(data.is_valid(), "shipped data loads: %s" % [data.errors])
+	var spitter = data.units["ant_spitter"]
+	check(spitter.is_ranged(), "spitter is ranged")
+	check_eq(spitter.damage_type, "acid", "acid spit")
+	check(not spitter.projectile_homing, "lobbed: ballistic")
+	check_eq(spitter.attack_windup_ticks, Fixed.seconds_to_ticks(0.4), "windup seconds -> ticks")
+	check_eq(spitter.projectile_speed, Fixed.speed_per_tick(9.0), "projectile speed per tick")
+	check_eq(spitter.splash_radius, Fixed.from_float(0.6), "splash fixed-point")
+	check(spitter.can_target_air() and spitter.can_target_ground(), "anti-air via can_target_air")
+	check(not data.units["ant_soldier"].can_target_air(), "soldier ground only")
+	check_eq(data.units["spider_trapdoor"].bonus_vs, {"ranged": 125}, "bonus_vs percent")
+	check_eq(data.units["ant_rhino_beetle"].armor_type, "armored", "armor type")
+	check_eq(data.damage_percent("acid", "structure"), 150, "table: acid good vs buildings")
+	check_eq(data.damage_percent("pierce", "armored"), 60, "table: pierce weak vs armored")
+	# Every melee/ranged tag in data agrees with the attack kind.
+	for u in data.units.values():
+		if u.has_tag("ranged"):
+			check(u.is_ranged(), "%s tagged ranged" % u.id)
+		if u.has_tag("melee"):
+			check(not u.is_ranged(), "%s tagged melee" % u.id)
