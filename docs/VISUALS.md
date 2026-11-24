@@ -30,6 +30,36 @@ changes by more than 4%; refitting every frame resizes the cascades and makes
 shadows shimmer. Environment: sky ambient, ACES tonemap, glow, depth fog and a
 cool unshadowed fill light. Flyers keep their soft blob shadow.
 
+## Scaling to the hardware (presets, LOD, F10 overlay)
+
+`client/scripts/render_settings.gd` holds the preset table and the decision
+logic, all unit-tested headless (`client/tests/test_graphics.gd`,
+`client/tests/render_lod_test.gd`). Choices are Auto, Low, Medium, High and
+Ultra. Each preset sets shadow atlas and cascades, PCSS, SSAO/SSIL, glow,
+MSAA/FXAA, render scale with FSR (Low 67%, Medium 85%), mesh LOD, unit LOD
+distances, the animated-unit budget, unit shadow distance, particles and
+building lights.
+
+- **Auto:** starts from a GPU guess (Intel/integrated/software → low,
+  discrete → high), then measures p90 frame time for ~3 s after things
+  settle. It steps down below 50 fps and up above 95 fps, at most 3 steps,
+  and remembers where it settled.
+- **Persistence:** `user://settings.cfg` `[graphics] quality, overlay, auto_level`.
+  `BUGWARS_QUALITY` overrides it.
+- **Menu:** `scripts/graphics_options.gd` is a panel for the start/pause menu.
+- **Unit LOD** (`entity_views.gd`, re-ranked every 4 frames):
+  - On-screen units within the budget and `lod_full` metres animate fully,
+    up to `lod_half` at half rate.
+  - Farther units, or units over the budget, freeze and are drawn as a
+    pre-posed statue, one MultiMesh per type and team.
+  - Off-screen units stop processing. Unit shadows stop at `unit_shadows`.
+  - Selection rings are one MultiMesh per colour.
+- **F10 overlay:** FPS, frame ms, sim ms (timed between `views.snapshot()`
+  and `combat_fx.on_events()`, which bracket each sim step), draw calls,
+  triangles, units (animated/far), active quality.
+
+Real frame rates can only be judged in a window: use the F10 overlay.
+
 ## Model files
 
 One script per model, loaded lazily by `model_registry.gd` (API unchanged):
