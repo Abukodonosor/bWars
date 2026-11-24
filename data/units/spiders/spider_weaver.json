@@ -3,13 +3,15 @@
   "name": "Silk Weaver",
   "faction": "spiders",
   "tier": 1,
-  "hp": 300,
+  "hp": 150,
   "armor": 1,
-  "speed": 2.7,
+  "speed": 2.95,
+  "acceleration": 30,
+  "turn_rate": 1080,
   "attack": {
     "dmg": 14,
     "range": 5.0,
-    "cooldown": 1.7,
+    "cooldown": 1.35,
     "targets": [
       "ground",
       "air"

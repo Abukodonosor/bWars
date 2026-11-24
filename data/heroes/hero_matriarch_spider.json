@@ -10,14 +10,14 @@
   "supply": 4,
   "max_level": 10,
   "base_stats": {
-    "hp": 575,
+    "hp": 290,
     "mana": 330,
     "armor": 2,
-    "speed": 2.8,
+    "speed": 3.0,
     "attack": {
       "dmg": 26,
       "range": 4.0,
-      "cooldown": 1.8,
+      "cooldown": 1.45,
       "targets": [
         "ground",
         "air"
@@ -25,7 +25,7 @@
     }
   },
   "per_level": {
-    "hp": 60,
+    "hp": 30,
     "mana": 30,
     "dmg": 3,
     "armor": 0.4

@@ -3,13 +3,15 @@
   "name": "Widow",
   "faction": "spiders",
   "tier": 2,
-  "hp": 520,
+  "hp": 260,
   "armor": 1,
-  "speed": 2.8,
+  "speed": 3.0,
+  "acceleration": 30,
+  "turn_rate": 1080,
   "attack": {
     "dmg": 32,
     "range": 4.0,
-    "cooldown": 1.8,
+    "cooldown": 1.45,
     "targets": [
       "ground",
       "air"

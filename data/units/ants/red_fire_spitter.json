@@ -3,13 +3,15 @@
   "name": "Fire Spitter",
   "faction": "ants",
   "tier": 1,
-  "hp": 240,
+  "hp": 120,
   "armor": 0,
-  "speed": 2.8,
+  "speed": 3.0,
+  "acceleration": 45,
+  "turn_rate": 1440,
   "attack": {
     "dmg": 12,
     "range": 3.5,
-    "cooldown": 1.4,
+    "cooldown": 1.1,
     "targets": [
       "ground",
       "air"

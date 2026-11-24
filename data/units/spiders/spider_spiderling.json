@@ -3,13 +3,15 @@
   "name": "Spiderling",
   "faction": "spiders",
   "tier": 1,
-  "hp": 150,
+  "hp": 75,
   "armor": 0,
-  "speed": 2.5,
+  "speed": 2.85,
+  "acceleration": 45,
+  "turn_rate": 1440,
   "attack": {
     "dmg": 6,
     "range": 0.9,
-    "cooldown": 1.4,
+    "cooldown": 1.1,
     "targets": [
       "ground"
     ]
@@ -24,7 +26,7 @@
     "food": 60,
     "minerals": 0
   },
-  "build_time": 14,
+  "build_time": 13,
   "supply": 1,
   "abilities": [],
   "gather": {
@@ -33,7 +35,7 @@
       "minerals"
     ],
     "amount": 5,
-    "time": 2.0
+    "time": 1.5
   },
   "collision": {
     "radius": 0.4,

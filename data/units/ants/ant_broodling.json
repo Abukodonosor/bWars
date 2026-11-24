@@ -3,13 +3,15 @@
   "name": "Broodling",
   "faction": "ants",
   "tier": 1,
-  "hp": 150,
+  "hp": 75,
   "armor": 0,
-  "speed": 3.0,
+  "speed": 3.4,
+  "acceleration": 45,
+  "turn_rate": 1440,
   "attack": {
     "dmg": 8,
     "range": 0.9,
-    "cooldown": 1.0,
+    "cooldown": 0.8,
     "targets": [
       "ground"
     ]

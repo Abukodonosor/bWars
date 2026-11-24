@@ -6,7 +6,7 @@ factions feel different, not that they are balanced.
 
 ## Units and conventions
 - **Distances and speed** are in sim world units (a unit is about 0.5 radius, a building about 2.0), and speed is
-  in world units per second. This is WC3 scale divided by 100: speed 2.7 is "normal", melee range is
+  in world units per *game* second. This is WC3 scale divided by 100: speed 3.0 is "normal", melee range is
   0.9-1.5, ranged is 3.5-5.0, and ability radius is 2-9. The sim loader converts to fixed-point so the
   sim stays deterministic.
 - **Times** (`build_time`, mutation `time`, `cooldown`, `duration`) are in seconds; the sim converts to ticks.
@@ -16,6 +16,68 @@ factions feel different, not that they are balanced.
   Soldier really costs a Worker (50f) plus the mutation (40f/50m) = 90f/50m.
 - **Food vs minerals**: workers cost food only, buildings cost mostly minerals, and fighters cost both.
   Saturating minerals builds tech; saturating food makes more bodies. Both matter, so expanding is worth it.
+
+## Game speed and pace (v1, SC2 "Faster" feel)
+**Time base.** Every time in data (`build_time`, mutation `time`, `cooldown`, gather `time`) and every
+speed is in *game* seconds. The sim always steps 20 ticks per game second. The game speed setting only
+changes how fast game time runs against real time, using SC2's ratios:
+
+| setting | game s per real s | sim ticks per real s | real time of 60 game s |
+|---|---|---|---|
+| Slow | 0.8 | 16 | 75 s |
+| Normal | 1.0 | 20 | 60 s |
+| Fast | 1.2 | 24 | 50 s |
+| **Faster** (default) | 1.4 | 28 | 43 s |
+
+Because the sim never sees the setting, results, replays and lockstep hashes are identical at every speed.
+The client reads it from `user://settings.cfg` (`[game] speed="faster"`) or `--speed=`. In a networked match it
+is a match setting. Code: `sim/game_speed.gd`, `client/scripts/settings.gd`. All "real" numbers below are at Faster.
+
+**Targets and what the data does now.**
+- *Light units cross a small screen in a few seconds.* A screen is roughly 25-30 world units. Workers are 3.0
+  (4.2 real u/s, so about 6-7 s per screen), line fighters 3.0-3.15, the Runner raider 4.4 (6.2 real u/s, about
+  4.5 s), heavy T2 2.9-3.0, capitals 2.5-2.6 (3.5-3.6 real u/s: kitable but not crippled). These sit next to SC2's
+  game-time speeds (SCV 2.81, Marine 2.25, Zergling 2.95, Ultralisk 2.95), a little faster because our maps
+  are ~128 units across.
+- *Fighters reach contact fast.* Acceleration and turn rate are now per unit. Light units use 45 u/s² and
+  1440 °/s (top speed in under 0.1 s, so they feel instant like SC2). Medium units use 30 u/s² and 1080 °/s.
+  Capitals use 12 u/s² and 360 °/s, so their weight shows when they start, stop and turn.
+- *Fights resolve at SC2 pace, not WC3 pace.* Before this pass a Soldier duel took 38 game s (27 real s),
+  which is the WC3 feel. Now attack cooldowns are ×0.8 and unit/hero HP is ×0.5, so the same duel takes 15 game s
+  (11 real s). Other duels: Trapdoor vs Soldier 8 s, Spitter vs Spiderling 4 s, Widow vs Major 16 s,
+  Beetle vs Tarantula 34 s. Buildings keep their HP, so a 10-Soldier push razes a Hive in about 11 real s
+  (SC2: 10 Marines kill a CC in about 16 s). Every unit's DPS×eHP drops by the same factor (0.625), so
+  **relative balance (the power/cost² column) is unchanged**; only the clock moved.
+- *Production 15-60 real s for normal things.* Workers 12-13 game s (9 real s; an SCV is 12 real s).
+  T1 mutations 18-24 game s (13-17 real s), T2 28-32 (20-23 real s), capitals 70-75 (50-54 real s). Buildings
+  20-80 game s (14-57 real s), town halls 90-95 (64-68 real s, like an SC2 CC/Hatchery at 71 s).
+- *Economy.* Gather time is now 1.5 s, down from 2.0. One trip to a node about 8 units from the hive is
+  1.5 s + 2 × 8 / 3.0 ≈ 6.8 game s for 5 resources, about 44 per game minute per worker (31 per real
+  minute). That is the same order as an SC2 worker (about 40 minerals per real minute).
+- *Match length 10-15 real minutes.* Using the production times above and a 16-20 worker economy, a first
+  fighter wave is out around 2 real minutes, T2 around 5-6 minutes, and the first capital around 8-9 minutes.
+  A 1v1 that ends on a capital push therefore lands at about 10-13 minutes. This is an estimate, not
+  measured: the editor's skirmish AI does not play a full game yet. Re-check it once a 1v1 AI exists.
+
+| unit | speed (was) | accel / turn | cooldown (was) | hp (was) |
+|---|---|---|---|---|
+| ant_worker | 3.0 (2.7) | 45 / 1440 | 1.2 (1.5) | 60 (120) |
+| spider_spiderling | 2.85 (2.5) | 45 / 1440 | 1.1 (1.4) | 75 (150) |
+| ant_soldier | 3.15 (2.8) | 45 / 1440 | 0.95 (1.2) | 180 (360) |
+| ant_spitter | 3.0 (2.7) | 45 / 1440 | 1.3 (1.6) | 120 (240) |
+| red_fire_spitter | 3.0 (2.8) | 45 / 1440 | 1.1 (1.4) | 120 (240) |
+| yellow_runner | 4.4 (3.8) | 45 / 1440 | 0.8 (1.0) | 150 (300) |
+| ant_broodling / spider_hatchling | 3.4 / 3.3 (3.0 / 2.9) | 45 / 1440 | 0.8 / 0.95 | 75 / 60 |
+| ant_major | 2.9 (2.6) | 30 / 1080 | 1.2 (1.5) | 390 (780) |
+| spider_trapdoor | 3.15 (2.9) | 30 / 1080 | 1.3 (1.6) | 240 (480) |
+| spider_weaver | 2.95 (2.7) | 30 / 1080 | 1.35 (1.7) | 150 (300) |
+| spider_widow | 3.0 (2.8) | 30 / 1080 | 1.45 (1.8) | 260 (520) |
+| ant_rhino_beetle | 2.5 (2.2) | 12 / 360 | 2.0 (2.5) | 1100 (2200) |
+| spider_giant_tarantula | 2.6 (2.3) | 12 / 360 | 1.9 (2.4) | 1300 (2600) |
+| heroes (Queen / Matriarch) | 3.15 / 3.0 (2.9 / 2.8) | default | ×0.8 | ×0.5, per level ×0.5 |
+
+Yellow Ants' worker override follows the same scaling: hp 55 (was 105) and speed 3.3 (was 3.0), still faster and
+more fragile than the base worker.
 
 ## Supply
 `unit.supply` is the supply a unit uses, and `building.supply` is the cap a building provides. Every unit
@@ -46,8 +108,8 @@ sets it explicitly so the editor shows it.
 - **Feeder** (`ant_feeder`, `spider_feeder`): tier 1, 120 minerals, 30 s, requires the town hall. It is a
   second `dropoff` (put it next to far resource nodes), and it gives passive `income` every 60 s:
   ants +30 food, spiders +25 food.
-  - A worker on a nearby node brings in roughly 40-45 resources a minute (5 per trip, 2 s gather plus
-    the walk at speed 2.7). So a Feeder is worth about 2/3 of a worker, pays for itself in about 4 minutes,
+  - A worker on a nearby node brings in roughly 40-45 resources a game minute (5 per trip, 1.5 s gather
+    plus the walk at speed 3.0). So a Feeder is worth about 2/3 of a worker, pays for itself in about 4 minutes,
     and uses no supply.
   - It softens the mutation economy without replacing it: income lost by mutating a worker into a fighter
     can be partly bought back with minerals, but not fully. Keep Feeder income well below one worker's
@@ -135,49 +197,53 @@ Spider tech: Nest -> Silk Loom (-> Weaver), Ambush Burrow (-> Trapdoor), Shrine 
 `power/cost²` = DPS × eHP / total_cost². It is a crude Lanchester-style efficiency score that ignores
 range, abilities and splash.
 
+`time` is game seconds from scratch (worker plus mutations), with real seconds at Faster in brackets. Every
+score is 0.625× its v0 value (see "Game speed and pace"), so the comparisons below still hold.
+
 | variant | unit | T | food | min | time | DPS | eHP | power/cost² ×100 |
 |---|---|---|---|---|---|---|---|---|
-| ants | ant_worker | 1 | 50 | 0 | 12 | 3.3 | 120 | 16.0 |
-| ants | ant_soldier | 1 | 90 | 50 | 28 | 10.8 | 403 | 22.29 |
-| ants | ant_spitter | 1 | 90 | 70 | 30 | 9.4 | 240 | 8.79 |
-| ants | ant_major | 2 | 150 | 170 | 53 | 18.7 | 967 | 17.63 |
-| ants | ant_rhino_beetle | 3 | 250 | 350 | 72 | 28.0 | 2992 | 23.27 |
-| red_ants | ant_soldier | 1 | 90 | 50 | 28 | 12.5 | 403 | 25.71 |
-| red_ants | red_fire_spitter | 1 | 95 | 70 | 30 | 8.6 (+6 burn) | 240 | 7.56 |
-| yellow_ants | ant_worker | 1 | 50 | 0 | 12 | 3.3 | 105 | 14.0 |
-| yellow_ants | yellow_runner | 2 | 100 | 60 | 27 | 12.0 | 318 | 14.91 |
-| spiders | spider_spiderling | 1 | 60 | 0 | 14 | 4.3 | 150 | 17.86 |
-| spiders | spider_weaver | 1 | 110 | 70 | 34 | 8.2 | 318 | 8.08 |
-| spiders | spider_trapdoor | 1 | 120 | 80 | 36 | 13.8 | 538 | 18.48 |
-| spiders | spider_widow | 2 | 140 | 140 | 42 | 17.8 (+8 dot) | 551 | 12.5 |
-| spiders | spider_giant_tarantula | 3 | 280 | 380 | 79 | 33.3 | 3380 | 25.86 |
+| ants | ant_worker | 1 | 50 | 0 | 12 (9) | 4.2 | 60 | 10.00 |
+| ants | ant_soldier | 1 | 90 | 50 | 32 (23) | 13.7 | 202 | 14.08 |
+| ants | ant_spitter | 1 | 90 | 70 | 33 (24) | 11.5 | 120 | 5.41 |
+| ants | ant_major | 2 | 150 | 170 | 60 (43) | 23.3 | 484 | 11.02 |
+| ants | ant_rhino_beetle | 3 | 250 | 350 | 82 (59) | 35.0 | 1496 | 14.54 |
+| red_ants | ant_soldier | 1 | 90 | 50 | 32 (23) | 15.8 | 202 | 16.24 |
+| red_ants | red_fire_spitter | 1 | 95 | 70 | 33 (24) | 10.9 (+6 burn) | 120 | 4.81 |
+| yellow_ants | ant_worker | 1 | 50 | 0 | 12 (9) | 4.2 | 55 | 9.17 |
+| yellow_ants | yellow_runner | 2 | 100 | 60 | 30 (21) | 15.0 | 159 | 9.32 |
+| spiders | spider_spiderling | 1 | 60 | 0 | 13 (9) | 5.5 | 75 | 11.36 |
+| spiders | spider_weaver | 1 | 110 | 70 | 35 (25) | 10.4 | 159 | 5.09 |
+| spiders | spider_trapdoor | 1 | 120 | 80 | 37 (26) | 16.9 | 269 | 11.37 |
+| spiders | spider_widow | 2 | 140 | 140 | 45 (32) | 22.1 (+8 dot) | 276 | 7.76 |
+| spiders | spider_giant_tarantula | 3 | 280 | 380 | 88 (63) | 42.1 | 1690 | 16.34 |
 
-Heroes: Queen Ant has 650 hp and 14.1 DPS at L1 and 1280 hp and 30 DPS at L10. Matriarch Spider has
-575 hp and 14.4 DPS at L1 and 1115 hp and 29.4 DPS at L10.
+Heroes: Queen Ant has 325 hp and 17.8 DPS at L1 and 640 hp and 37.8 DPS at L10. Matriarch Spider has
+290 hp and 17.9 DPS at L1 and 560 hp and 36.6 DPS at L10.
 
 ## Reasoning
 - **Ranged units score low on purpose.** A ranged unit standing behind melee effectively adds 50-100%
-  to its value, and the score doesn't count that. Spitter and Weaver at 8-9 are about where they should be
-  next to a Soldier at 22. The Weaver's Web Shot slow is its real value.
+  to its value, and the score doesn't count that. Spitter and Weaver at about 5 are about where they should be
+  next to a Soldier at 14. The Weaver's Web Shot slow is its real value.
 - **Higher tiers buy power density, not efficiency.** The Major is less cost-efficient than the Soldier
-  (17.6 vs 22.3), but it packs more power into one body and one worker. That matters because every
+  (11.0 vs 14.1), but it packs more power into one body and one worker. That matters because every
   fighter used to be a worker, so a worker spent is income lost. This is the main mutation-economy
   trade-off. The Major mutates from a Soldier instead of a Worker, so upgrading doesn't cost a second worker.
 - **Capitals are the most efficient units in the table, but they are gated.** They need the whole T3
-  chain plus about 600-660 resources and more than 70 s of production. One Rhino Beetle or Tarantula
-  should beat about 4 T1 units of the same cost, and it is countered by kiting (speed 2.2-2.3).
-- **Ants vs Spiders.** Ant workers are cheaper and faster (50f/12s vs 60f/14s), so ants expand and replace
-  losses quicker. Spider units are fewer and tougher (Trapdoor 538 eHP vs Soldier 403 eHP) and get
+  chain plus about 600-660 resources and 82-88 game s of production (about a minute real). One Rhino Beetle or
+  Tarantula should beat about 4 T1 units of the same cost, and it is countered by kiting (speed 2.5-2.6 against
+  3.0+ for line units, and slow acceleration and turning).
+- **Ants vs Spiders.** Ant workers are cheaper and faster (50f/12s and speed 3.0 vs 60f/13s and 2.85), so ants
+  expand and replace losses quicker. Spider units are fewer and tougher (Trapdoor 269 eHP vs Soldier 202 eHP) and get
   ambush bonuses: Burrow doubles the first strike, Great Web reveals the area and hides allies, and
   Egg Sac hatches after a delay. Spider costs are about 15-25% higher per fighter to pay for that.
 - **Red Ants** lose the Venom Nest/Spitter and get the Ember Nest/Fire Spitter: shorter range (3.5 vs 4.5)
   with a 6 DPS burn that doesn't stack. They are better at forcing fights and worse at sieging from range.
   Soldiers get +2 damage. Overall they hit harder in the early game with a weaker late-game poke.
 - **Yellow Ants** have workers that carry 6 instead of 5, which is about +20% income per trip. Workers also
-  move faster (3.0) but are more fragile (105 hp). Yellow loses the Major caste. Its T2 is the Tunnel
-  Network with the Runner raider (3.8 speed), and the Beetle Pen requires the Tunnel Network instead.
+  move faster (3.3) but are more fragile (55 hp). Yellow loses the Major caste. Its T2 is the Tunnel
+  Network with the Runner raider (4.4 speed), and the Beetle Pen requires the Tunnel Network instead.
   The +20% income is the biggest balance risk in v0. If it is too strong, reduce `carry` back to 5 and
-  give a shorter `gather_time` (2.0 -> 1.8) instead.
+  give a shorter gather `time` (1.5 -> 1.35) instead.
 - **Heroes** cost 150f/300m. That is roughly 3-4 T1 fighters, the same ratio as WC3. Each hero has
   3 abilities with 3 levels each and an ultimate at level 6. Queen: summon, nuke plus armor shred,
   heal, and an army-wide frenzy ult. Her aura gives +1/2/3 armor. Matriarch: root that also grounds flyers

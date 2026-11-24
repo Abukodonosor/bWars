@@ -3,13 +3,15 @@
   "name": "Worker Ant",
   "faction": "ants",
   "tier": 1,
-  "hp": 120,
+  "hp": 60,
   "armor": 0,
-  "speed": 2.7,
+  "speed": 3.0,
+  "acceleration": 45,
+  "turn_rate": 1440,
   "attack": {
     "dmg": 5,
     "range": 0.9,
-    "cooldown": 1.5,
+    "cooldown": 1.2,
     "targets": [
       "ground"
     ]
@@ -34,7 +36,7 @@
       "minerals"
     ],
     "amount": 5,
-    "time": 2.0
+    "time": 1.5
   },
   "collision": {
     "radius": 0.35,

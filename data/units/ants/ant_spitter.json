@@ -3,13 +3,15 @@
   "name": "Spitter",
   "faction": "ants",
   "tier": 1,
-  "hp": 240,
+  "hp": 120,
   "armor": 0,
-  "speed": 2.7,
+  "speed": 3.0,
+  "acceleration": 45,
+  "turn_rate": 1440,
   "attack": {
     "dmg": 15,
     "range": 4.5,
-    "cooldown": 1.6,
+    "cooldown": 1.3,
     "targets": [
       "ground",
       "air"

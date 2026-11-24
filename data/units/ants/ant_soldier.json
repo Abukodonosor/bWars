@@ -3,13 +3,15 @@
   "name": "Soldier Ant",
   "faction": "ants",
   "tier": 1,
-  "hp": 360,
+  "hp": 180,
   "armor": 2,
-  "speed": 2.8,
+  "speed": 3.15,
+  "acceleration": 45,
+  "turn_rate": 1440,
   "attack": {
     "dmg": 13,
     "range": 0.9,
-    "cooldown": 1.2,
+    "cooldown": 0.95,
     "targets": [
       "ground"
     ]

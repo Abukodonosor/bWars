@@ -3,13 +3,15 @@
   "name": "Major Ant",
   "faction": "ants",
   "tier": 2,
-  "hp": 780,
+  "hp": 390,
   "armor": 4,
-  "speed": 2.6,
+  "speed": 2.9,
+  "acceleration": 30,
+  "turn_rate": 1080,
   "attack": {
     "dmg": 28,
     "range": 1.0,
-    "cooldown": 1.5,
+    "cooldown": 1.2,
     "targets": [
       "ground"
     ]
