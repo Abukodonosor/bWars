@@ -42,6 +42,12 @@ const DEFAULT_MAP := "../maps/twin_hollows.json"
 const AI_PLAYER := 1
 const MATCH_SEED := 1
 const GameSpeed = preload("res://sim/game_speed.gd")
+## Most sim time spent per rendered frame. If ticks take longer than this
+## (a huge battle on a slow machine), game time slows down for a moment
+## instead of the frame rate collapsing, like SC2 under load.
+const SIM_FRAME_BUDGET_USEC := 8000
+## Ticks of backlog kept when over budget; older backlog is dropped.
+const MAX_BACKLOG_TICKS := 3
 const Settings = preload("res://scripts/settings.gd")
 const LOCAL_PLAYER := 0
 const MAP_HALF := 60.0
@@ -259,14 +265,17 @@ func _process(delta: float) -> void:
 	if world.game_over:
 		delta = 0.0
 	_accumulator += delta
-	# Cap catch-up so a long hitch does not freeze the game simulating backlog.
+	# Fixed-rate sim, decoupled from rendering: step whole ticks out of the
+	# accumulator, but never spend more than the frame budget doing it.
+	var t0 := Time.get_ticks_usec()
 	var steps := 0
 	while _accumulator >= tick_seconds and steps < 5:
 		_step_sim()
 		_accumulator -= tick_seconds
 		steps += 1
-	if steps == 5:
-		_accumulator = 0.0
+		if Time.get_ticks_usec() - t0 > SIM_FRAME_BUDGET_USEC:
+			break
+	_accumulator = minf(_accumulator, tick_seconds * MAX_BACKLOG_TICKS)
 	selection.prune()
 	views.sync(_accumulator / tick_seconds, selection.ids)
 	order_lines.selected = selection.ids
