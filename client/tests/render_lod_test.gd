@@ -75,5 +75,16 @@ func _run() -> void:
 	gfx.call("set_quality", "ultra", false)
 	await d.frames(8)
 	_check(PerfStats.animated > 0 and Settings.current_level == "ultra", "ultra applied at runtime")
+	# Evolution in place (Agent K's hero forms change type_id): the model is
+	# swapped and the old form crumbles away.
+	var unit = w.get_entity(ids[0])
+	var before: Node3D = g.views.model_of(unit.id)
+	unit.type_id = "ant_soldier"
+	await d.frames(3)
+	var after: Node3D = g.views.model_of(unit.id)
+	_check(after != before and after.name.contains("AntSoldier"), "type change rebuilds the model (%s)" % after.name)
+	_check(is_instance_valid(before) and before.name == "Evolving", "the old form plays its transformation")
+	await d.frames(70)
+	_check(not is_instance_valid(before), "the old form is freed after fading")
 	print("render lod test: %s" % ("ok" if _fails == 0 else "%d failed" % _fails))
 	quit(0 if _fails == 0 else 1)

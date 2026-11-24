@@ -90,6 +90,8 @@ func on_events(events: Array[Dictionary]) -> void:
 						node.landed.connect(func() -> void: play_hit(t, a, 0.8, "ranged"))
 				else:
 					play_hit(t, a, 1.0, "melee")
+			"mutated":
+				views.mark_mutation(int(ev["from_id"]), int(ev["to_id"]))
 			"died":
 				var id := int(ev["id"])
 				cancel_windup(id)

@@ -18,6 +18,7 @@ const Fixed = preload("res://sim/fixed.gd")
 const ModelFactory = preload("res://scripts/model_factory.gd")
 const RenderSettings = preload("res://scripts/render_settings.gd")
 const PerfStats = preload("res://scripts/perf_stats.gd")
+const TransformFx = preload("res://scripts/models/transform_fx.gd")
 
 ## Unit LOD is re-ranked every this many frames (cheap enough, and LOD
 ## changes every few frames are not visible).
@@ -46,6 +47,10 @@ var _views: Dictionary = {}
 ## Ids the sim reported dead this step: their models play a death instead of
 ## vanishing (combat_fx marks them from "died" events).
 var _dying: Dictionary = {}
+## Mutations this step: old id -> new id. The old model crumbles while the
+## new one grows out of it (TransformFx) instead of popping.
+var _mutating: Dictionary = {}
+var _grow_in: Dictionary = {}
 var _last_sync_usec := 0
 ## Unit types of the factions in this match, pre-built one per frame so the
 ## first spawn of a type does not hitch (null = not collected yet).
@@ -108,6 +113,11 @@ func sync(alpha: float, selected: Array[int]) -> void:
 		if v.is_empty():
 			v = _create(e)
 			_views[e.id] = v
+			if _grow_in.has(e.id):
+				_grow_in.erase(e.id)
+				TransformFx.grow_in(v["model"])
+		elif v["type"] != e.type_id:
+			_swap_model(e, v)
 		var root: Node3D = v["root"]
 		var prev: Vector2i = _prev.get(e.id, e.position)
 		var target := to_3d(e.position)
@@ -365,6 +375,13 @@ static func sim_facing(e: Entity) -> Variant:
 	return atan2(-dir.x, -dir.y)
 
 
+## Marks a mutation this step (call before the next sync()): from_id's model
+## fades out, to_id's grows in.
+func mark_mutation(from_id: int, to_id: int) -> void:
+	_mutating[from_id] = to_id
+	_grow_in[to_id] = true
+
+
 ## Marks an entity as killed this step (call before the next sync()).
 func mark_dying(id: int) -> void:
 	_dying[id] = true
@@ -374,6 +391,11 @@ func _remove(id: int) -> void:
 	var v: Dictionary = _views[id]
 	_views.erase(id)
 	var root: Node3D = v["root"]
+	if _mutating.has(id):
+		_mutating.erase(id)
+		root.name = "Mutating_%d" % id
+		TransformFx.fade_out(root)
+		return
 	if not _dying.has(id):
 		root.queue_free()
 		return
@@ -441,7 +463,26 @@ func _create(e: Entity) -> Dictionary:
 	var anim := animated_model(model)
 	var rig: Node3D = anim if anim != null and anim.has_method("set_lod") else null
 	return {"root": root, "model": model, "height": ModelFactory.model_height(model), "radius": radius,
-		"ring_color": _ring_color(e), "rig": rig, "air": hover > 0.0}
+		"ring_color": _ring_color(e), "rig": rig, "air": hover > 0.0, "type": e.type_id}
+
+
+## The entity changed type in place (a hero evolving to its hybrid/apex
+## form): build the new model and play the transformation.
+func _swap_model(e: Entity, v: Dictionary) -> void:
+	var old: Node3D = v["model"]
+	var fresh := _create(e)
+	var new_root: Node3D = fresh["root"]
+	var new_model: Node3D = fresh["model"]
+	new_root.remove_child(new_model)
+	new_root.queue_free()
+	(v["root"] as Node3D).add_child(new_model)
+	v["model"] = new_model
+	v["rig"] = fresh["rig"]
+	v["height"] = fresh["height"]
+	v["radius"] = fresh["radius"]
+	v["type"] = e.type_id
+	old.name = "Evolving"
+	TransformFx.play(old, new_model)
 
 
 func _ring_color(e: Entity) -> Color:
