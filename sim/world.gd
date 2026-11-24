@@ -138,6 +138,19 @@ var _cy0 := PackedInt64Array()
 var _cr := PackedInt64Array()
 var _cl := PackedInt32Array()
 var _csleep := PackedByteArray()
+## Owner, max speed, velocity and state bits (1 moving, 2 idle) for soft
+## avoidance, and the avoidance push gathered for each unit (bit 4 = set).
+var _cown := PackedInt32Array()
+var _cspd := PackedInt64Array()
+var _cvx := PackedInt64Array()
+var _cvy := PackedInt64Array()
+var _cflag := PackedByteArray()
+var _csx := PackedInt64Array()
+var _csy := PackedInt64Array()
+## Candidate key ranges for one unit: the three rows of its 3x3 block.
+var _crange := PackedInt64Array()
+## Awake at the start of the pass (only awake units look for neighbours).
+var _cawake := PackedByteArray()
 ## Sorted (cell << 20 | index) keys: units grouped by layer and grid cell.
 var _ckeys := PackedInt64Array()
 var _gx0 := 0
@@ -1240,32 +1253,6 @@ static func _fdiv(a: int, b: int) -> int:
 	return a / b if a >= 0 else -((-a + b - 1) / b)
 
 
-## Soft avoidance, gathered by the collision pass for the next tick's
-## steering: units inside each other's margin push apart in proportion to
-## depth (except from idle friendlies, which get shoved aside instead), and
-## a unit walking into something standing still sidesteps it.
-func _avoid(u: Entity, n: Entity, off: Vector2i, d: int, depth: int, soft: int) -> void:
-	if not (n.owner == u.owner and _is_idle(n)):
-		_add_avoid(u, n, off, d, depth, soft)
-	if not (u.owner == n.owner and _is_idle(u)):
-		_add_avoid(n, u, -off, d, depth, soft)
-
-
-func _add_avoid(e: Entity, other: Entity, off: Vector2i, d: int, depth: int, soft: int) -> void:
-	var mag := e.speed * depth / soft
-	var push := Vector2i(off.x * mag / d, off.y * mag / d)
-	var v := e.velocity
-	if v != Vector2i.ZERO and not _is_moving(other) and v.x * -off.x + v.y * -off.y > 0:
-		var cross := off.x * v.y - off.y * v.x
-		var side := Vector2i(-off.y, off.x) if cross < 0 else Vector2i(off.y, -off.x)
-		push += Vector2i(side.x * (e.speed / 2) / d, side.y * (e.speed / 2) / d)
-	if e.sep_tick != tick:
-		e.sep_tick = tick
-		e.sep_push = push
-	else:
-		e.sep_push += push
-
-
 ## A fixed, id-derived direction for exactly stacked units (scale TRIG_ONE).
 static func _tiebreak_dir(a: int, b: int) -> Vector2i:
 	var ang := (a * 1237 + b * 2903) & (Fixed.ANGLE_FULL - 1)
@@ -1358,6 +1345,15 @@ func _resolve_collisions() -> void:
 	_cr.resize(_entities.size())
 	_cl.resize(_entities.size())
 	_csleep.resize(_entities.size())
+	_cown.resize(_entities.size())
+	_cspd.resize(_entities.size())
+	_cvx.resize(_entities.size())
+	_cvy.resize(_entities.size())
+	_cflag.resize(_entities.size())
+	_csx.resize(_entities.size())
+	_csy.resize(_entities.size())
+	_crange.resize(6)
+	_cawake.resize(_entities.size())
 	for u in _entities:
 		if u.kind != Entity.Kind.UNIT or not u.alive:
 			continue
@@ -1377,6 +1373,14 @@ func _resolve_collisions() -> void:
 		_cr[n] = u.radius
 		_cl[n] = u.cur_layer
 		_csleep[n] = 1 if asleep else 0
+		_cawake[n] = 0 if asleep else 1
+		_cown[n] = u.owner
+		_cspd[n] = u.speed
+		_cvx[n] = u.velocity.x
+		_cvy[n] = u.velocity.y
+		_cflag[n] = (1 if _is_moving(u) else 0) | (2 if _is_idle(u) else 0)
+		_csx[n] = 0
+		_csy[n] = 0
 		max_r = maxi(max_r, u.radius)
 		lo_x = mini(lo_x, p.x)
 		lo_y = mini(lo_y, p.y)
@@ -1402,30 +1406,63 @@ func _resolve_collisions() -> void:
 		var cy := (_cy[i] - lo_y) / _gc
 		_ckeys[i] = (((_cl[i] * _gh + cy) * _gw + cx) << 20) | i
 	_ckeys.sort()
+	var keys := _ckeys
+	var rng := _crange
+	var awake := _cawake
+	var cur_cell := -1
 	for k in n:
-		var key := _ckeys[k]
+		var key := keys[k]
 		var i := key & 0xFFFFF
+		# Sleepers never look; awake units look at their whole 3x3 block.
+		# A pair of awake units is handled by the lower index, a sleeper by
+		# the awake unit next to it, so every pair is visited once.
+		if awake[i] == 0:
+			continue
 		var c := key >> 20
-		var cx := c % _gw
-		var cy := (c / _gw) % _gh
-		# Rest of the own cell, then the forward cells E, SW, S, SE.
-		var j := k + 1
-		while j < n and (_ckeys[j] >> 20) == c:
-			_pair(i, _ckeys[j] & 0xFFFFF)
-			j += 1
-		if cx + 1 < _gw:
-			_pair_cell(i, c + 1)
-		if cy + 1 < _gh:
-			var below := c + _gw
-			if cx > 0:
-				_pair_cell(i, below - 1)
-			_pair_cell(i, below)
-			if cx + 1 < _gw:
-				_pair_cell(i, below + 1)
+		if c != cur_cell:
+			# Three rows of the block, each a contiguous key range (found
+			# once per cell by binary search on the sorted keys).
+			cur_cell = c
+			var cx := c % _gw
+			var cy := (c / _gw) % _gh
+			var left := 1 if cx > 0 else 0
+			var right := 2 if cx + 1 < _gw else 1
+			for row in 3:
+				var y := cy - 1 + row
+				if y < 0 or y >= _gh:
+					rng[row * 2] = 0
+					rng[row * 2 + 1] = 0
+				else:
+					var mid := c + (row - 1) * _gw
+					rng[row * 2] = keys.bsearch((mid - left) << 20)
+					rng[row * 2 + 1] = keys.bsearch((mid + right) << 20)
+		var ri := _cr[i]
+		for q in range(0, 6, 2):
+			var t := rng[q]
+			var t_end := rng[q + 1]
+			while t < t_end:
+				var j := keys[t] & 0xFFFFF
+				t += 1
+				if j == i or awake[j] == 1 and j < i:
+					continue
+				var reach := ri + _cr[j]
+				var soft := reach + SEP_MARGIN
+				var ox := _cx[i] - _cx[j]
+				if ox >= soft or ox <= -soft:
+					continue
+				var oy := _cy[i] - _cy[j]
+				if oy >= soft or oy <= -soft:
+					continue
+				var dd := ox * ox + oy * oy
+				if dd < soft * soft:
+					_pair(i, j, ox, oy, dd, reach, soft)
 	# Write back, walk out of footprints, and decide who sleeps next tick.
 	for i in n:
 		var u := _cu[i]
 		u.position = Vector2i(_cx[i], _cy[i])
+		if _cflag[i] & 4:
+			u.sep_push = Vector2i(_csx[i], _csy[i])
+			u.sep_tick = tick
 		if not u.air and (_csleep[i] == 0 or u.position.x != _cx0[i] or u.position.y != _cy0[i]):
 			_walk_out(u)
 		# Only a check that changed nothing lets the unit sleep; if it was
@@ -1434,27 +1471,9 @@ func _resolve_collisions() -> void:
 			u.last_pos = u.position
 
 
-func _pair_cell(i: int, c: int) -> void:
-	var k := _ckeys.bsearch(c << 20)
-	var end := _ckeys.bsearch((c + 1) << 20)
-	while k < end:
-		_pair(i, _ckeys[k] & 0xFFFFF)
-		k += 1
-
-
-## One pair: soft avoidance inside the margin, push-out on overlap.
-func _pair(i: int, j: int) -> void:
-	if _csleep[i] == 1 and _csleep[j] == 1:
-		return
-	var ox := _cx[i] - _cx[j]
-	var oy := _cy[i] - _cy[j]
-	var reach := _cr[i] + _cr[j]
-	var soft := reach + SEP_MARGIN
-	if ox >= soft or ox <= -soft or oy >= soft or oy <= -soft:
-		return
-	var dd := ox * ox + oy * oy
-	if dd >= soft * soft:
-		return
+## One pair within the soft margin: avoidance push, and push-out when
+## they overlap. (ox, oy) points from j to i.
+func _pair(i: int, j: int, ox: int, oy: int, dd: int, reach: int, soft: int) -> void:
 	var u := _cu[i]
 	var m := _cu[j]
 	var off := Vector2i(ox, oy)
@@ -1465,7 +1484,14 @@ func _pair(i: int, j: int) -> void:
 		if u.id > m.id:
 			off = -off
 		d = Fixed.TRIG_ONE
-	_avoid(u, m, off, d, soft - root, soft)
+	# Soft avoidance for next tick's steering (see _avoid_c).
+	var depth := soft - root
+	if not (_cown[j] == _cown[i] and _cflag[j] & 2):
+		_avoid_c(i, j, off.x, off.y, d, depth, soft)
+	if not (_cown[i] == _cown[j] and _cflag[i] & 2):
+		_avoid_c(j, i, -off.x, -off.y, d, depth, soft)
+	_csleep[i] = 0
+	_csleep[j] = 0
 	if root >= reach:
 		return
 	# +1: integer rounding must never leave a sliver of overlap.
@@ -1493,9 +1519,29 @@ func _pair(i: int, j: int) -> void:
 		_shove_c(i, got_n - want_n)
 	elif mu > 0 and got_u != want_u and m.pushable:
 		_shove_c(j, got_u - want_u)
-	# Both checked this pass: neither is asleep any more.
-	_csleep[i] = 0
-	_csleep[j] = 0
+
+
+## Soft avoidance for packed unit e, away from `other`: in proportion to how
+## deep the margin is entered, plus a sidestep when walking into something
+## that stands still. Gathered here, steered with next tick.
+func _avoid_c(e: int, other: int, offx: int, offy: int, d: int, depth: int, soft: int) -> void:
+	var spd := _cspd[e]
+	var mag := spd * depth / soft
+	var px := offx * mag / d
+	var py := offy * mag / d
+	var vx := _cvx[e]
+	var vy := _cvy[e]
+	if (vx != 0 or vy != 0) and not (_cflag[other] & 1) and vx * -offx + vy * -offy > 0:
+		var half := spd / 2
+		if offx * vy - offy * vx < 0:
+			px += -offy * half / d
+			py += offx * half / d
+		else:
+			px += offy * half / d
+			py += -offx * half / d
+	_csx[e] += px
+	_csy[e] += py
+	_cflag[e] |= 4
 
 
 ## Extra sideways nudge for an idle unit shoved by a moving one, so it steps
