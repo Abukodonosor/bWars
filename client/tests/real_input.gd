@@ -5,8 +5,10 @@
 ## Screen targets are computed from world positions with the game's camera,
 ## then mapped through the root viewport's stretch transform, so the tests
 ## also cover a window that is not 1600x900.
-## Needs a real window (no --headless): headless has no window to deliver
-## parsed events to.
+## Under --headless there is no window to deliver parsed events, so the same
+## events go through root.push_input (viewport pipeline: GUI -> _input ->
+## _unhandled_input) instead. Run headless unless you are at the machine:
+## a visible window grabs the desktop's mouse and keyboard.
 extends RefCounted
 
 const Entity = preload("res://sim/entity.gd")
@@ -67,7 +69,8 @@ func wait_until(cond: Callable, seconds: float) -> bool:
 
 ## Viewport (game/GUI) coordinates -> window pixels, as the OS reports them.
 func to_window(p: Vector2) -> Vector2:
-	return tree.root.get_final_transform() * p
+	# push_input (headless) takes viewport coordinates directly.
+	return p if headless else tree.root.get_final_transform() * p
 
 
 func world_to_screen(p: Vector3) -> Vector2:
@@ -100,6 +103,19 @@ func on_open_ground(p: Vector2) -> bool:
 
 # --- Events ---
 
+var headless := DisplayServer.get_name() == "headless"
+
+
+func _send(e: InputEvent) -> void:
+	if headless:
+		# Without an OS pointer the GUI only hovers/clicks where the mouse is.
+		if e is InputEventMouse:
+			tree.root.warp_mouse(e.position)
+		tree.root.push_input(e, true)
+	else:
+		Input.parse_input_event(e)
+
+
 func move_mouse(p: Vector2) -> void:
 	var e := InputEventMouseMotion.new()
 	var w := to_window(p)
@@ -109,7 +125,7 @@ func move_mouse(p: Vector2) -> void:
 	e.button_mask = _buttons
 	_mouse = w
 	e.device = INJECTED_DEVICE
-	Input.parse_input_event(e)
+	_send(e)
 
 
 func _button(p: Vector2, button: MouseButton, pressed: bool, shift := false, ctrl := false, double := false) -> void:
@@ -126,7 +142,7 @@ func _button(p: Vector2, button: MouseButton, pressed: bool, shift := false, ctr
 	_buttons = (_buttons | bit) if pressed else (_buttons & ~bit)
 	e.button_mask = _buttons
 	e.device = INJECTED_DEVICE
-	Input.parse_input_event(e)
+	_send(e)
 
 
 func click(p: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT, shift := false, ctrl := false) -> void:
@@ -185,8 +201,9 @@ func key(code: Key, shift := false, ctrl := false) -> void:
 		e.shift_pressed = shift
 		e.ctrl_pressed = ctrl
 		e.device = INJECTED_DEVICE
-		Input.parse_input_event(e)
+		_send(e)
 		await frames(2)
+	await settle()
 
 
 ## Centre of the command card slot with this action (and arg), or null.
@@ -204,7 +221,10 @@ func card_hotkey(action: String, arg: String = "") -> String:
 	return ""
 
 
+## Saves the frame to shot_dir (windowed runs only; headless renders nothing).
 func screenshot(name: String) -> String:
+	if headless:
+		return ""
 	await RenderingServer.frame_post_draw
 	var path := shot_dir.path_join(name + ".png")
 	tree.root.get_texture().get_image().save_png(path)
@@ -244,8 +264,8 @@ func nearest_of(owner: int, kind: Entity.Kind, from: Vector3, type_id := "") -> 
 ## Order markers (expanding rings) currently shown, as their colours.
 func marker_colors() -> Array[Color]:
 	var out: Array[Color] = []
-	for c in game.get_children():
-		if str(c.name).begins_with("OrderMarker"):
+	for c in tree.get_nodes_in_group(&"order_markers"):
+		if true:
 			out.append(c.get_meta("color"))
 	return out
 

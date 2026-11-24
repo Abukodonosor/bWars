@@ -3,7 +3,8 @@
 ## resources -> train workers -> build a house and a Chitin Forge -> mutate
 ## workers into soldiers -> attack the AI base. Logs what happens with game
 ## times and saves screenshots to /tmp/bugwars/play_*.png.
-##   godot --path client -s res://tests/playthrough.gd
+##   godot --headless --path client -s res://tests/playthrough.gd   (no window)
+##   godot --path client -s res://tests/playthrough.gd   (at the machine, with screenshots)
 ## Exits 0 if every milestone was reached, 1 otherwise.
 extends SceneTree
 
@@ -41,12 +42,20 @@ func milestone(ok: bool, msg: String) -> void:
 func _run() -> void:
 	d = RealInput.new(self)
 	change_scene_to_file("res://scenes/start_menu.tscn")
-	await d.frames(5)
+	# Scene changes are deferred and a cold load can take a while.
+	await d.wait_until(func() -> bool: return current_scene != null and current_scene.has_method("start_match"), 10.0)
 	await d.click(current_scene.start_button.get_global_rect().get_center())
-	await d.frames(10)
+	await d.wait_until(func() -> bool: return current_scene != null and current_scene.get("world") != null, 10.0)
+	await d.frames(5)
 	g = current_scene
 	d.game = g
 	w = g.world
+	# Every refusal the player would see as a red notice goes in the log too.
+	process_frame.connect(func() -> void:
+		if is_instance_valid(g):
+			for ev in w.events:
+				if ev["type"] == "rejected" and ev.get("player", -1) == 0:
+					log_step("refused: %s (%s)" % [ev["reason"], ev["command"]]))
 	await d.wait(0.5)
 	g.camera_rig.edge_pan_enabled = false
 	log_step("match started: %s" % g.hud.last_message())
@@ -99,6 +108,7 @@ func _run() -> void:
 	await d.wait_until(func() -> bool: return w.players[0]["minerals"] < 100, 30.0)
 	await d.wait_until(func() -> bool: return w.players[0]["minerals"] >= 140, 120.0)
 	Engine.time_scale = 1.0
+	_trace_builder("ant_fungus_garden")
 	milestone(await _build("ant_chitin_forge", hive_p + Vector3(7, 0, 6)), "worker sent to build a Chitin Forge")
 	Engine.time_scale = SPEED
 	var forge_done := await d.wait_until(func() -> bool:
@@ -196,8 +206,9 @@ func _nearest_resource(kind: String, from: Vector3) -> Entity:
 func _build(building: String, near: Vector3) -> bool:
 	await d.look_at(near)
 	var builder := -1
+	# Take a gatherer, never the worker still building the last structure.
 	for id in d.ids_of(0, "ant_worker"):
-		if d.on_open_ground(d.screen_of(id)):
+		if w.get_entity(id).order == Entity.Order.GATHER and d.on_open_ground(d.screen_of(id)):
 			builder = await d.select_one(id)
 			if builder >= 0 and w.get_entity(builder).type_id == "ant_worker":
 				break
@@ -215,7 +226,23 @@ func _build(building: String, near: Vector3) -> bool:
 	await d.frames(3)
 	await d.click(d.screen_of_ground(site.x, site.z))
 	log_step("placed %s (hotkey %s) at %.0f,%.0f" % [building, k, site.x, site.z])
+	_builders[building] = builder
 	return w.get_entity(builder).order == Entity.Order.BUILD
+
+
+var _builders := {}
+
+
+func _trace_builder(building: String) -> void:
+	var b: Entity = w.get_entity(_builders.get(building, -1))
+	if b == null:
+		log_step("%s builder is gone" % building)
+	else:
+		log_step("%s builder %d: order %d at %s, target %s/%d, type %s, hidden %s" % [building, b.id, b.order, d.pos3(b.id),
+			b.target_pos, b.target_id, b.build_type, b.hidden])
+	var site: Entity = d.first_of(0, Entity.Kind.BUILDING, building)
+	if site != null:
+		log_step("%s site %d: constructing %s progress %d/%d" % [building, site.id, site.constructing, site.build_progress, site.build_total])
 
 
 func _enemy_units_near(p: Vector3, r: float) -> int:

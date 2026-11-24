@@ -5,9 +5,10 @@
 ## arrived, resources went up, a building stands, a soldier came out of the
 ## forge, the enemy took damage), not just that an order was queued.
 ##
-##   godot --path client -s res://tests/real_input_test.gd
-##   BUGWARS_WINDOW=2400x1350 godot ...   (scaled window: stretch transform)
-## Not headless: parsed input needs a window. Screenshots go to /tmp/bugwars.
+##   godot --headless --path client -s res://tests/real_input_test.gd   (CI, no window)
+##   godot --path client -s res://tests/real_input_test.gd   (at the machine: real window + screenshots)
+##   BUGWARS_WINDOW=2400x1350 godot --path client ...   (scaled window: stretch transform)
+## Windowed runs grab the desktop mouse/keyboard; screenshots go to /tmp/bugwars.
 ## Exits 0 when every check passes, 1 otherwise.
 extends SceneTree
 
@@ -59,7 +60,8 @@ func _run() -> void:
 
 	# --- Start menu ---
 	change_scene_to_file("res://scenes/start_menu.tscn")
-	await d.frames(5)
+	# Scene changes are deferred and a cold load can take a while.
+	await d.wait_until(func() -> bool: return current_scene != null and current_scene.has_method("start_match"), 10.0)
 	var menu := current_scene
 	check(menu != null and menu.has_method("start_match"), "the start menu opens")
 	check(menu.maps.any(func(m: Dictionary) -> bool: return m["label"] == "Twin Hollows"), "map chooser lists maps/*.json")
@@ -70,7 +72,8 @@ func _run() -> void:
 	await d.click(menu.sandbox_check.get_global_rect().get_center())
 	check(menu.sandbox_check.button_pressed, "clicking Sandbox ticks it")
 	await d.click(menu.start_button.get_global_rect().get_center())
-	await d.frames(10)
+	await d.wait_until(func() -> bool: return current_scene != null and current_scene.get("world") != null, 10.0)
+	await d.frames(5)
 	g = current_scene
 	check(g != null and g.get("world") != null, "Start opens the match")
 	if g == null or g.get("world") == null:
@@ -92,8 +95,22 @@ func _run() -> void:
 	await d.wait(1.0)
 	check(g.camera_rig.position.distance_to(rig_start) < 0.3, "camera does not drift on launch (moved %.2f)" %
 		g.camera_rig.position.distance_to(rig_start))
+	# A window opening under a cursor near the bottom edge gets motion events
+	# there; that alone must not scroll (it used to slide the base off screen).
+	var vp := root.get_visible_rect().size
+	var edge_spot := Vector2(vp.x * 0.3, vp.y - 4)
+	g.camera_rig._mouse_seen = false
+	rig_start = g.camera_rig.position
+	for i in 3:
+		d.move_mouse(edge_spot + Vector2(i, 0))
+		await d.frames(2)
+	await d.wait(0.6)
+	check(g.camera_rig.position.distance_to(rig_start) < 0.3, "cursor resting on the edge at launch does not scroll")
+	g.camera_rig.focus(rig_start)
 	# From here the desktop's real cursor must not interfere with scripted input.
 	g.camera_rig.edge_pan_enabled = false
+	d.move_mouse(vp / 2.0)
+	await d.frames(3)
 	var workers := d.ids_of(0, "ant_worker")
 	check(workers.size() == 5, "5 workers to start (got %d)" % workers.size())
 	check(workers.all(func(id: int) -> bool: return d.on_open_ground(d.screen_of(id))),
