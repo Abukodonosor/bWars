@@ -80,7 +80,14 @@ map:      size, tiles, resource_nodes, start_locations, triggers[], doodads
   F9 in the client draws the collision shapes.
 - `sim/collision_def.gd` is the one reader of the collision data block
   (sim, editor and client all use it).
-- Benchmark: `godot --headless --path client -s res://sim/tests/bench_movement.gd -- units=400 ticks=600`.
+- Game speed (Slow/Normal/Fast/Faster, default Faster) only scales real time per tick; the sim keeps
+  20 ticks per game second (`sim/game_speed.gd`, `client/scripts/settings.gd`, see BALANCE_NOTES).
+  The client steps the sim from an accumulator with an 8 ms per-frame budget, so a heavy tick slows
+  game time briefly instead of the frame rate.
+- Performance: collisions run over packed arrays bucketed by one sort per tick; units that have not
+  moved or been pushed sleep; target scans search nearest-first and skip owners out of reach.
+- Benchmarks (headless): `godot --headless --path client -s res://sim/tests/bench_sim.gd -- units=400`
+  (scenes move, battle, economy, idle; wall and CPU ms per tick) and `bench_movement.gd`.
 
 ## Editor (3 tools, shared data model)
 1. Map editor: terrain brush, place resource nodes, start spots, neutral creeps, triggers.
