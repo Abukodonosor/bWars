@@ -38,6 +38,16 @@ class UnitDef:
 	var gather_ticks: int = 0
 	## Resource ids this unit may gather; empty means any.
 	var gather_resources: Array[String] = []
+	var tier: int = 1
+	## Mana pool and regen in milli-mana per tick (abilities.gd keeps mana in milli).
+	var mana: int = 0
+	var mana_regen_milli: int = 0
+	## HP regen in milli-hp per tick.
+	var hp_regen_milli: int = 0
+	## Ability ids (unit abilities are always known at level 1; heroes learn theirs).
+	var abilities: Array[String] = []
+	## XP a hero earns for killing this unit; -1 = derive from tier (HeroDef rules).
+	var xp_bounty: int = -1
 
 	func has_tag(tag: String) -> bool:
 		return tags.has(tag)
@@ -95,6 +105,137 @@ class MutationDef:
 	var ticks: int
 
 
+## One effect of an ability, normalised to sim units. Level scaling: a value
+## at ability level L is base + per_level * (L - 1).
+class EffectDef:
+	var type: String
+	## Who it hits: "enemy" | "ally" | "self" | "any".
+	var affects: String = "enemy"
+	var amount: int = 0
+	var amount_per_level: int = 0
+	var duration_ticks: int = 0
+	var duration_per_level_ticks: int = 0
+	## stat_mod: "damage" | "armor" | "speed" | "attack_speed" | "hp_regen" | "mana_regen".
+	var stat: String = ""
+	## Multiplier in percent (100 = unchanged).
+	var mul_pct: int = 100
+	var mul_per_level_pct: int = 0
+	## Flat add in milli (armor 1 = 1000, regen 1 hp/s = 1000).
+	var add_milli: int = 0
+	var add_per_level_milli: int = 0
+	## dot: damage per tick in milli-hp.
+	var dps_milli_per_tick: int = 0
+	var dps_per_level_milli_per_tick: int = 0
+	## summon / spawn_eggs
+	var unit: String = ""
+	var count: int = 0
+	var count_per_level: int = 0
+	## spawn_eggs: hatch delay; summon: life time (0 = permanent).
+	var delay_ticks: int = 0
+	var life_ticks: int = 0
+	## knockback: fixed-point distance.
+	var distance: int = 0
+	## Same buff from the same ability refreshes unless stacks (up to max_stacks).
+	var stacks := false
+	var max_stacks: int = 1
+	## Effect only applies once the ability has at least this level.
+	var min_level: int = 1
+	## Re-applied every channel interval while channelling (else once at cast).
+	var channel := false
+
+	func at(base: int, per_level: int, level: int) -> int:
+		return base + per_level * (level - 1)
+
+
+class AbilityDef:
+	var id: String
+	var name: String
+	## "target" | "aura" | "passive"
+	var kind: String
+	## kind target: "unit" | "point" | "self".
+	var target: String = ""
+	var target_filter: Array[String] = []
+	var trigger: String = ""
+	var toggle := false
+	var ultimate := false
+	## The client may switch autocast on (WC3 right-click).
+	var autocast := false
+	var max_level: int = 1
+	var cooldown_ticks: int = 0
+	var cooldown_per_level_ticks: int = 0
+	var mana: int = 0
+	var mana_per_level: int = 0
+	## Resource cost per cast (e.g. eggs cost food).
+	var cost: Dictionary = {}
+	## Fixed-point.
+	var range: int = 0
+	var radius: int = 0
+	## Windup before the effect lands; a new order during it cancels the cast for free.
+	var cast_ticks: int = 0
+	var channel_ticks: int = 0
+	var channel_interval_ticks: int = 0
+	var effects: Array[EffectDef] = []
+
+	func is_aura() -> bool:
+		return kind == "aura"
+
+	func is_passive() -> bool:
+		return kind == "passive"
+
+	func needs_unit() -> bool:
+		return kind == "target" and target == "unit"
+
+	func needs_point() -> bool:
+		return kind == "target" and target == "point"
+
+	func mana_at(level: int) -> int:
+		return maxi(0, mana + mana_per_level * (level - 1))
+
+	func cooldown_at(level: int) -> int:
+		return maxi(0, cooldown_ticks + cooldown_per_level_ticks * (level - 1))
+
+
+## Hero progression. The hero itself is also a UnitDef (same id, tag "hero")
+## built from base_stats, so training, combat, selection and models treat it
+## like any unit; this holds what only heroes have.
+class HeroDef:
+	var id: String
+	var faction: String
+	## 3 regular abilities then the ultimate.
+	var abilities: Array[String] = []
+	var aura: String = ""
+	var max_level: int = 6
+	## Hero level needed for the ultimate; regular ability rank n needs 1 + step * (n - 1).
+	var ultimate_level: int = 6
+	var ability_level_step: int = 2
+	## Growth per level above 1 (hp, mana whole; armor, dmg in milli).
+	var hp_per_level: int = 0
+	var mana_per_level: int = 0
+	var dmg_per_level_milli: int = 0
+	var armor_per_level_milli: int = 0
+	var speed_per_level: int = 0
+	## Total XP needed for level i + 2 (index 0 = level 2).
+	var xp_table: Array[int] = []
+	## Fixed-point radius in which heroes share kill XP.
+	var xp_radius: int = 0
+	var xp_unit_base: int = 10
+	var xp_unit_per_tier: int = 15
+	var xp_hero_per_level: int = 100
+	## Neutral creep kills give this percent of the normal XP.
+	var xp_creep_pct: int = 100
+	## Revive at an altar: percent of the hero cost and time, growing per level.
+	var revive_cost_pct: int = 40
+	var revive_cost_per_level_pct: int = 10
+	var revive_ticks: int = 0
+	var revive_per_level_ticks: int = 0
+
+	func xp_for_level(level: int) -> int:
+		if level <= 1:
+			return 0
+		var i := mini(level - 2, xp_table.size() - 1)
+		return xp_table[i] if i >= 0 else 0
+
+
 ## What a player starts a match with. Read from the faction file's "start".
 class FactionDef:
 	var id: String
@@ -104,6 +245,8 @@ class FactionDef:
 	var start_buildings: Array[String] = []
 	## [{"id": unit_id, "count": n}, ...]
 	var start_units: Array[Dictionary] = []
+	## Heroes a player of this faction may own at once (alive or dead).
+	var max_heroes: int = 1
 
 
 ## Building tag that marks a resource drop-off (hive, nest).
@@ -119,18 +262,24 @@ const TAG_BURROW := "burrow"
 ## Building tag: cannot be targeted or damaged (map structures such as
 ## neutral tunnel entrances).
 const TAG_INVULNERABLE := "invulnerable"
+## Unit tag set on heroes (added by the loader).
+const TAG_HERO := "hero"
+## Building tag: heroes are trained and revived here.
+const TAG_ALTAR := "altar"
 
 var units: Dictionary = {}       # id -> UnitDef
 var buildings: Dictionary = {}   # id -> BuildingDef
 var mutations: Dictionary = {}   # id -> MutationDef
 var factions: Dictionary = {}    # id -> FactionDef
+var abilities: Dictionary = {}   # id -> AbilityDef
+var heroes: Dictionary = {}      # id -> HeroDef (each also in units)
 ## Content id -> Array of species ids whose "add" list holds it. Anything in
 ## here is excluded from the base faction (schema rule).
 var species_only: Dictionary = {}
 var species: Dictionary = {}      # id -> faction id
 ## Load/validation problems. A non-empty list means the data must not be used.
 var errors: Array[String] = []
-## Files skipped because their type is not simulated yet (heroes, maps, ...).
+## Files skipped because their type is not simulated yet (maps, ...).
 var skipped: Array[String] = []
 
 

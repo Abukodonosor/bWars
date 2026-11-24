@@ -3,7 +3,8 @@
 ## Follows the data conventions in schema/ (Agent A): a file's type comes from
 ## its nearest ancestor folder (units/, buildings/, mutations/, heroes/, ...),
 ## and a file holds one object or an array of objects. Types the sim does not
-## run yet (heroes, abilities, factions, species, maps) are recorded as skipped.
+## run yet (maps) are recorded as skipped. Heroes load twice: as a UnitDef
+## (tag "hero", stats from base_stats) and as a HeroDef (growth, XP, revive).
 ## Schema validation is tools/validate.py's job; this loader only checks what
 ## the sim itself depends on.
 ## Files are read in sorted path order so load results never depend on the
@@ -18,8 +19,8 @@ const _CATEGORY_BY_DIR := {
 	"units": "unit",
 	"buildings": "building",
 	"mutations": "mutation",
-	"heroes": "",
-	"abilities": "",
+	"heroes": "hero",
+	"abilities": "ability",
 	"factions": "faction",
 	"species": "species",
 	"maps": "",
@@ -35,6 +36,15 @@ const DEFAULT_GATHER_TIME := 1.0
 const DEFAULT_FLIGHT_HEIGHT := 2.5
 ## Acquire range when a unit has no "sight" (world units).
 const DEFAULT_SIGHT := 8.0
+## Heroes are bigger than line units unless data says otherwise.
+const DEFAULT_HERO_RADIUS := 0.8
+## WC3-like hero XP curve: total XP for levels 2..6.
+const DEFAULT_XP_TABLE: Array[int] = [200, 500, 900, 1400, 2000]
+const DEFAULT_XP_RADIUS := 12.0
+## Effect types the sim runs. reveal / stealth are accepted but only drive
+## client visuals until fog of war exists.
+const EFFECT_TYPES: Array[String] = ["damage", "heal", "dot", "stat_mod", "stun", "root", "summon",
+	"spawn_eggs", "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana"]
 ## Refuse absurd files rather than parsing them (data is external input).
 const MAX_FILE_BYTES := 4 * 1024 * 1024
 
@@ -45,15 +55,21 @@ static func default_data_dir() -> String:
 
 
 static func load_dir(dir_path: String) -> GameData:
+	return load_dirs([dir_path])
+
+
+## Several trees into one GameData (tests layer extra fixtures on the base set).
+static func load_dirs(dir_paths: Array) -> GameData:
 	var data := GameData.new()
-	if not DirAccess.dir_exists_absolute(dir_path):
-		data.errors.append("data dir not found: %s" % dir_path)
-		return data
-	var files: Array[String] = []
-	_collect_json(dir_path, files)
-	files.sort()
-	for f in files:
-		_load_file(f, data)
+	for dir_path: String in dir_paths:
+		if not DirAccess.dir_exists_absolute(dir_path):
+			data.errors.append("data dir not found: %s" % dir_path)
+			return data
+		var files: Array[String] = []
+		_collect_json(dir_path, files)
+		files.sort()
+		for f in files:
+			_load_file(f, data)
 	_validate_refs(data)
 	return data
 
@@ -119,6 +135,10 @@ static func _load_def(item: Variant, category: String, path: String, data: GameD
 			_add_mutation(d, id, path, data)
 		"faction":
 			_add_faction(d, id, path, data)
+		"ability":
+			_add_ability(d, id, path, data)
+		"hero":
+			_add_hero(d, id, path, data)
 		"species":
 			# Only the add lists matter to the sim for now (species-only
 			# content); overrides apply when species are picked in matches.
@@ -170,7 +190,176 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	elif u.has_tag(GameData.TAG_WORKER):
 		u.gather_amount = DEFAULT_GATHER_AMOUNT
 		u.gather_ticks = Fixed.seconds_to_ticks(DEFAULT_GATHER_TIME)
+	u.tier = int(_num(d, "tier", 1.0, path, data))
+	u.mana = int(_num(d, "mana", 0.0, path, data))
+	u.mana_regen_milli = _per_tick_milli(_num(d, "mana_regen", 0.0, path, data))
+	u.hp_regen_milli = _per_tick_milli(_num(d, "hp_regen", 0.0, path, data))
+	u.abilities = _str_list(d.get("abilities", []))
+	u.xp_bounty = int(_num(d, "xp", -1.0, path, data)) if d.has("xp") else -1
 	data.units[id] = u
+
+
+## Per-second rate -> milli per tick (integer, load time only).
+static func _per_tick_milli(per_second: float) -> int:
+	return int(roundf(per_second * 1000.0 / Fixed.TICK_RATE))
+
+
+## Seconds -> ticks where 0 stays 0 (cooldowns, cast times, durations).
+static func _ticks(seconds: float) -> int:
+	return 0 if seconds <= 0.0 else Fixed.seconds_to_ticks(seconds)
+
+
+## Signed number (per-level deltas may be negative).
+static func _snum(d: Dictionary, key: String, fallback: float, path: String, data: GameData) -> float:
+	if not d.has(key):
+		return fallback
+	var v: Variant = d[key]
+	if not (v is float or v is int):
+		data.errors.append("%s: '%s' must be a number" % [path, key])
+		return fallback
+	return float(v)
+
+
+static func _add_ability(d: Dictionary, id: String, path: String, data: GameData) -> void:
+	if data.abilities.has(id):
+		data.errors.append("%s: duplicate ability id '%s'" % [path, id])
+		return
+	var a := GameData.AbilityDef.new()
+	a.id = id
+	a.name = str(d.get("name", id))
+	a.kind = str(d.get("kind", "target"))
+	if not ["target", "aura", "passive"].has(a.kind):
+		data.errors.append("%s: kind must be target, aura or passive" % path)
+	a.target = str(d.get("target", "self" if a.kind == "target" else ""))
+	if a.kind == "target" and not ["unit", "point", "self"].has(a.target):
+		data.errors.append("%s: target must be unit, point or self" % path)
+	a.target_filter = _str_list(d.get("target_filter", []))
+	a.trigger = str(d.get("trigger", ""))
+	a.toggle = bool(d.get("toggle", false))
+	a.ultimate = bool(d.get("ultimate", false))
+	a.autocast = bool(d.get("autocast", false))
+	a.max_level = maxi(1, int(_num(d, "max_level", 1.0, path, data)))
+	a.cooldown_ticks = _ticks(_num(d, "cooldown", 0.0, path, data))
+	a.cooldown_per_level_ticks = int(roundf(_snum(d, "cooldown_per_level", 0.0, path, data) * Fixed.TICK_RATE))
+	a.mana = int(_num(d, "mana", 0.0, path, data))
+	a.mana_per_level = int(_snum(d, "mana_per_level", 0.0, path, data))
+	a.cost = _cost(d.get("cost", {}), path, data)
+	a.range = Fixed.from_float(_num(d, "range", 0.0, path, data))
+	a.radius = Fixed.from_float(_num(d, "radius", 0.0, path, data))
+	a.cast_ticks = _ticks(_num(d, "cast_time", 0.0, path, data))
+	a.channel_ticks = _ticks(_num(d, "channel_time", 0.0, path, data))
+	a.channel_interval_ticks = maxi(1, _ticks(_num(d, "channel_interval", 1.0, path, data)))
+	var default_duration := _num(d, "duration", 0.0, path, data)
+	var effects: Variant = d.get("effects", [])
+	if not effects is Array or (effects as Array).is_empty():
+		data.errors.append("%s: ability needs at least one effect" % path)
+		effects = []
+	for raw: Variant in effects:
+		if not raw is Dictionary:
+			data.errors.append("%s: effects must be objects" % path)
+			continue
+		a.effects.append(_effect(raw, a, default_duration, path, data))
+	data.abilities[id] = a
+
+
+static func _effect(e: Dictionary, a: GameData.AbilityDef, default_duration: float, path: String,
+		data: GameData) -> GameData.EffectDef:
+	var f := GameData.EffectDef.new()
+	f.type = str(e.get("type", ""))
+	if not EFFECT_TYPES.has(f.type):
+		data.errors.append("%s: unknown effect type '%s'" % [path, f.type])
+	var fallback_affects := "enemy"
+	if a.target_filter.has("ally") or f.type in ["heal", "mana"]:
+		fallback_affects = "ally"
+	if f.type in ["summon", "spawn_eggs", "dash", "burrow"]:
+		fallback_affects = "self"
+	f.affects = str(e.get("affects", fallback_affects))
+	if not ["enemy", "ally", "self", "any"].has(f.affects):
+		data.errors.append("%s: effect affects must be enemy, ally, self or any" % path)
+	f.amount = int(roundf(_snum(e, "amount", 0.0, path, data)))
+	f.amount_per_level = int(roundf(_snum(e, "amount_per_level", 0.0, path, data)))
+	f.stat = str(e.get("stat", ""))
+	if f.type == "stat_mod" and not ["damage", "armor", "speed", "attack_speed", "hp_regen", "mana_regen"].has(f.stat):
+		data.errors.append("%s: stat_mod stat '%s' is not supported" % [path, f.stat])
+	f.mul_pct = int(roundf(_snum(e, "mul", 1.0, path, data) * 100.0))
+	f.mul_per_level_pct = int(roundf(_snum(e, "mul_per_level", 0.0, path, data) * 100.0))
+	f.add_milli = int(roundf(_snum(e, "add", 0.0, path, data) * 1000.0))
+	f.add_per_level_milli = int(roundf(_snum(e, "add_per_level", 0.0, path, data) * 1000.0))
+	f.dps_milli_per_tick = _per_tick_milli(_snum(e, "dps", 0.0, path, data))
+	f.dps_per_level_milli_per_tick = _per_tick_milli(_snum(e, "dps_per_level", 0.0, path, data))
+	f.unit = str(e.get("unit", ""))
+	f.count = int(_num(e, "count", 1.0, path, data))
+	f.count_per_level = int(_snum(e, "count_per_level", 0.0, path, data))
+	f.distance = Fixed.from_float(_num(e, "distance", 0.0, path, data))
+	f.stacks = bool(e.get("stacks", false))
+	f.max_stacks = maxi(1, int(_num(e, "max_stacks", 5.0 if f.stacks else 1.0, path, data)))
+	f.min_level = maxi(1, int(_num(e, "min_level", 1.0, path, data)))
+	f.channel = bool(e.get("channel", false))
+	var duration := _num(e, "duration", default_duration, path, data)
+	var duration_step := _snum(e, "duration_per_level", 0.0, path, data)
+	if f.type == "summon" or f.type == "spawn_eggs":
+		# For spawners "duration" is the summons' life time; eggs also wait "delay".
+		f.life_ticks = _ticks(duration)
+		f.delay_ticks = _ticks(_num(e, "delay", 0.0, path, data))
+	else:
+		f.duration_ticks = _ticks(duration)
+		f.duration_per_level_ticks = int(roundf(duration_step * Fixed.TICK_RATE))
+	return f
+
+
+static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -> void:
+	if data.heroes.has(id) or data.units.has(id):
+		data.errors.append("%s: duplicate hero id '%s'" % [path, id])
+		return
+	var base: Variant = d.get("base_stats", {})
+	if not base is Dictionary:
+		data.errors.append("%s: base_stats must be an object" % path)
+		return
+	var b: Dictionary = base
+	# The hero's unit side, as if it were a unit file.
+	var unit := {"id": id, "name": d.get("name", id), "faction": d.get("faction", ""),
+		"hp": b.get("hp", 1), "armor": b.get("armor", 0), "speed": b.get("speed", DEFAULT_SPEED),
+		"mana": b.get("mana", 0), "mana_regen": b.get("mana_regen", 0.0), "hp_regen": b.get("hp_regen", 0.0),
+		"cost": d.get("cost", {}), "build_time": d.get("build_time", DEFAULT_BUILD_TIME),
+		"supply": d.get("supply", 1), "radius": d.get("radius", DEFAULT_HERO_RADIUS),
+		"tags": [GameData.TAG_HERO, "ground"], "tier": 3}
+	for k in ["sight", "attack"]:
+		if b.has(k):
+			unit[k] = b[k]
+	_add_unit(unit, id, path, data)
+	var h := GameData.HeroDef.new()
+	h.id = id
+	h.faction = str(d.get("faction", ""))
+	h.abilities = _str_list(d.get("abilities", []))
+	h.aura = str(d.get("aura", ""))
+	h.max_level = maxi(1, int(_num(d, "max_level", 6.0, path, data)))
+	h.ultimate_level = maxi(1, int(_num(d, "ultimate_level", 6.0, path, data)))
+	h.ability_level_step = maxi(1, int(_num(d, "ability_level_step", 2.0, path, data)))
+	var per: Variant = d.get("per_level", {})
+	if per is Dictionary:
+		h.hp_per_level = int(_num(per, "hp", 0.0, path, data))
+		h.mana_per_level = int(_num(per, "mana", 0.0, path, data))
+		h.dmg_per_level_milli = int(roundf(_num(per, "dmg", 0.0, path, data) * 1000.0))
+		h.armor_per_level_milli = int(roundf(_num(per, "armor", 0.0, path, data) * 1000.0))
+		h.speed_per_level = Fixed.speed_per_tick(_num(per, "speed", 0.0, path, data))
+	var xp: Variant = d.get("xp", {})
+	if xp is Dictionary:
+		var table: Array[int] = []
+		for v: Variant in (xp.get("table", DEFAULT_XP_TABLE) as Array):
+			table.append(int(v))
+		h.xp_table = table
+		h.xp_radius = Fixed.from_float(_num(xp, "radius", DEFAULT_XP_RADIUS, path, data))
+		h.xp_unit_base = int(_num(xp, "unit_base", 10.0, path, data))
+		h.xp_unit_per_tier = int(_num(xp, "unit_per_tier", 15.0, path, data))
+		h.xp_hero_per_level = int(_num(xp, "hero_per_level", 100.0, path, data))
+		h.xp_creep_pct = int(_num(xp, "creep_percent", 100.0, path, data))
+	var revive: Variant = d.get("revive", {})
+	if revive is Dictionary:
+		h.revive_cost_pct = int(_num(revive, "cost_percent", 40.0, path, data))
+		h.revive_cost_per_level_pct = int(_num(revive, "cost_per_level_percent", 10.0, path, data))
+		h.revive_ticks = _ticks(_num(revive, "time", 20.0, path, data))
+		h.revive_per_level_ticks = _ticks(_num(revive, "time_per_level", 5.0, path, data))
+	data.heroes[id] = h
 
 
 static func _add_building(d: Dictionary, id: String, path: String, data: GameData) -> void:
@@ -224,6 +413,7 @@ static func _add_faction(d: Dictionary, id: String, path: String, data: GameData
 	f.id = id
 	f.name = str(d.get("name", id))
 	f.worker = str(d.get("worker", ""))
+	f.max_heroes = int(_num(d, "max_heroes", 1.0, path, data))
 	var start: Variant = d.get("start", {})
 	if start is Dictionary:
 		f.start_resources = _cost(start.get("resources", {}), path, data)
@@ -256,6 +446,23 @@ static func _validate_refs(data: GameData) -> void:
 		for entry in f.start_units:
 			if not data.units.has(entry["id"]):
 				data.errors.append("faction '%s': unknown start unit '%s'" % [f.id, entry["id"]])
+	for u: GameData.UnitDef in data.units.values():
+		for ab in u.abilities:
+			if not data.abilities.has(ab):
+				data.errors.append("unit '%s': unknown ability '%s'" % [u.id, ab])
+	for h: GameData.HeroDef in data.heroes.values():
+		var all := h.abilities.duplicate()
+		if not h.aura.is_empty():
+			all.append(h.aura)
+		for ab in all:
+			if not data.abilities.has(ab):
+				data.errors.append("hero '%s': unknown ability '%s'" % [h.id, ab])
+		if h.xp_table.is_empty():
+			data.errors.append("hero '%s': xp.table must not be empty" % h.id)
+	for a: GameData.AbilityDef in data.abilities.values():
+		for f in a.effects:
+			if (f.type == "summon" or f.type == "spawn_eggs") and not data.units.has(f.unit):
+				data.errors.append("ability '%s': unknown unit '%s'" % [a.id, f.unit])
 
 
 # --- Field helpers ---
