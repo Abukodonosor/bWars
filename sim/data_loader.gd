@@ -130,6 +130,13 @@ static func _load_def(item: Variant, category: String, path: String, data: GameD
 						if not data.species_only.has(content_id):
 							data.species_only[content_id] = []
 						data.species_only[content_id].append(id)
+			var remove: Variant = d.get("remove", {})
+			if remove is Dictionary:
+				for key: String in remove:
+					for content_id in _str_list(remove[key]):
+						if not data.species_removed.has(content_id):
+							data.species_removed[content_id] = []
+						data.species_removed[content_id].append(id)
 
 
 static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -> void:
