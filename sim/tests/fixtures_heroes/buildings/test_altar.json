@@ -1,0 +1,5 @@
+{
+  "id": "test_altar", "faction": "ants", "hp": 800, "radius": 2.0,
+  "cost": { "minerals": 100 }, "build_time": 10,
+  "produces": ["hero_test_queen"], "tags": ["altar"]
+}

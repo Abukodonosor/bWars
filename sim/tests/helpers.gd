@@ -8,12 +8,46 @@ const Fixed = preload("res://sim/fixed.gd")
 
 const FIXTURES := "res://sim/tests/fixtures"
 const INVALID_FIXTURES := "res://sim/tests/fixtures_invalid"
+## Hero / ability fixtures, layered on top of FIXTURES.
+const HERO_FIXTURES := "res://sim/tests/fixtures_heroes"
 
 
 static func fixture_data() -> GameData:
 	var data := DataLoader.load_dir(ProjectSettings.globalize_path(FIXTURES))
 	assert(data.is_valid(), "fixtures invalid: %s" % [data.errors])
 	return data
+
+
+static func hero_data() -> GameData:
+	var data := DataLoader.load_dirs([ProjectSettings.globalize_path(FIXTURES), ProjectSettings.globalize_path(HERO_FIXTURES)])
+	assert(data.is_valid(), "hero fixtures invalid: %s" % [data.errors])
+	return data
+
+
+## Open ground, no bases: player 0 and 1 with plenty of resources.
+static func hero_world(seed_value: int = 1) -> World:
+	var w := World.new(hero_data(), seed_value, 2)
+	rich(w, 0)
+	rich(w, 1)
+	return w
+
+
+## Steps until the event type appears; returns the event or {} after `limit` ticks.
+static func step_until(w: World, type: String, limit: int = 600) -> Dictionary:
+	for i in limit:
+		w.step()
+		for ev in w.events:
+			if ev["type"] == type:
+				return ev
+	return {}
+
+
+static func events_of(w: World, type: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for ev in w.events:
+		if ev["type"] == type:
+			out.append(ev)
+	return out
 
 
 ## World units -> fixed-point position.

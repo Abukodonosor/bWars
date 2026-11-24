@@ -1,0 +1,803 @@
+## Deterministic ability system: casting (approach -> windup -> effect ->
+## optional channel), mana and cooldowns, buffs with duration and stacking
+## rules, auras, on-attack passives, eggs, summons, toggles and autocast.
+##
+## Ability kinds in data map onto the classic cast types:
+##   kind target + target unit   -> target_unit
+##   kind target + target point  -> target_ground (radius > 0 = area)
+##   kind target + target self   -> no_target (radius > 0 = around the caster)
+##   toggle: true                -> toggle (flips at once, keeps the current order)
+##   kind aura                   -> passive aura for allies in radius
+##   kind passive, on_attack     -> applied to whatever the unit hits
+## A cast is an order (Entity.Order.CAST), so any new order during the windup
+## cancels it for free (no mana, no cooldown) and shift queues casts like any
+## other order. Every step emits events for the client (see API in docs/ABILITIES.md).
+##
+## Stacking: a buff's key is "<ability>#<effect index>". The same key refreshes
+## the duration (a higher rank replaces a lower one) unless the effect says
+## "stacks", then up to max_stacks copies run side by side. Different keys
+## always combine: percent deltas add up (+40% and +20% = +60%), flat adds sum.
+extends RefCounted
+
+const Fixed = preload("fixed.gd")
+const GameData = preload("game_data.gd")
+const Entity = preload("entity.gd")
+const AbilityState = preload("ability_state.gd")
+const Command = preload("command.gd")
+const Buff = AbilityState.Buff
+
+## Aura buffs outlive leaving the radius by this much (WC3 lingers too), and
+## are refreshed every tick while inside it.
+const AURA_LINGER_TICKS := 10
+## Floors so stacked slows / attack-speed debuffs never freeze a unit.
+const MIN_SPEED_PCT := 10
+const MIN_ATTACK_SPEED_PCT := 20
+## Summons and eggs spread on a ring this far apart (fixed-point).
+const SPAWN_SPACING := Fixed.SCALE
+
+## Untyped: world.gd preloads this file.
+## Weak so World <-> module is not a reference cycle (RefCounted would leak).
+var _world_ref: WeakRef
+var world:
+	get:
+		return _world_ref.get_ref()
+## Eggs waiting to hatch: {"owner", "pos": Vector2i, "unit", "ticks", "life", "ability"}.
+var eggs: Array[Dictionary] = []
+
+
+func _init(sim_world) -> void:
+	_world_ref = weakref(sim_world)
+
+
+# --- Queries (client and tests read these; none of them change state) ---
+
+func def(ability_id: String) -> GameData.AbilityDef:
+	return world.data.abilities.get(ability_id)
+
+
+## Abilities shown for a unit, in bar order: a hero's 3 + ultimate (learned or
+## not), then the aura; a unit's own list from data.
+func abilities_of(e: Entity) -> Array[String]:
+	var out: Array[String] = []
+	if e == null or not e.is_unit():
+		return out
+	var h: GameData.HeroDef = world.data.heroes.get(e.type_id)
+	if h != null:
+		out.assign(h.abilities)
+		if not h.aura.is_empty():
+			out.append(h.aura)
+		return out
+	out.assign((world.data.units[e.type_id] as GameData.UnitDef).abilities)
+	return out
+
+
+func level_of(e: Entity, ability_id: String) -> int:
+	var h: GameData.HeroDef = world.data.heroes.get(e.type_id)
+	if h != null and h.aura == ability_id:
+		return world.heroes.aura_level(e)
+	return e.ability_state.level_of(ability_id) if e.ability_state != null else 0
+
+
+func mana(e: Entity) -> int:
+	return e.ability_state.mana_milli / 1000 if e.ability_state != null else 0
+
+
+func max_mana(e: Entity) -> int:
+	return world.heroes.max_mana(e) if e.is_unit() else 0
+
+
+func max_hp(e: Entity) -> int:
+	if e.kind == Entity.Kind.BUILDING:
+		return world.data.buildings[e.type_id].hp
+	return world.heroes.max_hp(e)
+
+
+func cooldown_left(e: Entity, ability_id: String) -> int:
+	return e.ability_state.cooldown_left(ability_id) if e.ability_state != null else 0
+
+
+func cooldown_total(e: Entity, ability_id: String) -> int:
+	var a := def(ability_id)
+	return a.cooldown_at(maxi(1, level_of(e, ability_id))) if a != null else 0
+
+
+func autocast_on(e: Entity, ability_id: String) -> bool:
+	return e.ability_state != null and e.ability_state.autocast.has(ability_id)
+
+
+func toggled_on(e: Entity, ability_id: String) -> bool:
+	return e.ability_state != null and e.ability_state.toggled.has(ability_id)
+
+
+func buffs_of(e: Entity) -> Array[Buff]:
+	return e.ability_state.buffs if e.ability_state != null else ([] as Array[Buff])
+
+
+func is_stunned(e: Entity) -> bool:
+	return e.ability_state != null and e.ability_state.has_buff_type("stun")
+
+
+func is_rooted(e: Entity) -> bool:
+	return e.ability_state != null and e.ability_state.has_buff_type("root")
+
+
+## The cast in progress: {"ability", "phase": "approach"|"windup"|"channel",
+## "left": ticks, "total": ticks} or {} when not casting.
+func cast_progress(e: Entity) -> Dictionary:
+	if e.order != Entity.Order.CAST or e.ability_state == null:
+		return {}
+	var s := e.ability_state
+	var a := def(e.ability_id)
+	match s.cast_phase:
+		AbilityState.CastPhase.WINDUP:
+			return {"ability": e.ability_id, "phase": "windup", "left": s.cast_timer, "total": a.cast_ticks}
+		AbilityState.CastPhase.CHANNEL:
+			return {"ability": e.ability_id, "phase": "channel", "left": s.cast_timer, "total": a.channel_ticks}
+	return {"ability": e.ability_id, "phase": "approach", "left": 0, "total": 0}
+
+
+## Why `e` cannot cast now, or "". `check_ready` = also cooldown, mana, cost
+## (skipped when validating a shift-queued cast; checked again at its turn).
+func cast_error(e: Entity, ability_id: String, target: Entity, check_ready := true) -> String:
+	var a := def(ability_id)
+	if a == null or not abilities_of(e).has(ability_id):
+		return "unit does not have that ability"
+	if a.is_passive() or a.is_aura():
+		return "passive abilities are not cast"
+	if level_of(e, ability_id) <= 0:
+		return "ability not learned"
+	if a.needs_unit():
+		if target == null or not target.is_unit() or target.hidden or not target.alive:
+			return "must target a unit"
+		if not _passes_filter(e, target, a.target_filter, _main_affects(a)):
+			return "invalid target"
+	if check_ready:
+		return ready_error(e, ability_id)
+	return ""
+
+
+func ready_error(e: Entity, ability_id: String) -> String:
+	var a := def(ability_id)
+	var lvl := level_of(e, ability_id)
+	if cooldown_left(e, ability_id) > 0:
+		return "ability is on cooldown"
+	if mana(e) < a.mana_at(lvl):
+		return "not enough mana"
+	if not world._can_afford(e.owner, a.cost):
+		return "not enough resources"
+	return ""
+
+
+# --- Combat hooks (world._fight and world._armor call these) ---
+
+func attack_damage(u: Entity, base: int) -> int:
+	var dmg: int = base + world.heroes.bonus_damage(u)
+	if u.ability_state == null:
+		return dmg
+	var m := _mods(u, "damage")
+	return maxi(0, dmg * (100 + m.x) / 100 + m.y / 1000)
+
+
+func attack_cooldown(u: Entity, base: int) -> int:
+	if u.ability_state == null:
+		return base
+	var m := _mods(u, "attack_speed")
+	return maxi(1, base * 100 / maxi(MIN_ATTACK_SPEED_PCT, 100 + m.x))
+
+
+func armor(e: Entity, base: int) -> int:
+	var a: int = base + (world.heroes.bonus_armor(e) if e.is_unit() else 0)
+	if e.ability_state == null:
+		return a
+	return a + _mods(e, "armor").y / 1000
+
+
+## Sum of percent deltas (x) and flat adds in milli (y) for one stat.
+func _mods(e: Entity, stat: String) -> Vector2i:
+	var out := Vector2i.ZERO
+	for b in e.ability_state.buffs:
+		if b.type == "stat_mod" and b.stat == stat:
+			out.x += b.mul_delta
+			out.y += b.add_milli
+	return out
+
+
+## True when the unit must skip its order logic this tick (stunned, or rooted
+## while trying to walk). Called at the top of world._update_unit.
+func blocks_update(u: Entity) -> bool:
+	if u.ability_state == null:
+		return false
+	if is_stunned(u):
+		return true
+	return is_rooted(u) and u.order == Entity.Order.MOVE
+
+
+# --- Lifecycle ---
+
+## Every new unit: casters and heroes get their state (full mana, unit
+## abilities at rank 1, autocast defaults).
+func on_spawn(e: Entity) -> void:
+	var ud: GameData.UnitDef = world.data.units[e.type_id]
+	var hero: bool = world.heroes.is_hero(e)
+	if not hero and ud.abilities.is_empty() and ud.mana <= 0:
+		return
+	var s := _state(e)
+	if hero:
+		var r = world.heroes.attach(e)
+		for k: String in r.learned:
+			s.levels[k] = r.learned[k]
+	for ab in ud.abilities:
+		s.levels[ab] = 1
+		var a := def(ab)
+		if a != null and a.autocast:
+			s.autocast.append(ab)
+	s.mana_milli = max_mana(e) * 1000
+
+
+func _state(e: Entity) -> AbilityState:
+	if e.ability_state == null:
+		e.ability_state = AbilityState.new()
+	return e.ability_state
+
+
+# --- Commands that are not orders ---
+
+func apply_command(cmd) -> void:
+	match cmd.type:
+		Command.Type.LEARN:
+			for u: Entity in world._commandable_units(cmd):
+				var reason: String = world.heroes.learn_error(u, cmd.ability_id)
+				if reason.is_empty():
+					world.heroes.learn(u, cmd.ability_id)
+				else:
+					world._reject(cmd, reason)
+		Command.Type.AUTOCAST:
+			for u: Entity in world._commandable_units(cmd):
+				var a := def(cmd.ability_id)
+				if a == null or not a.autocast or not abilities_of(u).has(cmd.ability_id):
+					world._reject(cmd, "ability has no autocast")
+					continue
+				var s := _state(u)
+				s.autocast.erase(cmd.ability_id)
+				if cmd.target_id == 1:
+					s.autocast.append(cmd.ability_id)
+				world._event("autocast_changed", {"id": u.id, "ability": cmd.ability_id, "on": cmd.target_id == 1})
+
+
+## Toggles flip immediately and leave the current order alone. Returns true
+## when the CAST command was a toggle (handled here, not as an order).
+func try_toggle(cmd) -> bool:
+	var a := def(cmd.ability_id)
+	if a == null or not a.toggle:
+		return false
+	for u: Entity in world._commandable_units(cmd):
+		var on := not toggled_on(u, a.id)
+		var reason := cast_error(u, a.id, null, on)
+		if not reason.is_empty():
+			world._reject(cmd, reason)
+			continue
+		var s := _state(u)
+		var lvl := level_of(u, a.id)
+		if on:
+			s.mana_milli -= a.mana_at(lvl) * 1000
+			s.toggled.append(a.id)
+			_apply_effects(u, a, lvl, u, u.position, false)
+		else:
+			s.toggled.erase(a.id)
+			for b in s.buffs.duplicate():
+				if b.ability_id == a.id and b.ticks_left < 0:
+					s.buffs.erase(b)
+			for f in a.effects:
+				if f.type == "burrow":
+					_burrow(u, false)
+		s.cooldowns[a.id] = a.cooldown_at(lvl)
+		world._event("ability_toggled", {"id": u.id, "ability": a.id, "on": on})
+	return true
+
+
+# --- Cast orders ---
+
+## Validation for a CAST order record (world._order_from).
+func order_error(cmd, u: Entity) -> String:
+	return cast_error(u, cmd.ability_id, world.get_entity(cmd.target_id), not cmd.queued)
+
+
+## Starts a CAST order; false when it can no longer happen (target gone).
+func start_cast(u: Entity, q: Entity.QueuedOrder) -> bool:
+	var a := def(q.ability_id)
+	if a == null:
+		return false
+	if a.needs_unit() and world.get_entity(q.target_id) == null:
+		return false
+	u.order = Entity.Order.CAST
+	u.ability_id = q.ability_id
+	u.target_id = q.target_id
+	u.target_pos = q.target_pos
+	var s := _state(u)
+	s.cast_phase = AbilityState.CastPhase.APPROACH
+	s.cast_timer = 0
+	s.channel_elapsed = 0
+	return true
+
+
+## world._clear_order calls this while the order is still CAST: a new order
+## (or Stop, or a stun) during windup or channel interrupts the cast.
+func on_cast_cleared(u: Entity) -> void:
+	var s := u.ability_state
+	if s == null:
+		return
+	match s.cast_phase:
+		AbilityState.CastPhase.WINDUP:
+			world._event("cast_cancelled", {"id": u.id, "ability": u.ability_id})
+		AbilityState.CastPhase.CHANNEL:
+			world._event("channel_interrupted", {"id": u.id, "ability": u.ability_id})
+	s.cast_phase = AbilityState.CastPhase.NONE
+	s.cast_timer = 0
+	u.ability_id = ""
+
+
+func update_cast(u: Entity) -> void:
+	var a := def(u.ability_id)
+	var s := u.ability_state
+	var target: Entity = world.get_entity(u.target_id) if a.needs_unit() else null
+	if a.needs_unit() and (target == null or target.hidden):
+		world._clear_order(u)
+		return
+	var aim: Vector2i = target.position if target != null else u.target_pos
+	match s.cast_phase:
+		AbilityState.CastPhase.APPROACH:
+			if a.kind == "target" and a.target != "self":
+				var reach := a.range + u.radius + (target.radius if target != null else 0)
+				if Fixed.dist(u.position, aim) > reach:
+					world._step_unit(u, aim, u.target_id)
+					return
+			var reason := ready_error(u, a.id)
+			if not reason.is_empty():
+				world._reject_unit(u, reason)
+				world._clear_order(u)
+				return
+			s.cast_phase = AbilityState.CastPhase.WINDUP
+			s.cast_timer = a.cast_ticks
+			world._event("cast_started", {"id": u.id, "ability": a.id, "target": u.target_id,
+				"pos": aim, "ticks": a.cast_ticks})
+			if a.cast_ticks > 0:
+				return
+			_finish_windup(u, a, target, aim)
+		AbilityState.CastPhase.WINDUP:
+			s.cast_timer -= 1
+			if s.cast_timer <= 0:
+				_finish_windup(u, a, target, aim)
+		AbilityState.CastPhase.CHANNEL:
+			s.cast_timer -= 1
+			s.channel_elapsed += 1
+			if s.channel_elapsed % a.channel_interval_ticks == 0:
+				_apply_effects(u, a, level_of(u, a.id), target, aim, true)
+				world._event("channel_tick", {"id": u.id, "ability": a.id, "pos": aim})
+			if s.cast_timer <= 0:
+				s.cast_phase = AbilityState.CastPhase.NONE
+				world._event("channel_finished", {"id": u.id, "ability": a.id})
+				world._clear_order(u)
+
+
+## The effect point: pay, start the cooldown, apply, then channel or finish.
+func _finish_windup(u: Entity, a: GameData.AbilityDef, target: Entity, aim: Vector2i) -> void:
+	var s := u.ability_state
+	var reason := ready_error(u, a.id)
+	if not reason.is_empty():
+		world._reject_unit(u, reason)
+		s.cast_phase = AbilityState.CastPhase.NONE
+		world._clear_order(u)
+		return
+	_fire(u, a, target, aim)
+	if a.channel_ticks > 0:
+		s.cast_phase = AbilityState.CastPhase.CHANNEL
+		s.cast_timer = a.channel_ticks
+		s.channel_elapsed = 0
+		return
+	s.cast_phase = AbilityState.CastPhase.NONE
+	world._clear_order(u)
+
+
+func _fire(u: Entity, a: GameData.AbilityDef, target: Entity, aim: Vector2i) -> void:
+	var s := _state(u)
+	var lvl := level_of(u, a.id)
+	s.mana_milli -= a.mana_at(lvl) * 1000
+	world._pay(u.owner, a.cost)
+	s.cooldowns[a.id] = a.cooldown_at(lvl)
+	world._event("ability_cast", {"id": u.id, "player": u.owner, "ability": a.id, "level": lvl,
+		"target": target.id if target != null else -1, "pos": aim, "radius": a.radius})
+	_apply_effects(u, a, lvl, target, aim, false)
+
+
+# --- Effects ---
+
+## Applies every effect of `a` that fires now (`channel` picks the channel
+## ones). Targets come from the effect's "affects" and the ability's radius.
+func _apply_effects(caster: Entity, a: GameData.AbilityDef, lvl: int, target: Entity, aim: Vector2i,
+		channel: bool) -> void:
+	for i in a.effects.size():
+		var f: GameData.EffectDef = a.effects[i]
+		if f.channel != channel or lvl < f.min_level:
+			continue
+		match f.type:
+			"summon":
+				_summon(caster, f, lvl, aim if a.needs_point() else caster.position)
+				continue
+			"spawn_eggs":
+				_lay_eggs(caster, a, f, lvl, aim if a.needs_point() else caster.position)
+				continue
+			"dash":
+				if target != null:
+					_dash(caster, target)
+				continue
+			"burrow":
+				_burrow(caster, not caster.burrowed)
+				continue
+		for t in _targets(caster, a, f, target, aim):
+			_apply_one(caster, a, i, f, lvl, t, aim)
+
+
+func _targets(caster: Entity, a: GameData.AbilityDef, f: GameData.EffectDef, target: Entity,
+		aim: Vector2i) -> Array[Entity]:
+	var out: Array[Entity] = []
+	if f.affects == "self":
+		out.append(caster)
+		return out
+	if a.radius <= 0:
+		if target != null and _passes_filter(caster, target, a.target_filter, f.affects):
+			out.append(target)
+		elif target == null and a.target == "self" and f.affects != "enemy":
+			out.append(caster)
+		return out
+	var center: Vector2i = aim if a.needs_point() else (target.position if target != null else caster.position)
+	for e: Entity in world.entities():
+		if e.alive and e.is_unit() and Fixed.dist(e.position, center) <= a.radius + e.radius \
+				and _passes_filter(caster, e, a.target_filter, f.affects):
+			out.append(e)
+	return out
+
+
+## Whether `t` is a valid target for `caster` given affects and data filter
+## tags ("ground" / "air" limit layers; "ally" / "enemy" also via affects).
+func _passes_filter(caster: Entity, t: Entity, filter: Array[String], affects: String) -> bool:
+	if t == null or not t.alive or t.hidden or t.burrowed or not t.is_unit():
+		return false
+	var ally: bool = t.owner == caster.owner
+	match affects:
+		"enemy":
+			if ally:
+				return false
+		"ally":
+			if not ally:
+				return false
+	if filter.has("ground") and not filter.has("air") and t.air:
+		return false
+	if filter.has("air") and not filter.has("ground") and not t.air:
+		return false
+	return true
+
+
+## The side an ability's unit target must be on, from its first effect.
+func _main_affects(a: GameData.AbilityDef) -> String:
+	if a.target_filter.has("ally"):
+		return "ally"
+	if a.target_filter.has("enemy"):
+		return "enemy"
+	for f in a.effects:
+		if f.affects != "self":
+			return f.affects
+	return "any"
+
+
+func _apply_one(caster: Entity, a: GameData.AbilityDef, index: int, f: GameData.EffectDef, lvl: int,
+		t: Entity, center: Vector2i) -> void:
+	match f.type:
+		"damage":
+			deal_damage(caster, t, f.at(f.amount, f.amount_per_level, lvl), a.id)
+		"heal":
+			var before := t.hp
+			t.hp = mini(max_hp(t), t.hp + f.at(f.amount, f.amount_per_level, lvl))
+			world._event("healed", {"id": t.id, "amount": t.hp - before, "ability": a.id, "source": caster.id})
+		"mana":
+			var s := _state(t)
+			s.mana_milli = mini(max_mana(t) * 1000, s.mana_milli + f.at(f.amount, f.amount_per_level, lvl) * 1000)
+		"knockback":
+			_knockback(t, center if a.radius > 0 else caster.position, f.distance)
+		"stat_mod", "dot", "stun", "root", "ground_flyer", "reveal", "stealth":
+			var ticks := f.at(f.duration_ticks, f.duration_per_level_ticks, lvl)
+			if a.is_aura():
+				ticks = AURA_LINGER_TICKS
+			elif a.toggle and ticks <= 0:
+				ticks = -1
+			elif ticks <= 0:
+				return
+			var b := Buff.new()
+			b.key = "%s#%d" % [a.id, index]
+			b.ability_id = a.id
+			b.type = f.type
+			b.stat = f.stat
+			b.mul_delta = f.at(f.mul_pct, f.mul_per_level_pct, lvl) - 100
+			b.add_milli = f.at(f.add_milli, f.add_per_level_milli, lvl)
+			b.dot_milli = f.at(f.dps_milli_per_tick, f.dps_per_level_milli_per_tick, lvl)
+			b.ticks_left = ticks
+			b.source_id = caster.id
+			b.level = lvl
+			_add_buff(t, b, f)
+			if f.type == "stun" and t.order == Entity.Order.CAST:
+				world._clear_order(t)
+
+
+func _add_buff(t: Entity, b: Buff, f: GameData.EffectDef) -> void:
+	var s := _state(t)
+	var same: Array[Buff] = []
+	for old in s.buffs:
+		if old.key == b.key:
+			same.append(old)
+	if not f.stacks and not same.is_empty():
+		var old: Buff = same[0]
+		if b.level >= old.level:
+			s.buffs[s.buffs.find(old)] = b
+		elif old.ticks_left >= 0:
+			old.ticks_left = maxi(old.ticks_left, b.ticks_left)
+		return
+	if f.stacks and same.size() >= f.max_stacks:
+		s.buffs.erase(same[0])
+	s.buffs.append(b)
+	# Aura buffs refresh every tick; only real applications are news.
+	if not def(b.ability_id).is_aura():
+		world._event("buff_applied", {"id": t.id, "ability": b.ability_id, "type": b.type, "stat": b.stat,
+			"ticks": b.ticks_left})
+
+
+## Spell damage: ignores armor (WC3 magic damage), credits `source` with the kill.
+func deal_damage(source: Entity, t: Entity, amount: int, ability_id: String) -> void:
+	if amount <= 0 or not t.alive:
+		return
+	t.hp -= amount
+	world._event("ability_damage", {"id": t.id, "amount": amount, "ability": ability_id,
+		"source": source.id if source != null else -1})
+	if t.hp <= 0:
+		world._kill(t, source)
+
+
+func _summon(caster: Entity, f: GameData.EffectDef, lvl: int, at: Vector2i) -> void:
+	var n := f.at(f.count, f.count_per_level, lvl)
+	for k in n:
+		var e: Entity = world.spawn_unit(f.unit, caster.owner, at + _ring_offset(k, n))
+		if f.life_ticks > 0:
+			_state(e).life_left = f.life_ticks
+		world._event("summoned", {"id": e.id, "unit": f.unit, "source": caster.id})
+
+
+func _lay_eggs(caster: Entity, a: GameData.AbilityDef, f: GameData.EffectDef, lvl: int, at: Vector2i) -> void:
+	var n := f.at(f.count, f.count_per_level, lvl)
+	for k in n:
+		var pos := at + _ring_offset(k + eggs.size(), maxi(n, 4))
+		eggs.append({"owner": caster.owner, "pos": pos, "unit": f.unit, "ticks": maxi(1, f.delay_ticks),
+			"total": maxi(1, f.delay_ticks), "life": f.life_ticks, "ability": a.id})
+		world._event("egg_laid", {"player": caster.owner, "pos": pos, "unit": f.unit, "ticks": f.delay_ticks})
+
+
+## Deterministic spread: point k of n on a small ring (integer math via a
+## fixed 8-direction table so no trig enters the sim).
+static func _ring_offset(k: int, n: int) -> Vector2i:
+	if n <= 1 and k == 0:
+		return Vector2i.ZERO
+	const DIRS: Array[Vector2i] = [Vector2i(1000, 0), Vector2i(707, 707), Vector2i(0, 1000), Vector2i(-707, 707),
+		Vector2i(-1000, 0), Vector2i(-707, -707), Vector2i(0, -1000), Vector2i(707, -707)]
+	var ring := 1 + k / 8
+	var d: Vector2i = DIRS[k % 8]
+	return d * SPAWN_SPACING * ring / 1000
+
+
+func _dash(u: Entity, target: Entity) -> void:
+	var d := Fixed.dist(u.position, target.position)
+	var gap := u.radius + target.radius
+	if d <= gap:
+		return
+	var to := target.position + (u.position - target.position) * gap / d
+	u.position = to if u.air else world._terrain_step(u.position, to)
+	world._event("dashed", {"id": u.id, "to": u.position})
+
+
+func _knockback(t: Entity, from: Vector2i, distance: int) -> void:
+	var dir := t.position - from
+	var d := Fixed.dist(t.position, from)
+	if d == 0 or distance <= 0:
+		return
+	var to := t.position + dir * distance / d
+	t.position = to if t.air else world._terrain_step(t.position, to)
+	world._event("knocked_back", {"id": t.id, "to": t.position})
+
+
+func _burrow(u: Entity, down: bool) -> void:
+	if u.burrowed == down or u.air:
+		return
+	u.queue.clear()
+	world._clear_order(u)
+	u.burrowed = down
+	world._event("burrowed" if down else "unburrowed", {"id": u.id})
+
+
+# --- Per-tick ---
+
+## Runs once per step after every unit has acted (world.step): buffs and
+## damage over time, regen, summon life, on-attack passives, auras, eggs,
+## autocast, then XP and hero death from this tick's deaths, then revives.
+func tick() -> void:
+	var events_before: int = world.events.size()
+	for e: Entity in world.entities().duplicate():
+		if e.alive and e.ability_state != null:
+			_tick_state(e)
+	_on_attack_passives(events_before)
+	_auras()
+	_hatch_eggs()
+	_autocast()
+	for ev: Dictionary in world.events:
+		if ev["type"] == "died":
+			var victim: Entity = world._by_id.get(ev["id"])
+			var killer: Entity = world._by_id.get(ev["killer"])
+			if victim != null:
+				world.heroes.on_death(victim, killer.owner if killer != null else -1)
+	world.heroes.tick()
+	for e: Entity in world.entities():
+		if e.alive and e.ability_state != null and e.is_unit():
+			_derive(e)
+
+
+func _tick_state(e: Entity) -> void:
+	var s := e.ability_state
+	for k: String in s.cooldowns.keys():
+		if s.cooldowns[k] > 0:
+			s.cooldowns[k] -= 1
+	var dot := 0
+	var source := -1
+	for b in s.buffs.duplicate():
+		if b.type == "dot":
+			dot += b.dot_milli
+			source = b.source_id
+		if b.ticks_left > 0:
+			b.ticks_left -= 1
+			if b.ticks_left == 0:
+				s.buffs.erase(b)
+				if not def(b.ability_id).is_aura():
+					world._event("buff_expired", {"id": e.id, "ability": b.ability_id, "type": b.type})
+	if dot > 0:
+		s.dot_acc += dot
+		var whole := s.dot_acc / 1000
+		s.dot_acc -= whole * 1000
+		if whole > 0:
+			e.hp -= whole
+			if e.hp <= 0:
+				world._kill(e, world.get_entity(source))
+				return
+	if not e.is_unit():
+		return
+	var ud: GameData.UnitDef = world.data.units[e.type_id]
+	var regen := ud.mana_regen_milli + _mods(e, "mana_regen").y / Fixed.TICK_RATE
+	s.mana_milli = clampi(s.mana_milli + regen, 0, max_mana(e) * 1000)
+	var hp_regen := ud.hp_regen_milli + _mods(e, "hp_regen").y / Fixed.TICK_RATE
+	if hp_regen > 0 and e.hp < max_hp(e):
+		s.hp_acc += hp_regen
+		var gain := s.hp_acc / 1000
+		s.hp_acc -= gain * 1000
+		e.hp = mini(max_hp(e), e.hp + gain)
+	if s.life_left > 0:
+		s.life_left -= 1
+		if s.life_left == 0:
+			world._event("expired", {"id": e.id})
+			world._kill(e, null)
+
+
+## Speed and layer follow buffs and hero level; recomputed every tick so an
+## expired slow restores the data speed exactly.
+func _derive(e: Entity) -> void:
+	var ud: GameData.UnitDef = world.data.units[e.type_id]
+	var base: int = ud.speed + world.heroes.bonus_speed(e)
+	if is_rooted(e) or is_stunned(e):
+		e.speed = 0
+	else:
+		e.speed = base * maxi(MIN_SPEED_PCT, 100 + _mods(e, "speed").x) / 100
+	e.air = ud.air and not e.ability_state.has_buff_type("ground_flyer")
+
+
+## On-attack passives from data (e.g. burning venom) ride on this tick's hits.
+func _on_attack_passives(limit: int) -> void:
+	for i in limit:
+		var ev: Dictionary = world.events[i]
+		if ev["type"] != "attacked":
+			continue
+		var u: Entity = world.get_entity(ev["attacker"])
+		var t: Entity = world.get_entity(ev["target"])
+		if u == null or t == null or not t.is_unit():
+			continue
+		for ab in abilities_of(u):
+			var a := def(ab)
+			if a != null and a.is_passive() and a.trigger == "on_attack" and level_of(u, ab) > 0:
+				_apply_effects(u, a, level_of(u, ab), t, t.position, false)
+
+
+func _auras() -> void:
+	for e: Entity in world.entities():
+		if not e.alive or e.hidden or not e.is_unit():
+			continue
+		for ab in abilities_of(e):
+			var a := def(ab)
+			if a == null or not a.is_aura():
+				continue
+			var lvl := level_of(e, ab)
+			if lvl <= 0:
+				continue
+			for i in a.effects.size():
+				var f: GameData.EffectDef = a.effects[i]
+				for t: Entity in world.entities():
+					if t.alive and t.is_unit() and Fixed.dist(t.position, e.position) <= a.radius \
+							and _passes_filter(e, t, a.target_filter, f.affects if f.affects != "self" else "ally"):
+						_apply_one(e, a, i, f, lvl, t, e.position)
+
+
+func _hatch_eggs() -> void:
+	var kept: Array[Dictionary] = []
+	for egg in eggs:
+		egg["ticks"] -= 1
+		if egg["ticks"] > 0:
+			kept.append(egg)
+			continue
+		var e: Entity = world.spawn_unit(egg["unit"], egg["owner"], egg["pos"])
+		if egg["life"] > 0:
+			_state(e).life_left = egg["life"]
+		world._event("egg_hatched", {"id": e.id, "player": egg["owner"], "unit": egg["unit"], "pos": egg["pos"]})
+	eggs = kept
+
+
+## Autocast (abilities flagged autocast in data, switched on per unit): cast
+## without a windup while the unit is idle or fighting, on the obvious target.
+## Data keeps autocast abilities at cast_time 0 so this is the same cast.
+func _autocast() -> void:
+	for u: Entity in world.entities():
+		if not u.alive or u.ability_state == null or u.ability_state.autocast.is_empty() or u.hidden:
+			continue
+		if u.order == Entity.Order.CAST or is_stunned(u):
+			continue
+		for ab in u.ability_state.autocast:
+			var a := def(ab)
+			if level_of(u, ab) <= 0 or not ready_error(u, ab).is_empty():
+				continue
+			var target := _autocast_target(u, a)
+			if target == null:
+				continue
+			_fire(u, a, target if a.needs_unit() else null, target.position)
+			break
+
+
+func _autocast_target(u: Entity, a: GameData.AbilityDef) -> Entity:
+	var affects := _main_affects(a)
+	if affects == "ally":
+		# Most hurt ally in range that is missing at least a quarter of its HP.
+		var best: Entity = null
+		var best_missing := 0
+		for t: Entity in world.entities():
+			if not _passes_filter(u, t, a.target_filter, "ally"):
+				continue
+			if a.needs_unit() and Fixed.dist(u.position, t.position) > a.range + u.radius + t.radius:
+				continue
+			var missing := max_hp(t) - t.hp
+			if missing * 4 >= max_hp(t) and missing > best_missing:
+				best = t
+				best_missing = missing
+		return best
+	var t: Entity = world.get_entity(u.attack_target)
+	if t == null or not _passes_filter(u, t, a.target_filter, "enemy"):
+		return null
+	var reach := (a.range if a.kind == "target" and a.target != "self" else a.radius) + u.radius + t.radius
+	return t if Fixed.dist(u.position, t.position) <= reach else null
+
+
+func hash_into(h) -> void:
+	h.add_int(eggs.size())
+	for egg in eggs:
+		h.add_int(egg["owner"])
+		h.add_vec(egg["pos"])
+		h.add_str(egg["unit"])
+		h.add_int(egg["ticks"])
+		h.add_int(egg["life"])

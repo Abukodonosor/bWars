@@ -1,0 +1,236 @@
+## Heroes: levels and XP, skill points and learn rules, stat growth, aura,
+## death and revive, the hero limit, determinism.
+extends "test_case.gd"
+
+const H = preload("helpers.gd")
+const Command = preload("res://sim/command.gd")
+const Entity = preload("res://sim/entity.gd")
+const World = preload("res://sim/world.gd")
+const Fixed = preload("res://sim/fixed.gd")
+
+const QUEEN := "hero_test_queen"
+
+
+func _queen(w: World, pos := Vector2(0, 0), owner := 0) -> Entity:
+	return w.spawn_unit(QUEEN, owner, H.at(pos.x, pos.y))
+
+
+func test_hero_loads_as_unit_and_hero() -> void:
+	var data := H.hero_data()
+	check(data.units.has(QUEEN), "hero is a unit def")
+	check(data.units[QUEEN].has_tag("hero"), "tagged hero")
+	check(data.heroes.has(QUEEN), "hero def")
+	check_eq(data.heroes[QUEEN].abilities.size(), 4, "3 + ultimate")
+	check_eq(data.abilities["test_nuke"].cast_ticks, 20, "1 s windup in ticks")
+	check_eq(data.abilities["test_nuke"].cooldown_at(2), 140, "cooldown_per_level -1 s")
+
+
+func test_spawned_hero_starts_at_level_one() -> void:
+	var w := H.hero_world()
+	var q := _queen(w)
+	var r = w.heroes.record_of(q)
+	check(r != null, "record")
+	check_eq(r.level, 1, "level 1")
+	check_eq(r.points, 1, "one skill point")
+	check_eq(q.hp, 500, "base hp")
+	check_eq(w.abilities.mana(q), 200, "full mana")
+	check_eq(w.abilities.level_of(q, "test_nuke"), 0, "nothing learned")
+	check_eq(w.abilities.level_of(q, "test_aura"), 1, "aura is innate")
+
+
+func test_learn_rules() -> void:
+	var w := H.hero_world()
+	var q := _queen(w)
+	w.issue(Command.learn(0, 0, q.id, "test_nuke"))
+	w.step()
+	check_eq(w.abilities.level_of(q, "test_nuke"), 1, "learned rank 1")
+	check(H.has_event(w, "ability_learned"), "event")
+	w.issue(Command.learn(w.tick, 0, q.id, "test_heal"))
+	w.step()
+	check(H.events_of(w, "rejected").any(func(e) -> bool: return e["reason"] == "no skill points"), "no points left")
+	w.heroes.add_xp(q, 100)  # level 2
+	w.issue(Command.learn(w.tick, 0, q.id, "test_nuke"))
+	w.step()
+	check(H.events_of(w, "rejected").any(func(e) -> bool: return e["reason"] == "requires hero level 3"),
+		"rank 2 needs hero level 3")
+	w.issue(Command.learn(w.tick, 0, q.id, "test_ult"))
+	w.step()
+	check(H.events_of(w, "rejected").any(func(e) -> bool: return e["reason"] == "requires hero level 6"),
+		"ultimate needs level 6")
+	w.heroes.add_xp(q, 900)  # level 6, 5 points banked
+	for ab in ["test_nuke", "test_nuke", "test_ult"]:
+		w.issue(Command.learn(w.tick, 0, q.id, ab))
+		w.step()
+	check_eq(w.abilities.level_of(q, "test_nuke"), 3, "rank 3 at level 5+")
+	check_eq(w.abilities.level_of(q, "test_ult"), 1, "ultimate at 6")
+	check_eq(w.heroes.record_of(q).points, 2, "6 points - 4 spent")
+
+
+func test_kill_xp_shares_and_creeps() -> void:
+	var w := H.hero_world()
+	var q := _queen(w)
+	var other := _queen(w, Vector2(2, 0))  # bypasses the train limit on purpose
+	var far := _queen(w, Vector2(40, 0))
+	var victim := w.spawn_unit("ant_worker", 1, H.at(1, 1))
+	victim.hp = 1
+	var killer := w.spawn_unit("ant_soldier", 0, H.at(1, 2))
+	w.issue(Command.attack(0, 0, [killer.id] as Array[int], victim.id))
+	check(not H.step_until(w, "died").is_empty(), "victim dies")
+	# Worker tier 1, no xp field: unit_base 20, split between the two heroes in range.
+	check_eq(w.heroes.record_of(q).xp, 10, "half of 20")
+	check_eq(w.heroes.record_of(other).xp, 10, "other half")
+	check_eq(w.heroes.record_of(far).xp, 0, "out of radius")
+	var creep := w.spawn_unit("test_brood", -1, H.at(41, 1))
+	creep.hp = 1
+	var k2 := w.spawn_unit("ant_soldier", 0, H.at(41, 2))
+	w.issue(Command.attack(w.tick, 0, [k2.id] as Array[int], creep.id))
+	H.step_until(w, "died")
+	# Brood has xp 5, creep_percent 150 -> 7.
+	check_eq(w.heroes.record_of(far).xp, 7, "creep bonus")
+
+
+func test_level_up_grows_stats() -> void:
+	var w := H.hero_world()
+	var q := _queen(w)
+	q.hp = 400
+	w.heroes.add_xp(q, 250)  # level 3
+	var r = w.heroes.record_of(q)
+	check_eq(r.level, 3, "two levels")
+	check_eq(r.points, 3, "a point per level")
+	check_eq(w.max_hp(q), 600, "500 + 2 * 50")
+	check_eq(q.hp, 500, "current hp grows by the same amount")
+	check_eq(w.abilities.max_mana(q), 240, "200 + 2 * 20")
+	check_eq(w.abilities.attack_damage(q, 20), 28, "dmg 20 + 2 * 4")
+	w.step()  # auras apply during the tick
+	check_eq(w._armor(q), 2 + 1 + 2, "armor 2 + 2 * 0.5, plus own aura rank 2 (+2)")
+	check_eq(w.heroes.aura_level(q), 2, "aura ranks up at level 3")
+	w.heroes.add_xp(q, 100000)
+	check_eq(r.level, 6, "capped at max level")
+
+
+func test_level_up_event_from_kill() -> void:
+	var w := H.hero_world()
+	var q := _queen(w)
+	w.heroes.add_xp(q, 95)
+	var victim := w.spawn_unit("ant_worker", 1, H.at(1, 0))
+	victim.hp = 1
+	w.issue(Command.attack(0, 0, [q.id] as Array[int], victim.id))
+	var ev := H.step_until(w, "hero_level_up")
+	check(not ev.is_empty(), "levels from the kill")
+	check_eq(ev.get("level"), 2, "to level 2")
+	check_eq(ev.get("id"), q.id, "names the hero")
+
+
+func test_aura_buffs_allies_in_radius_and_lingers() -> void:
+	var w := H.hero_world()
+	var q := _queen(w)
+	var near := w.spawn_unit("ant_soldier", 0, H.at(3, 0))
+	var far := w.spawn_unit("ant_soldier", 0, H.at(20, 0))
+	var enemy := w.spawn_unit("ant_soldier", 1, H.at(0, 3))
+	near.hp = 100
+	w.run(1)
+	check_eq(w._armor(near), 3, "soldier armor 2 + aura 1")
+	check_eq(w._armor(far), 2, "outside radius")
+	check_eq(w._armor(enemy), 2, "enemies unaffected")
+	w.run(20)
+	check_eq(near.hp, 102, "aura regen 2 hp/s")
+	near.position = H.at(30, 0)
+	w.run(5)
+	check_eq(w._armor(near), 3, "lingers briefly after leaving")
+	w.run(10)
+	check_eq(w._armor(near), 2, "then fades")
+
+
+func _kill_hero(w: World, q: Entity) -> void:
+	q.hp = 1
+	var foe := w.spawn_unit("ant_soldier", 1, H.at(Fixed.to_float(q.position.x) + 1, Fixed.to_float(q.position.y)))
+	w.issue(Command.attack(w.tick, 1, [foe.id] as Array[int], q.id))
+	H.step_until(w, "hero_died")
+	foe.alive = false
+
+
+func test_death_and_revive_keeps_progress() -> void:
+	var w := H.hero_world()
+	var altar := w.spawn_building("test_altar", 0, H.at(10, 10))
+	var q := _queen(w)
+	w.heroes.add_xp(q, 100)  # level 2
+	w.issue(Command.learn(0, 0, q.id, "test_nuke"))
+	w.step()
+	_kill_hero(w, q)
+	var r = w.heroes.heroes_of(0)[0]
+	check(r.dead, "record marked dead")
+	check(w.get_entity(q.id) == null, "entity gone")
+	check_eq(w.heroes.revive_cost(r), {"food": 60, "minerals": 120}, "60% of cost at level 2")
+	var food_before: int = w.players[0]["food"]
+	w.issue(Command.revive(w.tick, 0, altar.id, QUEEN))
+	var t0 := w.tick
+	var ev := H.step_until(w, "hero_revived", 400)
+	check(not ev.is_empty(), "revived")
+	check_eq(w.tick - t0, 120, "out 120 ticks after the order: 5 s + 1 s per level above 1")
+	check_eq(w.players[0]["food"], food_before - 60, "paid")
+	var q2: Entity = w.get_entity(ev["id"])
+	check(q2 != null and q2.id != q.id, "new entity")
+	check_eq(r.level, 2, "same level")
+	check_eq(w.abilities.level_of(q2, "test_nuke"), 1, "skills kept")
+	check_eq(q2.hp, 550, "full hp at level 2")
+	check_eq(w.abilities.mana(q2), 220, "full mana")
+	check(not r.dead, "alive again")
+
+
+func test_revive_rejections() -> void:
+	var w := H.hero_world()
+	var altar := w.spawn_building("test_altar", 0, H.at(10, 10))
+	var q := _queen(w)
+	w.issue(Command.revive(0, 0, altar.id, QUEEN))
+	w.step()
+	check(H.events_of(w, "rejected").any(func(e) -> bool: return e["reason"] == "no dead hero to revive"), "alive hero")
+	_kill_hero(w, q)
+	w.players[0]["food"] = 0
+	w.issue(Command.revive(w.tick, 0, altar.id, QUEEN))
+	w.step()
+	check(H.events_of(w, "rejected").any(func(e) -> bool: return e["reason"] == "not enough resources"), "broke")
+
+
+func test_one_hero_per_player() -> void:
+	var w := H.hero_world()
+	w.spawn_building("ant_hive", 0, H.at(-10, -10))
+	var altar := w.spawn_building("test_altar", 0, H.at(10, 10))
+	w.issue(Command.train(0, 0, altar.id, QUEEN))
+	w.issue(Command.train(0, 0, altar.id, QUEEN))
+	w.step()
+	check_eq(altar.production.size(), 1, "second queued hero refused")
+	check(H.events_of(w, "rejected").any(func(e) -> bool: return e["reason"] == "hero limit reached"), "reason")
+	check(not H.step_until(w, "trained", 400).is_empty(), "first one trains")
+	check_eq(w.heroes.heroes_of(0).size(), 1, "one record")
+	w.issue(Command.train(w.tick, 0, altar.id, QUEEN))
+	w.step()
+	check(altar.production.is_empty(), "limit counts the living hero")
+
+
+func _scenario_hash(seed_value: int) -> Array[int]:
+	var w := H.hero_world(seed_value)
+	var q := _queen(w)
+	w.heroes.add_xp(q, 450)  # level 4
+	var foes: Array[int] = []
+	for i in 4:
+		foes.append(w.spawn_unit("ant_soldier", 1, H.at(4 + i, 2)).id)
+	w.issue(Command.learn(0, 0, q.id, "test_nuke"))
+	w.issue(Command.learn(0, 0, q.id, "test_lay_eggs"))
+	w.issue(Command.learn(0, 0, q.id, "test_heal"))
+	w.issue(Command.cast(2, 0, [q.id] as Array[int], "test_nuke", foes[0]))
+	w.issue(Command.cast(3, 0, [q.id] as Array[int], "test_lay_eggs", -1, H.at(2, 2), true))
+	w.issue(Command.attack_move(4, 0, [q.id] as Array[int], H.at(8, 2), true))
+	w.issue(Command.attack_move(0, 1, foes, H.at(0, 0)))
+	var out: Array[int] = []
+	for i in 300:
+		w.step()
+		if i % 50 == 0:
+			out.append(w.state_hash())
+	out.append(w.state_hash())
+	return out
+
+
+func test_hero_fight_is_deterministic() -> void:
+	var a := _scenario_hash(5)
+	check_eq(_scenario_hash(5), a, "same seed and commands, same hashes")
+	check(a[0] != a[-1], "state actually changed")

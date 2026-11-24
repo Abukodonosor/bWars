@@ -13,6 +13,9 @@ const GameData = preload("game_data.gd")
 const Entity = preload("entity.gd")
 const Command = preload("command.gd")
 const CommandQueue = preload("command_queue.gd")
+const Abilities = preload("abilities.gd")
+const Heroes = preload("heroes.gd")
+const MicroOrders = preload("micro_orders.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -46,6 +49,9 @@ var game_over := false
 var winner: int = -1
 ## Players knocked out (had buildings, now have none).
 var defeated: Array[int] = []
+## Ability and hero systems (sim/abilities.gd, sim/heroes.gd).
+var abilities: Abilities
+var heroes: Heroes
 
 ## Ascending by id; ids are never reused, so append keeps it sorted.
 var _entities: Array[Entity] = []
@@ -66,6 +72,8 @@ var _diggable := PackedByteArray()
 func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
 	data = game_data
 	rng = Rng.new(seed_value)
+	abilities = Abilities.new(self)
+	heroes = Heroes.new(self)
 	for i in player_count:
 		var res := {}
 		for r in RESOURCES:
@@ -83,6 +91,7 @@ func spawn_unit(type_id: String, owner: int, pos: Vector2i) -> Entity:
 	e.speed = def.speed
 	e.radius = def.radius
 	e.air = def.air
+	abilities.on_spawn(e)
 	return e
 
 
@@ -309,6 +318,7 @@ func step() -> void:
 		elif e.kind == Entity.Kind.BUILDING and not e.constructing:
 			_update_production(e)
 			_update_income(e)
+	abilities.tick()
 	_remove_dead()
 	_check_victory()
 	tick += 1
@@ -333,6 +343,8 @@ func state_hash() -> int:
 			h.add_int(p[k])
 	for e in _entities:
 		e.hash_into(h)
+	abilities.hash_into(h)
+	heroes.hash_into(h)
 	return h.value
 
 
@@ -380,10 +392,18 @@ func _apply(cmd: Command) -> void:
 				_reject(cmd, "not your tunnel entrance")
 			else:
 				_collapse(e)
+		Command.Type.LEARN, Command.Type.AUTOCAST:
+			abilities.apply_command(cmd)
+		Command.Type.REVIVE:
+			heroes.apply_revive(cmd)
 		_:
+			if cmd.type == Command.Type.CAST and abilities.try_toggle(cmd):
+				return
 			for u in _commandable_units(cmd):
 				var q := _order_from(cmd, u)
 				if q == null:
+					continue
+				if cmd.queued and q.order == Entity.Order.PATROL and MicroOrders.extend_patrol(u, q.target_pos):
 					continue
 				var busy := u.order != Entity.Order.IDLE or not u.queue.is_empty()
 				if cmd.queued and busy:
@@ -426,6 +446,14 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 			q.order = Entity.Order.MOVE
 		Command.Type.ATTACK_MOVE:
 			q.order = Entity.Order.ATTACK_MOVE
+		Command.Type.HOLD:
+			q.order = Entity.Order.HOLD
+		Command.Type.PATROL:
+			q.order = Entity.Order.PATROL
+		Command.Type.CAST:
+			q.order = Entity.Order.CAST
+			q.ability_id = cmd.ability_id
+			reason = abilities.order_error(cmd, u)
 		Command.Type.GATHER:
 			q.order = Entity.Order.GATHER
 			reason = _gather_error(u, get_entity(cmd.target_id))
@@ -482,6 +510,12 @@ func _start_order(u: Entity, q: Entity.QueuedOrder) -> bool:
 		Entity.Order.MOVE, Entity.Order.ATTACK_MOVE:
 			u.order = q.order
 			u.target_pos = q.target_pos
+		Entity.Order.HOLD:
+			u.order = Entity.Order.HOLD
+		Entity.Order.PATROL:
+			MicroOrders.start_patrol(u, q.target_pos)
+		Entity.Order.CAST:
+			return abilities.start_cast(u, q)
 		Entity.Order.GATHER:
 			var node := get_entity(q.target_id)
 			if not _gather_error(u, node).is_empty():
@@ -576,6 +610,8 @@ func _apply_train(cmd: Command) -> void:
 		_reject(cmd, "not enough resources")
 	elif not has_supply_for(cmd.player, ud.supply):
 		_reject(cmd, "not enough supply")
+	elif not heroes.train_error(cmd.player, ud.id).is_empty():
+		_reject(cmd, heroes.train_error(cmd.player, ud.id))
 	else:
 		_pay(cmd.player, ud.cost)
 		b.production.append(ud.id)
@@ -584,6 +620,9 @@ func _apply_train(cmd: Command) -> void:
 func _clear_order(u: Entity) -> void:
 	if u.order == Entity.Order.ENTER_TUNNEL and not u.in_tunnel:
 		_leave_line(u)
+	if u.order == Entity.Order.CAST:
+		abilities.on_cast_cleared(u)
+	u.patrol.clear()
 	u.order = Entity.Order.IDLE
 	u.target_id = -1
 	u.timer = 0
@@ -597,6 +636,8 @@ func _clear_order(u: Entity) -> void:
 func _update_unit(u: Entity) -> void:
 	if u.attack_cooldown > 0:
 		u.attack_cooldown -= 1
+	if abilities.blocks_update(u):
+		return
 	match u.order:
 		Entity.Order.IDLE:
 			_engage(u)
@@ -630,6 +671,12 @@ func _update_unit(u: Entity) -> void:
 			_update_build(u)
 		Entity.Order.ENTER_TUNNEL:
 			_update_tunnel(u)
+		Entity.Order.CAST:
+			abilities.update_cast(u)
+		Entity.Order.HOLD:
+			MicroOrders.update_hold(self, u)
+		Entity.Order.PATROL:
+			MicroOrders.update_patrol(self, u)
 
 
 ## Moves toward `target` until touching it. Returns true once touching.
@@ -939,8 +986,8 @@ func _fight(u: Entity, t: Entity) -> void:
 		return
 	if u.attack_cooldown > 0:
 		return
-	u.attack_cooldown = ud.attack_cooldown_ticks
-	var dmg := damage_against(ud.attack_damage, _armor(t))
+	u.attack_cooldown = abilities.attack_cooldown(u, ud.attack_cooldown_ticks)
+	var dmg := damage_against(abilities.attack_damage(u, ud.attack_damage), _armor(t))
 	t.hp -= dmg
 	_event("attacked", {"attacker": u.id, "target": t.id, "damage": dmg,
 		"ranged": ud.attack_range > MELEE_MAX_RANGE})
@@ -961,7 +1008,12 @@ static func damage_against(damage: int, armor: int) -> int:
 func _armor(e: Entity) -> int:
 	if e.kind == Entity.Kind.BUILDING:
 		return data.buildings[e.type_id].armor
-	return data.units[e.type_id].armor
+	return abilities.armor(e, data.units[e.type_id].armor)
+
+
+## Current max HP (heroes grow per level; the client's bars use this).
+func max_hp(e: Entity) -> int:
+	return abilities.max_hp(e)
 
 
 func _kill(t: Entity, killer: Entity) -> void:
