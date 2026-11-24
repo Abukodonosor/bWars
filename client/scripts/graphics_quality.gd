@@ -1,137 +1,174 @@
-## Renderer setup and the low/med/high quality presets, shared by the game and
-## the model gallery. Add it as a node next to the WorldEnvironment and the sun
-## (DirectionalLight3D) and it configures both on _ready.
+## Applies the graphics presets (render_settings.gd) to the renderer, runs
+## Auto quality and owns the F10 performance overlay. Add it as a node next
+## to the WorldEnvironment and the sun (DirectionalLight3D).
 ##
-## Quality, first hit wins:
-##   1. env BUGWARS_QUALITY=low|med|high
-##   2. user://graphics.cfg  [graphics] quality="..." (written by set_quality)
-##   3. auto: integrated/software GPUs get "low", everything else "high"
+## Choice, first hit wins: env BUGWARS_QUALITY, user://settings.cfg, "auto".
+## Auto starts from a GPU guess, then measures frame time for a few seconds
+## and steps a level down (or up) until it settles; the settled level is
+## remembered so the next launch starts there.
 ##
-## The interesting part is the shadow fit. A steep RTS camera only ever sees a
-## band of ground between roughly 0.75x and 1.4x its zoom distance, so the
-## cascades are fitted to that band instead of Godot's defaults (which spend
-## the sharpest cascade on empty air between the lens and the ground).
-## Cascades are refitted only when the zoom changes by a few percent: refitting
-## every frame changes their size, which is what makes shadows shimmer.
+## Shadows: a steep RTS camera only sees a ground band between roughly 0.75x
+## and 1.4x its zoom distance, so the cascades are fitted to that band, and
+## only refitted on zoom steps of a few percent (refitting every frame
+## resizes the cascades, which is what makes shadows shimmer).
 extends Node
 
-const LEVELS := ["low", "med", "high"]
-const CONFIG_PATH := "user://graphics.cfg"
+const Settings := preload("res://scripts/render_settings.gd")
+const Overlay := preload("res://scripts/perf_overlay.gd")
 
-## Shadow-caster height to keep inside the first cascade (tallest unit/building).
+## Shadow-caster height to keep inside the first cascade (tallest building).
 const CASTER_HEIGHT := 4.0
-## Refit cascades when the camera's distance to the ground changes this much.
 const REFIT_STEP := 0.04
+## Auto: frames ignored after a change (shader compiles, loading) and frames
+## measured per decision; at most this many steps.
+const AUTO_SETTLE_FRAMES := 120
+const AUTO_SAMPLE_FRAMES := 180
+const AUTO_MAX_STEPS := 3
 
-const PRESETS := {
-	"low": {
-		# Intel iGPU budget: one cheap shadow map, no screen-space passes.
-		"shadow_atlas": 2048, "shadow_16bit": true, "splits": 2, "soft_filter": RenderingServer.SHADOW_QUALITY_SOFT_LOW,
-		"angular": 0.0, "blur": 1.0, "ssao": false, "ssil": false, "glow": true, "fog": true,
-		"msaa": Viewport.MSAA_DISABLED, "screen_aa": Viewport.SCREEN_SPACE_AA_FXAA, "scale": 1.0,
-	},
-	"med": {
-		"shadow_atlas": 4096, "shadow_16bit": true, "splits": 4, "soft_filter": RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM,
-		"angular": 0.0, "blur": 1.2, "ssao": true, "ssao_q": RenderingServer.ENV_SSAO_QUALITY_MEDIUM, "ssao_half": true,
-		"ssil": false, "glow": true, "fog": true,
-		"msaa": Viewport.MSAA_2X, "screen_aa": Viewport.SCREEN_SPACE_AA_DISABLED, "scale": 1.0,
-	},
-	"high": {
-		# Angular size > 0 turns on PCSS: contact-hardening soft shadows.
-		"shadow_atlas": 8192, "shadow_16bit": true, "splits": 4, "soft_filter": RenderingServer.SHADOW_QUALITY_SOFT_HIGH,
-		"angular": 0.6, "blur": 1.0, "ssao": true, "ssao_q": RenderingServer.ENV_SSAO_QUALITY_HIGH, "ssao_half": false,
-		"ssil": true, "ssil_q": RenderingServer.ENV_SSIL_QUALITY_MEDIUM, "glow": true, "fog": true,
-		"msaa": Viewport.MSAA_4X, "screen_aa": Viewport.SCREEN_SPACE_AA_DISABLED, "scale": 1.0,
-	},
-}
-
-## Applied preset name.
+## "auto" or a level.
+var choice := "auto"
+## Level applied now.
 var quality := "high"
-## When false the cascades keep the values in the scene (gallery: fixed camera).
 @export var fit_cascades_to_camera := true
 
 var _env: Environment
 var _sun: DirectionalLight3D
 var _fitted_for := -1.0
+var _overlay: CanvasLayer
+var _auto_skip := 0
+var _auto_steps := 0
+var _auto_samples := PackedFloat32Array()
 
 
-static func requested_quality() -> String:
+static func requested_choice() -> String:
 	var q := OS.get_environment("BUGWARS_QUALITY").to_lower()
-	if q in LEVELS:
+	if q in Settings.CHOICES:
 		return q
-	var cfg := ConfigFile.new()
-	if cfg.load(CONFIG_PATH) == OK:
-		q = str(cfg.get_value("graphics", "quality", "")).to_lower()
-		if q in LEVELS:
-			return q
-	return auto_quality()
+	return str(Settings.load_settings().quality)
 
 
-## Integrated and software rasterisers get the cheap preset by default.
+## Kept for callers of the previous API.
 static func auto_quality() -> String:
-	var vendor := RenderingServer.get_video_adapter_vendor().to_lower()
-	var name := RenderingServer.get_video_adapter_name().to_lower()
-	var dev_type := RenderingServer.get_video_adapter_type()
-	if dev_type == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU or dev_type == RenderingDevice.DEVICE_TYPE_CPU \
-			or vendor.contains("intel") or name.contains("llvmpipe"):
-		return "low"
-	return "high"
+	return Settings.adapter_guess(RenderingServer.get_video_adapter_vendor(),
+			RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_type())
 
 
 func _ready() -> void:
+	add_to_group("graphics_quality")
 	var parent := get_parent()
 	for c in parent.get_children():
 		if c is WorldEnvironment and _env == null:
 			_env = (c as WorldEnvironment).environment
 		elif c is DirectionalLight3D and _sun == null and (c as DirectionalLight3D).shadow_enabled:
 			_sun = c
-	apply(requested_quality())
+	var saved := Settings.load_settings()
+	choice = requested_choice()
+	_overlay = Overlay.new()
+	_overlay.visible = bool(saved.overlay)
+	add_child(_overlay)
+	_start(choice, str(saved.get("auto_level", "")))
 
 
-## Switches preset at runtime and remembers it for the next launch.
+## Switches quality at runtime ("auto" or a level) and remembers it.
 func set_quality(level: String, persist := true) -> void:
-	if not level in LEVELS:
+	if not level in Settings.CHOICES:
 		push_warning("graphics: unknown quality '%s'" % level)
 		return
-	apply(level)
+	choice = level
+	_start(level, "")
 	if persist:
-		var cfg := ConfigFile.new()
-		cfg.load(CONFIG_PATH)
-		cfg.set_value("graphics", "quality", level)
-		cfg.save(CONFIG_PATH)
+		_save()
+
+
+func toggle_overlay() -> void:
+	_overlay.visible = not _overlay.visible
+	_save()
+
+
+func _start(c: String, remembered: String) -> void:
+	_auto_steps = 0
+	_auto_samples.clear()
+	_auto_skip = AUTO_SETTLE_FRAMES
+	if c == "auto":
+		apply(remembered if remembered in Settings.LEVELS else auto_quality())
+	else:
+		apply(c)
+
+
+func _save() -> void:
+	var s := Settings.load_settings()
+	s.quality = choice
+	s.overlay = _overlay.visible
+	if choice == "auto":
+		s.auto_level = quality
+	Settings.save_settings(s)
 
 
 func apply(level: String) -> void:
 	quality = level
-	var p: Dictionary = PRESETS[level]
-	RenderingServer.directional_shadow_atlas_set_size(p.shadow_atlas, p.shadow_16bit)
-	RenderingServer.directional_soft_shadow_filter_set_quality(p.soft_filter)
-	RenderingServer.positional_soft_shadow_filter_set_quality(p.soft_filter)
+	Settings.use(level)
+	var p: Dictionary = Settings.current
+	RenderingServer.directional_shadow_atlas_set_size(p.shadow_atlas, true)
+	RenderingServer.directional_soft_shadow_filter_set_quality(p.soft_shadows)
+	RenderingServer.positional_soft_shadow_filter_set_quality(p.soft_shadows)
 	var vp := get_viewport()
 	vp.msaa_3d = p.msaa
-	vp.screen_space_aa = p.screen_aa
-	vp.scaling_3d_scale = p.scale
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if p.fxaa else Viewport.SCREEN_SPACE_AA_DISABLED
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if p.fsr and p.render_scale < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR
+	vp.scaling_3d_scale = p.render_scale
+	vp.mesh_lod_threshold = p.mesh_lod
 	if _sun != null:
-		_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if p.splits == 4 \
+		_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if p.shadow_splits == 4 \
 				else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-		_sun.directional_shadow_blend_splits = p.splits == 4
-		_sun.light_angular_distance = p.angular
-		_sun.shadow_blur = p.blur
+		_sun.directional_shadow_blend_splits = p.shadow_splits == 4
+		_sun.light_angular_distance = p.pcss
 	if _env != null:
 		_env.ssao_enabled = p.ssao
 		if p.ssao:
-			RenderingServer.environment_set_ssao_quality(p.ssao_q, p.ssao_half, 0.5, 2, 50.0, 300.0)
+			var high: bool = p.ssil
+			RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_HIGH if high
+					else RenderingServer.ENV_SSAO_QUALITY_MEDIUM, not high, 0.5, 2, 50.0, 300.0)
 		_env.ssil_enabled = p.ssil
 		if p.ssil:
-			RenderingServer.environment_set_ssil_quality(p.ssil_q, true, 0.5, 4, 50.0, 300.0)
+			RenderingServer.environment_set_ssil_quality(RenderingServer.ENV_SSIL_QUALITY_MEDIUM, true, 0.5, 4, 50.0, 300.0)
 		_env.glow_enabled = p.glow
 		_env.fog_enabled = p.fog
 	_fitted_for = -1.0
 	_fit_cascades()
+	if _overlay != null:
+		_overlay.quality_label = ("auto: " if choice == "auto" else "") + level
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_fit_cascades()
+	_auto_tick(delta)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F10:
+		toggle_overlay()
+		get_viewport().set_input_as_handled()
+
+
+func _auto_tick(delta: float) -> void:
+	if choice != "auto" or _auto_steps >= AUTO_MAX_STEPS or DisplayServer.get_name() == "headless":
+		return
+	if _auto_skip > 0:
+		_auto_skip -= 1
+		return
+	_auto_samples.append(delta * 1000.0)
+	if _auto_samples.size() < AUTO_SAMPLE_FRAMES:
+		return
+	var next := Settings.auto_step(quality, _auto_samples)
+	_auto_samples.clear()
+	_auto_steps += 1
+	if next == quality:
+		_auto_steps = AUTO_MAX_STEPS   # settled
+		_save()
+		return
+	apply(next)
+	_auto_skip = AUTO_SETTLE_FRAMES
+	_save()
 
 
 ## Fits max distance and split points to the ground band the camera sees.
@@ -147,19 +184,24 @@ func _fit_cascades() -> void:
 	if _fitted_for > 0.0 and absf(band.y - _fitted_for) / _fitted_for < REFIT_STEP:
 		return
 	_fitted_for = band.y
+	var split := cascade_splits(band, _sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS)
+	_sun.directional_shadow_max_distance = split.w
+	_sun.directional_shadow_split_1 = split.x
+	_sun.directional_shadow_split_2 = split.y
+	_sun.directional_shadow_split_3 = split.z
+	_sun.directional_shadow_fade_start = 0.92
+
+
+## (split1, split2, split3, max distance) for a ground depth band. The first
+## boundary sits just past the bottom of the screen so the closest units
+## (largest on screen) get the most texels.
+static func cascade_splits(band: Vector2, four: bool) -> Vector4:
 	var near := maxf(band.x - CASTER_HEIGHT, 0.5)
 	var far := band.y + CASTER_HEIGHT
 	var span := far - near
-	_sun.directional_shadow_max_distance = far
-	# Fractions of max distance. The first boundary sits just past the bottom
-	# of the screen so the closest units (largest on screen) get the most texels.
-	if _sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS:
-		_sun.directional_shadow_split_1 = (near + span * 0.22) / far
-		_sun.directional_shadow_split_2 = (near + span * 0.45) / far
-		_sun.directional_shadow_split_3 = (near + span * 0.7) / far
-	else:
-		_sun.directional_shadow_split_1 = (near + span * 0.4) / far
-	_sun.directional_shadow_fade_start = 0.92
+	if four:
+		return Vector4((near + span * 0.22) / far, (near + span * 0.45) / far, (near + span * 0.7) / far, far)
+	return Vector4((near + span * 0.4) / far, 0.6, 0.8, far)
 
 
 ## View-space depth (x = nearest, y = farthest) of the ground plane under the

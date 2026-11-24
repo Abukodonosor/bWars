@@ -6,6 +6,7 @@ extends MultiMeshInstance3D
 
 const SPLAT := preload("res://assets/shaders/splat.gdshader")
 const EntityViews := preload("res://scripts/entity_views.gd")
+const RenderSettings := preload("res://scripts/render_settings.gd")
 
 var _pos := PackedVector3Array()
 var _vel := PackedVector3Array()
@@ -28,7 +29,7 @@ static var _splat_mesh: QuadMesh
 ## Bright, fast, short-lived chitin sparks thrown back toward the attacker.
 static func sparks(at: Vector3, toward: Vector3, strength := 1.0) -> Node3D:
 	var b := new()
-	var n := int(8 * strength) + 4
+	var n := RenderSettings.particles(int(8 * strength) + 4)
 	b._setup(at, n, _material("spark", Color(1.0, 0.85, 0.5), 6.0), _shape("shard"), 0.28, 4.0, 0.5)
 	b._stretch = 0.06
 	var rng := RandomNumberGenerator.new()
@@ -45,7 +46,7 @@ static func sparks(at: Vector3, toward: Vector3, strength := 1.0) -> Node3D:
 ## splat on the ground.
 static func ichor(at: Vector3, color: Color, strength := 1.0) -> Node3D:
 	var b := new()
-	var n := int(10 * strength) + 4
+	var n := RenderSettings.particles(int(10 * strength) + 4)
 	b._setup(at, n, _material("ichor_%s" % color.to_html(), color, 0.25), _shape("sphere"), 0.8, 9.0, 1.2)
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
@@ -61,7 +62,7 @@ static func ichor(at: Vector3, color: Color, strength := 1.0) -> Node3D:
 ## Clods of earth knocked off a building.
 static func dirt(at: Vector3, strength := 1.0) -> Node3D:
 	var b := new()
-	var n := int(8 * strength) + 4
+	var n := RenderSettings.particles(int(8 * strength) + 4)
 	b._setup(at, n, _material("dirt", Color(0.33, 0.24, 0.16), 0.0), _shape("shard"), 0.7, 9.0, 0.8)
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
@@ -76,7 +77,7 @@ static func dirt(at: Vector3, strength := 1.0) -> Node3D:
 ## Acid/venom impact: droplets plus a sizzling splat.
 static func splash(at: Vector3, color: Color, strength := 1.0) -> Node3D:
 	var b := new()
-	var n := int(12 * strength) + 6
+	var n := RenderSettings.particles(int(12 * strength) + 6)
 	b._setup(at, n, _material("splash_%s" % color.to_html(), color, 1.6), _shape("sphere"), 0.6, 8.0, 1.0)
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
@@ -92,7 +93,7 @@ static func splash(at: Vector3, color: Color, strength := 1.0) -> Node3D:
 ## A slow, rising puff of smoke over a damaged building.
 static func smoke(at: Vector3, strength := 1.0) -> Node3D:
 	var b := new()
-	var n := 3
+	var n := RenderSettings.particles(3)
 	var m := _material("smoke", Color(0.22, 0.2, 0.19, 0.5), 0.0)
 	b._setup(at, n, m, _shape("sphere"), 2.2, -0.6, 0.6)
 	var rng := RandomNumberGenerator.new()

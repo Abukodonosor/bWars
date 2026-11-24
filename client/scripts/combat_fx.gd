@@ -18,6 +18,7 @@ const Fixed = preload("res://sim/fixed.gd")
 const EntityViews = preload("res://scripts/entity_views.gd")
 const Burst = preload("res://scripts/fx_burst.gd")
 const Projectile = preload("res://scripts/fx_projectile.gd")
+const PerfStats = preload("res://scripts/perf_stats.gd")
 
 ## Client-side projectile speed (world units/s) when the sim does not fly one.
 const FALLBACK_PROJECTILE_SPEED := 16.0
@@ -40,6 +41,7 @@ var _projectiles: Dictionary = {}
 
 ## Call with world.events after each sim step.
 func on_events(events: Array[Dictionary]) -> void:
+	PerfStats.sim_end()   # game.gd calls this right after world.step()
 	for ev in events:
 		match str(ev["type"]):
 			"attack_windup":

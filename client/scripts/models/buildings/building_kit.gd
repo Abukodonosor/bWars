@@ -257,10 +257,10 @@ static func pebbles(parent: Node3D, ring: float, count: int, seed: int, mat: Mat
 				Vector3(cos(a) * d, r * 0.3, sin(a) * d), Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * r))
 
 
-## Small coloured light; omitted on the low preset to keep iGPUs happy.
+## Small coloured light; omitted when the preset says so (low, for iGPUs).
 static func light(parent: Node3D, color: Color, energy: float, range_: float, at: Vector3) -> void:
-	var q := OS.get_environment("BUGWARS_QUALITY").to_lower()
-	if q == "low":
+	var rs: GDScript = load("res://scripts/render_settings.gd")
+	if not bool((rs.get("current") as Dictionary).get("building_lights", true)):
 		return
 	var l := OmniLight3D.new()
 	l.light_color = color
