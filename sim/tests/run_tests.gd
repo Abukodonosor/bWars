@@ -16,6 +16,7 @@ const SUITES := [
 	preload("test_combat.gd"),
 	preload("test_map.gd"),
 	preload("test_terrain.gd"),
+	preload("test_movement.gd"),
 ]
 
 
