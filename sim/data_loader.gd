@@ -227,6 +227,7 @@ static func _add_ability(d: Dictionary, id: String, path: String, data: GameData
 	var a := GameData.AbilityDef.new()
 	a.id = id
 	a.name = str(d.get("name", id))
+	a.description = str(d.get("description", ""))
 	a.kind = str(d.get("kind", "target"))
 	if not ["target", "aura", "passive"].has(a.kind):
 		data.errors.append("%s: kind must be target, aura or passive" % path)

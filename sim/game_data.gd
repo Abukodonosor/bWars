@@ -150,6 +150,8 @@ class EffectDef:
 class AbilityDef:
 	var id: String
 	var name: String
+	## Display text for tooltips.
+	var description: String = ""
 	## "target" | "aura" | "passive"
 	var kind: String
 	## kind target: "unit" | "point" | "self".
