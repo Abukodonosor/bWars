@@ -157,6 +157,12 @@ var _cvy := PackedInt64Array()
 var _cflag := PackedByteArray()
 var _csx := PackedInt64Array()
 var _csy := PackedInt64Array()
+## Push weight (mass x state), raw mass (UNPUSHABLE when it cannot be
+## pushed), arrived group and move group: the overlap rules' inputs.
+var _cw := PackedInt64Array()
+var _cmass := PackedInt64Array()
+var _cag := PackedInt64Array()
+var _cmg := PackedInt64Array()
 ## Candidate key ranges for one unit: the three rows of its 3x3 block.
 var _crange := PackedInt64Array()
 ## Awake at the start of the pass (only awake units look for neighbours).
@@ -1080,7 +1086,7 @@ func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, foot: Entity = 
 			u.path_version = -1
 		if u.stall_ticks >= STALL_GIVE_UP:
 			return BLOCKED
-	if u.move_group >= 0 and (u.stall_ticks >= STALL_ARRIVE and u.stall_ticks % 4 == 0 \
+	if u.move_group >= 0 and (u.stall_ticks >= STALL_ARRIVE and u.stall_ticks % 8 == 0 \
 			or _wp_final and goal_d <= _crowd_radius(u)) and _touches_arrived_groupmate(u):
 		u.velocity = Vector2i.ZERO
 		return ARRIVED
@@ -1370,6 +1376,10 @@ func _resolve_collisions() -> void:
 	_cflag.resize(_entities.size())
 	_csx.resize(_entities.size())
 	_csy.resize(_entities.size())
+	_cw.resize(_entities.size())
+	_cmass.resize(_entities.size())
+	_cag.resize(_entities.size())
+	_cmg.resize(_entities.size())
 	_crange.resize(6)
 	_cawake.resize(_entities.size())
 	for u in _entities:
@@ -1396,7 +1406,19 @@ func _resolve_collisions() -> void:
 		_cspd[n] = u.speed
 		_cvx[n] = u.velocity.x
 		_cvy[n] = u.velocity.y
-		_cflag[n] = (1 if _is_moving(u) else 0) | (2 if _is_idle(u) else 0)
+
+		# Inlined _is_moving / _is_idle / _push_weight (runs for every unit).
+		var v := u.velocity
+		var moving := u.moved_tick == tick and (v.x != 0 or v.y != 0)
+		var order := u.order
+		var idle := order == Entity.Order.IDLE and not moving \
+			or order == Entity.Order.GATHER and u.gather_slot == SLOT_WAITING
+		_cflag[n] = (1 if moving else 0) | (2 if idle else 0)
+		var mass := u.mass if u.pushable else UNPUSHABLE
+		_cmass[n] = mass
+		_cw[n] = UNPUSHABLE if not u.pushable else mass * (WEIGHT_MOVING if moving else (WEIGHT_IDLE if idle else WEIGHT_BUSY))
+		_cag[n] = u.arrived_group
+		_cmg[n] = u.move_group
 		_csx[n] = 0
 		_csy[n] = 0
 		max_r = maxi(max_r, u.radius)
@@ -1492,14 +1514,14 @@ func _resolve_collisions() -> void:
 ## One pair within the soft margin: avoidance push, and push-out when
 ## they overlap. (ox, oy) points from j to i.
 func _pair(i: int, j: int, ox: int, oy: int, dd: int, reach: int, soft: int) -> void:
-	var u := _cu[i]
-	var m := _cu[j]
 	var off := Vector2i(ox, oy)
 	var root := Fixed.isqrt(dd)
 	var d := root
 	if d == 0:
-		off = _tiebreak_dir(mini(u.id, m.id), maxi(u.id, m.id))
-		if u.id > m.id:
+		var a := _cu[i].id
+		var b := _cu[j].id
+		off = _tiebreak_dir(mini(a, b), maxi(a, b))
+		if a > b:
 			off = -off
 		d = Fixed.TRIG_ONE
 	# Soft avoidance for next tick's steering (see _avoid_c).
@@ -1514,28 +1536,33 @@ func _pair(i: int, j: int, ox: int, oy: int, dd: int, reach: int, soft: int) -> 
 		return
 	# +1: integer rounding must never leave a sliver of overlap.
 	var overlap := reach - root + 1
-	var wu := _push_weight(u)
-	var wn := _push_weight(m)
+	var wu := _cw[i]
+	var wn := _cw[j]
+	var same_owner := _cown[i] == _cown[j]
 	# Enemies shove by raw mass only (no "make way"), and arrived
 	# groupmates are bumped, not bulldozed, by the rest of the group.
-	if u.owner != m.owner or u.arrived_group >= 0 and u.arrived_group == m.move_group \
-			or m.arrived_group >= 0 and m.arrived_group == u.move_group:
-		wu = u.mass if u.pushable else UNPUSHABLE
-		wn = m.mass if m.pushable else UNPUSHABLE
+	if not same_owner or _cag[i] >= 0 and _cag[i] == _cmg[j] or _cag[j] >= 0 and _cag[j] == _cmg[i]:
+		wu = _cmass[i]
+		wn = _cmass[j]
 	if wu == UNPUSHABLE and wn == UNPUSHABLE:
 		wu = 1
 		wn = 1
 	# The heavier unit is displaced less: u moves by wn / (wu + wn).
 	var mu := overlap * wn / (wu + wn)
 	var mn := overlap - mu
-	var want_u := Vector2i(off.x * mu / d, off.y * mu / d) + _aside(u, m, off, mu)
-	var want_n := Vector2i(-off.x * mn / d, -off.y * mn / d) + _aside(m, u, -off, mn)
+	var want_u := Vector2i(off.x * mu / d, off.y * mu / d)
+	var want_n := Vector2i(-off.x * mn / d, -off.y * mn / d)
+	if same_owner:
+		if _cflag[i] & 2 and _cflag[j] & 1:
+			want_u += _aside_c(i, j, off, mu)
+		elif _cflag[j] & 2 and _cflag[i] & 1:
+			want_n += _aside_c(j, i, -off, mn)
 	var got_u := _shove_c(i, want_u) if mu > 0 else Vector2i.ZERO
 	var got_n := _shove_c(j, want_n) if mn > 0 else Vector2i.ZERO
 	# Whoever is blocked (shore, wall) hands the rest to the other.
-	if mn > 0 and got_n != want_n and u.pushable:
+	if mn > 0 and got_n != want_n and _cmass[i] != UNPUSHABLE:
 		_shove_c(i, got_n - want_n)
-	elif mu > 0 and got_u != want_u and m.pushable:
+	elif mu > 0 and got_u != want_u and _cmass[j] != UNPUSHABLE:
 		_shove_c(j, got_u - want_u)
 
 
@@ -1565,16 +1592,15 @@ func _avoid_c(e: int, other: int, offx: int, offy: int, d: int, depth: int, soft
 ## Extra sideways nudge for an idle unit shoved by a moving one, so it steps
 ## out of the mover's lane instead of being bulldozed ahead of it.
 ## `rel` points from the mover to the idle unit.
-func _aside(idle: Entity, mover: Entity, rel: Vector2i, amount: int) -> Vector2i:
-	if not _is_idle(idle) or not _is_moving(mover) or idle.owner != mover.owner:
-		return Vector2i.ZERO
-	var v := mover.velocity
+## (Packed indices; the caller checked idle / moving / same owner.)
+func _aside_c(idle: int, mover: int, rel: Vector2i, amount: int) -> Vector2i:
+	var v := Vector2i(_cvx[mover], _cvy[mover])
 	var vl := _len(v)
 	if vl == 0:
 		return Vector2i.ZERO
 	var perp := Vector2i(-v.y, v.x)
 	var side := rel.x * perp.x + rel.y * perp.y
-	if side < 0 or side == 0 and (idle.id & 1) == 1:
+	if side < 0 or side == 0 and (_cu[idle].id & 1) == 1:
 		perp = -perp
 	return Vector2i(perp.x * amount / vl, perp.y * amount / vl)
 
