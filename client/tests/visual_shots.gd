@@ -7,6 +7,7 @@ extends SceneTree
 
 const Driver = preload("scenario_driver.gd")
 const Entity = preload("res://sim/entity.gd")
+const EntityViewsRef = preload("res://scripts/entity_views.gd")
 
 var d: Driver
 var out_dir := "/tmp/bugwars_visual"
@@ -58,6 +59,33 @@ func _run() -> void:
 	_zoom(g.camera_rig.max_distance)
 	await d.frames(10)
 	await _shot("base_far")
+
+	# Enemy base (spider buildings) and building stages / damage.
+	var nest: Entity = d.first_of_kind(1, Entity.Kind.BUILDING, "spider_nest")
+	if nest != null:
+		g.camera_rig.focus(EntityViewsRef.to_3d(nest.position) + Vector3(0, 0, 3))
+		_zoom(26.0)
+		await d.frames(10)
+		await _shot("spider_base")
+	var stages: Array = []
+	var origin := EntityViewsRef.to_3d(d.first_of_kind(0, Entity.Kind.BUILDING, "ant_hive").position)
+	var kinds := ["ant_chitin_forge", "ant_venom_nest", "ant_evolution_tower", "ant_fungus_garden"]
+	for i in kinds.size():
+		var p := Vector2(origin.x - 9 + i * 6, origin.z + 26)
+		stages.append(w.spawn_building(kinds[i], 0, Vector2i(int(p.x * 1000), int(p.y * 1000))))
+	# Scaffold, growing, damaged, wrecked.
+	stages[0].constructing = true
+	stages[0].build_total = 100
+	stages[0].build_progress = 10
+	stages[1].constructing = true
+	stages[1].build_total = 100
+	stages[1].build_progress = 65
+	stages[2].hp = int(stages[2].hp * 0.5)
+	stages[3].hp = int(stages[3].hp * 0.15)
+	g.camera_rig.focus(Vector3(origin.x, 0, origin.z + 27))
+	_zoom(22.0)
+	await d.frames(40)
+	await _shot("building_stages")
 
 	# A melee brawl on open ground: walking, turning, attacking, dying.
 	var hive: Entity = d.first_of_kind(0, Entity.Kind.BUILDING, "ant_hive")
