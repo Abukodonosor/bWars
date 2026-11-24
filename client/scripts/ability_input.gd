@@ -189,6 +189,13 @@ func on_events(events: Array[Dictionary]) -> Array[String]:
 				if ev["player"] == local_player:
 					notes.append("Reviving %s (%ds)" % [world.data.units[ev["hero"]].name,
 						roundi(float(ev["ticks"]) / World.TICK_RATE)])
+			"hero_transformed":
+				_float_at(ev["id"], "EVOLVED: %s" % ev["form"], Color("ffb04a"), 36, 2.4)
+				var e := world.get_entity(ev["id"])
+				if e != null:
+					_burst(e.position, Fixed.to_float(e.radius) * 3.0)
+				if ev["player"] == local_player:
+					notes.append("Your hero evolved into the %s!" % ev["form"])
 			"hero_revived":
 				_float_at(ev["id"], "REVIVED", Color("fff2a8"), 34, 2.0)
 				if ev["player"] == local_player:

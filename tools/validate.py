@@ -457,6 +457,17 @@ class CrossRefChecker:
                 self.error(ent, f"xp.table: needs {max_level - 1} entries for max_level {max_level}, has {len(table)}")
             if any(b <= a for a, b in zip(table, table[1:])):
                 self.error(ent, "xp.table: totals must strictly increase")
+        seen_levels = set()
+        for i, form in enumerate(ent.obj.get("forms", [])):
+            if form["level"] > max_level:
+                self.error(ent, f"forms[{i}]: level {form['level']} is above max_level {max_level}")
+            if form["level"] in seen_levels:
+                self.error(ent, f"forms[{i}]: two forms at level {form['level']}")
+            seen_levels.add(form["level"])
+            if form["id"] in self.index["unit"] or form["id"] in self.index["hero"]:
+                self.error(ent, f"forms[{i}]: id {form['id']!r} clashes with a unit or hero id")
+            for aid in form.get("abilities", []):
+                self.ref(ent, f"forms[{i}].abilities", "ability", aid)
         # The bar and the learn rules assume 3 regular abilities and the ultimate last.
         for i, aid in enumerate(ent.obj["abilities"]):
             ab = self.index["ability"].get(aid)

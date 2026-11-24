@@ -156,7 +156,7 @@ func test_level_up_grows_stats() -> void:
 	check_eq(w.heroes.aura_level(q), 2, "aura ranks up at level 3")
 	w.heroes.add_xp(q, 100000)
 	check_eq(r.level, 10, "capped at max level 10")
-	check_eq(w.max_hp(q), 500 + 9 * 50, "growth applies all the way to 10")
+	check_eq(w.max_hp(q), 500 + 9 * 50 + 20 * 25, "growth to 10, plus the apex form's +20 str")
 
 
 func test_level_up_event_from_kill() -> void:
@@ -345,3 +345,75 @@ func test_mother_attributes_from_data() -> void:
 	check_eq(w.max_hp(m), 575, "100 + 19 str * 25")
 	check_eq(w.abilities.max_mana(m), 330, "22 int * 15")
 	check_eq(w.abilities.attack_damage(m, data.units["hero_matriarch_spider"].attack_damage), 26, "4 + 22 primary")
+
+
+## Hybrid evolution: at 5 the test queen becomes its hybrid form (own unit
+## type: size, speed, attack range), gains +10 agi and a granted ability;
+## at 10 the apex form; all instant, and revive keeps the form.
+func test_forms_transform_at_levels() -> void:
+	var w := H.hero_world()
+	var q := _queen(w)
+	var base_speed := q.speed
+	w.heroes.add_xp(q, 450)  # level 4
+	check_eq(q.type_id, QUEEN, "base form below 5")
+	w.issue(Command.move(w.tick, 0, [q.id] as Array[int], H.at(30, 0)))
+	w.step()
+	var armor_before := w._armor(q)
+	var hp_before := q.hp
+	w.heroes.add_xp(q, 250)  # level 5
+	check_eq(q.type_id, "hero_test_queen_hybrid", "hybrid at 5")
+	check_eq(q.radius, Fixed.from_float(1.0), "bigger body")
+	check_eq(q.speed, base_speed + Fixed.speed_per_tick(1.0), "speed bonus applies at once")
+	check_eq(w.data.units[q.type_id].attack_range, Fixed.from_float(3.0), "attack range override")
+	check(w._armor(q) >= armor_before + 3, "+10 agi adds 3 armor")
+	check(q.hp > hp_before, "level-up hp gain lands with the form")
+	check(w.abilities.abilities_of(q).has("test_stun"), "form grants an ability")
+	check_eq(w.abilities.level_of(q, "test_stun"), 1, "granted at rank 1, no point spent")
+	check_eq(w.heroes.record_of(q).points, 5, "points untouched by the grant")
+	check_eq(q.order, Entity.Order.MOVE, "keeps its order through the transform")
+	w.heroes.add_xp(q, 3000)  # level 10
+	check_eq(q.type_id, "hero_test_queen_apex", "apex at 10")
+	check(w.abilities.abilities_of(q).has("test_stun"), "earlier grants stay")
+	check_eq(w.heroes.stats(q).agi_pts, 0, "form attributes are per form, not stacked")
+
+
+func test_transform_event_and_revive_in_form() -> void:
+	var w := H.hero_world()
+	var altar := w.spawn_building("test_altar", 0, H.at(10, 10))
+	var q := _queen(w)
+	w.heroes.add_xp(q, 695)  # level 4; the kill (20 xp at 40% falloff = 8) reaches 700
+	var victim := w.spawn_unit("ant_worker", 1, H.at(1.5, 0))
+	victim.hp = 1
+	w.issue(Command.attack(0, 0, [q.id] as Array[int], victim.id))
+	var ev := H.step_until(w, "hero_transformed", 80)
+	check_eq(ev.get("from_type"), QUEEN, "event: from")
+	check_eq(ev.get("to_type"), "hero_test_queen_hybrid", "event: to")
+	check_eq(ev.get("form"), "Test Hybrid", "event: form name")
+	check_eq(ev.get("id"), q.id, "same entity transforms in place")
+	_kill_hero(w, q)
+	w.issue(Command.revive(w.tick, 0, altar.id, QUEEN))
+	var back := H.step_until(w, "hero_revived", 600)
+	var q2: Entity = w.get_entity(back.get("id", -1))
+	check(q2 != null and q2.type_id == "hero_test_queen_hybrid", "revives in its current form")
+	check(q2 != null and w.abilities.level_of(q2, "test_stun") == 1, "with the granted ability")
+	check(w.data.units["hero_test_queen_hybrid"].has_tag("hero_form"), "form units are tagged")
+	check(w.data.units["hero_test_queen_hybrid"].cost.is_empty(), "and cannot be bought")
+
+
+func test_mother_forms_in_data() -> void:
+	var DL = load("res://sim/data_loader.gd")
+	var w := World.new(DL.load_dir(DL.default_data_dir()), 1, 2)
+	var q := w.spawn_unit("hero_queen_ant", 0, Vector2i.ZERO)
+	w.heroes.add_xp(q, 2000)
+	check_eq(q.type_id, "hero_queen_ant_hybrid", "Winged Queen at 5")
+	check(w.abilities.abilities_of(q).has("queen_wing_buffet"), "with Wing Buffet")
+	w.heroes.add_xp(q, 10000)
+	check_eq(q.type_id, "hero_queen_ant_apex", "Empress at 10")
+	check(w.abilities.abilities_of(q).has("queen_empress_roar"), "with Empress Roar")
+	var m := w.spawn_unit("hero_matriarch_spider", 1, Vector2i(20000, 0))
+	w.heroes.add_xp(m, 2000)
+	check_eq(m.type_id, "hero_matriarch_spider_hybrid", "Silk Matriarch at 5")
+	check_eq(w.data.units[m.type_id].attack_range, Fixed.from_float(5.0), "longer reach")
+	w.heroes.add_xp(m, 10000)
+	check_eq(m.type_id, "hero_matriarch_spider_apex", "Brood Mother at 10")
+	check(w.data.units[m.type_id].splash_radius > 0, "apex bolts splash")

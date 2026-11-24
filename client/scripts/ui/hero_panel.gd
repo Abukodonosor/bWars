@@ -148,6 +148,8 @@ func card_info(i: int) -> Dictionary:
 	var e: Entity = world.get_entity(r.entity_id)
 	if e == null:
 		return {}
+	# Evolved heroes show their form's name (Winged Queen, Empress...).
+	info["name"] = world.data.units[e.type_id].name
 	var max_hp := world.max_hp(e)
 	var max_mana := world.abilities.max_mana(e)
 	info["hp_frac"] = float(e.hp) / maxi(max_hp, 1)

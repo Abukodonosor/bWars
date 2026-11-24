@@ -49,6 +49,45 @@
       "per_level": 3.0
     }
   },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_matriarch_spider_hybrid",
+      "name": "Silk Matriarch",
+      "description": "Spins a silk mantle: longer reach and venom that lingers.",
+      "speed_bonus": 0.2,
+      "attack": {
+        "range": 5.0
+      },
+      "attributes": {
+        "agi": 4,
+        "int": 6
+      },
+      "abilities": [
+        "matriarch_silk_venom"
+      ]
+    },
+    {
+      "level": 10,
+      "id": "hero_matriarch_spider_apex",
+      "name": "Brood Mother",
+      "description": "The apex Matriarch: a huge web-weaver whose bolts splash and whose cocoons stun.",
+      "radius": 1.2,
+      "speed_bonus": 0.3,
+      "attack": {
+        "range": 5.0,
+        "splash_radius": 1.0
+      },
+      "attributes": {
+        "str": 10,
+        "agi": 4,
+        "int": 10
+      },
+      "abilities": [
+        "matriarch_cocoon"
+      ]
+    }
+  ],
   "abilities": [
     "matriarch_web_snare",
     "matriarch_venom_fang",

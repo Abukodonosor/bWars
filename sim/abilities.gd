@@ -64,6 +64,7 @@ func abilities_of(e: Entity) -> Array[String]:
 	var h: GameData.HeroDef = world.data.heroes.get(e.type_id)
 	if h != null:
 		out.assign(h.abilities)
+		out.append_array(world.heroes.granted_abilities(e))
 		if not h.aura.is_empty():
 			out.append(h.aura)
 		return out

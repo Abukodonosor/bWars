@@ -132,8 +132,10 @@ func stats(e: Entity) -> HeroStats:
 	if r == null:
 		return st
 	var h := def_of(r)
-	# The UnitDef already holds level 1 (loader); add only what came since.
-	var now: Dictionary = h.derived(r.level)
+	# The UnitDef already holds level 1 (loader); add only what came since,
+	# including the current hybrid form's bonus attributes.
+	var form := form_of(r)
+	var now: Dictionary = h.derived(r.level, form.get("attr_bonus_milli", {}))
 	var first: Dictionary = h.derived(1)
 	st.str_pts = now["str"]
 	st.agi_pts = now["agi"]
@@ -149,6 +151,57 @@ func stats(e: Entity) -> HeroStats:
 	st.mana_regen_milli = now["mana_regen_milli"] / Fixed.TICK_RATE
 	st.speed_bonus = h.speed_per_level * (r.level - 1)
 	return st
+
+
+# --- Hybrid forms ---
+
+## The highest form the hero's level has reached, or {} (base form).
+func form_of(r: HeroRecord) -> Dictionary:
+	var out := {}
+	for f: Dictionary in def_of(r).forms:
+		if f["level"] <= r.level:
+			out = f
+	return out
+
+
+## Unit type the hero should be right now (base id or the form's id).
+func form_type(r: HeroRecord) -> String:
+	return str(form_of(r).get("id", r.type_id))
+
+
+## Abilities granted by reached forms, in form order (never cost points).
+func granted_abilities(e: Entity) -> Array[String]:
+	var out: Array[String] = []
+	var r := record_of(e)
+	if r == null:
+		return out
+	for f: Dictionary in def_of(r).forms:
+		if f["level"] <= r.level:
+			for ab: String in f["abilities"]:
+				if not out.has(ab):
+					out.append(ab)
+	return out
+
+
+## Switches the entity to the form its level calls for: type id (model,
+## size, speed, attack), granted abilities. Stats are derived, so they apply
+## at once. Returns the form name when it changed, else "".
+func _evolve(e: Entity, r: HeroRecord) -> String:
+	var target := form_type(r)
+	if e.type_id == target:
+		return ""
+	var from := e.type_id
+	e.type_id = target
+	e.radius = (world.data.units[target] as GameData.UnitDef).radius
+	for ab in granted_abilities(e):
+		r.learned[ab] = maxi(1, int(r.learned.get(ab, 0)))
+		if e.ability_state != null:
+			e.ability_state.levels[ab] = r.learned[ab]
+	world.abilities._derive(e)
+	var name: String = str(form_of(r).get("name", target))
+	world._event("hero_transformed", {"id": e.id, "player": e.owner, "from_type": from, "to_type": target,
+		"form": name, "level": r.level})
+	return name
 
 
 func max_hp(e: Entity) -> int:
@@ -243,7 +296,7 @@ func attach(e: Entity) -> HeroRecord:
 	if r == null:
 		r = HeroRecord.new()
 		r.player = e.owner
-		r.type_id = e.type_id
+		r.type_id = (world.data.heroes[e.type_id] as GameData.HeroDef).id
 		records.append(r)
 	r.entity_id = e.id
 	r.dead = false
@@ -274,6 +327,7 @@ func add_xp(e: Entity, amount: int) -> void:
 		var old_mana := max_mana(e)
 		r.level += 1
 		r.points += 1
+		_evolve(e, r)
 		# Growth is added to current values, so a level-up mid-fight helps.
 		e.hp += max_hp(e) - old_hp
 		if e.ability_state != null:
@@ -384,7 +438,7 @@ func tick() -> void:
 		if r.revive_left > 0:
 			continue
 		_reviving = r
-		var e: Entity = world.spawn_unit(r.type_id, r.player, world._exit_point(altar))
+		var e: Entity = world.spawn_unit(form_type(r), r.player, world._exit_point(altar))
 		_reviving = null
 		r.altar_id = -1
 		r.revive_paid = {}

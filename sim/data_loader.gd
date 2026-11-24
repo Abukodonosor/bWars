@@ -397,16 +397,53 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		h.revive_cost_per_level_pct = int(_num(revive, "cost_per_level_percent", 10.0, path, data))
 		h.revive_ticks = _ticks(_num(revive, "time", 20.0, path, data))
 		h.revive_per_level_ticks = _ticks(_num(revive, "time_per_level", 5.0, path, data))
-	# Bake level 1 attributes into the unit side, so everything reading the
-	# UnitDef (panels, balance, the editor) sees the real level 1 hero.
-	if not h.primary.is_empty():
-		var lv1: Dictionary = h.derived(1)
-		var u: GameData.UnitDef = data.units[id]
-		u.hp += lv1["hp"]
-		u.mana += lv1["mana"]
-		u.armor += lv1["armor"]
-		u.attack_damage += lv1["damage"]
-	data.heroes[id] = h
+	var unit_ids: Array[String] = [id]
+	var raw_forms: Variant = d.get("forms", [])
+	for f: Variant in (raw_forms if raw_forms is Array else []):
+		if not f is Dictionary or not f.has("id") or not f.has("level"):
+			data.errors.append("%s: each form needs an id and a level" % path)
+			continue
+		var fid := str(f["id"])
+		if data.units.has(fid) or not _is_valid_id(fid):
+			data.errors.append("%s: form id '%s' is invalid or taken" % [path, fid])
+			continue
+		# A form is the hero's unit with overrides: its own model id, size,
+		# speed and (merged) attack, so combat and rendering need no special case.
+		var fu: Dictionary = unit.duplicate(true)
+		fu["id"] = fid
+		fu["name"] = f.get("name", fid)
+		fu["radius"] = f.get("radius", unit["radius"])
+		fu["speed"] = float(unit["speed"]) + float(f.get("speed_bonus", 0.0))
+		# Reached by levelling, never bought: no cost keeps forms out of
+		# production and balance tooling (revive prices use the base hero).
+		fu["cost"] = {}
+		fu["tags"] = [GameData.TAG_HERO, "ground", GameData.TAG_HERO_FORM]
+		if f.get("attack") is Dictionary and unit.get("attack") is Dictionary:
+			var atk: Dictionary = (unit["attack"] as Dictionary).duplicate(true)
+			atk.merge(f["attack"], true)
+			fu["attack"] = atk
+		_add_unit(fu, fid, path, data)
+		var bonus := {}
+		var fattrs: Variant = f.get("attributes", {})
+		if fattrs is Dictionary:
+			for a in ATTRIBUTES:
+				bonus[a] = int(roundf(_num(fattrs, a, 0.0, path, data) * 1000.0))
+		h.forms.append({"level": int(f["level"]), "id": fid, "name": str(f.get("name", fid)),
+			"attr_bonus_milli": bonus, "abilities": _str_list(f.get("abilities", []))})
+		unit_ids.append(fid)
+	h.forms.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["level"] < b["level"])
+	for uid in unit_ids:
+		# Bake level 1 attributes into the unit side, so everything reading the
+		# UnitDef (panels, balance, the editor) sees the real level 1 hero.
+		if not h.primary.is_empty():
+			var lv1: Dictionary = h.derived(1)
+			var u: GameData.UnitDef = data.units[uid]
+			u.hp += lv1["hp"]
+			u.mana += lv1["mana"]
+			u.armor += lv1["armor"]
+			u.attack_damage += lv1["damage"]
+		# Forms resolve to the same HeroDef, so hero lookups by type just work.
+		data.heroes[uid] = h
 
 
 static func _load_attack(u: GameData.UnitDef, attack: Dictionary, path: String, data: GameData) -> void:
@@ -559,6 +596,12 @@ static func _validate_refs(data: GameData) -> void:
 		for ab in all:
 			if not data.abilities.has(ab):
 				data.errors.append("hero '%s': unknown ability '%s'" % [h.id, ab])
+		for f: Dictionary in h.forms:
+			if f["level"] < 2 or f["level"] > h.max_level:
+				data.errors.append("hero '%s': form '%s' level must be 2..max_level" % [h.id, f["id"]])
+			for ab: String in f["abilities"]:
+				if not data.abilities.has(ab):
+					data.errors.append("hero '%s': form '%s' unknown ability '%s'" % [h.id, f["id"], ab])
 		if h.xp_table.size() < h.max_level - 1:
 			data.errors.append("hero '%s': xp.table needs %d entries (one per level above 1 up to max_level %d)" % [
 				h.id, h.max_level - 1, h.max_level])

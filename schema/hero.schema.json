@@ -80,6 +80,34 @@
         "int": { "$ref": "#/$defs/attribute" }
       }
     },
+    "forms": {
+      "description": "Hybrid evolution by hero level (WC3-like transformation). Each form is its own unit id (model, size): radius, speed_bonus and attack (merged over the base attack) are relative to the base hero; attributes is the bonus while in that form (not cumulative, so list what the form keeps); abilities are granted for good on reaching it, without skill points.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["level", "id"],
+        "additionalProperties": false,
+        "properties": {
+          "level": { "type": "integer", "minimum": 2, "maximum": 100 },
+          "id": { "$ref": "common.schema.json#/$defs/id" },
+          "name": { "$ref": "common.schema.json#/$defs/text" },
+          "description": { "$ref": "common.schema.json#/$defs/text" },
+          "radius": { "$ref": "common.schema.json#/$defs/positive_number" },
+          "speed_bonus": { "type": "number" },
+          "attack": { "type": "object" },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "str": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+              "agi": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+              "int": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+            }
+          },
+          "abilities": { "$ref": "common.schema.json#/$defs/id_list" }
+        }
+      }
+    },
     "attribute_rules": {
       "description": "What one attribute point gives. Defaults (WC3): hp_per_str 25, hp_regen_per_str 0.05, armor_per_agi 0.3, attack_speed_percent_per_agi 1, mana_per_int 15, mana_regen_per_int 0.05, damage_per_primary 1.",
       "type": "object",

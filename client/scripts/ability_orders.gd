@@ -9,8 +9,10 @@ const GameData = preload("res://sim/game_data.gd")
 const Fixed = preload("res://sim/fixed.gd")
 const Orders = preload("res://scripts/orders.gd")
 
-## Bar hotkeys by slot: three regular abilities + ultimate, then a fifth slot.
-const HOTKEYS: Array[String] = ["Q", "W", "E", "R", "T"]
+## Bar hotkeys by slot: three regular abilities + ultimate, then abilities
+## granted by hero forms and unlocks. D is free here: W/A/S/D only pan the
+## camera while nothing is selected.
+const HOTKEYS: Array[String] = ["Q", "W", "E", "R", "T", "D", "F", "Z"]
 
 
 ## The unit whose abilities the bar shows for the active subgroup: the first

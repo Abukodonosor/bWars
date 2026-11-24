@@ -18,7 +18,7 @@ signal learn_pressed(ability_id: String)
 signal autocast_pressed(ability_id: String)
 
 const SLOT_SIZE := Vector2(60, 60)
-const MAX_SLOTS := 5
+const MAX_SLOTS := 8
 const AMBER := Color("e8a33a")
 const INK := Color("f2dcae")
 const MANA := Color("4a8cff")

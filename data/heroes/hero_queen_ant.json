@@ -47,6 +47,39 @@
       "per_level": 2.0
     }
   },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_queen_ant_hybrid",
+      "name": "Winged Queen",
+      "description": "Grows chitin wing-plates: faster and more agile, slowing what she strikes.",
+      "radius": 0.9,
+      "speed_bonus": 0.4,
+      "attributes": {
+        "str": 2,
+        "agi": 6
+      },
+      "abilities": [
+        "queen_wing_buffet"
+      ]
+    },
+    {
+      "level": 10,
+      "id": "hero_queen_ant_apex",
+      "name": "Empress of the Colony",
+      "description": "The apex Mother: massive strength and a roar that stuns the battlefield.",
+      "radius": 1.1,
+      "speed_bonus": 0.5,
+      "attributes": {
+        "str": 14,
+        "agi": 6,
+        "int": 4
+      },
+      "abilities": [
+        "queen_empress_roar"
+      ]
+    }
+  ],
   "abilities": [
     "queen_lay_eggs",
     "queen_formic_spray",

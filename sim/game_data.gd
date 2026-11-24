@@ -256,6 +256,11 @@ class HeroDef:
 	var mana_per_int: int = 15
 	var mana_regen_per_int_milli: int = 50
 	var damage_per_primary_milli: int = 1000
+	## Hybrid forms by level (WC3 hero evolution), ascending:
+	## {"level", "id" (its own UnitDef: model, size, speed, attack), "name",
+	##  "attr_bonus_milli" (str/agi/int while in this form, not cumulative),
+	##  "abilities" (granted on reaching it; kept for good)}.
+	var forms: Array[Dictionary] = []
 	## Total XP needed for level i + 2 (index 0 = level 2).
 	var xp_table: Array[int] = []
 	## Fixed-point radius in which heroes share kill XP.
@@ -337,6 +342,8 @@ const TAG_BURROW := "burrow"
 const TAG_INVULNERABLE := "invulnerable"
 ## Unit tag set on heroes (added by the loader).
 const TAG_HERO := "hero"
+## Unit tag on hero form units (hybrid evolutions; not trainable).
+const TAG_HERO_FORM := "hero_form"
 ## Building tag: heroes are trained and revived here.
 const TAG_ALTAR := "altar"
 
