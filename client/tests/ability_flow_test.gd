@@ -74,7 +74,6 @@ func _run() -> void:
 	var bar = g.hud.ability_bar
 	check(bar.visible, "ability bar shows for the hero")
 	check(bar._slots[0].hotkey == "Q", "first slot is Q")
-	check(not g.camera_rig.letter_keys_pan, "letters are hotkeys, not camera pan, while units are selected")
 
 	# --- Learn with Ctrl+Q ---
 	await d.key(KEY_Q, true)

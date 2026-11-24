@@ -36,6 +36,27 @@ var _card_refresh := 0.0
 @onready var targeting_hint: Label = %TargetingHint
 @onready var end_screen: Control = %EndScreen
 
+const MESSAGE_COLOR := Color(1, 0.82, 0.48)
+const ERROR_COLOR := Color("ff5a48")
+
+
+func _ready() -> void:
+	# Spell out each resource next to its icon and number: new players should
+	# never have to guess which counter is minerals.
+	for pair in [["FoodValue", "Food"], ["MineralsValue", "Minerals"], ["SupplyValue", "Supply"]]:
+		var value: Label = get_node("%" + pair[0])
+		value.add_theme_font_size_override("font_size", 21)
+		value.custom_minimum_size.x = 0
+		var caption := Label.new()
+		caption.name = pair[1] + "Caption"
+		caption.text = pair[1]
+		caption.theme_type_variation = &"MutedLabel"
+		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var row := value.get_parent()
+		row.add_child(caption)
+		row.move_child(caption, value.get_index())
+		value.custom_minimum_size.x = 58 if pair[0] != "SupplyValue" else 70
+
 
 func setup(sim_world: World, player: int, views: Node3D, camera_rig: Node3D) -> void:
 	world = sim_world
@@ -103,7 +124,27 @@ func show_message(text: String, seconds: float = 3.0) -> void:
 		return
 	message_label.text = text
 	message_label.visible = true
+	message_label.add_theme_color_override("font_color", MESSAGE_COLOR)
 	_message_time = seconds
+
+
+## Red notice for refused actions ("Not enough minerals", "Supply is full").
+func show_error(text: String) -> void:
+	show_message(text, 3.0)
+	message_label.add_theme_color_override("font_color", ERROR_COLOR)
+
+
+func last_message() -> String:
+	return message_label.text if message_label.visible else ""
+
+
+## Fraction of the screen height at the centre of the ground left visible
+## between the top bar and the bottom HUD; the camera focuses there.
+func free_view_center_y() -> float:
+	var h := ($Root as Control).get_viewport_rect().size.y
+	var top: float = %TopBar.get_global_rect().end.y
+	var bottom: float = %BottomBar.get_global_rect().position.y
+	return clampf((top + bottom) / 2.0 / h, 0.2, 0.5) if h > 0.0 else 0.5
 
 
 func set_targeting(text: String) -> void:

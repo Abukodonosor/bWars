@@ -446,8 +446,6 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 			q.order = Entity.Order.MOVE
 		Command.Type.ATTACK_MOVE:
 			q.order = Entity.Order.ATTACK_MOVE
-		Command.Type.HOLD:
-			q.order = Entity.Order.HOLD
 		Command.Type.PATROL:
 			q.order = Entity.Order.PATROL
 		Command.Type.CAST:
@@ -469,6 +467,8 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 				reason = "no mutation for %s in %s" % [u.type_id, building.type_id]
 			else:
 				q.mutation_id = m.id
+		Command.Type.HOLD:
+			q.order = Entity.Order.HOLD
 		Command.Type.ATTACK:
 			q.order = Entity.Order.ATTACK
 			if not can_attack(u, get_entity(cmd.target_id)):
@@ -507,11 +507,11 @@ func _start_next_queued(u: Entity) -> void:
 func _start_order(u: Entity, q: Entity.QueuedOrder) -> bool:
 	_clear_order(u)
 	match q.order:
+		Entity.Order.HOLD:
+			u.order = Entity.Order.HOLD
 		Entity.Order.MOVE, Entity.Order.ATTACK_MOVE:
 			u.order = q.order
 			u.target_pos = q.target_pos
-		Entity.Order.HOLD:
-			u.order = Entity.Order.HOLD
 		Entity.Order.PATROL:
 			MicroOrders.start_patrol(u, q.target_pos)
 		Entity.Order.CAST:
@@ -641,6 +641,8 @@ func _update_unit(u: Entity) -> void:
 	match u.order:
 		Entity.Order.IDLE:
 			_engage(u)
+		Entity.Order.HOLD:
+			_hold(u)
 		Entity.Order.ATTACK:
 			var t := get_entity(u.attack_target)
 			if t == null or not can_attack(u, t):
@@ -673,8 +675,6 @@ func _update_unit(u: Entity) -> void:
 			_update_tunnel(u)
 		Entity.Order.CAST:
 			abilities.update_cast(u)
-		Entity.Order.HOLD:
-			MicroOrders.update_hold(self, u)
 		Entity.Order.PATROL:
 			MicroOrders.update_patrol(self, u)
 
@@ -963,6 +963,33 @@ func _engage(u: Entity) -> bool:
 		return false
 	_fight(u, t)
 	return true
+
+
+## Hold position: fight only targets already within attack range, never step
+## toward one (WC3/SC2 hold). Stays on hold until given another order.
+func _hold(u: Entity) -> void:
+	if u.hidden or u.burrowed:
+		return
+	var ud: GameData.UnitDef = data.units[u.type_id]
+	if ud.attack_damage <= 0:
+		return
+	var t := get_entity(u.attack_target)
+	if t == null or not can_attack(u, t) or not _in_attack_range(u, ud, t):
+		t = null
+		var best_d := 0
+		for e in _entities:
+			if can_attack(u, e) and _in_attack_range(u, ud, e):
+				var d := Fixed.dist(u.position, e.position)
+				if t == null or d < best_d:
+					t = e
+					best_d = d
+		u.attack_target = t.id if t != null else -1
+	if t != null:
+		_fight(u, t)
+
+
+func _in_attack_range(u: Entity, ud: GameData.UnitDef, t: Entity) -> bool:
+	return Fixed.dist(u.position, t.position) <= ud.attack_range + u.radius + t.radius
 
 
 func _acquire(u: Entity, ud: GameData.UnitDef) -> Entity:

@@ -167,3 +167,21 @@ func test_combat_determinism() -> void:
 		w.run(600)
 		hashes.append(w.state_hash())
 	check_eq(hashes[0], hashes[1], "same fight, same hash")
+
+
+func test_hold_position_fights_in_range_but_never_chases() -> void:
+	var w := _arena()
+	var a := w.spawn_unit("ant_soldier", 0, H.at(30, 30))
+	var far := w.spawn_unit("ant_worker", 1, H.at(34, 30))
+	far.speed = 0
+	w.issue(Command.hold(0, 0, [a.id] as Array[int]))
+	var start := a.position
+	for i in 60:
+		w.step()
+	check_eq(a.order, Entity.Order.HOLD, "stays on hold")
+	check_eq(a.position, start, "does not walk to an enemy inside acquire range")
+	check_eq(far.hp, 40, "out-of-reach enemy untouched")
+	var near := w.spawn_unit("ant_worker", 1, H.at(31, 30))
+	near.speed = 0
+	check(H.run_until_event(w, "attacked") >= 0, "hits an enemy in melee reach")
+	check_eq(a.position, start, "still on the spot")

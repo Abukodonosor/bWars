@@ -1,5 +1,5 @@
 ## WC3-style command card: a fixed 4x3 grid. Pages:
-##   units    Move, Stop, Attack, Gather / Mutate, Build, Burrow
+##   units    Move M, Stop S, Hold H, Attack A / Gather G, Build B, Mutate U, Burrow R
 ##   build    the buildings the active builder type can place (from data)
 ##   mutate   mutations the selection can start (from data)
 ##   building Train buttons for the active building type (from data)
@@ -13,15 +13,20 @@ const Entity = preload("res://sim/entity.gd")
 const Orders = preload("res://scripts/orders.gd")
 const CommandButton = preload("command_button.gd")
 
-## action: move | stop | attack | hold | patrol | gather | mutate(arg=mutation id) |
+## action: move | stop | hold | attack | patrol | gather | mutate(arg=mutation id) |
 ## build(arg=building type) | train(arg=unit type) | burrow | unburrow
 signal action_pressed(action: String, arg: String)
+## A disabled slot was pressed (hotkey or click); `reason` says why, e.g.
+## "Not enough minerals", for the red notification line.
+signal denied(reason: String)
 
 const SLOTS := 12
-## Order hotkeys are fixed by design: A attack, S stop (X alias), B build,
-## M move, H hold, G gather, P patrol; Q W E R belong to the ability bar.
-## Generated hotkeys (build/train pages) never use W/A/S/D or digits.
-const RESERVED_KEYS := "WASD"
+## Order hotkeys are fixed by design: M move, S stop (X alias), H hold,
+## A attack, G gather, B build, U mutate, V burrow, P patrol; Q W E R T belong
+## to the ability bar. Generated hotkeys (build/mutate/train pages) skip all of
+## those so muscle memory never fires the wrong thing; digits stay control
+## groups and arrows pan the camera.
+const RESERVED_KEYS := "MSHAGBUVPQWERT"
 const FALLBACK_KEYS := "ZXCVBNRTFGEQ"
 ## Extra keys that press the same button as the shown hotkey.
 const KEY_ALIASES := {"X": "S"}
@@ -45,6 +50,10 @@ func _ready() -> void:
 		var b := CommandButton.new()
 		b.name = "Slot%d" % i
 		b.pressed.connect(_on_slot_pressed.bind(b))
+		# Disabled buttons emit no `pressed`, but a click should still say why.
+		b.gui_input.connect(func(ev: InputEvent) -> void:
+			if b.disabled and ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+				_deny(b))
 		add_child(b)
 		_buttons.append(b)
 	refresh()
@@ -88,7 +97,9 @@ func handle_hotkey(keycode: Key) -> bool:
 	key = KEY_ALIASES.get(key, key)
 	for b in _buttons:
 		if b.hotkey == key and not b.action.is_empty():
-			if not b.disabled:
+			if b.disabled:
+				_deny(b)
+			else:
 				_on_slot_pressed(b)
 			return true
 	return false
@@ -113,26 +124,29 @@ func _fill_unit_page(units: Array[int]) -> void:
 	var movable := not Orders.own_units(world, local_player, selected).is_empty()
 	_slot(0, CommandButton.Icon.MOVE, "Move", "move", "", "M", "Move\nOrder units to a point. Shift queues waypoints.", movable)
 	_slot(1, CommandButton.Icon.STOP, "Stop", "stop", "", "S", "Stop\nCancel current and queued orders. (X also works)", movable)
-	_slot(2, CommandButton.Icon.ATTACK, "Attack", "attack", "", "A",
-		"Attack-move\nMove, fighting enemies met on the way.", movable and can_attack)
-	_slot(3, CommandButton.Icon.GATHER, "Gather", "gather", "", "G",
-		"Gather\nHarvest food or minerals and carry them to a drop-off.", movable and can_gather)
-	var options := Orders.mutation_options(world, local_player, active)
-	_slot(4, CommandButton.Icon.MUTATE, "Mutate", "mutate_page", "", "U",
-		"Mutate\nSend workers into a building to become new units." if not options.is_empty()
-		else "Mutate\nNo mutations for this unit type.", not options.is_empty())
+	_slot(2, CommandButton.Icon.HOLD, "Hold", "hold", "", "H",
+		"Hold position\nStay on the spot; fight only enemies in reach.", movable)
+	_slot(3, CommandButton.Icon.ATTACK, "Attack", "attack", "", "A",
+		"Attack\nThen left-click an enemy to attack it, or the ground to attack-move.", movable and can_attack,
+		"", "This unit cannot attack")
+	_slot(4, CommandButton.Icon.GATHER, "Gather", "gather", "", "G",
+		"Gather\nHarvest food or minerals and carry them to a drop-off.", movable and can_gather,
+		"", "This unit cannot gather")
 	var buildable := _buildable()
 	_slot(5, CommandButton.Icon.BUILD, "Build", "build_page", "", "B",
 		"Build\nPlace a new building." if not buildable.is_empty() else "Build\nThis unit type cannot build.",
-		not buildable.is_empty())
+		not buildable.is_empty(), "", "This unit cannot build")
+	var options := Orders.mutation_options(world, local_player, active)
+	_slot(6, CommandButton.Icon.MUTATE, "Mutate", "mutate_page", "", "U",
+		"Mutate\nPick a mutation, then the worker walks into the building and comes out changed.\n" +
+		"Shortcut: right-click a mutation building." if not options.is_empty()
+		else "Mutate\nNo mutations for this unit type.", not options.is_empty(), "", "No mutations for this unit")
 	if burrowers > 0:
 		var down := burrowed < burrowers
-		_slot(6, CommandButton.Icon.BURROW, "Burrow" if down else "Unburrow", "burrow" if down else "unburrow", "", "R",
+		_slot(7, CommandButton.Icon.BURROW, "Burrow" if down else "Unburrow", "burrow" if down else "unburrow", "", "V",
 			"Burrow\nGo underground: cannot move, attack or be attacked." if down
 			else "Unburrow\nSurface again.", true)
-	_slot(8, CommandButton.Icon.HOLD, "Hold", "hold", "", "H",
-		"Hold position\nStand still; fight only enemies already in range.", movable and can_attack)
-	_slot(9, CommandButton.Icon.PATROL, "Patrol", "patrol", "", "P",
+	_slot(8, CommandButton.Icon.PATROL, "Patrol", "patrol", "", "P",
 		"Patrol\nWalk back and forth, fighting on the way. Shift adds waypoints.", movable)
 
 
@@ -147,12 +161,15 @@ func _fill_build_page() -> void:
 		var missing := world.missing_requirements(local_player, b.id)
 		var affordable := _affordable(b.cost)
 		var tip := "%s\n%s\nCost: %s   Time: %ds" % [b.name, _role_text(b), cost_text(b.cost), _secs(b.build_ticks)]
+		var why := ""
 		if not missing.is_empty():
-			tip += "\nRequires: %s" % ", ".join(missing.map(func(m: String) -> String: return world.data.buildings[m].name))
+			why = "Requires %s" % ", ".join(missing.map(func(m: String) -> String: return world.data.buildings[m].name))
 		elif not affordable:
-			tip += "\nNot enough resources."
+			why = shortfall_text(b.cost)
+		if not why.is_empty():
+			tip += "\n" + why
 		_slot(i, CommandButton.Icon.STRUCTURE, _short(b.name), "build", b.id, key, tip,
-			missing.is_empty() and affordable, _initials(b.name))
+			why.is_empty(), _initials(b.name), why, b.cost)
 		i += 1
 	_slot(SLOTS - 1, CommandButton.Icon.BACK, "Back", "back", "", "Esc", "Back", true)
 
@@ -170,16 +187,19 @@ func _fill_mutate_page() -> void:
 		var supply_ok := world.has_supply_for(local_player, extra)
 		var tip := "%s\nMutate in: %s\nCost: %s   Time: %ds   Supply %+d" % [to_def.name, building_name,
 			cost_text(m.cost), _secs(m.ticks), extra]
+		var why := ""
 		if not opt["available"]:
-			tip += "\nRequires a finished %s." % building_name
+			why = "Requires a finished %s" % building_name
 		elif not opt["affordable"]:
-			tip += "\nNot enough resources."
+			why = shortfall_text(m.cost)
 		elif not supply_ok:
-			tip += "\nNot enough supply: build more houses."
+			why = SUPPLY_FULL
+		if not why.is_empty():
+			tip += "\n" + why
 		var key := _pick_key(to_def.name, used)
 		used += key
 		_slot(i, CommandButton.Icon.UNIT, _short(to_def.name), "mutate", m.id, key, tip,
-			opt["available"] and opt["affordable"] and supply_ok, _initials(to_def.name))
+			why.is_empty(), _initials(to_def.name), why, m.cost)
 		i += 1
 	_slot(SLOTS - 1, CommandButton.Icon.BACK, "Back", "back", "", "Esc", "Back", true)
 
@@ -193,12 +213,11 @@ func _fill_building_page() -> void:
 		used += key
 		var supply_ok := world.has_supply_for(local_player, d.supply)
 		var tip := "Train %s\nCost: %s   Time: %ds   Supply %d" % [d.name, cost_text(d.cost), _secs(d.build_ticks), d.supply]
-		if not _affordable(d.cost):
-			tip += "\nNot enough resources."
-		elif not supply_ok:
-			tip += "\nNot enough supply: build more houses."
+		var why := shortfall_text(d.cost) if not _affordable(d.cost) else ("" if supply_ok else SUPPLY_FULL)
+		if not why.is_empty():
+			tip += "\n" + why
 		_slot(i, CommandButton.Icon.UNIT, _short(d.name), "train", unit_id, key, tip,
-			_affordable(d.cost) and supply_ok, _initials(d.name))
+			why.is_empty(), _initials(d.name), why, d.cost)
 		i += 1
 
 
@@ -220,11 +239,17 @@ func _active_unit_type() -> String:
 
 
 func _slot(slot: int, icon: CommandButton.Icon, label: String, action: String, arg: String, key: String,
-		tip: String, enabled: bool, glyph: String = "") -> void:
+		tip: String, enabled: bool, glyph: String = "", why_not: String = "", cost: Dictionary = {}) -> void:
 	var b := _buttons[slot]
 	b.configure(icon, label, key, action, arg, glyph)
+	b.cost = cost
 	b.tooltip_text = tip + ("\nHotkey: %s" % key if not key.is_empty() else "")
 	b.disabled = not enabled
+	b.set_meta("why_not", why_not if not why_not.is_empty() else label + " is not available")
+
+
+func _deny(b: CommandButton) -> void:
+	denied.emit(str(b.get_meta("why_not", "Not available")))
 
 
 func _on_slot_pressed(b: CommandButton) -> void:
@@ -272,6 +297,21 @@ func _role_text(b: GameData.BuildingDef) -> String:
 	if not trains.is_empty():
 		parts.append("Trains: " + ", ".join(trains.map(func(u: String) -> String: return world.data.units[u].name)))
 	return "\n".join(parts) if not parts.is_empty() else "Structure"
+
+
+const SUPPLY_FULL := "Supply is full: build more houses"
+
+
+## "Not enough minerals" / "Not enough food and minerals" for a cost the
+## local player cannot pay, naming exactly what is short.
+func shortfall_text(cost: Dictionary) -> String:
+	var short: Array[String] = []
+	var keys := cost.keys()
+	keys.sort()
+	for r: String in keys:
+		if world.players[local_player].get(r, 0) < cost[r]:
+			short.append(r)
+	return "Not enough %s" % " and ".join(short) if not short.is_empty() else ""
 
 
 static func cost_text(cost: Dictionary) -> String:

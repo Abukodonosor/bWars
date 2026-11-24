@@ -8,7 +8,7 @@ const StateHash = preload("state_hash.gd")
 const AbilityState = preload("ability_state.gd")
 
 enum Kind { UNIT, BUILDING, RESOURCE }
-enum Order { IDLE, MOVE, GATHER, MUTATE, ATTACK_MOVE, BUILD, ENTER_TUNNEL, ATTACK, CAST, HOLD, PATROL }
+enum Order { IDLE, MOVE, GATHER, MUTATE, ATTACK_MOVE, BUILD, ENTER_TUNNEL, ATTACK, HOLD, CAST, PATROL }
 enum GatherPhase { TO_NODE, HARVEST, TO_DROPOFF }
 
 var id: int

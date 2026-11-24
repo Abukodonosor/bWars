@@ -1,38 +1,11 @@
-## Micro orders that sit on top of movement and combat: hold position and
-## patrol. Kept apart from world.gd so the movement and combat owners can
+## Micro orders that sit on top of movement and combat: patrol (hold
+## position is world._hold). Kept apart from world.gd so the movement and combat owners can
 ## change those systems without merging through this logic.
 extends RefCounted
 
 const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
 const Entity = preload("entity.gd")
-
-
-## Hold position: never moves. Keeps hitting its target while that stays in
-## attack range, else picks the nearest enemy already in range (lowest id on
-## ties). Lets a choke hold without units chasing out of formation.
-static func update_hold(world, u: Entity) -> void:
-	var ud: GameData.UnitDef = world.data.units[u.type_id]
-	if ud.attack_damage <= 0 or u.hidden or u.burrowed:
-		return
-	var t: Entity = world.get_entity(u.attack_target)
-	if t == null or not world.can_attack(u, t) or not _in_range(u, ud, t):
-		t = null
-		var best_d := 0
-		for e: Entity in world.entities():
-			if not world.can_attack(u, e) or not _in_range(u, ud, e):
-				continue
-			var d := Fixed.dist(u.position, e.position) - e.radius
-			if t == null or d < best_d:
-				t = e
-				best_d = d
-		u.attack_target = t.id if t != null else -1
-	if t != null:
-		world._fight(u, t)
-
-
-static func _in_range(u: Entity, ud: GameData.UnitDef, t: Entity) -> bool:
-	return Fixed.dist(u.position, t.position) <= ud.attack_range + u.radius + t.radius
 
 
 ## Patrol: attack-move along the route in a loop; fights anything met, then

@@ -1,6 +1,9 @@
 ## StarCraft 2 style RTS camera: fixed steep pitch, no rotation, pan and zoom
 ## clamped to the map.
 ##
+## Pan: arrow keys, screen edges, or middle-mouse drag. Letter keys are left
+## free for commands (A attack, S stop, H hold, ...), as in SC2.
+##
 ## The rig node sits on the ground at the look-at point; the Camera3D child
 ## sits behind and above it at `distance`. Pan velocity eases in and out so
 ## edge scrolling and keys feel smooth instead of snapping to full speed.
@@ -24,13 +27,20 @@ extends Node3D
 var terrain_ray: Callable = Callable()
 ## Optional terrain height (x, z) -> float for the look-at point.
 var height_at: Callable = Callable()
-## Off while letters are hotkeys (A attack, S stop, Q W E R abilities): W/A/S/D
-## stop panning so a hotkey never drifts the view; arrows and edges still pan.
-var letter_keys_pan := true
+
+## Screen point (fraction of the viewport) that focus() puts the target
+## under. The game raises it so focused things sit above the bottom HUD.
+var focus_anchor := Vector2(0.5, 0.5)
 
 var distance := 34.0
 var _target_distance := 34.0
 var _velocity := Vector2.ZERO
+## Edge scrolling waits for a real mouse motion inside the window: a cursor
+## resting on a screen edge when the window opens (or a stale position the
+## compositor reports before the pointer enters) must not drag the camera
+## away from the base.
+var _mouse_seen := false
+var _middle_drag := false
 
 @onready var camera: Camera3D = $Camera3D
 
@@ -54,6 +64,15 @@ func _process(delta: float) -> void:
 	_place_camera()
 
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_mouse_seen = true
+		if _middle_drag:
+			_drag_pan(event.relative)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE and not event.pressed:
+		_middle_drag = false
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		match event.button_index:
@@ -61,12 +80,35 @@ func _unhandled_input(event: InputEvent) -> void:
 				_target_distance = clampf(_target_distance - zoom_step, min_distance, max_distance)
 			MOUSE_BUTTON_WHEEL_DOWN:
 				_target_distance = clampf(_target_distance + zoom_step, min_distance, max_distance)
+			MOUSE_BUTTON_MIDDLE:
+				_middle_drag = true
 
 
+## Grab-the-ground pan: the point under the cursor follows the mouse.
+func _drag_pan(relative: Vector2) -> void:
+	var px := get_viewport().get_visible_rect().size.y
+	# World units per pixel at the look-at distance for this fov.
+	var per_px := 2.0 * distance * tan(deg_to_rad(fov) / 2.0) / px
+	position.x -= relative.x * per_px
+	position.z -= relative.y * per_px / sin(deg_to_rad(pitch_deg))
+	_clamp_to_bounds()
+
+
+## Puts `ground_point` under the focus anchor (screen centre by default).
 func focus(ground_point: Vector3) -> void:
 	position = Vector3(ground_point.x, position.y, ground_point.z)
 	_velocity = Vector2.ZERO
 	_clamp_to_bounds()
+	if focus_anchor != Vector2(0.5, 0.5) and is_inside_tree():
+		_place_camera()
+		var vp := get_viewport().get_visible_rect().size
+		var plane := Plane(Vector3.UP, position.y)
+		var at: Variant = plane.intersects_ray(camera.project_ray_origin(vp * focus_anchor),
+			camera.project_ray_normal(vp * focus_anchor))
+		if at != null:
+			position.x += ground_point.x - at.x
+			position.z += ground_point.z - at.z
+			_clamp_to_bounds()
 
 
 ## Ground-plane (y = 0) point under a screen position, or null if the ray
@@ -83,16 +125,15 @@ func screen_to_ground(screen_pos: Vector2) -> Variant:
 
 func _pan_input() -> Vector2:
 	var dir := Vector2.ZERO
-	var l := letter_keys_pan
-	if l and Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
+	if Input.is_physical_key_pressed(KEY_UP):
 		dir.y -= 1
-	if l and Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
+	if Input.is_physical_key_pressed(KEY_DOWN):
 		dir.y += 1
-	if l and Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
+	if Input.is_physical_key_pressed(KEY_LEFT):
 		dir.x -= 1
-	if l and Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
+	if Input.is_physical_key_pressed(KEY_RIGHT):
 		dir.x += 1
-	if edge_pan_enabled and DisplayServer.window_is_focused():
+	if edge_pan_enabled and _mouse_seen and not _middle_drag and DisplayServer.window_is_focused():
 		var vp := get_viewport()
 		var mouse := vp.get_mouse_position()
 		var size := vp.get_visible_rect().size

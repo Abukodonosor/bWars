@@ -3,6 +3,7 @@
 extends Button
 
 enum Icon { NONE, MOVE, STOP, GATHER, MUTATE, BACK, UNIT, ATTACK, BUILD, BURROW, STRUCTURE, HOLD, PATROL }
+const RESOURCE_COLORS := {"food": Color("74d64e"), "minerals": Color("5cb8ff")}
 
 const AMBER := Color("e8a33a")
 const INK := Color("f2dcae")
@@ -14,6 +15,8 @@ var glyph := ""
 ## Action id and argument passed back to the command card.
 var action := ""
 var arg := ""
+## Resource cost drawn in the corner (build/mutate/train slots), or empty.
+var cost: Dictionary = {}
 
 
 func _ready() -> void:
@@ -39,6 +42,7 @@ func configure(kind: Icon, label: String, key: String, action_id: String, action
 func clear_slot() -> void:
 	icon_kind = Icon.NONE
 	action = ""
+	cost = {}
 	tooltip_text = ""
 	disabled = true
 	queue_redraw()
@@ -83,16 +87,15 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([c + Vector2(-13, 2), c + Vector2(0, -12), c + Vector2(13, 2)]), accent)
 			draw_rect(Rect2(c + Vector2(-9, 2), Vector2(18, 11)), col)
 			draw_rect(Rect2(c + Vector2(-3, 6), Vector2(6, 7)), Color(0, 0, 0, 0.6))
+		Icon.HOLD:
+			# Shield: stand your ground.
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-11, -12), c + Vector2(11, -12),
+				c + Vector2(11, 0), c + Vector2(0, 13), c + Vector2(-11, 0)]), accent)
+			draw_line(c + Vector2(0, -9), c + Vector2(0, 8), Color(0, 0, 0, 0.5), 3.0)
 		Icon.BURROW:
 			draw_line(c + Vector2(-14, 6), c + Vector2(14, 6), accent, 3.0)
 			draw_line(c + Vector2(0, -13), c + Vector2(0, 2), col, 4.0)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(-7, -2), c + Vector2(7, -2), c + Vector2(0, 6)]), col)
-		Icon.HOLD:
-			# A raised shield: stand your ground.
-			var shield := PackedVector2Array([c + Vector2(-11, -12), c + Vector2(11, -12), c + Vector2(11, 0),
-				c + Vector2(0, 13), c + Vector2(-11, 0)])
-			draw_colored_polygon(shield, accent)
-			draw_polyline(shield + PackedVector2Array([shield[0]]), col, 2.0, true)
 		Icon.PATROL:
 			# Two arrows chasing each other: back and forth.
 			draw_arc(c, 11.0, PI * 0.1, PI * 0.9, 10, col, 3.0, true)
@@ -112,6 +115,13 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	var label: String = get_meta("label", "")
 	draw_string(font, Vector2(0, size.y - 6), label, HORIZONTAL_ALIGNMENT_CENTER, size.x, 11, col)
+	# Cost in the top-right corner, one coloured number per resource.
+	var cy := 13.0
+	for r: String in ["food", "minerals"]:
+		if int(cost.get(r, 0)) > 0:
+			draw_string(font, Vector2(0, cy), str(cost[r]), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 3, 11,
+				RESOURCE_COLORS[r] if not disabled else RESOURCE_COLORS[r].darkened(0.45))
+			cy += 11.0
 	if not hotkey.is_empty():
 		var w := maxf(15.0, font.get_string_size(hotkey, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 6.0)
 		draw_rect(Rect2(3, 3, w, 15), Color(0, 0, 0, 0.55))
