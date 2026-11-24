@@ -6,5 +6,9 @@ extends RefCounted
 const Registry := preload("res://scripts/models/model_registry.gd")
 
 
+static func warm(type_id: String) -> void:
+	Registry.warm_up(type_id)
+
+
 static func create(type_id: String, team_color: Color) -> Node3D:
 	return Registry.try_build(type_id, team_color)

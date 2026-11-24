@@ -53,6 +53,13 @@ static func create(type_id: String, category: Category, team_color: Color, radiu
 	return root
 
 
+## Pre-builds a type's model (geometry caches) without showing it.
+static func warm(type_id: String) -> void:
+	_from_library(type_id, Color.WHITE)   # loads the library on first use
+	if _library != null and _library.has_method("warm"):
+		_library.call("warm", type_id)
+
+
 ## Dark soft disc on the ground under a flyer, so its position reads.
 static func shadow_blob(radius: float) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()

@@ -112,6 +112,14 @@ static func all_ids() -> PackedStringArray:
 	return out
 
 
+## Builds and discards one model so its script and geometry are cached:
+## call ahead of time (spread over frames) to avoid a hitch on first spawn.
+static func warm_up(unit_id: String, species := "") -> void:
+	var n := try_build(unit_id, Color.WHITE, species)
+	if n != null:
+		n.free()
+
+
 ## Which scripts have been loaded so far (tests: lazy loading).
 static func loaded_scripts() -> PackedStringArray:
 	return PackedStringArray(_scripts.keys())

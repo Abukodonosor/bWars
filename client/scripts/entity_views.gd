@@ -33,6 +33,9 @@ var _views: Dictionary = {}
 ## vanishing (combat_fx marks them from "died" events).
 var _dying: Dictionary = {}
 var _last_sync_usec := 0
+## Unit types of the factions in this match, pre-built one per frame so the
+## first spawn of a type does not hitch (null = not collected yet).
+var _warm_queue: Variant = null
 ## id -> sim position before the last step.
 var _prev: Dictionary = {}
 var _ring_materials: Dictionary = {}
@@ -88,6 +91,26 @@ func sync(alpha: float, selected: Array[int]) -> void:
 	for id: int in _views.keys():
 		if not live.has(id):
 			_remove(id)
+	_warm_next()
+
+
+## Queues every unit type of the factions present (their trainable and
+## mutated forms), then builds one per call.
+func _warm_next() -> void:
+	if _warm_queue == null:
+		var factions := {}
+		for e in world.entities():
+			var def: Variant = world.data.units.get(e.type_id) if e.is_unit() else world.data.buildings.get(e.type_id)
+			if def != null and str(def.faction) != "":
+				factions[str(def.faction)] = true
+		var q: Array[String] = []
+		for id: String in world.data.units:
+			if factions.has(str(world.data.units[id].faction)) and not q.has(id):
+				q.append(id)
+		_warm_queue = q
+	var queue: Array[String] = _warm_queue
+	if not queue.is_empty():
+		ModelFactory.warm(queue.pop_front())
 
 
 ## Construction stage and damage state from the sim. Models without the
