@@ -122,6 +122,9 @@ var _owner_hi: Array[Vector2i] = []
 var _max_target_radius := 0
 ## A footprint appeared or vanished: every unit re-checks collisions once.
 var _wake_all := true
+## node id * 256 + slot -> unit id that claimed it. A lookup table only:
+## a claim counts while that unit still gathers the node from that slot.
+var _slot_owner := {}
 ## Largest unit radius in the data: static obstacles are indexed this much
 ## wider so one lookup finds every footprint a unit could touch.
 var _max_unit_radius := 0
@@ -751,6 +754,7 @@ func _clear_order(u: Entity) -> void:
 	u.move_group = -1
 	u.group_size = 1
 	u.gather_slot = SLOT_NONE
+	u.dropoff_id = -1
 
 
 # --- Unit behaviour ---
@@ -1676,14 +1680,12 @@ func _slot_point(u: Entity, node: Entity, slot: int) -> Vector2i:
 
 ## Free harvest slot nearest to the worker (lowest index on ties), or -1.
 func _claim_slot(u: Entity, node: Entity) -> int:
-	var taken := {}
-	for e in _entities:
-		if e != u and e.alive and e.order == Entity.Order.GATHER and e.target_id == node.id and e.gather_slot >= 0:
-			taken[e.gather_slot] = true
 	var best := -1
 	var best_d := 0
 	for s in _slot_count(node):
-		if taken.has(s):
+		var holder := get_entity(_slot_owner.get(node.id * 256 + s, -1))
+		if holder != null and holder != u and holder.order == Entity.Order.GATHER \
+				and holder.target_id == node.id and holder.gather_slot == s:
 			continue
 		var p := _slot_point(u, node, s)
 		if not u.air and not _slot_open(u, node, p):
@@ -1820,6 +1822,7 @@ func _update_gather(u: Entity) -> void:
 				if s < 0:
 					u.velocity = Vector2i.ZERO
 					return
+				_slot_owner[node.id * 256 + s] = u.id
 			var sp := _slot_point(u, node, u.gather_slot)
 			if u.position != sp:
 				_step_to_slot(u, node, sp)
@@ -1844,9 +1847,14 @@ func _update_gather(u: Entity) -> void:
 			u.carry_resource = node.resource_kind
 			u.carry_amount = amount
 			u.gather_slot = SLOT_NONE
+			u.dropoff_id = -1
 			u.gather_phase = Entity.GatherPhase.TO_DROPOFF
 		Entity.GatherPhase.TO_DROPOFF:
-			var drop := _nearest_dropoff(u)
+			# Nearest drop-off, chosen once per trip (not rescanned every tick).
+			var drop := get_entity(u.dropoff_id)
+			if drop == null or drop.owner != u.owner or drop.constructing:
+				drop = _nearest_dropoff(u)
+				u.dropoff_id = drop.id if drop != null else -1
 			if drop == null:
 				_clear_order(u)
 			elif _approach(u, drop):

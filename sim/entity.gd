@@ -139,6 +139,8 @@ var carry_resource: String = ""
 var carry_amount: int = 0
 ## Harvest slot around the resource node (-1 none, -2 waiting for one).
 var gather_slot: int = -1
+## Drop-off picked for the current return trip (-1 = pick the nearest).
+var dropoff_id: int = -1
 
 ## Orders to run after the current one, oldest first.
 var queue: Array[QueuedOrder] = []
@@ -207,6 +209,7 @@ func hash_into(h: StateHash) -> void:
 	h.add_int(group_size)
 	h.add_int(arrived_group)
 	h.add_int(gather_slot)
+	h.add_int(dropoff_id)
 	h.add_vec(sep_push)
 	h.add_int(sep_tick)
 	h.add_vec(last_pos)
