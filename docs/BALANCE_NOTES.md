@@ -59,8 +59,8 @@ sets it explicitly so the editor shows it.
   the research that unlocks further mutation tiers.
 
 ## Tunnels, burrow and air (requested by Agent C)
-- **Tunnels are Yellow Ants only**, because speed is Yellow's identity and tunnels are part of the "living
-  map" pillar. The Tunnel Network (the tech building) is also an entrance. The Tunnel Mouth
+- **Yellow Ants have the best tunnels**, because speed is Yellow's identity and tunnels are part of the "living
+  map" pillar. Every faction can now tunnel (see "Building roster"), but slower and narrower. The Tunnel Network (the tech building) is also an entrance. The Tunnel Mouth
   (`yellow_tunnel_mouth`) is a cheap extra entrance: 75 minerals, 20 s, tier 2, requires the Network.
   Both use `tunnel {travel_time: 2, capacity: 6}`.
   - Capacity is units in transit per network link at once. Extra units queue at the entrance in order
@@ -68,9 +68,8 @@ sets it explicitly so the editor shows it.
   - Capacity is 6 instead of unlimited on purpose. A 2-second trip anywhere on the map with no limit
     would let a whole army jump into a base with no counterplay. With 6 at a time, Runners can raid and
     an army can be moved, but it trickles out and can be caught at the exit. Raise it if it feels bad.
-- **`digger`** is on `ant_worker` (inherited by all ant species). It means the unit can dig (build) tunnel
-  entrances, i.e. buildings with a `tunnel` object. Only Yellow Ants have such buildings today, so the tag
-  does nothing for base and Red Ants until they get tunnels.
+- **`digger`** is on `ant_worker` (inherited by all ant species) and `spider_spiderling`. It means the unit
+  can dig (build) tunnel entrances, i.e. buildings with a `tunnel` object.
 - **`burrow`** is on `spider_trapdoor`. There is one way to burrow: the tag is the capability (the sim's
   hidden state: underground, can't attack or be attacked), and the `spider_burrow` ability is the toggle
   command that enters and leaves that state (agreed with Agent C). The sim allows it, and the HUD shows
@@ -236,6 +235,65 @@ artillery unit.
   (not simulated yet) and a frontline in front of it. Revisit after abilities land, and buff it if it still
   loses alongside Soldiers/Trapdoors.
 - Ranged support decides even melee fights (sim test `test_ranged_support_wins_an_even_melee_fight`).
+
+## Cooperative building and the building roster (Agent J)
+Buildings now differ in how they are built, not just in stats. `build {workers_required, workers_max, time,
+speedup, cancel_refund}` replaces `build_time` (still read as a one-worker build for old data). Below
+`workers_required` workers on site, construction waits. Each extra worker up to `workers_max` adds
+`speedup/k` percent (the k-th extra worker), so crews have diminishing returns. `time` is the build time with
+exactly the required crew. Cancelling refunds 75% by default (WC3). The rules and client events are in
+docs/CONSTRUCTION.md.
+
+| role | crew (required-max) | speedup | rate with a full crew |
+|---|---|---|---|
+| house (Fungus Garden, Cocoon Larder), Tunnel Mouth/Entrance, Silk Tunnel, Web Trap | 1-2 | 50 | 1.5x |
+| feeder | 1-2 | 40 | 1.4x |
+| mutation buildings, altars, Spitter Mound | 2-4 (Mound 2-3) | 35 (Mound 40) | 1.52x (Mound 1.40x) |
+| Evolution Tower | 3-5 | 30 | 1.45x |
+| town hall (Hive, Nest) | 3-6 | 30 | 1.55x |
+
+- **Why crews:** a crew is mining time spent. A Forge (2 workers, 40 s) costs about 80 worker-seconds,
+  roughly 60 resources of lost income on top of its price. An Evolution Tower or an expansion Hive takes
+  3 workers off the line. Big tech and expansions should be a visible commitment, and a raid that kills
+  one builder stalls the whole site.
+- **Times did not change.** Multi-worker buildings are therefore more expensive in practice than before.
+  If tech timings feel slow in playtests, lower `time` on the 2- and 3-crew buildings by about 15-20%
+  before touching the crew sizes.
+- **Diminishing returns** (k-th extra worker adds speedup/k) keep "throw all workers at it" useful but
+  not optimal. The fifth and sixth Hive builders add only 15% and 10%.
+
+**Roster per faction** (each slot is a distinct mechanic):
+
+| slot | Ants | Spiders |
+|---|---|---|
+| town hall (drop-off, trains workers, 3 crew) | Hive | Nest |
+| house (supply) | Fungus Garden +8 | Cocoon Larder +10 |
+| feeder (drop-off + passive food) | Feeder | Feeder |
+| mutation: frontline | Chitin Forge (Soldier) | Ambush Burrow (Trapdoor, burrows) |
+| mutation: ranged | Venom Nest (Spitter); Red: Ember Nest | Silk Loom (Weaver) |
+| mutation: T2 elite | Caste Chamber (Major); Yellow: Tunnel Network (Runner) | Venom Den (Widow) |
+| mutation: T3 capital | Beetle Pen | Brood Throne |
+| hero altar | Royal Altar | Shrine |
+| upgrade tower | Evolution Tower | Evolution Tower |
+| defense | **Spitter Mound** (new) | **Web Trap** (new) |
+| tunnel | **Tunnel Entrance** (new); Yellow: Tunnel Network + Mouth | **Silk Tunnel** (new) |
+
+New buildings:
+- **`ant_spitter_mound`**: ranged tower, 600 hp / 3 armor, 40f/150m, crew 2-3, 35 s, requires the
+  Chitin Forge (not the Venom Nest, which Red Ants lose). It fires homing acid every 1.8 s for 18 damage
+  (10 DPS, 15 vs buildings), range 6, and hits air. That is about one Spitter's damage from a tougher,
+  immobile body that outranges Spitters (4.5) and Weavers (5.0). It holds a choke, but it can't move,
+  so it doesn't win fights.
+- **`spider_web_trap`**: trap, 300 hp / 1 armor, 90m, crew 1-2, 20 s, requires the Ambush Burrow. It
+  makes a poison melee burst every 4 s for 45 damage with a 2.0 splash, ground only, and reaches only 1.0.
+  It is cheap and fragile and only hurts what walks onto it. Poison melts light workers and raiders, and
+  it does little to armored capitals (75%). This fits the spider ambush identity. Fog of war will later
+  hide it.
+- **`ant_tunnel_entrance`**: 100m, crew 1-2, 25 s, tier 2, requires the Chitin Forge, `tunnel {4 s, 3}`.
+  It is the slow, narrow version of Yellow's network (2 s, 6). Yellow removes it in its overlay, so its
+  own tunnels stay the identity.
+- **`spider_silk_tunnel`**: 110m, crew 1-2, 25 s, tier 2, requires the Silk Loom, `tunnel {3 s, 4}`.
+  It sits between the base ant and Yellow tunnels, for moving ambushers around.
 
 ## Open questions
 - Hard supply maximum (WC3 100, SC2 200) is a sim/match setting, not data. 100 is my suggestion.
