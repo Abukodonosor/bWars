@@ -33,16 +33,10 @@ const MELEE_MAX_RANGE := Fixed.SCALE * 3 / 2
 # Movement tuning (fixed-point / ticks).
 ## Bucket sizes of the per-tick unit index, the static obstacle index and
 ## the target-acquisition index.
-const UNIT_CELL := 2 * Fixed.SCALE
 const STATIC_CELL := 4 * Fixed.SCALE
 const TARGET_CELL := 8 * Fixed.SCALE
 ## Slack for index queries: units move after the index is built.
 const INDEX_PAD := Fixed.SCALE * 2 / 5
-## Unit neighbour lists are refreshed every CONTACT_PERIOD ticks (staggered
-## by id), padded by CONTACT_PAD to cover what two units can close in that
-## time. Halves the spatial queries, the biggest cost with large armies.
-const CONTACT_PERIOD := 2
-const CONTACT_PAD := Fixed.SCALE * 6 / 10
 ## Moving units start steering apart this far before they touch.
 const SEP_MARGIN := Fixed.SCALE / 4
 ## Advance to the next waypoint once this close to the current one.
@@ -116,7 +110,6 @@ var _diggable := PackedByteArray()
 ## Ground pathing over terrain + footprints (see pathfinder.gd).
 var nav := Pathfinder.new()
 # Rebuilt every tick (units) or when structures change (static).
-var _unit_idx := SpatialIndex.new(UNIT_CELL)
 var _static_idx := SpatialIndex.new(STATIC_CELL)
 var _target_idx := SpatialIndex.new(TARGET_CELL)
 var _static_dirty := true
@@ -134,11 +127,24 @@ var _wake_all := true
 var _max_unit_radius := 0
 ## Largest gatherer radius: sets the spacing of harvest slots.
 var _max_gatherer_radius := 0
-## Unit id -> units within steering range at the end of the last tick (a
-## candidate list derived from positions; every use re-checks distances).
-## Kept here rather than on entities so entities never reference each other.
-var _contacts := {}
-const _NO_CONTACTS: Array = []
+# Collision pass state (see _resolve_collisions), kept until the next pass
+# so steering can ask "who is next to me" between passes. Per solid unit:
+# entity, position (updated during the pass), radius, layer, asleep flag.
+var _cu: Array[Entity] = []
+var _cx := PackedInt64Array()
+var _cy := PackedInt64Array()
+var _cx0 := PackedInt64Array()
+var _cy0 := PackedInt64Array()
+var _cr := PackedInt64Array()
+var _cl := PackedInt32Array()
+var _csleep := PackedByteArray()
+## Sorted (cell << 20 | index) keys: units grouped by layer and grid cell.
+var _ckeys := PackedInt64Array()
+var _gx0 := 0
+var _gy0 := 0
+var _gw := 1
+var _gh := 1
+var _gc := Fixed.SCALE
 ## Scratch candidate lists (reused to avoid per-query allocations).
 var _near: Array = []
 var _near2: Array = []
@@ -460,7 +466,6 @@ func _remove_dead() -> void:
 			kept.append(e)
 		else:
 			_by_id.erase(e.id)
-			_contacts.erase(e.id)
 			if e.kind != Entity.Kind.UNIT:
 				if e.blocks_pathing:
 					nav.block_shape(e.position, e.radius, e.half_extents, -1)
@@ -807,7 +812,6 @@ func _finish_move(u: Entity) -> void:
 
 
 func _rebuild_indices() -> void:
-	_unit_idx.clear()
 	_ensure_static_index()
 	var owners := players.size() + 1
 	_owner_has.resize(owners)
@@ -820,8 +824,6 @@ func _rebuild_indices() -> void:
 		if e.kind == Entity.Kind.UNIT:
 			e.solid = _collides(e)
 			e.cur_layer = _layer_of(e)
-			if e.solid:
-				_unit_idx.insert(e, e.cur_layer)
 		if e.kind == Entity.Kind.RESOURCE or e.hidden:
 			continue
 		var o := e.owner + 1
@@ -1205,14 +1207,37 @@ func _crowd_radius(u: Entity) -> int:
 	return (u.radius * 2 + FORMATION_GAP) * (Fixed.isqrt(u.group_size) + 1)
 
 
+## Looks in the last collision pass's grid (cells cover a full contact
+## distance, so the 3x3 block around the unit is enough).
 func _touches_arrived_groupmate(u: Entity) -> bool:
-	for n: Entity in _contacts.get(u.id, _NO_CONTACTS):
-		if n == u or not n.alive or n.arrived_group != u.move_group or n.order != Entity.Order.IDLE:
+	if _ckeys.is_empty():
+		return false
+	var p := u.position
+	var cx := _fdiv(p.x - _gx0, _gc)
+	var cy := _fdiv(p.y - _gy0, _gc)
+	var layer := u.cur_layer
+	for y in range(cy - 1, cy + 2):
+		if y < 0 or y >= _gh:
 			continue
-		var reach := u.radius + n.radius + SEP_MARGIN
-		if _d2(u.position, n.position) <= reach * reach:
-			return true
+		for x in range(cx - 1, cx + 2):
+			if x < 0 or x >= _gw:
+				continue
+			var c := (layer * _gh + y) * _gw + x
+			var k := _ckeys.bsearch(c << 20)
+			var end := _ckeys.bsearch((c + 1) << 20)
+			while k < end:
+				var n: Entity = _cu[_ckeys[k] & 0xFFFFF]
+				k += 1
+				if n == u or not n.alive or n.arrived_group != u.move_group or n.order != Entity.Order.IDLE:
+					continue
+				var reach := u.radius + n.radius + SEP_MARGIN
+				if _d2(p, n.position) <= reach * reach:
+					return true
 	return false
+
+
+static func _fdiv(a: int, b: int) -> int:
+	return a / b if a >= 0 else -((-a + b - 1) / b)
 
 
 ## Soft avoidance, gathered by the collision pass for the next tick's
@@ -1253,16 +1278,20 @@ static func _tiebreak_dir(a: int, b: int) -> Vector2i:
 ## already inside (footprint placed on top of it) may only move outward;
 ## _walk_out takes it the rest of the way.
 func _collide_static(u: Entity, from: Vector2i, to: Vector2i, ignore_id: int) -> Vector2i:
+	return _collide_static_r(u.radius, u.id, from, to, ignore_id)
+
+
+func _collide_static_r(r: int, salt: int, from: Vector2i, to: Vector2i, ignore_id: int) -> Vector2i:
 	var near: Variant = _static_idx.at(to)
 	if near == null:
 		return to
 	for b: Entity in near:
 		if not b.alive or b.id == ignore_id:
 			continue
-		var push := _push_out(b, to, u.radius, u.id)
+		var push := _push_out(b, to, r, salt)
 		if push == Vector2i.ZERO:
 			continue
-		if _push_out(b, from, u.radius, u.id) != Vector2i.ZERO:
+		if _push_out(b, from, r, salt) != Vector2i.ZERO:
 			return to if _surface_dist(b, to) >= _surface_dist(b, from) else from
 		to += push
 	return to
@@ -1307,125 +1336,172 @@ func _push_weight(u: Entity) -> int:
 	return u.mass * WEIGHT_BUSY
 
 
-## Separates overlapping units (one Gauss-Seidel pass in id order) and walks
-## ground units out of footprints, e.g. a building placed on top of them.
+## Separates overlapping units and walks ground units out of footprints.
+##
+## Solid units are packed into arrays and bucketed by (layer, cell) with one
+## sort of packed keys; cells are at least one contact distance wide, so
+## each unit only meets its own cell and the four "forward" neighbour cells
+## (E, SW, S, SE) and every pair is visited exactly once. Positions are
+## updated in place (Gauss-Seidel), in sorted order, which is deterministic.
+## Units that neither moved nor were pushed since their last check sleep:
+## a pair of sleepers is skipped.
 func _resolve_collisions() -> void:
+	_cu.clear()
+	var n := 0
+	var max_r := 0
+	var lo_x := 1 << 60
+	var lo_y := 1 << 60
+	var hi_x := -(1 << 60)
+	var hi_y := -(1 << 60)
+	_cx.resize(_entities.size())
+	_cy.resize(_entities.size())
+	_cr.resize(_entities.size())
+	_cl.resize(_entities.size())
+	_csleep.resize(_entities.size())
 	for u in _entities:
 		if u.kind != Entity.Kind.UNIT or not u.alive:
 			continue
-		var uid := u.id
 		u.solid = _collides(u)
 		u.cur_layer = _layer_of(u)
-		# Asleep: not moved or shoved since its last check. Nothing near it
-		# can have changed without waking it (movers resolve against
-		# sleepers themselves), so skip it entirely.
-		if u.position == u.last_pos and not _wake_all and _contacts.has(uid) == u.solid:
-			continue
-		var p0 := u.position
+		var p := u.position
+		var asleep := p == u.last_pos and not _wake_all
 		if not u.solid:
-			_contacts.erase(uid)
-			if not u.air and not u.hidden:
+			if not asleep and not u.air and not u.hidden:
 				_walk_out(u)
-			if u.position == p0:
-				u.last_pos = p0
+			if u.position == p:
+				u.last_pos = p
 			continue
-		var layer := u.cur_layer
-		var contacts: Variant = _contacts.get(uid)
-		if contacts == null or (uid + tick) % CONTACT_PERIOD == 0 or u.awake_tick != tick - 1:
-			var fresh := contacts == null
-			if fresh:
-				# Became solid this tick (stopped to harvest, spawned): not in
-				# the tick's index yet, and missing from neighbours' lists.
-				contacts = []
-				_contacts[uid] = contacts
-				_unit_idx.insert(u, layer)
-			_refresh_contacts(u, contacts)
-			if fresh:
-				for n: Entity in contacts:
-					var theirs: Variant = _contacts.get(n.id)
-					if theirs != null and not (theirs as Array).has(u):
-						theirs.append(u)
-		# Lists are symmetric up to what CONTACT_PAD covers, so each pair is
-		# resolved once, from the lower id.
-		u.awake_tick = tick
-		for n: Entity in contacts:
-			if not n.solid or not n.alive or n.cur_layer != layer:
-				continue
-			# Awake pairs are handled by the lower id; sleepers by whoever
-			# is awake next to them.
-			if n.id <= uid and (n.awake_tick == tick or n.position != n.last_pos):
-				continue
-			var off := u.position - n.position
-			var dd := off.x * off.x + off.y * off.y
-			var reach := u.radius + n.radius
-			var soft := reach + SEP_MARGIN
-			if dd >= soft * soft:
-				continue
-			var root := Fixed.isqrt(dd)
-			var d := root
-			if d == 0:
-				off = _tiebreak_dir(u.id, n.id)
-				d = Fixed.TRIG_ONE
-			_avoid(u, n, off, d, soft - root, soft)
-			if root >= reach:
-				continue
-			# +1: integer rounding must never leave a sliver of overlap.
-			var overlap := reach - root + 1
-			var wu := _push_weight(u)
-			var wn := _push_weight(n)
-			# Enemies shove by raw mass only (no "make way"), and arrived
-			# groupmates are bumped, not bulldozed, by the rest of the group.
-			if u.owner != n.owner or u.arrived_group >= 0 and u.arrived_group == n.move_group \
-					or n.arrived_group >= 0 and n.arrived_group == u.move_group:
-				wu = u.mass if u.pushable else UNPUSHABLE
-				wn = n.mass if n.pushable else UNPUSHABLE
-			if wu == UNPUSHABLE and wn == UNPUSHABLE:
-				wu = 1
-				wn = 1
-			# The heavier unit is displaced less: u moves by wn / (wu + wn).
-			var mu := overlap * wn / (wu + wn)
-			var mn := overlap - mu
-			var want_u := Vector2i(off.x * mu / d, off.y * mu / d) + _aside(u, n, mu)
-			var want_n := Vector2i(-off.x * mn / d, -off.y * mn / d) + _aside(n, u, mn)
-			var got_u := _shove(u, want_u) if mu > 0 else Vector2i.ZERO
-			var got_n := _shove(n, want_n) if mn > 0 else Vector2i.ZERO
-			# Whoever is blocked (shore, wall) hands the rest to the other.
-			if mn > 0 and got_n != want_n and u.pushable:
-				_shove(u, got_n - want_n)
-			elif mu > 0 and got_u != want_u and n.pushable:
-				_shove(n, got_u - want_u)
-		if not u.air:
-			_walk_out(u)
-		# Only a check that found nothing to fix lets the unit sleep; if it
-		# was pushed, it looks again next tick.
-		if u.position == p0:
-			u.last_pos = p0
+		_cu.append(u)
+		_cx[n] = p.x
+		_cy[n] = p.y
+		_cr[n] = u.radius
+		_cl[n] = u.cur_layer
+		_csleep[n] = 1 if asleep else 0
+		max_r = maxi(max_r, u.radius)
+		lo_x = mini(lo_x, p.x)
+		lo_y = mini(lo_y, p.y)
+		hi_x = maxi(hi_x, p.x)
+		hi_y = maxi(hi_y, p.y)
+		n += 1
 	_wake_all = false
+	_ckeys.resize(n)
+	if n == 0:
+		return
+	_cx0 = _cx.slice(0, n)
+	_cy0 = _cy.slice(0, n)
+	# Grid over the units' bounding box; cells a full contact distance wide.
+	_gc = maxi(2 * max_r + SEP_MARGIN, Fixed.SCALE / 2)
+	while (hi_x - lo_x) / _gc * ((hi_y - lo_y) / _gc) > 1 << 20:
+		_gc *= 2
+	_gx0 = lo_x
+	_gy0 = lo_y
+	_gw = (hi_x - lo_x) / _gc + 1
+	_gh = (hi_y - lo_y) / _gc + 1
+	for i in n:
+		var cx := (_cx[i] - lo_x) / _gc
+		var cy := (_cy[i] - lo_y) / _gc
+		_ckeys[i] = (((_cl[i] * _gh + cy) * _gw + cx) << 20) | i
+	_ckeys.sort()
+	for k in n:
+		var key := _ckeys[k]
+		var i := key & 0xFFFFF
+		var c := key >> 20
+		var cx := c % _gw
+		var cy := (c / _gw) % _gh
+		# Rest of the own cell, then the forward cells E, SW, S, SE.
+		var j := k + 1
+		while j < n and (_ckeys[j] >> 20) == c:
+			_pair(i, _ckeys[j] & 0xFFFFF)
+			j += 1
+		if cx + 1 < _gw:
+			_pair_cell(i, c + 1)
+		if cy + 1 < _gh:
+			var below := c + _gw
+			if cx > 0:
+				_pair_cell(i, below - 1)
+			_pair_cell(i, below)
+			if cx + 1 < _gw:
+				_pair_cell(i, below + 1)
+	# Write back, walk out of footprints, and decide who sleeps next tick.
+	for i in n:
+		var u := _cu[i]
+		u.position = Vector2i(_cx[i], _cy[i])
+		if not u.air and (_csleep[i] == 0 or u.position.x != _cx0[i] or u.position.y != _cy0[i]):
+			_walk_out(u)
+		# Only a check that changed nothing lets the unit sleep; if it was
+		# pushed it looks again next tick.
+		if u.position.x == _cx0[i] and u.position.y == _cy0[i]:
+			u.last_pos = u.position
 
 
-## Units of the same layer that could come within steering range of `u`
-## before its next refresh.
-func _refresh_contacts(u: Entity, contacts: Array) -> void:
-	contacts.clear()
-	_near.clear()
-	var pad := SEP_MARGIN + CONTACT_PAD + INDEX_PAD
-	_unit_idx.query(u.position, u.radius + _unit_idx.max_radius + pad, u.cur_layer, _near)
-	var p := u.position
-	var ur := u.radius + pad
-	for n: Entity in _near:
-		if n == u:
-			continue
-		var np := n.position
-		var dx := p.x - np.x
-		var dy := p.y - np.y
-		var cr := ur + n.radius
-		if dx * dx + dy * dy < cr * cr:
-			contacts.append(n)
+func _pair_cell(i: int, c: int) -> void:
+	var k := _ckeys.bsearch(c << 20)
+	var end := _ckeys.bsearch((c + 1) << 20)
+	while k < end:
+		_pair(i, _ckeys[k] & 0xFFFFF)
+		k += 1
+
+
+## One pair: soft avoidance inside the margin, push-out on overlap.
+func _pair(i: int, j: int) -> void:
+	if _csleep[i] == 1 and _csleep[j] == 1:
+		return
+	var ox := _cx[i] - _cx[j]
+	var oy := _cy[i] - _cy[j]
+	var reach := _cr[i] + _cr[j]
+	var soft := reach + SEP_MARGIN
+	if ox >= soft or ox <= -soft or oy >= soft or oy <= -soft:
+		return
+	var dd := ox * ox + oy * oy
+	if dd >= soft * soft:
+		return
+	var u := _cu[i]
+	var m := _cu[j]
+	var off := Vector2i(ox, oy)
+	var root := Fixed.isqrt(dd)
+	var d := root
+	if d == 0:
+		off = _tiebreak_dir(mini(u.id, m.id), maxi(u.id, m.id))
+		if u.id > m.id:
+			off = -off
+		d = Fixed.TRIG_ONE
+	_avoid(u, m, off, d, soft - root, soft)
+	if root >= reach:
+		return
+	# +1: integer rounding must never leave a sliver of overlap.
+	var overlap := reach - root + 1
+	var wu := _push_weight(u)
+	var wn := _push_weight(m)
+	# Enemies shove by raw mass only (no "make way"), and arrived
+	# groupmates are bumped, not bulldozed, by the rest of the group.
+	if u.owner != m.owner or u.arrived_group >= 0 and u.arrived_group == m.move_group \
+			or m.arrived_group >= 0 and m.arrived_group == u.move_group:
+		wu = u.mass if u.pushable else UNPUSHABLE
+		wn = m.mass if m.pushable else UNPUSHABLE
+	if wu == UNPUSHABLE and wn == UNPUSHABLE:
+		wu = 1
+		wn = 1
+	# The heavier unit is displaced less: u moves by wn / (wu + wn).
+	var mu := overlap * wn / (wu + wn)
+	var mn := overlap - mu
+	var want_u := Vector2i(off.x * mu / d, off.y * mu / d) + _aside(u, m, off, mu)
+	var want_n := Vector2i(-off.x * mn / d, -off.y * mn / d) + _aside(m, u, -off, mn)
+	var got_u := _shove_c(i, want_u) if mu > 0 else Vector2i.ZERO
+	var got_n := _shove_c(j, want_n) if mn > 0 else Vector2i.ZERO
+	# Whoever is blocked (shore, wall) hands the rest to the other.
+	if mn > 0 and got_n != want_n and u.pushable:
+		_shove_c(i, got_n - want_n)
+	elif mu > 0 and got_u != want_u and m.pushable:
+		_shove_c(j, got_u - want_u)
+	# Both checked this pass: neither is asleep any more.
+	_csleep[i] = 0
+	_csleep[j] = 0
 
 
 ## Extra sideways nudge for an idle unit shoved by a moving one, so it steps
 ## out of the mover's lane instead of being bulldozed ahead of it.
-func _aside(idle: Entity, mover: Entity, amount: int) -> Vector2i:
+## `rel` points from the mover to the idle unit.
+func _aside(idle: Entity, mover: Entity, rel: Vector2i, amount: int) -> Vector2i:
 	if not _is_idle(idle) or not _is_moving(mover) or idle.owner != mover.owner:
 		return Vector2i.ZERO
 	var v := mover.velocity
@@ -1433,21 +1509,22 @@ func _aside(idle: Entity, mover: Entity, amount: int) -> Vector2i:
 	if vl == 0:
 		return Vector2i.ZERO
 	var perp := Vector2i(-v.y, v.x)
-	var rel := idle.position - mover.position
 	var side := rel.x * perp.x + rel.y * perp.y
 	if side < 0 or side == 0 and (idle.id & 1) == 1:
 		perp = -perp
 	return Vector2i(perp.x * amount / vl, perp.y * amount / vl)
 
 
-## Moves u by `by` as far as terrain and footprints allow; returns how far
-## it actually moved.
-func _shove(u: Entity, by: Vector2i) -> Vector2i:
-	var from := u.position
+## Moves packed unit i by `by` as far as terrain and footprints allow;
+## returns how far it actually moved.
+func _shove_c(i: int, by: Vector2i) -> Vector2i:
+	var from := Vector2i(_cx[i], _cy[i])
 	var to := from + by
+	var u := _cu[i]
 	if not u.air:
-		to = _terrain_step(from, _collide_static(u, from, to, -1))
-	u.position = to
+		to = _terrain_step(from, _collide_static_r(u.radius, u.id, from, to, -1))
+	_cx[i] = to.x
+	_cy[i] = to.y
 	return to - from
 
 
