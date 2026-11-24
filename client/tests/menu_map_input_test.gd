@@ -11,6 +11,7 @@ extends SceneTree
 const Driver = preload("scenario_driver.gd")
 const Entity = preload("res://sim/entity.gd")
 const TestRunner = preload("res://sim/tests/test_runner.gd")
+const Settings = preload("res://scripts/settings.gd")
 
 var d: Driver
 var failures: Array[String] = []
@@ -36,6 +37,9 @@ func check(cond: bool, msg: String) -> void:
 
 func _run() -> void:
 	d = Driver.new(self)
+	# Never touch the player's own settings file.
+	Settings.path = "user://test_menu_settings.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.path))
 	change_scene_to_file("res://scenes/start_menu.tscn")
 	await _until(func() -> bool: return current_scene != null and current_scene.has_method("start_match"), 300)
 	var menu := current_scene
@@ -45,6 +49,18 @@ func _run() -> void:
 	check(sides.has("red_ants") and sides.has("yellow_ants") and sides.has("spiders"), "red ants, yellow ants and spiders offered")
 	check(Array(menu.match_args()).has("--you=red_ants") and Array(menu.match_args()).has("--ai=spiders"),
 		"defaults: Red Ants vs Spiders (%s)" % [menu.match_args()])
+	# --- Options: edge scrolling on/off and speed, saved to settings.cfg ---
+	var fits: bool = menu.get_child(1).get_child(0).get_combined_minimum_size().y <= root.get_visible_rect().size.y \
+		and menu.get_child(1).get_child(0).get_combined_minimum_size().y <= 900.0
+	check(fits, "the start screen fits a 900 px tall window (%.0f px)" % menu.get_child(1).get_child(0).get_combined_minimum_size().y)
+	check(menu.edge_check.button_pressed, "edge scrolling is on by default")
+	await d.click(menu.edge_check.get_global_rect().get_center())
+	check(not Settings.load_settings().edge_scroll, "unticking Edge scrolling saves it")
+	await d.click(menu.edge_check.get_global_rect().get_center())
+	menu.edge_speed_slider.value = 1.75
+	check(Settings.load_settings().edge_scroll and is_equal_approx(Settings.load_settings().edge_speed, 1.75),
+		"ticking it again and moving the speed slider saves both")
+	check(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "the mouse is free in the menu")
 	await d.click(menu.start_button.get_global_rect().get_center())
 	await _until(func() -> bool: return current_scene != null and current_scene.get("world") != null, 300)
 	var g := current_scene
@@ -53,6 +69,7 @@ func _run() -> void:
 		_done()
 		return
 	d.game = g
+	check(g.camera_rig.edge_pan_enabled and is_equal_approx(g.camera_rig.edge_speed, 1.75), "the match uses the saved edge settings")
 	g.camera_rig.edge_pan_enabled = false
 	await d.frames(3)
 	var w = g.world
@@ -128,6 +145,7 @@ func _until(cond: Callable, max_frames: int) -> void:
 
 
 func _done() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.path))
 	check(_errors.count == 0, "no script errors (%s)" % _errors.last)
 	print("\n%d checks, %d failed" % [checks, failures.size()])
 	if current_scene != null:

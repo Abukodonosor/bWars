@@ -10,6 +10,7 @@ extends Control
 const GAME_SCENE := "res://scenes/main.tscn"
 const EDITOR_SCENE := "res://editor/editor_main.tscn"
 const GameScript = preload("res://scripts/game.gd")
+const Settings = preload("res://scripts/settings.gd")
 
 ## Sides offered for each player: [label, --you/--ai value]. Species are
 ## read from data/factions/species so new ones show up without code.
@@ -24,9 +25,17 @@ var sandbox_check: CheckBox
 var ai_check: CheckBox
 var map_info: Label
 var start_button: Button
+var settings: RefCounted
+var edge_check: CheckBox
+var edge_speed_slider: HSlider
+var edge_speed_label: Label
+var confine_check: CheckBox
 
 
 func _ready() -> void:
+	# A match confines the pointer to the window; menus never do.
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	settings = Settings.load_settings()
 	var args := OS.get_cmdline_user_args()
 	if Array(args).any(func(a: String) -> bool: return a.begins_with("--map") or a == "--demo"):
 		GameScript.launch_args = args
@@ -89,13 +98,13 @@ func _build() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 18)
+	col.add_theme_constant_override("separation", 10)
 	center.add_child(col)
 
 	var title := Label.new()
 	title.text = "BUG WARS"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 72)
+	title.add_theme_font_size_override("font_size", 60)
 	title.add_theme_color_override("font_color", Color("ffcf5a"))
 	title.add_theme_constant_override("outline_size", 10)
 	title.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -116,7 +125,7 @@ func _build() -> void:
 		margin.add_theme_constant_override("margin_" + side, 18)
 	panel.add_child(margin)
 	var form := VBoxContainer.new()
-	form.add_theme_constant_override("separation", 12)
+	form.add_theme_constant_override("separation", 8)
 	margin.add_child(form)
 	var heading := Label.new()
 	heading.text = "Skirmish vs AI"
@@ -154,6 +163,8 @@ func _build() -> void:
 	ai_check.button_pressed = true
 	form.add_child(ai_check)
 
+	_build_options(form)
+
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 16)
@@ -168,14 +179,73 @@ func _build() -> void:
 	help.theme_type_variation = &"MutedLabel"
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help.text = ("Left-click / drag: select    Right-click: move, gather, attack, enter building    Shift: queue\n" +
-		"M move   S stop   H hold   A attack   G gather   B build   U mutate   Arrows / screen edge / middle-drag: scroll\n" +
-		"Ctrl+1-9 set group, 1-9 recall    F10: back to this menu")
+		"M move   S stop   H hold   A attack   G gather   B build   U mutate\n" +
+		"Scroll: screen edge, arrows, middle-drag, or WASD when no units are selected\n" +
+		"Ctrl+1-9 set group, 1-9 recall    Shift+Esc: back to this menu")
 	col.add_child(help)
 	if maps.is_empty():
 		map_info.text = "No maps found in %s" % _repo_dir("maps")
 	else:
 		_update_info()
 	start_button.grab_focus.call_deferred()
+
+
+## Camera options, saved to user://settings.cfg on every change.
+func _build_options(form: VBoxContainer) -> void:
+	var heading := Label.new()
+	heading.text = "Options"
+	heading.add_theme_font_size_override("font_size", 20)
+	form.add_child(heading)
+	edge_check = CheckBox.new()
+	edge_check.name = "EdgeScroll"
+	edge_check.text = "Edge scrolling: move the mouse to a screen edge to scroll"
+	edge_check.button_pressed = settings.edge_scroll
+	edge_check.toggled.connect(func(on: bool) -> void:
+		settings.edge_scroll = on
+		edge_speed_slider.editable = on
+		_save_settings())
+	form.add_child(edge_check)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	form.add_child(row)
+	var l := Label.new()
+	l.text = "Edge scroll speed"
+	row.add_child(l)
+	edge_speed_slider = HSlider.new()
+	edge_speed_slider.name = "EdgeSpeed"
+	edge_speed_slider.min_value = Settings.SPEED_MIN
+	edge_speed_slider.max_value = Settings.SPEED_MAX
+	edge_speed_slider.step = 0.05
+	edge_speed_slider.value = settings.edge_speed
+	edge_speed_slider.editable = settings.edge_scroll
+	edge_speed_slider.custom_minimum_size = Vector2(260, 0)
+	edge_speed_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(edge_speed_slider)
+	edge_speed_label = Label.new()
+	row.add_child(edge_speed_label)
+	edge_speed_slider.value_changed.connect(func(v: float) -> void:
+		settings.edge_speed = v
+		_show_speed()
+		_save_settings())
+	_show_speed()
+	confine_check = CheckBox.new()
+	confine_check.name = "ConfineMouse"
+	confine_check.text = "Keep the mouse inside the window during a match"
+	confine_check.button_pressed = settings.confine_mouse
+	confine_check.toggled.connect(func(on: bool) -> void:
+		settings.confine_mouse = on
+		_save_settings())
+	form.add_child(confine_check)
+
+
+func _show_speed() -> void:
+	edge_speed_label.text = "%.2fx" % edge_speed_slider.value
+
+
+func _save_settings() -> void:
+	var err: Error = settings.save()
+	if err != OK:
+		push_warning("could not save settings to %s (error %d)" % [Settings.path, err])
 
 
 func _row(grid: GridContainer, label: String) -> OptionButton:

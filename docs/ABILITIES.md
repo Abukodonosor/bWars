@@ -84,4 +84,5 @@ AoE disc; Shift keeps the cursor armed and queues casts; Esc or right-click canc
 the cursor on the hotkey. With a group selected, one ready caster (the closest) casts. Tab cycles subgroups,
 with heroes first. Right-click an enemy with many units selected to focus fire. F1 selects the hero (twice
 centres the camera). Click a fallen hero's portrait to revive at the altar. The camera pans
-with arrows, screen edges and middle-mouse drag (no WASD), so letters are free for hotkeys.
+with arrows, screen edges and middle-mouse drag; W/A/S/D pan only while no units are selected
+(`camera_rig.letter_keys_pan`), so with a hero selected Q W E R and A/S are always commands.

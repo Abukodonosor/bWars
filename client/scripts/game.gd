@@ -30,6 +30,7 @@ const AbilityInput = preload("res://scripts/ability_input.gd")
 const AbilityOrders = preload("res://scripts/ability_orders.gd")
 const MapData = preload("res://sim/map_data.gd")
 const MapSetup = preload("res://sim/map_setup.gd")
+const Settings = preload("res://scripts/settings.gd")
 const MinimapTerrain = preload("res://editor/map/minimap.gd")
 # Map rendering, sandbox setup and the placeholder AI come from the editor
 # (Agent E) so the editor's playtest and the game stay identical. The AI is
@@ -93,7 +94,11 @@ var species: Array[String] = ["", ""]
 
 var _accumulator := 0.0
 var _drag_start := Vector2.ZERO
+## Ground point under the box's start corner: the camera may edge-scroll
+## while the box is dragged, and the corner stays on the same spot.
+var _drag_start_ground: Variant = null
 var _dragging := false
+var _settings: RefCounted
 var _last_group_key := 0
 var _last_group_time := -1.0
 var _data_source := ""
@@ -137,6 +142,8 @@ func _ready() -> void:
 	combat_fx.views = views
 	add_child(combat_fx)
 	_setup_abilities()
+	_settings = Settings.load_settings()
+	camera_rig.apply_settings(_settings)
 	hud.setup(world, LOCAL_PLAYER, views, camera_rig)
 	# Focus lands in the middle of the ground left visible between the HUD bars.
 	camera_rig.focus_anchor = Vector2(0.5, hud.free_view_center_y())
@@ -147,6 +154,8 @@ func _ready() -> void:
 	hud.action_pressed.connect(_on_card_action)
 	hud.command_card.denied.connect(hud.show_error)
 	hud.end_screen.main_menu.connect(_back_to_menu)
+	hud.end_screen.keep_watching.connect(_update_mouse_mode)
+	_update_mouse_mode()
 	hud.tile_clicked.connect(_on_tile_clicked)
 	hud.minimap_ground_clicked.connect(_on_minimap_clicked)
 	hud.minimap_focus_requested.connect(func(p: Vector3) -> void: camera_rig.focus(p))
@@ -298,6 +307,13 @@ func _process(delta: float) -> void:
 	if steps == 5:
 		_accumulator = 0.0
 	selection.prune()
+	# Letters are unit commands (A attack, S stop) while units are selected;
+	# otherwise WASD pans like the arrows.
+	camera_rig.letter_keys_pan = not selection.is_commandable()
+	camera_rig.selection_dragging = _dragging
+	if _dragging:
+		# The camera can scroll under a held box; keep its start corner pinned.
+		_update_drag_rect(get_viewport().get_mouse_position())
 	views.sync(_accumulator / TICK_SECONDS, selection.ids)
 	order_lines.selected = selection.ids
 	if not placing.is_empty():
@@ -382,6 +398,7 @@ func _step_sim() -> void:
 				s["time"] = world.tick / World.TICK_RATE
 				hud.message_label.visible = false
 				hud.end_screen.show_result(result, s)
+				_update_mouse_mode()
 			"rejected":
 				if ev.get("player", LOCAL_PLAYER) == LOCAL_PLAYER:
 					hud.show_error(String(ev["reason"]).capitalize())
@@ -428,6 +445,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				selection.select_same_type(_entity_at(mb.position), _on_screen_entities(), mb.shift_pressed)
 			else:
 				_drag_start = mb.position
+				_drag_start_ground = camera_rig.screen_to_ground(mb.position)
 				_dragging = true
 			get_viewport().set_input_as_handled()
 		elif mb.button_index == MOUSE_BUTTON_RIGHT:
@@ -446,12 +464,26 @@ func _input(event: InputEvent) -> void:
 	if not _dragging:
 		return
 	if event is InputEventMouseMotion:
-		var rect := Rect2(_drag_start, event.position - _drag_start).abs()
-		hud.set_drag_rect(rect, rect.size.length() > DRAG_THRESHOLD)
+		_update_drag_rect(event.position)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		_dragging = false
+		_drag_start = _drag_start_screen()
 		hud.set_drag_rect(Rect2(), false)
 		_finish_left_click(event.position, event.shift_pressed, event.ctrl_pressed)
+
+
+## Where the box's start corner is on screen now (it moves if the camera did).
+func _drag_start_screen() -> Vector2:
+	var cam: Camera3D = camera_rig.camera
+	if _drag_start_ground == null or cam.is_position_behind(_drag_start_ground):
+		return _drag_start
+	return cam.unproject_position(_drag_start_ground)
+
+
+func _update_drag_rect(pointer: Vector2) -> void:
+	var start := _drag_start_screen()
+	var rect := Rect2(start, pointer - start).abs()
+	hud.set_drag_rect(rect, rect.size.length() > DRAG_THRESHOLD)
 
 
 func _finish_left_click(release_pos: Vector2, shift: bool, ctrl: bool) -> void:
@@ -485,7 +517,8 @@ func _handle_key(k: InputEventKey) -> bool:
 	if code == KEY_TAB:
 		selection.cycle_subgroup(k.shift_pressed)
 		return true
-	if code == KEY_F10 or (code == KEY_ESCAPE and k.shift_pressed):
+	# F10 belongs to the graphics FPS overlay.
+	if code == KEY_ESCAPE and k.shift_pressed:
 		_back_to_menu()
 		return true
 	if selection.is_commandable():
@@ -763,8 +796,36 @@ func _select_hero(id: int, focus: bool) -> void:
 
 
 func _back_to_menu() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if ResourceLoader.exists(MENU_SCENE):
 		get_tree().change_scene_to_file(MENU_SCENE)
+
+
+## The pointer stays inside the window while a match is being played (edge
+## scrolling then works the same windowed or fullscreen, and a second
+## monitor cannot steal the cursor). Released when the window loses focus
+## (alt-tab), on the end screen, in the menu, or if the setting is off.
+func _update_mouse_mode() -> void:
+	if not is_inside_tree():
+		return
+	Input.mouse_mode = mouse_mode_for(_settings != null and _settings.confine_mouse,
+		DisplayServer.window_is_focused(), hud.end_screen.visible, get_tree().paused)
+
+
+static func mouse_mode_for(confine: bool, focused: bool, end_screen: bool, paused: bool) -> Input.MouseMode:
+	if confine and focused and not end_screen and not paused:
+		return Input.MOUSE_MODE_CONFINED
+	return Input.MOUSE_MODE_VISIBLE
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_WM_WINDOW_FOCUS_IN, \
+				NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_PAUSED, NOTIFICATION_UNPAUSED:
+			if hud != null:
+				_update_mouse_mode()
+		NOTIFICATION_EXIT_TREE:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 # --- HUD callbacks ---

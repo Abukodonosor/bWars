@@ -5,8 +5,8 @@
 
 The start screen opens. Pick a map (every `maps/*.json`), your side (Red Ants, Yellow Ants, Ants base,
 Spiders) and the AI's side, then press **Start** (or Enter). **Sandbox** gives both sides their mutation
-buildings from the start; untick **AI opponent plays** for a passive enemy base. **F10** (or Shift+Esc)
-in a match returns to this screen; the end screen also has **Main menu**.
+buildings from the start; untick **AI opponent plays** for a passive enemy base. **Shift+Esc** in a match
+returns to this screen; the end screen also has **Main menu**.
 
 Skip the menu (scripts, the editor's Play from here):
 
@@ -35,7 +35,14 @@ Skip the menu (scripts, the editor's Play from here):
 | Esc / right-click | Cancel targeting or placement; back out of a sub-menu |
 | Ctrl+1..9 / 1..9 (twice: jump) | Control groups |
 | Tab | Next type in a mixed selection |
-| Arrow keys, screen edge, middle-drag | Scroll the camera; mouse wheel zooms; left-click the minimap to jump |
+| Mouse at a screen edge (16 px zone, corners diagonal) | Scroll the camera, faster right at the edge and when zoomed out |
+| Arrow keys, middle-drag; WASD when no units are selected | Scroll the camera; mouse wheel zooms; left-click the minimap to jump |
+
+During a match the mouse is kept inside the window (released in menus, on the end screen and when you
+alt-tab), so edge scrolling works the same windowed or fullscreen. Dragging a selection box against an
+edge keeps scrolling. The start screen's **Options** turn edge scrolling on/off, set its speed, and can
+stop the mouse being kept in the window; they are saved in `user://settings.cfg`
+(`~/.local/share/godot/app_userdata/Bug Wars/settings.cfg`).
 
 Food, minerals and supply are at the top centre. Refused actions show a red notice above the HUD
 ("Not enough minerals", "Supply is full: build more houses"). Buttons show their cost in the corner.

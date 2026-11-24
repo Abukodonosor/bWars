@@ -73,6 +73,7 @@ func _run() -> void:
 	check(g.selection.ids == ([hero.id] as Array[int]), "clicking the card selects the hero")
 	var bar = g.hud.ability_bar
 	check(bar.visible, "ability bar shows for the hero")
+	check(not g.camera_rig.letter_keys_pan, "with the hero selected, W is an ability key, not camera pan")
 	check(bar._slots[0].hotkey == "Q", "first slot is Q")
 
 	# --- Learn with Ctrl+Q ---

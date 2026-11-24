@@ -24,9 +24,9 @@ const SLOTS := 12
 ## Order hotkeys are fixed by design: M move, S stop (X alias), H hold,
 ## A attack, G gather, B build, U mutate, V burrow, P patrol; Q W E R T belong
 ## to the ability bar. Generated hotkeys (build/mutate/train pages) skip all of
-## those so muscle memory never fires the wrong thing; digits stay control
-## groups and arrows pan the camera.
-const RESERVED_KEYS := "MSHAGBUVPQWERT"
+## those, and W/A/S/D (which pan the camera when no units are selected), so
+## muscle memory never fires the wrong thing; digits stay control groups.
+const RESERVED_KEYS := "MSHAGBUVPQWERTD"
 const FALLBACK_KEYS := "ZXCVBNRTFGEQ"
 ## Extra keys that press the same button as the shown hotkey.
 const KEY_ALIASES := {"X": "S"}

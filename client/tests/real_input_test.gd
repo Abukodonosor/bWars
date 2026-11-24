@@ -90,25 +90,9 @@ func _run() -> void:
 				_rejects.append(str(ev)))
 	check(g.species[0] == "red_ants", "you play the picked species (red ants)")
 
-	# --- Camera stays on the base with an idle mouse (no edge drift) ---
-	var rig_start: Vector3 = g.camera_rig.position
-	await d.wait(1.0)
-	check(g.camera_rig.position.distance_to(rig_start) < 0.3, "camera does not drift on launch (moved %.2f)" %
-		g.camera_rig.position.distance_to(rig_start))
-	# A window opening under a cursor near the bottom edge gets motion events
-	# there; that alone must not scroll (it used to slide the base off screen).
-	var vp := root.get_visible_rect().size
-	var edge_spot := Vector2(vp.x * 0.3, vp.y - 4)
-	g.camera_rig._mouse_seen = false
-	rig_start = g.camera_rig.position
-	for i in 3:
-		d.move_mouse(edge_spot + Vector2(i, 0))
-		await d.frames(2)
-	await d.wait(0.6)
-	check(g.camera_rig.position.distance_to(rig_start) < 0.3, "cursor resting on the edge at launch does not scroll")
-	g.camera_rig.focus(rig_start)
-	# From here the desktop's real cursor must not interfere with scripted input.
+	# The desktop's real cursor must not move the camera under scripted input.
 	g.camera_rig.edge_pan_enabled = false
+	var vp := root.get_visible_rect().size
 	d.move_mouse(vp / 2.0)
 	await d.frames(3)
 	var workers := d.ids_of(0, "ant_worker")
@@ -116,6 +100,22 @@ func _run() -> void:
 	check(workers.all(func(id: int) -> bool: return d.on_open_ground(d.screen_of(id))),
 		"every worker is on screen above the HUD at the start")
 	await d.screenshot("02_match_start")
+
+	# --- Edge scrolling follows the pointer, with no arming move needed ---
+	var rig = g.camera_rig
+	rig.focus(rig.position)   # stop any glide left from loading
+	var rig_start: Vector3 = rig.position
+	rig.edge_pan_enabled = true
+	rig.focus_source = func() -> bool: return true
+	rig.pointer_source = func() -> Vector2: return vp / 2.0
+	await d.wait(0.5)
+	check(rig.position.distance_to(rig_start) < 0.05, "pointer in the middle: the camera stays (moved %s)" % [rig.position - rig_start])
+	rig.pointer_source = func() -> Vector2: return Vector2(vp.x / 2.0, vp.y - 2.0)
+	await d.wait(0.5)
+	check(rig.position.z > rig_start.z + 1.0, "pointer on the bottom edge scrolls down at once (%.1f)" % (rig.position.z - rig_start.z))
+	rig.edge_pan_enabled = false
+	rig.focus(rig_start)
+	await d.frames(3)
 
 	# --- Box select + right-click move ---
 	await d.box_select(workers)
