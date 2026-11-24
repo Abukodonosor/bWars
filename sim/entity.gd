@@ -69,6 +69,18 @@ var speed_cap: int = 0
 var move_group: int = -1
 var group_size: int = 1
 var arrived_group: int = -1
+## Soft-avoidance push gathered by the collision pass of tick sep_tick, and
+## steered with on the next tick.
+var sep_push := Vector2i.ZERO
+var sep_tick: int = -1
+## Position after the unit's last collision check, and the tick of that
+## check: a unit still standing there is asleep and costs nothing.
+var last_pos := Vector2i(1 << 40, 0)
+var awake_tick: int = -1
+## Per-tick caches of World._collides / _layer_of (not hashed: derived from
+## hashed state at the start of each tick and refreshed in the collision pass).
+var solid := false
+var cur_layer: int = 0
 ## Tick on which the unit last steered (not hashed: only meaningful within
 ## the tick it was set).
 var moved_tick: int = -1
@@ -195,6 +207,10 @@ func hash_into(h: StateHash) -> void:
 	h.add_int(group_size)
 	h.add_int(arrived_group)
 	h.add_int(gather_slot)
+	h.add_vec(sep_push)
+	h.add_int(sep_tick)
+	h.add_vec(last_pos)
+	h.add_int(awake_tick)
 	h.add_int(1 if nav_blocked else 0)
 	h.add_int(1 if air else 0)
 	h.add_int(1 if burrowed else 0)

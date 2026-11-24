@@ -121,6 +121,14 @@ var _static_idx := SpatialIndex.new(STATIC_CELL)
 var _target_idx := SpatialIndex.new(TARGET_CELL)
 var _static_dirty := true
 var _target_idx_tick := -1
+## Per owner (index owner + 1): whether it has targets this tick, and their
+## bounding box, so scans skip owners that cannot be in range.
+var _owner_has: Array[bool] = []
+var _owner_lo: Array[Vector2i] = []
+var _owner_hi: Array[Vector2i] = []
+var _max_target_radius := 0
+## A footprint appeared or vanished: every unit re-checks collisions once.
+var _wake_all := true
 ## Largest unit radius in the data: static obstacles are indexed this much
 ## wider so one lookup finds every footprint a unit could touch.
 var _max_unit_radius := 0
@@ -457,6 +465,7 @@ func _remove_dead() -> void:
 				if e.blocks_pathing:
 					nav.block_shape(e.position, e.radius, e.half_extents, -1)
 				_static_dirty = true
+				_wake_all = true
 			elif e.nav_blocked:
 				nav.block_circle(e.position, e.radius, -1)
 	_entities = kept
@@ -800,9 +809,33 @@ func _finish_move(u: Entity) -> void:
 func _rebuild_indices() -> void:
 	_unit_idx.clear()
 	_ensure_static_index()
+	var owners := players.size() + 1
+	_owner_has.resize(owners)
+	_owner_lo.resize(owners)
+	_owner_hi.resize(owners)
+	_owner_has.fill(false)
 	for e in _entities:
-		if e.alive and e.kind == Entity.Kind.UNIT and _collides(e):
-			_unit_idx.insert(e, _layer_of(e))
+		if not e.alive:
+			continue
+		if e.kind == Entity.Kind.UNIT:
+			e.solid = _collides(e)
+			e.cur_layer = _layer_of(e)
+			if e.solid:
+				_unit_idx.insert(e, e.cur_layer)
+		if e.kind == Entity.Kind.RESOURCE or e.hidden:
+			continue
+		var o := e.owner + 1
+		if o < 0 or o >= owners:
+			continue
+		var p := e.position
+		if not _owner_has[o]:
+			_owner_has[o] = true
+			_owner_lo[o] = p
+			_owner_hi[o] = p
+		else:
+			_owner_lo[o] = Vector2i(mini(_owner_lo[o].x, p.x), mini(_owner_lo[o].y, p.y))
+			_owner_hi[o] = Vector2i(maxi(_owner_hi[o].x, p.x), maxi(_owner_hi[o].y, p.y))
+		_max_target_radius = maxi(_max_target_radius, e.radius)
 
 
 func _ensure_static_index() -> void:
@@ -831,6 +864,7 @@ func _add_obstacle(e: Entity) -> void:
 	if e.blocks_pathing:
 		nav.block_shape(e.position, e.radius, e.half_extents, 1)
 	_static_dirty = true
+	_wake_all = true
 
 
 ## Takes part in unit-unit collision: everything visible, except workers
@@ -1034,7 +1068,8 @@ func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, foot: Entity = 
 	var vd := Vector2i.ZERO
 	if d > 0:
 		vd = Vector2i(to.x * want / d, to.y * want / d)
-	vd += _separation(u, to, max_s)
+	if u.sep_tick == tick - 1:
+		vd += u.sep_push
 	if u.stall_ticks >= STALL_ARRIVE and d > 0:
 		# Stuck behind something: sidestep, switching sides every 8 ticks.
 		var side := 1 if ((u.id + u.stall_ticks / 8) & 1) == 0 else -1
@@ -1180,37 +1215,30 @@ func _touches_arrived_groupmate(u: Entity) -> bool:
 	return false
 
 
-## Soft avoidance against other moving or busy units (idle friendlies are
-## shoved aside by _resolve_collisions instead): push away in proportion to
-## how deep the margin is entered, and sidestep units standing in the way.
-func _separation(u: Entity, to: Vector2i, max_s: int) -> Vector2i:
-	var push := Vector2i.ZERO
-	if not _collides(u):
-		return push
-	for n: Entity in _contacts.get(u.id, _NO_CONTACTS):
-		if not n.alive or not _collides(n):
-			continue
-		var idle_friend := n.owner == u.owner and n.order == Entity.Order.IDLE
-		var off := u.position - n.position
-		var reach := u.radius + n.radius + SEP_MARGIN
-		var dd := off.x * off.x + off.y * off.y
-		if dd >= reach * reach:
-			continue
-		var d := Fixed.isqrt(dd)
-		if d == 0:
-			off = _tiebreak_dir(u.id, n.id)
-			d = Fixed.TRIG_ONE
-		if not idle_friend:
-			var depth := reach - Fixed.isqrt(dd)
-			var mag := max_s * depth / reach
-			push += Vector2i(off.x * mag / d, off.y * mag / d)
-		# Something standing in the way ahead: slide past on the goal's side.
-		var standing := n.moved_tick != tick or n.velocity == Vector2i.ZERO
-		if standing and to.x * -off.x + to.y * -off.y > 0:
-			var cross := off.x * to.y - off.y * to.x
-			var side := Vector2i(-off.y, off.x) if cross < 0 else Vector2i(off.y, -off.x)
-			push += Vector2i(side.x * (max_s / 2) / d, side.y * (max_s / 2) / d)
-	return push
+## Soft avoidance, gathered by the collision pass for the next tick's
+## steering: units inside each other's margin push apart in proportion to
+## depth (except from idle friendlies, which get shoved aside instead), and
+## a unit walking into something standing still sidesteps it.
+func _avoid(u: Entity, n: Entity, off: Vector2i, d: int, depth: int, soft: int) -> void:
+	if not (n.owner == u.owner and _is_idle(n)):
+		_add_avoid(u, n, off, d, depth, soft)
+	if not (u.owner == n.owner and _is_idle(u)):
+		_add_avoid(n, u, -off, d, depth, soft)
+
+
+func _add_avoid(e: Entity, other: Entity, off: Vector2i, d: int, depth: int, soft: int) -> void:
+	var mag := e.speed * depth / soft
+	var push := Vector2i(off.x * mag / d, off.y * mag / d)
+	var v := e.velocity
+	if v != Vector2i.ZERO and not _is_moving(other) and v.x * -off.x + v.y * -off.y > 0:
+		var cross := off.x * v.y - off.y * v.x
+		var side := Vector2i(-off.y, off.x) if cross < 0 else Vector2i(off.y, -off.x)
+		push += Vector2i(side.x * (e.speed / 2) / d, side.y * (e.speed / 2) / d)
+	if e.sep_tick != tick:
+		e.sep_tick = tick
+		e.sep_push = push
+	else:
+		e.sep_push += push
 
 
 ## A fixed, id-derived direction for exactly stacked units (scale TRIG_ONE).
@@ -1286,36 +1314,63 @@ func _resolve_collisions() -> void:
 		if u.kind != Entity.Kind.UNIT or not u.alive:
 			continue
 		var uid := u.id
-		if not _collides(u):
+		u.solid = _collides(u)
+		u.cur_layer = _layer_of(u)
+		# Asleep: not moved or shoved since its last check. Nothing near it
+		# can have changed without waking it (movers resolve against
+		# sleepers themselves), so skip it entirely.
+		if u.position == u.last_pos and not _wake_all and _contacts.has(uid) == u.solid:
+			continue
+		var p0 := u.position
+		if not u.solid:
 			_contacts.erase(uid)
 			if not u.air and not u.hidden:
 				_walk_out(u)
+			if u.position == p0:
+				u.last_pos = p0
 			continue
+		var layer := u.cur_layer
 		var contacts: Variant = _contacts.get(uid)
-		if contacts == null or (uid + tick) % CONTACT_PERIOD == 0:
-			if contacts == null:
+		if contacts == null or (uid + tick) % CONTACT_PERIOD == 0 or u.awake_tick != tick - 1:
+			var fresh := contacts == null
+			if fresh:
 				# Became solid this tick (stopped to harvest, spawned): not in
-				# the tick's index yet, so later units would miss it.
+				# the tick's index yet, and missing from neighbours' lists.
 				contacts = []
 				_contacts[uid] = contacts
-				_unit_idx.insert(u, _layer_of(u))
+				_unit_idx.insert(u, layer)
 			_refresh_contacts(u, contacts)
-		# A pair is in either unit's list (lists refresh on different ticks);
-		# once resolved from one side the other side finds it clear.
+			if fresh:
+				for n: Entity in contacts:
+					var theirs: Variant = _contacts.get(n.id)
+					if theirs != null and not (theirs as Array).has(u):
+						theirs.append(u)
+		# Lists are symmetric up to what CONTACT_PAD covers, so each pair is
+		# resolved once, from the lower id.
+		u.awake_tick = tick
 		for n: Entity in contacts:
-			if not n.alive or not _collides(n) or _layer_of(n) != _layer_of(u):
+			if not n.solid or not n.alive or n.cur_layer != layer:
+				continue
+			# Awake pairs are handled by the lower id; sleepers by whoever
+			# is awake next to them.
+			if n.id <= uid and (n.awake_tick == tick or n.position != n.last_pos):
 				continue
 			var off := u.position - n.position
 			var dd := off.x * off.x + off.y * off.y
 			var reach := u.radius + n.radius
-			if dd >= reach * reach:
+			var soft := reach + SEP_MARGIN
+			if dd >= soft * soft:
 				continue
-			var d := Fixed.isqrt(dd)
+			var root := Fixed.isqrt(dd)
+			var d := root
 			if d == 0:
 				off = _tiebreak_dir(u.id, n.id)
 				d = Fixed.TRIG_ONE
+			_avoid(u, n, off, d, soft - root, soft)
+			if root >= reach:
+				continue
 			# +1: integer rounding must never leave a sliver of overlap.
-			var overlap := reach - Fixed.isqrt(dd) + 1
+			var overlap := reach - root + 1
 			var wu := _push_weight(u)
 			var wn := _push_weight(n)
 			# Enemies shove by raw mass only (no "make way"), and arrived
@@ -1341,6 +1396,11 @@ func _resolve_collisions() -> void:
 				_shove(n, got_u - want_u)
 		if not u.air:
 			_walk_out(u)
+		# Only a check that found nothing to fix lets the unit sleep; if it
+		# was pushed, it looks again next tick.
+		if u.position == p0:
+			u.last_pos = p0
+	_wake_all = false
 
 
 ## Units of the same layer that could come within steering range of `u`
@@ -1349,14 +1409,16 @@ func _refresh_contacts(u: Entity, contacts: Array) -> void:
 	contacts.clear()
 	_near.clear()
 	var pad := SEP_MARGIN + CONTACT_PAD + INDEX_PAD
-	_unit_idx.query(u.position, u.radius + _unit_idx.max_radius + pad, _layer_of(u), _near)
+	_unit_idx.query(u.position, u.radius + _unit_idx.max_radius + pad, u.cur_layer, _near)
 	var p := u.position
+	var ur := u.radius + pad
 	for n: Entity in _near:
 		if n == u:
 			continue
-		var dx := p.x - n.position.x
-		var dy := p.y - n.position.y
-		var cr := u.radius + n.radius + pad
+		var np := n.position
+		var dx := p.x - np.x
+		var dy := p.y - np.y
+		var cr := ur + n.radius
 		if dx * dx + dy * dy < cr * cr:
 			contacts.append(n)
 
@@ -1862,12 +1924,24 @@ func _engage(u: Entity) -> bool:
 func _acquire(u: Entity, ud: GameData.UnitDef) -> Entity:
 	var best: Entity = null
 	var best_d := 0
-	_ensure_target_index()
-	_near2.clear()
-	var r := ud.acquire_range + _target_idx.max_radius + INDEX_PAD
+	var r := ud.acquire_range + _max_target_radius + INDEX_PAD
+	var p := u.position
+	var any := false
 	for o in range(-1, players.size()):
-		if o != u.owner:
-			_target_idx.query(u.position, r, o + 2, _near2)
+		var i := o + 1
+		if o == u.owner or i >= _owner_has.size() or not _owner_has[i]:
+			continue
+		var lo := _owner_lo[i]
+		var hi := _owner_hi[i]
+		if p.x + r < lo.x or p.x - r > hi.x or p.y + r < lo.y or p.y - r > hi.y:
+			continue
+		if not any:
+			any = true
+			_ensure_target_index()
+			_near2.clear()
+		_target_idx.query(p, r, o + 2, _near2)
+	if not any:
+		return null
 	for e: Entity in _near2:
 		if not can_attack(u, e):
 			continue
