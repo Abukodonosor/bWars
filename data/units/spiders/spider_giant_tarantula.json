@@ -29,5 +29,12 @@
   "supply": 7,
   "abilities": [
     "spider_tarantula_stomp"
-  ]
+  ],
+  "collision": {
+    "radius": 1.6,
+    "mass": 24,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  }
 }

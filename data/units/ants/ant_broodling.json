@@ -25,5 +25,12 @@
   },
   "build_time": 0,
   "supply": 0,
-  "abilities": []
+  "abilities": [],
+  "collision": {
+    "radius": 0.35,
+    "mass": 0.8,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  }
 }

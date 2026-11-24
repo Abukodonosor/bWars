@@ -27,5 +27,12 @@
   "supply": 3,
   "abilities": [
     "spider_neurotoxin"
-  ]
+  ],
+  "collision": {
+    "radius": 0.75,
+    "mass": 3.5,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  }
 }

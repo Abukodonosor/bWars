@@ -35,5 +35,12 @@
     ],
     "amount": 5,
     "time": 2.0
+  },
+  "collision": {
+    "radius": 0.35,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
   }
 }

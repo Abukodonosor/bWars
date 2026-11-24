@@ -27,5 +27,12 @@
   "supply": 2,
   "abilities": [
     "spider_web_shot"
-  ]
+  ],
+  "collision": {
+    "radius": 0.6,
+    "mass": 2.5,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  }
 }

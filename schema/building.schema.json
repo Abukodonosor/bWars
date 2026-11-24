@@ -4,7 +4,7 @@
   "title": "Building",
   "description": "A structure. produces = unit or hero ids trained here (an altar trains its hero); mutates = mutation ids a worker can enter here for; requires = building ids that must exist first.",
   "type": "object",
-  "required": ["id", "faction", "hp", "produces", "mutates", "requires"],
+  "required": ["id", "faction", "hp", "produces", "mutates", "requires", "collision"],
   "additionalProperties": false,
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },
@@ -40,10 +40,7 @@
       "description": "Supply cap this building PROVIDES (e.g. a hive 10). Sim default 0. (unit.supply means supply a unit uses.)",
       "$ref": "common.schema.json#/$defs/non_negative_int"
     },
-    "radius": {
-      "description": "Footprint/contact radius in world units. Sim default 2.0.",
-      "$ref": "common.schema.json#/$defs/positive_number"
-    },
+    "collision": { "$ref": "common.schema.json#/$defs/building_collision" },
     "tags": {
       "description": "Engine-meaningful tags, e.g. \"dropoff\" marks where workers return resources.",
       "$ref": "common.schema.json#/$defs/id_list"

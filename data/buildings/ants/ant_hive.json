@@ -19,5 +19,12 @@
   "tags": [
     "townhall",
     "dropoff"
-  ]
+  ],
+  "collision": {
+    "footprint": [
+      5,
+      5
+    ],
+    "blocks_pathing": true
+  }
 }

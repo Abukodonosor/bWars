@@ -17,5 +17,12 @@
   "requires": [
     "spider_silk_loom"
   ],
-  "tags": []
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  }
 }

@@ -36,5 +36,12 @@
     "matriarch_egg_sac",
     "matriarch_great_web"
   ],
-  "aura": "matriarch_ambush_aura"
+  "aura": "matriarch_ambush_aura",
+  "collision": {
+    "radius": 1.2,
+    "mass": 12,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  }
 }

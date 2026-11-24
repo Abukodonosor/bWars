@@ -35,5 +35,12 @@
     "queen_royal_jelly",
     "queen_swarm_frenzy"
   ],
-  "aura": "queen_colony_aura"
+  "aura": "queen_colony_aura",
+  "collision": {
+    "radius": 1.0,
+    "mass": 10,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  }
 }

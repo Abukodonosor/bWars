@@ -4,7 +4,7 @@
   "title": "Unit",
   "description": "A trainable or mutated unit. Neutral creeps and mercenaries use this same schema with faction \"neutral\".",
   "type": "object",
-  "required": ["id", "faction", "hp", "armor", "speed", "cost", "build_time"],
+  "required": ["id", "faction", "hp", "armor", "speed", "cost", "build_time", "collision"],
   "additionalProperties": false,
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },
@@ -40,10 +40,7 @@
       "description": "Supply this unit USES. Sim default 1. (building.supply means the cap a building PROVIDES.)",
       "$ref": "common.schema.json#/$defs/non_negative_int"
     },
-    "radius": {
-      "description": "Footprint/contact radius in world units. Sim default 0.5.",
-      "$ref": "common.schema.json#/$defs/positive_number"
-    },
+    "collision": { "$ref": "common.schema.json#/$defs/unit_collision" },
     "attack": { "$ref": "common.schema.json#/$defs/attack" },
     "gather": {
       "description": "Harvesting for workers: amount carried per trip, time in seconds to harvest it, resources it can gather (default: all of its faction's). Sim default for units tagged worker: 5 per 1.0s.",

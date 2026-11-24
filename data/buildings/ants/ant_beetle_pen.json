@@ -17,5 +17,12 @@
   "requires": [
     "ant_caste_chamber"
   ],
-  "tags": []
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  }
 }

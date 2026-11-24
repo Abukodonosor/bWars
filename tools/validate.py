@@ -372,6 +372,14 @@ class CrossRefChecker:
         self.refs(ent, "abilities", "ability")
         if "flight_height" in ent.obj and ent.obj.get("movement") != "air":
             self.error(ent, "flight_height: only allowed with movement 'air'")
+        self.collision(ent, ent.obj.get("movement", "ground"))
+
+    def collision(self, ent: Entity, movement: str) -> None:
+        # The sim resolves overlaps per layer, so the layer must match how
+        # the unit moves: flyers collide in the air, walkers on the ground.
+        layer = ent.obj["collision"].get("layer", movement)
+        if (layer == "air") != (movement == "air"):
+            self.error(ent, f"collision.layer: {layer!r} does not match movement {movement!r}")
 
     def check_building(self, ent: Entity) -> None:
         self.faction(ent)
@@ -408,6 +416,7 @@ class CrossRefChecker:
 
     def check_hero(self, ent: Entity) -> None:
         self.faction(ent, allow_neutral=False)
+        self.collision(ent, "ground")
         self.refs(ent, "abilities", "ability")
         aura = self.ref(ent, "aura", "ability", ent.obj["aura"])
         if aura and aura.obj.get("kind") != "aura":

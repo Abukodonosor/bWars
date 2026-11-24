@@ -29,5 +29,12 @@
   "supply": 6,
   "abilities": [
     "ant_beetle_charge"
-  ]
+  ],
+  "collision": {
+    "radius": 1.4,
+    "mass": 20,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  }
 }
