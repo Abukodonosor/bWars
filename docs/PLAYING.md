@@ -53,12 +53,20 @@ Food, minerals and supply are at the top centre. Refused actions show a red noti
 ![Errors](screenshots/play_06_mutate_menu_red_error.jpg)
 ![Attack](screenshots/play_07_attack_ai_base.jpg)
 
-## Tests with real input
-Windowed (not headless), every action is an OS-style event through `Input.parse_input_event`:
+## Tests
+Headless (no window; safe to run while someone uses the desktop):
 
-    godot --path client -s res://tests/real_input_test.gd        # menu, move, gather, build, mutate, attack
-    BUGWARS_WINDOW=2400x1350 godot --path client -s res://tests/real_input_test.gd   # scaled window
-    godot --path client -s res://tests/playthrough.gd            # a full short game vs the AI
+    G=/home/energma-dev/tools/godot/Godot_v4.7.2-stable_linux.x86_64
+    $G --headless --path client -s res://tests/menu_map_input_test.gd  # menu -> Start -> map: select, move (arrives), gather
+    $G --headless --path client -s res://tests/ui_flow_test.gd         # every control, edge scroll, errors, mutation, victory
+    $G --headless --path client -s res://tests/real_input_test.gd      # menu, move, gather, M/S/H/B, house, mutate, attack
+    $G --headless --path client -s res://tests/playthrough.gd          # a short full game vs the AI, logged
+    $G --headless --path client -s res://tests/run_tests.gd            # client logic
+    $G --headless --path client -s res://sim/tests/run_tests.gd        # sim
+    python3 tools/validate.py
 
-Screenshots land in /tmp/bugwars. Headless suites: `res://sim/tests/run_tests.gd`,
-`res://tests/run_tests.gd`, `res://tests/ui_flow_test.gd`, and `python3 tools/validate.py`.
+Headless runs feed events through `Viewport.push_input` (GUI -> `_input` -> `_unhandled_input` -> picking).
+`real_input_test.gd` and `playthrough.gd` can also run in a real window (drop `--headless`; add
+`BUGWARS_WINDOW=2400x1350` for a scaled window): they then go through `Input.parse_input_event` at window
+coordinates and save screenshots to /tmp/bugwars. A windowed run takes over the mouse and keyboard, so only
+start one when you are at the machine and expect it.
