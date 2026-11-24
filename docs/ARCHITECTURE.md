@@ -53,12 +53,34 @@ Commands flow one way: input -> Command -> sim tick -> state -> render.
 - Tech tiers: T1 workers + basic, T2 mutations, T3 capitals + hero ultimates.
 
 ## Data schema (sketch)
-unit:     id, faction, hp, armor, speed, attack{dmg,range,cooldown}, tags[], cost, build_time
-building: id, faction, hp, produces[], mutates[], requires[]
+unit:     id, faction, hp, armor, speed, attack{dmg,range,cooldown}, tags[], cost, build_time,
+          collision{radius, mass, layer, can_be_pushed, blocks_pathing}, [acceleration, turn_rate]
+building: id, faction, hp, produces[], mutates[], requires[], collision{footprint[w,h], blocks_pathing}
 mutation: id, from_unit, building, to_unit, cost, time
 hero:     id, faction, base_stats, per_level, abilities[4], aura
 ability:  id, kind(target|aura|passive), effects[], cooldown, mana
 map:      size, tiles, resource_nodes, start_locations, triggers[], doodads
+
+## Movement and collision (sim)
+- Ground paths: A* over a 1-world-unit grid (terrain + footprints), string-pulled,
+  cached and shared between units heading to the same region; a per-tick work
+  budget spreads big orders over a few ticks (`sim/pathfinder.gd`).
+- Steering: acceleration, braking into the goal (exact stop on the point or at
+  attack range), turn rate with slow-down while facing away, soft avoidance.
+- Collision: every unit is solid within its layer (ground, air, burrowed).
+  Overlaps are resolved every tick, split by mass x state (idle < moving < busy);
+  buildings are solid rectangles; units exit buildings onto the nearest free
+  spot; gathering workers pass through each other while walking but harvest
+  from distinct slots (SC2 mineral line). Group moves keep a compact formation
+  (magic box) and can keep pace with the slowest unit (`Command.keep_pace`).
+- Read-only entity fields for the client: `velocity` (fixed-point units per
+  tick), `facing` (1/4096 turns, 0 = +x, quarter turn = +y / client +z;
+  `Fixed.angle_to_radians`), `path`/`path_index` (ground waypoints),
+  `radius`, `half_extents` (buildings), `mass`, `layer`.
+  F9 in the client draws the collision shapes.
+- `sim/collision_def.gd` is the one reader of the collision data block
+  (sim, editor and client all use it).
+- Benchmark: `godot --headless --path client -s res://sim/tests/bench_movement.gd -- units=400 ticks=600`.
 
 ## Editor (3 tools, shared data model)
 1. Map editor: terrain brush, place resource nodes, start spots, neutral creeps, triggers.
