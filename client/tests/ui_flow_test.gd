@@ -40,6 +40,22 @@ func _run() -> void:
 	var workers := d.ids_of(0, "ant_worker")
 	check(workers.size() == 5, "match starts with 5 workers (got %d)" % workers.size())
 
+	# --- Edge scrolling arms only after the pointer was inside the window ---
+	var rig = g.camera_rig
+	var size: Vector2 = rig.get_viewport().get_visible_rect().size
+	rig.edge_pan_enabled = true
+	rig._mouse_seen = false
+	d._motion(Vector2(size.x * 0.3, size.y - 3))
+	await d.frames(1)
+	check(rig.edge_dir(size) == Vector2.ZERO, "pointer arriving on the bottom edge (window opened under it) does not scroll")
+	d._motion(size / 2.0)
+	d._motion(Vector2(size.x * 0.3, size.y - 3))
+	await d.frames(1)
+	check(rig.edge_dir(size) == Vector2(0, 1), "after visiting the interior, the bottom edge scrolls down")
+	rig._notification(Node.NOTIFICATION_WM_MOUSE_EXIT)
+	check(rig.edge_dir(size) == Vector2.ZERO, "leaving the window disarms edge scroll")
+	rig.edge_pan_enabled = false
+
 	# --- Box select ---
 	var rect := Rect2(d.screen_of(workers[0]), Vector2.ZERO)
 	for id in workers:
@@ -62,6 +78,14 @@ func _run() -> void:
 	var pts := OrderPaths.waypoints(w, u0)
 	check(pts.size() == 3 and pts[1]["kind"] == "move" and pts[2]["kind"] == "move",
 		"order line data: unit -> waypoint -> waypoint (%d points)" % pts.size())
+	check(_has_marker(g, false), "move clicks flash a green ring")
+	await d.sim_ticks(400)
+	var at := Vector3(u0.position.x / 1000.0, 0, u0.position.y / 1000.0)
+	check(Vector2(at.x, at.z).distance_to(Vector2(p2.x, p2.z)) < 2.5,
+		"the worker walks the queued route to the last clicked point (%.1f away)" % Vector2(at.x, at.z).distance_to(Vector2(p2.x, p2.z)))
+	# Walk them home again so the rest of the flow finds them on screen.
+	await d.click(d.screen_of_ground(Vector3(g.BASES[0].x + 4, 0, g.BASES[0].y + 4)), MOUSE_BUTTON_RIGHT)
+	await d.sim_ticks(400)
 
 	# --- Single click, control group, mutate via command card ---
 	var worker := workers[0]
@@ -93,6 +117,8 @@ func _run() -> void:
 			break
 	await d.frames(2)
 	check(mutated, "the mutation completes")
+	check(g.selection.ids.size() == 1 and w.get_entity(g.selection.ids[0]).type_id == "ant_soldier",
+		"the soldier that walks out is selected, as the worker was")
 	await d.key(KEY_1)
 	var sel: Array[int] = g.selection.ids
 	check(sel.size() == 1 and w.get_entity(sel[0]).type_id == "ant_soldier",
@@ -141,14 +167,40 @@ func _run() -> void:
 			break
 	check(built, "the feeder gets built")
 
-	# --- Train from the hive ---
+	# --- Train from the hive, rallied onto a food node ---
 	await d.click(d.screen_of(hive.id))
+	var rally_food: Entity = d.first_of_kind(-1, Entity.Kind.RESOURCE, "food_node")
+	g._smart_command(rally_food, Vector3(rally_food.position.x / 1000.0, 0, rally_food.position.y / 1000.0))
+	check(g.rally.has(hive.id) and g.rally[hive.id]["target"] == rally_food.id, "right-click with the hive selected sets a rally on the food")
 	var train_btn: Variant = d.card_slot("train", "ant_worker")
 	check(train_btn != null, "selecting the hive shows Train Worker")
 	if train_btn != null:
 		await d.click(train_btn)
 	await d.sim_ticks(1)
 	check(hive.production.size() == 1, "clicking Train queues a worker")
+	var before_workers := d.ids_of(0, "ant_worker")
+	for i in 3000:
+		g._step_sim()
+		if d.ids_of(0, "ant_worker").size() > before_workers.size():
+			break
+	await d.sim_ticks(2)
+	var fresh := d.ids_of(0, "ant_worker").filter(func(id: int) -> bool: return not before_workers.has(id))
+	check(fresh.size() == 1 and w.get_entity(fresh[0]).order == Entity.Order.GATHER,
+		"the trained worker goes straight to gathering at the rally")
+
+	# --- Refused actions say why, in red ---
+	await d.click(d.screen_of(before_workers[0]))
+	var saved_minerals: int = w.players[0]["minerals"]
+	w.players[0]["minerals"] = 0
+	g.hud.command_card.refresh()
+	await d.key(KEY_U)
+	await d.key(OS.find_keycode_from_string(_hotkey_of(g, "mutate", "mut_ant_worker_to_soldier")))
+	check(g.hud.last_message() == "Not enough minerals", "an unaffordable mutation says 'Not enough minerals' (%s)" % g.hud.last_message())
+	var col: Color = g.hud.message_label.get_theme_color("font_color")
+	check(col.r > 0.9 and col.g < 0.5, "... in red")
+	check(g.targeting.is_empty(), "and does not arm targeting")
+	w.players[0]["minerals"] = saved_minerals
+	await d.key(KEY_ESCAPE)
 
 	# --- Gather via hotkey + target click ---
 	var w3 := d.ids_of(0, "ant_worker")[1]
@@ -181,6 +233,14 @@ func _run() -> void:
 	var enemy_hive: Entity = d.first_of_kind(1, Entity.Kind.BUILDING, "spider_nest")
 	if enemy_hive == null:
 		enemy_hive = d.first_of_kind(1, Entity.Kind.BUILDING)
+	await d.key(KEY_A)
+	check(g.targeting == "attack", "A arms attack targeting")
+	await d.click(d.screen_of(enemy_hive.id) + Vector2(0, -20))
+	await d.sim_ticks(1)
+	check(army.all(func(id: int) -> bool: return w.get_entity(id).order == Entity.Order.ATTACK and w.get_entity(id).attack_target == enemy_hive.id),
+		"A + left-click on the enemy building's body attacks it")
+	check(_has_marker(g, true), "attacks flash a red ring")
+	await d.key(KEY_S)
 	await d.click(d.screen_of(enemy_hive.id), MOUSE_BUTTON_RIGHT)
 	await d.sim_ticks(1)
 	check(army.all(func(id: int) -> bool: return w.get_entity(id).order == Entity.Order.ATTACK),
@@ -205,3 +265,20 @@ func _run() -> void:
 	check(_errors.count == 0, "no script errors during the run (%s)" % _errors.last)
 	print("\n%d checks, %d failed" % [checks, failures.size()])
 	quit(0 if failures.is_empty() else 1)
+
+
+func _hotkey_of(game: Node, action: String, arg: String) -> String:
+	for b in game.hud.command_card.get_children():
+		if b.action == action and b.arg == arg:
+			return b.hotkey
+	return ""
+
+
+## An order ring is showing: red (attack) or green (move/gather).
+func _has_marker(game: Node, red: bool) -> bool:
+	for n in game.get_tree().get_nodes_in_group(&"order_markers"):
+		if true:
+			var c: Color = n.get_meta("color")
+			if (red and c.r > 0.9 and c.g < 0.5) or (not red and c.g > 0.9 and c.r < 0.5):
+				return true
+	return false
