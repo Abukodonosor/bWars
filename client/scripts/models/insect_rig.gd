@@ -94,6 +94,8 @@ var _fall_v := 0.0
 var _dissolve_shown := 0.0
 var _twitch_seed := 0.0
 
+var _still_frames := 0
+
 ## Personality: idle fidgets differ per unit so crowds do not move in sync.
 var _temper := 1.0
 var _fidget := ""
@@ -190,7 +192,43 @@ func die() -> float:
 	return 3.4
 
 
+## Off-screen units keep their gait clock and planted feet up to date (cheap)
+## but skip writing bone poses, the expensive part in big armies.
+var _notifier: VisibleOnScreenNotifier3D
+var _skip_acc := 0.0
+var _frame := 0
+var _far := false
+
+
+func _ready() -> void:
+	_notifier = VisibleOnScreenNotifier3D.new()
+	_notifier.aabb = AABB(Vector3(-1.2, -0.2, -1.2), Vector3(2.4, 1.6, 2.4))
+	add_child(_notifier)
+
+
 func _process(delta: float) -> void:
+	if _notifier != null and not _notifier.is_on_screen() and not _dead:
+		if auto_speed:
+			var xf0 := global_transform
+			if _has_prev:
+				_ground_delta = xf0.affine_inverse() * _prev_xf
+			_prev_xf = xf0
+			_has_prev = true
+		_time += delta
+		_update_motion(delta)
+		_advance_gait(delta)
+		return
+	# Distance LOD: beyond ~30 m from the camera a unit is a few dozen pixels
+	# tall; posing it at half rate is invisible and halves the cost.
+	_skip_acc += delta
+	_frame += 1
+	if _frame % 15 == 0:
+		var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+		_far = cam != null and cam.global_position.distance_to(global_position) > 30.0 * maxf(scale.x, 1.0)
+	if _far and _frame % 2 == 0 and not _dead:
+		return
+	delta = _skip_acc
+	_skip_acc = 0.0
 	if auto_speed:
 		var xf := global_transform
 		if _has_prev:
@@ -206,7 +244,7 @@ func _pose(delta: float) -> void:
 	_windup = move_toward(_windup, _windup_target, delta * (3.0 if _windup_target > _windup else 6.0))
 	_strike = maxf(_strike - delta / 0.38, 0.0)
 	_hit = maxf(_hit - delta / 0.32, 0.0)
-	_flash = maxf(_flash - delta * 5.0, 0.0)
+	_flash = maxf(_flash - delta * 7.0, 0.0)
 	if not _dead:
 		_update_fidget(delta)
 	else:
@@ -348,7 +386,14 @@ func _pose_ground(delta: float) -> void:
 	_pose_feelers(idle, back, env, style)
 	if _dead:
 		_pose_dead_legs()
+	elif _is_still():
+		# Standing still: feet are planted and the body barely breathes, so
+		# re-solve the legs only every few frames (idle armies are the norm).
+		_still_frames += 1
+		if _still_frames % 4 == 1:
+			_pose_legs(body_xf, speed, back, env, style)
 	else:
+		_still_frames = 0
 		_pose_legs(body_xf, speed, back, env, style)
 
 
@@ -503,6 +548,11 @@ func _solve_leg(leg: Leg, foot_body: Vector3) -> void:
 
 func _set_rot_z(bone: int, angle: float) -> void:
 	skeleton.set_bone_pose(bone, Transform3D(Basis(Vector3.BACK, angle), _rest[bone].origin))
+
+
+func _is_still() -> bool:
+	return _blend < 0.01 and _restep <= 0.0 and fmod(_phase, 0.5) < 0.001 and _windup <= 0.0 \
+			and _strike <= 0.0 and _hit <= 0.0 and _fidget == ""
 
 
 # --- death ---

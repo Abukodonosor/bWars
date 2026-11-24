@@ -63,7 +63,6 @@ func add(bone_idx: int, mesh: Mesh, role: String, xform := Transform3D.IDENTITY)
 	var norms: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var cols: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
 	var idx: Variant = arrays[Mesh.ARRAY_INDEX]
-	var base: int = (s.v as PackedVector3Array).size()
 	var v: PackedVector3Array = s.v
 	var n: PackedVector3Array = s.n
 	var c: PackedColorArray = s.c
@@ -71,22 +70,36 @@ func add(bone_idx: int, mesh: Mesh, role: String, xform := Transform3D.IDENTITY)
 	var ww: PackedFloat32Array = s.w
 	var ii: PackedInt32Array = s.i
 	var pp: PackedFloat32Array = s.p
+	# Weld: the kit emits unindexed triangles (6 verts per quad); sharing equal
+	# vertices cuts skinning work ~5x and lets LOD generation collapse edges.
+	var remap := PackedInt32Array()
+	remap.resize(verts.size())
+	var seen := {}
 	for k in verts.size():
-		v.append(to_model * verts[k])
-		# Part-space position for the shader's procedural detail: skinned
-		# VERTEX is already posed, so patterns would swim on moving limbs.
-		var lp := xform * verts[k]
-		pp.append_array([lp.x, lp.y, lp.z])
-		n.append((nb * norms[k]).normalized() if k < norms.size() else Vector3.UP)
-		c.append(cols[k] if k < cols.size() else Color(1, 1, 1))
-		bb.append_array([bone_idx, 0, 0, 0])
-		ww.append_array([1.0, 0.0, 0.0, 0.0])
+		var nk: Vector3 = norms[k] if k < norms.size() else Vector3.UP
+		var ck: Color = cols[k] if k < cols.size() else Color(1, 1, 1)
+		var key := Vector4i(roundi(verts[k].x * 20000.0), roundi(verts[k].y * 20000.0), roundi(verts[k].z * 20000.0),
+				roundi(nk.x * 50.0) * 10000 + roundi(nk.y * 50.0) * 100 + roundi(nk.z * 50.0) + roundi(ck.g * 4.0) * 1000000)
+		var at: int = seen.get(key, -1)
+		if at < 0:
+			at = v.size()
+			seen[key] = at
+			v.append(to_model * verts[k])
+			n.append((nb * nk).normalized())
+			c.append(ck)
+			bb.append_array([bone_idx, 0, 0, 0])
+			ww.append_array([1.0, 0.0, 0.0, 0.0])
+			# Part-space position for the shader's procedural detail: skinned
+			# VERTEX is already posed, so patterns would swim on moving limbs.
+			var lp := xform * verts[k]
+			pp.append_array([lp.x, lp.y, lp.z])
+		remap[k] = at
 	if idx is PackedInt32Array and not (idx as PackedInt32Array).is_empty():
 		for k: int in idx:
-			ii.append(base + k)
+			ii.append(remap[k])
 	else:
 		for k in verts.size():
-			ii.append(base + k)
+			ii.append(remap[k])
 	s.v = v
 	s.n = n
 	s.c = c
@@ -98,7 +111,9 @@ func add(bone_idx: int, mesh: Mesh, role: String, xform := Transform3D.IDENTITY)
 
 ## Freezes the geometry into a template dictionary (cache it per model key).
 func commit() -> Dictionary:
-	var mesh := ArrayMesh.new()
+	# Built through ImporterMesh to get automatic LODs: distant units drop to
+	# a fraction of the triangles (Godot picks the LOD by screen size).
+	var im := ImporterMesh.new()
 	for role in _roles:
 		var s: Dictionary = _surfaces[role]
 		var arrays := []
@@ -110,8 +125,10 @@ func commit() -> Dictionary:
 		arrays[Mesh.ARRAY_WEIGHTS] = s.w
 		arrays[Mesh.ARRAY_INDEX] = s.i
 		arrays[Mesh.ARRAY_CUSTOM0] = s.p
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {},
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, null, role,
 				Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	im.generate_lods(25.0, 60.0, [])
+	var mesh := im.get_mesh()
 	var skin := Skin.new()
 	for i in names.size():
 		skin.add_named_bind(names[i], _globals[i].affine_inverse())
