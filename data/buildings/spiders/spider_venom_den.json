@@ -9,7 +9,12 @@
     "food": 50,
     "minerals": 230
   },
-  "build_time": 60,
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 60,
+    "speedup": 35
+  },
   "produces": [],
   "mutates": [
     "mut_spider_spiderling_to_widow"

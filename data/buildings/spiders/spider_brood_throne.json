@@ -9,7 +9,12 @@
     "food": 100,
     "minerals": 330
   },
-  "build_time": 80,
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 80,
+    "speedup": 35
+  },
   "produces": [],
   "mutates": [
     "mut_spider_spiderling_to_giant_tarantula"

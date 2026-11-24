@@ -9,7 +9,12 @@
     "food": 0,
     "minerals": 75
   },
-  "build_time": 20,
+  "build": {
+    "workers_required": 1,
+    "workers_max": 2,
+    "time": 20,
+    "speedup": 50
+  },
   "supply": 0,
   "tunnel": {
     "travel_time": 2,

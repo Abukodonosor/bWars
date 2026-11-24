@@ -9,7 +9,12 @@
     "food": 0,
     "minerals": 180
   },
-  "build_time": 50,
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 50,
+    "speedup": 35
+  },
   "produces": [
     "hero_matriarch_spider"
   ],
