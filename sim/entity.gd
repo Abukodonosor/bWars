@@ -18,8 +18,11 @@ var type_id: String
 var owner: int = -1
 var position := Vector2i.ZERO
 var hp: int = 0
-## Fixed-point units per tick.
+## Max speed, fixed-point units per tick.
 var speed: int = 0
+## Fixed-point units per tick^2 and angle units per tick (from data).
+var accel: int = 1
+var turn_rate: int = 1
 ## Fixed-point interaction radius (how close others must get to "touch" it).
 var radius: int = 0
 ## False once removed; the World drops dead entities at the end of a tick.
@@ -31,6 +34,33 @@ var hidden := false
 var air := false
 ## Underground (burrow tag units): cannot move, attack, or be attacked.
 var burrowed := false
+
+# Movement (see World "Movement"). Read-only for the client.
+## Current velocity, fixed-point units per tick (zero when standing).
+var velocity := Vector2i.ZERO
+## Facing in 1/Fixed.ANGLE_FULL turns: 0 = +x, ANGLE_FULL/4 = +y (client +z).
+var facing: int = 0
+## Ground path toward path_goal: waypoints, the one being steered to, and
+## the nav version it was checked against (-1 = no path yet).
+var path: Array[Vector2i] = []
+var path_index: int = 0
+var path_goal := Vector2i.ZERO
+var path_version: int = -1
+## False when the goal is unreachable and the path ends as near as it gets.
+var path_complete := true
+## Ticks without getting closer to the goal, and the closest distance so far.
+var stall_ticks: int = 0
+var best_dist: int = 0
+## Group move: speed cap (0 = none), command that formed the group, its size,
+## and the group this unit arrived with (arrived units stop later groupmates
+## that bump into them, as in SC2).
+var speed_cap: int = 0
+var move_group: int = -1
+var group_size: int = 1
+var arrived_group: int = -1
+## Tick on which the unit last steered (not hashed: only meaningful within
+## the tick it was set).
+var moved_tick: int = -1
 
 # Combat
 ## Enemy currently being fought (explicit ATTACK target or auto-acquired).
@@ -55,6 +85,10 @@ class QueuedOrder:
 	var target_id: int = -1
 	var mutation_id: String = ""
 	var build_type: String = ""
+	## Group move fields (see Entity.speed_cap / move_group / group_size).
+	var speed_cap: int = 0
+	var group: int = -1
+	var group_size: int = 1
 
 	func hash_into(h) -> void:
 		h.add_int(order)
@@ -62,6 +96,9 @@ class QueuedOrder:
 		h.add_int(target_id)
 		h.add_str(mutation_id)
 		h.add_str(build_type)
+		h.add_int(speed_cap)
+		h.add_int(group)
+		h.add_int(group_size)
 
 
 ## Upper bound on queued orders per unit (commands are external input).
@@ -129,6 +166,21 @@ func hash_into(h: StateHash) -> void:
 	h.add_int(resource_amount)
 	h.add_int(attack_target)
 	h.add_int(attack_cooldown)
+	h.add_vec(velocity)
+	h.add_int(facing)
+	h.add_int(path.size())
+	for p in path:
+		h.add_vec(p)
+	h.add_int(path_index)
+	h.add_vec(path_goal)
+	h.add_int(path_version)
+	h.add_int(1 if path_complete else 0)
+	h.add_int(stall_ticks)
+	h.add_int(best_dist)
+	h.add_int(speed_cap)
+	h.add_int(move_group)
+	h.add_int(group_size)
+	h.add_int(arrived_group)
 	h.add_int(1 if air else 0)
 	h.add_int(1 if burrowed else 0)
 	h.add_int(tunnel_id)

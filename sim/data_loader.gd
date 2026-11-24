@@ -27,6 +27,11 @@ const _CATEGORY_BY_DIR := {
 
 ## Defaults for optional fields, in data units (seconds, world units).
 const DEFAULT_SPEED := 3.0
+## World units per second^2: a speed-3 unit is at full speed in ~0.15 s
+## (SC2 units feel near-instant; slower acceleration is opt-in per unit).
+const DEFAULT_ACCELERATION := 20.0
+## Degrees per second: a full about-face takes ~0.25 s.
+const DEFAULT_TURN_RATE := 720.0
 const DEFAULT_UNIT_RADIUS := 0.5
 const DEFAULT_BUILDING_RADIUS := 2.0
 const DEFAULT_BUILD_TIME := 10.0
@@ -158,6 +163,8 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	if u.air:
 		u.flight_height = Fixed.from_float(_num(d, "flight_height", DEFAULT_FLIGHT_HEIGHT, path, data))
 	u.speed = Fixed.speed_per_tick(_num(d, "speed", DEFAULT_SPEED, path, data))
+	u.acceleration = Fixed.accel_per_tick(_num(d, "acceleration", DEFAULT_ACCELERATION, path, data))
+	u.turn_rate = Fixed.turn_rate_per_tick(_num(d, "turn_rate", DEFAULT_TURN_RATE, path, data))
 	u.radius = Fixed.from_float(_num(d, "radius", DEFAULT_UNIT_RADIUS, path, data))
 	u.tags = _str_list(d.get("tags", []))
 	u.cost = _cost(d.get("cost", {}), path, data)

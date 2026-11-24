@@ -18,20 +18,25 @@ var mutation_id: String = ""
 var type_id: String = ""
 ## Shift-click: append to each unit's order queue instead of replacing it.
 var queued := false
+## MOVE / ATTACK_MOVE with several units: everyone moves at the slowest
+## unit's speed so the group arrives together (WC3-style formation move).
+var keep_pace := false
 ## Set by CommandQueue; breaks ties so same-tick commands apply in issue order.
 var seq: int = -1
 
 
-static func move(at_tick: int, by_player: int, ids: Array[int], pos: Vector2i, shift := false):
+static func move(at_tick: int, by_player: int, ids: Array[int], pos: Vector2i, shift := false, pace := false):
 	var c = _make(Type.MOVE, at_tick, by_player, ids, shift)
 	c.target_pos = pos
+	c.keep_pace = pace
 	return c
 
 
 ## Move, fighting any enemy met on the way, then continue to the point.
-static func attack_move(at_tick: int, by_player: int, ids: Array[int], pos: Vector2i, shift := false):
+static func attack_move(at_tick: int, by_player: int, ids: Array[int], pos: Vector2i, shift := false, pace := false):
 	var c = _make(Type.ATTACK_MOVE, at_tick, by_player, ids, shift)
 	c.target_pos = pos
+	c.keep_pace = pace
 	return c
 
 
@@ -133,5 +138,5 @@ static func mutate(at_tick: int, by_player: int, worker_id: int, building_id: in
 
 
 func describe() -> String:
-	return "%s@%d p%d %s -> %s/%d %s%s%s" % [Type.keys()[type], tick, player, unit_ids, target_pos, target_id,
-		mutation_id, type_id, " (queued)" if queued else ""]
+	return "%s@%d p%d %s -> %s/%d %s%s%s%s" % [Type.keys()[type], tick, player, unit_ids, target_pos, target_id,
+		mutation_id, type_id, " (queued)" if queued else "", " (pace)" if keep_pace else ""]

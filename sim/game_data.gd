@@ -29,6 +29,10 @@ class UnitDef:
 	var flight_height: int = 0
 	## Fixed-point units per tick.
 	var speed: int
+	## Fixed-point units per tick^2 (speeding up and braking).
+	var acceleration: int = 1
+	## Angle units (Fixed.ANGLE_FULL per turn) per tick.
+	var turn_rate: int = 1
 	var radius: int
 	var tags: Array[String] = []
 	var cost: Dictionary = {}

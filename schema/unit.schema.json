@@ -19,6 +19,14 @@
       "description": "World units per second.",
       "$ref": "common.schema.json#/$defs/non_negative_number"
     },
+    "acceleration": {
+      "description": "World units per second squared, for speeding up and braking. Sim default 20 (full speed in about 0.15 s).",
+      "$ref": "common.schema.json#/$defs/positive_number"
+    },
+    "turn_rate": {
+      "description": "Degrees per second the unit can turn; it slows down while facing away from where it is going. Sim default 720.",
+      "$ref": "common.schema.json#/$defs/positive_number"
+    },
     "sight": { "$ref": "common.schema.json#/$defs/non_negative_number" },
     "movement": {
       "description": "Movement layer. Default ground. Burrowing and digging are tags (\"burrow\", \"digger\"), not layers.",
