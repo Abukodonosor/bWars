@@ -13,14 +13,18 @@ const Entity = preload("res://sim/entity.gd")
 const Orders = preload("res://scripts/orders.gd")
 const CommandButton = preload("command_button.gd")
 
-## action: move | stop | attack | gather | mutate(arg=mutation id) |
+## action: move | stop | attack | hold | patrol | gather | mutate(arg=mutation id) |
 ## build(arg=building type) | train(arg=unit type) | burrow | unburrow
 signal action_pressed(action: String, arg: String)
 
 const SLOTS := 12
-## Hotkeys never use W/A/S/D (camera pan) or digits (control groups).
+## Order hotkeys are fixed by design: A attack, S stop (X alias), B build,
+## M move, H hold, G gather, P patrol; Q W E R belong to the ability bar.
+## Generated hotkeys (build/train pages) never use W/A/S/D or digits.
 const RESERVED_KEYS := "WASD"
 const FALLBACK_KEYS := "ZXCVBNRTFGEQ"
+## Extra keys that press the same button as the shown hotkey.
+const KEY_ALIASES := {"X": "S"}
 
 var world: World
 var local_player := 0
@@ -81,6 +85,7 @@ func handle_hotkey(keycode: Key) -> bool:
 		show_main_page()
 		return true
 	var key := OS.get_keycode_string(keycode)
+	key = KEY_ALIASES.get(key, key)
 	for b in _buttons:
 		if b.hotkey == key and not b.action.is_empty():
 			if not b.disabled:
@@ -107,8 +112,8 @@ func _fill_unit_page(units: Array[int]) -> void:
 				burrowed += 1
 	var movable := not Orders.own_units(world, local_player, selected).is_empty()
 	_slot(0, CommandButton.Icon.MOVE, "Move", "move", "", "M", "Move\nOrder units to a point. Shift queues waypoints.", movable)
-	_slot(1, CommandButton.Icon.STOP, "Stop", "stop", "", "H", "Stop\nCancel current and queued orders.", movable)
-	_slot(2, CommandButton.Icon.ATTACK, "Attack", "attack", "", "Q",
+	_slot(1, CommandButton.Icon.STOP, "Stop", "stop", "", "S", "Stop\nCancel current and queued orders. (X also works)", movable)
+	_slot(2, CommandButton.Icon.ATTACK, "Attack", "attack", "", "A",
 		"Attack-move\nMove, fighting enemies met on the way.", movable and can_attack)
 	_slot(3, CommandButton.Icon.GATHER, "Gather", "gather", "", "G",
 		"Gather\nHarvest food or minerals and carry them to a drop-off.", movable and can_gather)
@@ -125,6 +130,10 @@ func _fill_unit_page(units: Array[int]) -> void:
 		_slot(6, CommandButton.Icon.BURROW, "Burrow" if down else "Unburrow", "burrow" if down else "unburrow", "", "R",
 			"Burrow\nGo underground: cannot move, attack or be attacked." if down
 			else "Unburrow\nSurface again.", true)
+	_slot(8, CommandButton.Icon.HOLD, "Hold", "hold", "", "H",
+		"Hold position\nStand still; fight only enemies already in range.", movable and can_attack)
+	_slot(9, CommandButton.Icon.PATROL, "Patrol", "patrol", "", "P",
+		"Patrol\nWalk back and forth, fighting on the way. Shift adds waypoints.", movable)
 
 
 func _fill_build_page() -> void:

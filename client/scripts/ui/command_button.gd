@@ -2,7 +2,7 @@
 ## drawn, not textures, so the card reads cleanly before icon art exists.
 extends Button
 
-enum Icon { NONE, MOVE, STOP, GATHER, MUTATE, BACK, UNIT, ATTACK, BUILD, BURROW, STRUCTURE }
+enum Icon { NONE, MOVE, STOP, GATHER, MUTATE, BACK, UNIT, ATTACK, BUILD, BURROW, STRUCTURE, HOLD, PATROL }
 
 const AMBER := Color("e8a33a")
 const INK := Color("f2dcae")
@@ -87,6 +87,18 @@ func _draw() -> void:
 			draw_line(c + Vector2(-14, 6), c + Vector2(14, 6), accent, 3.0)
 			draw_line(c + Vector2(0, -13), c + Vector2(0, 2), col, 4.0)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(-7, -2), c + Vector2(7, -2), c + Vector2(0, 6)]), col)
+		Icon.HOLD:
+			# A raised shield: stand your ground.
+			var shield := PackedVector2Array([c + Vector2(-11, -12), c + Vector2(11, -12), c + Vector2(11, 0),
+				c + Vector2(0, 13), c + Vector2(-11, 0)])
+			draw_colored_polygon(shield, accent)
+			draw_polyline(shield + PackedVector2Array([shield[0]]), col, 2.0, true)
+		Icon.PATROL:
+			# Two arrows chasing each other: back and forth.
+			draw_arc(c, 11.0, PI * 0.1, PI * 0.9, 10, col, 3.0, true)
+			draw_arc(c, 11.0, PI * 1.1, PI * 1.9, 10, accent, 3.0, true)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-14, 3), c + Vector2(-7, 3), c + Vector2(-11, -4)]), col)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(14, -3), c + Vector2(7, -3), c + Vector2(11, 4)]), accent)
 		Icon.STRUCTURE:
 			var f := get_theme_default_font()
 			draw_rect(Rect2(c - Vector2(15, 13), Vector2(30, 26)), Color(0, 0, 0, 0.35))

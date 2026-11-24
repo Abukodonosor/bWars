@@ -126,6 +126,22 @@ static func _is_linked_entrance(world: World, e: Entity) -> bool:
 	return world.data.buildings[e.type_id].is_tunnel() and not e.constructing and world.get_entity(e.linked_to) != null
 
 
+## Hold position (H): stand still, fight only what comes into range.
+static func hold(world: World, player: int, ids: Array[int], shift := false) -> Array[Command]:
+	var units := own_units(world, player, ids)
+	if units.is_empty():
+		return []
+	return [Command.hold(world.tick, player, units, shift)]
+
+
+## Patrol (P): loop between here and the point; shift adds waypoints.
+static func patrol(world: World, player: int, ids: Array[int], ground: Vector2i, shift := false) -> Array[Command]:
+	var units := own_units(world, player, ids)
+	if units.is_empty():
+		return []
+	return [Command.patrol(world.tick, player, units, ground, shift)]
+
+
 static func stop(world: World, player: int, ids: Array[int]) -> Array[Command]:
 	var units := own_units(world, player, ids)
 	if units.is_empty():

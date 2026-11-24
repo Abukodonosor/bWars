@@ -158,10 +158,10 @@ func _run() -> void:
 	await d.sim_ticks(1)
 	check(w.get_entity(w3).order == Entity.Order.GATHER, "clicking a food node starts gathering")
 
-	# --- Stop via hotkey ---
-	await d.key(KEY_H)
+	# --- Stop via hotkey (S; X is an alias; H is hold position) ---
+	await d.key(KEY_S)
 	await d.sim_ticks(1)
-	check(w.get_entity(w3).order == Entity.Order.IDLE, "H stops the unit")
+	check(w.get_entity(w3).order == Entity.Order.IDLE, "S stops the unit")
 
 	# --- Combat: right-click an enemy attacks; razing their base wins ---
 	var army: Array[int] = []

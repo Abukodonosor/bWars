@@ -24,6 +24,9 @@ extends Node3D
 var terrain_ray: Callable = Callable()
 ## Optional terrain height (x, z) -> float for the look-at point.
 var height_at: Callable = Callable()
+## Off while letters are hotkeys (A attack, S stop, Q W E R abilities): W/A/S/D
+## stop panning so a hotkey never drifts the view; arrows and edges still pan.
+var letter_keys_pan := true
 
 var distance := 34.0
 var _target_distance := 34.0
@@ -80,13 +83,14 @@ func screen_to_ground(screen_pos: Vector2) -> Variant:
 
 func _pan_input() -> Vector2:
 	var dir := Vector2.ZERO
-	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
+	var l := letter_keys_pan
+	if l and Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
 		dir.y -= 1
-	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
+	if l and Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
 		dir.y += 1
-	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
+	if l and Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
 		dir.x -= 1
-	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
+	if l and Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
 		dir.x += 1
 	if edge_pan_enabled and DisplayServer.window_is_focused():
 		var vp := get_viewport()

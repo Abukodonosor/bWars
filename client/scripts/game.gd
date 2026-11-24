@@ -5,7 +5,7 @@
 ##
 ## Launch options (the editor's "Play from here" uses the same flags):
 ##   godot --path client -- --map=<map.json> --you=<faction> --ai=<faction>
-##         [--focus=x,y] [--sandbox] [--seed=N] [--no-ai]
+##         [--focus=x,y] [--sandbox] [--seed=N] [--no-ai] [--smartcast]
 ## Player 0 is you, player 1 the AI. Without --map the game opens
 ## maps/twin_hollows.json in sandbox mode, or the built-in demo base if no map
 ## is found (--demo forces it).
@@ -24,6 +24,8 @@ const Placement = preload("res://scripts/placement.gd")
 const PlacementGhost = preload("res://scripts/placement_ghost.gd")
 const OrderLines = preload("res://scripts/order_lines.gd")
 const CombatFx = preload("res://scripts/combat_fx.gd")
+const AbilityInput = preload("res://scripts/ability_input.gd")
+const AbilityOrders = preload("res://scripts/ability_orders.gd")
 const MapData = preload("res://sim/map_data.gd")
 const MapSetup = preload("res://sim/map_setup.gd")
 const MinimapTerrain = preload("res://editor/map/minimap.gd")
@@ -58,7 +60,7 @@ var world: World
 var selection: Selection
 ## Parsed launch options; see the header.
 var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": false,
-	"seed": MATCH_SEED, "no-ai": false, "demo": false}
+	"seed": MATCH_SEED, "no-ai": false, "demo": false, "smartcast": false}
 ## The loaded map, or null in demo mode.
 var map: MapData
 var ai: SkirmishAI
@@ -84,6 +86,8 @@ var _data_source := ""
 var ghost: Node3D
 var order_lines: MeshInstance3D
 var combat_fx: Node3D
+## Ability targeting, floating text and egg visuals (ability_input.gd).
+var ability_input: AbilityInput
 ## Local player's match stats for the end screen.
 var stats := {"killed": 0, "lost": 0, "razed": 0}
 
@@ -114,6 +118,7 @@ func _ready() -> void:
 	combat_fx.world = world
 	combat_fx.views = views
 	add_child(combat_fx)
+	_setup_abilities()
 	camera_rig.focus(start_focus)
 	hud.setup(world, LOCAL_PLAYER, views, camera_rig)
 	if map != null:
@@ -123,6 +128,17 @@ func _ready() -> void:
 	hud.tile_clicked.connect(_on_tile_clicked)
 	hud.minimap_ground_clicked.connect(_on_minimap_clicked)
 	hud.minimap_focus_requested.connect(func(p: Vector3) -> void: camera_rig.focus(p))
+	hud.ability_bar.cast_pressed.connect(_on_ability_pressed)
+	hud.ability_bar.learn_pressed.connect(func(ab: String) -> void:
+		_issue(AbilityOrders.learn(world, LOCAL_PLAYER, hud.ability_bar.shown_unit(), ab)))
+	hud.ability_bar.autocast_pressed.connect(func(ab: String) -> void:
+		_issue(AbilityOrders.toggle_autocast(world, LOCAL_PLAYER, selection.active_ids(), ab)))
+	hud.hero_panel.hero_selected.connect(_select_hero)
+	hud.hero_panel.revive_requested.connect(func(t: String) -> void:
+		var cmds := AbilityOrders.revive(world, LOCAL_PLAYER, t)
+		if cmds.is_empty():
+			hud.show_message("Build an altar to revive your hero")
+		_issue(cmds))
 	if not map_error.is_empty():
 		hud.show_message("Map failed, playing the demo base: %s" % map_error, 8.0)
 	elif map != null:
@@ -254,6 +270,9 @@ func _process(delta: float) -> void:
 	if steps == 5:
 		_accumulator = 0.0
 	selection.prune()
+	# With units selected, letters are order / ability hotkeys (A attack, S stop,
+	# Q W E R abilities), so W/A/S/D stop panning; arrows and edges still do.
+	camera_rig.letter_keys_pan = not selection.is_commandable()
 	views.sync(_accumulator / TICK_SECONDS, selection.ids)
 	order_lines.selected = selection.ids
 	if not placing.is_empty():
@@ -322,6 +341,8 @@ func _step_sim() -> void:
 		ai.think()
 	world.step()
 	combat_fx.on_events(world.events)
+	for note in ability_input.on_events(world.events):
+		hud.show_message(note, 4.0)
 	for ev in world.events:
 		match ev["type"]:
 			"died":
@@ -351,6 +372,8 @@ func _step_sim() -> void:
 				var m: GameData.MutationDef = world.data.mutations[ev["mutation"]]
 				if world.get_entity(ev["to_id"]).owner == LOCAL_PLAYER:
 					hud.show_message("%s ready" % world.data.units[m.to_unit].name)
+			"hero_level_up", "hero_revived":
+				hud.hero_panel.flash_hero(ev["id"])
 
 
 # --- World input ---
@@ -363,6 +386,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if not placing.is_empty():
 				_place_building(mb.position, mb.shift_pressed)
+			elif ability_input.is_active():
+				_resolve_ability(_entity_at(mb.position), camera_rig.screen_to_ground(mb.position), mb.shift_pressed)
 			elif not targeting.is_empty():
 				_resolve_target(_entity_at(mb.position), camera_rig.screen_to_ground(mb.position), mb.shift_pressed)
 			elif mb.double_click:
@@ -372,7 +397,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_dragging = true
 			get_viewport().set_input_as_handled()
 		elif mb.button_index == MOUSE_BUTTON_RIGHT:
-			if not targeting.is_empty() or not placing.is_empty():
+			if not targeting.is_empty() or not placing.is_empty() or ability_input.is_active():
 				_cancel_targeting()
 			else:
 				_smart_command(_entity_at(mb.position), camera_rig.screen_to_ground(mb.position), mb.shift_pressed)
@@ -412,8 +437,16 @@ func _handle_key(k: InputEventKey) -> bool:
 	if code >= KEY_1 and code <= KEY_9:
 		_group_key(code - KEY_0, k.ctrl_pressed, k.shift_pressed)
 		return true
-	if code == KEY_ESCAPE and (not targeting.is_empty() or not placing.is_empty()):
+	if code == KEY_ESCAPE and (not targeting.is_empty() or not placing.is_empty() or ability_input.is_active()):
 		_cancel_targeting()
+		return true
+	if code == KEY_F1:
+		_select_hero(hud.hero_panel.first_hero_id(), _last_group_key == -1 and \
+			Time.get_ticks_msec() / 1000.0 - _last_group_time < GROUP_DOUBLE_TAP)
+		_last_group_key = -1
+		_last_group_time = Time.get_ticks_msec() / 1000.0
+		return true
+	if selection.is_commandable() and hud.ability_bar.handle_hotkey(k.keycode, k.ctrl_pressed):
 		return true
 	if code == KEY_TAB:
 		selection.cycle_subgroup(k.shift_pressed)
@@ -468,13 +501,15 @@ func _on_card_action(action: String, arg: String) -> void:
 			_issue(Orders.train(world, LOCAL_PLAYER, selection.active_ids(), arg))
 		"burrow", "unburrow":
 			_issue(Orders.burrow(world, LOCAL_PLAYER, selection.ids, action == "burrow"))
+		"hold":
+			_issue(Orders.hold(world, LOCAL_PLAYER, selection.ids, Input.is_key_pressed(KEY_SHIFT)))
 		"build":
 			_cancel_targeting()
 			placing = arg
 			var def: GameData.BuildingDef = world.data.buildings[arg]
 			ghost.show_for(arg, Fixed.to_float(def.radius))
 			hud.set_targeting("Place %s: left-click   (Shift keeps placing, right-click or Esc cancels)" % def.name)
-		"move", "gather", "attack":
+		"move", "gather", "attack", "patrol":
 			_cancel_targeting()
 			targeting = action
 			var what := "resource node" if action == "gather" else "point"
@@ -491,6 +526,8 @@ func _resolve_target(target: Entity, ground: Variant, shift := false) -> void:
 			_issue(Orders.move(world, LOCAL_PLAYER, selection.ids, _fp3(ground), shift), ground)
 		"attack":
 			_issue(Orders.attack_move(world, LOCAL_PLAYER, selection.ids, _fp3(ground), shift), ground)
+		"patrol":
+			_issue(Orders.patrol(world, LOCAL_PLAYER, selection.ids, _fp3(ground), shift), ground)
 		"gather":
 			var cmds := Orders.gather(world, LOCAL_PLAYER, selection.ids, target, shift)
 			if cmds.is_empty():
@@ -535,6 +572,8 @@ func _update_ghost(screen_pos: Vector2) -> void:
 func _cancel_targeting() -> void:
 	targeting = ""
 	placing = ""
+	if ability_input != null:
+		ability_input.cancel()
 	if ghost != null:
 		ghost.hide_ghost()
 	hud.set_targeting("")
@@ -569,6 +608,50 @@ func _spawn_order_marker(at: Vector3) -> void:
 	tw.chain().tween_callback(marker.queue_free)
 
 
+# --- Abilities and heroes ---
+
+func _setup_abilities() -> void:
+	ability_input = AbilityInput.new()
+	ability_input.name = "AbilityInput"
+	ability_input.world = world
+	ability_input.views = views
+	ability_input.local_player = LOCAL_PLAYER
+	ability_input.smart_cast = bool(opts["smartcast"])
+	ability_input.pick_entity = _entity_at
+	ability_input.pick_ground = func(p: Vector2) -> Variant: return camera_rig.screen_to_ground(p)
+	add_child(ability_input)
+
+
+## Bar slot or hotkey: no-target abilities and toggles go out at once, the
+## rest arm targeting (or cast at the cursor with --smartcast).
+func _on_ability_pressed(ability_id: String) -> void:
+	_cancel_targeting()
+	var res := ability_input.begin(ability_id, selection.active_ids(), get_viewport().get_mouse_position())
+	_issue(res["commands"])
+	if not str(res["hint"]).is_empty():
+		hud.set_targeting(res["hint"])
+		Input.set_default_cursor_shape(Input.CURSOR_CROSS)
+
+
+func _resolve_ability(target: Entity, ground: Variant, shift: bool) -> void:
+	var cmds := ability_input.resolve(target, ground, shift)
+	if cmds.is_empty():
+		hud.show_message("Invalid target")
+		return
+	_issue(cmds, ground)
+	if not ability_input.is_active():
+		_cancel_targeting()
+
+
+func _select_hero(id: int, focus: bool) -> void:
+	var e := world.get_entity(id)
+	if e == null:
+		return
+	selection.click(e, false)
+	if focus:
+		_focus_on_selection()
+
+
 # --- HUD callbacks ---
 
 func _on_selection_changed() -> void:
@@ -583,7 +666,9 @@ func _on_tile_clicked(id: int, shift: bool) -> void:
 
 func _on_minimap_clicked(at: Vector3, button: int) -> void:
 	if button == MOUSE_BUTTON_LEFT:
-		if targeting.is_empty():
+		if ability_input.is_active():
+			_resolve_ability(_entity_at_world(Vector2(at.x, at.z), 1.5), at, Input.is_key_pressed(KEY_SHIFT))
+		elif targeting.is_empty():
 			camera_rig.focus(at)
 		else:
 			_resolve_target(_entity_at_world(Vector2(at.x, at.z), 1.5), at, Input.is_key_pressed(KEY_SHIFT))

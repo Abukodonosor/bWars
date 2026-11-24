@@ -81,6 +81,4 @@ static func _hp_color(frac: float) -> Color:
 
 
 func _max_hp(e: Entity) -> int:
-	if e.kind == Entity.Kind.BUILDING:
-		return (world.data.buildings[e.type_id] as GameData.BuildingDef).hp
-	return (world.data.units[e.type_id] as GameData.UnitDef).hp
+	return world.max_hp(e)

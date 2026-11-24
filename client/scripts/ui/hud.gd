@@ -3,6 +3,8 @@
 extends CanvasLayer
 
 const World = preload("res://sim/world.gd")
+const AbilityBar = preload("ability_bar.gd")
+const HeroPanel = preload("hero_panel.gd")
 
 ## Re-emitted from the command card: "move" | "stop" | "gather" | "mutate".
 signal action_pressed(action: String, arg: String)
@@ -12,6 +14,10 @@ signal minimap_focus_requested(world_pos: Vector3)
 
 var world: World
 var local_player := 0
+
+## Hero / ability widgets (Agent K), built in code so hud.tscn stays untouched.
+var ability_bar: AbilityBar
+var hero_panel: HeroPanel
 
 var _message_time := 0.0
 var _card_refresh := 0.0
@@ -49,6 +55,26 @@ func setup(sim_world: World, player: int, views: Node3D, camera_rig: Node3D) -> 
 	selection_panel.tile_clicked.connect(func(id: int, shift: bool) -> void: tile_clicked.emit(id, shift))
 	minimap.ground_clicked.connect(func(p: Vector3, b: int) -> void: minimap_ground_clicked.emit(p, b))
 	minimap.camera_focus_requested.connect(func(p: Vector3) -> void: minimap_focus_requested.emit(p))
+	_add_hero_widgets()
+
+
+func _add_hero_widgets() -> void:
+	ability_bar = AbilityBar.new()
+	ability_bar.name = "AbilityBar"
+	ability_bar.world = world
+	ability_bar.local_player = local_player
+	ability_bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
+	ability_bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	ability_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	ability_bar.offset_right = -12
+	ability_bar.offset_bottom = -258
+	$Root.add_child(ability_bar)
+	hero_panel = HeroPanel.new()
+	hero_panel.name = "HeroPanel"
+	hero_panel.world = world
+	hero_panel.local_player = local_player
+	hero_panel.position = Vector2(12, 12)
+	$Root.add_child(hero_panel)
 
 
 func set_selection(ids: Array[int], active: Array[int]) -> void:
@@ -56,6 +82,9 @@ func set_selection(ids: Array[int], active: Array[int]) -> void:
 	minimap.selected = ids
 	command_card.selected = ids
 	command_card.active = active
+	if ability_bar != null:
+		ability_bar.set_active(active)
+		hero_panel.selected = ids
 	command_card.show_main_page()
 	selection_panel.set_selection(ids, active)
 
@@ -116,7 +145,7 @@ func _process(delta: float) -> void:
 ## True if the screen point is over an opaque HUD panel (so world clicks there
 ## are ignored even when an event slips past GUI handling).
 func is_over_hud(screen_pos: Vector2) -> bool:
-	for n: Control in [%BottomBar, %TopBar]:
-		if n.get_global_rect().has_point(screen_pos):
+	for n: Control in [%BottomBar, %TopBar, ability_bar, hero_panel]:
+		if n != null and n.visible and n.get_global_rect().has_point(screen_pos):
 			return true
 	return false

@@ -112,10 +112,11 @@ func _show_unit(e: Entity) -> void:
 	var d: GameData.UnitDef = world.data.units[e.type_id]
 	_name.text = d.name
 	_subtitle.text = "%s  ·  %s" % [_owner_text(e.owner), _faction_text(d.faction)]
-	_set_hp(e.hp, d.hp)
-	var parts: Array[String] = ["Armor %d" % d.armor]
+	# Current values: hero levels and buffs change them (world / abilities).
+	_set_hp(e.hp, world.max_hp(e))
+	var parts: Array[String] = ["Armor %d" % world._armor(e)]
 	if d.attack_damage > 0:
-		parts.append("Damage %d" % d.attack_damage)
+		parts.append("Damage %d" % world.abilities.attack_damage(e, d.attack_damage))
 		parts.append("Range %.1f" % Fixed.to_float(d.attack_range))
 	parts.append("Speed %.1f" % (Fixed.to_float(d.speed) * World.TICK_RATE))
 	parts.append("Supply %d" % d.supply)
@@ -415,11 +416,9 @@ func _display_name(e: Entity) -> String:
 
 
 func _max_hp(e: Entity) -> int:
-	if e.kind == Entity.Kind.UNIT:
-		return world.data.units[e.type_id].hp
-	if e.kind == Entity.Kind.BUILDING:
-		return world.data.buildings[e.type_id].hp
-	return 1
+	if e.kind == Entity.Kind.RESOURCE:
+		return 1
+	return world.max_hp(e)
 
 
 func _owner_text(owner: int) -> String:
