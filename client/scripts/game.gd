@@ -661,6 +661,8 @@ func _issue(cmds: Array[Command], ground: Variant = null) -> void:
 func _spawn_order_marker(at: Vector3, color: Color = MOVE_COLOR) -> void:
 	var marker := MeshInstance3D.new()
 	marker.name = "OrderMarker"
+	# Sibling names must be unique, so later rings get auto names: tag them.
+	marker.add_to_group(&"order_markers")
 	var torus := TorusMesh.new()
 	torus.inner_radius = 0.5
 	torus.outer_radius = 0.62
