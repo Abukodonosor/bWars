@@ -18,6 +18,9 @@ var type_id: String
 var owner: int = -1
 var position := Vector2i.ZERO
 var hp: int = 0
+## Its UnitDef / BuildingDef (null for resources): hot paths read it
+## instead of looking the type up by id. Not state: the data is.
+var def = null
 ## Max speed, fixed-point units per tick.
 var speed: int = 0
 ## Fixed-point units per tick^2 and angle units per tick (from data).

@@ -34,7 +34,10 @@ const MELEE_MAX_RANGE := Fixed.SCALE * 3 / 2
 ## Bucket sizes of the per-tick unit index, the static obstacle index and
 ## the target-acquisition index.
 const STATIC_CELL := 4 * Fixed.SCALE
-const TARGET_CELL := 8 * Fixed.SCALE
+## Units are bucketed finely so target scans can stop at the first ring
+## that cannot hold anything closer; buildings (few, large) coarsely.
+const TARGET_CELL := 2 * Fixed.SCALE
+const BUILDING_TARGET_CELL := 8 * Fixed.SCALE
 ## Slack for index queries: units move after the index is built.
 const INDEX_PAD := Fixed.SCALE * 2 / 5
 ## Moving units start steering apart this far before they touch.
@@ -112,6 +115,10 @@ var nav := Pathfinder.new()
 # Rebuilt every tick (units) or when structures change (static).
 var _static_idx := SpatialIndex.new(STATIC_CELL)
 var _target_idx := SpatialIndex.new(TARGET_CELL)
+var _btarget_idx := SpatialIndex.new(BUILDING_TARGET_CELL)
+var _max_building_radius := 0
+## Enemy target layers a scan looks at (scratch).
+var _acq_layers := PackedInt32Array()
 var _static_dirty := true
 var _target_idx_tick := -1
 ## Per owner (index owner + 1): whether it has targets this tick, and their
@@ -192,6 +199,7 @@ func spawn_unit(type_id: String, owner: int, pos: Vector2i) -> Entity:
 	var def: GameData.UnitDef = data.units.get(type_id)
 	assert(def != null, "unknown unit '%s'" % type_id)
 	var e := _new_entity(Entity.Kind.UNIT, type_id, owner, pos)
+	e.def = def
 	e.hp = def.hp
 	e.speed = def.speed
 	e.accel = def.acceleration
@@ -212,6 +220,7 @@ func spawn_building(type_id: String, owner: int, pos: Vector2i, constructing: bo
 	assert(def != null, "unknown building '%s'" % type_id)
 	var e := _new_entity(Entity.Kind.BUILDING, type_id, owner, pos)
 	_had_building[owner] = true
+	e.def = def
 	e.radius = def.radius
 	e.half_extents = def.half_extents
 	e.pushable = false
@@ -874,9 +883,14 @@ func _ensure_target_index() -> void:
 		return
 	_target_idx_tick = tick
 	_target_idx.clear()
+	_btarget_idx.clear()
 	for e in _entities:
-		if e.alive and not e.hidden and e.kind != Entity.Kind.RESOURCE:
-			_target_idx.insert(e, e.owner + 2)
+		if e.alive and not e.hidden:
+			if e.kind == Entity.Kind.UNIT:
+				_target_idx.insert(e, e.owner + 2)
+			elif e.kind == Entity.Kind.BUILDING:
+				_btarget_idx.insert(e, e.owner + 2)
+	_max_building_radius = _btarget_idx.max_radius
 
 
 func _add_obstacle(e: Entity) -> void:
@@ -1066,8 +1080,8 @@ func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, foot: Entity = 
 			u.path_version = -1
 		if u.stall_ticks >= STALL_GIVE_UP:
 			return BLOCKED
-	if u.move_group >= 0 and (u.stall_ticks >= STALL_ARRIVE or _wp_final and goal_d <= _crowd_radius(u)) \
-			and _touches_arrived_groupmate(u):
+	if u.move_group >= 0 and (u.stall_ticks >= STALL_ARRIVE and u.stall_ticks % 4 == 0 \
+			or _wp_final and goal_d <= _crowd_radius(u)) and _touches_arrived_groupmate(u):
 		u.velocity = Vector2i.ZERO
 		return ARRIVED
 	# Desired speed: brake on the final leg unless a queued move follows.
@@ -2020,11 +2034,11 @@ func can_attack(attacker: Entity, target: Entity) -> bool:
 	# fight creeps, like WC3 creep camps. Resources are never targets.
 	if target.kind == Entity.Kind.RESOURCE or target.owner == attacker.owner:
 		return false
-	if target.kind == Entity.Kind.BUILDING and (data.buildings[target.type_id] as GameData.BuildingDef).has_tag(GameData.TAG_INVULNERABLE):
-		return false
 	if target.hidden or target.burrowed:
 		return false
-	var ad: GameData.UnitDef = data.units[attacker.type_id]
+	if target.kind == Entity.Kind.BUILDING and (target.def as GameData.BuildingDef).has_tag(GameData.TAG_INVULNERABLE):
+		return false
+	var ad: GameData.UnitDef = attacker.def
 	return ad.can_target_air() if target.air else ad.can_target_ground()
 
 
@@ -2036,7 +2050,7 @@ func can_attack(attacker: Entity, target: Entity) -> bool:
 func _engage(u: Entity) -> bool:
 	if u.hidden or u.burrowed:
 		return false
-	var ud: GameData.UnitDef = data.units[u.type_id]
+	var ud: GameData.UnitDef = u.def
 	if ud.attack_damage <= 0:
 		return false
 	var t := get_entity(u.attack_target)
@@ -2053,34 +2067,65 @@ func _engage(u: Entity) -> bool:
 ## come from the per-owner target index, so idle armies do not scan every
 ## entity every tick.
 func _acquire(u: Entity, ud: GameData.UnitDef) -> Entity:
-	var best: Entity = null
-	var best_d := 0
-	var r := ud.acquire_range + _max_target_radius + INDEX_PAD
+	var r := ud.acquire_range
 	var p := u.position
-	var any := false
+	var reach := r + _max_target_radius + INDEX_PAD
+	_acq_layers.clear()
 	for o in range(-1, players.size()):
 		var i := o + 1
 		if o == u.owner or i >= _owner_has.size() or not _owner_has[i]:
 			continue
 		var lo := _owner_lo[i]
 		var hi := _owner_hi[i]
-		if p.x + r < lo.x or p.x - r > hi.x or p.y + r < lo.y or p.y - r > hi.y:
+		if p.x + reach < lo.x or p.x - reach > hi.x or p.y + reach < lo.y or p.y - reach > hi.y:
 			continue
-		if not any:
-			any = true
-			_ensure_target_index()
-			_near2.clear()
-		_target_idx.query(p, r, o + 2, _near2)
-	if not any:
+		_acq_layers.append(o + 2)
+	if _acq_layers.is_empty():
 		return null
+	_ensure_target_index()
+	_acq_best = null
+	_acq_best_d = 0
+	# Buildings: few, from the coarse index.
+	_near2.clear()
+	for layer in _acq_layers:
+		_btarget_idx.query(p, r + _max_building_radius + INDEX_PAD, layer, _near2)
 	for e: Entity in _near2:
-		if not can_attack(u, e):
-			continue
-		var d := _surface_dist(e, u.position)
-		if d <= ud.acquire_range and (best == null or d < best_d or d == best_d and e.id < best.id):
-			best = e
-			best_d = d
-	return best
+		_acq_consider(u, e, p, r)
+	# Units: rings of cells outward from the scanner; stop once a ring is
+	# farther than the best target found (exact: ties still go to lower id).
+	var c := TARGET_CELL
+	var ucx := _fdiv(p.x, c)
+	var ucy := _fdiv(p.y, c)
+	var slack := _max_unit_radius + INDEX_PAD
+	var max_k := (r + slack) / c + 1
+	for k in max_k + 1:
+		if _acq_best != null and (k - 1) * c - slack > _acq_best_d:
+			break
+		for y in range(ucy - k, ucy + k + 1):
+			var edge := y == ucy - k or y == ucy + k
+			var x := ucx - k
+			var step := 1 if edge or k == 0 else 2 * k
+			while x <= ucx + k:
+				for layer in _acq_layers:
+					var b: Variant = _target_idx.bucket(x, y, layer)
+					if b != null:
+						for e: Entity in b:
+							_acq_consider(u, e, p, r)
+				x += step
+	return _acq_best
+
+
+var _acq_best: Entity = null
+var _acq_best_d := 0
+
+
+func _acq_consider(u: Entity, e: Entity, p: Vector2i, r: int) -> void:
+	if not can_attack(u, e):
+		return
+	var d := _surface_dist(e, p)
+	if d <= r and (_acq_best == null or d < _acq_best_d or d == _acq_best_d and e.id < _acq_best.id):
+		_acq_best = e
+		_acq_best_d = d
 
 
 ## Strike when in range and off cooldown, otherwise close the distance.

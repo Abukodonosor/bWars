@@ -90,3 +90,8 @@ func at(p: Vector2i) -> Variant:
 	var x := p.x / c if p.x >= 0 else -((-p.x + c - 1) / c)
 	var y := p.y / c if p.y >= 0 else -((-p.y + c - 1) / c)
 	return _buckets.get(((y << 32) + (x & 0xFFFFFFFF)) * 16)
+
+
+## Bucket of one cell (cell coordinates) and layer, or null.
+func bucket(cx: int, cy: int, layer: int) -> Variant:
+	return _buckets.get(_key(cx, cy) * 16 + layer)
