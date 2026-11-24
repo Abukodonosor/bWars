@@ -60,7 +60,19 @@ func _draw() -> void:
 			progress = float(mutations[0]["elapsed"]) / mutations[0]["total"]
 		elif not e.production.is_empty():
 			progress = float(e.production_timer) / (world.data.units[e.production[0]] as GameData.UnitDef).build_ticks
-		if progress >= 0.0:
+		if not mutations.is_empty():
+			# A worker is inside: make it unmistakable what is coming out and when.
+			var m: Dictionary = mutations[0]
+			var r := Rect2(p.x - w / 2.0, p.y + HEIGHT + 3, w, 8)
+			draw_rect(r.grow(1.0), BG)
+			draw_rect(Rect2(r.position, Vector2(w * clampf(progress, 0.0, 1.0), 8)), PROGRESS)
+			var font := get_theme_default_font()
+			var label := "%s %d%%" % [(world.data.units[m["to_unit"]] as GameData.UnitDef).name, int(progress * 100)]
+			if mutations.size() > 1:
+				label += "  (+%d)" % (mutations.size() - 1)
+			draw_string_outline(font, Vector2(p.x - 80, r.end.y + 14), label, HORIZONTAL_ALIGNMENT_CENTER, 160, 13, 4, Color.BLACK)
+			draw_string(font, Vector2(p.x - 80, r.end.y + 14), label, HORIZONTAL_ALIGNMENT_CENTER, 160, 13, PROGRESS)
+		elif progress >= 0.0:
 			_bar(p + Vector2(0, HEIGHT + 3), w, progress, PROGRESS)
 
 

@@ -203,7 +203,7 @@ static func mutate_at(world: World, player: int, ids: Array[int], mutation_id: S
 ## Mutations the selection could start, for the command card:
 ## [{"mutation": MutationDef, "available": bool (player owns the building),
 ##   "affordable": bool}], sorted by mutation id.
-static func mutation_options(world: World, player: int, ids: Array[int]) -> Array[Dictionary]:
+static func mutation_options(world: World, player: int, ids: Array[int], species := "") -> Array[Dictionary]:
 	var types := {}
 	for id in own_units(world, player, ids):
 		types[world.get_entity(id).type_id] = true
@@ -212,7 +212,7 @@ static func mutation_options(world: World, player: int, ids: Array[int]) -> Arra
 	var out: Array[Dictionary] = []
 	for mid: String in keys:
 		var m: GameData.MutationDef = world.data.mutations[mid]
-		if not types.has(m.from_unit):
+		if not types.has(m.from_unit) or not world.data.available_to_species(mid, species):
 			continue
 		var affordable := true
 		for r: String in m.cost:
