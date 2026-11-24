@@ -417,3 +417,92 @@ func test_mother_forms_in_data() -> void:
 	w.heroes.add_xp(m, 10000)
 	check_eq(m.type_id, "hero_matriarch_spider_apex", "Brood Mother at 10")
 	check(w.data.units[m.type_id].splash_radius > 0, "apex bolts splash")
+
+
+## Unlock table (fixture): 2 ability test_splash, 3 aura +4 and revive -50%,
+## 4 choice (test_toggle | test_venom) and mutations +100%, 6 item slot.
+func test_unlocks_grant_on_level_up() -> void:
+	var w := H.hero_world()
+	var q := _queen(w)
+	var foe := w.spawn_unit("ant_soldier", 1, H.at(3, 0))
+	check(not w.abilities.abilities_of(q).has("test_splash"), "locked at level 1")
+	check(not w.abilities.cast_error(q, "test_splash", null).is_empty(), "cannot cast a locked unlock")
+	check_eq(w.heroes.unlock_level(q, "test_splash"), 2, "the bar can say when it unlocks")
+	check(w.heroes.bar_order(q).has("test_splash"), "locked entries keep their bar slot")
+	var victim := w.spawn_unit("ant_worker", 1, H.at(1.5, 0))
+	victim.hp = 1
+	w.heroes.add_xp(q, 95)
+	w.issue(Command.attack(0, 0, [q.id] as Array[int], victim.id))
+	var ev := H.step_until(w, "hero_level_up", 80)
+	check_eq(ev.get("level"), 2, "level 2")
+	check_eq(ev.get("unlocks"), [{"kind": "ability", "name": "test_splash"}], "event lists what unlocked")
+	check(w.abilities.abilities_of(q).has("test_splash"), "unlocked ability owned")
+	check_eq(w.abilities.level_of(q, "test_splash"), 1, "at rank 1")
+	check_eq(w.heroes.record_of(q).points, 2, "unlocks cost no skill points")
+	foe.alive = false
+
+
+func test_unlock_aura_radius_and_revive_discount() -> void:
+	var w := H.hero_world()
+	var q := _queen(w)
+	var ally := w.spawn_unit("ant_soldier", 0, H.at(8, 0))
+	w.step()
+	check_eq(w._armor(ally), 2, "8 away: outside the 6 radius aura")
+	w.heroes.add_xp(q, 250)  # level 3: +4 radius
+	w.step()
+	check_eq(w._armor(ally) > 2, true, "inside the wider aura")
+	var r = w.heroes.record_of(q)
+	# 50% + 10% per level above 1 = 70%, halved by the unlock; time 5 + 2 s, halved.
+	check_eq(w.heroes.revive_cost(r), {"food": 35, "minerals": 70}, "revive cost cut")
+	check_eq(w.heroes.revive_ticks(r), 70, "revive time cut")
+
+
+func test_unlock_choice_is_free_and_final() -> void:
+	var w := H.hero_world()
+	var q := _queen(w)
+	w.heroes.add_xp(q, 250)  # level 3
+	check_eq(w.heroes.learn_error(q, "test_toggle"), "unlocks at level 4", "choice not open yet")
+	w.heroes.add_xp(q, 200)  # level 4
+	var points: int = w.heroes.record_of(q).points
+	w.issue(Command.learn(w.tick, 0, q.id, "test_toggle"))
+	w.step()
+	check(w.abilities.abilities_of(q).has("test_toggle"), "picked option owned")
+	check(not w.abilities.abilities_of(q).has("test_venom"), "the other is not")
+	check_eq(w.heroes.record_of(q).points, points, "free")
+	check_eq(w.heroes.learn_error(q, "test_venom"), "already chosen", "final")
+	check(w.heroes.bar_order(q).has("test_venom"), "still shown (greyed) on the bar")
+
+
+func _mutation_ticks(with_hero: bool) -> int:
+	var w := H.hero_world()
+	var forge := w.spawn_building("chitin_forge", 0, H.at(5, 0))
+	if with_hero:
+		var q := _queen(w)
+		w.heroes.add_xp(q, 450)  # level 4: mutations +100% within 10
+	var worker := w.spawn_unit("ant_worker", 0, H.at(5, 3))
+	w.issue(Command.mutate(0, 0, worker.id, forge.id))
+	var start := H.run_until_event(w, "mutation_started", 200)
+	var done := H.run_until_event(w, "mutated", 2000)
+	return done - start
+
+
+func test_unlock_mutation_speed() -> void:
+	var plain := _mutation_ticks(false)
+	var fast := _mutation_ticks(true)
+	check(plain > 0 and fast > 0, "both mutate (%d, %d)" % [plain, fast])
+	check(absi(fast * 2 - plain) <= 2, "+100%% near the hero: about half the time (%d vs %d)" % [fast, plain])
+
+
+func test_unlock_item_slot_and_path() -> void:
+	var w := H.hero_world()
+	var q := _queen(w)
+	var r = w.heroes.record_of(q)
+	check_eq(w.heroes.item_slots(r), 0, "no slots at 1")
+	w.heroes.add_xp(q, 1000)  # level 6
+	check_eq(w.heroes.item_slots(r), 1, "item slot at 6")
+	var path: Array[Dictionary] = w.heroes.unlock_path(q)
+	check_eq(path[0]["level"], 2, "path sorted by level")
+	check(path.any(func(u: Dictionary) -> bool: return u["kind"] == "form" and u["level"] == 5 and u["unlocked"]),
+		"forms listed in the path")
+	check(path.any(func(u: Dictionary) -> bool: return u["kind"] == "form" and u["level"] == 10 and not u["unlocked"]),
+		"locked ones flagged")

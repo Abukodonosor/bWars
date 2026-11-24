@@ -1,0 +1,18 @@
+{
+  "id": "matriarch_hunting_call",
+  "name": "Hunting Call",
+  "description": "Level 6 choice: allies near the Matriarch attack 10% faster.",
+  "kind": "aura",
+  "radius": 9.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.1,
+      "affects": "ally"
+    }
+  ]
+}

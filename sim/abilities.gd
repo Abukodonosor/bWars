@@ -734,11 +734,17 @@ func _auras() -> void:
 			var lvl := level_of(e, ab)
 			if lvl <= 0:
 				continue
+			var hero_aura: bool = world.heroes.is_hero(e) and (world.data.heroes[e.type_id] as GameData.HeroDef).aura == ab
+			var radius: int = a.radius + (world.heroes.aura_radius_bonus(e) if hero_aura else 0)
 			for i in a.effects.size():
 				var f: GameData.EffectDef = a.effects[i]
+				if f.affects == "self":
+					# Self-only passives (e.g. a carapace) are auras on the owner alone.
+					_apply_one(e, a, i, f, lvl, e, e.position)
+					continue
 				for t: Entity in world.entities():
-					if t.alive and t.is_unit() and Fixed.dist(t.position, e.position) <= a.radius \
-							and _passes_filter(e, t, a.target_filter, f.affects if f.affects != "self" else "ally"):
+					if t.alive and t.is_unit() and Fixed.dist(t.position, e.position) <= radius \
+							and _passes_filter(e, t, a.target_filter, f.affects):
 						_apply_one(e, a, i, f, lvl, t, e.position)
 
 

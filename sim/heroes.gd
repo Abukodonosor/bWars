@@ -27,6 +27,8 @@ class HeroRecord:
 	var revive_left: int = 0
 	## What the revive cost, refunded if the altar dies mid-revive.
 	var revive_paid: Dictionary = {}
+	## Unlock index -> the option picked for a "choice" unlock.
+	var choices: Dictionary = {}
 
 	func hash_into(h) -> void:
 		h.add_int(player)
@@ -43,6 +45,11 @@ class HeroRecord:
 		h.add_int(1 if dead else 0)
 		h.add_int(altar_id)
 		h.add_int(revive_left)
+		var ck := choices.keys()
+		ck.sort()
+		for k: int in ck:
+			h.add_int(k)
+			h.add_str(choices[k])
 
 
 ## Untyped: world.gd preloads this file, so a typed reference would be cyclic.
@@ -52,6 +59,9 @@ var world:
 	get:
 		return _world_ref.get_ref()
 var records: Array[HeroRecord] = []
+## Mutating unit id -> percent banked toward extra mutation ticks (Royal
+## Nursery style unlocks). Kept here so the hash covers it.
+var _mutation_acc: Dictionary = {}
 ## Set while revive spawns the entity, so attach() reuses the record.
 var _reviving: HeroRecord = null
 
@@ -175,12 +185,144 @@ func granted_abilities(e: Entity) -> Array[String]:
 	var r := record_of(e)
 	if r == null:
 		return out
-	for f: Dictionary in def_of(r).forms:
-		if f["level"] <= r.level:
-			for ab: String in f["abilities"]:
-				if not out.has(ab):
-					out.append(ab)
+	for ab in _grant_order(r, false):
+		if not out.has(ab):
+			out.append(ab)
 	return out
+
+
+## Abilities that come from forms and unlocks, by level. With `all`, also
+## the locked ones and every choice option (the bar shows them greyed so
+## hotkeys never shift); otherwise only what this hero has now.
+func _grant_order(r: HeroRecord, all: bool) -> Array[String]:
+	var h := def_of(r)
+	var rows: Array = []
+	for f: Dictionary in h.forms:
+		for ab: String in f["abilities"]:
+			rows.append([f["level"], ab])
+	for i in h.unlocks.size():
+		var u: Dictionary = h.unlocks[i]
+		if u["kind"] == "ability":
+			rows.append([u["level"], u["ability"]])
+		elif u["kind"] == "choice":
+			for ab: String in u["options"]:
+				if all or r.choices.get(i, "") == ab:
+					rows.append([u["level"], ab])
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var out: Array[String] = []
+	for row: Array in rows:
+		if (all or row[0] <= r.level) and not out.has(row[1]):
+			out.append(row[1])
+	return out
+
+
+## Full bar order for a hero: its 4 abilities, then everything forms and
+## unlocks can give (locked included). The client greys what is not owned.
+func bar_order(e: Entity) -> Array[String]:
+	var r := record_of(e)
+	var out: Array[String] = []
+	if r == null:
+		return out
+	out.assign(def_of(r).abilities)
+	for ab in _grant_order(r, true):
+		if not out.has(ab):
+			out.append(ab)
+	return out
+
+
+## Level that unlocks `ability_id` for this hero (0 = not an unlock), and
+## whether it is a choice option still to be picked.
+func unlock_level(e: Entity, ability_id: String) -> int:
+	var r := record_of(e)
+	if r == null:
+		return 0
+	for f: Dictionary in def_of(r).forms:
+		if (f["abilities"] as Array).has(ability_id):
+			return f["level"]
+	for u: Dictionary in def_of(r).unlocks:
+		if u["ability"] == ability_id or (u["options"] as Array).has(ability_id):
+			return u["level"]
+	return 0
+
+
+## Index of the choice unlock offering `ability_id`, or -1.
+func _choice_index(r: HeroRecord, ability_id: String) -> int:
+	var h := def_of(r)
+	for i in h.unlocks.size():
+		if h.unlocks[i]["kind"] == "choice" and (h.unlocks[i]["options"] as Array).has(ability_id):
+			return i
+	return -1
+
+
+## Every unlock with whether it is reached, for the client's path view:
+## [{"level", "kind", "name", "unlocked", ...unlock fields}], forms included.
+func unlock_path(e: Entity) -> Array[Dictionary]:
+	var r := record_of(e)
+	var out: Array[Dictionary] = []
+	if r == null:
+		return out
+	var h := def_of(r)
+	for f: Dictionary in h.forms:
+		out.append({"level": f["level"], "kind": "form", "name": f["name"], "form": f["id"], "unlocked": f["level"] <= r.level})
+	for i in h.unlocks.size():
+		var u: Dictionary = h.unlocks[i].duplicate()
+		u["unlocked"] = u["level"] <= r.level
+		u["name"] = unlock_name(u)
+		u["chosen"] = r.choices.get(i, "")
+		out.append(u)
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["level"] < b["level"])
+	return out
+
+
+## Display name of an unlock: data "name", else from what it gives.
+func unlock_name(u: Dictionary) -> String:
+	if not str(u.get("name", "")).is_empty():
+		return u["name"]
+	match u["kind"]:
+		"ability":
+			return world.data.abilities[u["ability"]].name
+		"choice":
+			return "Choose: " + " or ".join((u["options"] as Array).map(func(a: String) -> String: return world.data.abilities[a].name))
+		"aura_radius":
+			return "Wider aura (+%.1f)" % Fixed.to_float(u["radius_bonus"])
+		"mutation_speed":
+			return "Mutations %d%% faster nearby" % u["percent"]
+		"item_slot":
+			return "Item slot"
+		"revive":
+			return "Cheaper, faster revive"
+	return u["kind"]
+
+
+func _reached(r: HeroRecord, kind: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for u: Dictionary in def_of(r).unlocks:
+		if u["kind"] == kind and u["level"] <= r.level:
+			out.append(u)
+	return out
+
+
+## Extra radius on the hero's own aura (fixed-point).
+func aura_radius_bonus(e: Entity) -> int:
+	var r := record_of(e)
+	var total := 0
+	if r != null:
+		for u in _reached(r, "aura_radius"):
+			total += u["radius_bonus"]
+	return total
+
+
+func item_slots(r: HeroRecord) -> int:
+	return _reached(r, "item_slot").size()
+
+
+## Abilities from forms and unlocks are owned at rank 1 (choices once picked).
+func _sync_grants(e: Entity, r: HeroRecord) -> void:
+	for ab in granted_abilities(e):
+		if int(r.learned.get(ab, 0)) <= 0:
+			r.learned[ab] = 1
+		if e.ability_state != null:
+			e.ability_state.levels[ab] = r.learned[ab]
 
 
 ## Switches the entity to the form its level calls for: type id (model,
@@ -193,11 +335,8 @@ func _evolve(e: Entity, r: HeroRecord) -> String:
 	var from := e.type_id
 	e.type_id = target
 	e.radius = (world.data.units[target] as GameData.UnitDef).radius
-	for ab in granted_abilities(e):
-		r.learned[ab] = maxi(1, int(r.learned.get(ab, 0)))
-		if e.ability_state != null:
-			e.ability_state.levels[ab] = r.learned[ab]
 	world.abilities._derive(e)
+	_sync_grants(e, r)
 	var name: String = str(form_of(r).get("name", target))
 	world._event("hero_transformed", {"id": e.id, "player": e.owner, "from_type": from, "to_type": target,
 		"form": name, "level": r.level})
@@ -241,6 +380,13 @@ func learn_error(e: Entity, ability_id: String) -> String:
 	if r == null:
 		return "only heroes learn abilities"
 	var h := def_of(r)
+	var ci := _choice_index(r, ability_id)
+	if ci >= 0:
+		if r.level < h.unlocks[ci]["level"]:
+			return "unlocks at level %d" % h.unlocks[ci]["level"]
+		if r.choices.has(ci):
+			return "already chosen"
+		return ""
 	if not h.abilities.has(ability_id):
 		return "this hero has no such ability"
 	if r.points <= 0:
@@ -306,7 +452,12 @@ func attach(e: Entity) -> HeroRecord:
 
 func learn(e: Entity, ability_id: String) -> void:
 	var r := record_of(e)
-	r.points -= 1
+	var ci := _choice_index(r, ability_id)
+	if ci >= 0:
+		# A choice is free and final: the other option stays locked out.
+		r.choices[ci] = ability_id
+	else:
+		r.points -= 1
 	r.learned[ability_id] = int(r.learned.get(ability_id, 0)) + 1
 	e.ability_state.levels[ability_id] = r.learned[ability_id]
 	world._event("ability_learned", {"id": e.id, "player": e.owner, "ability": ability_id,
@@ -327,12 +478,20 @@ func add_xp(e: Entity, amount: int) -> void:
 		var old_mana := max_mana(e)
 		r.level += 1
 		r.points += 1
-		_evolve(e, r)
+		var form_name := _evolve(e, r)
+		_sync_grants(e, r)
 		# Growth is added to current values, so a level-up mid-fight helps.
 		e.hp += max_hp(e) - old_hp
 		if e.ability_state != null:
 			e.ability_state.mana_milli += (max_mana(e) - old_mana) * 1000
-		world._event("hero_level_up", {"id": e.id, "player": e.owner, "level": r.level, "points": r.points})
+		var unlocked: Array[Dictionary] = []
+		if not form_name.is_empty():
+			unlocked.append({"kind": "form", "name": form_name})
+		for u: Dictionary in h.unlocks:
+			if u["level"] == r.level:
+				unlocked.append({"kind": u["kind"], "name": unlock_name(u)})
+		world._event("hero_level_up", {"id": e.id, "player": e.owner, "level": r.level, "points": r.points,
+			"unlocks": unlocked})
 
 
 ## XP for a death: shared evenly by the killer's heroes within their XP radius
@@ -384,6 +543,10 @@ static func xp_scale_pct(h: GameData.HeroDef, hero_level: int, victim_level: int
 func revive_cost(r: HeroRecord) -> Dictionary:
 	var h := def_of(r)
 	var pct := h.revive_cost_pct + h.revive_cost_per_level_pct * (r.level - 1)
+	var cut := 0
+	for u in _reached(r, "revive"):
+		cut += u["cost_percent"]
+	pct = pct * clampi(100 + cut, 10, 100) / 100
 	var out := {}
 	var cost: Dictionary = world.data.units[r.type_id].cost
 	for k: String in cost:
@@ -393,7 +556,10 @@ func revive_cost(r: HeroRecord) -> Dictionary:
 
 func revive_ticks(r: HeroRecord) -> int:
 	var h := def_of(r)
-	return h.revive_ticks + h.revive_per_level_ticks * (r.level - 1)
+	var cut := 0
+	for u in _reached(r, "revive"):
+		cut += u["time_percent"]
+	return maxi(1, (h.revive_ticks + h.revive_per_level_ticks * (r.level - 1)) * clampi(100 + cut, 10, 100) / 100)
 
 
 func _dead_record(player: int, hero_type: String) -> HeroRecord:
@@ -425,6 +591,7 @@ func apply_revive(cmd) -> void:
 
 
 func tick() -> void:
+	_speed_up_mutations()
 	for r in records:
 		if not r.dead or r.altar_id < 0:
 			continue
@@ -445,7 +612,46 @@ func tick() -> void:
 		world._event("hero_revived", {"id": e.id, "player": r.player, "hero": r.type_id, "level": r.level})
 
 
+## Mutation-speed unlocks: a worker mutating inside an own building within
+## the hero's radius banks the percent each tick and loses an extra tick of
+## mutation time per 100 banked. The strongest nearby hero counts (no
+## stacking); integer math, id order.
+func _speed_up_mutations() -> void:
+	var auras: Array = []
+	for r in records:
+		if r.dead:
+			continue
+		var e: Entity = world.get_entity(r.entity_id)
+		if e == null:
+			continue
+		for u in _reached(r, "mutation_speed"):
+			auras.append([r.player, e.position, u["radius"], u["percent"]])
+	if auras.is_empty() and _mutation_acc.is_empty():
+		return
+	var kept := {}
+	for e: Entity in world.entities():
+		if not e.alive or not e.mutating:
+			continue
+		var best := 0
+		for a: Array in auras:
+			if a[0] == e.owner and Fixed.dist(a[1], e.position) <= a[2]:
+				best = maxi(best, a[3])
+		if best <= 0:
+			continue
+		var acc: int = int(_mutation_acc.get(e.id, 0)) + best
+		var extra := acc / 100
+		if extra > 0 and e.timer > 1:
+			e.timer = maxi(1, e.timer - extra)
+		kept[e.id] = acc - extra * 100
+	_mutation_acc = kept
+
+
 func hash_into(h) -> void:
 	h.add_int(records.size())
 	for r in records:
 		r.hash_into(h)
+	var keys := _mutation_acc.keys()
+	keys.sort()
+	for k: int in keys:
+		h.add_int(k)
+		h.add_int(_mutation_acc[k])

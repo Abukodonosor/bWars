@@ -261,6 +261,14 @@ class HeroDef:
 	##  "attr_bonus_milli" (str/agi/int while in this form, not cumulative),
 	##  "abilities" (granted on reaching it; kept for good)}.
 	var forms: Array[Dictionary] = []
+	## Level unlocks, ascending: {"level", "kind", "name", "description", ...}
+	## kind ability:        "ability" granted for good (egg commands, passives)
+	## kind choice:         "options" [a, b]: the player picks one, free, for good
+	## kind aura_radius:    "radius_bonus" (fixed-point) on the hero's aura
+	## kind mutation_speed: "percent" faster mutations in own buildings within "radius"
+	## kind item_slot:      one more item slot (for the item system)
+	## kind revive:         "cost_percent" / "time_percent" added to revive cost and time
+	var unlocks: Array[Dictionary] = []
 	## Total XP needed for level i + 2 (index 0 = level 2).
 	var xp_table: Array[int] = []
 	## Fixed-point radius in which heroes share kill XP.

@@ -52,6 +52,8 @@ const LEGACY_MELEE_MAX_RANGE := 1.5
 const DEFAULT_PROJECTILE_SPEED := 12.0
 ## Hero attribute keys (Strength, Agility, Intelligence).
 const ATTRIBUTES: Array[String] = ["str", "agi", "int"]
+## Kinds of hero level unlocks (see GameData.HeroDef.unlocks).
+const UNLOCK_KINDS: Array[String] = ["ability", "choice", "aura_radius", "mutation_speed", "item_slot", "revive"]
 ## Refuse absurd files rather than parsing them (data is external input).
 const MAX_FILE_BYTES := 4 * 1024 * 1024
 
@@ -432,6 +434,20 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 			"attr_bonus_milli": bonus, "abilities": _str_list(f.get("abilities", []))})
 		unit_ids.append(fid)
 	h.forms.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["level"] < b["level"])
+	var raw_unlocks: Variant = d.get("unlocks", [])
+	for u: Variant in (raw_unlocks if raw_unlocks is Array else []):
+		if not u is Dictionary or not UNLOCK_KINDS.has(str(u.get("kind", ""))):
+			data.errors.append("%s: unlocks need a kind (%s)" % [path, ", ".join(UNLOCK_KINDS)])
+			continue
+		h.unlocks.append({"level": int(_num(u, "level", 1.0, path, data)), "kind": str(u["kind"]),
+			"name": str(u.get("name", "")), "description": str(u.get("description", "")),
+			"ability": str(u.get("ability", "")), "options": _str_list(u.get("options", [])),
+			"radius_bonus": Fixed.from_float(_num(u, "radius_bonus", 0.0, path, data)),
+			"percent": int(_num(u, "percent", 0.0, path, data)),
+			"radius": Fixed.from_float(_num(u, "radius", 0.0, path, data)),
+			"cost_percent": int(_snum(u, "cost_percent", 0.0, path, data)),
+			"time_percent": int(_snum(u, "time_percent", 0.0, path, data))})
+	h.unlocks.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["level"] < b["level"])
 	for uid in unit_ids:
 		# Bake level 1 attributes into the unit side, so everything reading the
 		# UnitDef (panels, balance, the editor) sees the real level 1 hero.
@@ -602,6 +618,16 @@ static func _validate_refs(data: GameData) -> void:
 			for ab: String in f["abilities"]:
 				if not data.abilities.has(ab):
 					data.errors.append("hero '%s': form '%s' unknown ability '%s'" % [h.id, f["id"], ab])
+		for u: Dictionary in h.unlocks:
+			var refs: Array[String] = []
+			refs.assign(u["options"])
+			if not str(u["ability"]).is_empty():
+				refs.append(u["ability"])
+			for ab in refs:
+				if not data.abilities.has(ab):
+					data.errors.append("hero '%s': unlock at level %d unknown ability '%s'" % [h.id, u["level"], ab])
+			if u["kind"] == "choice" and (u["options"] as Array).size() < 2:
+				data.errors.append("hero '%s': choice at level %d needs two options" % [h.id, u["level"]])
 		if h.xp_table.size() < h.max_level - 1:
 			data.errors.append("hero '%s': xp.table needs %d entries (one per level above 1 up to max_level %d)" % [
 				h.id, h.max_level - 1, h.max_level])

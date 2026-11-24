@@ -114,5 +114,68 @@
     "cost_per_level_percent": 10,
     "time": 20,
     "time_per_level": 5
-  }
+  },
+  "unlocks": [
+    {
+      "level": 2,
+      "kind": "revive",
+      "name": "Royal Succession",
+      "description": "The colony mourns briefly: revive costs 20% less and takes 25% less time.",
+      "cost_percent": -20,
+      "time_percent": -25
+    },
+    {
+      "level": 3,
+      "kind": "ability",
+      "ability": "queen_soldier_egg"
+    },
+    {
+      "level": 4,
+      "kind": "aura_radius",
+      "name": "Wider Brood Aura",
+      "description": "Brood Aura reaches 2 further.",
+      "radius_bonus": 2.0
+    },
+    {
+      "level": 5,
+      "kind": "ability",
+      "ability": "queen_spitter_egg"
+    },
+    {
+      "level": 6,
+      "kind": "mutation_speed",
+      "name": "Royal Nursery",
+      "description": "Workers mutating in buildings within 10 of the Queen finish 30% faster.",
+      "percent": 30,
+      "radius": 10.0
+    },
+    {
+      "level": 7,
+      "kind": "choice",
+      "description": "Pick one, for good: a harder shell for herself, or a faster march for the army.",
+      "options": [
+        "queen_regal_carapace",
+        "queen_pheromone_trail"
+      ]
+    },
+    {
+      "level": 8,
+      "kind": "ability",
+      "ability": "queen_elite_egg"
+    },
+    {
+      "level": 9,
+      "kind": "item_slot",
+      "name": "Royal Satchel",
+      "description": "A second item slot."
+    },
+    {
+      "level": 10,
+      "kind": "revive",
+      "name": "Undying Line",
+      "description": "Revive costs another 20% less and takes another 25% less time.",
+      "cost_percent": -20,
+      "time_percent": -25
+    }
+  ]
 }

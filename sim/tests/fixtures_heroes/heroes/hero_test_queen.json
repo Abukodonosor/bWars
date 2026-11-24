@@ -89,5 +89,41 @@
     "cost_per_level_percent": 10,
     "time": 5,
     "time_per_level": 1
-  }
+  },
+  "unlocks": [
+    {
+      "level": 2,
+      "kind": "ability",
+      "ability": "test_splash"
+    },
+    {
+      "level": 3,
+      "kind": "aura_radius",
+      "radius_bonus": 4.0
+    },
+    {
+      "level": 3,
+      "kind": "revive",
+      "cost_percent": -50,
+      "time_percent": -50
+    },
+    {
+      "level": 4,
+      "kind": "choice",
+      "options": [
+        "test_toggle",
+        "test_venom"
+      ]
+    },
+    {
+      "level": 4,
+      "kind": "mutation_speed",
+      "percent": 100,
+      "radius": 10.0
+    },
+    {
+      "level": 6,
+      "kind": "item_slot"
+    }
+  ]
 }

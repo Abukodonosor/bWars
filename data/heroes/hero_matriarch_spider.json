@@ -122,5 +122,67 @@
     "cost_per_level_percent": 10,
     "time": 20,
     "time_per_level": 5
-  }
+  },
+  "unlocks": [
+    {
+      "level": 2,
+      "kind": "aura_radius",
+      "name": "Wider Ambush",
+      "description": "Ambush Aura reaches 1.5 further.",
+      "radius_bonus": 1.5
+    },
+    {
+      "level": 3,
+      "kind": "ability",
+      "ability": "matriarch_trapdoor_sac"
+    },
+    {
+      "level": 4,
+      "kind": "item_slot",
+      "name": "Silk Pouch",
+      "description": "An item slot."
+    },
+    {
+      "level": 5,
+      "kind": "revive",
+      "name": "Cocoon Rebirth",
+      "description": "She rebuilds in a cocoon: revive takes 40% less time.",
+      "time_percent": -40
+    },
+    {
+      "level": 6,
+      "kind": "choice",
+      "description": "Pick one, for good: silk armor for herself, or a hunting call that speeds allied attacks.",
+      "options": [
+        "matriarch_web_skin",
+        "matriarch_hunting_call"
+      ]
+    },
+    {
+      "level": 7,
+      "kind": "mutation_speed",
+      "name": "Brood Chamber",
+      "description": "Spiderlings mutating in buildings within 10 of her finish 25% faster.",
+      "percent": 25,
+      "radius": 10.0
+    },
+    {
+      "level": 8,
+      "kind": "ability",
+      "ability": "matriarch_widow_sac"
+    },
+    {
+      "level": 9,
+      "kind": "item_slot",
+      "name": "Silk Pouch II",
+      "description": "A second item slot."
+    },
+    {
+      "level": 10,
+      "kind": "aura_radius",
+      "name": "Web of the Apex",
+      "description": "Ambush Aura reaches another 2 further.",
+      "radius_bonus": 2.0
+    }
+  ]
 }

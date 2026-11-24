@@ -468,6 +468,21 @@ class CrossRefChecker:
                 self.error(ent, f"forms[{i}]: id {form['id']!r} clashes with a unit or hero id")
             for aid in form.get("abilities", []):
                 self.ref(ent, f"forms[{i}].abilities", "ability", aid)
+        needs = {"ability": ("ability",), "choice": ("options",), "aura_radius": ("radius_bonus",),
+                 "mutation_speed": ("percent", "radius"), "item_slot": (), "revive": ()}
+        for i, unlock in enumerate(ent.obj.get("unlocks", [])):
+            where = f"unlocks[{i}]"
+            if unlock["level"] > max_level:
+                self.error(ent, f"{where}: level {unlock['level']} is above max_level {max_level}")
+            for key in needs[unlock["kind"]]:
+                if key not in unlock:
+                    self.error(ent, f"{where}: kind {unlock['kind']!r} needs {key!r}")
+            if unlock["kind"] == "choice" and len(unlock.get("options", [])) < 2:
+                self.error(ent, f"{where}: a choice needs at least two options")
+            if "ability" in unlock:
+                self.ref(ent, f"{where}.ability", "ability", unlock["ability"])
+            for aid in unlock.get("options", []):
+                self.ref(ent, f"{where}.options", "ability", aid)
         # The bar and the learn rules assume 3 regular abilities and the ultimate last.
         for i, aid in enumerate(ent.obj["abilities"]):
             ab = self.index["ability"].get(aid)

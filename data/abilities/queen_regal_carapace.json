@@ -1,0 +1,24 @@
+{
+  "id": "queen_regal_carapace",
+  "name": "Regal Carapace",
+  "description": "Level 7 choice: the Queen's own shell hardens: +4 armor and +3 HP per second for her alone.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 4,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 3,
+      "affects": "self"
+    }
+  ]
+}

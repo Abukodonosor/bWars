@@ -108,6 +108,28 @@
         }
       }
     },
+    "unlocks": {
+      "description": "What levelling opens up besides numbers. kind ability: a new command or passive, granted for good; choice: options (two or more), the player picks one, free and final; aura_radius: radius_bonus (world units) on the hero's aura; mutation_speed: percent faster mutations in own buildings within radius; item_slot: one more item slot; revive: cost_percent / time_percent added to revive cost and time (negative = cheaper / faster). Locked entries show greyed in the client with their level.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["level", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "level": { "type": "integer", "minimum": 1, "maximum": 100 },
+          "kind": { "enum": ["ability", "choice", "aura_radius", "mutation_speed", "item_slot", "revive"] },
+          "name": { "$ref": "common.schema.json#/$defs/text" },
+          "description": { "$ref": "common.schema.json#/$defs/text" },
+          "ability": { "$ref": "common.schema.json#/$defs/id" },
+          "options": { "$ref": "common.schema.json#/$defs/id_list" },
+          "radius_bonus": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+          "percent": { "$ref": "common.schema.json#/$defs/non_negative_int" },
+          "radius": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+          "cost_percent": { "type": "integer", "minimum": -90, "maximum": 100 },
+          "time_percent": { "type": "integer", "minimum": -90, "maximum": 100 }
+        }
+      }
+    },
     "attribute_rules": {
       "description": "What one attribute point gives. Defaults (WC3): hp_per_str 25, hp_regen_per_str 0.05, armor_per_agi 0.3, attack_speed_percent_per_agi 1, mana_per_int 15, mana_regen_per_int 0.05, damage_per_primary 1.",
       "type": "object",
