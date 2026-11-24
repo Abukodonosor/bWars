@@ -37,6 +37,9 @@ func _init() -> void:
 	_test_feet_stay_planted()
 	_test_buildings_distinct()
 	_test_building_stages()
+	_test_warm_up_caches_geometry()
+	_test_primitive_winding()
+	_test_team_plates_face_up()
 	_test_library_returns_null_for_unknown()
 	if errors.count > 0:
 		_fails.append("engine/script errors: %d, last: %s" % [errors.count, errors.last])
@@ -212,6 +215,109 @@ func _test_building_stages() -> void:
 		_check(not scaffold.visible and is_equal_approx(body.scale.y, 1.0), "%s not finished at 1.0" % id)
 		n.call("set_damage", 0.8)
 		_check(is_equal_approx(n.call("damage"), 0.8), "%s damage not stored" % id)
+		n.free()
+
+
+## warm_up() must leave the shape template cached so the first real spawn
+## of that type is cheap (no mesh building mid-fight).
+func _test_warm_up_caches_geometry() -> void:
+	var Insects: GDScript = load("res://scripts/models/insect_builder.gd")
+	var templates: Dictionary = Insects.get("_templates")
+	templates.clear()   # earlier tests built everything; start cold
+	Registry.warm_up("spider_widow")
+	_check(templates.size() == 1, "warm_up did not cache the widow template (%d)" % templates.size())
+	var t := Time.get_ticks_usec()
+	var n := Registry.build("spider_widow", Color.RED)
+	var ms := (Time.get_ticks_usec() - t) / 1000.0
+	_check(ms < 40.0, "build after warm_up still slow (%.1f ms)" % ms)
+	n.free()
+
+
+## Regression: ellipsoids (heads, abdomens, eyes, eggs) were built inside-out,
+## so back-face culling showed their inner far half and painted tops were
+## hidden. Every primitive's clockwise front face must agree with its normal,
+## and closed solids must point outward.
+func _test_primitive_winding() -> void:
+	var K: GDScript = load("res://scripts/models/mesh_kit.gd")
+	var B: GDScript = load("res://scripts/models/buildings/building_kit.gd")
+	var F: GDScript = load("res://scripts/models/flyer_builder.gd")
+	var solids := {
+		"ellipsoid": K.call("ellipsoid", Vector3(0.3, 0.2, 0.4)),
+		"loft": K.call("loft", PackedVector3Array([Vector3(0, 0, -0.3), Vector3(0, 0.02, 0), Vector3(0, 0, 0.3)]),
+				PackedFloat32Array([0.05, 0.1, 0.05]), PackedFloat32Array([0.05, 0.1, 0.05])),
+		"lathe": K.call("lathe", PackedVector2Array([Vector2(1, 0), Vector2(0.6, 0.6), Vector2(0, 0.8)])),
+		"crystal": K.call("crystal", 0.2, 1.0),
+	}
+	var surfaces := {
+		"tube": K.call("tube", PackedVector3Array([Vector3.ZERO, Vector3(0.5, 0, 0)]), PackedFloat32Array([0.1, 0.1])),
+		"comb": B.call("_comb", 1, 0.4, 0.5), "comb_fill": B.call("_comb_fill", 1, 0.4),
+		"door": B.call("_half_disc", 0.5, 0.6), "web": B.call("web_sheet", 0.5, 2.0, 2.0, 0.05, 8),
+		"leaf": B.call("leaf", 1.0, 0.5), "wing": F.call("_wing_mesh", 0.5, 0.15), "fan": F.call("_fan_mesh", 0.5, -0.5, 1.2),
+	}
+	for name: String in solids:
+		var r := _winding(solids[name])
+		_check(r.x > 0.99, "%s front faces disagree with normals (%.0f%%)" % [name, r.x * 100.0])
+		_check(r.y > 0.95, "%s normals point inward (%.0f%% outward)" % [name, r.y * 100.0])
+	for name: String in surfaces:
+		var r := _winding(surfaces[name])
+		_check(r.x > 0.99, "%s front faces disagree with normals (%.0f%%)" % [name, r.x * 100.0])
+
+
+## x: share of non-degenerate triangles whose clockwise front face agrees with
+## the stored normals; y: share whose normal points away from the centroid.
+static func _winding(m: ArrayMesh) -> Vector2:
+	var a := m.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var nr: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var idx := PackedInt32Array()
+	if a[Mesh.ARRAY_INDEX] != null:
+		idx = a[Mesh.ARRAY_INDEX]
+	if idx.is_empty():
+		for i in v.size():
+			idx.append(i)
+	var c := Vector3.ZERO
+	for p in v:
+		c += p
+	c /= maxi(v.size(), 1)
+	var agree := 0
+	var outward := 0
+	var n := 0
+	for t in idx.size() / 3:
+		var p0 := v[idx[t * 3]]
+		var p1 := v[idx[t * 3 + 1]]
+		var p2 := v[idx[t * 3 + 2]]
+		var fn := (p2 - p0).cross(p1 - p0)
+		if fn.length() < 1e-9:
+			continue
+		n += 1
+		var sn := nr[idx[t * 3]] + nr[idx[t * 3 + 1]] + nr[idx[t * 3 + 2]]
+		if fn.dot(sn) > 0.0:
+			agree += 1
+		if sn.dot((p0 + p1 + p2) / 3.0 - c) > 0.0:
+			outward += 1
+	return Vector2(float(agree) / maxi(n, 1), float(outward) / maxi(n, 1))
+
+
+## Team armour must sit where the RTS camera looks: the plated surface
+## (thorax, gaster or abdomen) shows a fair share of team paint from above.
+func _test_team_plates_face_up() -> void:
+	for id in ["ant_worker", "spider_spiderling", "bee_worker"]:
+		var n := Registry.build(id, Color.RED)
+		var mi := n.find_child("Mesh", true, false) as MeshInstance3D
+		var best := 0.0
+		for s in mi.mesh.get_surface_count():
+			var a := mi.mesh.surface_get_arrays(s)
+			var nr: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+			var col: PackedColorArray = a[Mesh.ARRAY_COLOR]
+			var top := 0
+			var painted := 0
+			for i in nr.size():
+				if nr[i].y > 0.5:
+					top += 1
+					if col[i].g < 0.35:
+						painted += 1
+			best = maxf(best, float(painted) / maxi(top, 1))
+		_check(best > 0.08, "%s team plates barely visible from above (best %.0f%%)" % [id, best * 100.0])
 		n.free()
 
 

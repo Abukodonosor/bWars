@@ -30,7 +30,9 @@ static func ellipsoid(radii: Vector3, profile: Callable = Callable(), ao_floor :
 			ring_r *= profile.call(v)
 		var row := PackedVector3Array()
 		for j in segs + 1:
-			var phi := float(j) / segs * TAU
+			# Negative angle: rings must run this way for Godot's clockwise
+			# front faces to point outward (the other way was inside-out).
+			var phi := -float(j) / segs * TAU
 			row.append(Vector3(cos(phi) * ring_r * radii.x, sin(phi) * ring_r * radii.y, -z))
 		rows.append(row)
 	_grid(st, rows, radii.y, ao_floor)
@@ -133,10 +135,11 @@ static func crystal(radius: float, height: float, sides := 6, tip := 0.35) -> Ar
 		for s in sides:
 			var a0 := float(s) / sides * TAU
 			var a1 := float(s + 1) / sides * TAU
-			var q := [Vector3(cos(a0) * r0, y0, sin(a0) * r0), Vector3(cos(a1) * r0, y0, sin(a1) * r0),
-				Vector3(cos(a1) * r1, y1, sin(a1) * r1), Vector3(cos(a0) * r1, y1, sin(a0) * r1)]
+			# Ordered so the clockwise front faces point outward.
+			var q := [Vector3(cos(a0) * r0, y0, sin(a0) * r0), Vector3(cos(a0) * r1, y1, sin(a0) * r1),
+				Vector3(cos(a1) * r1, y1, sin(a1) * r1), Vector3(cos(a1) * r0, y0, sin(a1) * r0)]
 			var ao := lerpf(0.6, 1.0, float(l) / 2.0)
-			_quad(st, q, [Color(ao, 1, 1), Color(ao, 1, 1), Color(1, 1, 1), Color(1, 1, 1)], false)
+			_quad(st, q, [Color(ao, 1, 1), Color(1, 1, 1), Color(1, 1, 1), Color(ao, 1, 1)], false)
 	return st.commit()
 
 
@@ -298,9 +301,10 @@ static func _quad(st: SurfaceTool, q: Array, cols: Array, smooth: bool) -> void:
 	var order := [0, 2, 1, 0, 3, 2]
 	var n := Vector3.ZERO
 	if not smooth:
-		n = (q[2] - q[0]).cross(q[1] - q[0]).normalized()
+		# Normal of the clockwise front face emitted below.
+		n = (q[1] - q[0]).cross(q[2] - q[0]).normalized()
 		if n == Vector3.ZERO:
-			n = (q[3] - q[0]).cross(q[2] - q[0]).normalized()
+			n = (q[2] - q[0]).cross(q[3] - q[0]).normalized()
 	for k in order:
 		st.set_color(cols[k])
 		if not smooth:

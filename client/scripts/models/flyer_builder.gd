@@ -204,7 +204,9 @@ static func _wing_mesh(length: float, width: float) -> ArrayMesh:
 	for i in outline.size():
 		var a := outline[i]
 		var b := outline[(i + 1) % outline.size()]
-		for v: Vector3 in [c, b, a]:
+		# Front face up, matching the normal (the shader draws both sides and
+		# flips normals for back faces, so a mismatch darkens the top).
+		for v: Vector3 in [c, a, b]:
 			st.set_normal(Vector3.UP)
 			st.set_color(Color(1, 0 if v == c else 1, 1))
 			st.add_vertex(v)
@@ -223,7 +225,7 @@ static func _fan_mesh(radius: float, a0: float, a1: float) -> ArrayMesh:
 		var t1 := lerpf(a0, a1, float(i + 1) / n)
 		var p := [Vector3(cos(t0), sin(t0), 0) * inner, Vector3(cos(t1), sin(t1), 0) * inner,
 			Vector3(cos(t1), sin(t1), 0) * radius, Vector3(cos(t0), sin(t0), 0) * radius]
-		for k in [0, 2, 1, 0, 3, 2]:
+		for k in [0, 1, 2, 0, 2, 3]:   # front face along the BACK normal
 			st.set_normal(Vector3.BACK)
 			st.set_color(Color(1, 0, 1))
 			st.add_vertex(p[k])

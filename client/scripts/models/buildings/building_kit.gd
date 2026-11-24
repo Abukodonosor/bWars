@@ -462,23 +462,38 @@ static func _comb(rings: int, cell: float, height: float) -> ArrayMesh:
 			var p0 := c + Vector3(cos(a0), 0, sin(a0)) * cell * 0.58
 			var p1 := c + Vector3(cos(a1), 0, sin(a1)) * cell * 0.58
 			var h := height * (0.92 + 0.08 * sin(c.x * 7.0 + c.z * 5.0))
-			# Outer face of the wall segment (both sides, the cells are open).
-			for q in [[p0, p1, p1 + Vector3(0, h, 0), p0 + Vector3(0, h, 0)], [p1, p0, p0 + Vector3(0, h, 0), p1 + Vector3(0, h, 0)]]:
-				var nrm: Vector3 = ((q[1] - q[0]) as Vector3).cross(Vector3.UP).normalized()
-				for i in [0, 2, 1, 0, 3, 2]:
-					st.set_normal(-nrm)
-					st.set_color(Color(lerpf(0.6, 1.0, (q[i] as Vector3).y / maxf(height, 0.01)), 1, 1))
-					st.add_vertex(q[i])
+			# Both sides of the wall segment (the cells are open).
+			var out := (p0 + p1) * 0.5 - c
+			var top0 := p0 + Vector3(0, h, 0)
+			var top1 := p1 + Vector3(0, h, 0)
+			for side in [1.0, -1.0]:
+				var d: Vector3 = out * side
+				_tri(st, p0, p1, top1, d, height)
+				_tri(st, p0, top1, top0, d, height)
 		# Cell floor.
 		for k in 6:
 			var a0 := float(k) / 6 * TAU + PI / 6
 			var a1 := float(k + 1) / 6 * TAU + PI / 6
-			for v: Vector3 in [c + Vector3(0, height * 0.2, 0), c + Vector3(cos(a1), 0, sin(a1)) * cell * 0.58 + Vector3(0, height * 0.2, 0),
-					c + Vector3(cos(a0), 0, sin(a0)) * cell * 0.58 + Vector3(0, height * 0.2, 0)]:
-				st.set_normal(Vector3.UP)
-				st.set_color(Color(0.55, 1, 1))
-				st.add_vertex(v)
+			var y := Vector3(0, height * 0.2, 0)
+			_tri(st, c + y, c + Vector3(cos(a0), 0, sin(a0)) * cell * 0.58 + y, c + Vector3(cos(a1), 0, sin(a1)) * cell * 0.58 + y,
+					Vector3.UP, height)
 	return st.commit()
+
+
+## One flat triangle whose clockwise front face (and normal) points along
+## `facing`; vertex order is swapped when needed.
+static func _tri(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, facing: Vector3, height: float) -> void:
+	var n := (p2 - p0).cross(p1 - p0)
+	if n.dot(facing) < 0.0:
+		var t := p1
+		p1 = p2
+		p2 = t
+		n = -n
+	n = n.normalized()
+	for v: Vector3 in [p0, p1, p2]:
+		st.set_normal(n)
+		st.set_color(Color(lerpf(0.55, 1.0, v.y / maxf(height, 0.01)), 1, 1))
+		st.add_vertex(v)
 
 
 ## Honey surface in some of the cells.
@@ -493,10 +508,8 @@ static func _comb_fill(rings: int, cell: float) -> ArrayMesh:
 		for k in 6:
 			var a0 := float(k) / 6 * TAU + PI / 6
 			var a1 := float(k + 1) / 6 * TAU + PI / 6
-			for v: Vector3 in [c, c + Vector3(cos(a1), 0, sin(a1)) * cell * 0.5, c + Vector3(cos(a0), 0, sin(a0)) * cell * 0.5]:
-				st.set_normal(Vector3.UP)
-				st.set_color(Color(1, 1, 1))
-				st.add_vertex(v)
+			_tri(st, c, c + Vector3(cos(a0), 0, sin(a0)) * cell * 0.5, c + Vector3(cos(a1), 0, sin(a1)) * cell * 0.5,
+					Vector3.UP, 1.0)
 	return st.commit()
 
 
