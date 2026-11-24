@@ -18,6 +18,11 @@
       "affects": "enemy"
     },
     {
+      "type": "root",
+      "duration": 2,
+      "affects": "enemy"
+    },
+    {
       "type": "reveal",
       "duration": 12,
       "affects": "enemy"
@@ -28,5 +33,6 @@
       "affects": "ally",
       "condition": "idle"
     }
-  ]
+  ],
+  "cast_time": 0.6
 }

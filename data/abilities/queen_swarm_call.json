@@ -1,0 +1,38 @@
+{
+  "id": "queen_swarm_call",
+  "name": "Swarm Call",
+  "description": "Ultimate. The Queen channels a call to the whole colony: allies nearby frenzy (faster attacks and movement) and every second a wave of broodlings bursts from the ground around her.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "self",
+  "radius": 9.0,
+  "cast_time": 0.3,
+  "channel_time": 4,
+  "channel_interval": 1,
+  "cooldown": 150,
+  "mana": 200,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.4,
+      "duration": 15,
+      "affects": "ally"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.2,
+      "duration": 15,
+      "affects": "ally"
+    },
+    {
+      "type": "summon",
+      "unit": "ant_broodling",
+      "count": 3,
+      "duration": 30,
+      "channel": true
+    }
+  ]
+}
