@@ -195,6 +195,20 @@ func test_ballistic_hits_a_target_that_stood_still() -> void:
 	check_eq(t.hp, 30, "damaged")
 
 
+func test_kill_by_late_projectile_keeps_the_shooters_new_order() -> void:
+	var w := _world()
+	var s := w.spawn_unit("ant_spitter", 0, H.at(30, 30))
+	var first := _hold(w.spawn_unit("ant_worker", 1, H.at(34, 30)))
+	var second := _hold(w.spawn_unit("ant_worker", 1, H.at(30, 34)))
+	first.hp = 1
+	w.issue(Command.attack(0, 0, [s.id] as Array[int], first.id))
+	w.step()
+	w.issue(Command.attack(w.tick, 0, [s.id] as Array[int], second.id))
+	check(H.run_until_event(w, "died", 20) >= 0, "the first shot kills")
+	check_eq(s.order, Entity.Order.ATTACK, "still on the newer attack order")
+	check_eq(s.attack_target, second.id, "against the second target")
+
+
 func test_homing_shot_fizzles_when_outrun() -> void:
 	var w := _world()
 	w.data.units["ant_spitter"].projectile_speed = 10

@@ -259,9 +259,10 @@ func _launch(u: Entity, ud: GameData.UnitDef, t: Entity) -> void:
 
 
 ## An ATTACK order ends with its target; auto-acquired targets are dropped so
-## the next tick picks a new one.
+## the next tick picks a new one. A shot can land after its shooter moved on
+## to another target: that newer order is left alone.
 func _after_kill_check(u: Entity, t: Entity) -> void:
-	if t.alive:
+	if t.alive or u.attack_target != t.id:
 		return
 	if u.order == Entity.Order.ATTACK:
 		world._clear_order(u)
