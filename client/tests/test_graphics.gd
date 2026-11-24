@@ -157,6 +157,16 @@ func test_statue_is_a_planted_static_mesh() -> void:
 	rig.free()
 
 
+## The start menu must fit 900 px; the embedded options stay one row.
+func test_options_panel_is_one_compact_row() -> void:
+	var panel: Control = load("res://scripts/graphics_options.gd").new()
+	panel.call("_ready")   # suites run before the main loop exists
+	var h := panel.get_combined_minimum_size().y
+	check(h > 0.0 and h <= 40.0, "options row height %.0f px" % h)
+	check_eq(panel.get_child_count(), 3, "label, quality picker, overlay toggle")
+	panel.free()
+
+
 static func _frames(ms: float, n: int) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
 	out.resize(n)

@@ -1,10 +1,11 @@
-## Graphics options panel (a plain Control) for the start/pause menu: quality
-## choice (Auto/Low/Medium/High/Ultra) and the F10 overlay toggle. Changes
+## Graphics options row (a plain Control) for the start/pause menu: quality
+## choice (Auto/Low/Medium/High/Ultra) and the F10 overlay toggle, on ONE
+## line so it fits the start menu's 900 px height budget. Changes
 ## apply immediately through the scene's Graphics node when there is one and
 ## are saved to user://settings.cfg either way.
 ##   var panel := preload("res://scripts/graphics_options.gd").new()
 ##   menu.add_child(panel)
-extends VBoxContainer
+extends HBoxContainer
 
 const Settings := preload("res://scripts/render_settings.gd")
 const LABELS := {"auto": "Auto (measure)", "low": "Low (integrated GPU)", "med": "Medium",
@@ -18,6 +19,7 @@ func _ready() -> void:
 	var s := Settings.load_settings()
 	var title := Label.new()
 	title.text = "Graphics"
+	title.custom_minimum_size.x = 90
 	add_child(title)
 	_quality = OptionButton.new()
 	for c in Settings.CHOICES:
@@ -26,7 +28,7 @@ func _ready() -> void:
 	_quality.item_selected.connect(func(i: int) -> void: _set_quality(Settings.CHOICES[i]))
 	add_child(_quality)
 	_overlay = CheckBox.new()
-	_overlay.text = "Show FPS overlay (F10)"
+	_overlay.text = "FPS overlay (F10)"
 	_overlay.button_pressed = bool(s.overlay)
 	_overlay.toggled.connect(_set_overlay)
 	add_child(_overlay)
