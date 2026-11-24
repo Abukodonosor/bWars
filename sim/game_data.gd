@@ -84,8 +84,16 @@ class BuildingDef:
 	var supply: int = 0
 	var tier: int = 1
 	var cost: Dictionary = {}
-	## 0 = cannot be built by workers (e.g. neutral structures).
+	## 0 = cannot be built by workers (e.g. neutral structures). Ticks with
+	## exactly workers_required workers.
 	var build_ticks: int = 0
+	## Cooperative construction: progress needs workers_required on site;
+	## up to workers_max may build, the k-th extra adding build_speedup/k %.
+	var workers_required: int = 1
+	var workers_max: int = 1
+	var build_speedup: int = 0
+	## Percent of cost refunded when an unfinished site is cancelled.
+	var cancel_refund: int = 75
 	var requires: Array[String] = []
 	var produces: Array[String] = []
 	## Resource id -> amount per minute while finished.
@@ -96,6 +104,16 @@ class BuildingDef:
 
 	func is_tunnel() -> bool:
 		return tunnel_travel_ticks > 0
+
+	## Build rate in percent of the base rate with `active` workers on site:
+	## 0 below workers_required, then +speedup, +speedup/2, +speedup/3, ...
+	func build_rate_percent(active: int) -> int:
+		if active < workers_required:
+			return 0
+		var rate := 100
+		for k in range(1, mini(active, workers_max) - workers_required + 1):
+			rate += build_speedup / k
+		return rate
 	var radius: int
 	var tags: Array[String] = []
 	## One of ARMOR_TYPES.

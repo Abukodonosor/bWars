@@ -15,6 +15,7 @@ const Command = preload("command.gd")
 const CommandQueue = preload("command_queue.gd")
 const Combat = preload("combat.gd")
 const Projectile = preload("projectile.gd")
+const Construction = preload("construction.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -47,6 +48,8 @@ var players: Array[Dictionary] = []
 var events: Array[Dictionary] = []
 ## Combat rules and projectiles in flight (combat.gd).
 var combat: Combat
+## Cooperative construction rules (construction.gd).
+var construction: Construction
 ## Match result: game_over turns true once at most one player still has
 ## buildings; winner is that player, or -1 for a draw.
 var game_over := false
@@ -74,6 +77,7 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
 	data = game_data
 	rng = Rng.new(seed_value)
 	combat = Combat.new(self)
+	construction = Construction.new(self)
 	for i in player_count:
 		var res := {}
 		for r in RESOURCES:
@@ -105,7 +109,7 @@ func spawn_building(type_id: String, owner: int, pos: Vector2i, constructing: bo
 	e.hp = def.hp
 	if constructing:
 		e.constructing = true
-		e.build_total = def.build_ticks
+		construction.init_site(e, def)
 		e.hp = maxi(1, def.hp * BUILD_START_HP_PERCENT / 100)
 	return e
 
@@ -324,6 +328,8 @@ func step() -> void:
 		elif e.kind == Entity.Kind.BUILDING and not e.constructing:
 			_update_production(e)
 			_update_income(e)
+		elif e.kind == Entity.Kind.BUILDING:
+			construction.update_site(e)
 	_remove_dead()
 	_check_victory()
 	tick += 1
@@ -390,6 +396,10 @@ func _apply(cmd: Command) -> void:
 			_apply_burrow(cmd)
 		Command.Type.LINK_TUNNEL:
 			_apply_link(cmd)
+		Command.Type.CANCEL_BUILD:
+			var reason := construction.cancel(cmd.player, get_entity(cmd.target_id))
+			if not reason.is_empty():
+				_reject(cmd, reason)
 		Command.Type.COLLAPSE_TUNNEL:
 			var e := get_entity(cmd.target_id)
 			if e == null or e.owner != cmd.player or not _is_entrance(e):
@@ -600,6 +610,8 @@ func _apply_train(cmd: Command) -> void:
 func _clear_order(u: Entity) -> void:
 	if u.order == Entity.Order.ENTER_TUNNEL and not u.in_tunnel:
 		_leave_line(u)
+	if u.order == Entity.Order.BUILD:
+		construction.release(u, "reassigned")
 	combat.cancel_windup(u)
 	u.order = Entity.Order.IDLE
 	u.target_id = -1
@@ -824,46 +836,10 @@ func _update_mutate(u: Entity) -> void:
 	_event("mutated", {"from_id": u.id, "to_id": out.id, "mutation": m.id})
 
 
-## Worker walks to the site, pays and lays the foundation on arrival, then
-## stays to construct it; HP grows with progress (WC3 style). If the worker
-## is pulled away the site waits unfinished until a worker resumes it.
+## Walk to the site, lay the foundation or join it, then build in a slot.
+## Rules in construction.gd.
 func _update_build(u: Entity) -> void:
-	if u.target_id < 0:
-		var def: GameData.BuildingDef = data.buildings[u.build_type]
-		if Fixed.dist(u.position, u.target_pos) > u.radius + def.radius:
-			u.position = Fixed.step_toward(u.position, u.target_pos, u.speed)
-			return
-		var reason := _build_order_error(u, u.build_type, u.target_pos)
-		if reason.is_empty() and not _can_afford(u.owner, def.cost):
-			reason = "not enough resources"
-		if not reason.is_empty():
-			_reject_unit(u, reason)
-			_clear_order(u)
-			return
-		_pay(u.owner, def.cost)
-		var site := spawn_building(u.build_type, u.owner, u.target_pos, true)
-		u.target_id = site.id
-		_event("construction_started", {"id": site.id, "builder": u.id, "building": site.type_id})
-		return
-
-	var b := get_entity(u.target_id)
-	if b == null or not b.constructing:
-		_clear_order(u)
-		return
-	if not _approach(u, b):
-		return
-	var max_hp: int = data.buildings[b.type_id].hp
-	var start_hp := maxi(1, max_hp * BUILD_START_HP_PERCENT / 100)
-	b.build_progress += 1
-	# Recomputed from progress rather than incremented, so rounding never drifts.
-	b.hp = start_hp + (max_hp - start_hp) * b.build_progress / b.build_total
-	if b.build_progress >= b.build_total:
-		b.constructing = false
-		b.hp = max_hp
-		_event("construction_finished", {"id": b.id, "building": b.type_id, "player": b.owner})
-		if _is_entrance(b):
-			_auto_link(b)
-		_clear_order(u)
+	construction.update_worker(u)
 
 
 func _update_production(b: Entity) -> void:
