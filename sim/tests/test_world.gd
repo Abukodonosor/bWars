@@ -81,6 +81,14 @@ func test_depleted_node_is_removed() -> void:
 	check_eq(w.get_entity(id).order, Entity.Order.IDLE, "worker idles when node is gone")
 
 
+func test_resource_node_remembers_its_starting_amount() -> void:
+	var w := H.make_world(1)
+	var node := w.spawn_resource("minerals", 2000, H.at(3, 3))
+	check_eq(node.resource_max, 2000, "max is the spawn amount")
+	node.resource_amount -= 550
+	check_eq(node.resource_max, 2000, "max stays as the node is mined")
+
+
 func test_gather_respects_resource_list() -> void:
 	var w := H.make_world(1)
 	w.data.units["ant_worker"].gather_resources.assign(["food"])

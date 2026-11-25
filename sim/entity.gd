@@ -123,6 +123,8 @@ var mutating := false
 # Resource node
 var resource_kind: String = ""
 var resource_amount: int = 0
+## Amount the node started with (for "1450 / 2000" and depletion visuals).
+var resource_max: int = 0
 
 # Abilities and micro (sim/abilities.gd, sim/micro_orders.gd)
 ## CAST order: the ability being cast (target_id / target_pos hold its target).
@@ -157,6 +159,7 @@ func hash_into(h: StateHash) -> void:
 	h.add_int(1 if mutating else 0)
 	h.add_str(resource_kind)
 	h.add_int(resource_amount)
+	h.add_int(resource_max)
 	h.add_int(attack_target)
 	h.add_int(attack_cooldown)
 	h.add_int(windup_timer)
