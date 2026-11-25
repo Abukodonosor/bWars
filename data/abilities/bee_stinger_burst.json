@@ -22,5 +22,6 @@
       "duration": 3,
       "affects": "enemy"
     }
-  ]
+  ],
+  "tooltip": "Area damage around the caster."
 }

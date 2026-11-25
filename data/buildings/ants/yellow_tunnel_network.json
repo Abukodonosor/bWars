@@ -34,5 +34,7 @@
       3
     ],
     "blocks_pathing": true
-  }
+  },
+  "description": "Yellow Ants' fast tunnels; also turns a Worker Ant into a Runner.",
+  "tooltip": "Yellow Ants only: fast tunnels plus Runner raiders."
 }

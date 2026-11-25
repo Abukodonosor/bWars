@@ -28,5 +28,6 @@
       "delay": 8,
       "min_level": 3
     }
-  ]
+  ],
+  "tooltip": "Free Broodlings to soak hits."
 }

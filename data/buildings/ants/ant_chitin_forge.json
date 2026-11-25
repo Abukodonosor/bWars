@@ -30,5 +30,7 @@
       4
     ],
     "blocks_pathing": true
-  }
+  },
+  "description": "Mutation building: a Worker Ant that walks in comes out as a Soldier Ant.",
+  "tooltip": "Your first army building; needs two workers to build."
 }

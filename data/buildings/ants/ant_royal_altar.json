@@ -32,5 +32,7 @@
       4
     ],
     "blocks_pathing": true
-  }
+  },
+  "description": "Summons and revives the Queen Ant, the colony's hero.",
+  "tooltip": "Build early: a hero gains levels the longer she fights."
 }

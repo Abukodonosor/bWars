@@ -41,5 +41,7 @@
     "layer": "ground",
     "can_be_pushed": true,
     "blocks_pathing": false
-  }
+  },
+  "description": "Red Ants' spitter: shorter range than the Spitter but a wider splash, and its venom keeps burning after the hit.",
+  "tooltip": "Good against swarms of light units; weak when caught in melee."
 }

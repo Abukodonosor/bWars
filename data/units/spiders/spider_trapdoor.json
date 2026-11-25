@@ -42,5 +42,7 @@
     "layer": "ground",
     "can_be_pushed": true,
     "blocks_pathing": false
-  }
+  },
+  "description": "Ambusher that burrows out of sight and strikes harder from hiding; deals bonus damage to ranged units.",
+  "tooltip": "Good against Spitters and other ranged units; weak to detection and armored melee."
 }

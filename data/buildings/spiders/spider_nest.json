@@ -32,5 +32,7 @@
       5
     ],
     "blocks_pathing": true
-  }
+  },
+  "description": "The spiders' main lair: trains Spiderlings, takes in resources and provides supply.",
+  "tooltip": "Losing every Nest loses the game."
 }

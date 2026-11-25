@@ -20,5 +20,6 @@
       "duration": 1.5,
       "affects": "enemy"
     }
-  ]
+  ],
+  "tooltip": "Stuns every enemy around her."
 }

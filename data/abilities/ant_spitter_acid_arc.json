@@ -23,5 +23,6 @@
       "duration": 6,
       "affects": "enemy"
     }
-  ]
+  ],
+  "tooltip": "Strips armor before your melee hits."
 }

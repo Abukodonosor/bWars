@@ -22,5 +22,6 @@
       "add_per_level": 0.5,
       "affects": "ally"
     }
-  ]
+  ],
+  "tooltip": "Keep your brood close to the Queen."
 }
