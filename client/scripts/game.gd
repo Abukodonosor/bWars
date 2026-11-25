@@ -34,6 +34,13 @@ const MapData = preload("res://sim/map_data.gd")
 const MapSetup = preload("res://sim/map_setup.gd")
 const Settings = preload("res://scripts/settings.gd")
 const ResourceInfo = preload("res://scripts/resource_info.gd")
+const HoverFeedback = preload("res://scripts/hover_feedback.gd")
+const TargetRings = preload("res://scripts/target_rings.gd")
+const IdleWorkers = preload("res://scripts/idle_workers.gd")
+## Seconds between "Worker idle" notices (they are a nudge, not a nag).
+const IDLE_NOTICE_GAP := 10.0
+const HoverInfo = preload("res://scripts/hover_info.gd")
+const InputMode = preload("res://scripts/ui/input_mode.gd")
 const MinimapTerrain = preload("res://editor/map/minimap.gd")
 # Map rendering, sandbox setup and the placeholder AI come from the editor
 # (Agent E) so the editor's playtest and the game stay identical. The AI is
@@ -88,11 +95,20 @@ var tick_seconds := GameSpeed.tick_seconds(GameSpeed.DEFAULT)
 var map: MapData
 var ai: SkirmishAI
 var terrain: Node3D
-## "" or the command card action waiting for a target click
-## ("move", "attack", "gather", "mutate").
-var targeting := ""
+## What the next left click does (ui/input_mode.gd); every button and
+## hotkey sets it, Esc / right-click cancels. The names below are read-only
+## views of it for the click code and tests.
+var input_mode := InputMode.new()
+## Card targeting waiting for a click: "" | "move" | "attack" | "patrol" |
+## "gather" | "mutate" | "rally" ("" while a spell is armed: ability_input).
+var targeting: String:
+	get:
+		var t := input_mode.targeting_name()
+		return "" if t == "ability" or t == "heal" else t
 ## Mutation id picked on the card while targeting == "mutate".
-var targeting_arg := ""
+var targeting_arg: String:
+	get:
+		return input_mode.arg
 ## Rally points: own building id -> {"at": Vector3, "target": entity id or -1}.
 ## Kept in the client and sent as ordinary Commands when a unit appears: a
 ## rally on a resource node puts new workers straight to work (SC2).
@@ -101,7 +117,9 @@ var rally := {}
 ## unit that comes out is selected again unless the player moved on.
 var _reselect_on_exit := {}
 ## Building type being placed with the ghost, or "".
-var placing := ""
+var placing: String:
+	get:
+		return input_mode.placing()
 ## Species per player ("" = base faction); picks species-only buildings.
 var species: Array[String] = ["", ""]
 
@@ -114,6 +132,20 @@ var _dragging := false
 var _settings: RefCounted
 ## Node id -> resource kind, for the depletion notice once a node is gone.
 var _node_kinds := {}
+## Hover ring, plate, context cursor, Shift details and range rings.
+var hover: Node3D
+## Pooled order / target rings.
+var target_rings: Node3D
+## Idle-worker button state: the last one picked (cycling), busy workers at
+## the last check (to spot one that just finished), notice throttle.
+var _idle_last := -1
+var _idle_busy := {}
+var _idle_check := 0.0
+var _idle_notice_at := -100.0
+var _idle_key_time := -1.0
+## Map creep camp level per creep entity id.
+var _creep_levels := {}
+var _hovered: Entity = null
 var _last_hover_pos := Vector2(-1, -1)
 ## Last pointer position from motion events (also right under --headless,
 ## where the viewport has no OS pointer to ask).
@@ -171,6 +203,18 @@ func _ready() -> void:
 	for e in world.entities():
 		if e.kind == Entity.Kind.RESOURCE:
 			_node_kinds[e.id] = e.resource_kind
+	target_rings = TargetRings.new()
+	target_rings.name = "TargetRings"
+	target_rings.world = world
+	target_rings.views = views
+	add_child(target_rings)
+	hover = HoverFeedback.new()
+	hover.name = "HoverFeedback"
+	hover.world = world
+	hover.views = views
+	hover.local_player = LOCAL_PLAYER
+	hover.creep_levels = _creep_levels
+	add_child(hover)
 	_settings = Settings.load_settings()
 	camera_rig.apply_settings(_settings)
 	hud.setup(world, LOCAL_PLAYER, views, camera_rig)
@@ -193,7 +237,10 @@ func _ready() -> void:
 		_issue(AbilityOrders.learn(world, LOCAL_PLAYER, hud.ability_bar.shown_unit(), ab)))
 	hud.ability_bar.autocast_pressed.connect(func(ab: String) -> void:
 		_issue(AbilityOrders.toggle_autocast(world, LOCAL_PLAYER, selection.active_ids(), ab)))
-	hud.hero_panel.hero_selected.connect(_select_hero)
+	hud.hero_panel.hero_selected.connect(func(id: int, _double: bool) -> void: _select_hero(id, true))
+	input_mode.changed.connect(_on_mode_changed)
+	hud.idle_button.select_next.connect(select_next_idle_worker)
+	hud.idle_button.select_all.connect(select_all_idle_workers)
 	hud.hero_panel.revive_requested.connect(func(t: String) -> void:
 		var cmds := AbilityOrders.revive(world, LOCAL_PLAYER, t)
 		if cmds.is_empty():
@@ -263,6 +310,12 @@ func _setup_map_match(data: GameData, path: String) -> String:
 	for e: String in res["errors"]:
 		push_warning("map: %s" % e)
 	_link_map_tunnels(res["entity_ids"])
+	var camp_level := {}
+	for c in map.creep_camps:
+		camp_level[c["id"]] = int(c.get("level", 1))
+	for u in map.units:
+		if u.has("camp") and res["entity_ids"].has(u["id"]):
+			_creep_levels[int(res["entity_ids"][u["id"]])] = camp_level.get(u["camp"], 1)
 	if bool(opts["sandbox"]):
 		Playtest.add_sandbox_buildings(world, map, factions)
 	var size := map.world_size()
@@ -339,18 +392,27 @@ func _process(delta: float) -> void:
 			break
 	_accumulator = minf(_accumulator, tick_seconds * MAX_BACKLOG_TICKS)
 	selection.prune()
-	# Letters are unit commands (A attack, S stop) while units are selected;
-	# otherwise WASD pans like the arrows.
-	camera_rig.letter_keys_pan = not selection.is_commandable()
 	camera_rig.selection_dragging = _dragging
 	if _dragging:
 		# The camera can scroll under a held box; keep its start corner pinned.
 		_update_drag_rect(get_viewport().get_mouse_position())
 	views.sync(_accumulator / tick_seconds, selection.ids)
+	target_rings.show_attack_targets(selection.ids)
+	_idle_check -= delta
+	if _idle_check <= 0.0:
+		_idle_check = 0.25
+		_update_idle_workers()
 	_update_hover()
-	order_lines.selected = selection.ids
+	# Shift over an own unit shows its orders as if it were selected.
+	if hover.shift and hover.kind == HoverInfo.Kind.FRIENDLY and _hovered != null and _hovered.is_unit() \
+			and not selection.ids.has(_hovered.id):
+		var with_hovered: Array[int] = selection.ids.duplicate()
+		with_hovered.append(_hovered.id)
+		order_lines.selected = with_hovered
+	else:
+		order_lines.selected = selection.ids
 	if not placing.is_empty():
-		_update_ghost(get_viewport().get_mouse_position())
+		_update_ghost(_pointer)
 
 
 ## Changes how fast game time runs (not what happens: the sim tick is fixed),
@@ -482,12 +544,28 @@ func _step_sim() -> void:
 ## Entity under the cursor for resource tooltips (re-picked when it moves).
 func _update_hover() -> void:
 	var p := _pointer
-	if p == _last_hover_pos and Engine.get_process_frames() % 10 != 0:
-		return
-	_last_hover_pos = p
-	var e: Entity = null if hud.is_over_hud(p) else _entity_at(p)
+	if p != _last_hover_pos or Engine.get_process_frames() % 10 == 0:
+		_last_hover_pos = p
+		_hovered = null if hud.is_over_hud(p) else _entity_at(p)
+	if _hovered != null and not _hovered.alive:
+		_hovered = null
+	var e := _hovered
 	hud.health_bars.hovered = e.id if e != null else -1
 	hud.health_bars.hover_pos = p
+	var units := selection.is_commandable()
+	var workers := false
+	var can_attack := false
+	if units:
+		for id in selection.active_ids():
+			var u := world.get_entity(id)
+			if u == null or not u.is_unit() or u.owner != LOCAL_PLAYER:
+				continue
+			workers = workers or world.data.units[u.type_id].gather_amount > 0
+			can_attack = can_attack or (e != null and world.can_attack(u, e))
+	hover.update(e, Input.is_key_pressed(KEY_SHIFT), units, workers, can_attack, targeting,
+		ability_input.is_active(), not placing.is_empty(), get_process_delta_time())
+	hud.health_bars.hover_color = hover.color
+	hud.health_bars.hover_details = hover.details
 
 
 # --- World input ---
@@ -585,6 +663,15 @@ func _handle_key(k: InputEventKey) -> bool:
 	if code == KEY_TAB:
 		selection.cycle_subgroup(k.shift_pressed)
 		return true
+	if code == KEY_F8:
+		# A second press soon after (or Shift) takes all idle workers.
+		var now := Time.get_ticks_msec() / 1000.0
+		if k.shift_pressed or now - _idle_key_time < GROUP_DOUBLE_TAP:
+			select_all_idle_workers()
+		else:
+			select_next_idle_worker()
+		_idle_key_time = now
+		return true
 	# Help is F12: F9 is the collision debug overlay, F10 the FPS overlay.
 	if code == KEY_F12:
 		hud.help_panel.toggle()
@@ -640,7 +727,7 @@ func _smart_command(target: Entity, ground: Variant, shift := false) -> void:
 	if not selection.is_commandable():
 		_set_rally(ground, target)
 		return
-	_issue(Orders.smart(world, LOCAL_PLAYER, selection.ids, target, _fp3(ground), shift), ground)
+	_issue(Orders.smart(world, LOCAL_PLAYER, selection.ids, target, _fp3(ground), shift), ground, target)
 
 
 ## Mutation button on a building's card: the nearest suitable worker of the
@@ -674,7 +761,7 @@ func _mutate_from_building(mutation_id: String) -> void:
 	if not why.is_empty():
 		hud.show_error(why)
 		return
-	_issue(Orders.mutate_at(world, LOCAL_PLAYER, [best.id] as Array[int], mutation_id, building), _ground_under(building))
+	_issue(Orders.mutate_at(world, LOCAL_PLAYER, [best.id] as Array[int], mutation_id, building), _ground_under(building), building)
 	hud.show_message("%s walks into the %s" % [world.data.units[m.from_unit].name, world.data.buildings[m.building].name], 2.0)
 
 
@@ -687,7 +774,7 @@ func _set_rally(at: Vector3, target: Entity = null) -> void:
 			rally[id] = {"at": at, "target": target.id if target != null else -1}
 			set_any = true
 	if set_any:
-		_spawn_order_marker(at, Color("ffcf5a"))
+		target_rings.on_ground(at, Color("ffcf5a"))
 		var on_node := target != null and target.kind == Entity.Kind.RESOURCE
 		hud.show_message("Rally point set%s" % (": new workers gather there" if on_node else ""), 1.5)
 
@@ -716,31 +803,39 @@ func _on_card_action(action: String, arg: String) -> void:
 		"building_mutate":
 			_mutate_from_building(arg)
 		"mutate":
-			# WC3 style: pick the mutation, then click the building to enter.
+			# WC3 style: pick the mutation, then click the building to enter
+			# (the buildings that offer it are highlighted).
 			_cancel_targeting()
-			targeting = "mutate"
-			targeting_arg = arg
 			var m: GameData.MutationDef = world.data.mutations[arg]
+			input_mode.enter(InputMode.Mode.MUTATE_PICK, arg, world.data.units[m.to_unit].name)
 			hud.set_targeting("Mutate into %s: left-click your %s   (right-click or Esc cancels)" % [
 				world.data.units[m.to_unit].name, world.data.buildings[m.building].name])
-			Input.set_default_cursor_shape(Input.CURSOR_CROSS)
+		"rally":
+			_cancel_targeting()
+			input_mode.enter(InputMode.Mode.RALLY_SET)
+			hud.set_targeting("Rally: left-click where new units should go   (right-click or Esc cancels)")
 		"train":
 			_issue(Orders.train(world, LOCAL_PLAYER, selection.active_ids(), arg))
 		"burrow", "unburrow":
 			_issue(Orders.burrow(world, LOCAL_PLAYER, selection.ids, action == "burrow"))
 		"build":
 			_cancel_targeting()
-			placing = arg
 			var def: GameData.BuildingDef = world.data.buildings[arg]
+			# Cost first, with a clear reason, before any ghost appears.
+			var short: String = hud.command_card.shortfall_text(def.cost)
+			if not short.is_empty():
+				hud.show_error("%s: %s" % [def.name, short])
+				return
+			input_mode.enter(InputMode.Mode.BUILD_PLACE, arg, def.name)
 			ghost.show_for(arg, Fixed.to_float(def.radius))
 			hud.set_targeting("Place %s: left-click   (Shift keeps placing, right-click or Esc cancels)" % def.name)
 		"move", "gather", "attack", "patrol":
 			_cancel_targeting()
-			targeting = action
+			input_mode.enter({"move": InputMode.Mode.MOVE, "gather": InputMode.Mode.GATHER_PICK,
+				"attack": InputMode.Mode.ATTACK_MOVE, "patrol": InputMode.Mode.PATROL}[action])
 			var what: String = {"gather": "resource node", "attack": "enemy or point"}.get(action, "point")
 			hud.set_targeting("%s: left-click a %s   (Shift queues, right-click or Esc cancels)" % [
 				"Attack" if action == "attack" else action.capitalize(), what])
-			Input.set_default_cursor_shape(Input.CURSOR_CROSS)
 
 
 func _resolve_target(target: Entity, ground: Variant, shift := false) -> void:
@@ -752,18 +847,20 @@ func _resolve_target(target: Entity, ground: Variant, shift := false) -> void:
 		"attack":
 			var hit := Orders.attack(world, LOCAL_PLAYER, selection.ids, target, shift)
 			if not hit.is_empty():
-				_issue(hit, _ground_under(target))
+				_issue(hit, _ground_under(target), target)
 			else:
 				_issue(Orders.attack_move(world, LOCAL_PLAYER, selection.ids, _fp3(ground), shift), ground)
 		"patrol":
 			_issue(Orders.patrol(world, LOCAL_PLAYER, selection.ids, _fp3(ground), shift), ground)
+		"rally":
+			_set_rally(_ground_under(target) if target != null else ground, target)
 		"gather":
 			var cmds := Orders.gather(world, LOCAL_PLAYER, selection.ids, target, shift)
 			if cmds.is_empty():
 				# WC3 keeps the cursor armed after an invalid target.
 				hud.show_error("Must target a resource node")
 				return
-			_issue(cmds, _ground_under(target))
+			_issue(cmds, _ground_under(target), target)
 		"mutate":
 			var m: GameData.MutationDef = world.data.mutations[targeting_arg]
 			var cmds := Orders.mutate_at(world, LOCAL_PLAYER, selection.active_ids(), targeting_arg, target, shift)
@@ -775,7 +872,7 @@ func _resolve_target(target: Entity, ground: Variant, shift := false) -> void:
 				# The sim would refuse at the door; say so now, in red.
 				hud.show_error(why)
 				return
-			_issue(cmds, _ground_under(target))
+			_issue(cmds, _ground_under(target), target)
 	# SC2: holding shift keeps the targeting cursor for the next waypoint.
 	if not shift:
 		_cancel_targeting()
@@ -815,54 +912,53 @@ func _update_ghost(screen_pos: Vector2) -> void:
 	ghost.update(site, Placement.check(world, LOCAL_PLAYER, placing, ground).is_empty())
 
 
+## The armed mode is always visible: its card button lights up, a label
+## follows the cursor, mutation targets glow.
+func _on_mode_changed(_mode: int, _arg: String) -> void:
+	hud.command_card.active_action = input_mode.button_action()
+	hud.command_card.refresh()
+	hud.health_bars.mode_label = input_mode.label()
+	views.highlight_ids = _mutation_targets() if input_mode.mode == InputMode.Mode.MUTATE_PICK else ([] as Array[int])
+	views.highlight_color = HoverInfo.FRIEND_COLOR
+
+
+## Own finished buildings that offer the armed mutation.
+func _mutation_targets() -> Array[int]:
+	var out: Array[int] = []
+	var m: GameData.MutationDef = world.data.mutations.get(input_mode.arg)
+	if m == null:
+		return out
+	for e in world.entities():
+		if e.kind == Entity.Kind.BUILDING and e.owner == LOCAL_PLAYER and e.type_id == m.building and not e.constructing:
+			out.append(e.id)
+	return out
+
+
 func _cancel_targeting() -> void:
-	targeting = ""
-	targeting_arg = ""
-	placing = ""
+	input_mode.cancel()
 	if ability_input != null:
 		ability_input.cancel()
 	if ghost != null:
 		ghost.hide_ghost()
 	hud.set_targeting("")
-	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
 
-func _issue(cmds: Array[Command], ground: Variant = null) -> void:
+## Sends the commands and shows where they went (target_rings.gd): on a
+## target a ring shrinks onto it (enemy red, friendly green, resource
+## yellow), on the ground one expands (move green, attack-move red).
+func _issue(cmds: Array[Command], ground: Variant = null, target: Entity = null) -> void:
 	for c in cmds:
 		world.issue(c)
-	if not cmds.is_empty() and ground != null:
-		var hostile := cmds.any(func(c: Command) -> bool:
-			return c.type == Command.Type.ATTACK or c.type == Command.Type.ATTACK_MOVE)
-		_spawn_order_marker(ground, ATTACK_COLOR if hostile else MOVE_COLOR)
-
-
-## Brief expanding ring where an order was given (WC3/SC2 click feedback):
-## green for move/gather/build, red for attack. Drawn over the terrain so a
-## hill never hides it.
-func _spawn_order_marker(at: Vector3, color: Color = MOVE_COLOR) -> void:
-	var marker := MeshInstance3D.new()
-	marker.name = "OrderMarker"
-	# Sibling names must be unique, so later rings get auto names: tag them.
-	marker.add_to_group(&"order_markers")
-	var torus := TorusMesh.new()
-	torus.inner_radius = 0.5
-	torus.outer_radius = 0.62
-	marker.mesh = torus
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.no_depth_test = true
-	marker.material_override = mat
-	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	marker.set_meta("color", color)
-	marker.position = at + Vector3(0, 0.08, 0)
-	marker.scale = Vector3(0.4, 0.15, 0.4)
-	add_child(marker)
-	var tw := create_tween().set_parallel()
-	tw.tween_property(marker, "scale", Vector3(1.8, 0.15, 1.8), 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tw.tween_property(mat, "albedo_color:a", 0.0, 0.5).set_ease(Tween.EASE_IN)
-	tw.chain().tween_callback(marker.queue_free)
+	if cmds.is_empty():
+		return
+	var hostile := cmds.any(func(c: Command) -> bool:
+		return c.type == Command.Type.ATTACK or c.type == Command.Type.ATTACK_MOVE)
+	if target != null:
+		var col := TargetRings.ENEMY if hostile else (TargetRings.RESOURCE if target.kind == Entity.Kind.RESOURCE
+			else TargetRings.FRIEND)
+		target_rings.on_target(target, col)
+	elif ground != null:
+		target_rings.on_ground(ground, ATTACK_COLOR if hostile else MOVE_COLOR)
 
 
 # --- Abilities and heroes ---
@@ -886,8 +982,11 @@ func _on_ability_pressed(ability_id: String) -> void:
 	var res := ability_input.begin(ability_id, selection.active_ids(), get_viewport().get_mouse_position())
 	_issue(res["commands"])
 	if not str(res["hint"]).is_empty():
+		# Needs a target: healing spells pick a friend, others anything.
+		var a: GameData.AbilityDef = world.data.abilities[ability_id]
+		var heals := a.effects.any(func(f) -> bool: return f.type == "heal")
+		input_mode.enter(InputMode.Mode.HEAL_TARGET if heals else InputMode.Mode.ABILITY_TARGET, ability_id, a.name)
 		hud.set_targeting(res["hint"])
-		Input.set_default_cursor_shape(Input.CURSOR_CROSS)
 
 
 func _resolve_ability(target: Entity, ground: Variant, shift: bool) -> void:
@@ -895,7 +994,17 @@ func _resolve_ability(target: Entity, ground: Variant, shift: bool) -> void:
 	if cmds.is_empty():
 		hud.show_message("Invalid target")
 		return
-	_issue(cmds, ground)
+	for c in cmds:
+		world.issue(c)
+	# The area preview collapses onto the target, in the spell's colour.
+	var a: GameData.AbilityDef = world.data.abilities.get(input_mode.arg)
+	if a != null:
+		var col: Color = hud.ability_bar._color_for(a)
+		var area := Fixed.to_float(a.radius)
+		if target != null:
+			target_rings.on_target(target, col, area)
+		elif ground != null:
+			target_rings.on_point(ground, maxf(area, 1.5), 0.4, col)
 	if not ability_input.is_active():
 		_cancel_targeting()
 
@@ -905,8 +1014,52 @@ func _select_hero(id: int, focus: bool) -> void:
 	if e == null:
 		return
 	selection.click(e, false)
+	# Clicking an avatar selects and centres on the hero (user rule); F-keys
+	# centre on a second press.
 	if focus:
 		_focus_on_selection()
+
+
+## Button count, and a throttled "Worker idle" notice with a minimap ping
+## when a worker has just finished a task.
+func _update_idle_workers() -> void:
+	var idle := IdleWorkers.list(world, LOCAL_PLAYER)
+	var worker_type := "ant_worker"
+	if not idle.is_empty():
+		worker_type = world.get_entity(idle[0]).type_id
+	hud.idle_button.set_count(idle.size(), worker_type)
+	var fresh := IdleWorkers.newly_idle(idle, _idle_busy)
+	var now := Time.get_ticks_msec() / 1000.0
+	if not fresh.is_empty() and now - _idle_notice_at >= IDLE_NOTICE_GAP and not world.game_over:
+		_idle_notice_at = now
+		hud.show_message("Worker idle", 2.5)
+		hud.minimap.ping(_ground_under(world.get_entity(fresh[0])), Color("ffd34a"))
+	_idle_busy.clear()
+	for e in world.entities():
+		if e.owner == LOCAL_PLAYER and e.is_unit() and not IdleWorkers.is_idle(world, e, LOCAL_PLAYER):
+			_idle_busy[e.id] = true
+
+
+## Selects the next idle worker (wrapping) and centres the camera on it.
+func select_next_idle_worker() -> void:
+	var idle := IdleWorkers.list(world, LOCAL_PLAYER)
+	var id := IdleWorkers.next_after(idle, _idle_last)
+	if id < 0:
+		return
+	_idle_last = id
+	selection.click(world.get_entity(id), false)
+	camera_rig.focus(_ground_under(world.get_entity(id)))
+
+
+func select_all_idle_workers() -> void:
+	var idle := IdleWorkers.list(world, LOCAL_PLAYER)
+	if idle.is_empty():
+		return
+	var ents: Array[Entity] = []
+	for id in idle:
+		ents.append(world.get_entity(id))
+	selection.box(ents, false)
+	_focus_on_selection()
 
 
 ## A node ran out: tell the player if it was theirs to mine (their workers
@@ -938,6 +1091,7 @@ func _on_node_depleted(id: int) -> void:
 
 func _back_to_menu() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	hover.reset_cursor()
 	if ResourceLoader.exists(MENU_SCENE):
 		get_tree().change_scene_to_file(MENU_SCENE)
 
@@ -972,7 +1126,8 @@ func _notification(what: int) -> void:
 # --- HUD callbacks ---
 
 func _on_selection_changed() -> void:
-	if (not targeting.is_empty() or not placing.is_empty()) and not selection.is_commandable():
+	# Rally is a building's mode; everything else needs units to order.
+	if not input_mode.is_normal() and input_mode.mode != InputMode.Mode.RALLY_SET and not selection.is_commandable():
 		_cancel_targeting()
 	hud.set_selection(selection.ids, selection.active_ids())
 
