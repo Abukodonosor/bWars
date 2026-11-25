@@ -18,6 +18,9 @@ const SUITES := [
 	preload("test_balance.gd"),
 	preload("test_map.gd"),
 	preload("test_terrain.gd"),
+	preload("test_heroes.gd"),
+	preload("test_abilities.gd"),
+	preload("test_micro.gd"),
 ]
 
 

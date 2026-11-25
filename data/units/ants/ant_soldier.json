@@ -27,5 +27,7 @@
   },
   "build_time": 0,
   "supply": 1,
-  "abilities": []
+  "abilities": [
+    "ant_soldier_charge"
+  ]
 }

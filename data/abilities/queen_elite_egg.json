@@ -1,0 +1,24 @@
+{
+  "id": "queen_elite_egg",
+  "name": "Elite Egg",
+  "description": "Unlocked at level 8: a great royal egg that hatches into a Major Ant.",
+  "kind": "target",
+  "target": "point",
+  "range": 4.0,
+  "cast_time": 0.5,
+  "cooldown": 60,
+  "mana": 140,
+  "cost": {
+    "food": 80,
+    "minerals": 60
+  },
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "spawn_eggs",
+      "unit": "ant_major",
+      "count": 1,
+      "delay": 12
+    }
+  ]
+}

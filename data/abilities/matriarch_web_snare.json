@@ -23,5 +23,6 @@
       "affects": "enemy",
       "duration_per_level": 1
     }
-  ]
+  ],
+  "cast_time": 0.3
 }

@@ -1,0 +1,76 @@
+{
+  "id": "hero_test_hunter",
+  "name": "Test Hunter",
+  "faction": "ants",
+  "cost": {
+    "food": 100,
+    "minerals": 200
+  },
+  "build_time": 10,
+  "supply": 4,
+  "max_level": 10,
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "base_stats": {
+    "hp": 100,
+    "mana": 0,
+    "armor": 0,
+    "speed": 3.0,
+    "attack": {
+      "dmg": 5,
+      "range": 1.0,
+      "cooldown": 1.0
+    }
+  },
+  "per_level": {
+    "speed": 0.2
+  },
+  "abilities": [
+    "test_lay_eggs",
+    "test_nuke",
+    "test_heal",
+    "test_ult"
+  ],
+  "aura": "test_aura",
+  "xp": {
+    "table": [
+      100,
+      250,
+      450,
+      700,
+      1000,
+      1400,
+      1900,
+      2500,
+      3200
+    ],
+    "radius": 10,
+    "unit_base": 20,
+    "unit_per_tier": 10,
+    "hero_per_level": 100,
+    "creep_percent": 150,
+    "level_falloff_percent": 20,
+    "min_percent": 30
+  },
+  "revive": {
+    "cost_percent": 50,
+    "cost_per_level_percent": 10,
+    "time": 5,
+    "time_per_level": 1
+  },
+  "attributes": {
+    "primary": "agi",
+    "str": {
+      "base": 20,
+      "per_level": 2.0
+    },
+    "agi": {
+      "base": 10,
+      "per_level": 2.5
+    },
+    "int": {
+      "base": 10,
+      "per_level": 1.0
+    }
+  }
+}

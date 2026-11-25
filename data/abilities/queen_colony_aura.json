@@ -1,6 +1,7 @@
 {
   "id": "queen_colony_aura",
-  "name": "Colony Aura",
+  "name": "Brood Aura",
+  "description": "Nearby brood fight harder and mend faster: allies attack faster and regenerate HP.",
   "kind": "aura",
   "radius": 8.0,
   "cooldown": 0,
@@ -9,10 +10,17 @@
   "effects": [
     {
       "type": "stat_mod",
-      "stat": "armor",
-      "add": 1,
-      "affects": "ally",
-      "add_per_level": 1
+      "stat": "attack_speed",
+      "mul": 1.1,
+      "mul_per_level": 0.05,
+      "affects": "ally"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 1.0,
+      "add_per_level": 0.5,
+      "affects": "ally"
     }
   ]
 }

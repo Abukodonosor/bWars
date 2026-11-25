@@ -1,0 +1,35 @@
+{
+  "id": "ant_soldier_charge",
+  "name": "Charge",
+  "description": "Rushes an enemy, slamming it: damage, a short stun and a shove back.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy",
+    "ground"
+  ],
+  "range": 6.0,
+  "cooldown": 16,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dash"
+    },
+    {
+      "type": "damage",
+      "amount": 25,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 0.75,
+      "affects": "enemy"
+    },
+    {
+      "type": "knockback",
+      "distance": 1.5,
+      "affects": "enemy"
+    }
+  ]
+}

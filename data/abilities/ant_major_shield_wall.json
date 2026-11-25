@@ -1,0 +1,25 @@
+{
+  "id": "ant_major_shield_wall",
+  "name": "Shield Wall",
+  "description": "Toggle. Plates lock together: +3 armor while on, but the Major moves at 60% speed.",
+  "kind": "target",
+  "target": "self",
+  "toggle": true,
+  "cooldown": 2,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 3,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.6,
+      "affects": "self"
+    }
+  ]
+}

@@ -14,6 +14,16 @@
     "tier": { "$ref": "common.schema.json#/$defs/tier" },
     "hp": { "$ref": "common.schema.json#/$defs/positive_int" },
     "mana": { "$ref": "common.schema.json#/$defs/non_negative_int" },
+    "mana_regen": { "description": "Mana per second.", "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "hp_regen": { "description": "HP per second.", "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "level": {
+      "description": "Level for hero XP falloff (creep camps set it). Default: tier.",
+      "type": "integer", "minimum": 1, "maximum": 20
+    },
+    "xp": {
+      "description": "XP a hero earns for killing this unit. Default: from the hero's xp rules and this unit's tier.",
+      "$ref": "common.schema.json#/$defs/non_negative_int"
+    },
     "armor": { "$ref": "common.schema.json#/$defs/non_negative_number" },
     "armor_type": { "$ref": "common.schema.json#/$defs/armor_type" },
     "speed": {

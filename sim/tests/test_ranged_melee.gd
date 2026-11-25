@@ -232,6 +232,9 @@ func test_splash_hits_nearby_enemies_only() -> void:
 	var ud: GameData.UnitDef = w.data.units["ant_spitter"]
 	ud.splash_radius = Fixed.from_float(1.5)
 	ud.attack_targets = ["ground"]
+	# The flyer is only a splash bystander; it overlaps the friendly worker and
+	# would otherwise (rightly) bite it and add its own damaged event.
+	w.data.units["ant_flyer"].attack_damage = 0
 	var s := w.spawn_unit("ant_spitter", 0, H.at(30, 30))
 	var primary := _hold(w.spawn_unit("ant_worker", 1, H.at(34, 30)))
 	var near := _hold(w.spawn_unit("ant_worker", 1, H.at(34, 31.5)))

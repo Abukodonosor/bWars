@@ -28,5 +28,7 @@
   },
   "build_time": 0,
   "supply": 2,
-  "abilities": []
+  "abilities": [
+    "ant_major_shield_wall"
+  ]
 }
