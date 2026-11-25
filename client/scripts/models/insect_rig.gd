@@ -22,6 +22,7 @@
 extends Node3D
 
 const Mat := preload("res://scripts/models/chitin_materials.gd")
+const Anims := preload("res://scripts/models/attack_anims.gd")
 
 ## Ground speed in world units/s. Written every frame when auto_speed is on.
 @export var move_speed := 0.0
@@ -36,7 +37,9 @@ const Mat := preload("res://scripts/models/chitin_materials.gd")
 @export var swing_amp := 0.42
 @export var lift_amp := 0.38
 
-## Attack styles: "bite" | "fang" | "spray" | "spit" | "sting".
+## This unit's attack animation (attack_anims.gd), set from its SPEC.
+var attack_anim := ""
+## Kept for older callers; the animation id decides the motion now.
 var melee_style := "bite"
 var ranged_style := "spray"
 var default_kind := "melee"
@@ -81,8 +84,13 @@ var _ground_delta: Variant = null
 var _windup := 0.0
 var _windup_target := 0.0
 var _windup_kind := "melee"
-var _strike := 0.0
+var _strike := 0.0              ## 1 while a strike/recovery plays, else 0
 var _strike_kind := "melee"
+var _strike_t := -1.0           ## seconds since the damage frame (-1 = none)
+var _cast := 0.0                ## channel amount for play_cast (0..1)
+var _cast_target := 0.0
+var _cast_release := -1.0       ## seconds since the cast released
+var _ap = Anims.AttackPose.new()
 var _hit := 0.0
 var _hit_dir := Vector3.ZERO
 var _flash := 0.0
@@ -162,7 +170,37 @@ func set_windup(amount: float, kind := "") -> void:
 func strike(kind := "") -> void:
 	_strike_kind = kind if kind != "" else (_windup_kind if _windup > 0.2 else default_kind)
 	_strike = 1.0
+	_strike_t = 0.0
 	_windup_target = 0.0
+
+
+## Hook for the client: "windup" holds the wind-up, "strike" plays the hit
+## on the damage frame (then recovers), "cancel" drops the wind-up.
+func play_attack(kind := "", phase := "strike") -> void:
+	match phase:
+		"windup": set_windup(1.0, kind)
+		"cancel": set_windup(0.0)
+		_: strike(kind)
+
+
+## Hook for abilities: "start" channels (rise, forelegs up), "cast" releases.
+func play_cast(_ability := "", phase := "cast") -> void:
+	if phase == "start":
+		_cast_target = 1.0
+	else:
+		_cast_target = 0.0
+		_cast_release = 0.0
+
+
+## How hard this unit's hits knock the victim (attack_anims impact).
+func attack_impact() -> float:
+	return float(Anims.timing(_anim_id()).get("impact", 1.0))
+
+
+func _anim_id() -> String:
+	if attack_anim != "":
+		return attack_anim
+	return "worker_nip"
 
 
 ## `from_dir`: world direction the blow came FROM (attacker -> victim reversed
@@ -318,7 +356,7 @@ func _pose(delta: float) -> void:
 	_time += delta
 	_update_motion(delta)
 	_windup = move_toward(_windup, _windup_target, delta * (3.0 if _windup_target > _windup else 6.0))
-	_strike = maxf(_strike - delta / 0.38, 0.0)
+	_update_attack(delta)
 	_hit = maxf(_hit - delta / 0.32, 0.0)
 	_flash = maxf(_flash - delta * 7.0, 0.0)
 	if not _dead:
@@ -417,23 +455,11 @@ func _pose_ground(delta: float) -> void:
 	roll += clampf(-_omega * Vector2(_vel.x, _vel.z).length() * 0.12, -0.12, 0.12)
 	roll += sin(_phase * TAU) * 0.025 * _blend
 	pos += clampf(_accel.z * 0.012, -0.03, 0.03) * Vector3.BACK
-	# Attack: wind-up pulls back and rears, the strike lunges past rest.
-	match style:
-		"bite":
-			pos.z += back * 0.07 - env * 0.15
-			pitch += back * 0.14 - env * 0.12
-		"fang":
-			pos.z += back * 0.05 - env * 0.16
-			pos.y += back * 0.06 - env * 0.03
-			pitch += back * 0.38 - env * 0.25
-		"spray":
-			pos.y += back * 0.04
-			pitch += back * 0.16 + env * 0.05
-			pos.z += env * 0.04
-		"spit":
-			pos.y += back * 0.05
-			pitch += back * 0.3 - env * 0.12
-			pos.z += back * 0.04 - env * 0.08
+	# Attack: this unit's own animation (attack_anims.gd).
+	pos += _ap.body
+	pitch += _ap.pitch
+	roll += _ap.roll
+	yaw += _ap.yaw
 	# Hit: shoved away from the blow, a short damped wobble.
 	if _hit > 0.0:
 		var wob := sin((1.0 - _hit) * PI * 3.0) * _hit
@@ -474,6 +500,36 @@ func _pose_ground(delta: float) -> void:
 
 
 ## 0..1 strike envelope: fast lunge, slower recover.
+## Advances the strike/recovery clock and fills the attack pose for this
+## frame (from the unit's animation, or the cast gesture while casting).
+func _update_attack(delta: float) -> void:
+	var tm := Anims.timing(_anim_id())
+	var st: float = tm.strike
+	var rt: float = tm.recover
+	var s := 0.0
+	var r := 0.0
+	if _strike_t >= 0.0:
+		_strike_t += delta
+		if _strike_t < st:
+			s = _strike_t / st
+		elif _strike_t < st + rt:
+			s = 1.0
+			r = (_strike_t - st) / rt
+		else:
+			_strike_t = -1.0
+	_strike = 1.0 if _strike_t >= 0.0 else 0.0
+	_cast = move_toward(_cast, _cast_target, delta * 3.0)
+	if _cast_release >= 0.0:
+		_cast_release += delta
+		if _cast_release > 0.5:
+			_cast_release = -1.0
+	if _cast > 0.01 or _cast_release >= 0.0:
+		var h := 1.0 - _cast_release / 0.5 if _cast_release >= 0.0 else 0.0
+		Anims.cast_pose(_cast, h, _ap)
+	else:
+		Anims.pose(_anim_id(), _windup, s, r, _ap)
+
+
 func _strike_env() -> float:
 	var t := 1.0 - _strike
 	if _strike <= 0.0:
@@ -491,8 +547,8 @@ func _pose_head(idle: float, back: float, env: float, style: String) -> void:
 	var t: Transform3D = _rest[head]
 	var yaw := sin(_time * 0.6 * _temper) * 0.12 * idle + clampf(_omega * 0.12, -0.3, 0.3)
 	var pitch := sin(_time * 0.9) * 0.04 * idle
-	if style == "bite" or style == "fang":
-		pitch += back * 0.25 - env * 0.35
+	pitch -= _ap.head_pitch
+	yaw += _ap.head_yaw
 	if _fidget == "look":
 		yaw += _fidget_val * _fidget_env()
 	elif _fidget == "groom":
@@ -511,16 +567,12 @@ func _pose_abdomen(idle: float, back: float, env: float, style: String) -> void:
 	var t: Transform3D = _rest[abdomen]
 	var breathe := 1.0 + sin(_time * 2.2 * _temper) * 0.03
 	var sway := sin(_phase * TAU + PI * 0.5) * 0.07 * _blend
-	var curl := 0.0
-	match style:
-		# Formicine ants spray acid with the gaster curled under the body.
-		"spray": curl = back * 1.35 + env * 0.25
-		"sting": curl = back * 1.1 + env * 0.4
+	var curl: float = _ap.curl
 	if _fidget == "abdomen":
 		curl -= 0.35 * _fidget_env()
 	if _dead:
 		curl += minf(_death_t * 1.5, 1.0) * 0.45 + _twitch(3) * 0.1
-	var pump := 1.0 + env * 0.12 if style == "spray" or style == "spit" else 1.0
+	var pump: float = 1.0 + _ap.pump
 	skeleton.set_bone_pose(abdomen, Transform3D(
 			t.basis * Basis(Vector3.UP, sway) * Basis(Vector3.RIGHT, curl) * Basis.from_scale(Vector3(breathe * pump, breathe * pump, 1.0)),
 			t.origin))
@@ -551,9 +603,7 @@ func _pose_feelers(idle: float, back: float, env: float, style: String) -> void:
 		var side := 1.0 if i % 2 == 0 else -1.0
 		var t: Transform3D = _rest[mandibles[i]]
 		var open := (0.5 + 0.5 * sin(_time * 1.7 * _temper + i)) * 0.25 * idle
-		# Open wide on the wind-up, snap shut at the strike.
-		open += back * 1.0 + (1.0 - clampf(env * 3.0, 0.0, 1.0)) * (1.0 if _strike > 0.85 else 0.0)
-		open -= env * 0.3
+		open += _ap.jaw
 		if _dead:
 			open = 0.6 + _twitch(20 + i) * 0.3
 		skeleton.set_bone_pose(mandibles[i], Transform3D(
@@ -584,9 +634,13 @@ func _pose_legs(body_xf: Transform3D, speed: float, back: float, env: float, sty
 		# Overrides: rearing front legs, grooming leg.
 		var w := 0.0
 		var raise := Vector3.ZERO
-		if leg.pair == 0 and (front_raise > 0.0 or style == "fang" or style == "spit"):
-			w = maxf(back * 0.85, front_raise)
-			raise = leg.rest_foot + Vector3(0, 0.3, -0.1)
+		if leg.pair == 0:
+			var mine: bool = _ap.leg_side == 0.0 or signf(leg.side) == signf(_ap.leg_side)
+			var lift: float = _ap.raise_front if mine else 0.0
+			var slam: float = _ap.slam if mine else 0.0
+			w = maxf(maxf(lift, slam), front_raise)
+			# Raised high on the wind-up; a slam drives the foot down ahead.
+			raise = leg.rest_foot + Vector3(0, 0.3 * (1.0 - slam), -0.1 - (_ap.reach if mine else 0.0))
 		if _fidget == "groom" and leg.pair == 0 and leg.side == _fidget_side:
 			w = maxf(w, _fidget_env())
 			raise = Vector3(leg.side * 0.06, 0.24, leg.rest_foot.z - 0.02)
@@ -727,8 +781,9 @@ func _pose_flight(delta: float) -> void:
 	var pos := bt.origin + Vector3(0, bob, 0)
 	var pitch := -0.3 * _blend + clampf(_accel.z * 0.06, -0.2, 0.2) + sin(_time * 1.7) * 0.04 * idle
 	var roll := clampf(-_omega * 0.25, -0.45, 0.45) + sin(_time * 1.1) * 0.06 * idle
-	pitch += back * 0.25 - env * 0.45
-	pos.z += back * 0.08 - env * 0.25
+	pitch += _ap.pitch
+	roll += _ap.roll
+	pos += _ap.body
 	if _hit > 0.0:
 		var wob := sin((1.0 - _hit) * PI * 3.0) * _hit
 		pos += _hit_dir * 0.1 * wob

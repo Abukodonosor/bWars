@@ -59,6 +59,7 @@ static func bee(spec: Dictionary, team: Color) -> Node3D:
 	rig.ranged_style = "sting"
 	rig.default_kind = "melee"
 	rig.mandible_open = 0.3
+	rig.attack_anim = str(spec.get("attack_anim", ""))
 
 	# Wings ride a bone attachment on the thorax so the vein shader keeps
 	# its local coordinates; the rig flaps their pivots.

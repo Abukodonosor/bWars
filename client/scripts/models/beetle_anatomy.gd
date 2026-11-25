@@ -41,6 +41,7 @@ static func build(spec: Dictionary, team: Color) -> Node3D:
 	rig.melee_style = "bite"
 	rig.default_kind = "melee"
 	rig.bob_amp = 0.01
+	rig.attack_anim = str(spec.get("attack_anim", ""))
 	rig.finalize()
 	return root
 

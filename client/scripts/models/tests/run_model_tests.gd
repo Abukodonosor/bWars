@@ -40,6 +40,7 @@ func _init() -> void:
 	_test_warm_up_caches_geometry()
 	_test_primitive_winding()
 	_test_units_distinct()
+	_test_attack_animations_distinct()
 	_test_tiers_and_mutations_visible()
 	_test_team_plates_face_up()
 	_test_library_returns_null_for_unknown()
@@ -413,6 +414,69 @@ func _test_units_distinct() -> void:
 			var same_verts := absf(a.verts - b.verts) <= 0.03 * maxf(a.verts, b.verts)
 			_check(not (same_parts and same_verts), "%s and %s are near-identical models (%d vs %d verts)" % [keys[i], keys[j],
 					a.verts, b.verts])
+
+
+## Every unit with an attack plays its own attack animation: each unit and
+## hero model names one that exists, no two units share one (unless listed
+## in AttackAnims.SHARED), the poses differ numerically through windup,
+## strike and recovery, and the hooks drive the real rig.
+func _test_attack_animations_distinct() -> void:
+	var Anims: GDScript = load("res://scripts/models/attack_anims.gd")
+	var anims: Dictionary = Anims.get("ANIMS")
+	var shared: Dictionary = Anims.get("SHARED")
+	var by_anim := {}
+	for id: String in Registry.UNIT_IDS:
+		var anim := str(Registry.unit_spec(id).get("attack_anim", ""))
+		_check(anims.has(anim), "%s has no attack animation (%s)" % [id, anim])
+		if by_anim.has(anim) and not shared.has(anim):
+			_fails.append("%s and %s share the attack animation %s" % [id, by_anim[anim], anim])
+		by_anim[anim] = id
+	for id in _data_ids("units"):
+		_check(Registry.UNIT_IDS.has(id), "data unit %s has no model / attack animation" % id)
+	# Pose signatures at windup, mid-strike, the damage frame and mid-recovery.
+	var sig := {}
+	for anim: String in anims:
+		var vec := PackedFloat32Array()
+		for sample in [[1.0, 0.0, 0.0], [1.0, 0.5, 0.0], [0.0, 1.0, 0.0], [0.0, 1.0, 0.5]]:
+			var p = Anims.AttackPose.new()
+			Anims.call("pose", anim, sample[0], sample[1], sample[2], p)
+			vec.append_array(p.signature())
+		sig[anim] = vec
+	var keys: Array = sig.keys()
+	for i in keys.size():
+		var a: PackedFloat32Array = sig[keys[i]]
+		var moves := 0.0
+		for v in a:
+			moves += absf(v)
+		_check(moves > 0.2, "%s barely moves" % keys[i])
+		for j in range(i + 1, keys.size()):
+			var b: PackedFloat32Array = sig[keys[j]]
+			var dist := 0.0
+			for k in a.size():
+				dist += absf(a[k] - b[k])
+			_check(dist > 0.15, "%s and %s animate almost the same (%.3f)" % [keys[i], keys[j], dist])
+	# Hooks on real rigs: the wind-up and the strike move the body bone.
+	for id in ["ant_soldier", "spider_giant_tarantula", "bee_fighter", "hero_queen_ant_apex"]:
+		var n := Registry.build(id, Color.RED)
+		n.set("auto_speed", false)
+		var skel := n.find_child("Skeleton", true, false) as Skeleton3D
+		var body := skel.find_bone("Body")
+		n.call("_pose", 0.05)
+		var rest := skel.get_bone_pose(body)
+		n.call("play_attack", "", "windup")
+		for k in 20:
+			n.call("_pose", 0.05)
+		var wound := skel.get_bone_pose(body)
+		_check(not wound.is_equal_approx(rest), "%s wind-up does not move the body" % id)
+		n.call("play_attack", "", "strike")
+		n.call("_pose", 0.08)
+		_check(not skel.get_bone_pose(body).is_equal_approx(wound), "%s strike does not move the body" % id)
+		_check(float(n.call("attack_impact")) > 0.0, "%s has no impact" % id)
+		n.call("play_cast", "test", "start")
+		n.call("_pose", 0.3)
+		n.call("play_cast", "test", "cast")
+		n.call("_pose", 0.3)
+		n.free()
 
 
 ## Tier visuals: tier 1 plain, tier 2 team armour plates, tier 3 ornate gold

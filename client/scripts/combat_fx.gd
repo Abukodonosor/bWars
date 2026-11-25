@@ -90,6 +90,14 @@ func on_events(events: Array[Dictionary]) -> void:
 						node.landed.connect(func() -> void: play_hit(t, a, 0.8, "ranged"))
 				else:
 					play_hit(t, a, 1.0, "melee")
+			"cast_started":
+				var caster := _rig(int(ev.get("id", -1)))
+				if caster != null and caster.has_method("play_cast"):
+					caster.call("play_cast", str(ev.get("ability", "")), "start")
+			"ability_cast":
+				var caster := _rig(int(ev.get("id", -1)))
+				if caster != null and caster.has_method("play_cast"):
+					caster.call("play_cast", str(ev.get("ability", "")), "cast")
 			"mutated":
 				views.mark_mutation(int(ev["from_id"]), int(ev["to_id"]))
 			"died":
@@ -171,6 +179,10 @@ func play_hit(target_id: int, attacker_id := -1, strength := 1.0, kind := "melee
 	var a: Variant = views.interpolated_position(attacker_id) if attacker_id >= 0 else null
 	if a != null:
 		from = (a as Vector3) - (at as Vector3)
+	# Heavy attackers (major, tarantula, capitals) knock harder.
+	var attacker := _rig(attacker_id) if attacker_id >= 0 else null
+	if attacker != null and attacker.has_method("attack_impact"):
+		strength *= float(attacker.call("attack_impact"))
 	var rig := _rig(target_id)
 	if rig != null and rig.has_method("hit"):
 		rig.call("hit", from, strength)
