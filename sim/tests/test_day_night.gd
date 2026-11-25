@@ -318,3 +318,28 @@ func test_shipped_biases() -> void:
 		for phase: String in ["day", "night"]:
 			for stat: String in (u.circadian[phase] as Dictionary):
 				check(absi(u.circadian[phase][stat]) <= 20, "%s %s %s within 20%%" % [u.id, phase, stat])
+
+
+func test_shipped_map_creeps_sleep_in_their_weak_phase() -> void:
+	var data := DataLoader.load_dir(DataLoader.default_data_dir())
+	var m: MapData = MapData.load_file(ProjectSettings.globalize_path("res://../maps/twin_hollows.json"))
+	var w := World.new(data, 1, 2)
+	MapSetup.populate(w, m, {0: "ants", 1: "spiders"}, {})
+	var spiders := 0
+	var ants := 0
+	for clock in ["day", "night"]:
+		w.configure_day_night(Balance.frozen_clock(data, clock))
+		for e in w.entities():
+			if e.is_unit() and e.owner == -1:
+				var nocturnal: bool = data.units[e.type_id].has_tag("nocturnal")
+				# Night bugs sleep by day, day bugs at night.
+				check_eq(e.sleeping, nocturnal == (clock == "day"), "%s at %s" % [e.type_id, clock])
+				if nocturnal:
+					spiders += 1
+				else:
+					ants += 1
+	check(spiders > 0 and ants > 0, "map has both kinds of creeps (%d/%d)" % [spiders, ants])
+	# Player units never sleep, whatever their data says.
+	for e in w.entities():
+		if e.is_unit() and e.owner >= 0:
+			check(not e.sleeping, "%s (player %d) awake" % [e.type_id, e.owner])

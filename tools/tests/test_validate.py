@@ -537,12 +537,13 @@ class DayNightTest(PackTestCase):
         self.unit("ant_soldier")["circadian"] = {"day": {"damage_pct": 80}}
         self.assertError("$.circadian.day.damage_pct: 80 is greater than maximum 50")
 
-    def test_sleeps_at_only_on_creeps(self):
+    def test_sleeps_at_enum(self):
+        # Any unit may say when it sleeps as a creep: maps use faction units in camps.
         self.unit("ant_soldier")["sleeps_at"] = "night"
-        self.assertError("sleeps_at: only neutral creeps sleep")
-        self.unit("ant_soldier").pop("sleeps_at")
         self.pack["units/neutral/stag_beetle.json"]["sleeps_at"] = "day"
         self.assertValid()
+        self.unit("ant_soldier")["sleeps_at"] = "noon"
+        self.assertError("'noon' is not one of ['day', 'night']")
 
     def test_hero_circadian_is_checked(self):
         hero = self.pack["heroes/queen_ant.json"]

@@ -434,8 +434,6 @@ class CrossRefChecker:
         self.refs(ent, "abilities", "ability")
         self.attack(ent, ent.obj.get("attack"), "attack")
         self.circadian(ent, ent.obj.get("circadian"), ent.obj.get("tags", []))
-        if "sleeps_at" in ent.obj and ent.obj["faction"] != NEUTRAL_FACTION:
-            self.error(ent, "sleeps_at: only neutral creeps sleep")
         if "flight_height" in ent.obj and ent.obj.get("movement") != "air":
             self.error(ent, "flight_height: only allowed with movement 'air'")
 

@@ -50,7 +50,7 @@
     "attack": { "$ref": "common.schema.json#/$defs/attack" },
     "circadian": { "$ref": "common.schema.json#/$defs/circadian" },
     "sleeps_at": {
-      "description": "Neutral creeps only: they sleep (do not acquire targets) during this phase until something hits them or a camp-mate.",
+      "description": "When this unit is a neutral creep (owner -1 in a map camp) it sleeps (does not acquire targets) during this phase until it or a camp-mate is hit. No effect on player-owned units.",
       "enum": ["day", "night"]
     },
     "gather": {

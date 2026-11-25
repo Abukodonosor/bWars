@@ -27,6 +27,7 @@
       "vision": 9
     }
   },
+  "sleeps_at": "day",
   "tags": [
     "ground",
     "worker",
