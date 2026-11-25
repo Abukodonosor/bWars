@@ -431,7 +431,8 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		# Reached by levelling, never bought: no cost keeps forms out of
 		# production and balance tooling (revive prices use the base hero).
 		fu["cost"] = {}
-		fu["tags"] = [GameData.TAG_HERO, "ground", GameData.TAG_HERO_FORM]
+		# Keep the hero's own extra tags (e.g. diurnal), as its circadian block is kept too.
+		fu["tags"] = [GameData.TAG_HERO, "ground", GameData.TAG_HERO_FORM] + _str_list(d.get("tags", []))
 		if f.get("attack") is Dictionary and unit.get("attack") is Dictionary:
 			var atk: Dictionary = (unit["attack"] as Dictionary).duplicate(true)
 			atk.merge(f["attack"], true)
