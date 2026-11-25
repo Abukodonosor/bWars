@@ -1,7 +1,7 @@
 {
   "id": "queen_empress_roar",
   "name": "Empress Roar",
-  "description": "Empress of the Colony: a deafening roar that damages and stuns every enemy around her.",
+  "description": "The Empress stridulates, a grinding shriek through the ground that makes every enemy near her reel.",
   "kind": "target",
   "target": "self",
   "radius": 7.0,
@@ -21,5 +21,5 @@
       "affects": "enemy"
     }
   ],
-  "tooltip": "Stuns every enemy around her."
+  "tooltip": "Empress form. Every enemy within {radius} takes {damage} damage and is stunned {stun}s. Cooldown {cooldown}s, {mana} mana. Use it when the enemy army is on top of her."
 }

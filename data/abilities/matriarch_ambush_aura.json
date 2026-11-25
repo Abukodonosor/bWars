@@ -15,6 +15,6 @@
       "mul_per_level": 0.05
     }
   ],
-  "description": "Aura: allies near the Matriarch deal more damage.",
-  "tooltip": "Keep your army near her."
+  "description": "Hunters near the Matriarch strike with the patience of a waiting spider.",
+  "tooltip": "Aura: allies within {radius} deal +{effects[stat_mod:damage].mul|pct} damage. Ranks up as she levels. Keep your army near her."
 }

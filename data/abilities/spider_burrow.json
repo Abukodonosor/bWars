@@ -18,6 +18,6 @@
       "trigger": "first_attack_from_stealth"
     }
   ],
-  "description": "Digs in: hidden underground, then strikes harder when it surfaces.",
-  "tooltip": "Wait on an enemy path, then surface to ambush."
+  "description": "The trapdoor spider digs in and pulls its silk-hinged lid shut.",
+  "tooltip": "Toggle. Burrowed it is hidden underground and cannot move, attack or be attacked. A stronger first strike after surfacing is planned. Cooldown {cooldown}s. Wait on an enemy path, then surface."
 }

@@ -1,7 +1,7 @@
 {
   "id": "ant_major_shield_wall",
   "name": "Shield Wall",
-  "description": "Toggle. Plates lock together: +3 armor while on, but the Major moves at 60% speed.",
+  "description": "Majors lock their armored heads together into a living wall.",
   "kind": "target",
   "target": "self",
   "toggle": true,
@@ -22,5 +22,5 @@
       "affects": "self"
     }
   ],
-  "tooltip": "Turn on to hold a choke; turn off to walk at full speed."
+  "tooltip": "Toggle. While on: +{effects[stat_mod:armor].add} armor, but {slow} slower. Turn it on to hold a choke, off to walk. Cooldown {cooldown}s."
 }

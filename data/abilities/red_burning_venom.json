@@ -15,6 +15,6 @@
       "stacks": false
     }
   ],
-  "description": "Passive: Fire Spitter hits set the target burning, dealing damage over time.",
-  "tooltip": "Good against groups of light units."
+  "description": "Red Ant venom that keeps burning in the wound.",
+  "tooltip": "Passive. Each hit burns the target for {dps} damage per second over {duration}s; a new hit refreshes it. Good against groups of light units."
 }

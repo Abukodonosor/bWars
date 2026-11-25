@@ -1,7 +1,7 @@
 {
   "id": "ant_soldier_charge",
   "name": "Charge",
-  "description": "Rushes an enemy, slamming it: damage, a short stun and a shove back.",
+  "description": "A short sprint and a mandible slam that knocks the target off its feet.",
   "kind": "target",
   "target": "unit",
   "target_filter": [
@@ -32,5 +32,5 @@
       "affects": "enemy"
     }
   ],
-  "tooltip": "Closes the gap to ranged units."
+  "tooltip": "Dashes to a ground enemy up to {range} away: {damage} damage, a {stun}s stun and a {knockback} shove. Cooldown {cooldown}s. Closes the gap to ranged units."
 }

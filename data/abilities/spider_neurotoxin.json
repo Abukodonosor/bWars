@@ -15,6 +15,6 @@
       "stacks": false
     }
   ],
-  "description": "Passive: Widow bites poison the target, dealing damage over time.",
-  "tooltip": "Good against light units."
+  "description": "Black widow venom that attacks the nerves long after the bite.",
+  "tooltip": "Passive. Each hit poisons the target for {dps} damage per second over {duration}s; a new hit refreshes it. Good against light and medium units."
 }

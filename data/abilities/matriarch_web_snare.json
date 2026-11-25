@@ -25,6 +25,6 @@
     }
   ],
   "cast_time": 0.3,
-  "description": "Shoots a web that roots a ground enemy in place and pulls a flyer down to the ground.",
-  "tooltip": "Stops a runner or grounds a flyer."
+  "description": "A sticky web shot that pins a runner or drags a flyer to the ground.",
+  "tooltip": "Roots a ground enemy up to {range} away for {root}s, or pulls a flyer down for as long. Cooldown {cooldown}s, {mana} mana. Stops a runner, or grounds a flyer for your melee."
 }

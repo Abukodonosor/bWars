@@ -1,7 +1,7 @@
 {
   "id": "matriarch_trapdoor_sac",
   "name": "Trapdoor Sac",
-  "description": "Unlocked at level 3: an egg sac that hatches a Trapdoor Spider ready to ambush.",
+  "description": "An egg sac that hatches a full-grown trapdoor spider, ready to dig in.",
   "kind": "target",
   "target": "point",
   "range": 4.0,
@@ -21,5 +21,5 @@
       "delay": 8
     }
   ],
-  "tooltip": "A free Trapdoor Spider."
+  "tooltip": "Places a sac up to {range} away: a Trapdoor Spider hatches after {hatch}s and stays. Costs {cost} and {mana} mana; cooldown {cooldown}s. A warrior without spending a Spiderling."
 }

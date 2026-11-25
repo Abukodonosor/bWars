@@ -1,7 +1,7 @@
 {
   "id": "queen_regal_carapace",
   "name": "Regal Carapace",
-  "description": "Level 7 choice: the Queen's own shell hardens: +4 armor and +3 HP per second for her alone.",
+  "description": "The Queen's shell thickens into royal armor.",
   "kind": "aura",
   "radius": 0.0,
   "cooldown": 0,
@@ -21,5 +21,5 @@
       "affects": "self"
     }
   ],
-  "tooltip": "Pick to keep the Queen alive."
+  "tooltip": "Choice: pick this or Pheromone Trail, for good. For the Queen alone: +{effects[stat_mod:armor].add} armor and +{effects[stat_mod:hp_regen].add} HP per second. Pick it to keep her alive."
 }

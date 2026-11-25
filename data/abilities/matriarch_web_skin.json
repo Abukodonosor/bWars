@@ -1,7 +1,7 @@
 {
   "id": "matriarch_web_skin",
   "name": "Web Skin",
-  "description": "Level 6 choice: silk under her plates: +3 armor and +2 HP per second for the Matriarch alone.",
+  "description": "Silk woven under her plates turns blows aside and binds her wounds.",
   "kind": "aura",
   "radius": 0.0,
   "cooldown": 0,
@@ -21,5 +21,5 @@
       "affects": "self"
     }
   ],
-  "tooltip": "Pick to keep the Matriarch alive."
+  "tooltip": "Choice: pick this or Hunting Call, for good. For the Matriarch alone: +{effects[stat_mod:armor].add} armor and +{effects[stat_mod:hp_regen].add} HP per second. Pick it to keep her alive."
 }

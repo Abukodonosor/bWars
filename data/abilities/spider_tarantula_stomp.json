@@ -19,6 +19,6 @@
       "affects": "enemy"
     }
   ],
-  "description": "Stomps the ground: damages and stuns every enemy around the Tarantula.",
-  "tooltip": "Breaks a swarm surrounding it."
+  "description": "The tarantula rears and slams the ground, shaking loose a cloud of stinging hairs.",
+  "tooltip": "Every enemy within {radius} takes {damage} damage and is stunned {stun}s. Cooldown {cooldown}s. Breaks a swarm surrounding it."
 }

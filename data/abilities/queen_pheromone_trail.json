@@ -1,7 +1,7 @@
 {
   "id": "queen_pheromone_trail",
   "name": "Pheromone Trail",
-  "description": "Level 7 choice: a march pheromone: allies near the Queen move 12% faster.",
+  "description": "A marching trail of pheromones that hurries every ant that follows it.",
   "kind": "aura",
   "radius": 9.0,
   "cooldown": 0,
@@ -15,5 +15,5 @@
       "affects": "ally"
     }
   ],
-  "tooltip": "Pick for faster attacks and retreats."
+  "tooltip": "Choice: pick this or Regal Carapace, for good. Aura: allies within {radius} move {effects[stat_mod:speed].mul|pct} faster. Pick it for faster attacks and retreats."
 }

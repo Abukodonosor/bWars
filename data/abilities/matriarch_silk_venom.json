@@ -1,7 +1,7 @@
 {
   "id": "matriarch_silk_venom",
   "name": "Silk Venom",
-  "description": "Silk Matriarch passive: her bites leave a lingering venom.",
+  "description": "The Silk Matriarch's bites carry a venom that lingers in the wound.",
   "kind": "passive",
   "trigger": "on_attack",
   "cooldown": 0,
@@ -15,5 +15,5 @@
       "affects": "enemy"
     }
   ],
-  "tooltip": "Passive extra damage over time."
+  "tooltip": "Silk Matriarch form, passive. Each hit poisons for {dps} damage per second over {duration}s. Steady extra damage on every attack."
 }

@@ -1,7 +1,7 @@
 {
   "id": "queen_wing_buffet",
   "name": "Wing Buffet",
-  "description": "Winged Queen passive: her strikes are backed by wingbeats that slow the target briefly.",
+  "description": "The wings of her mating flight, beating hard, knock her prey off balance.",
   "kind": "passive",
   "trigger": "on_attack",
   "cooldown": 0,
@@ -16,5 +16,5 @@
       "affects": "enemy"
     }
   ],
-  "tooltip": "Passive: her hits slow enemies."
+  "tooltip": "Winged Queen form, passive. Each hit makes the target {slow} slower for {duration}s."
 }

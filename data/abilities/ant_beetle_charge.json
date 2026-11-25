@@ -26,6 +26,6 @@
       "affects": "enemy"
     }
   ],
-  "description": "Rushes an enemy and slams into it: heavy damage and a stun.",
-  "tooltip": "Opens fights; aim it at a dangerous target."
+  "description": "The beetle lowers its horn and rams a target, like a rhino beetle tossing a rival.",
+  "tooltip": "Dashes to a ground enemy up to {range} away: {damage} damage and a {stun}s stun. Cooldown {cooldown}s. Open a fight on a dangerous unit or a hero."
 }

@@ -1,7 +1,7 @@
 {
   "id": "queen_colony_aura",
   "name": "Brood Aura",
-  "description": "Nearby brood fight harder and mend faster: allies attack faster and regenerate HP.",
+  "description": "The Queen's pheromones rally her brood: they bite faster and heal quicker.",
   "kind": "aura",
   "radius": 8.0,
   "cooldown": 0,
@@ -23,5 +23,5 @@
       "affects": "ally"
     }
   ],
-  "tooltip": "Keep your brood close to the Queen."
+  "tooltip": "Aura: allies within {radius} attack {effects[stat_mod:attack_speed].mul|pct} faster and regenerate +{effects[stat_mod:hp_regen].add} HP per second. Ranks up as she levels. Keep your brood close."
 }
