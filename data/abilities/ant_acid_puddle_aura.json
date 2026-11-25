@@ -12,10 +12,10 @@
   "effects": [
     {
       "type": "dot",
-      "dps": 10,
+      "dps": 14,
       "affects": "enemy"
     }
   ],
-  "description": "Enemies in the acid take 10 damage a second.",
+  "description": "Enemies in the acid take 14 damage a second.",
   "tooltip": "Step out of it."
 }

@@ -5,13 +5,13 @@
   "target": "self",
   "radius": 2.2,
   "hotkey": "Q",
-  "cooldown": 12,
+  "cooldown": 16,
   "mana": 0,
   "max_level": 1,
   "effects": [
     {
       "type": "damage",
-      "amount": 35,
+      "amount": 25,
       "affects": "enemy"
     },
     {

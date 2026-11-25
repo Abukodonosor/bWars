@@ -5,8 +5,8 @@
   "to_unit": "ant_bombardier_beetle",
   "tier": 3,
   "cost": {
-    "food": 120,
-    "minerals": 180
+    "food": 90,
+    "minerals": 140
   },
   "time": 32
 }

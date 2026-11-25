@@ -4,8 +4,8 @@
   "building": "ant_caste_chamber",
   "to_unit": "ant_major",
   "cost": {
-    "food": 60,
-    "minerals": 120
+    "food": 70,
+    "minerals": 140
   },
   "time": 28
 }

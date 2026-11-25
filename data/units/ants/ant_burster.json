@@ -3,7 +3,7 @@
   "name": "Burster",
   "faction": "ants",
   "tier": 2,
-  "hp": 70,
+  "hp": 140,
   "armor": 0,
   "armor_type": "light",
   "speed": 3.7,
@@ -16,7 +16,7 @@
     "can_target_ground": true,
     "can_target_air": false,
     "damage_type": "acid",
-    "splash_radius": 1.6
+    "splash_radius": 2.0
   },
   "tags": [
     "ground",

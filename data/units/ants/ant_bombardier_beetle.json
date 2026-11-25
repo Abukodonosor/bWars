@@ -5,7 +5,7 @@
   "tier": 3,
   "hp": 260,
   "armor": 1,
-  "armor_type": "armored",
+  "armor_type": "medium",
   "speed": 2.6,
   "attack": {
     "kind": "ranged",

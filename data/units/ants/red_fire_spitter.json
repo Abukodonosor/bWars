@@ -3,7 +3,7 @@
   "name": "Fire Spitter",
   "faction": "ants",
   "tier": 1,
-  "hp": 120,
+  "hp": 135,
   "armor": 0,
   "armor_type": "light",
   "speed": 3.0,

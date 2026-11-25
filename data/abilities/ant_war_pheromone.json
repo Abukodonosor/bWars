@@ -10,7 +10,7 @@
     {
       "type": "stat_mod",
       "stat": "attack_speed",
-      "mul": 1.2,
+      "mul": 1.15,
       "affects": "ally"
     },
     {
@@ -20,6 +20,6 @@
       "affects": "ally"
     }
   ],
-  "description": "Aura. Allies near the Herald attack 20% faster and move 10% faster.",
+  "description": "Aura. Allies near the Herald attack 15% faster and move 10% faster.",
   "tooltip": "Stack the swarm around it."
 }

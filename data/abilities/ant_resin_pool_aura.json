@@ -13,7 +13,7 @@
     {
       "type": "stat_mod",
       "stat": "speed",
-      "mul": 0.55,
+      "mul": 0.5,
       "affects": "enemy"
     },
     {
@@ -23,6 +23,6 @@
       "affects": "enemy"
     }
   ],
-  "description": "Enemies in the resin move 45% slower and attack 25% slower.",
+  "description": "Enemies in the resin move 50% slower and attack 25% slower.",
   "tooltip": "Walk around it."
 }

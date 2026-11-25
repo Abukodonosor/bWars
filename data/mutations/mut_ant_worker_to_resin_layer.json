@@ -5,8 +5,8 @@
   "to_unit": "ant_resin_layer",
   "tier": 2,
   "cost": {
-    "food": 50,
-    "minerals": 80
+    "food": 40,
+    "minerals": 60
   },
   "time": 20
 }

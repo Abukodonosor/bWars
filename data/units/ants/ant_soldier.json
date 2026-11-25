@@ -3,7 +3,7 @@
   "name": "Soldier Ant",
   "faction": "ants",
   "tier": 1,
-  "hp": 180,
+  "hp": 185,
   "armor": 2,
   "armor_type": "medium",
   "speed": 3.15,

@@ -5,8 +5,8 @@
   "to_unit": "ant_burster",
   "tier": 2,
   "cost": {
-    "food": 20,
-    "minerals": 40
+    "food": 35,
+    "minerals": 45
   },
   "time": 12,
   "requires": [

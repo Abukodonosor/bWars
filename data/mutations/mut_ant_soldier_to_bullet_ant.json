@@ -5,8 +5,8 @@
   "to_unit": "ant_bullet_ant",
   "tier": 3,
   "cost": {
-    "food": 70,
-    "minerals": 110
+    "food": 45,
+    "minerals": 75
   },
   "time": 24,
   "requires": [

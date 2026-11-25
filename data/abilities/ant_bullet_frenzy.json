@@ -14,7 +14,7 @@
       "duration": 3,
       "affects": "self",
       "stacks": true,
-      "max_stacks": 5
+      "max_stacks": 4
     },
     {
       "type": "stat_mod",
@@ -23,9 +23,9 @@
       "duration": 3,
       "affects": "self",
       "stacks": true,
-      "max_stacks": 5
+      "max_stacks": 4
     }
   ],
-  "description": "Passive. Each sting makes the Bullet Ant attack 10% and move 5% faster for 3 seconds, up to 5 times.",
+  "description": "Passive. Each sting makes the Bullet Ant attack 10% and move 5% faster for 3 seconds, up to 4 times.",
   "tooltip": "Keep it fighting: the frenzy fades 3 seconds after its last sting."
 }
