@@ -24,6 +24,7 @@ const SUITES := [
 	preload("test_abilities.gd"),
 	preload("test_micro.gd"),
 	preload("test_neutral.gd"),
+	preload("test_neutral_structures.gd"),
 ]
 
 

@@ -741,7 +741,7 @@ func _goal_blocked(u: Entity) -> bool:
 	if u.air:
 		return false
 	for b in _entities:
-		if b.alive and b.kind == Entity.Kind.BUILDING:
+		if b.alive and b.kind == Entity.Kind.BUILDING and data.buildings[b.type_id].blocks_pathing:
 			var clear := b.radius + u.radius
 			if Fixed.dist(u.target_pos, b.position) < clear and Fixed.dist(u.position, b.position) <= clear + u.speed:
 				return true
@@ -760,6 +760,9 @@ func _step_unit(u: Entity, goal: Vector2i, ignore_id: int) -> void:
 		return
 	for b in _entities:
 		if not b.alive or b.kind != Entity.Kind.BUILDING or b.id == ignore_id:
+			continue
+		# Caches and other walk-over neutral structures do not steer units.
+		if not data.buildings[b.type_id].blocks_pathing:
 			continue
 		var clear := b.radius + u.radius
 		if Fixed.dist(next, b.position) >= clear:

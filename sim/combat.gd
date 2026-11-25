@@ -172,8 +172,8 @@ func _acquirable(u: Entity, ud: GameData.UnitDef, e: Entity) -> bool:
 		return false
 	if Fixed.dist(u.position, e.position) - e.radius > ud.acquire_range:
 		return false
-	# Sleeping creeps are only fought on an explicit order (WC3).
-	if e.owner < 0 and world.neutral.is_asleep(e):
+	# Sleeping creeps, obstacles and caches are only fought on an explicit order (WC3).
+	if e.owner < 0 and (world.neutral.is_asleep(e) or world.neutral.only_on_order(e)):
 		return false
 	return not _too_close(ud, gap(u, e))
 

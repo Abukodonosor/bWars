@@ -225,12 +225,19 @@ static func _load_creep(u: GameData.UnitDef, d: Dictionary, path: String, data: 
 	if not creep is Dictionary:
 		return
 	u.creep_size = str(creep.get("size", ""))
+	u.death_ability = str(creep.get("death_ability", ""))
 	u.creep_bounty = _cost(creep.get("bounty", {}), path, data)
 	var drops: Variant = creep.get("drops", [])
-	if drops is Array:
-		for dr: Variant in drops:
+	u.creep_drops = _drops(drops)
+
+
+static func _drops(v: Variant) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if v is Array:
+		for dr: Variant in v:
 			if dr is Dictionary and dr.has("item"):
-				u.creep_drops.append({"item": str(dr["item"]), "chance": clampi(int(dr.get("chance", 0)), 0, 100)})
+				out.append({"item": str(dr["item"]), "chance": clampi(int(dr.get("chance", 0)), 0, 100)})
+	return out
 
 
 ## Per-second rate -> milli per tick (integer, load time only).
@@ -325,7 +332,8 @@ static func _effect(e: Dictionary, a: GameData.AbilityDef, default_duration: flo
 	f.unit = str(e.get("unit", ""))
 	f.count = int(_num(e, "count", 1.0, path, data))
 	f.count_per_level = int(_snum(e, "count_per_level", 0.0, path, data))
-	f.distance = Fixed.from_float(_num(e, "distance", 0.0, path, data))
+	# Negative knockback distance pulls toward the source (pitcher plants).
+	f.distance = Fixed.from_float(_snum(e, "distance", 0.0, path, data))
 	f.stacks = bool(e.get("stacks", false))
 	f.max_stacks = maxi(1, int(_num(e, "max_stacks", 5.0 if f.stacks else 1.0, path, data)))
 	f.min_level = maxi(1, int(_num(e, "min_level", 1.0, path, data)))
@@ -580,6 +588,20 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 		# A tower notices exactly what it can shoot (edge to edge).
 		wpn.acquire_range = wpn.attack_range + b.radius
 		b.weapon = wpn
+	var dest: Variant = d.get("destructible")
+	if dest is Dictionary:
+		b.destructible = true
+		b.blocks_pathing = bool(dest.get("blocks_pathing", true))
+		var respawn := _num(dest, "respawn", 0.0, path, data)
+		b.dest_respawn_ticks = Fixed.seconds_to_ticks(respawn) if respawn > 0.0 else 0
+		b.dest_xp = int(_num(dest, "xp", 0.0, path, data))
+		b.dest_bounty = _cost(dest.get("bounty", {}), path, data)
+		b.dest_drops = _drops(dest.get("drops", []))
+		var sp: Variant = dest.get("spawner")
+		if sp is Dictionary:
+			b.spawner = {"unit": str(sp.get("unit", "")), "count": maxi(1, int(_num(sp, "count", 1.0, path, data))),
+				"interval_ticks": Fixed.seconds_to_ticks(_num(sp, "interval", 20.0, path, data)),
+				"max_alive": maxi(1, int(_num(sp, "max_alive", 1.0, path, data)))}
 	var merc: Variant = d.get("mercenary")
 	if merc is Dictionary:
 		b.merc_radius = Fixed.from_float(_num(merc, "hire_radius", 8.0, path, data))
@@ -653,10 +675,14 @@ static func _validate_refs(data: GameData) -> void:
 			if not data.units.has(entry["id"]):
 				data.errors.append("faction '%s': unknown start unit '%s'" % [f.id, entry["id"]])
 	for b: GameData.BuildingDef in data.buildings.values():
+		if not b.spawner.is_empty() and not data.units.has(b.spawner["unit"]):
+			data.errors.append("building '%s': unknown spawner unit '%s'" % [b.id, b.spawner["unit"]])
 		for o: Dictionary in b.merc_offers:
 			if not data.units.has(o["unit"]):
 				data.errors.append("building '%s': unknown mercenary unit '%s'" % [b.id, o["unit"]])
 	for u: GameData.UnitDef in data.units.values():
+		if not u.death_ability.is_empty() and not data.abilities.has(u.death_ability):
+			data.errors.append("unit '%s': unknown death_ability '%s'" % [u.id, u.death_ability])
 		for ab in u.abilities:
 			if not data.abilities.has(ab):
 				data.errors.append("unit '%s': unknown ability '%s'" % [u.id, ab])

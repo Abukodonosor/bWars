@@ -76,6 +76,8 @@ class UnitDef:
 	var creep_bounty: Dictionary = {}
 	var creep_drops: Array[Dictionary] = []
 	var sleeps_at: String = ""
+	## Ability fired at the creep's position when it dies ("" = none).
+	var death_ability: String = ""
 
 	func has_tag(tag: String) -> bool:
 		return tags.has(tag)
@@ -150,6 +152,17 @@ class BuildingDef:
 
 	func is_mercenary() -> bool:
 		return not merc_offers.is_empty()
+
+	## Neutral obstacles, caches and spawner structures (data "destructible";
+	## sim/neutral.gd). blocks_pathing false = ground units walk over it.
+	var destructible := false
+	var blocks_pathing := true
+	var dest_respawn_ticks: int = 0
+	var dest_xp: int = 0
+	var dest_bounty: Dictionary = {}
+	var dest_drops: Array[Dictionary] = []
+	## {unit, count, interval_ticks, max_alive}, or empty.
+	var spawner: Dictionary = {}
 
 	func has_tag(tag: String) -> bool:
 		return tags.has(tag)
@@ -371,7 +384,7 @@ const ATTACK_MELEE := 0
 const ATTACK_RANGED := 1
 ## Same enums as schema/common.schema.json.
 const DAMAGE_TYPES: Array[String] = ["pierce", "chitin", "acid", "poison", "bite"]
-const ARMOR_TYPES: Array[String] = ["light", "medium", "armored", "hero", "structure"]
+const ARMOR_TYPES: Array[String] = ["light", "medium", "armored", "hero", "structure", "fortified"]
 ## Same enum as schema/building.schema.json "role".
 const BUILDING_ROLES: Array[String] = ["base", "supply", "economy", "mutation", "upgrade", "defense", "utility"]
 

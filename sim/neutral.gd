@@ -13,6 +13,14 @@
 ## projectiles) that the nearest hero walks over to collect. Hero XP for creep
 ## kills stays in heroes.gd (the unit's level and xp fields).
 ##
+## Neutral structures are buildings with a "destructible" block: obstacles
+## (logs, boulders, webs) that block paths until destroyed and may regrow,
+## caches that pay a big bounty, and spawners (nests, mounds, egg sacs) that
+## feed their camp with waves until destroyed. Player units fight obstacles
+## and caches only on an explicit order. Creeps may fire a death ability
+## (puffball spore clouds); rooted creeps (speed 0, plants) only fight what
+## they can reach.
+##
 ## Mercenary camps are neutral buildings with a "mercenary" block: a player
 ## with a unit nearby hires from a limited, restocking stock (TRAIN command on
 ## the camp).
@@ -68,6 +76,8 @@ class Camp:
 	var target: int = -1
 	## Camp ids that answer this camp's call, ascending.
 	var linked: Array[int] = []
+	## Live neutral structure entity ids in this camp, ascending.
+	var structures: Array[int] = []
 
 	func hash_into(h) -> void:
 		h.add_int(id)
@@ -76,6 +86,9 @@ class Camp:
 		h.add_int(members.size())
 		for m in members:
 			h.add_int(m)
+		h.add_int(structures.size())
+		for s in structures:
+			h.add_int(s)
 
 
 class Creep:
@@ -92,6 +105,21 @@ class Creep:
 		h.add_int(state)
 		h.add_int(target)
 		h.add_int(regen_acc)
+
+
+## A live destructible structure.
+class Structure:
+	var camp_id: int = -1
+	## Spawner: ticks to the next wave, and the live units it spawned.
+	var timer: int = 0
+	var spawned: Array[int] = []
+
+	func hash_into(h) -> void:
+		h.add_int(camp_id)
+		h.add_int(timer)
+		h.add_int(spawned.size())
+		for s in spawned:
+			h.add_int(s)
 
 
 class Pickup:
@@ -122,6 +150,10 @@ var _next_pickup_id := 1
 ## Mercenary building entity id -> [{stock, timer}] parallel to its offers.
 var _merc: Dictionary = {}
 var _merc_ids: Array[int] = []
+## Destructible building entity id -> Structure.
+var _structs: Dictionary = {}
+## Destroyed structures waiting to regrow: [{type, pos, left}] in death order.
+var _regrow: Array[Dictionary] = []
 ## Tests and tools: -1 = follow the world clock, 0 = force day, 1 = force night.
 var night_override: int = -1
 var _night := false
@@ -171,6 +203,10 @@ func add_creep(e: Entity, camp_id: int, record_spawn: bool = true) -> void:
 ## Called for every new building: mercenary camps start fully stocked.
 func on_building_spawned(b: Entity) -> void:
 	var bd: GameData.BuildingDef = world.data.buildings[b.type_id]
+	if bd.destructible:
+		var s := Structure.new()
+		s.timer = int(bd.spawner.get("interval_ticks", 0))
+		_structs[b.id] = s
 	if not bd.is_mercenary():
 		return
 	var slots: Array[Dictionary] = []
@@ -178,6 +214,18 @@ func on_building_spawned(b: Entity) -> void:
 		slots.append({"stock": int(o["stock"]), "timer": 0})
 	_merc[b.id] = slots
 	_merc_ids.append(b.id)
+
+
+## Makes a neutral structure part of a camp (map setup and camp respawn).
+func add_structure(b: Entity, camp_id: int, record_spawn: bool = true) -> void:
+	var camp: Camp = _camps.get(camp_id)
+	var s: Structure = _structs.get(b.id) if b != null else null
+	if camp == null or s == null:
+		return
+	s.camp_id = camp_id
+	camp.structures.append(b.id)
+	if record_spawn:
+		camp.spawns.append({"building": b.type_id, "pos": b.position})
 
 
 func _relink() -> void:
@@ -218,6 +266,31 @@ func camps() -> Array[Dictionary]:
 		out.append({"id": c.id, "name": c.name, "pos": c.center, "difficulty": c.difficulty,
 			"hero_level": c.hero_level, "alive": c.members.size(), "respawn_left": c.respawn_left,
 			"aggro": c.aggro, "leash": c.leash, "fighting": c.target >= 0})
+	return out
+
+
+func is_structure(e: Entity) -> bool:
+	return e != null and _structs.has(e.id)
+
+
+## Obstacles and caches are fought only on an explicit order (WC3 trees);
+## spawner structures are fair game for auto-acquire like any creep.
+func only_on_order(e: Entity) -> bool:
+	if e.kind != Entity.Kind.BUILDING or not _structs.has(e.id):
+		return false
+	return not (world.data.buildings[e.type_id] as GameData.BuildingDef).has_tag("spawner")
+
+
+## Structures for the UI, ascending id: {id, type_id, camp, spawned, next_wave}.
+func structures() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var ids: Array = _structs.keys()
+	ids.sort()
+	for id: int in ids:
+		var s: Structure = _structs[id]
+		var e: Entity = world.get_entity(id)
+		if e != null:
+			out.append({"id": id, "type_id": e.type_id, "camp": s.camp_id, "spawned": s.spawned.size(), "next_wave": s.timer})
 	return out
 
 
@@ -361,7 +434,13 @@ func _update_fight(u: Entity, c: Creep, camp: Camp) -> void:
 	if not _valid_target(u, t, camp):
 		t = _pick_target(u, camp)
 	if t == null:
-		_start_return(u, c)
+		if u.speed == 0:
+			# Rooted plants have nowhere to walk back to: just stand down.
+			c.state = State.IDLE
+			c.target = -1
+			u.attack_target = -1
+		else:
+			_start_return(u, c)
 		return
 	c.target = t.id
 	u.attack_target = t.id
@@ -370,7 +449,13 @@ func _update_fight(u: Entity, c: Creep, camp: Camp) -> void:
 
 ## A target is worth chasing while it is attackable and inside the leash zone.
 func _valid_target(u: Entity, t: Entity, camp: Camp) -> bool:
-	return t != null and world.can_attack(u, t) and Fixed.dist(t.position, camp.center) <= camp.leash
+	if t == null or not world.can_attack(u, t) or Fixed.dist(t.position, camp.center) > camp.leash:
+		return false
+	if u.speed == 0:
+		# Rooted: only what is inside its reach.
+		var ud: GameData.UnitDef = world.data.attack_def(u.type_id)
+		return ud != null and world.combat.gap(u, t) <= ud.attack_range
+	return true
 
 
 ## The camp's target if still valid, else the best enemy the creep can see.
@@ -414,7 +499,9 @@ func _update_return(u: Entity, c: Creep) -> void:
 func tick() -> void:
 	_scan_events()
 	_scan_camps()
+	_spawn_waves()
 	_respawns()
+	_regrow_structures()
 	_collect_pickups()
 	_restock()
 
@@ -426,13 +513,20 @@ func _scan_events() -> void:
 			"died":
 				if _creeps.has(ev["id"]):
 					_on_creep_died(ev)
+				elif _structs.has(ev["id"]):
+					_on_structure_died(ev)
 			"damaged", "ability_damage":
+				var camp_id := -1
 				var c: Creep = _creeps.get(ev["id"])
-				if c == null or c.state == State.RETURN:
+				if c != null and c.state != State.RETURN:
+					camp_id = c.camp_id
+				elif c == null and _structs.has(ev["id"]):
+					camp_id = (_structs[ev["id"]] as Structure).camp_id
+				if camp_id < 0:
 					continue
 				var attacker: Entity = world.get_entity(ev.get("attacker", ev.get("source", -1)))
 				if attacker != null and attacker.owner >= 0:
-					_alert(_camps[c.camp_id], attacker, true)
+					_alert(_camps[camp_id], attacker, true)
 
 
 func _on_creep_died(ev: Dictionary) -> void:
@@ -444,6 +538,10 @@ func _on_creep_died(ev: Dictionary) -> void:
 	var ud: GameData.UnitDef = world.data.units[ev["type_id"]]
 	var killer: Entity = world._by_id.get(ev["killer"])
 	var player: int = killer.owner if killer != null else NEUTRAL
+	for sid in _structs:
+		(_structs[sid] as Structure).spawned.erase(id)
+	if not ud.death_ability.is_empty():
+		_death_burst(world._by_id.get(id), ud.death_ability)
 	if player >= 0 and not ud.creep_bounty.is_empty():
 		world.add_resources(player, ud.creep_bounty)
 		world._event("bounty", {"player": player, "victim": id, "type_id": ud.id, "amounts": ud.creep_bounty,
@@ -453,10 +551,131 @@ func _on_creep_died(ev: Dictionary) -> void:
 		if world.rng.range_int(1, 100) <= int(d["chance"]):
 			_drop(str(d["item"]), ev["pos"] + Vector2i((n % 3 - 1) * Fixed.SCALE / 2, (n / 3) * Fixed.SCALE / 2), ud.id)
 			n += 1
-	if camp.members.is_empty():
+	_check_cleared(camp, player)
+
+
+func _check_cleared(camp: Camp, player: int) -> void:
+	if camp.members.is_empty() and camp.structures.is_empty():
 		camp.target = -1
 		camp.respawn_left = camp.respawn_ticks
 		world._event("camp_cleared", {"camp": camp.id, "player": player, "respawn_ticks": camp.respawn_ticks})
+
+
+## A dying creep's death ability goes off where it fell (the body is still
+## indexed this tick, so it can be the effects' source).
+func _death_burst(victim: Entity, ability_id: String) -> void:
+	var a: GameData.AbilityDef = world.data.abilities.get(ability_id)
+	if victim == null or a == null:
+		return
+	world._event("death_burst", {"id": victim.id, "ability": ability_id, "pos": victim.position, "radius": a.radius})
+	world.abilities._apply_effects(victim, a, 1, null, victim.position, false)
+
+
+func _on_structure_died(ev: Dictionary) -> void:
+	var id: int = ev["id"]
+	var s: Structure = _structs[id]
+	_structs.erase(id)
+	var bd: GameData.BuildingDef = world.data.buildings[ev["type_id"]]
+	var killer: Entity = world._by_id.get(ev["killer"])
+	var player: int = killer.owner if killer != null else NEUTRAL
+	world._event("structure_destroyed", {"id": id, "type_id": bd.id, "player": player, "pos": ev["pos"],
+		"opens_path": bd.blocks_pathing})
+	if player >= 0:
+		if not bd.dest_bounty.is_empty():
+			world.add_resources(player, bd.dest_bounty)
+			world._event("bounty", {"player": player, "victim": id, "type_id": bd.id, "amounts": bd.dest_bounty,
+				"pos": ev["pos"]})
+		if bd.dest_xp > 0:
+			_share_xp(player, ev["pos"], bd.dest_xp)
+	var n := 0
+	for d: Dictionary in bd.dest_drops:
+		if world.rng.range_int(1, 100) <= int(d["chance"]):
+			_drop(str(d["item"]), ev["pos"] + Vector2i((n % 3 - 1) * Fixed.SCALE / 2, (n / 3) * Fixed.SCALE / 2), bd.id)
+			n += 1
+	if s.camp_id >= 0:
+		var camp: Camp = _camps[s.camp_id]
+		camp.structures.erase(id)
+		_check_cleared(camp, player)
+	elif bd.dest_respawn_ticks > 0:
+		_regrow.append({"type": bd.id, "pos": ev["pos"], "left": bd.dest_respawn_ticks})
+
+
+## Structure XP: split evenly between the player's heroes in XP range.
+func _share_xp(player: int, pos: Vector2i, amount: int) -> void:
+	var takers: Array[Entity] = []
+	for r in world.heroes.records:
+		var h: Entity = world.get_entity(r.entity_id)
+		if h != null and h.owner == player and not h.hidden \
+				and Fixed.dist(h.position, pos) <= (world.data.heroes[h.type_id] as GameData.HeroDef).xp_radius:
+			takers.append(h)
+	takers.sort_custom(func(a: Entity, b: Entity) -> bool: return a.id < b.id)
+	for h in takers:
+		world.heroes.add_xp(h, amount / takers.size())
+
+
+## Spawners send a wave every interval while below their cap.
+func _spawn_waves() -> void:
+	var ids: Array = _structs.keys()
+	ids.sort()
+	for id: int in ids:
+		var b: Entity = world.get_entity(id)
+		var s: Structure = _structs[id]
+		if b == null:
+			continue
+		var sp: Dictionary = (world.data.buildings[b.type_id] as GameData.BuildingDef).spawner
+		if sp.is_empty() or s.spawned.size() >= int(sp["max_alive"]):
+			continue
+		s.timer -= 1
+		if s.timer > 0:
+			continue
+		s.timer = int(sp["interval_ticks"])
+		var n := mini(int(sp["count"]), int(sp["max_alive"]) - s.spawned.size())
+		var wave: Array[int] = []
+		for k in n:
+			var at := b.position + _ring(k + s.spawned.size(), b.radius + Fixed.SCALE)
+			var e: Entity = world.spawn_unit(sp["unit"], NEUTRAL, at)
+			s.spawned.append(e.id)
+			wave.append(e.id)
+			if s.camp_id >= 0:
+				add_creep(e, s.camp_id, false)
+				var camp: Camp = _camps[s.camp_id]
+				if camp.target >= 0:
+					var c: Creep = _creeps[e.id]
+					c.state = State.FIGHT
+					c.target = camp.target
+		world._event("structure_spawned", {"id": id, "units": wave})
+
+
+## Eight fixed directions around a point (integer, deterministic).
+static func _ring(k: int, r: int) -> Vector2i:
+	const DIRS := [Vector2i(1000, 0), Vector2i(0, 1000), Vector2i(-1000, 0), Vector2i(0, -1000),
+		Vector2i(707, 707), Vector2i(-707, 707), Vector2i(-707, -707), Vector2i(707, -707)]
+	var d: Vector2i = DIRS[k % 8]
+	return Vector2i(d.x * r / 1000, d.y * r / 1000)
+
+
+## Obstacles outside camps regrow after their respawn time, unless a unit is
+## standing on the spot.
+func _regrow_structures() -> void:
+	var left: Array[Dictionary] = []
+	for g: Dictionary in _regrow:
+		g["left"] = int(g["left"]) - 1
+		if int(g["left"]) > 0:
+			left.append(g)
+			continue
+		var r: int = (world.data.buildings[g["type"]] as GameData.BuildingDef).radius
+		var blocked := false
+		for e: Entity in world.entities():
+			if e.alive and e.is_unit() and Fixed.dist(e.position, g["pos"]) <= r + e.radius:
+				blocked = true
+				break
+		if blocked:
+			g["left"] = RESPAWN_RETRY_TICKS
+			left.append(g)
+			continue
+		var b: Entity = world.spawn_building(g["type"], NEUTRAL, g["pos"])
+		world._event("structure_regrown", {"id": b.id, "type_id": b.type_id, "pos": b.position})
+	_regrow = left
 
 
 func _drop(item: String, pos: Vector2i, source_type: String) -> void:
@@ -543,7 +762,7 @@ func _intruder(camp: Camp) -> Entity:
 func _respawns() -> void:
 	for id in _camp_ids:
 		var camp: Camp = _camps[id]
-		if camp.respawn_ticks <= 0 or not camp.members.is_empty() or camp.respawn_left <= 0:
+		if camp.respawn_ticks <= 0 or not camp.members.is_empty() or not camp.structures.is_empty() or camp.respawn_left <= 0:
 			continue
 		camp.respawn_left -= 1
 		if camp.respawn_left > 0:
@@ -552,8 +771,10 @@ func _respawns() -> void:
 			camp.respawn_left = RESPAWN_RETRY_TICKS
 			continue
 		for s: Dictionary in camp.spawns:
-			var e: Entity = world.spawn_unit(s["unit"], NEUTRAL, s["pos"])
-			add_creep(e, camp.id, false)
+			if s.has("building"):
+				add_structure(world.spawn_building(s["building"], NEUTRAL, s["pos"]), camp.id, false)
+			else:
+				add_creep(world.spawn_unit(s["unit"], NEUTRAL, s["pos"]), camp.id, false)
 		world._event("camp_respawned", {"camp": camp.id, "units": camp.members.duplicate()})
 
 
@@ -628,6 +849,17 @@ func hash_into(h) -> void:
 	h.add_int(_pickups.size())
 	for p in _pickups:
 		p.hash_into(h)
+	var sids: Array = _structs.keys()
+	sids.sort()
+	h.add_int(sids.size())
+	for id: int in sids:
+		h.add_int(id)
+		(_structs[id] as Structure).hash_into(h)
+	h.add_int(_regrow.size())
+	for g: Dictionary in _regrow:
+		h.add_str(g["type"])
+		h.add_vec(g["pos"])
+		h.add_int(g["left"])
 	for bid in _merc_ids:
 		h.add_int(bid)
 		for s: Dictionary in _merc[bid]:
