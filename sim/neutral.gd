@@ -124,6 +124,9 @@ var _merc: Dictionary = {}
 var _merc_ids: Array[int] = []
 ## Tests and tools: -1 = follow the world clock, 0 = force day, 1 = force night.
 var night_override: int = -1
+var _night := false
+var _night_tick := -1
+var _has_clock := -1
 
 
 func _init(owner_world) -> void:
@@ -224,16 +227,20 @@ func is_asleep(e: Entity) -> bool:
 	if c == null or c.state != State.IDLE:
 		return false
 	var phase := (world.data.units[e.type_id] as GameData.UnitDef).sleeps_at
-	return not phase.is_empty() and phase == ("night" if is_night() else "day")
+	return not phase.is_empty() and (phase == "night") == is_night()
 
 
 func is_night() -> bool:
 	if night_override >= 0:
 		return night_override == 1
-	# The world clock (day/night) is optional; without it it is always day.
-	if world.has_method("is_night"):
-		return world.is_night()
-	return false
+	# Asked for every creep a unit considers attacking: cache per tick.
+	if _night_tick != world.tick:
+		_night_tick = world.tick
+		# The world clock (day/night) is optional; without it it is always day.
+		if _has_clock < 0:
+			_has_clock = 1 if world.has_method("is_night") else 0
+		_night = _has_clock == 1 and world.is_night()
+	return _night
 
 
 ## Item pickups on the ground, in id order. Treat as read-only.
