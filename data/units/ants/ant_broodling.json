@@ -3,15 +3,15 @@
   "name": "Broodling",
   "faction": "ants",
   "tier": 1,
-  "hp": 150,
+  "hp": 75,
   "armor": 0,
   "armor_type": "light",
-  "speed": 3.0,
+  "speed": 3.4,
   "attack": {
     "kind": "melee",
     "dmg": 8,
     "range": 0.9,
-    "cooldown": 1.0,
+    "cooldown": 0.8,
     "windup": 0.3,
     "can_target_ground": true,
     "can_target_air": false,
@@ -43,5 +43,16 @@
   "build_time": 0,
   "supply": 0,
   "abilities": [],
-  "xp": 8
+  "xp": 8,
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.35,
+    "mass": 0.8,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Short-lived hatchling from the Queen's eggs. Free extra bodies that soak hits and nibble enemies.",
+  "tooltip": "Good as a distraction and to finish wounded enemies; dies quickly to splash."
 }

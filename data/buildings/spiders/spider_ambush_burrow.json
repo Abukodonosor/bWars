@@ -23,5 +23,14 @@
   "requires": [
     "spider_nest"
   ],
-  "tags": []
+  "tags": [],
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Mutation building: turns a Spiderling into a Trapdoor Spider.",
+  "tooltip": "Ambush units that punish ranged attackers."
 }

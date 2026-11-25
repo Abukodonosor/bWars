@@ -33,14 +33,21 @@ See `docs/HEROES.md` for levels, attributes, forms and unlocks.
   `cast_time` (windup), `channel_time` + `channel_interval`, `autocast`, `max_level`.
 - **Effects**: `damage` (spell damage, ignores armor), `heal`, `mana`, `dot` (`dps`), `stat_mod`
   (`stat`: damage, armor, speed, attack_speed, hp_regen, mana_regen; `mul` and/or `add`), `stun`, `root`,
-  `summon` (`unit`, `count`, `duration` = life), `spawn_eggs` (`unit`, `count`, `delay` = hatch time,
+  `hot` (heal over time, `hps`), `heal_zone` (an area that heals allies inside once a second for `duration`,
+  `hps`), `summon` (`unit`, `count`, `duration` = life), `spawn_eggs` (`unit`, `count`, `delay` = hatch time,
   `duration` = life), `knockback` (`distance`), `dash`, `burrow`, `ground_flyer`, plus `reveal` and `stealth`
   (client-only until fog of war exists). Any numeric key may have a `<key>_per_level` companion. An effect may set
   `affects` (enemy/ally/self/any), `min_level`, `channel: true` (pulses during the channel), and `stacks` / `max_stacks`.
 - **Stacking**: a buff's key is `<ability>#<effect index>`. The same key refreshes (a higher rank replaces a
   lower one) unless `stacks`. Different keys combine: percent deltas add up, flat values sum. Speed is floored at 10%
   and attack speed at 20%.
-- Units: `mana`, `mana_regen`, `hp_regen`, `xp` (bounty), `abilities` (known at rank 1). Factions: `max_heroes` (default 1).
+- Units: `mana`, `mana_regen`, `energy` (the pool refills only at rest), `hp_regen`, `xp` (bounty), `abilities`
+  (known at rank 1). Factions: `max_heroes` (default 1).
+- Healing: every heal goes through `abilities.heal()`, which caps at max HP and applies the anti-sustain
+  rules in `data/healing/healing_rules.json` (fatigue on repeated healing, a cut right after damage). A
+  `structure` target filter lets heals repair own finished buildings. `autocast_threshold` (percent HP)
+  limits autocast heals to wounded allies, heroes first then the most hurt; autocast never interrupts
+  gathering, building or mutating. `hotkey` fixes a unit ability's key (heals: E single, R area).
 
 ## Commands (`sim/command.gd`)
 | Command | Meaning |
@@ -67,6 +74,8 @@ revive_left), `xp_to_next(r)`, `learn_error(e, ab)`, `required_level(r, ab)`, `a
 `cast_started {id, ability, target, pos, ticks}`, `ability_cast {id, player, ability, level, target, pos, radius}`,
 `cast_cancelled`, `channel_tick`, `channel_finished`, `channel_interrupted`, `ability_damage {id, amount, ability, source}`,
 `healed`, `buff_applied {id, ability, type, stat, ticks}`, `buff_expired`, `ability_toggled`, `autocast_changed`,
+`heal_spit {source, target, amount, ability}` (single-target heal), `heal_pulse {source, pos, radius, amount,
+ability}` (area heal burst and each heal-zone pulse), `heal_zone_started {source, pos, radius, ability, ticks}`,
 `summoned`, `egg_laid {player, pos, unit, ticks}`, `egg_hatched {id, player, unit, pos}`, `expired`, `dashed`,
 `knocked_back`, `ability_learned`, `hero_xp`, `hero_level_up {id, player, level, points}`, `hero_died`,
 `hero_revive_started`, `hero_revive_cancelled`, `hero_revived {id, player, hero, level}`.

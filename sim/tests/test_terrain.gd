@@ -16,7 +16,7 @@ const CELL := 2000  # 2 world units
 
 ## 40x40 world units. A river fills cell columns 8-9 (x 16..20) except a ford
 ## in rows 15+ (y >= 30). Only columns 0-4 (x < 10) are diggable.
-func _river_world() -> World:
+func _river_world(ford := true) -> World:
 	var w := World.new(H.fixture_data(), 1, 2)
 	var passable := PackedByteArray()
 	var diggable := PackedByteArray()
@@ -24,7 +24,7 @@ func _river_world() -> World:
 	diggable.resize(W * W)
 	for y in W:
 		for x in W:
-			var water := (x == 8 or x == 9) and y < 15
+			var water := (x == 8 or x == 9) and (y < 15 or not ford)
 			passable[y * W + x] = 0 if water else 1
 			diggable[y * W + x] = 1 if x < 5 else 0
 	w.set_terrain(W, W, CELL, passable, diggable)
@@ -48,12 +48,31 @@ func test_grid_queries() -> void:
 
 
 func test_ground_unit_stops_at_the_shore() -> void:
-	var w := _river_world()
+	var w := _river_world(false)
 	var u := w.spawn_unit("ant_soldier", 0, H.at(10, 10))
 	w.issue(Command.move(0, 0, [u.id] as Array[int], H.at(30, 10)))
 	w.run(400)
 	check(u.position.x < 16000, "never entered the river (x=%d)" % u.position.x)
-	check_eq(u.order, Entity.Order.IDLE, "gives up when fully blocked")
+	check(u.position.x > 14000, "walked to the near shore (x=%d)" % u.position.x)
+	check_eq(u.order, Entity.Order.IDLE, "gives up when the far side is unreachable")
+
+
+## The straight line crosses the river; the path goes down to the ford.
+func test_ground_unit_paths_around_water() -> void:
+	var w := _river_world()
+	var u := w.spawn_unit("ant_soldier", 0, H.at(10, 10))
+	w.issue(Command.move(0, 0, [u.id] as Array[int], H.at(30, 10)))
+	var wet := false
+	var max_y := 0
+	for i in 1500:
+		w.step()
+		wet = wet or _in_river(u.position)
+		max_y = maxi(max_y, u.position.y)
+		if u.order == Entity.Order.IDLE:
+			break
+	check(not wet, "path never touched water")
+	check(max_y >= 30000, "went through the ford (max y %d)" % max_y)
+	check_eq(u.position, H.at(30, 10), "arrived on the far bank")
 
 
 func test_ground_unit_slides_along_shore_to_the_ford() -> void:

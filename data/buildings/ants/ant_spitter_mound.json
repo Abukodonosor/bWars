@@ -18,7 +18,6 @@
     "speedup": 40
   },
   "supply": 0,
-  "radius": 1.5,
   "attack": {
     "kind": "ranged",
     "dmg": 18,
@@ -38,5 +37,13 @@
   ],
   "tags": [
     "defense"
-  ]
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "tooltip": "Good against ground raids near your base; cannot move."
 }

@@ -30,12 +30,12 @@
     "mana": 30,
     "armor": 0,
     "armor_type": "hero",
-    "speed": 2.9,
+    "speed": 3.15,
     "attack": {
       "kind": "melee",
       "dmg": 2,
       "range": 1.0,
-      "cooldown": 1.7,
+      "cooldown": 1.35,
       "windup": 0.4,
       "can_target_ground": true,
       "can_target_air": false,
@@ -192,5 +192,13 @@
       "cost_percent": -20,
       "time_percent": -25
     }
-  ]
+  ],
+  "collision": {
+    "radius": 1.0,
+    "mass": 10,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Support hero: eggs, heals and auras; strong in long fights."
 }

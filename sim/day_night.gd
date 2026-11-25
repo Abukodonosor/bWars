@@ -124,6 +124,42 @@ func phase_progress() -> float:
 	return float(time - start) / maxi(1, length)
 
 
+## HUD icon per phase.
+const PHASE_ICONS: Array[String] = ["sun", "sunset", "moon", "sunrise"]
+
+
+## 0..1 light level for rendering: 1 by day, 0 at night, a linear ramp down
+## through dusk and up through dawn. Display only (float, never sim state).
+func daylight() -> float:
+	if not enabled:
+		return 1.0
+	match phase:
+		Phase.DAY:
+			return 1.0
+		Phase.NIGHT:
+			return 0.0
+		Phase.DUSK:
+			return 1.0 - phase_progress()
+	return phase_progress()
+
+
+## Everything a HUD clock or the lighting needs, in one read per frame.
+func indicator() -> Dictionary:
+	var next := ticks_to_next_phase()
+	return {
+		"enabled": enabled,
+		"frozen": frozen,
+		"phase": phase_name(),
+		"icon": PHASE_ICONS[phase],
+		"is_night": phase == Phase.NIGHT,
+		"progress": progress(),
+		"phase_progress": phase_progress(),
+		"daylight": daylight(),
+		"seconds_to_next_phase": float(next) / Fixed.TICK_RATE if next >= 0 else -1.0,
+		"next_phase": PHASE_NAMES[(phase + 1) % 4] if enabled else "day",
+	}
+
+
 ## Ticks until the next phase change, or -1 when the clock is stopped.
 func ticks_to_next_phase() -> int:
 	if not enabled or frozen:

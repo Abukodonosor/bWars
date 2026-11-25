@@ -7,7 +7,6 @@
     "minerals": 75
   },
   "build_time": 20,
-  "radius": 1.0,
   "supply": 0,
   "produces": [],
   "mutates": [],
@@ -18,5 +17,12 @@
   "tunnel": {
     "travel_time": 2,
     "capacity": 2
+  },
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": true
   }
 }

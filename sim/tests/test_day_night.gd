@@ -343,3 +343,26 @@ func test_shipped_map_creeps_sleep_in_their_weak_phase() -> void:
 	for e in w.entities():
 		if e.is_unit() and e.owner >= 0:
 			check(not e.sleeping, "%s (player %d) awake" % [e.type_id, e.owner])
+
+
+func test_hud_indicator_and_daylight() -> void:
+	var w := _world()
+	var ind := w.day_night_indicator()
+	check_eq([ind["phase"], ind["icon"], ind["is_night"], ind["daylight"]], ["day", "sun", false, 1.0], "noon")
+	check_eq(ind["next_phase"], "dusk", "next is dusk")
+	check(is_equal_approx(ind["seconds_to_next_phase"], 8.0), "8 s to dusk")
+	w.day_night.time = 9 * TR
+	w.day_night.phase = w.day_night.phase_at(w.day_night.time)
+	ind = w.day_night_indicator()
+	check_eq([ind["phase"], ind["icon"]], ["dusk", "sunset"], "dusk icon")
+	check(is_equal_approx(ind["daylight"], 0.5), "half light mid-dusk: %f" % ind["daylight"])
+	w.day_night.time = 12 * TR
+	w.day_night.phase = w.day_night.phase_at(w.day_night.time)
+	ind = w.day_night_indicator()
+	check_eq([ind["phase"], ind["icon"], ind["is_night"], ind["daylight"]], ["night", "moon", true, 0.0], "night")
+	w.day_night.time = 15 * TR
+	w.day_night.phase = w.day_night.phase_at(w.day_night.time)
+	check_eq(w.day_night_indicator()["icon"], "sunrise", "dawn icon")
+	check(is_equal_approx(w.day_night.daylight(), 0.5), "half light mid-dawn")
+	var off := World.new(H.fixture_data(), 1, 2)
+	check_eq([off.day_night_indicator()["daylight"], off.day_night_indicator()["seconds_to_next_phase"]], [1.0, -1.0], "off: full light, no countdown")

@@ -15,5 +15,12 @@
     "range": 2.0,
     "cooldown": 1.0
   },
-  "tags": []
+  "tags": [],
+  "collision": {
+    "radius": 0.5,
+    "mass": 2,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  }
 }

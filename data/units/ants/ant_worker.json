@@ -3,15 +3,15 @@
   "name": "Worker Ant",
   "faction": "ants",
   "tier": 1,
-  "hp": 120,
+  "hp": 60,
   "armor": 0,
   "armor_type": "light",
-  "speed": 2.7,
+  "speed": 3.0,
   "attack": {
     "kind": "melee",
     "dmg": 5,
     "range": 0.9,
-    "cooldown": 1.5,
+    "cooldown": 1.2,
     "windup": 0.3,
     "can_target_ground": true,
     "can_target_air": false,
@@ -42,13 +42,29 @@
   },
   "build_time": 12,
   "supply": 1,
-  "abilities": [],
+  "abilities": [
+    "ant_healing_spit"
+  ],
   "gather": {
     "resources": [
       "food",
       "minerals"
     ],
     "amount": 5,
-    "time": 2.0
-  }
+    "time": 1.5
+  },
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.35,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "The colony's builder and gatherer. Carries food and minerals to the Hive or a Feeder, raises buildings, and walks into mutation buildings to become any ant warrior.",
+  "tooltip": "Economy first: every warrior you mutate is a worker you stop mining with.",
+  "mana": 45,
+  "mana_regen": 1.0,
+  "energy": true
 }

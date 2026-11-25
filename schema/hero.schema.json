@@ -15,13 +15,14 @@
       }
     }
   },
-  "required": ["id", "faction", "base_stats", "per_level", "abilities", "aura"],
+  "required": ["id", "faction", "base_stats", "per_level", "abilities", "aura", "collision"],
   "additionalProperties": false,
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },
     "faction": { "$ref": "common.schema.json#/$defs/id" },
     "name": { "$ref": "common.schema.json#/$defs/text" },
     "description": { "$ref": "common.schema.json#/$defs/text" },
+    "tooltip": { "$ref": "common.schema.json#/$defs/text" },
     "cost": { "$ref": "common.schema.json#/$defs/cost" },
     "build_time": { "$ref": "common.schema.json#/$defs/non_negative_number" },
     "supply": {
@@ -37,6 +38,7 @@
       "$ref": "common.schema.json#/$defs/id_list"
     },
     "circadian": { "$ref": "common.schema.json#/$defs/circadian" },
+    "collision": { "$ref": "common.schema.json#/$defs/unit_collision" },
     "base_stats": {
       "type": "object",
       "required": ["hp", "mana", "armor", "speed", "attack"],

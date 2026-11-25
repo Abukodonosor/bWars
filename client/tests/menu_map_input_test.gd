@@ -119,7 +119,7 @@ func _run() -> void:
 	check(w.players[0]["minerals"] > before, "minerals go up (%d -> %d)" % [before, w.players[0]["minerals"]])
 
 	await d.click(_screen(workers[0]))
-	await d.key(KEY_U)
+	await d.key(KEY_T)
 	var offered: Array = []
 	for b in g.hud.command_card.get_children():
 		if b.action == "mutate":

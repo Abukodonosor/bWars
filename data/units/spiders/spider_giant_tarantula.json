@@ -3,15 +3,15 @@
   "name": "Giant Tarantula",
   "faction": "spiders",
   "tier": 3,
-  "hp": 2600,
+  "hp": 1300,
   "armor": 5,
   "armor_type": "armored",
-  "speed": 2.3,
+  "speed": 2.6,
   "attack": {
     "kind": "melee",
     "dmg": 80,
     "range": 1.2,
-    "cooldown": 2.4,
+    "cooldown": 1.9,
     "windup": 0.7,
     "splash_radius": 1.25,
     "can_target_ground": true,
@@ -49,5 +49,16 @@
   "supply": 7,
   "abilities": [
     "spider_tarantula_stomp"
-  ]
+  ],
+  "acceleration": 12,
+  "turn_rate": 360,
+  "collision": {
+    "radius": 1.6,
+    "mass": 24,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Capital spider from the Brood Throne. Huge HP, splash bites, and a stomp that stuns everything around it.",
+  "tooltip": "Good against buildings, armored units and swarms; slow and expensive."
 }

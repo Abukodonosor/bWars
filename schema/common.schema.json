@@ -159,6 +159,64 @@
           "uniqueItems": true
         }
       }
+    },
+    "unit_collision": {
+      "description": "How a unit occupies space. Read by the sim, the editor and the client (sim/collision_def.gd).",
+      "type": "object",
+      "required": [
+        "radius",
+        "mass"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "radius": {
+          "description": "Contact radius in world units. Workers ~0.35, line units ~0.5, wide spiders ~0.65-0.75, capitals 1.4+.",
+          "$ref": "#/$defs/positive_number"
+        },
+        "mass": {
+          "description": "Relative push weight (worker 1). When two units overlap the heavier one is displaced less, by the mass ratio.",
+          "$ref": "#/$defs/positive_number"
+        },
+        "layer": {
+          "description": "Collision layer; units only collide within their layer. Default: the unit's movement (ground/air). Burrow-tagged units switch to 'burrowed' while burrowed.",
+          "enum": [
+            "ground",
+            "air",
+            "burrowed"
+          ]
+        },
+        "can_be_pushed": {
+          "description": "False = never displaced by other units (they go around). Default true.",
+          "type": "boolean"
+        },
+        "blocks_pathing": {
+          "description": "True = while standing still the unit blocks ground pathing like a small building. Default false.",
+          "type": "boolean"
+        }
+      }
+    },
+    "building_collision": {
+      "description": "A building's solid footprint: an axis-aligned rectangle of w x h world-unit cells centred on its position. Buildings are never pushed.",
+      "type": "object",
+      "required": [
+        "footprint"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "footprint": {
+          "description": "[w, h] in world-unit cells.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/positive_int"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "blocks_pathing": {
+          "description": "False = units path through it (e.g. a flat marker). Default true.",
+          "type": "boolean"
+        }
+      }
     }
   }
 }

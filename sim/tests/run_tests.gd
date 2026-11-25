@@ -21,9 +21,13 @@ const SUITES := [
 	preload("test_day_night.gd"),
 	preload("test_map.gd"),
 	preload("test_terrain.gd"),
+	preload("test_movement.gd"),
+	preload("test_game_speed.gd"),
+	preload("test_separation.gd"),
 	preload("test_heroes.gd"),
 	preload("test_abilities.gd"),
 	preload("test_micro.gd"),
+	preload("test_healing.gd"),
 ]
 
 

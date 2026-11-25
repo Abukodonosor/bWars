@@ -38,3 +38,38 @@ func test_rng_is_seeded() -> void:
 	for i in 1000:
 		var r := a.range_int(-5, 5)
 		check(r >= -5 and r <= 5, "range_int in bounds: %d" % r)
+
+
+func test_trig_tables() -> void:
+	check_eq(Fixed.sin_of(0), 0, "sin 0")
+	check_eq(Fixed.sin_of(Fixed.ANGLE_QUARTER), Fixed.TRIG_ONE, "sin 90")
+	check_eq(Fixed.cos_of(Fixed.ANGLE_HALF), -Fixed.TRIG_ONE, "cos 180")
+	# 4096 / 12 is 29.97 degrees.
+	check(absi(Fixed.sin_of(Fixed.ANGLE_FULL / 12) - 8185) <= 1, "sin 30-ish: %d" % Fixed.sin_of(Fixed.ANGLE_FULL / 12))
+	check_eq(Fixed.sin_of(Fixed.ANGLE_FULL / 8), 11585, "sin 45")
+	var worst := 0
+	for a in range(0, Fixed.ANGLE_FULL, 7):
+		var s := Fixed.sin_of(a)
+		var c := Fixed.cos_of(a)
+		worst = maxi(worst, absi(s * s + c * c - Fixed.TRIG_ONE * Fixed.TRIG_ONE) / Fixed.TRIG_ONE)
+	check(worst <= 2, "sin^2 + cos^2 == 1 (worst error %d)" % worst)
+
+
+func test_atan2_round_trips() -> void:
+	check_eq(Fixed.atan2i(0, 1000), 0, "+x")
+	check_eq(Fixed.atan2i(1000, 0), Fixed.ANGLE_QUARTER, "+y")
+	check_eq(Fixed.atan2i(0, -1000), Fixed.ANGLE_HALF, "-x")
+	check_eq(Fixed.atan2i(-1000, 0), Fixed.ANGLE_FULL * 3 / 4, "-y")
+	check_eq(Fixed.atan2i(1000, 1000), Fixed.ANGLE_FULL / 8, "45")
+	var worst := 0
+	for a in range(0, Fixed.ANGLE_FULL, 5):
+		var back := Fixed.atan2i(Fixed.sin_of(a) * 10, Fixed.cos_of(a) * 10)
+		worst = maxi(worst, absi(Fixed.angle_diff(a, back)))
+	check(worst <= 1, "atan2(sin, cos) == angle (worst %d)" % worst)
+
+
+func test_angle_diff_takes_the_short_way() -> void:
+	check_eq(Fixed.angle_diff(100, 300), 200, "ccw")
+	check_eq(Fixed.angle_diff(300, 100), -200, "cw")
+	check_eq(Fixed.angle_diff(4000, 100), 196, "across zero")
+	check_eq(Fixed.angle_diff(100, 4000), -196, "across zero back")

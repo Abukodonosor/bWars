@@ -23,5 +23,14 @@
   "requires": [
     "spider_venom_den"
   ],
-  "tags": []
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Tier-3 mutation building: turns a Spiderling into a Giant Tarantula.",
+  "tooltip": "Needed for siege; expensive."
 }

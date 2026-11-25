@@ -18,11 +18,22 @@
   },
   "supply": 0,
   "produces": [],
-  "mutates": [],
+  "mutates": [
+    "mut_spider_spiderling_to_cocoon_tender"
+  ],
   "requires": [
     "spider_silk_loom"
   ],
   "tags": [
     "upgrade"
-  ]
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Evolution Spire: researches upgrades and unlocks the tier-2 buildings.",
+  "tooltip": "Needed before the Venom Den."
 }

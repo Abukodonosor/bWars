@@ -15,11 +15,16 @@ signal hero_selected(id: int, focus: bool)
 signal revive_requested(hero_type: String)
 
 const CARD_SIZE := Vector2(250, 100)
+## WC3 avatar column: a portrait with a golden ring, level, "+" badge and
+## HP / mana bars under it.
+const AVATAR_SIZE := Vector2(66, 88)
 
 var world: World
 var local_player := 0
 ## Entity ids currently selected (their card gets a highlight).
 var selected: Array[int] = []
+## Avatar style (left-edge column) instead of the wide cards.
+var compact := false
 
 var _cards: Array[HeroCard] = []
 
@@ -30,8 +35,26 @@ class HeroCard extends Control:
 	var _flash := 0.0
 
 	func _ready() -> void:
-		custom_minimum_size = CARD_SIZE
+		custom_minimum_size = AVATAR_SIZE if panel.compact else CARD_SIZE
 		mouse_filter = Control.MOUSE_FILTER_STOP
+		tooltip_text = " "
+
+	func _make_custom_tooltip(_for_text: String) -> Object:
+		var info: Dictionary = panel.card_info(index)
+		if info.is_empty():
+			return null
+		var lines: Array = []
+		if info["dead"]:
+			lines = [info["status"], info.get("hint", "")]
+		else:
+			lines = ["HP %s   Mana %s" % [info["hp_text"], info["mana_text"]], info["xp_text"]]
+			if not info["attrs"].is_empty():
+				lines.append("   ".join(info["attrs"].map(func(a: Array) -> String: return "%s %d%s" % [a[0], a[1], "*" if a[2] else ""])))
+			if info["points"] > 0:
+				lines.append("%d skill point%s to spend (L on the card)" % [info["points"], "" if info["points"] == 1 else "s"])
+			lines.append("Click: select   Double-click: centre camera")
+		return preload("tooltip.gd").build({"title": "%s  ·  Level %d" % [info["name"], info["level"]],
+			"key": "F%d" % (index + 1), "lines": lines})
 
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -48,6 +71,9 @@ class HeroCard extends Control:
 	func _draw() -> void:
 		var info: Dictionary = panel.card_info(index)
 		if info.is_empty():
+			return
+		if panel.compact:
+			_draw_avatar(info)
 			return
 		var font := get_theme_default_font()
 		var dead: bool = info["dead"]
@@ -103,6 +129,44 @@ class HeroCard extends Control:
 			draw_rect(Rect2(size.x - 22 - k * 16, 71, 12, 12), Color("8a5c21"), false, 1.5)
 		if not str(info["next"]).is_empty():
 			draw_string(font, Vector2(8, 95), info["next"], HORIZONTAL_ALIGNMENT_LEFT, size.x - 16, 11, Color("8fe0ff"))
+
+	## WC3 hero button: portrait in a golden ring, level bottom-right, "+"
+	## while skill points wait, F-key top-left, HP and mana bars below.
+	func _draw_avatar(info: Dictionary) -> void:
+		var font := get_theme_default_font()
+		var dead: bool = info["dead"]
+		var team: Color = info["color"]
+		var side := size.x
+		var c := Vector2(side / 2.0, side / 2.0)
+		draw_rect(Rect2(Vector2.ZERO, Vector2(side, side)), Color(0.07, 0.05, 0.03, 0.9))
+		draw_circle(c, side * 0.42, team.darkened(0.55) if not dead else Color(0.2, 0.2, 0.2))
+		var gold := Color("ffcf5a") if not dead else Color(0.45, 0.45, 0.45)
+		if info["selected"]:
+			gold = gold.lightened(0.3)
+		if _flash > 0.0:
+			gold = gold.lerp(Color.WHITE, _flash)
+		draw_arc(c, side * 0.42, 0, TAU, 40, gold, 3.0 + _flash * 2.0, true)
+		draw_string(font, c + Vector2(-side / 2.0, 7), info["initials"], HORIZONTAL_ALIGNMENT_CENTER, side, 20,
+			Color("f2dcae") if not dead else Color(0.6, 0.6, 0.6))
+		# F-key top-left, level bottom-right.
+		draw_rect(Rect2(1, 1, 20, 14), Color(0, 0, 0, 0.6))
+		draw_string(font, Vector2(1, 12), "F%d" % (index + 1), HORIZONTAL_ALIGNMENT_CENTER, 20, 10, Color("e8a33a"))
+		draw_circle(Vector2(side - 11, side - 11), 10.0, Color("2a1a08"))
+		draw_arc(Vector2(side - 11, side - 11), 10.0, 0, TAU, 20, Color("e8a33a"), 1.5, true)
+		draw_string(font, Vector2(side - 21, side - 6), str(info["level"]), HORIZONTAL_ALIGNMENT_CENTER, 20, 12, Color("ffd34a"))
+		if info["points"] > 0 and not dead:
+			var pulse := 0.6 + 0.4 * absf(sin(Time.get_ticks_msec() / 260.0))
+			draw_rect(Rect2(side - 20, 1, 19, 16), Color(0.55, 0.38, 0.0, pulse))
+			draw_string(font, Vector2(side - 20, 14), "+", HORIZONTAL_ALIGNMENT_CENTER, 19, 15, Color("ffe68a"))
+		var y := side + 4
+		if dead:
+			var txt: String = "Revive" if info["revive_frac"] < 0.0 else "%d%%" % roundi(info["revive_frac"] * 100.0)
+			if info["revive_frac"] >= 0.0:
+				_bar(Rect2(2, y, side - 4, 6), info["revive_frac"], Color("e8a33a"))
+			draw_string(font, Vector2(0, y + 18), txt, HORIZONTAL_ALIGNMENT_CENTER, side, 11, Color("e8473a"))
+			return
+		_bar(Rect2(2, y, side - 4, 6), info["hp_frac"], Color("4fd64a"))
+		_bar(Rect2(2, y + 9, side - 4, 6), info["mana_frac"], Color("4a8cff"))
 
 	func _bar(r: Rect2, frac: float, color: Color) -> void:
 		draw_rect(r.grow(1.0), Color(0, 0, 0, 0.8))
@@ -175,6 +239,14 @@ func card_info(i: int) -> Dictionary:
 	info["attrs"] = [] if st.primary.is_empty() else [["STR", st.str_pts, st.primary == "str"],
 		["AGI", st.agi_pts, st.primary == "agi"], ["INT", st.int_pts, st.primary == "int"]]
 	return info
+
+
+## Entity id of the player's n-th hero (F1 = 0) if alive, or -1.
+func hero_id(n: int) -> int:
+	var recs: Array = world.heroes.heroes_of(local_player)
+	if n < recs.size() and not recs[n].dead:
+		return recs[n].entity_id
+	return -1
 
 
 ## Entity id of the player's first living hero (F1), or -1.

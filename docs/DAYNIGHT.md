@@ -82,6 +82,41 @@ match. The editor and match setup use `configure_day_night()`.
 | `creep_asleep` | `id` | A creep fell asleep at a phase change. |
 | `creep_awake` | `id`, `woken_by` (when hit) | A creep woke: its phase ended, or it or a camp-mate was hit. |
 
+### HUD clock and lighting hook: `world.day_night_indicator()`
+
+Read it once per frame after the sim step. It is display-only (floats, never fed back into the sim)
+and returns:
+
+| key | type | meaning |
+|---|---|---|
+| `enabled` / `frozen` | bool | Clock on, clock stopped. Hide the countdown when frozen. |
+| `phase` | String | `day`, `dusk`, `night`, `dawn` (same as `world.day_phase()`) |
+| `icon` | String | `sun`, `sunset`, `moon`, `sunrise`: which HUD icon to show |
+| `is_night` | bool | Full night (not dusk or dawn) |
+| `progress` | float 0..1 | Through the whole cycle, 0 = sunrise (same as `world.day_progress()`). Use for a dial or ring. |
+| `phase_progress` | float 0..1 | Through the current phase |
+| `daylight` | float 0..1 | 1 by day, 0 at night, linear ramp down through dusk and up through dawn. Drive sun energy, ambient and fog from this. |
+| `seconds_to_next_phase` | float | Countdown for the tooltip, -1 when stopped |
+| `next_phase` | String | e.g. "night in 0:42" |
+
+```gdscript
+# HUD (Agent I)
+var c := world.day_night_indicator()
+clock_icon.texture = ICONS[c["icon"]]            # sun / sunset / moon / sunrise
+clock_ring.value = c["progress"] * 100.0
+clock_icon.tooltip_text = "%s in %d s" % [c["next_phase"].capitalize(), int(c["seconds_to_next_phase"])]
+
+# Lighting (Agent G)
+var d: float = c["daylight"]
+sun.light_energy = lerpf(NIGHT_ENERGY, DAY_ENERGY, d)
+sun.rotation_degrees.x = -90.0 + 180.0 * c["progress"]   # or your own sun path
+env.ambient_light_color = NIGHT_AMBIENT.lerp(DAY_AMBIENT, d)
+```
+
+For one-off effects (a horn at nightfall, a "Night falls" banner, sky transitions), listen for the
+`dusk_begins` / `night_begins` / `dawn_begins` / `day_begins` events in `world.events` instead of
+polling.
+
 **Suggested client hooks**
 - **Agent G (sky and lighting).** Blend sun angle and colour with `day_progress()`, and use
   `phase_progress()` during dusk and dawn for the twilight gradient. Play a cue on `*_begins`. Draw

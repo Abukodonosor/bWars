@@ -22,10 +22,20 @@
   },
   "produces": [],
   "mutates": [
-    "mut_yellow_worker_to_runner"
+    "mut_yellow_worker_to_runner",
+    "mut_yellow_worker_to_jelly_carrier"
   ],
   "requires": [
     "ant_upgrade_spire"
   ],
-  "tags": []
+  "tags": [],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Yellow Ants' fast tunnels; also turns a Worker Ant into a Runner.",
+  "tooltip": "Yellow Ants only: fast tunnels plus Runner raiders."
 }

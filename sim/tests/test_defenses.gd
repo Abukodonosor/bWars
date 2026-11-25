@@ -34,8 +34,9 @@ func test_tower_shoots_what_is_in_range_and_never_moves() -> void:
 			check_eq(ev["target"], near.id, "only the one in range")
 			shots += 1
 	check(shots >= 2, "fires repeatedly (%d)" % shots)
-	check(near.hp < 150, "damage lands")
-	check_eq(far.hp, 150, "out of range is safe")
+	var full: int = w.data.units["spider_spiderling"].hp
+	check(near.hp < full, "damage lands")
+	check_eq(far.hp, full, "out of range is safe")
 	check_eq(tower.position, start, "towers do not move")
 
 
@@ -45,7 +46,7 @@ func test_unfinished_tower_does_not_fire() -> void:
 	var t := w.spawn_unit("spider_spiderling", 1, H.at(34, 30))
 	t.speed = 0
 	w.run(60)
-	check_eq(t.hp, 150, "a construction site is harmless")
+	check_eq(t.hp, w.data.units["spider_spiderling"].hp, "a construction site is harmless")
 
 
 func test_tower_hits_air_trap_does_not() -> void:

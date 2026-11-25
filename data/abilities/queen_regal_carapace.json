@@ -20,5 +20,6 @@
       "add": 3,
       "affects": "self"
     }
-  ]
+  ],
+  "tooltip": "Pick to keep the Queen alive."
 }

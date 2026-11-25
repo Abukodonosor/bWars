@@ -30,12 +30,12 @@
     "mana": 0,
     "armor": 0,
     "armor_type": "hero",
-    "speed": 2.8,
+    "speed": 3.0,
     "attack": {
       "kind": "ranged",
       "dmg": 4,
       "range": 4.0,
-      "cooldown": 1.8,
+      "cooldown": 1.45,
       "windup": 0.45,
       "projectile_speed": 12.0,
       "homing": true,
@@ -199,5 +199,13 @@
       "description": "Ambush Aura reaches another 2 further.",
       "radius_bonus": 2.0
     }
-  ]
+  ],
+  "collision": {
+    "radius": 1.2,
+    "mass": 12,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Control hero: snares, webs and ambush; strong at catching armies."
 }

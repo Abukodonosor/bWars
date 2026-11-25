@@ -27,5 +27,13 @@
   "requires": [
     "ant_chitin_forge"
   ],
-  "tags": []
+  "tags": [],
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": true
+  },
+  "tooltip": "Link two to move ground units across the map."
 }

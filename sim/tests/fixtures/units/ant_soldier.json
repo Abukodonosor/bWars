@@ -4,8 +4,24 @@
   "hp": 120,
   "armor": 2,
   "speed": 2.5,
-  "cost": { "food": 75, "minerals": 50 },
+  "cost": {
+    "food": 75,
+    "minerals": 50
+  },
   "build_time": 5,
-  "attack": { "dmg": 8, "range": 0.5, "cooldown": 1.2 },
-  "tags": ["melee"]
+  "attack": {
+    "dmg": 8,
+    "range": 0.5,
+    "cooldown": 1.2
+  },
+  "tags": [
+    "melee"
+  ],
+  "collision": {
+    "radius": 0.5,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  }
 }

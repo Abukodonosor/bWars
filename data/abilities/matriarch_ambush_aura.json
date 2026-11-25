@@ -14,5 +14,7 @@
       "affects": "ally",
       "mul_per_level": 0.05
     }
-  ]
+  ],
+  "description": "Aura: allies near the Matriarch deal more damage.",
+  "tooltip": "Keep your army near her."
 }
