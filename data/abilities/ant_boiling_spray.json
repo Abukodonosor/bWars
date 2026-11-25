@@ -1,0 +1,25 @@
+{
+  "id": "ant_boiling_spray",
+  "name": "Boiling Spray",
+  "kind": "target",
+  "target": "self",
+  "radius": 2.2,
+  "hotkey": "Q",
+  "cooldown": 12,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 35,
+      "affects": "enemy"
+    },
+    {
+      "type": "knockback",
+      "distance": 1.5,
+      "affects": "enemy"
+    }
+  ],
+  "description": "Sprays boiling fluid from the tail: enemies right next to the beetle take damage and are shoved away.",
+  "tooltip": "Use it when melee gets inside the minimum range."
+}

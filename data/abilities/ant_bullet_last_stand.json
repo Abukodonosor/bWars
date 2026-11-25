@@ -1,0 +1,20 @@
+{
+  "id": "ant_bullet_last_stand",
+  "name": "Last Stand",
+  "kind": "aura",
+  "radius": 0.5,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.4,
+      "affects": "self",
+      "below_hp_pct": 50
+    }
+  ],
+  "description": "Passive. Below half health the Bullet Ant deals 40% more damage.",
+  "tooltip": "Finish it quickly or it trades back hard."
+}

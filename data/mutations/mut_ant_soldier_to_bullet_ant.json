@@ -1,0 +1,15 @@
+{
+  "id": "mut_ant_soldier_to_bullet_ant",
+  "from_unit": "ant_soldier",
+  "building": "ant_chitin_forge",
+  "to_unit": "ant_bullet_ant",
+  "tier": 3,
+  "cost": {
+    "food": 70,
+    "minerals": 110
+  },
+  "time": 24,
+  "requires": [
+    "ant_beetle_pen"
+  ]
+}

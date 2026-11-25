@@ -1,0 +1,15 @@
+{
+  "id": "mut_ant_worker_to_burster",
+  "from_unit": "ant_worker",
+  "building": "ant_chitin_forge",
+  "to_unit": "ant_burster",
+  "tier": 2,
+  "cost": {
+    "food": 20,
+    "minerals": 40
+  },
+  "time": 12,
+  "requires": [
+    "ant_upgrade_spire"
+  ]
+}

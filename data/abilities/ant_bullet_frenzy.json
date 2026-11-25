@@ -1,0 +1,31 @@
+{
+  "id": "ant_bullet_frenzy",
+  "name": "Frenzy",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.1,
+      "duration": 3,
+      "affects": "self",
+      "stacks": true,
+      "max_stacks": 5
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.05,
+      "duration": 3,
+      "affects": "self",
+      "stacks": true,
+      "max_stacks": 5
+    }
+  ],
+  "description": "Passive. Each sting makes the Bullet Ant attack 10% and move 5% faster for 3 seconds, up to 5 times.",
+  "tooltip": "Keep it fighting: the frenzy fades 3 seconds after its last sting."
+}

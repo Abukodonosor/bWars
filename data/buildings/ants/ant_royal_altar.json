@@ -19,7 +19,10 @@
   "produces": [
     "hero_queen_ant"
   ],
-  "mutates": [],
+  "mutates": [
+    "mut_ant_worker_to_alate",
+    "mut_ant_worker_to_herald"
+  ],
   "requires": [
     "ant_hive"
   ],

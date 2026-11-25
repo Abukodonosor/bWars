@@ -1,0 +1,64 @@
+{
+  "id": "ant_bombardier_beetle",
+  "name": "Bombardier Beetle",
+  "faction": "ants",
+  "tier": 3,
+  "hp": 260,
+  "armor": 1,
+  "armor_type": "armored",
+  "speed": 2.6,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 45,
+    "range": 9.0,
+    "cooldown": 3.2,
+    "windup": 0.8,
+    "projectile_speed": 10.0,
+    "homing": false,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "acid",
+    "splash_radius": 1.5,
+    "min_range": 3.0
+  },
+  "tags": [
+    "ground",
+    "ranged",
+    "siege",
+    "artillery",
+    "diurnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 3,
+  "abilities": [
+    "ant_boiling_spray"
+  ],
+  "acceleration": 18,
+  "turn_rate": 540,
+  "collision": {
+    "radius": 0.8,
+    "mass": 6,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
+  "description": "A beetle that lobs boiling acid in a high arc: long range, splash, and a dead zone it cannot fire into. Up close it can only spray boiling fluid to shove attackers off.",
+  "tooltip": "Good against buildings, towers and slow clumps from outside their range; bad against fast melee that gets inside {min_range}."
+}

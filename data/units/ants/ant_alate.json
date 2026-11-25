@@ -1,0 +1,66 @@
+{
+  "id": "ant_alate",
+  "name": "Alate",
+  "faction": "ants",
+  "tier": 2,
+  "hp": 140,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.6,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 12,
+    "range": 3.5,
+    "cooldown": 1.0,
+    "windup": 0.25,
+    "projectile_speed": 14.0,
+    "homing": true,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce",
+    "bonus_vs": {
+      "air": 150
+    }
+  },
+  "tags": [
+    "air",
+    "ranged",
+    "anti_air",
+    "diurnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 2,
+  "abilities": [
+    "ant_nuptial_flight"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.5,
+    "mass": 1.5,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
+  "movement": "air",
+  "flight_height": 2.0,
+  "description": "A winged queen-caste ant. Flies over terrain and hunts other flyers with stinging darts (+50% against air).",
+  "tooltip": "Good against air and armies with no anti-air; bad against Weavers, Widows and Spitting Spiders."
+}

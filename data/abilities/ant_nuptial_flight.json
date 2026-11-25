@@ -1,0 +1,21 @@
+{
+  "id": "ant_nuptial_flight",
+  "name": "Nuptial Flight",
+  "kind": "target",
+  "target": "self",
+  "hotkey": "Q",
+  "cooldown": 20,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.6,
+      "duration": 4,
+      "affects": "self"
+    }
+  ],
+  "description": "The Alate beats its wings hard: 60% faster for 4 seconds.",
+  "tooltip": "Dive onto a target or escape anti-air."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "mut_ant_worker_to_bombardier_beetle",
+  "from_unit": "ant_worker",
+  "building": "ant_beetle_pen",
+  "to_unit": "ant_bombardier_beetle",
+  "tier": 3,
+  "cost": {
+    "food": 120,
+    "minerals": 180
+  },
+  "time": 32
+}

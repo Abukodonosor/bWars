@@ -1,0 +1,62 @@
+{
+  "id": "ant_herald",
+  "name": "Herald",
+  "faction": "ants",
+  "tier": 3,
+  "hp": 200,
+  "armor": 1,
+  "armor_type": "light",
+  "speed": 3.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 6,
+    "range": 0.9,
+    "cooldown": 1.2,
+    "windup": 0.35,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "support",
+    "buffer",
+    "scout",
+    "diurnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 2,
+  "abilities": [
+    "ant_war_pheromone",
+    "ant_alarm_pheromone"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.5,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
+  "description": "Carries the colony's war pheromone like a banner: nearby ants attack and move faster. Alarm Pheromone rallies the swarm to hit harder and reveals the area.",
+  "tooltip": "Makes a swarm win fights it would lose; it barely fights itself, so keep it behind the line."
+}

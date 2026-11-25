@@ -1,0 +1,19 @@
+{
+  "id": "ant_burster_death_burst",
+  "name": "Death Burst",
+  "kind": "passive",
+  "trigger": "on_death",
+  "radius": 1.5,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 20,
+      "affects": "enemy"
+    }
+  ],
+  "description": "Passive. When the Burster dies, by its own blast or shot down, its gaster bursts and hurts enemies close by.",
+  "tooltip": "Shooting it down near your own units still hurts them."
+}
