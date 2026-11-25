@@ -117,7 +117,12 @@ func _run() -> void:
 	_check_layout(g, bar, panel, "mixed selection")
 	await d.key(KEY_TAB)
 	await d.frames(3)
-	check(not bar.visible, "Tab to the workers: no spell book (workers cast nothing)")
+	var worker_casts: bool = not g.AbilityOrders.bar_abilities(w, w.get_entity(workers[0])).is_empty()
+	if worker_casts:
+		check(bar.visible and bar.shown_unit() != null and bar.shown_unit().type_id == "ant_worker",
+			"Tab to the workers: the workers' own spell book (e.g. healing)")
+	else:
+		check(not bar.visible, "Tab to the workers: no spell book (workers cast nothing)")
 	check(g.hud.command_card.get_children().any(func(b) -> bool: return b.visible and b.action == "gather"),
 		"and the card shows the workers' orders (Gather)")
 	await d.key(KEY_TAB)
