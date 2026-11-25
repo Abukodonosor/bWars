@@ -18,6 +18,33 @@ here; rename the display `name` instead.
 - **Day and night.** Ants are diurnal (+10% damage and speed by day, -10% at night) and spiders nocturnal
   (the reverse), using the `circadian` block from feat/day-night (merged into this branch).
 
+## Siege first: catapult units (priority for Agent G)
+
+The catapults are the first units to model. Their ids are fixed. Both are in data now with their
+mutation buildings, and the third is reserved for a faction that has no data pack yet.
+
+| id | faction | status | mutates in | from | total cost | tier | what it is |
+|---|---|---|---|---|---|---|---|
+| `ant_bombardier_beetle` | Colony | in data | `ant_beetle_pen` | `ant_worker` | 140/140 | 3 | The ant acid catapult beetle. It lobs boiling acid in a high arc (range 9, min range 3, splash 1.5, 45 acid every 3.2 s; acid deals 150% to buildings). Slow (2.6), fragile up close (260 hp, medium armor). |
+| `spider_silk_slinger` | Silk Court | in data | `spider_brood_throne` | `spider_spiderling` | 170/170 | 3 | The silk-sling catapult. It slings silk-wrapped stone in an arc (range 9, min range 3, splash 1.6, 45 chitin every 3.2 s), and the hit area is slowed 30% for 3 s. Slow (2.5), 280 hp. |
+| `hollow_centipede_mortar` | Hollow Swarm | **reserved id, design only** | (Hollow Swarm pack) | (Hollow Swarm worker) | - | 3 | Later: a long centipede with a mortar segment that shells from range. No data until the Hollow Swarm faction pack exists. Model it only once that is scheduled. |
+
+**What makes them catapults in the sim.** The attack is `kind: ranged`, `homing: false` (ballistic: it
+flies to where the target stood and misses if it moved), `min_range: 3` (no shots at anything closer, so
+melee that gets inside kills them), `splash_radius` (everything in the impact circle is hit), and a
+projectile speed of 10. The arc height is a client visual: the sim flies the shot in a straight line, so
+the client should draw a high parabola between `projectile_spawned.pos` and `aim`. Use `attacker_type` to
+pick the projectile model (acid glob or silk ball).
+
+**Counters (checked by the balance matrix).** Each catapult kills a Spitter Mound from outside the tower's
+range without taking damage, while the same money in melee takes damage doing it. Equal-cost Soldiers or
+Wolf Spiders that reach a catapult kill it.
+
+**Model briefs:** see the `ant_bombardier_beetle` and `spider_silk_slinger` rows in the visual brief tables
+below. The Bombardier is a squat beetle with a mortar-like tail turret that vents steam when it fires.
+The Slinger is a heavy spider anchored on its rear legs, drawing back a silk sling loaded with a glowing
+silk ball.
+
 ## Tech trees
 
 ```
