@@ -19,7 +19,7 @@ var checks := 0
 
 func _init() -> void:
 	_run.call_deferred()
-	create_timer(120.0).timeout.connect(func() -> void:
+	create_timer(120.0, true, false, true).timeout.connect(func() -> void:
 		print("TIMEOUT: HUD layout test did not finish")
 		quit(1))
 

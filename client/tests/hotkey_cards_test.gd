@@ -18,7 +18,7 @@ var cards := 0
 
 func _init() -> void:
 	_run.call_deferred()
-	create_timer(180.0).timeout.connect(func() -> void:
+	create_timer(180.0, true, false, true).timeout.connect(func() -> void:
 		print("TIMEOUT")
 		quit(1))
 

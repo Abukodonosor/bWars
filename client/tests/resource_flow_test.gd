@@ -17,7 +17,8 @@ var checks := 0
 
 func _init() -> void:
 	_run.call_deferred()
-	create_timer(120.0).timeout.connect(func() -> void:
+	# Real time: the test sets Engine.time_scale to 0.
+	create_timer(120.0, true, false, true).timeout.connect(func() -> void:
 		print("TIMEOUT: resource flow did not finish")
 		quit(1))
 
@@ -51,8 +52,11 @@ func _run() -> void:
 	check(panel._name.text == "Mineral Crystal" and panel._name_icon.visible, "panel: name with a crystal icon")
 	check(panel._hp_text.text == "%d / %d" % [node.resource_amount, node.resource_max], "panel: remaining / max (%s)" % panel._hp_text.text)
 	check(panel._stats.text.begins_with("Nobody gathering"), "panel: nobody gathering yet")
-	var ring: MeshInstance3D = g.views._views[node.id]["ring"]
-	check(ring.visible, "the selected node has a ring")
+	g.views.sync(0.0, g.selection.ids)
+	var rings := 0
+	for k in g.views._ring_used:
+		rings += g.views._ring_used[k]
+	check(rings == 1, "the selected node has a ring (%d drawn)" % rings)
 	g.hud.command_card.refresh()
 	check(not g.hud.command_card.get_children().any(func(b) -> bool: return b.visible and b.action == "move"),
 		"a node gets no orders on the card")
