@@ -24,5 +24,12 @@
   ],
   "tags": [
     "supply"
-  ]
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  }
 }

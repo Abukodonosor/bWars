@@ -3,15 +3,15 @@
   "name": "Major Ant",
   "faction": "ants",
   "tier": 2,
-  "hp": 780,
+  "hp": 390,
   "armor": 4,
   "armor_type": "armored",
-  "speed": 2.6,
+  "speed": 2.9,
   "attack": {
     "kind": "melee",
     "dmg": 28,
     "range": 1.0,
-    "cooldown": 1.5,
+    "cooldown": 1.2,
     "windup": 0.5,
     "can_target_ground": true,
     "can_target_air": false,
@@ -30,5 +30,14 @@
   "supply": 2,
   "abilities": [
     "ant_major_shield_wall"
-  ]
+  ],
+  "acceleration": 30,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.7,
+    "mass": 4,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  }
 }

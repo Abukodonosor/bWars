@@ -26,5 +26,12 @@
   "requires": [
     "yellow_tunnel_network"
   ],
-  "tags": []
+  "tags": [],
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": true
+  }
 }

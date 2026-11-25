@@ -16,5 +16,12 @@
     "worker",
     "builder",
     "digger"
-  ]
+  ],
+  "collision": {
+    "radius": 0.5,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  }
 }
