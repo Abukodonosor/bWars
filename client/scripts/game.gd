@@ -585,6 +585,10 @@ func _handle_key(k: InputEventKey) -> bool:
 	if code == KEY_TAB:
 		selection.cycle_subgroup(k.shift_pressed)
 		return true
+	# Help is F12: F9 is the collision debug overlay, F10 the FPS overlay.
+	if code == KEY_F12:
+		hud.help_panel.toggle()
+		return true
 	# F10 belongs to the graphics FPS overlay.
 	if code == KEY_ESCAPE and k.shift_pressed:
 		_back_to_menu()

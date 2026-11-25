@@ -37,6 +37,9 @@ var _card_refresh := 0.0
 @onready var end_screen: Control = %EndScreen
 
 const IncomeTracker = preload("res://scripts/income_tracker.gd")
+const HelpPanel = preload("help_panel.gd")
+## F12 help: controls and glossary (pauses the match while open).
+var help_panel: Control
 ## Fed by game.gd from "deposited" events; shown as "+N/min" in the top bar.
 var income := IncomeTracker.new()
 var food_income: Label
@@ -77,6 +80,16 @@ func _ready() -> void:
 			else:
 				minerals_income = rate
 	_build_clock_bar()
+	help_panel = HelpPanel.new()
+	help_panel.name = "HelpPanel"
+	$Root.add_child(help_panel)
+	var help_button := Button.new()
+	help_button.name = "HelpButton"
+	help_button.text = "?"
+	help_button.tooltip_text = "Help and glossary (F12)"
+	help_button.focus_mode = Control.FOCUS_NONE
+	help_button.pressed.connect(func() -> void: help_panel.toggle())
+	%TopBar.get_node("Row").add_child(help_button)
 
 
 ## Day/night clock, top centre (WC3), split out of the resource bar.
@@ -124,6 +137,7 @@ func setup(sim_world: World, player: int, views: Node3D, camera_rig: Node3D) -> 
 	world = sim_world
 	local_player = player
 	health_bars.world = world
+	help_panel.world = world
 	health_bars.views = views
 	health_bars.camera = camera_rig.camera
 	minimap.world = world

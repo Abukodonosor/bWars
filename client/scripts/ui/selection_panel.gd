@@ -413,6 +413,7 @@ func _update_portrait() -> void:
 		return
 	_portrait_type = e.type_id
 	_portrait_owner = e.owner
+	_portrait_frame.tooltip_text = _portrait_tip(e)
 	for c in _portrait_pivot.get_children():
 		c.queue_free()
 	var category := ModelFactory.Category.RESOURCE
@@ -433,8 +434,22 @@ func _update_portrait() -> void:
 	_portrait_camera.look_at(centre)
 
 
+## Hovering the portrait explains what is selected (text from data).
+func _portrait_tip(e: Entity) -> String:
+	var UnitInfo = preload("unit_info.gd")
+	var ResourceInfoS = preload("res://scripts/resource_info.gd")
+	match e.kind:
+		Entity.Kind.UNIT:
+			return _unit_tooltip(world.data.units[e.type_id])
+		Entity.Kind.BUILDING:
+			var b: GameData.BuildingDef = world.data.buildings[e.type_id]
+			return "\n".join([b.name, UnitInfo.description(b), UnitInfo.tooltip_line(b)].filter(func(l: String) -> bool: return not l.is_empty()))
+	return "%s\nWorkers gather it and carry it to a drop-off. Right-click it with workers selected." % ResourceInfoS.display_name(e.resource_kind)
+
+
 func _build_portrait() -> void:
 	_portrait_frame = PanelContainer.new()
+	_portrait_frame.mouse_filter = Control.MOUSE_FILTER_PASS
 	_portrait_frame.theme_type_variation = &"InsetPanel"
 	add_child(_portrait_frame)
 	var container := SubViewportContainer.new()

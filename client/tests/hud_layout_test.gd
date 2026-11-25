@@ -140,6 +140,23 @@ func _run() -> void:
 	check(keys.get(5) == "G" and keys.get(6) == "B" and keys.get(7) == "T", "Tab to workers: Gather G, Build B, Mutate T (%s)" % [keys])
 	check(_unique(card), "no key twice on the worker card")
 
+	# --- F12 help: controls from the hotkey table, glossary from data ---
+	await d.key(KEY_F12)
+	await d.frames(2)
+	var help = hud.help_panel
+	check(help.is_open() and paused, "F12 opens the help and pauses the match")
+	var controls: String = help.tab_text("Controls")
+	check(controls.contains("M  Move") and controls.contains("T  Mutate menu") and controls.contains("F12"),
+		"Controls lists the real keys")
+	var glossary: String = help.tab_text("Glossary")
+	for term in ["Mutation", "Supply", "Day and night", "Heroes", "Worker Ant", "Chitin Forge", "Spiderling",
+			"Worker Ant → Soldier Ant", "Good against"]:
+		check(glossary.contains(term), "glossary covers '%s'" % term)
+	await d.key(KEY_ESCAPE)
+	await d.frames(2)
+	check(not help.is_open() and not paused, "Esc closes it and resumes")
+	check(panel._portrait_frame.tooltip_text.length() > 20, "portrait tooltip explains the selection")
+
 	print("\n%d checks, %d failed" % [checks, failures.size()])
 	Engine.time_scale = 1.0
 	quit(0 if failures.is_empty() else 1)

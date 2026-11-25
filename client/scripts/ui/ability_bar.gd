@@ -365,6 +365,8 @@ func _tooltip(u: Entity, a: GameData.AbilityDef, lvl: int, rec) -> String:
 	lines.append(kind + ("  ·  Ultimate" if a.ultimate else ""))
 	if not a.description.is_empty():
 		lines.append(a.description)
+	if not a.tooltip.is_empty():
+		lines.append(a.tooltip)
 	var nums: Array[String] = []
 	var r := maxi(lvl, 1)
 	if a.mana_at(r) > 0:
