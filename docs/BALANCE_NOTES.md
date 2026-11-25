@@ -398,6 +398,46 @@ New buildings:
 - **`spider_silk_tunnel`**: 110m, crew 1-2, 25 s, tier 2, requires the Silk Loom, `tunnel {3 s, 4}`.
   It sits between the base ant and Yellow tunnels, for moving ambushers around.
 
+## Day and night (Agent J)
+An 8-minute cycle: 5 minutes of day (the last 30 s is dusk) and 3 minutes of night (the last 30 s is
+dawn). A match starts one minute after sunrise. Rules and the client API are in docs/DAYNIGHT.md.
+
+| bugs | tag | by day | at night | sight day / night |
+|---|---|---|---|---|
+| ant fighters (Soldier, Spitter, Fire Spitter, Major, Runner, Broodling) | diurnal | +10% damage, +10% speed | -10% damage, -10% speed | 8 / 5 |
+| Rhino Beetle | diurnal | +10% damage and armor, +5% speed | -10% damage and armor, -5% speed | 8 / 5 |
+| ant Worker | diurnal | +5% speed | -5% speed | 8 / 5 |
+| spider fighters (Weaver, Trapdoor, Widow, Hatchling) | nocturnal | -10% damage, -5% speed | +10% damage, +10% speed | 6 / 9 |
+| Giant Tarantula | nocturnal | -10% damage and armor, -5% speed | +10% damage and armor, +5% speed | 6 / 9 |
+| Spiderling | nocturnal | -5% speed | +5% speed | 7 / 9 |
+| Queen Ant (hero) | diurnal | +8% damage, +15% regen | -8% damage, -15% regen | 9 / 6 |
+| Matriarch (hero) | nocturnal | -8% damage, -15% regen | +8% damage, +15% regen | 6 / 9 |
+
+Dusk and dawn use the midpoint, so ant fighters are at 0% at twilight.
+
+**Why these numbers**
+- **Strategy, not a coin flip.** A swing of 10% each way (20% between noon and midnight) decides close
+  fights and leaves clear ones alone. In the report's equal-budget duels, Soldier vs Trapdoor flips
+  (ants win by day with 36% HP left, spiders win at night with 45%). Spitter vs Weaver stays an ant win
+  either way (66% by day, 56% at night), and so does Major vs Widow. Tarantula vs Beetle stays a spider
+  win (7% left by day, 45% at night). Run
+  `godot --headless --path client -s res://sim/tests/balance_report.gd` for the current table.
+- **Sight is the bigger lever.** At night ants only notice enemies at 5, just past Spitter range (4.5),
+  while spiders see at 9. Spiders can engage first and pick fights at night. Ants should push in
+  daylight and turtle at night. Spitter range (4.5) and Weaver range (5.0) still fit inside their
+  faction's worst sight, so no ranged unit loses its range.
+- **Workers barely change.** ±5% speed means about ±2-3% income from walking time. That is enough to
+  notice and too little to dictate when to expand.
+- **The day is longer than the night** (5 vs 3 minutes), which offsets the spider ambush identity.
+  Spiders get shorter, sharper windows.
+- **Creep camps sleep in their weak phase.** Ant creeps sleep at night and spider creeps by day, so a
+  creeping route depends on the clock. Hitting a sleeper wakes its whole camp, so sleeping only gives
+  you the first strike, never a free kill.
+- **Heroes** get a smaller damage swing (8%) and a regen swing (15%), so a hero can't be farmed down
+  just by waiting for the wrong phase.
+- **Balance tooling** (`sim/balance.gd` duels and `test_balance.gd`) runs with the clock off by default,
+  so the efficiency limits measure base stats. Pass `"day"` or `"night"` to compare.
+
 ## Open questions
 - Hard supply maximum (WC3 100, SC2 200) is a sim/match setting, not data. 100 is my suggestion.
 - A third resource per faction (Silk for spiders, Nectar for bees) is out of v0 scope.

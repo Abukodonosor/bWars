@@ -43,6 +43,14 @@ class UnitDef:
 	var armor_type: String = "medium"
 	## Fixed-point distance at which idle / attack-moving units notice enemies.
 	var acquire_range: int = 0
+	## Day/night bias: {"day": {stat: pct}, "night": {stat: pct}} with stats
+	## damage, armor, speed, regen (percent deltas). Empty = no bias.
+	var circadian: Dictionary = {}
+	## Fixed-point sight by phase, or -1 to use acquire_range.
+	var vision_day: int = -1
+	var vision_night: int = -1
+	## Neutral creeps: "day" / "night" phase they sleep through, or "".
+	var sleeps_at: String = ""
 	## Layers the attack can hit ("ground", "air"); data default is ground only.
 	var attack_targets: Array[String] = ["ground"]
 	## True for flying units ("movement": "air").
@@ -435,6 +443,9 @@ var species: Dictionary = {}      # id -> faction id
 ## Content id -> Array of species ids whose "remove" list drops it (Red Ants
 ## lose the Venom Nest and Spitter, for example).
 var species_removed: Dictionary = {}
+## World clock settings in seconds (data/rules/rules.json "day_night").
+## Empty = no rules file: the clock is off (always day).
+var day_night: Dictionary = {}
 ## damage_type -> armor_type -> percent (data/combat/damage_table.json).
 ## Missing pairs (or no table at all) mean 100%.
 var damage_table: Dictionary = {}

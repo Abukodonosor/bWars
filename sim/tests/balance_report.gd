@@ -24,6 +24,7 @@ func _init() -> void:
 		return
 	_unit_table(data)
 	_duels(data, budget)
+	_day_night(data, budget)
 	quit(0)
 
 
@@ -51,6 +52,22 @@ func _unit_table(data: GameData) -> void:
 			Balance.dps_vs(data, u, "light"), Balance.dps_vs(data, u, "medium"),
 			Balance.dps_vs(data, u, "armored"), Balance.dps_vs(data, u, "structure"),
 			roundi(Balance.ehp(u)), Balance.power_per_cost2(data, u)])
+
+
+## Ants are diurnal, spiders nocturnal: the same cross-faction duels at
+## noon and at midnight show how much the clock swings a fight.
+func _day_night(data: GameData, budget: int) -> void:
+	print("\n## Day vs night (%d resources a side; winner and %% of its HP left)\n" % budget)
+	print("| ants | spiders | clock off | day | night |")
+	print("|---|---|---|---|---|")
+	for pair: Array in [["ant_soldier", "spider_trapdoor"], ["ant_spitter", "spider_weaver"],
+			["ant_major", "spider_widow"], ["ant_rhino_beetle", "spider_giant_tarantula"]]:
+		var cells: Array[String] = []
+		for tod: String in ["", "day", "night"]:
+			var r := Balance.duel(data, pair[0], pair[1], budget, 4000, tod)
+			var who: String = ["ants", "spiders"][r["winner"]] if r["winner"] >= 0 else "draw"
+			cells.append("%s %d%%" % [who, roundi(r["hp_left"] * 100)] if r["winner"] >= 0 else who)
+		print("| %s | %s | %s |" % [pair[0], pair[1], " | ".join(PackedStringArray(cells))])
 
 
 func _duels(data: GameData, budget: int) -> void:

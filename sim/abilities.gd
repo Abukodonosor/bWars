@@ -25,10 +25,13 @@ const Entity = preload("entity.gd")
 const AbilityState = preload("ability_state.gd")
 const Command = preload("command.gd")
 const Buff = AbilityState.Buff
+const DayNight = preload("day_night.gd")
 
 ## Aura buffs outlive leaving the radius by this much (WC3 lingers too), and
 ## are refreshed every tick while inside it.
 const AURA_LINGER_TICKS := 10
+## Filter tags matched against the target's unit tags (day/night bias).
+const CIRCADIAN_TAGS: Array[String] = ["diurnal", "nocturnal"]
 ## Floors so stacked slows / attack-speed debuffs never freeze a unit.
 const MIN_SPEED_PCT := 10
 const MIN_ATTACK_SPEED_PCT := 20
@@ -194,10 +197,12 @@ func ready_error(e: Entity, ability_id: String) -> String:
 
 func attack_damage(u: Entity, base: int) -> int:
 	var dmg: int = base + world.heroes.bonus_damage(u)
+	# Time-of-day bias stacks additively with percent buffs (day_night.gd).
+	var dn: int = world.day_night.stat_pct(u, "damage")
 	if u.ability_state == null:
-		return dmg
+		return maxi(0, dmg * (100 + dn) / 100)
 	var m := _mods(u, "damage")
-	return maxi(0, dmg * (100 + m.x) / 100 + m.y / 1000)
+	return maxi(0, dmg * (100 + m.x + dn) / 100 + m.y / 1000)
 
 
 func attack_cooldown(u: Entity, base: int) -> int:
@@ -209,6 +214,10 @@ func attack_cooldown(u: Entity, base: int) -> int:
 
 func armor(e: Entity, base: int) -> int:
 	var a: int = base + (world.heroes.bonus_armor(e) if e.is_unit() else 0)
+	# Time-of-day armor percent, rounded to the nearest whole point.
+	var dn: int = world.day_night.stat_pct(e, "armor")
+	if dn != 0:
+		a = maxi(0, (a * (100 + dn) + 50) / 100)
 	if e.ability_state == null:
 		return a
 	return a + _mods(e, "armor").y / 1000
@@ -510,6 +519,10 @@ func _passes_filter(caster: Entity, t: Entity, filter: Array[String], affects: S
 		return false
 	if filter.has("air") and not filter.has("ground") and not t.air:
 		return false
+	# "diurnal" / "nocturnal" in a filter limit the effect to bugs with that tag.
+	for tag: String in CIRCADIAN_TAGS:
+		if filter.has(tag) and not (world.data.units[t.type_id] as GameData.UnitDef).has_tag(tag):
+			return false
 	return true
 
 
@@ -629,6 +642,7 @@ func deal_damage(source: Entity, t: Entity, amount: int, ability_id: String) -> 
 	t.hp -= amount
 	world._event("ability_damage", {"id": t.id, "amount": amount, "ability": ability_id,
 		"source": source.id if source != null else -1})
+	world._wake_on_hit(t)
 	if t.hp <= 0:
 		world._kill(t, source.id if source != null else -1)
 
@@ -862,14 +876,15 @@ func _tick_state(e: Entity) -> void:
 	var hero: bool = world.data.heroes.has(e.type_id)
 	var hs = world.heroes.stats(e) if hero else null
 	var buffed := not s.buffs.is_empty()
-	var regen: int = ud.mana_regen_milli + (hs.mana_regen_milli if hero else 0) \
-		+ (_mods(e, "mana_regen").y / Fixed.TICK_RATE if buffed else 0)
+	var regen_pct: int = 100 + world.day_night.stat_pct(e, "regen")
+	var regen: int = (ud.mana_regen_milli + (hs.mana_regen_milli if hero else 0) \
+		+ (_mods(e, "mana_regen").y / Fixed.TICK_RATE if buffed else 0)) * regen_pct / 100
 	# Energy (workers) refills only while resting: idle or holding position.
 	if ud.energy and e.order != Entity.Order.IDLE and e.order != Entity.Order.HOLD:
 		regen = 0
 	s.mana_milli = clampi(s.mana_milli + regen, 0, (hs.max_mana if hero else ud.mana) * 1000)
-	var hp_regen: int = ud.hp_regen_milli + (hs.hp_regen_milli if hero else 0) \
-		+ (_mods(e, "hp_regen").y / Fixed.TICK_RATE if buffed else 0)
+	var hp_regen: int = (ud.hp_regen_milli + (hs.hp_regen_milli if hero else 0) \
+		+ (_mods(e, "hp_regen").y / Fixed.TICK_RATE if buffed else 0)) * regen_pct / 100
 	var top: int = hs.max_hp if hero else ud.hp
 	if hp_regen > 0 and e.hp < top:
 		s.hp_acc += hp_regen
@@ -888,15 +903,15 @@ func _tick_state(e: Entity) -> void:
 func _derive(e: Entity) -> void:
 	var ud: GameData.UnitDef = world.data.units[e.type_id]
 	if e.ability_state.buffs.is_empty() and not world.data.heroes.has(e.type_id):
-		# No buffs and no hero level: exactly the data values.
-		e.speed = ud.speed
+		# No buffs and no hero level: the data values (and the time of day).
+		e.speed = DayNight.scaled(ud.speed, world.day_night.stat_pct(e, "speed"))
 		e.air = ud.air
 		return
 	var base: int = ud.speed + world.heroes.bonus_speed(e)
 	if is_rooted(e) or is_stunned(e):
 		e.speed = 0
 	else:
-		e.speed = base * maxi(MIN_SPEED_PCT, 100 + _mods(e, "speed").x) / 100
+		e.speed = base * maxi(MIN_SPEED_PCT, 100 + _mods(e, "speed").x + world.day_night.stat_pct(e, "speed")) / 100
 	e.air = ud.air and not e.ability_state.has_buff_type("ground_flyer")
 
 

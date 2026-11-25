@@ -139,7 +139,7 @@ var _candidates: Array = []
 ## while it stays valid, in sight and firable, unless a better-ranked enemy
 ## (see _rank) appears. Returns false when there is nothing to fight.
 func engage(u: Entity) -> bool:
-	if u.hidden or u.burrowed:
+	if u.hidden or u.burrowed or u.sleeping:
 		return false
 	var ud: GameData.UnitDef = world.data.attack_def(u.type_id)
 	if ud == null or ud.attack_damage <= 0:
@@ -183,7 +183,8 @@ func acquire(u: Entity, ud: GameData.UnitDef) -> Entity:
 func _acquirable(u: Entity, ud: GameData.UnitDef, e: Entity) -> bool:
 	if not world.can_attack(u, e):
 		return false
-	if Fixed.dist(u.position, e.position) - e.radius > ud.acquire_range:
+	# Sight shrinks or grows with the time of day (day_night.gd).
+	if Fixed.dist(u.position, e.position) - e.radius > world.vision_range(u):
 		return false
 	return not _too_close(ud, gap(u, e))
 
@@ -381,6 +382,7 @@ func _damage(attacker_id: int, ad: GameData.UnitDef, t: Entity, splash: bool) ->
 	if not t.alive:
 		return
 	var dmg := damage_for(ad, t, world.get_entity(attacker_id))
+	world._wake_on_hit(t)
 	t.hp -= dmg
 	world._event("damaged", {"id": t.id, "attacker": attacker_id, "amount": dmg,
 		"damage_type": ad.damage_type, "splash": splash, "hp": maxi(t.hp, 0)})

@@ -34,6 +34,11 @@
     "ability_level_step": { "description": "Hero levels between ability ranks. Sim default 2.", "type": "integer", "minimum": 1, "maximum": 10 },
     "radius": { "description": "Footprint radius in world units. Sim default 0.8.", "$ref": "common.schema.json#/$defs/positive_number" },
     "collision": { "$ref": "common.schema.json#/$defs/unit_collision" },
+    "tags": {
+      "description": "Extra unit tags for the hero (e.g. diurnal, nocturnal); hero and ground are always added.",
+      "$ref": "common.schema.json#/$defs/id_list"
+    },
+    "circadian": { "$ref": "common.schema.json#/$defs/circadian" },
     "base_stats": {
       "type": "object",
       "required": ["hp", "mana", "armor", "speed", "attack"],
