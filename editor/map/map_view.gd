@@ -577,9 +577,13 @@ func _place_at(p: Vector2, keep: bool) -> void:
 				if fields.has(k):
 					camp_fields[k] = fields[k]
 			placed = doc.add_object("creep_camps", camp_fields)
+			# Nests, mounds and caches sit in the middle; the creeps ring around them.
+			var structures: Array = fields.get("structures", [])
+			for sid: Variant in structures:
+				doc.add_object("buildings", {"building": sid, "owner": -1, "x": x, "y": y, "camp": placed})
 			for i in members.size():
 				var a := TAU * i / maxf(members.size(), 1)
-				var off := Vector2(cos(a), sin(a)) * (1.6 if members.size() > 1 else 0.0)
+				var off := Vector2(cos(a), sin(a)) * (3.6 if not structures.is_empty() else 1.6 if members.size() > 1 else 0.0)
 				doc.add_object("units", {"unit": members[i], "owner": -1,
 					"x": MapDocument._round_pos(clampf(x + off.x, 0, doc.map.world_size().x)),
 					"y": MapDocument._round_pos(clampf(y + off.y, 0, doc.map.world_size().y)),

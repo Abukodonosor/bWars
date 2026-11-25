@@ -23,6 +23,7 @@ const DOODADS := [
 const CATEGORIES := [
 	["units", "unit", "Units (U)"], ["buildings", "building", "Buildings (B)"], ["resources", "resource", "Resources (R)"],
 	["camps", "camp", "Creep camps (C)"], ["creeps", "unit", "Neutral creeps (N)"], ["mercs", "building", "Mercenary camps (M)"],
+	["structures", "building", "Neutral structures (X)"],
 	["tunnels", "tunnel", "Tunnels (T)"], ["doodads", "doodad", "Doodads (E)"],
 	["starts", "start", "Start locations"], ["regions", "region", "Regions"],
 ]
@@ -392,7 +393,7 @@ func _refresh_palette() -> void:
 		"camps":
 			for preset in _camp_presets():
 				var tip := "%s camp · hero level %d+\n%s" % [str(preset.get("difficulty", "easy")).capitalize(),
-					int(preset.get("hero_level", 1)), ", ".join(PackedStringArray(preset["units"]))]
+					int(preset.get("hero_level", 1)), ", ".join(PackedStringArray(preset.get("structures", []) + preset["units"]))]
 				if float(preset.get("respawn", 0.0)) > 0.0:
 					tip += "\nRespawns after %ds" % int(preset["respawn"])
 				add.call(preset["name"], Icons.get_icon("camp", 18, preset["color"]), {"list": "creep_camp_preset", "fields": preset}, tip)
@@ -407,7 +408,12 @@ func _refresh_palette() -> void:
 				return [int(a.get("level", 1)), str(a["id"])] < [int(b.get("level", 1)), str(b["id"])])
 			for d: Dictionary in creeps:
 				var c: Dictionary = d.get("creep", {})
-				var tip := "%s\nLevel %s · %s · hp %s · %s%s\nBounty %s · XP %s" % [d["id"], d.get("level", "?"), c.get("size", "?"),
+				var kinds := PackedStringArray()
+				for t in ["plant", "fungus", "swamp", "wood", "night_guard", "nature_guardian", "rooted"]:
+					if (d.get("tags", []) as Array).has(t):
+						kinds.append(t.replace("_", " "))
+				var tip := "%s%s\nLevel %s · %s · hp %s · %s%s\nBounty %s · XP %s" % [d["id"],
+					" (%s)" % ", ".join(kinds) if not kinds.is_empty() else "", d.get("level", "?"), c.get("size", "?"),
 					d.get("hp", "?"), d.get("attack", {}).get("kind", "melee"),
 					" · sleeps at %s" % d["sleeps_at"] if d.has("sleeps_at") else "", JSON.stringify(c.get("bounty", {})), d.get("xp", "?")]
 				add.call("%s (Lv %s)" % [d.get("name", d["id"]), d.get("level", "?")], Icons.get_icon("unit", 18, ETheme.NEUTRAL_COLOR),
@@ -423,6 +429,28 @@ func _refresh_palette() -> void:
 				add.call(str(d.get("name", id)), Icons.get_icon("building", 18, Color("#e0c050")),
 					{"list": "buildings", "fields": {"building": id, "owner": -1}},
 					"%s\nHire: %s\nPlayers hire with a unit within %s" % [id, ", ".join(offers), d["mercenary"].get("hire_radius", 8.0)])
+		"structures":
+			# Obstacles first, then spawners, then caches; always neutral.
+			var groups := {"obstacle": [], "spawner": [], "cache": []}
+			for id: String in repo.ids("building"):
+				var d: Dictionary = repo.get_data("building", id)
+				if not d.has("destructible"):
+					continue
+				var dd: Dictionary = d["destructible"]
+				var g := "spawner" if dd.has("spawner") else ("obstacle" if dd.get("blocks_pathing", true) else "cache")
+				groups[g].append(d)
+			var colors := {"obstacle": Color("#a08060"), "spawner": ETheme.ERROR, "cache": Color("#e0c050")}
+			for g: String in ["obstacle", "spawner", "cache"]:
+				for d: Dictionary in groups[g]:
+					var dd: Dictionary = d["destructible"]
+					var tip := "%s · %s\nhp %s · armor %s %s%s%s%s" % [d["id"], g, d.get("hp", "?"), d.get("armor", 0),
+						d.get("armor_type", "structure"),
+						"\nSpawns %d %s every %ss (max %d)" % [dd["spawner"]["count"], dd["spawner"]["unit"], dd["spawner"]["interval"],
+							dd["spawner"]["max_alive"]] if dd.has("spawner") else "",
+						"\nBounty %s" % JSON.stringify(dd["bounty"]) if dd.has("bounty") else "",
+						"\nRegrows after %ss" % dd["respawn"] if float(dd.get("respawn", 0)) > 0 else ""]
+					add.call(str(d.get("name", d["id"])), Icons.get_icon("building", 18, colors[g]),
+						{"list": "buildings", "fields": {"building": d["id"], "owner": -1}}, tip)
 		"tunnels":
 			for id: String in repo.ids("building"):
 				var d: Dictionary = repo.get_data("building", id)
@@ -468,6 +496,7 @@ func _camp_presets() -> Array[Dictionary]:
 		var rules: Dictionary = CAMP_DIFFICULTY.get(diff, CAMP_DIFFICULTY["easy"])
 		var preset := {"name": str(p.get("name", p["id"])), "level": rules["level"], "difficulty": diff,
 			"hero_level": int(p.get("hero_level", 1)), "preset": p["id"], "units": p["units"],
+			"structures": p.get("structures", []),
 			"guard_radius": float(p.get("guard_radius", rules["guard"])), "leash_radius": float(p.get("leash_radius", rules["leash"])),
 			"color": colors.get(diff, ETheme.OK)}
 		if float(p.get("respawn", 0.0)) > 0.0:
@@ -560,6 +589,8 @@ func _rebuild_inspector() -> void:
 				"Building #%d · %s" % [sid, o["building"]], ETheme.player_color(int(o.get("owner", -1)))))
 			_id_option("Building", sid, "building", repo.ids("building") if repo else [])
 			_owner_option(sid)
+			if o.has("camp"):
+				W.row(_inspector, "Camp", _link_label("Creep camp #%d" % o["camp"], int(o["camp"])))
 			if o.has("linked_to"):
 				var row := HBoxContainer.new()
 				row.add_child(_link_label("Tunnel %d → #%d" % [o.get("tunnel_id", 0), o["linked_to"]], int(o["linked_to"])))
