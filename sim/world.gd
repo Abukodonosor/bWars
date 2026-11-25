@@ -19,6 +19,7 @@ const MicroOrders = preload("micro_orders.gd")
 const Combat = preload("combat.gd")
 const Projectile = preload("projectile.gd")
 const Construction = preload("construction.gd")
+const DayNight = preload("day_night.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -53,6 +54,8 @@ var events: Array[Dictionary] = []
 var combat: Combat
 ## Cooperative construction rules (construction.gd).
 var construction: Construction
+## World clock and day/night stat bias (day_night.gd).
+var day_night: DayNight
 ## Match result: game_over turns true once at most one player still has
 ## buildings; winner is that player, or -1 for a draw.
 var game_over := false
@@ -86,6 +89,8 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
 	heroes = Heroes.new(self)
 	combat = Combat.new(self)
 	construction = Construction.new(self)
+	day_night = DayNight.new(self)
+	day_night.configure(data.day_night)
 	for i in player_count:
 		var res := {}
 		for r in RESOURCES:
@@ -323,6 +328,10 @@ func issue(cmd: Command) -> void:
 
 func step() -> void:
 	events.clear()
+	# The clock moves first so a new phase's events and modifiers apply to
+	# this whole tick.
+	if day_night.advance():
+		_on_phase_changed()
 	for cmd in queue.pop_due(tick):
 		_apply(cmd)
 	combat.update_projectiles()
@@ -368,7 +377,26 @@ func state_hash() -> int:
 	abilities.hash_into(h)
 	heroes.hash_into(h)
 	combat.hash_into(h)
+	day_night.hash_into(h)
 	return h.value
+
+
+# --- Day and night ---
+
+## "day", "dusk", "night" or "dawn" ("day" when the clock is off).
+func day_phase() -> String:
+	return day_night.phase_name()
+
+
+## 0..1 through the day/night cycle, 0 = sunrise (display only).
+func day_progress() -> float:
+	return day_night.progress()
+
+
+## Re-applies phase-dependent state after the clock changed phase or was
+## reconfigured (match setup, map override, load).
+func _on_phase_changed() -> void:
+	pass
 
 
 func _remove_dead() -> void:

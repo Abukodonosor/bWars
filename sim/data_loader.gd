@@ -24,6 +24,7 @@ const _CATEGORY_BY_DIR := {
 	"factions": "faction",
 	"species": "species",
 	"combat": "damage_table",
+	"rules": "rules",
 	"maps": "",
 }
 
@@ -152,6 +153,10 @@ static func _load_def(item: Variant, category: String, path: String, data: GameD
 			_add_hero(d, id, path, data)
 		"damage_table":
 			_add_damage_table(d, path, data)
+		"rules":
+			var dn: Variant = d.get("day_night", {})
+			if dn is Dictionary:
+				data.day_night = (dn as Dictionary).duplicate()
 		"species":
 			# Only the add lists matter to the sim for now (species-only
 			# content); overrides apply when species are picked in matches.
@@ -197,6 +202,9 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.speed = Fixed.speed_per_tick(_num(d, "speed", DEFAULT_SPEED, path, data))
 	u.radius = Fixed.from_float(_num(d, "radius", DEFAULT_UNIT_RADIUS, path, data))
 	u.tags = _str_list(d.get("tags", []))
+	_load_circadian(u, d.get("circadian"), path, data)
+	if d.has("sleeps_at"):
+		u.sleeps_at = _enum(d, "sleeps_at", "", ["day", "night"], path, data)
 	u.cost = _cost(d.get("cost", {}), path, data)
 	u.build_ticks = Fixed.seconds_to_ticks(_num(d, "build_time", DEFAULT_BUILD_TIME, path, data))
 	var gather: Variant = d.get("gather")
@@ -341,7 +349,9 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		"mana": b.get("mana", 0), "mana_regen": b.get("mana_regen", 0.0), "hp_regen": b.get("hp_regen", 0.0),
 		"cost": d.get("cost", {}), "build_time": d.get("build_time", DEFAULT_BUILD_TIME),
 		"supply": d.get("supply", 1), "radius": d.get("radius", DEFAULT_HERO_RADIUS),
-		"tags": [GameData.TAG_HERO, "ground"], "tier": 3}
+		"tags": [GameData.TAG_HERO, "ground"] + _str_list(d.get("tags", [])), "tier": 3}
+	if d.has("circadian"):
+		unit["circadian"] = d["circadian"]
 	for k in ["sight", "attack", "armor_type"]:
 		if b.has(k):
 			unit[k] = b[k]
@@ -494,6 +504,33 @@ static func _load_attack(u: GameData.UnitDef, attack: Dictionary, path: String, 
 			u.attack_targets.append("ground")
 		if bool(attack.get("can_target_air", false)):
 			u.attack_targets.append("air")
+
+
+## circadian {day: {damage_pct, armor_pct, speed_pct, regen_pct, vision}, night: {...}}
+## -> UnitDef.circadian {phase: {damage, armor, speed, regen}} + vision_day/night.
+static func _load_circadian(u: GameData.UnitDef, block: Variant, path: String, data: GameData) -> void:
+	if not block is Dictionary:
+		return
+	for phase: String in ["day", "night"]:
+		var p: Variant = (block as Dictionary).get(phase, {})
+		if not p is Dictionary:
+			continue
+		var mods := {}
+		for stat: String in ["damage", "armor", "speed", "regen"]:
+			var key := stat + "_pct"
+			if (p as Dictionary).has(key):
+				var v: Variant = p[key]
+				if not (v is int or v is float) or absf(float(v)) > 100.0:
+					data.errors.append("%s: circadian.%s.%s must be a percent" % [path, phase, key])
+					continue
+				mods[stat] = int(v)
+		u.circadian[phase] = mods
+		if (p as Dictionary).has("vision"):
+			var vis := Fixed.from_float(_num(p, "vision", 0.0, path, data))
+			if phase == "day":
+				u.vision_day = vis
+			else:
+				u.vision_night = vis
 
 
 static func _add_damage_table(d: Dictionary, path: String, data: GameData) -> void:

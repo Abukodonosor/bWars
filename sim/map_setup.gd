@@ -27,6 +27,11 @@ static func populate(world, map: MapData, faction_by_player: Dictionary, faction
 	# Water/cliff pathing and diggability first, so every match built from a
 	# map (client, editor playtest, headless AI runs) plays by the same rules.
 	TerrainGrid.apply(world, map)
+	# Per-map clock: each field overrides the rules file.
+	if not map.day_night.is_empty():
+		var clock: Dictionary = world.data.day_night.duplicate()
+		clock.merge(map.day_night, true)
+		world.day_night.configure(clock)
 	var ids := {}
 	var errors: Array[String] = []
 	var starts := map.start_locations.duplicate()
