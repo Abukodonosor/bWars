@@ -113,12 +113,9 @@ static func detail_lines(world: World, e: Entity, player: int, creep_level := 0)
 		line += "   Mana %d / %d" % [world.abilities.mana(e), max_mana]
 	out.append(line)
 	if is_unit:
-		var d: GameData.UnitDef = world.data.units[e.type_id]
-		var atk := "Armor %d (%s)" % [d.armor, d.armor_type]
-		if d.attack_damage > 0:
-			atk += "   Damage %d %s, %s   Range %.1f" % [d.attack_damage, d.damage_type,
-				"ranged" if d.attack_kind == GameData.ATTACK_RANGED else "melee", Fixed.to_float(d.attack_range)]
-		out.append(atk)
+		# Same numbers as the centre panel (stat_lines.gd).
+		var lines: PackedStringArray = preload("ui/stat_lines.gd").lines(preload("ui/stat_lines.gd").unit_stats(world, e))
+		out.append_array(lines)
 	if kind == Kind.FRIENDLY:
 		out.append("Doing: " + order_text(world, e))
 		if e.carry_amount > 0:

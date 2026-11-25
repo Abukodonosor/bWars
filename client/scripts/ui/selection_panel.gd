@@ -13,6 +13,7 @@ const ModelFactory = preload("res://scripts/model_factory.gd")
 const EntityViews = preload("res://scripts/entity_views.gd")
 const ResourceInfo = preload("res://scripts/resource_info.gd")
 const ResourceIcon = preload("resource_icon.gd")
+const StatLines = preload("stat_lines.gd")
 
 signal tile_clicked(id: int, shift: bool)
 
@@ -51,6 +52,10 @@ var info_column: VBoxContainer
 ## Right of the stats: the spell grid (ability_bar.gd docks here) for the
 ## active subgroup's hero or caster.
 var spell_area: VBoxContainer
+## Unit stat chips: damage (type, kind), range, DPS, armor (type), regen,
+## speed, supply; each with its own tooltip (damage table, armor formula).
+var _chips: HFlowContainer
+var _chip_labels := {}
 var _mana_bar: ProgressBar
 var _mana_text: Label
 ## Hero inventory (2 rows x 3) and buff icons, under the stats.
@@ -157,19 +162,16 @@ func _show_unit(e: Entity) -> void:
 				_subtitle.text += "   %s %d%s" % [a[0], a[1], "*" if st.primary == a[2] else ""]
 	# Current values: hero levels and buffs change them (world / abilities).
 	_set_hp(e.hp, world.max_hp(e))
-	var parts: Array[String] = ["Armor %d" % world._armor(e)]
-	if d.attack_damage > 0:
-		parts.append("Damage %d" % world.abilities.attack_damage(e, d.attack_damage))
-		parts.append("Range %.1f" % Fixed.to_float(d.attack_range))
-	parts.append("Speed %.1f" % (Fixed.to_float(d.speed) * World.TICK_RATE))
-	parts.append("Supply %d" % d.supply)
+	var parts: Array[String] = []
 	var max_mana: int = world.abilities.max_mana(e)
 	if max_mana > 0:
 		# Workers with an "energy" pool (refills while idle) say so; d.get()
 		# keeps this working on data without the field.
 		var pool := "Energy" if d.get("energy") == true else "Mana"
 		parts.append("%s %d / %d" % [pool, world.abilities.mana(e), max_mana])
-	_stats.text = "    ".join(parts)
+	_show_chips(StatLines.unit_stats(world, e), parts)
+	_stats.text = "    ".join(StatLines.lines(StatLines.unit_stats(world, e)))
+	_stats.visible = false
 	_stats.tooltip_text = _unit_tooltip(d)
 	_status.text = _unit_status(e)
 	_set_mana(e)
@@ -177,8 +179,42 @@ func _show_unit(e: Entity) -> void:
 	_set_progress_rows([])
 
 
+## Fills the stat chips from stat_lines (modified values in green / red).
+func _show_chips(s: Dictionary, extra: Array[String]) -> void:
+	_chips.visible = true
+	var dmg_col: String = StatLines.damage_color(s["damage_type"]).to_html(false)
+	var arm_col: String = StatLines.armor_color(s["armor_type"]).to_html(false)
+	var c: Dictionary = _chip_labels
+	c["damage"].visible = s["damage"] > 0
+	c["range"].visible = s["damage"] > 0
+	c["dps"].visible = s["damage"] > 0
+	if s["damage"] > 0:
+		c["damage"].text = "Damage %s [color=#%s]%s[/color] (%s)" % [StatLines.modified(s["damage_base"], s["damage"]),
+			dmg_col, s["damage_type"], s["attack_kind"]]
+		c["damage"].tooltip_text = StatLines.damage_tooltip(world.data, s["damage_type"], s["bonus_vs"])
+		c["range"].text = "Range %s" % s["range_text"]
+		c["range"].tooltip_text = "Attack reach, edge to edge." if s["attack_kind"] == "melee" else \
+			"Fires from %.1f away (edge to edge)." % s["range"]
+		c["dps"].text = "DPS %.1f" % s["dps"]
+		c["dps"].tooltip_text = "Damage per second before armor: %d every %.2fs." % [s["damage"], s["cooldown"]]
+	c["armor"].text = "Armor %s [color=#%s]%s[/color]" % [StatLines.modified(s["armor_base"], s["armor"]), arm_col, s["armor_type"]]
+	c["armor"].tooltip_text = StatLines.armor_tooltip(world.data, s["armor_type"], s["armor"])
+	c["regen"].visible = s["regen"] > 0.0
+	c["regen"].text = "Regen %.1f/s" % s["regen"]
+	c["regen"].tooltip_text = "HP restored per second."
+	c["speed"].text = "Speed %s" % StatLines.modified(s["speed_base"], s["speed"], "%.1f")
+	c["speed"].tooltip_text = "Walking speed (units per second); slows and hastes show in red / green."
+	c["supply"].text = "Supply %d" % s["supply"]
+	c["supply"].tooltip_text = "Supply this unit uses."
+	c["pool"].visible = not extra.is_empty()
+	c["pool"].text = "  ".join(extra)
+	c["pool"].tooltip_text = "Spent by abilities; refills over time."
+
+
 func _show_building(e: Entity) -> void:
 	_name_icon.visible = false
+	_chips.visible = false
+	_stats.visible = true
 	_mana_bar.visible = false
 	_extras.visible = false
 	var d: GameData.BuildingDef = world.data.buildings[e.type_id]
@@ -217,6 +253,8 @@ func _show_building(e: Entity) -> void:
 
 
 func _show_resource(e: Entity) -> void:
+	_chips.visible = false
+	_stats.visible = true
 	_mana_bar.visible = false
 	_extras.visible = false
 	var i := ResourceInfo.info(world, e, local_player)
@@ -557,6 +595,28 @@ func _build_details() -> void:
 	_mana_text.add_theme_font_size_override("font_size", 11)
 	_mana_bar.add_child(_mana_text)
 	_details.add_child(_mana_bar)
+	_chips = HFlowContainer.new()
+	_chips.name = "StatChips"
+	_chips.add_theme_constant_override("h_separation", 6)
+	_chips.add_theme_constant_override("v_separation", 2)
+	_details.add_child(_chips)
+	for key in ["damage", "range", "dps", "armor", "regen", "speed", "supply", "pool"]:
+		var chip := RichTextLabel.new()
+		chip.name = key.capitalize() + "Chip"
+		chip.bbcode_enabled = true
+		chip.fit_content = true
+		chip.autowrap_mode = TextServer.AUTOWRAP_OFF
+		chip.scroll_active = false
+		chip.mouse_filter = Control.MOUSE_FILTER_PASS
+		chip.add_theme_font_size_override("normal_font_size", 13)
+		var bg := StyleBoxFlat.new()
+		bg.bg_color = Color(0, 0, 0, 0.35)
+		bg.set_corner_radius_all(3)
+		bg.content_margin_left = 5
+		bg.content_margin_right = 5
+		chip.add_theme_stylebox_override("normal", bg)
+		_chips.add_child(chip)
+		_chip_labels[key] = chip
 	_stats = Label.new()
 	_stats.mouse_filter = Control.MOUSE_FILTER_PASS
 	# Long stat lines wrap instead of widening the HUD past the screen.

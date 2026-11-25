@@ -77,6 +77,14 @@ func _run() -> void:
 	check(panel._name.text.contains("Queen") and panel._subtitle.text.begins_with("Level 1 hero"), "centre: name, level")
 	check(panel._subtitle.text.contains("STR"), "centre: attributes (%s)" % panel._subtitle.text)
 	check(panel._mana_bar.visible and panel._mana_text.text.contains("/"), "centre: mana bar with numbers")
+	var chips: Dictionary = panel._chip_labels
+	var hd = w.data.units[hero.type_id]
+	check(chips["damage"].get_parsed_text().contains(hd.damage_type) and chips["damage"].get_parsed_text().contains("melee"),
+		"damage chip: value, damage type, attack kind (%s)" % chips["damage"].get_parsed_text())
+	check(chips["damage"].tooltip_text.contains("% vs Armored"), "damage tooltip: the damage table row")
+	check(chips["armor"].get_parsed_text().contains(hd.armor_type), "armor chip shows the armor type (%s)" % chips["armor"].get_parsed_text())
+	check(chips["armor"].tooltip_text.contains("× armor"), "armor tooltip: types taken and the formula")
+	check(chips["dps"].visible and chips["range"].get_parsed_text() == "Range Melee", "DPS and 'Melee' range")
 	check(panel._inventory.visible and panel._inventory.get_child_count() == 6 and panel._inventory.columns == 3,
 		"centre: 2x3 hero inventory")
 	check(panel._portrait_frame.get_global_rect().size.y >= 180, "centre: large portrait")
