@@ -93,6 +93,9 @@ var _cast := 0.0                ## channel amount for play_cast (0..1)
 var _cast_target := 0.0
 var _cast_release := -1.0       ## seconds since the cast released
 var _ap = Anims.AttackPose.new()
+var _windup_dur := 0.0          ## sim windup seconds (0 = unknown)
+var _pre_s := 0.0               ## strike progress reached during the windup
+var _trail_pts := PackedVector3Array()
 
 ## Work (play_work): gesture kind, its fade-in weight and cycle phase.
 ## work_style picks the faction's gestures ("ant", "spider", "bee").
@@ -177,17 +180,30 @@ func set_team_color(color: Color) -> void:
 	Mat.retint(self, color)
 
 
-func set_windup(amount: float, kind := "") -> void:
+## `amount` is the sim windup's progress (0..1). With `duration` (the sim's
+## windup seconds) the strike motion is placed at the end of the windup so
+## the lunge peaks exactly on the sim's hit event.
+func set_windup(amount: float, kind := "", duration := 0.0) -> void:
 	_windup_target = clampf(amount, 0.0, 1.0)
 	if amount > 0.0:
 		_windup_kind = kind if kind != "" else default_kind
+	if duration > 0.0:
+		_windup_dur = duration
+		_windup = _windup_target   # follow the sim exactly, no easing lag
+	elif amount <= 0.0:
+		_windup_dur = 0.0
 
 
 func strike(kind := "") -> void:
 	_strike_kind = kind if kind != "" else (_windup_kind if _windup > 0.2 else default_kind)
 	_strike = 1.0
-	_strike_t = 0.0
+	# The lunge already played inside a timed windup: the hit event is the
+	# peak, so go straight into recovery. Otherwise play the whole strike.
+	_strike_t = float(Anims.timing(_anim_id()).strike) if _pre_s > 0.6 else 0.0
+	_pre_s = 0.0
 	_windup_target = 0.0
+	_windup = 0.0
+	_windup_dur = 0.0
 
 
 ## Hook for the client: "windup" holds the wind-up, "strike" plays the hit
@@ -553,8 +569,8 @@ func _pose_ground(delta: float) -> void:
 	# Hit: shoved away from the blow, a short damped wobble.
 	if _hit > 0.0:
 		var wob := sin((1.0 - _hit) * PI * 3.0) * _hit
-		pos += _hit_dir * 0.07 * wob
-		roll += _hit_dir.x * 0.25 * wob
+		pos += _hit_dir * 0.14 * wob
+		roll += _hit_dir.x * 0.35 * wob
 		pitch += -_hit_dir.z * 0.15 * wob
 	# Idle fidget: weight shift.
 	if _fidget == "shift":
@@ -619,7 +635,15 @@ func _update_attack(delta: float) -> void:
 		var h := 1.0 - _cast_release / 0.5 if _cast_release >= 0.0 else 0.0
 		Anims.cast_pose(_cast, h, _ap)
 	elif attacking or _work_w <= 0.0 and _drop_t < 0.0:
-		Anims.pose(_anim_id(), _windup, s, r, _ap)
+		var a := _windup
+		if _strike_t < 0.0 and _windup_dur > 0.0 and _windup > 0.0:
+			# Anticipation first, the strike motion in the windup's last part.
+			var sf := clampf(st / _windup_dur, 0.15, 0.6)
+			a = clampf(_windup / (1.0 - sf), 0.0, 1.0)
+			_pre_s = clampf((_windup - (1.0 - sf)) / sf, 0.0, 1.0)
+			s = _pre_s
+		Anims.pose(_anim_id(), a, s, r, _ap)
+		_track_trail(s, r)
 	elif _drop_t >= 0.0:
 		_drop_t += delta
 		WorkAnims.pose("drop", work_style, clampf(_drop_t / WorkAnims.period("drop"), 0.0, 1.0), 1.0, _ap)
@@ -633,6 +657,22 @@ func _update_attack(delta: float) -> void:
 		var wrapped := _work_ph < before
 		if n > 0 and _work_w > 0.6 and (wrapped or floor(before * n) != floor(_work_ph * n)):
 			_work_fx()
+
+
+## Records the head's path during a strike and leaves a fading swing trail
+## when the recovery starts (fast swings read at RTS distance).
+func _track_trail(s: float, r: float) -> void:
+	if s > 0.0 and r <= 0.0 and head >= 0 and is_inside_tree():
+		var tip := skeleton.global_transform * skeleton.get_bone_global_pose(head) * Vector3(0, 0, -0.25)
+		_trail_pts.append(tip)
+	elif r > 0.0 and _trail_pts.size() >= 3:
+		var Burst: GDScript = load("res://scripts/fx_burst.gd")
+		var fx: Node3D = Burst.call("trail", _trail_pts, Color(1.0, 0.95, 0.85))
+		if fx != null:
+			add_child(fx)
+		_trail_pts = PackedVector3Array()
+	elif s <= 0.0 and r <= 0.0:
+		_trail_pts.clear()
 
 
 ## Throws the current job's particles (chips, juice, dust, silk, resin)

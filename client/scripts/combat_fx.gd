@@ -116,6 +116,7 @@ func on_events(events: Array[Dictionary]) -> void:
 func _process(delta: float) -> void:
 	if world == null or views == null:
 		return
+	_shake_tick(delta)
 	for id: int in _windups.keys():
 		var w: Dictionary = _windups[id]
 		w.t += delta
@@ -123,7 +124,7 @@ func _process(delta: float) -> void:
 		if rig == null:
 			_windups.erase(id)
 			continue
-		rig.call("set_windup", clampf(w.t / maxf(w.dur, 0.05), 0.0, 1.0), w.kind)
+		rig.call("set_windup", clampf(w.t / maxf(w.dur, 0.05), 0.0, 1.0), w.kind, w.dur)
 	if not _sim_windups:
 		_infer_windups()
 
@@ -193,6 +194,11 @@ func play_hit(target_id: int, attacker_id := -1, strength := 1.0, kind := "melee
 		rig.call("hit", from, strength)
 	var h := _height_of(target_id)
 	var p := (at as Vector3) + Vector3(0, h * 0.55, 0)
+	# Screen-space punch: a white star at the wound; heavy hitters shake the
+	# ground a little (scaled by distance to what the camera looks at).
+	add_child(Burst.star(p, 0.35 + 0.25 * clampf(strength, 0.0, 2.0)))
+	if strength >= 1.2:
+		add_shake(0.25 * (strength - 1.0), at)
 	if from != Vector3.ZERO:
 		p += Vector3(from.x, 0, from.z).normalized() * _radius_of(target_id) * 0.6
 	var e := world.get_entity(target_id)
@@ -290,6 +296,37 @@ func play_build_dust(site_id: int) -> void:
 	var fx: Node3D = Burst.work("dust", p)
 	if fx != null:
 		add_child(fx)
+
+
+## Camera shake: amplitude decays with distance from the camera's focus and
+## over time. Uses the camera's h/v offsets, so the RTS camera rig is
+## untouched.
+var _shake := 0.0
+
+
+func add_shake(amount: float, at: Variant = null) -> void:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		return
+	var k := 1.0
+	if at != null and cam.get_parent() is Node3D:
+		var focus := (cam.get_parent() as Node3D).global_position
+		k = clampf(1.0 - focus.distance_to(at) / 30.0, 0.0, 1.0)
+	_shake = minf(_shake + amount * k, 1.0)
+
+
+func _shake_tick(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	if _shake <= 0.0:
+		if cam.h_offset != 0.0 or cam.v_offset != 0.0:
+			cam.h_offset = 0.0
+			cam.v_offset = 0.0
+		return
+	_shake = maxf(_shake - delta * 2.5, 0.0)
+	cam.h_offset = randf_range(-1.0, 1.0) * _shake * 0.25
+	cam.v_offset = randf_range(-1.0, 1.0) * _shake * 0.25
 
 
 ## Splatter where a unit died: a heavier ichor burst.

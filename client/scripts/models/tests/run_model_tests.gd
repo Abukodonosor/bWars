@@ -41,6 +41,8 @@ func _init() -> void:
 	_test_primitive_winding()
 	_test_units_distinct()
 	_test_attack_animations_distinct()
+	_test_attack_poses_read_from_afar()
+	_test_lunge_peaks_on_hit_event()
 	_test_worker_animations()
 	_test_orientation_conventions()
 	_test_tiers_and_mutations_visible()
@@ -478,6 +480,68 @@ func _test_attack_animations_distinct() -> void:
 		n.call("_pose", 0.3)
 		n.call("play_cast", "test", "cast")
 		n.call("_pose", 0.3)
+		n.free()
+
+
+## Attacks must read from the RTS camera: at the anticipation peak and at the
+## strike peak (a timed windup, as the sim drives it) the body bone moves at
+## least 0.12 model units or the body/head turns at least 15 degrees from
+## idle, for every unit.
+func _test_attack_poses_read_from_afar() -> void:
+	# Units the data defines without an attack (healers) only gesture.
+	var no_attack := {}
+	var root := OS.get_environment("MODEL_TEST_DATA")
+	if root == "":
+		root = ProjectSettings.globalize_path("res://../data")
+	for path in _json_files(root.path_join("units")):
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if d is Dictionary and not d.has("attack"):
+			no_attack[str(d.get("id", ""))] = true
+	for id: String in Registry.UNIT_IDS:
+		if no_attack.has(id):
+			continue
+		var n := Registry.build(id, Color.RED)
+		n.set("auto_speed", false)
+		var skel := n.find_child("Skeleton", true, false) as Skeleton3D
+		var body := skel.find_bone("Body")
+		var head := skel.find_bone("Head")
+		n.call("_pose", 0.1)
+		var idle_b := skel.get_bone_pose(body)
+		var idle_h := skel.get_bone_global_pose(head)
+		for phase in [["anticipation", 0.84], ["strike", 1.0]]:
+			n.call("set_windup", phase[1], "", 2.0)
+			n.call("_pose", 0.016)
+			var b := skel.get_bone_pose(body)
+			var h := skel.get_bone_global_pose(head)
+			var disp := b.origin.distance_to(idle_b.origin)
+			var body_turn := rad_to_deg(b.basis.get_rotation_quaternion().angle_to(idle_b.basis.get_rotation_quaternion()))
+			var head_turn := rad_to_deg(h.basis.get_rotation_quaternion().angle_to(idle_h.basis.get_rotation_quaternion()))
+			_check(disp >= 0.12 or body_turn >= 15.0 or head_turn >= 15.0,
+					"%s %s barely differs from idle (moves %.2f, body %.0f deg, head %.0f deg)" % [id, phase[0], disp, body_turn, head_turn])
+		n.call("strike")
+		n.call("_pose", 0.016)
+		n.free()
+
+
+## The hit lands on the sim's hit event: over a timed windup the lunge is
+## furthest forward at its very end (the attack_hit frame), not before.
+func _test_lunge_peaks_on_hit_event() -> void:
+	for id in ["ant_soldier", "ant_major", "spider_trapdoor", "spider_giant_tarantula", "hero_queen_ant_hybrid"]:
+		var n := Registry.build(id, Color.RED)
+		n.set("auto_speed", false)
+		var skel := n.find_child("Skeleton", true, false) as Skeleton3D
+		var body := skel.find_bone("Body")
+		var best_z := INF
+		var best_at := 0.0
+		for k in 21:
+			var amount := k / 20.0
+			n.call("set_windup", amount, "melee", 1.5)
+			n.call("_pose", 0.0)
+			var z := skel.get_bone_pose(body).origin.z
+			if z < best_z - 1e-4:
+				best_z = z
+				best_at = amount
+		_check(best_at >= 0.95, "%s lunge peaks at %.0f%% of the windup, not on the hit event" % [id, best_at * 100.0])
 		n.free()
 
 

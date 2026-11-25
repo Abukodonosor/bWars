@@ -197,7 +197,7 @@ void fragment() {
 		col = mix(col, col * 0.75 + fuzz_color.rgb * 0.25, fuzz * 0.5);
 		emit += fuzz_color.rgb * v * fuzz * 0.12 * up;
 	}
-	emit += vec3(1.0, 0.85, 0.7) * hit_flash * 0.45 + ember;
+	emit += vec3(1.0, 0.9, 0.8) * hit_flash * 0.9 + ember;
 
 	ALBEDO = col;
 	ROUGHNESS = clamp(roughness * (0.8 + 0.4 * n) * rough_mod + fuzz * 0.5, 0.04, 1.0);
