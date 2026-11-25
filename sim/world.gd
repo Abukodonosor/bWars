@@ -22,6 +22,7 @@ const MicroOrders = preload("micro_orders.gd")
 const Combat = preload("combat.gd")
 const Projectile = preload("projectile.gd")
 const Construction = preload("construction.gd")
+const Sandbox = preload("sandbox.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -110,6 +111,11 @@ var defeated: Array[int] = []
 ## Ability and hero systems (sim/abilities.gd, sim/heroes.gd).
 var abilities: Abilities
 var heroes: Heroes
+## Demo / Sandbox mode (sim/sandbox.gd): set once at creation. Only then are
+## Command.debug_* applied (otherwise rejected), the cheats run, commands are
+## logged for snapshots, and the match never ends. Off for every normal match.
+var sandbox := false
+var debug: Sandbox = null
 
 ## Ascending by id; ids are never reused, so append keeps it sorted.
 var _entities: Array[Entity] = []
@@ -210,8 +216,11 @@ var _wp_final := false
 var _wp_short := false
 
 
-func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
+func _init(game_data: GameData, seed_value: int, player_count: int = 2, sandbox_mode := false) -> void:
 	data = game_data
+	sandbox = sandbox_mode
+	if sandbox:
+		debug = Sandbox.new(self)
 	rng = Rng.new(seed_value)
 	for ud: GameData.UnitDef in data.units.values():
 		_max_unit_radius = maxi(_max_unit_radius, ud.radius)
@@ -479,6 +488,8 @@ func _has_finished_building(player: int, type_id: String) -> bool:
 # --- Stepping ---
 
 func issue(cmd: Command) -> void:
+	if sandbox:
+		debug.record(cmd, tick)
 	queue.push(cmd)
 
 
@@ -487,6 +498,8 @@ func step() -> void:
 	nav.begin_tick()
 	for cmd in queue.pop_due(tick):
 		_apply(cmd)
+	if sandbox:
+		debug.tick()
 	combat.update_projectiles()
 	_rebuild_indices()
 	# Snapshot: entities spawned this tick start acting next tick.
@@ -509,7 +522,9 @@ func step() -> void:
 	_resolve_collisions()
 	_update_unit_nav_blocks()
 	_remove_dead()
-	_check_victory()
+	# A sandbox arena never ends: clearing the enemy is a tool, not a win.
+	if not sandbox:
+		_check_victory()
 	tick += 1
 
 
@@ -535,6 +550,8 @@ func state_hash() -> int:
 	abilities.hash_into(h)
 	heroes.hash_into(h)
 	combat.hash_into(h)
+	if sandbox:
+		debug.hash_into(h)
 	return h.value
 
 
@@ -583,6 +600,11 @@ func _reject_unit(u: Entity, reason: String) -> void:
 
 func _apply(cmd: Command) -> void:
 	match cmd.type:
+		Command.Type.DEBUG:
+			if sandbox:
+				debug.apply(cmd)
+			else:
+				_reject(cmd, "debug commands need sandbox mode")
 		Command.Type.STOP:
 			for u in _commandable_units(cmd):
 				u.queue.clear()
@@ -2285,6 +2307,8 @@ func can_attack(attacker: Entity, target: Entity) -> bool:
 		return false
 	if attacker.hidden or attacker.burrowed or attacker.constructing:
 		return false
+	if sandbox and debug.is_passive(attacker.owner):
+		return false
 	# Units, and finished buildings with a weapon (towers, traps).
 	var ad := data.attack_def(attacker.type_id)
 	if ad == null:
@@ -2356,6 +2380,8 @@ func max_hp(e: Entity) -> int:
 
 
 func _kill(t: Entity, killer_id: int) -> void:
+	if sandbox and debug.spare(t):
+		return
 	t.alive = false
 	t.hp = 0
 	if t.kind == Entity.Kind.BUILDING and _is_entrance(t):

@@ -3,7 +3,7 @@
 extends RefCounted
 
 enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL, ATTACK, HOLD,
-	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD }
+	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD, DEBUG }
 
 var type: Type
 ## Tick on which the command takes effect. Lockstep schedules commands a few
@@ -26,6 +26,10 @@ var queued := false
 var keep_pace := false
 ## Set by CommandQueue; breaks ties so same-tick commands apply in issue order.
 var seq: int = -1
+## DEBUG only: the sandbox operation (sim/sandbox.gd OPS) and its number
+## argument (count, amount, level, or 1/0 for a toggle).
+var debug_op: String = ""
+var amount: int = 0
 
 
 static func move(at_tick: int, by_player: int, ids: Array[int], pos: Vector2i, shift := false, pace := false):
@@ -213,6 +217,159 @@ static func mutate(at_tick: int, by_player: int, worker_id: int, building_id: in
 	return c
 
 
+# --- Sandbox debug commands ---
+# Only a World with sandbox = true applies these (sim/sandbox.gd); any other
+# World rejects them, so normal matches and replays cannot be bent by them.
+# They are still ordinary Commands: scheduled by tick, logged, replayable.
+
+static func _debug(at_tick: int, by_player: int, op: String, ids: Array[int] = [] as Array[int]):
+	var c = _make(Type.DEBUG, at_tick, by_player, ids, false)
+	c.debug_op = op
+	return c
+
+
+## Spawns `count` of a unit, hero or (finished) building for `owner` at `pos`
+## (units spread to free spots around it).
+static func debug_spawn(at_tick: int, by_player: int, type: String, owner: int, pos: Vector2i, count := 1):
+	var c = _debug(at_tick, by_player, "spawn")
+	c.type_id = type
+	c.target_id = owner
+	c.target_pos = pos
+	c.amount = count
+	return c
+
+
+## Adds `amount` of every resource to `player`.
+static func debug_resources(at_tick: int, by_player: int, player: int, amount: int):
+	var c = _debug(at_tick, by_player, "resources")
+	c.target_id = player
+	c.amount = amount
+	return c
+
+
+## Keeps every resource of `player` topped up while on.
+static func debug_unlimited(at_tick: int, by_player: int, player: int, on: bool):
+	var c = _debug(at_tick, by_player, "unlimited")
+	c.target_id = player
+	c.amount = 1 if on else 0
+	return c
+
+
+## Construction, training and hero revives finish on the next tick while on.
+static func debug_instant_build(at_tick: int, by_player: int, on: bool):
+	var c = _debug(at_tick, by_player, "instant_build")
+	c.amount = 1 if on else 0
+	return c
+
+
+## Mutations finish on the next tick while on.
+static func debug_instant_mutation(at_tick: int, by_player: int, on: bool):
+	var c = _debug(at_tick, by_player, "instant_mutation")
+	c.amount = 1 if on else 0
+	return c
+
+
+## Raises a hero to `level` (XP is granted, so level-up rules all apply).
+static func debug_hero_level(at_tick: int, by_player: int, hero_id: int, level: int):
+	var c = _debug(at_tick, by_player, "hero_level")
+	c.target_id = hero_id
+	c.amount = level
+	return c
+
+
+static func debug_skill_points(at_tick: int, by_player: int, hero_id: int, points: int):
+	var c = _debug(at_tick, by_player, "skill_points")
+	c.target_id = hero_id
+	c.amount = points
+	return c
+
+
+## Full HP and mana for everything `owner` has (-999 = everyone).
+static func debug_heal_all(at_tick: int, by_player: int, owner := -999):
+	var c = _debug(at_tick, by_player, "heal_all")
+	c.target_id = owner
+	return c
+
+
+## Sets the units' HP to `percent` of max (tour and healer tests).
+static func debug_set_hp(at_tick: int, by_player: int, ids: Array[int], percent: int):
+	var c = _debug(at_tick, by_player, "set_hp", ids)
+	c.amount = percent
+	return c
+
+
+## Kills (with a death event and its effects) any entities, of any owner.
+static func debug_kill(at_tick: int, by_player: int, ids: Array[int]):
+	return _debug(at_tick, by_player, "kill", ids)
+
+
+## Removes entities silently: no death event, bounty or XP.
+static func debug_remove(at_tick: int, by_player: int, ids: Array[int]):
+	return _debug(at_tick, by_player, "remove", ids)
+
+
+## Removes every unit and building of the other players (neutrals stay).
+static func debug_clear_enemy(at_tick: int, by_player: int):
+	return _debug(at_tick, by_player, "clear_enemy")
+
+
+## Units cannot die while on (damage still lands, HP refills at zero).
+static func debug_god(at_tick: int, by_player: int, ids: Array[int], on: bool):
+	var c = _debug(at_tick, by_player, "god", ids)
+	c.amount = 1 if on else 0
+	return c
+
+
+## A passive player's units and towers never attack (target dummies).
+static func debug_passive(at_tick: int, by_player: int, player: int, on: bool):
+	var c = _debug(at_tick, by_player, "passive")
+	c.target_id = player
+	c.amount = 1 if on else 0
+	return c
+
+
+# --- Serialisation (sandbox snapshots, replays) ---
+
+func to_dict() -> Dictionary:
+	var d := {"type": Type.keys()[type], "tick": tick, "player": player}
+	if not unit_ids.is_empty():
+		d["ids"] = unit_ids.duplicate()
+	if target_pos != Vector2i.ZERO:
+		d["pos"] = [target_pos.x, target_pos.y]
+	if target_id != -1:
+		d["target"] = target_id
+	for k: String in ["mutation_id", "type_id", "ability_id", "debug_op"]:
+		if not str(get(k)).is_empty():
+			d[k] = get(k)
+	if amount != 0:
+		d["amount"] = amount
+	if queued:
+		d["queued"] = true
+	if keep_pace:
+		d["pace"] = true
+	return d
+
+
+## Inverse of to_dict; null for an unknown type (a newer build's command).
+static func from_dict(d: Dictionary):
+	var t: int = Type.keys().find(str(d.get("type", "")))
+	if t < 0:
+		return null
+	var ids: Array[int] = []
+	for i: Variant in d.get("ids", []):
+		ids.append(int(i))
+	var c = _make(t, int(d.get("tick", 0)), int(d.get("player", 0)), ids, bool(d.get("queued", false)))
+	var p: Array = d.get("pos", [0, 0])
+	c.target_pos = Vector2i(int(p[0]), int(p[1]))
+	c.target_id = int(d.get("target", -1))
+	for k: String in ["mutation_id", "type_id", "ability_id", "debug_op"]:
+		c.set(k, str(d.get(k, "")))
+	c.amount = int(d.get("amount", 0))
+	c.keep_pace = bool(d.get("pace", false))
+	return c
+
+
 func describe() -> String:
-	return "%s@%d p%d %s -> %s/%d %s%s%s%s%s" % [Type.keys()[type], tick, player, unit_ids, target_pos, target_id,
-		mutation_id, type_id, ability_id, " (queued)" if queued else "", " (pace)" if keep_pace else ""]
+	return "%s@%d p%d %s -> %s/%d %s%s%s%s%s%s" % [Type.keys()[type], tick, player, unit_ids, target_pos, target_id,
+		mutation_id, type_id, ability_id, " (queued)" if queued else "", " (pace)" if keep_pace else "",
+		" %s(%d)" % [debug_op, amount] if type == Type.DEBUG else ""]
