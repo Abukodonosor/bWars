@@ -48,6 +48,11 @@
       "$ref": "common.schema.json#/$defs/positive_number"
     },
     "attack": { "$ref": "common.schema.json#/$defs/attack" },
+    "circadian": { "$ref": "common.schema.json#/$defs/circadian" },
+    "sleeps_at": {
+      "description": "Neutral creeps only: they sleep (do not acquire targets) during this phase until something hits them or a camp-mate.",
+      "enum": ["day", "night"]
+    },
     "gather": {
       "description": "Harvesting for workers: amount carried per trip, time in seconds to harvest it, resources it can gather (default: all of its faction's). Sim default for units tagged worker: 5 per 1.0s.",
       "type": "object",

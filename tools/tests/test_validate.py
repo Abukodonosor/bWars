@@ -495,6 +495,62 @@ class BuildBlockTest(PackTestCase):
         self.assertError("$.build.cancel_refund: 150 is greater than maximum 100")
 
 
+class DayNightTest(PackTestCase):
+    def rules(self, **day_night):
+        self.pack["rules/rules.json"] = {"id": "rules", "day_night": day_night}
+
+    def test_rules_file_is_valid(self):
+        self.rules(day_seconds=300, night_seconds=180, twilight_seconds=30, start_seconds=60, frozen=False)
+        self.assertValid()
+
+    def test_twilight_must_fit_in_both_halves(self):
+        self.rules(night_seconds=20)
+        self.assertError("day_night.twilight_seconds: must be shorter than night_seconds (20)")
+
+    def test_start_must_be_inside_the_cycle(self):
+        self.rules(day_seconds=100, night_seconds=50, start_seconds=150)
+        self.assertError("day_night.start_seconds: must be inside the cycle")
+
+    def test_only_one_rules_file(self):
+        self.rules()
+        self.pack["rules/more.json"] = {"id": "more_rules"}
+        self.assertError("only one rules file is allowed")
+
+    def test_circadian_block_and_tags(self):
+        soldier = self.unit("ant_soldier")
+        soldier["tags"].append("diurnal")
+        soldier["circadian"] = {"day": {"damage_pct": 10, "speed_pct": 10, "vision": 8},
+                                "night": {"damage_pct": -10, "speed_pct": -10, "vision": 5}}
+        self.assertValid()
+
+    def test_diurnal_unit_cannot_be_stronger_at_night(self):
+        soldier = self.unit("ant_soldier")
+        soldier["tags"].append("diurnal")
+        soldier["circadian"] = {"day": {"damage_pct": -5}, "night": {"damage_pct": 10}}
+        self.assertError("circadian: diurnal unit has a higher night damage_pct (10 > -5)")
+
+    def test_not_both_diurnal_and_nocturnal(self):
+        self.unit("ant_soldier")["tags"] += ["diurnal", "nocturnal"]
+        self.assertError("tags: a unit cannot be both diurnal and nocturnal")
+
+    def test_circadian_percent_bounds(self):
+        self.unit("ant_soldier")["circadian"] = {"day": {"damage_pct": 80}}
+        self.assertError("$.circadian.day.damage_pct: 80 is greater than maximum 50")
+
+    def test_sleeps_at_only_on_creeps(self):
+        self.unit("ant_soldier")["sleeps_at"] = "night"
+        self.assertError("sleeps_at: only neutral creeps sleep")
+        self.unit("ant_soldier").pop("sleeps_at")
+        self.pack["units/neutral/stag_beetle.json"]["sleeps_at"] = "day"
+        self.assertValid()
+
+    def test_hero_circadian_is_checked(self):
+        hero = self.pack["heroes/queen_ant.json"]
+        hero["tags"] = ["nocturnal"]
+        hero["circadian"] = {"day": {"damage_pct": 8}, "night": {"damage_pct": -8}}
+        self.assertError("circadian: nocturnal unit has a higher day damage_pct (8 > -8)")
+
+
 class SpeciesOverlayTest(PackTestCase):
     def species(self):
         return self.pack["factions/ants/species/red_ants.json"]
