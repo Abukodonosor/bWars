@@ -161,14 +161,10 @@ func _add_hero_widgets() -> void:
 	ability_bar.name = "AbilityBar"
 	ability_bar.world = world
 	ability_bar.local_player = local_player
-	# WC3: spells sit in the command card. The bar stays hidden and keeps
-	# computing slot state; the card hosts its slot buttons in card cells.
-	var holder := Control.new()
-	holder.name = "AbilityBarHolder"
-	holder.visible = false
-	$Root.add_child(holder)
-	holder.add_child(ability_bar)
-	command_card.ability_bar = ability_bar
+	# Spells sit in the centre panel beside the stats (portrait, stats,
+	# spells); the command card keeps only orders and production.
+	selection_panel.spell_area.add_child(ability_bar)
+	ability_bar.dock()
 	hero_panel = HeroPanel.new()
 	hero_panel.name = "HeroPanel"
 	hero_panel.world = world

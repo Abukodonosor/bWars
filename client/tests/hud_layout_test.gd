@@ -81,27 +81,34 @@ func _run() -> void:
 		"centre: 2x3 hero inventory")
 	check(panel._portrait_frame.get_global_rect().size.y >= 180, "centre: large portrait")
 
-	# --- Card: fixed orders, spells in the bottom row, Spell Book, Learn ---
+	# --- Spells: in the centre panel beside the stats; card has orders only ---
+	var spells: Control = panel.spell_area
+	var spell_r: Rect2 = bar.get_global_rect()
+	var stats_r: Rect2 = panel._details.get_global_rect()
+	var portrait_r: Rect2 = panel._portrait_frame.get_global_rect()
+	check(bar.is_visible_in_tree() and panel.is_ancestor_of(bar) and spells.is_ancestor_of(bar),
+		"spell buttons are children of the centre panel")
+	check(centre.grow(0.5).encloses(spell_r), "spells inside the centre panel (%s in %s)" % [spell_r, centre])
+	check(not spell_r.intersects(portrait_r) and not spell_r.intersects(stats_r) and spell_r.position.x >= stats_r.end.x,
+		"spells beside the stats, clear of portrait and stats")
+	check(not spell_r.intersects(card_r), "no spell over the command card")
+	var hk: Array = []
+	for i in 4:
+		hk.append(bar._slots[i].hotkey)
+	check(hk == ["Q", "W", "E", "R"], "hero spells Q W E R (%s)" % [hk])
+	for i in bar._abilities.size():
+		check(spell_r.grow(0.5).encloses(bar._slots[i].get_global_rect()), "spell %d (%s) laid out in the grid" % [i, bar._abilities[i]])
+	var form_i: int = bar._abilities.find("queen_wing_buffet")
+	check(form_i >= 0 and bar._slots[form_i].locked_level == 5 and bar._slots[form_i].is_visible_in_tree(),
+		"hybrid-form spell shown greyed (Lv 5)")
+	check(bar._learn[0].is_visible_in_tree() and bar._slots[0].get_global_rect().grow(0.5).encloses(bar._learn[0].get_global_rect()),
+		"learn '+' badge sits on its spell")
 	var keys := _keys(card)
 	check(keys.get(0) == "M" and keys.get(1) == "S" and keys.get(2) == "H" and keys.get(3) == "A" and keys.get(4) == "P",
-		"orders fixed in row 1-2: M S H A / P (%s)" % [keys])
-	check(keys.get(8) == "Q" and keys.get(9) == "W" and keys.get(10) == "E" and keys.get(11) == "R",
-		"hero spells Q W E R in the bottom row")
-	check(bar._slots[0].get_parent() == card.get_child(8), "the Q cell shows the ability bar's own slot (cooldown, mana, pips)")
-	check(keys.get(6) == "K" and keys.get(7) == "L", "Spell Book (K) and Learn (L) on row 2")
+		"card orders fixed: M S H A / P (%s)" % [keys])
+	check(card.visible_keys().all(func(k: Dictionary) -> bool:
+		return not ["ability", "learn", "spellbook_page", "learn_page"].has(k["action"])), "nothing spell-related on the card")
 	check(_unique(card), "no key twice on the hero card")
-	for i in [8, 9, 10, 11]:
-		check(card.get_child(i).get_global_rect().intersects(card_r), "spell cell %d inside the card" % i)
-	await d.key(KEY_K)
-	check(card.page() == "spellbook", "K opens the spell book")
-	var form_i: int = bar._abilities.find("queen_wing_buffet")
-	check(form_i >= 0 and bar._slots[form_i].get_parent() == card.get_child(form_i) and bar._slots[form_i].locked_level == 5,
-		"spell book shows the hybrid-form ability greyed (Lv 5)")
-	await d.key(KEY_ESCAPE)
-	await d.key(KEY_L)
-	check(card.page() == "learn" and _visible_action(card, "learn") > 0, "L opens Learn with '+' buttons")
-	check(_unique(card), "no key twice on the learn card")
-	await d.key(KEY_ESCAPE)
 
 	# --- Tooltips: WC3 style with hotkey, description, costs ---
 	var move_tip: String = card.get_child(0).tooltip_text
@@ -133,11 +140,13 @@ func _run() -> void:
 		mixed.append(w.get_entity(id))
 	g.selection.box(mixed, false)
 	await d.frames(2)
-	check(_keys(card).get(8) == "Q", "mixed selection, hero active: hero spells on the card")
+	check(bar.is_visible_in_tree() and bar.shown_unit() == hero, "mixed selection, hero active: hero spells in the centre")
 	await d.key(KEY_TAB)
 	await d.frames(2)
 	keys = _keys(card)
 	check(keys.get(5) == "G" and keys.get(6) == "B" and keys.get(7) == "T", "Tab to workers: Gather G, Build B, Mutate T (%s)" % [keys])
+	var worker_spells: bool = not g.AbilityOrders.bar_abilities(w, w.get_entity(workers[0])).is_empty()
+	check(bar.is_visible_in_tree() == worker_spells, "the centre shows the workers' own spells, if they have any")
 	check(_unique(card), "no key twice on the worker card")
 
 	# --- F12 help: controls from the hotkey table, glossary from data ---

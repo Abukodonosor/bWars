@@ -130,9 +130,8 @@ static func controls_bbcode() -> String:
 	for action: String in names:
 		lines.append("[color=#ffd34a]%s[/color]  %s" % [Hotkeys.ORDERS[action][1], names[action]])
 	lines.append("[color=#ffd34a]X[/color]  Stop (alias)")
-	lines.append("[color=#ffd34a]Q W E R[/color]  hero / caster abilities (bottom row)   [color=#ffd34a]T D F[/color]  more abilities")
-	lines.append("[color=#ffd34a]%s[/color]  Spell Book (every ability)   [color=#ffd34a]%s[/color]  Learn skill  (Ctrl + ability key also learns)" % [
-		Hotkeys.SPELLBOOK[1], Hotkeys.LEARN[1]])
+	lines.append("[color=#ffd34a]Q W E R[/color]  spells of the selected hero or caster (centre panel, beside the stats)   [color=#ffd34a]T D F[/color]  more spells")
+	lines.append("[color=#ffd34a]Ctrl[/color] + spell key, or the [color=#ffd34a]+[/color] badge on a spell: learn it (heroes with skill points)")
 	lines.append("[color=#ffd34a]%s[/color]  on a building: train / mutate options in order" % " ".join(Hotkeys.PRODUCTION_KEYS.slice(0, 4)))
 	lines.append("[color=#ffd34a]Esc[/color]  back / cancel targeting")
 	lines.append("")

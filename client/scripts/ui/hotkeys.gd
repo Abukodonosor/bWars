@@ -5,11 +5,9 @@
 ## works across units):
 ##   row 0   Move  M    Stop  S    Hold  H        Attack A
 ##   row 1   Patrol P   Gather G   Build B        Mutate T / Burrow D
-##   row 2   abilities Q W E R (heroes and casters)
-## Heroes cannot gather, build or mutate; their row 1 holds the 5th ability
-## (T), the Spell Book (K: every ability, unlocks and forms included) and
-## Learn (L) while skill points are unspent. Ability keys beyond these come
-## from ability_orders.gd (T D F Z C Y) and stay valid on the main card.
+## Spells are not on the card: they sit in the centre panel beside the
+## stats, keyed Q W E R T D F Z C Y by ability_orders.gd (Ctrl+key or the
+## "+" badge learns), and those keys work whatever is on the card.
 ##
 ## Building cards: what it trains, then the mutations it offers, on
 ## W E R T Y (first unit W: the Hive trains workers on W).
@@ -26,12 +24,6 @@ const ORDERS := {
 ## Extra keys that press the same order (SC2 habit).
 const ALIASES := {"X": "S"}
 
-## Hero main card extras (slots are on row 1, where gather/build/mutate sit
-## for workers).
-const SPELLBOOK := [6, "K"]
-const LEARN := [7, "L"]
-## Ability hotkey -> fixed slot. Other castable abilities fill free slots.
-const ABILITY_SLOTS := {"Q": 8, "W": 9, "E": 10, "R": 11, "T": 5}
 
 ## Building card: trained units, then offered mutations, in this order.
 const PRODUCTION_KEYS := ["W", "E", "R", "T", "Y", "U"]

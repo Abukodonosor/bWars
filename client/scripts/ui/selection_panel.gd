@@ -48,6 +48,9 @@ var _group_title: Label
 var _empty_hint: Label
 ## Right of the portrait: details or group tiles on top, abilities below.
 var info_column: VBoxContainer
+## Right of the stats: the spell grid (ability_bar.gd docks here) for the
+## active subgroup's hero or caster.
+var spell_area: VBoxContainer
 var _mana_bar: ProgressBar
 var _mana_text: Label
 ## Hero inventory (2 rows x 3) and buff icons, under the stats.
@@ -59,11 +62,20 @@ var _buffs: HBoxContainer
 func _ready() -> void:
 	add_theme_constant_override("separation", 14)
 	_build_portrait()
+	var info_row := HBoxContainer.new()
+	info_row.name = "InfoRow"
+	info_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info_row.add_theme_constant_override("separation", 14)
+	add_child(info_row)
 	info_column = VBoxContainer.new()
 	info_column.name = "InfoColumn"
 	info_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info_column.add_theme_constant_override("separation", 4)
-	add_child(info_column)
+	info_row.add_child(info_column)
+	spell_area = VBoxContainer.new()
+	spell_area.name = "SpellArea"
+	spell_area.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	info_row.add_child(spell_area)
 	_build_details()
 	_group_box = VBoxContainer.new()
 	_group_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -96,6 +108,7 @@ func set_selection(ids: Array[int], active: Array[int] = []) -> void:
 	_group_box.visible = multi
 	_empty_hint.visible = not any
 	info_column.visible = any
+	info_column.get_parent().visible = any
 	if multi:
 		_rebuild_tiles()
 	_update_portrait()
@@ -506,6 +519,8 @@ func _build_details() -> void:
 	name_row.add_child(_name)
 	_subtitle = Label.new()
 	_subtitle.theme_type_variation = &"MutedLabel"
+	_subtitle.clip_text = true
+	_subtitle.custom_minimum_size.x = 240
 	_details.add_child(_subtitle)
 	_hp_bar = ProgressBar.new()
 	_hp_bar.show_percentage = false
@@ -544,6 +559,9 @@ func _build_details() -> void:
 	_details.add_child(_mana_bar)
 	_stats = Label.new()
 	_stats.mouse_filter = Control.MOUSE_FILTER_PASS
+	# Long stat lines wrap instead of widening the HUD past the screen.
+	_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_stats.custom_minimum_size.x = 240
 	_details.add_child(_stats)
 	_extras = HBoxContainer.new()
 	_extras.add_theme_constant_override("separation", 16)

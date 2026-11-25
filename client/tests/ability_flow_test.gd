@@ -126,12 +126,9 @@ func _run() -> void:
 	await d.frames(2)
 	check(bar._slots[egg_slot].locked_level == 0 and bar._slots[egg_slot].hotkey == "T", "Soldier Egg now castable on T")
 	await d.frames(3)
-	# WC3 card: L opens Learn, the "+" buttons sit in the command card.
-	await d.key(KEY_L)
-	var plus: Variant = _card_button("learn", "queen_formic_spray")
-	check(plus != null and not plus.disabled, "learn + button for Formic Spray (card, after L)")
-	if plus != null:
-		await d.click(plus.get_global_rect().get_center())
+	var plus: Button = bar._learn[1]
+	check(plus.is_visible_in_tree() and not plus.disabled, "learn + badge on Formic Spray")
+	await d.click(plus.get_global_rect().get_center())
 	await ticks(1)
 	await d.key(KEY_W, true)
 	await ticks(1)
@@ -174,12 +171,8 @@ func _run() -> void:
 	# --- Autocast toggle (right-click the slot) ---
 	w.heroes.add_xp(hero, 1000)
 	await d.frames(2)
-	await d.key(KEY_L)
-	var jelly: Variant = _card_button("learn", "queen_royal_jelly")
-	if jelly != null:
-		await d.click(jelly.get_global_rect().get_center())
+	await d.click(bar._learn[2].get_global_rect().get_center())
 	await ticks(1)
-	g.hud.command_card.show_main_page()
 	check(w.abilities.level_of(hero, "queen_royal_jelly") == 1, "learned Royal Jelly")
 	await d.frames(2)
 	await d.click(bar._slots[2].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)

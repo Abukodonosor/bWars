@@ -19,7 +19,9 @@ Skip the menu (scripts, the editor's Play from here):
 - Left edge: hero avatars (golden ring, level, **+** while skill points wait, HP and mana). Click selects,
   double-click centres; **F1 F2 F3** do the same; a fallen hero's avatar revives it.
 - Bottom: minimap left; selection in the centre (portrait, name, level, HP/mana, attributes, stats,
-  2x3 hero inventory, buffs; a grid of icons for a group); the 4x3 command card right.
+  2x3 hero inventory, buffs; a grid of icons for a group) with the spells right beside the stats
+  (Q W E R..., "+" badges to learn, locked unlocks greyed); the 4x3 command card right holds only
+  orders and production.
 - Every button, ability, portrait and resource has a tooltip: name, hotkey in gold, cost, time,
   what it does, what it is good against, and in red what is missing.
 - **F12** (or the **?** in the top bar): help with all controls and a glossary of every unit, building,
@@ -28,11 +30,12 @@ Skip the menu (scripts, the editor's Play from here):
 ## Controls
 Command card slots never move (WC3 grid), and all keys live in `client/scripts/ui/hotkeys.gd`:
 
-| Row | Unit card | Hero card | Building card |
-|---|---|---|---|
-| 1 | Move **M**, Stop **S** (X), Hold **H**, Attack **A** | same | Train / mutate options **W E R T** |
-| 2 | Patrol **P**, Gather **G**, Build **B**, Mutate **T** (Burrow **D**) | Patrol **P**, 5th ability **T**, Spell Book **K**, Learn **L** | |
-| 3 | abilities **Q W E R** | abilities **Q W E R** | |
+| Row | Unit card | Building card |
+|---|---|---|
+| 1 | Move **M**, Stop **S** (X), Hold **H**, Attack **A** | Train / mutate options **W E R T** |
+| 2 | Patrol **P**, Gather **G**, Build **B**, Mutate **T** (Burrow **D**) | |
+
+Spells (centre panel) use **Q W E R** (then T D F...); Ctrl + spell key or the "+" badge learns.
 
 | Input | Does |
 |---|---|
