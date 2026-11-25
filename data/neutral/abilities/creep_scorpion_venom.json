@@ -1,0 +1,18 @@
+{
+  "id": "creep_scorpion_venom",
+  "name": "Vinegar Spray",
+  "description": "Creep passive: acid spray on every hit, burning for several seconds.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 8,
+      "duration": 4,
+      "affects": "enemy"
+    }
+  ]
+}

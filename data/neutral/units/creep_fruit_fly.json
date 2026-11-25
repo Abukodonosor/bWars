@@ -1,0 +1,52 @@
+{
+  "id": "creep_fruit_fly",
+  "name": "Fruit Fly",
+  "faction": "neutral",
+  "description": "Red-eyed scavenger found near rotting fruit.",
+  "tier": 1,
+  "level": 2,
+  "xp": 40,
+  "hp": 150,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.6,
+  "radius": 0.3,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 7,
+    "range": 0.6,
+    "cooldown": 1.0,
+    "windup": 0.25,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "diurnal",
+    "size_tiny"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "night",
+  "creep": {
+    "size": "tiny",
+    "bounty": {
+      "food": 10,
+      "minerals": 2
+    },
+    "drops": [
+      {
+        "item": "item_honeydew_drop",
+        "chance": 15
+      }
+    ]
+  }
+}

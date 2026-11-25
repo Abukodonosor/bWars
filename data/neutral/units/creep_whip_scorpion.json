@@ -1,0 +1,59 @@
+{
+  "id": "creep_whip_scorpion",
+  "name": "Whip Scorpion",
+  "faction": "neutral",
+  "description": "Scorpion-like vinegaroon: crushing pedipalps, acid spray.",
+  "tier": 3,
+  "level": 8,
+  "xp": 235,
+  "hp": 1000,
+  "armor": 5,
+  "armor_type": "armored",
+  "speed": 2.6,
+  "radius": 0.95,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 40,
+    "range": 1.1,
+    "cooldown": 1.6,
+    "windup": 0.45,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "acid"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "nocturnal",
+    "size_large"
+  ],
+  "supply": 4,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "large",
+    "bounty": {
+      "food": 28,
+      "minerals": 16
+    },
+    "drops": [
+      {
+        "item": "item_scorpion_tail",
+        "chance": 25
+      },
+      {
+        "item": "item_chitin_plate",
+        "chance": 15
+      }
+    ]
+  },
+  "abilities": [
+    "creep_scorpion_venom"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "creep_swarm_frenzy",
+  "name": "Swarm Frenzy",
+  "description": "Creep aura: nearby creeps attack 15% faster.",
+  "kind": "aura",
+  "radius": 6.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.15,
+      "affects": "ally"
+    }
+  ]
+}

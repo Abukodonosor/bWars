@@ -72,6 +72,31 @@
         }
       }
     },
+    "mercenary": {
+      "description": "Neutral mercenary camp: any player with a unit within hire_radius may hire from offers (TRAIN command on this building). Each offer has a stock that refills one unit every restock seconds.",
+      "type": "object",
+      "required": ["offers"],
+      "additionalProperties": false,
+      "properties": {
+        "hire_radius": { "description": "World units, edge of the camp to the hiring player's nearest unit. Default 8.", "$ref": "common.schema.json#/$defs/positive_number" },
+        "offers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": ["unit", "cost", "stock", "restock"],
+            "additionalProperties": false,
+            "properties": {
+              "unit": { "$ref": "common.schema.json#/$defs/id" },
+              "cost": { "$ref": "common.schema.json#/$defs/cost" },
+              "stock": { "description": "Max units in stock (camp starts full).", "type": "integer", "minimum": 1, "maximum": 10 },
+              "restock": { "description": "Seconds to refill one unit of stock.", "$ref": "common.schema.json#/$defs/positive_number" }
+            }
+          }
+        }
+      }
+    },
     "income": {
       "description": "Resources granted every 60 seconds while the building is complete, e.g. {\"food\": 30}. Same keys as cost.",
       "$ref": "common.schema.json#/$defs/cost"

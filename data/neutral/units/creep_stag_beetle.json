@@ -1,0 +1,60 @@
+{
+  "id": "creep_stag_beetle",
+  "name": "Stag Beetle",
+  "faction": "neutral",
+  "description": "Mandibles that sweep everything in front of it.",
+  "tier": 3,
+  "level": 7,
+  "xp": 190,
+  "hp": 1100,
+  "armor": 6,
+  "armor_type": "armored",
+  "speed": 2.2,
+  "radius": 0.95,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 34,
+    "range": 1.1,
+    "cooldown": 1.8,
+    "windup": 0.5,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin",
+    "splash_radius": 1.0
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "nocturnal",
+    "size_large"
+  ],
+  "supply": 4,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "large",
+    "bounty": {
+      "food": 25,
+      "minerals": 14
+    },
+    "drops": [
+      {
+        "item": "item_stag_antler",
+        "chance": 20
+      },
+      {
+        "item": "item_chitin_plate",
+        "chance": 15
+      }
+    ]
+  },
+  "abilities": [
+    "creep_thick_carapace"
+  ]
+}

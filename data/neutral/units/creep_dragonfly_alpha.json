@@ -1,0 +1,60 @@
+{
+  "id": "creep_dragonfly_alpha",
+  "name": "Dragonfly Alpha",
+  "faction": "neutral",
+  "description": "Pond-edge apex hunter. Skims low over the ground and shreds from range.",
+  "tier": 3,
+  "level": 10,
+  "xp": 340,
+  "hp": 1800,
+  "armor": 4,
+  "armor_type": "armored",
+  "speed": 4.5,
+  "radius": 1.5,
+  "sight": 8.0,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 55,
+    "range": 5.0,
+    "cooldown": 1.6,
+    "windup": 0.35,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce",
+    "projectile_speed": 20.0
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "ranged",
+    "diurnal",
+    "size_huge"
+  ],
+  "supply": 6,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "night",
+  "creep": {
+    "size": "huge",
+    "bounty": {
+      "food": 34,
+      "minerals": 20
+    },
+    "drops": [
+      {
+        "item": "item_glass_wing",
+        "chance": 40
+      },
+      {
+        "item": "item_amber_relic",
+        "chance": 25
+      }
+    ]
+  },
+  "abilities": [
+    "creep_swarm_frenzy"
+  ]
+}

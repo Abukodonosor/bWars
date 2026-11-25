@@ -1,0 +1,60 @@
+{
+  "id": "creep_giant_mantis",
+  "name": "Giant Mantis",
+  "faction": "neutral",
+  "description": "Camp boss. Each strike pins its prey in place.",
+  "tier": 3,
+  "level": 9,
+  "xp": 285,
+  "hp": 2000,
+  "armor": 5,
+  "armor_type": "armored",
+  "speed": 2.8,
+  "radius": 1.5,
+  "sight": 8.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 70,
+    "range": 1.4,
+    "cooldown": 2.0,
+    "windup": 0.5,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite",
+    "splash_radius": 1.2
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "diurnal",
+    "size_huge"
+  ],
+  "supply": 6,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "night",
+  "creep": {
+    "size": "huge",
+    "bounty": {
+      "food": 31,
+      "minerals": 18
+    },
+    "drops": [
+      {
+        "item": "item_mantis_claw",
+        "chance": 40
+      },
+      {
+        "item": "item_amber_relic",
+        "chance": 20
+      }
+    ]
+  },
+  "abilities": [
+    "creep_mantis_grip"
+  ]
+}

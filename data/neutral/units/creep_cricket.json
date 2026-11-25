@@ -1,0 +1,52 @@
+{
+  "id": "creep_cricket",
+  "name": "Cricket",
+  "faction": "neutral",
+  "description": "Leaps in, chirps all night, sleeps through the day.",
+  "tier": 1,
+  "level": 3,
+  "xp": 60,
+  "hp": 380,
+  "armor": 1,
+  "armor_type": "medium",
+  "speed": 3.4,
+  "radius": 0.65,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 12,
+    "range": 0.8,
+    "cooldown": 1.1,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "nocturnal",
+    "size_medium"
+  ],
+  "supply": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "medium",
+    "bounty": {
+      "food": 13,
+      "minerals": 6
+    },
+    "drops": [
+      {
+        "item": "item_chirp_whistle",
+        "chance": 8
+      }
+    ]
+  }
+}

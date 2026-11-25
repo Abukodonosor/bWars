@@ -1,0 +1,158 @@
+[
+  {
+    "id": "easy_aphid_herd",
+    "name": "Aphid herd",
+    "difficulty": "easy",
+    "hero_level": 1,
+    "units": [
+      "creep_aphid",
+      "creep_aphid",
+      "creep_aphid"
+    ]
+  },
+  {
+    "id": "easy_gnat_cloud",
+    "name": "Gnat cloud",
+    "difficulty": "easy",
+    "hero_level": 1,
+    "units": [
+      "creep_gnat",
+      "creep_gnat",
+      "creep_fruit_fly"
+    ]
+  },
+  {
+    "id": "easy_ladybug_pair",
+    "name": "Ladybug pair",
+    "difficulty": "easy",
+    "hero_level": 2,
+    "units": [
+      "creep_ladybug",
+      "creep_ladybug",
+      "creep_aphid"
+    ]
+  },
+  {
+    "id": "medium_earwig_burrow",
+    "name": "Earwig burrow",
+    "difficulty": "medium",
+    "hero_level": 3,
+    "units": [
+      "creep_earwig",
+      "creep_earwig",
+      "creep_cricket"
+    ]
+  },
+  {
+    "id": "medium_wasp_patrol",
+    "name": "Wasp patrol",
+    "difficulty": "medium",
+    "hero_level": 4,
+    "units": [
+      "creep_wasp",
+      "creep_wasp",
+      "creep_mosquito"
+    ]
+  },
+  {
+    "id": "medium_beetle_ditch",
+    "name": "Beetle ditch",
+    "difficulty": "medium",
+    "hero_level": 4,
+    "units": [
+      "creep_ground_beetle",
+      "creep_earwig",
+      "creep_ladybug",
+      "creep_ladybug"
+    ]
+  },
+  {
+    "id": "hard_mantis_grove",
+    "name": "Mantis grove",
+    "difficulty": "hard",
+    "hero_level": 5,
+    "units": [
+      "creep_mantis_nymph",
+      "creep_mantis_nymph",
+      "creep_centipede"
+    ]
+  },
+  {
+    "id": "hard_stag_hollow",
+    "name": "Stag hollow",
+    "difficulty": "hard",
+    "hero_level": 5,
+    "units": [
+      "creep_stag_beetle",
+      "creep_ground_beetle",
+      "creep_ground_beetle"
+    ]
+  },
+  {
+    "id": "hard_hornet_nest",
+    "name": "Hornet nest",
+    "difficulty": "hard",
+    "hero_level": 6,
+    "units": [
+      "creep_hornet",
+      "creep_hornet",
+      "creep_wasp",
+      "creep_wasp"
+    ]
+  },
+  {
+    "id": "hard_scorpion_pit",
+    "name": "Scorpion pit",
+    "difficulty": "hard",
+    "hero_level": 6,
+    "units": [
+      "creep_whip_scorpion",
+      "creep_centipede"
+    ]
+  },
+  {
+    "id": "boss_mantis_throne",
+    "name": "Mantis throne",
+    "difficulty": "boss",
+    "hero_level": 7,
+    "units": [
+      "creep_giant_mantis",
+      "creep_mantis_nymph",
+      "creep_mantis_nymph"
+    ],
+    "respawn": 0
+  },
+  {
+    "id": "boss_rhino_wallow",
+    "name": "Rhino wallow",
+    "difficulty": "boss",
+    "hero_level": 8,
+    "units": [
+      "creep_rhino_ancient",
+      "creep_stag_beetle"
+    ]
+  },
+  {
+    "id": "boss_dragonfly_pond",
+    "name": "Dragonfly pond",
+    "difficulty": "boss",
+    "hero_level": 8,
+    "units": [
+      "creep_dragonfly_alpha",
+      "creep_wasp",
+      "creep_wasp"
+    ]
+  },
+  {
+    "id": "boss_hornet_court",
+    "name": "Hornet queen's court",
+    "difficulty": "boss",
+    "hero_level": 9,
+    "units": [
+      "creep_hornet_guard",
+      "creep_hornet_guard",
+      "creep_hornet",
+      "creep_hornet"
+    ]
+  }
+]

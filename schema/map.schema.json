@@ -122,6 +122,7 @@
       "items": {
         "type": "object",
         "required": ["id", "x", "y", "guard_radius"],
+        "description": "A creep camp. guard_radius is the aggro radius: a player unit inside it wakes the whole camp (group aggro). Creeps list their camp in units[].camp.",
         "additionalProperties": false,
         "properties": {
           "id": { "$ref": "#/$defs/object_id" },
@@ -134,6 +135,26 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 3
+          },
+          "difficulty": {
+            "description": "Camp class (docs/NEUTRALS.md). Sets defaults for leash_radius; boss camps show a crown in the UI.",
+            "enum": ["easy", "medium", "hard", "boss"]
+          },
+          "hero_level": {
+            "description": "Recommended hero level, shown in the UI.",
+            "type": "integer", "minimum": 1, "maximum": 10
+          },
+          "preset": {
+            "description": "Camp preset id (data/neutral/camp_presets) it was placed from; informational.",
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "leash_radius": {
+            "description": "World units from the camp centre. A creep chasing further gives up, walks home and heals. Default by difficulty (easy 14, medium 16, hard 18, boss 20); at least guard_radius.",
+            "$ref": "common.schema.json#/$defs/positive_number"
+          },
+          "respawn": {
+            "description": "Seconds after the last creep dies before the whole camp respawns. 0 or absent = never.",
+            "$ref": "common.schema.json#/$defs/non_negative_number"
           }
         }
       }

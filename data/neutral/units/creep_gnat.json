@@ -1,0 +1,47 @@
+{
+  "id": "creep_gnat",
+  "name": "Gnat Swarm",
+  "faction": "neutral",
+  "description": "A buzzing knot of gnats. Fast, fragile, wakes at dusk.",
+  "tier": 1,
+  "level": 1,
+  "xp": 25,
+  "hp": 90,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.6,
+  "radius": 0.3,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 6,
+    "range": 0.5,
+    "cooldown": 1.0,
+    "windup": 0.2,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "nocturnal",
+    "size_tiny"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "tiny",
+    "bounty": {
+      "food": 7,
+      "minerals": 1
+    },
+    "drops": []
+  }
+}

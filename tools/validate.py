@@ -40,6 +40,11 @@ TYPE_DIRS = {
     "factions": "faction",
     "species": "species",
     "combat": "damage_table",
+    "camp_presets": "camp_preset",
+}
+# Creep size class -> allowed collision radius (world units, inclusive), see docs/NEUTRALS.md.
+CREEP_SIZE_RADIUS = {
+    "tiny": (0.2, 0.35), "small": (0.35, 0.55), "medium": (0.55, 0.8), "large": (0.8, 1.2), "huge": (1.2, 2.0),
 }
 # Directories we know about but do not validate yet (no schema in v0).
 UNVALIDATED_DIRS = {"maps"}
@@ -408,9 +413,42 @@ class CrossRefChecker:
         self.attack(ent, ent.obj.get("attack"), "attack")
         if "flight_height" in ent.obj and ent.obj.get("movement") != "air":
             self.error(ent, "flight_height: only allowed with movement 'air'")
+        neutral = ent.obj["faction"] == NEUTRAL_FACTION
+        creep = ent.obj.get("creep")
+        if creep is not None:
+            if not neutral:
+                self.error(ent, f"creep: only neutral units (faction {NEUTRAL_FACTION!r}) carry a creep block")
+            lo, hi = CREEP_SIZE_RADIUS[creep["size"]]
+            radius = ent.obj.get("radius", 0.5)
+            if not lo <= radius <= hi:
+                self.error(ent, f"radius: {radius} does not fit creep size {creep['size']!r} ({lo}..{hi})")
+            items = [d["item"] for d in creep.get("drops", [])]
+            if len(items) != len(set(items)):
+                self.error(ent, "creep.drops: each item may appear once")
+        if "sleeps_at" in ent.obj and not neutral:
+            self.error(ent, "sleeps_at: only neutral creeps sleep")
+
+    def check_camp_preset(self, ent: Entity) -> None:
+        for uid in ent.obj["units"]:
+            unit = self.ref(ent, "units", "unit", uid)
+            if unit and unit.obj.get("faction") != NEUTRAL_FACTION:
+                self.error(ent, f"units: {uid!r} is not a neutral unit")
+        guard, leash = ent.obj.get("guard_radius"), ent.obj.get("leash_radius")
+        if guard is not None and leash is not None and leash < guard:
+            self.error(ent, "leash_radius: must be at least guard_radius")
 
     def check_building(self, ent: Entity) -> None:
         self.faction(ent)
+        merc = ent.obj.get("mercenary")
+        if merc is not None:
+            if ent.obj["faction"] != NEUTRAL_FACTION:
+                self.error(ent, "mercenary: only neutral buildings can be mercenary camps")
+            seen = set()
+            for offer in merc["offers"]:
+                self.ref(ent, "mercenary.offers.unit", "unit", offer["unit"])
+                if offer["unit"] in seen:
+                    self.error(ent, f"mercenary.offers: {offer['unit']!r} listed twice")
+                seen.add(offer["unit"])
         self.attack(ent, ent.obj.get("attack"), "attack")
         build = ent.obj.get("build")
         if build is not None:

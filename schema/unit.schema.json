@@ -48,6 +48,40 @@
       "$ref": "common.schema.json#/$defs/positive_number"
     },
     "attack": { "$ref": "common.schema.json#/$defs/attack" },
+    "sleeps_at": {
+      "description": "Neutral creeps only: they sleep (do not acquire targets) during this phase until something hits them or a camp-mate.",
+      "enum": ["day", "night"]
+    },
+    "creep": {
+      "description": "Neutral creep extras (docs/NEUTRALS.md): body size class, bounty paid to the killer's owner, and item drop table. Level and XP use the top-level level and xp fields.",
+      "type": "object",
+      "required": ["size", "bounty"],
+      "additionalProperties": false,
+      "properties": {
+        "size": {
+          "description": "Body size class; tools/validate.py checks radius against it (tiny 0.2-0.35, small 0.35-0.55, medium 0.55-0.8, large 0.8-1.2, huge 1.2-2.0).",
+          "enum": ["tiny", "small", "medium", "large", "huge"]
+        },
+        "bounty": {
+          "description": "Resources the killer's owner gets, e.g. {\"food\": 10, \"minerals\": 4}.",
+          "$ref": "common.schema.json#/$defs/cost"
+        },
+        "drops": {
+          "description": "Each entry rolls independently on death (seeded sim RNG); a hit drops a pickup a hero can collect.",
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": ["item", "chance"],
+            "additionalProperties": false,
+            "properties": {
+              "item": { "$ref": "common.schema.json#/$defs/id" },
+              "chance": { "description": "Percent.", "type": "integer", "minimum": 1, "maximum": 100 }
+            }
+          }
+        }
+      }
+    },
     "gather": {
       "description": "Harvesting for workers: amount carried per trip, time in seconds to harvest it, resources it can gather (default: all of its faction's). Sim default for units tagged worker: 5 per 1.0s.",
       "type": "object",
