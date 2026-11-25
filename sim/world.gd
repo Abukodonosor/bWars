@@ -472,6 +472,16 @@ func missing_requirements(player: int, building_type: String) -> Array[String]:
 	return missing
 
 
+## Building ids a mutation `requires` that the player does not own finished
+## (tier gates such as the Beetle Pen for T3 mutations).
+func mutation_missing(player: int, m: GameData.MutationDef) -> Array[String]:
+	var missing: Array[String] = []
+	for req in m.requires:
+		if data.buildings.has(req) and not _has_finished_building(player, req):
+			missing.append(req)
+	return missing
+
+
 func _has_finished_building(player: int, type_id: String) -> bool:
 	for e in _entities:
 		if e.alive and e.kind == Entity.Kind.BUILDING and e.owner == player and e.type_id == type_id \
@@ -739,6 +749,8 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 				reason = "building is not finished"
 			elif m == null:
 				reason = "no mutation for %s in %s" % [u.type_id, building.type_id]
+			elif not mutation_missing(cmd.player, m).is_empty():
+				reason = "requires %s" % data.buildings[mutation_missing(cmd.player, m)[0]].name
 			else:
 				q.mutation_id = m.id
 		Command.Type.HOLD:

@@ -66,6 +66,8 @@ EFFECT_TYPES = {
 # M move, S stop (X alias), H hold, A attack, P patrol, G gather, B build, T mutate, D burrow,
 # K spell book, L learn; U and V were mutate and burrow before. Unit ability hotkeys must avoid them.
 ORDER_HOTKEYS = set("MSXHAPGBTDKLUV")
+# Passive triggers the sim fires: on a landed hit, and where the unit dies (kamikaze bursts).
+PASSIVE_TRIGGERS = {"on_attack", "on_death"}
 STAT_MOD_STATS = {"damage", "armor", "speed", "attack_speed", "hp_regen", "mana_regen"}
 # Attacks with no "kind" longer than this are ranged (matches the sim's legacy rule).
 LEGACY_MELEE_MAX_RANGE = 1.5
@@ -563,6 +565,8 @@ class CrossRefChecker:
             self.error(ent, f"target: only allowed for kind 'target', not {kind!r}")
         if "trigger" in ent.obj and kind != "passive":
             self.error(ent, f"trigger: only allowed for kind 'passive', not {kind!r}")
+        if kind == "passive" and ent.obj.get("trigger", "on_attack") not in PASSIVE_TRIGGERS:
+            self.error(ent, f"trigger: {ent.obj['trigger']!r} is not one of {sorted(PASSIVE_TRIGGERS)}")
         if ent.obj.get("hotkey", "") in ORDER_HOTKEYS:
             self.error(ent, f"hotkey: {ent.obj['hotkey']!r} is an order key ({''.join(sorted(ORDER_HOTKEYS))})")
         if ent.obj.get("autocast") and ent.obj.get("cast_time", 0) > 0:
@@ -573,6 +577,8 @@ class CrossRefChecker:
                 self.error(ent, f"effects[{i}]: unknown effect type {etype!r}")
             if etype == "stat_mod" and eff.get("stat") not in STAT_MOD_STATS:
                 self.error(ent, f"effects[{i}]: stat_mod stat {eff.get('stat')!r} is not supported")
+            if "below_hp_pct" in eff and (kind != "aura" or eff.get("affects") != "self"):
+                self.error(ent, f"effects[{i}]: below_hp_pct only works on self effects of an aura")
             if etype in ("summon", "spawn_eggs"):
                 self.ref(ent, f"effects[{i}].unit", "unit", eff.get("unit"))
 

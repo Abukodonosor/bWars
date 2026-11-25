@@ -350,6 +350,7 @@ static func _effect(e: Dictionary, a: GameData.AbilityDef, default_duration: flo
 	f.max_stacks = maxi(1, int(_num(e, "max_stacks", 5.0 if f.stacks else 1.0, path, data)))
 	f.min_level = maxi(1, int(_num(e, "min_level", 1.0, path, data)))
 	f.channel = bool(e.get("channel", false))
+	f.below_hp_pct = clampi(int(_num(e, "below_hp_pct", 0.0, path, data)), 0, 100)
 	var duration := _num(e, "duration", default_duration, path, data)
 	var duration_step := _snum(e, "duration_per_level", 0.0, path, data)
 	if f.type in ["heal", "hot", "heal_zone"]:
@@ -664,6 +665,8 @@ static func _add_mutation(d: Dictionary, id: String, path: String, data: GameDat
 	if not d.has("time"):
 		data.errors.append("%s: mutation '%s' needs 'time' (seconds)" % [path, id])
 	m.ticks = Fixed.seconds_to_ticks(_num(d, "time", 1.0, path, data))
+	m.tier = int(_num(d, "tier", 0.0, path, data))
+	m.requires = _str_list(d.get("requires", []))
 	data.mutations[id] = m
 
 
@@ -697,6 +700,8 @@ static func _validate_refs(data: GameData) -> void:
 			data.errors.append("mutation '%s': unknown from_unit '%s'" % [m.id, m.from_unit])
 		if not data.units.has(m.to_unit):
 			data.errors.append("mutation '%s': unknown to_unit '%s'" % [m.id, m.to_unit])
+		elif m.tier <= 0:
+			m.tier = maxi(1, (data.units[m.to_unit] as GameData.UnitDef).tier)
 		if not data.buildings.has(m.building):
 			data.errors.append("mutation '%s': unknown building '%s'" % [m.id, m.building])
 	for f: GameData.FactionDef in data.factions.values():

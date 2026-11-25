@@ -73,6 +73,9 @@ func can_damage(owner: int, ad: GameData.UnitDef, target: Entity) -> bool:
 		return false
 	if target.hidden or target.burrowed:
 		return false
+	# Ground effects (pools, webs, traps) are summoned units nobody can hit.
+	if target.kind == Entity.Kind.UNIT and world.data.is_invulnerable_unit(target.type_id):
+		return false
 	return ad.can_target_air() if target.air else ad.can_target_ground()
 
 

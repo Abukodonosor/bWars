@@ -183,6 +183,11 @@ class MutationDef:
 	## Resource id -> amount, e.g. {"food": 50, "minerals": 25}.
 	var cost: Dictionary = {}
 	var ticks: int
+	## Tier of the mutation (default: the target unit's tier). The plain
+	## right-click mutation in a building is its lowest tier one.
+	var tier: int = 1
+	## Building ids the player must own finished (e.g. a T3 gate).
+	var requires: Array[String] = []
 
 
 ## One effect of an ability, normalised to sim units. Level scaling: a value
@@ -222,6 +227,8 @@ class EffectDef:
 	var min_level: int = 1
 	## Re-applied every channel interval while channelling (else once at cast).
 	var channel := false
+	## Self effects of auras: only while the owner is below this percent of max HP (0 = always).
+	var below_hp_pct: int = 0
 
 	func at(base: int, per_level: int, level: int) -> int:
 		return base + per_level * (level - 1)
@@ -460,6 +467,13 @@ func is_valid() -> bool:
 
 
 ## Attack profile of a unit or building type (a building's weapon), or null.
+## Units tagged invulnerable (summoned ground effects such as pools and web
+## traps) cannot be targeted or damaged by enemies.
+func is_invulnerable_unit(type_id: String) -> bool:
+	var u: UnitDef = units.get(type_id)
+	return u != null and u.has_tag(TAG_INVULNERABLE)
+
+
 func attack_def(type_id: String) -> UnitDef:
 	var u: UnitDef = units.get(type_id)
 	if u != null:
@@ -511,8 +525,11 @@ func mutations_for_building(building_id: String) -> Array[MutationDef]:
 
 
 ## First mutation of `unit_id` in `building_id`, or null.
+## The default mutation for `unit_id` in `building_id` (right-click): the
+## lowest tier one, then the lowest id. Others are picked by id.
 func find_mutation(unit_id: String, building_id: String) -> MutationDef:
+	var best: MutationDef = null
 	for m in mutations_for_building(building_id):
-		if m.from_unit == unit_id:
-			return m
-	return null
+		if m.from_unit == unit_id and (best == null or m.tier < best.tier):
+			best = m
+	return best

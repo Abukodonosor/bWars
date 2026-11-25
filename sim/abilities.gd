@@ -508,6 +508,8 @@ func _passes_filter(caster: Entity, t: Entity, filter: Array[String], affects: S
 		return t.kind == Entity.Kind.BUILDING and filter.has("structure") and not t.constructing \
 			and t.owner == caster.owner and affects != "enemy"
 	var ally: bool = t.owner == caster.owner
+	if not ally and world.data.is_invulnerable_unit(t.type_id):
+		return false
 	match affects:
 		"enemy":
 			if ally:
@@ -817,6 +819,7 @@ func tick() -> void:
 	_hatch_eggs()
 	_pulse_zones()
 	_autocast()
+	_on_death_passives(0)
 	for ev: Dictionary in world.events:
 		if ev["type"] == "died":
 			var victim: Entity = world._by_id.get(ev["id"])
@@ -923,13 +926,37 @@ func _on_attack_passives(limit: int) -> void:
 		if ev["type"] != "damaged" or ev["splash"]:
 			continue
 		var u: Entity = world.get_entity(ev["attacker"])
-		var t: Entity = world.get_entity(ev["id"])
-		if u == null or t == null or not t.is_unit():
+		# The target may have died from this hit; its position still counts.
+		var t: Entity = world._by_id.get(ev["id"])
+		# Hits on buildings count too (a kamikaze blows up on a wall); effects
+		# aimed at enemies still only land on units (_passes_filter).
+		if u == null or t == null or not (t.is_unit() or t.kind == Entity.Kind.BUILDING):
+			continue
+		if not u.is_unit():
 			continue
 		for ab in abilities_of(u):
 			var a := def(ab)
 			if a != null and a.is_passive() and a.trigger == "on_attack" and level_of(u, ab) > 0:
-				_apply_effects(u, a, level_of(u, ab), t, t.position, false)
+				_apply_effects(u, a, level_of(u, ab), t if t.alive else null, t.position, false)
+
+
+## On-death passives (kamikaze bursts): every unit that died this tick, also
+## one killed by its own blast, fires them around where it fell. Deaths the
+## bursts cause are handled in the same pass (bounded: each unit dies once).
+func _on_death_passives(from: int) -> void:
+	var i := from
+	while i < world.events.size():
+		var ev: Dictionary = world.events[i]
+		i += 1
+		if ev["type"] != "died" or ev["kind"] != Entity.Kind.UNIT:
+			continue
+		var u: Entity = world._by_id.get(ev["id"])
+		if u == null or u.ability_state == null:
+			continue
+		for ab in abilities_of(u):
+			var a := def(ab)
+			if a != null and a.is_passive() and a.trigger == "on_death" and level_of(u, ab) > 0:
+				_apply_effects(u, a, level_of(u, ab), null, ev["pos"], false)
 
 
 func _auras() -> void:
@@ -950,8 +977,10 @@ func _auras() -> void:
 			for i in a.effects.size():
 				var f: GameData.EffectDef = a.effects[i]
 				if f.affects == "self":
-					# Self-only passives (e.g. a carapace) are auras on the owner alone.
-					_apply_one(e, a, i, f, lvl, e, e.position)
+					# Self-only passives (e.g. a carapace) are auras on the owner alone;
+					# below_hp_pct limits one to a wounded owner (a last stand).
+					if f.below_hp_pct <= 0 or e.hp * 100 < max_hp(e) * f.below_hp_pct:
+						_apply_one(e, a, i, f, lvl, e, e.position)
 					continue
 				# Candidates from the world's spatial index (only the caster's
 				# own units for ally auras). Order does not matter: an aura
