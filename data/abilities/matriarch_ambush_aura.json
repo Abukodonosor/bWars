@@ -12,7 +12,9 @@
       "stat": "damage",
       "mul": 1.1,
       "affects": "ally",
-      "mul_per_level": 0.05
+      "mul_per_level": 0.05,
+      "description": "Ambush Aura: deals {mul|pct} more damage near the Matriarch.",
+      "tooltip": "Lost when the unit leaves her aura."
     }
   ],
   "description": "Hunters near the Matriarch strike with the patience of a waiting spider.",

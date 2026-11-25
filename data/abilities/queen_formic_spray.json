@@ -21,7 +21,9 @@
       "add": -2,
       "duration": 8,
       "affects": "enemy",
-      "add_per_level": -1
+      "add_per_level": -1,
+      "description": "Acid-burned: {add|abs} less armor for {duration}s.",
+      "tooltip": "Every hit on it lands harder. Pull it back until the acid wears off."
     }
   ],
   "cast_time": 0.4,

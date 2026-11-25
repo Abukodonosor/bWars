@@ -12,7 +12,9 @@
       "type": "dot",
       "dps": 8,
       "duration": 3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Silk venom: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Healing outlasts it; another bite refreshes it."
     }
   ],
   "tooltip": "Silk Matriarch form, passive. Each hit poisons for {dps} damage per second over {duration}s. Steady extra damage on every attack."

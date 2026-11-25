@@ -13,13 +13,17 @@
       "type": "stat_mod",
       "stat": "armor",
       "add": 3,
-      "affects": "self"
+      "affects": "self",
+      "description": "Shield Wall: +{add} armor while it is on.",
+      "tooltip": "Turn Shield Wall off to move at full speed again."
     },
     {
       "type": "stat_mod",
       "stat": "speed",
       "mul": 0.6,
-      "affects": "self"
+      "affects": "self",
+      "description": "Shield Wall: {mul|pct} slower while it is on.",
+      "tooltip": "The price of the extra armor. Turn it off to walk."
     }
   ],
   "tooltip": "Toggle. While on: +{effects[stat_mod:armor].add} armor, but {slow} slower. Turn it on to hold a choke, off to walk. Cooldown {cooldown}s."

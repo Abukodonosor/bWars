@@ -13,7 +13,9 @@
       "stat": "speed",
       "mul": 0.8,
       "duration": 1.5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Buffeted: {mul|pct} slower for {duration}s.",
+      "tooltip": "Keep away from the Winged Queen or kill her first."
     }
   ],
   "tooltip": "Winged Queen form, passive. Each hit makes the target {slow} slower for {duration}s."

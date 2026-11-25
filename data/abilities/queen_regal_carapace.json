@@ -12,13 +12,17 @@
       "type": "stat_mod",
       "stat": "armor",
       "add": 4,
-      "affects": "self"
+      "affects": "self",
+      "description": "Regal Carapace: +{add} armor.",
+      "tooltip": "Permanent while she lives."
     },
     {
       "type": "stat_mod",
       "stat": "hp_regen",
       "add": 3,
-      "affects": "self"
+      "affects": "self",
+      "description": "Regal Carapace: +{add} HP per second.",
+      "tooltip": "Permanent while she lives."
     }
   ],
   "tooltip": "Choice: pick this or Pheromone Trail, for good. For the Queen alone: +{effects[stat_mod:armor].add} armor and +{effects[stat_mod:hp_regen].add} HP per second. Pick it to keep her alive."

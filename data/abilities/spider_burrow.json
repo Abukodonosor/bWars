@@ -9,13 +9,17 @@
   "toggle": true,
   "effects": [
     {
-      "type": "burrow"
+      "type": "burrow",
+      "description": "Burrowed: hidden underground; cannot move, attack or be attacked.",
+      "tooltip": "Unburrow to fight again."
     },
     {
       "type": "stat_mod",
       "stat": "damage",
       "mul": 2.0,
-      "trigger": "first_attack_from_stealth"
+      "trigger": "first_attack_from_stealth",
+      "description": "Ambush strike: the first attack after surfacing deals {mul|pct} more damage.",
+      "tooltip": "Planned: the sim does not apply this bonus yet."
     }
   ],
   "description": "The trapdoor spider digs in and pulls its silk-hinged lid shut.",

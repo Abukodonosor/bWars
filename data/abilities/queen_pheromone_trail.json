@@ -12,7 +12,9 @@
       "type": "stat_mod",
       "stat": "speed",
       "mul": 1.12,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Pheromone Trail: {mul|pct} faster near the Queen.",
+      "tooltip": "Lost when the unit leaves her aura."
     }
   ],
   "tooltip": "Choice: pick this or Regal Carapace, for good. Aura: allies within {radius} move {effects[stat_mod:speed].mul|pct} faster. Pick it for faster attacks and retreats."

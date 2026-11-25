@@ -12,7 +12,9 @@
       "dps": 8,
       "duration": 4,
       "affects": "enemy",
-      "stacks": false
+      "stacks": false,
+      "description": "Neurotoxin: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Another bite refreshes it. Armored units shrug off much of a Widow's damage."
     }
   ],
   "description": "Black widow venom that attacks the nerves long after the bite.",

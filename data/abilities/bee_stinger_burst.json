@@ -20,7 +20,9 @@
       "stat": "speed",
       "mul": 0.7,
       "duration": 3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Stung: {mul|pct} slower for {duration}s.",
+      "tooltip": "Planned Bees faction."
     }
   ],
   "tooltip": "Planned. Hits every enemy within {radius}: {damage} damage and {slow} slower for {duration}s. Cooldown {cooldown}s, {mana} mana."

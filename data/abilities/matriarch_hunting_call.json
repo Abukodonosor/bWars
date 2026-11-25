@@ -12,7 +12,9 @@
       "type": "stat_mod",
       "stat": "attack_speed",
       "mul": 1.1,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Hunting Call: attacks {mul|pct} faster near the Matriarch.",
+      "tooltip": "Lost when the unit leaves her aura."
     }
   ],
   "tooltip": "Choice: pick this or Web Skin, for good. Aura: allies within {radius} attack {effects[stat_mod:attack_speed].mul|pct} faster. Pick it for a bigger army."

@@ -13,7 +13,9 @@
       "mul": 0.75,
       "duration": 3,
       "affects": "enemy",
-      "stacks": false
+      "stacks": false,
+      "description": "Webbed: {mul|pct} slower for {duration}s.",
+      "tooltip": "Another shot refreshes it. Close the distance or use Charge to reach the Weaver."
     }
   ],
   "description": "Silk Weaver darts trail sticky threads that tangle legs.",

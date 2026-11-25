@@ -16,24 +16,32 @@
       "mul": 0.4,
       "duration": 12,
       "affects": "enemy",
-      "duration_per_level": 2
+      "duration_per_level": 2,
+      "description": "Webbed: {mul|pct} slower for {duration}s.",
+      "tooltip": "Spread your army out so one web cannot catch it all."
     },
     {
       "type": "root",
       "duration": 2,
       "affects": "enemy",
-      "duration_per_level": 0.5
+      "duration_per_level": 0.5,
+      "description": "Rooted: stuck in place for {duration}s, but can still attack.",
+      "tooltip": "Ranged units keep shooting while rooted; melee units can only hit what is next to them."
     },
     {
       "type": "reveal",
       "duration": 12,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Revealed by the web for {duration}s.",
+      "tooltip": "Planned: does nothing until fog of war exists."
     },
     {
       "type": "stealth",
       "duration": 12,
       "affects": "ally",
-      "condition": "idle"
+      "condition": "idle",
+      "description": "Hidden in the web for {duration}s while standing still.",
+      "tooltip": "Planned: does nothing until fog of war exists."
     }
   ],
   "cast_time": 0.6,

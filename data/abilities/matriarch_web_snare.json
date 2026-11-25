@@ -15,13 +15,17 @@
       "type": "root",
       "duration": 3,
       "affects": "enemy",
-      "duration_per_level": 1
+      "duration_per_level": 1,
+      "description": "Snared: rooted in place for {duration}s, but can still attack.",
+      "tooltip": "Ranged units keep shooting; melee units can only hit what is next to them."
     },
     {
       "type": "ground_flyer",
       "duration": 3,
       "affects": "enemy",
-      "duration_per_level": 1
+      "duration_per_level": 1,
+      "description": "Grounded: pulled out of the air for {duration}s; ground attacks can hit it.",
+      "tooltip": "A grounded flyer is open to melee. Fly it away once the web lets go."
     }
   ],
   "cast_time": 0.3,

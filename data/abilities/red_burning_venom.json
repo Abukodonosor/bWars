@@ -12,7 +12,9 @@
       "dps": 6,
       "duration": 4,
       "affects": "enemy",
-      "stacks": false
+      "stacks": false,
+      "description": "Burning: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Another hit refreshes it. Spread out against Fire Spitter splash."
     }
   ],
   "description": "Red Ant venom that keeps burning in the wound.",
