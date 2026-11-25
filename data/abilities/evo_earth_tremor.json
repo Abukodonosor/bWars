@@ -1,0 +1,25 @@
+{
+  "id": "evo_earth_tremor",
+  "name": "Tremor Stomp",
+  "kind": "target",
+  "target": "self",
+  "radius": 2.0,
+  "cooldown": 14,
+  "autocast": true,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 20,
+      "affects": "enemy"
+    },
+    {
+      "type": "knockback",
+      "distance": 1.2,
+      "affects": "enemy"
+    }
+  ],
+  "description": "Earth: stomps when enemies are close: 20 damage and a 1.2 shove to enemies within 2.",
+  "tooltip": "Earth aspect; autocast.",
+  "mana": 0,
+  "max_level": 1
+}

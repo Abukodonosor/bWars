@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aspect.schema.json",
+  "title": "Evolution aspect (element)",
+  "description": "An element a building offers (two buildings listing the same building make a fork the player picks from). Each first visit adds a point; the aspect with most points is the unit's element (name, colour, material, VFX and the element matrix).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "description",
+    "icon",
+    "color",
+    "buildings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "adjective": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "icon": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "material": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "vfx": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "buildings": {
+      "$ref": "common.schema.json#/$defs/id_list"
+    },
+    "stats": {
+      "description": "Flat stats added per rank (traits) or point (aspects): hp, armor, damage, attack_speed_pct (percent), speed (world units/s, may be negative), hp_regen (HP/s), scale_pct (model size, visual only).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hp": {
+          "type": "number"
+        },
+        "armor": {
+          "type": "number"
+        },
+        "damage": {
+          "type": "number"
+        },
+        "attack_speed_pct": {
+          "type": "number"
+        },
+        "speed": {
+          "type": "number"
+        },
+        "hp_regen": {
+          "type": "number"
+        },
+        "scale_pct": {
+          "type": "number"
+        }
+      }
+    },
+    "abilities": {
+      "$ref": "common.schema.json#/$defs/id_list"
+    },
+    "resist": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/percent"
+      },
+      "description": "Damage type (or \"dot\") -> percent taken."
+    }
+  }
+}

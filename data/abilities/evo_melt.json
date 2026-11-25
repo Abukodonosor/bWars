@@ -1,0 +1,21 @@
+{
+  "id": "evo_melt",
+  "name": "Melt",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -2.0,
+      "duration": 3,
+      "affects": "enemy",
+      "stacks": false
+    }
+  ],
+  "description": "Fire melts Metal plating: -2 armor for 3 s.",
+  "tooltip": "Element hook.",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1
+}

@@ -1,0 +1,21 @@
+{
+  "id": "evo_dam",
+  "name": "Dam",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.8,
+      "duration": 2,
+      "affects": "enemy",
+      "stacks": false
+    }
+  ],
+  "description": "Earth dams Water: -20% speed for 2 s.",
+  "tooltip": "Element hook.",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1
+}

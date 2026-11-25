@@ -1,0 +1,20 @@
+{
+  "id": "evo_fire_burn",
+  "name": "Burn",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 4,
+      "duration": 3,
+      "affects": "enemy",
+      "stacks": false
+    }
+  ],
+  "description": "Passive (Fire): hits set the target burning for 4 damage a second over 3 s. Water hits put it out.",
+  "tooltip": "Fire aspect.",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1
+}

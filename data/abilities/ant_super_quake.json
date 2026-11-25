@@ -1,0 +1,25 @@
+{
+  "id": "ant_super_quake",
+  "name": "Elemental Quake",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.0,
+  "cooldown": 18,
+  "autocast": true,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 80,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 1.0,
+      "affects": "enemy"
+    }
+  ],
+  "description": "Super Beetle: slams the ground: 80 damage and a 1 s stun to enemies within 3.",
+  "tooltip": "Signature ability; autocast.",
+  "mana": 0,
+  "max_level": 1
+}
