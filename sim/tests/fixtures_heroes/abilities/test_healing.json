@@ -1,0 +1,11 @@
+[
+  { "id": "test_heal_spit", "kind": "target", "target": "unit", "target_filter": ["ally", "structure"],
+    "range": 5.0, "cooldown": 2, "mana": 10, "autocast": true, "autocast_threshold": 70, "hotkey": "E",
+    "effects": [
+      { "type": "heal", "amount": 20 },
+      { "type": "hot", "hps": 5, "duration": 4 }
+    ] },
+  { "id": "test_heal_zone", "kind": "target", "target": "point", "range": 6.0, "radius": 3.0,
+    "cooldown": 10, "mana": 20, "hotkey": "R",
+    "effects": [ { "type": "heal_zone", "hps": 10, "duration": 4 } ] }
+]

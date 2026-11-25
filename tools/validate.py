@@ -40,6 +40,7 @@ TYPE_DIRS = {
     "factions": "faction",
     "species": "species",
     "combat": "damage_table",
+    "healing": "healing_rules",
 }
 # Directories we know about but do not validate yet (no schema in v0).
 UNVALIDATED_DIRS = {"maps"}
@@ -56,8 +57,10 @@ NEUTRAL_FACTION = "neutral"
 # Ability effect types the sim runs (keep in sync with sim/data_loader.gd EFFECT_TYPES).
 EFFECT_TYPES = {
     "damage", "heal", "dot", "stat_mod", "stun", "root", "summon", "spawn_eggs",
-    "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana",
+    "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone",
 }
+# Command-card order keys (docs/ABILITIES.md); unit ability hotkeys must avoid them.
+ORDER_HOTKEYS = set("MSHAGBUVPX")
 STAT_MOD_STATS = {"damage", "armor", "speed", "attack_speed", "hp_regen", "mana_regen"}
 # Attacks with no "kind" longer than this are ranged (matches the sim's legacy rule).
 LEGACY_MELEE_MAX_RANGE = 1.5
@@ -501,6 +504,8 @@ class CrossRefChecker:
             self.error(ent, f"target: only allowed for kind 'target', not {kind!r}")
         if "trigger" in ent.obj and kind != "passive":
             self.error(ent, f"trigger: only allowed for kind 'passive', not {kind!r}")
+        if ent.obj.get("hotkey", "") in ORDER_HOTKEYS:
+            self.error(ent, f"hotkey: {ent.obj['hotkey']!r} is an order key ({''.join(sorted(ORDER_HOTKEYS))})")
         if ent.obj.get("autocast") and ent.obj.get("cast_time", 0) > 0:
             self.error(ent, "autocast: autocast abilities must have no cast_time")
         for i, eff in enumerate(ent.obj["effects"]):
@@ -514,6 +519,10 @@ class CrossRefChecker:
 
     def check_damage_table(self, ent: Entity) -> None:
         pass  # Completeness (every damage type x armor type) is enforced by the schema.
+
+    def check_healing_rules(self, ent: Entity) -> None:
+        if len(self.index["healing_rules"]) > 1:
+            self.error(ent, "only one healing rules file is allowed")
 
     def check_faction(self, ent: Entity) -> None:
         if ent.id == NEUTRAL_FACTION:

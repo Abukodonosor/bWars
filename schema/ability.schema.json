@@ -72,6 +72,14 @@
     "autocast": {
       "description": "The player may switch autocast on. Autocast abilities must have no cast_time.",
       "type": "boolean"
+    },
+    "autocast_threshold": {
+      "description": "Autocast heals only allies below this percent of max HP (heroes first, then the most hurt). Default 75.",
+      "type": "integer", "minimum": 1, "maximum": 100
+    },
+    "hotkey": {
+      "description": "Fixed key on the command card for unit abilities (hero abilities use Q W E R). Must not be an order key (M S H A G B U V P X).",
+      "type": "string", "pattern": "^[A-Z]$"
     }
   }
 }

@@ -277,6 +277,7 @@ func test_autocast_heal_and_switch() -> void:
 	w.run(2)
 	check_eq(ally.hp, 110, "missing < 25%: not worth a heal")
 	ally.hp = 30
+	w.abilities._fatigue.clear()  # fatigue has its own test; this one is about autocast
 	w.run(2)
 	check(ally.hp >= 90 and ally.hp <= 91, "60 heal when badly hurt (plus aura regen): %d" % ally.hp)
 	w.issue(Command.autocast(w.tick, 0, _ids(q), "test_heal", false))

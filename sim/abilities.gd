@@ -43,6 +43,18 @@ var world:
 		return _world_ref.get_ref()
 ## Eggs waiting to hatch: {"owner", "pos": Vector2i, "unit", "ticks", "life", "ability"}.
 var eggs: Array[Dictionary] = []
+## Heal zones (regen cocoons, healing mist): {"owner", "source", "pos", "radius",
+## "per_pulse" (hp), "ticks" left, "ability"}. They pulse once a second.
+var zones: Array[Dictionary] = []
+## Orders autocast never interrupts (economy and transit keep running).
+const BUSY_ORDERS: Array[int] = [Entity.Order.GATHER, Entity.Order.BUILD, Entity.Order.MUTATE,
+	Entity.Order.ENTER_TUNNEL]
+const HEAL_PULSE_TICKS := Fixed.TICK_RATE
+## Healing fatigue per unit id (milli-percent) and the tick each unit last
+## took damage. Kept here, not in AbilityState, so being hit or healed never
+## turns a plain unit into an ability-managed one.
+var _fatigue: Dictionary = {}
+var _last_hit: Dictionary = {}
 
 
 func _init(sim_world) -> void:
@@ -148,7 +160,8 @@ func cast_error(e: Entity, ability_id: String, target: Entity, check_ready := tr
 	if level_of(e, ability_id) <= 0:
 		return "ability not learned"
 	if a.needs_unit():
-		if target == null or not target.is_unit() or target.hidden or not target.alive:
+		if target == null or target.hidden or not target.alive \
+				or not (target.is_unit() or a.target_filter.has("structure")):
 			return "must target a unit"
 		if not _passes_filter(e, target, a.target_filter, _main_affects(a)):
 			return "invalid target"
@@ -407,6 +420,7 @@ func _fire(u: Entity, a: GameData.AbilityDef, target: Entity, aim: Vector2i) -> 
 	s.cooldowns[a.id] = a.cooldown_at(lvl)
 	world._event("ability_cast", {"id": u.id, "player": u.owner, "ability": a.id, "level": lvl,
 		"target": target.id if target != null else -1, "pos": aim, "radius": a.radius})
+	_heal_vfx_event(u, a, lvl, target, aim)
 	_apply_effects(u, a, lvl, target, aim, false)
 
 
@@ -433,6 +447,15 @@ func _apply_effects(caster: Entity, a: GameData.AbilityDef, lvl: int, target: En
 				continue
 			"burrow":
 				_burrow(caster, not caster.burrowed)
+				continue
+			"heal_zone":
+				var at: Vector2i = aim if a.needs_point() else caster.position
+				var per_sec: int = f.at(f.dps_milli_per_tick, f.dps_per_level_milli_per_tick, lvl) * Fixed.TICK_RATE / 1000
+				zones.append({"owner": caster.owner, "source": caster.id, "pos": at, "radius": a.radius,
+					"per_pulse": per_sec, "ticks": f.at(f.duration_ticks, f.duration_per_level_ticks, lvl),
+					"ability": a.id, "filter": a.target_filter})
+				world._event("heal_zone_started", {"source": caster.id, "pos": at, "radius": a.radius,
+					"ability": a.id, "ticks": f.at(f.duration_ticks, f.duration_per_level_ticks, lvl)})
 				continue
 		for t in _targets(caster, a, f, target, aim):
 			_apply_one(caster, a, i, f, lvl, t, aim)
@@ -461,8 +484,12 @@ func _targets(caster: Entity, a: GameData.AbilityDef, f: GameData.EffectDef, tar
 ## Whether `t` is a valid target for `caster` given affects and data filter
 ## tags ("ground" / "air" limit layers; "ally" / "enemy" also via affects).
 func _passes_filter(caster: Entity, t: Entity, filter: Array[String], affects: String) -> bool:
-	if t == null or not t.alive or t.hidden or t.burrowed or not t.is_unit():
+	if t == null or not t.alive or t.hidden or t.burrowed:
 		return false
+	if not t.is_unit():
+		# Repair: own finished buildings, only for abilities that list "structure".
+		return t.kind == Entity.Kind.BUILDING and filter.has("structure") and not t.constructing \
+			and t.owner == caster.owner and affects != "enemy"
 	var ally: bool = t.owner == caster.owner
 	match affects:
 		"enemy":
@@ -496,15 +523,13 @@ func _apply_one(caster: Entity, a: GameData.AbilityDef, index: int, f: GameData.
 		"damage":
 			deal_damage(caster, t, f.at(f.amount, f.amount_per_level, lvl), a.id)
 		"heal":
-			var before := t.hp
-			t.hp = mini(max_hp(t), t.hp + f.at(f.amount, f.amount_per_level, lvl))
-			world._event("healed", {"id": t.id, "amount": t.hp - before, "ability": a.id, "source": caster.id})
+			heal(caster, t, f.at(f.amount, f.amount_per_level, lvl), a.id)
 		"mana":
 			var s := _state(t)
 			s.mana_milli = mini(max_mana(t) * 1000, s.mana_milli + f.at(f.amount, f.amount_per_level, lvl) * 1000)
 		"knockback":
 			_knockback(t, center if a.radius > 0 else caster.position, f.distance)
-		"stat_mod", "dot", "stun", "root", "ground_flyer", "reveal", "stealth":
+		"stat_mod", "dot", "hot", "stun", "root", "ground_flyer", "reveal", "stealth":
 			var ticks := f.at(f.duration_ticks, f.duration_per_level_ticks, lvl)
 			if a.is_aura():
 				ticks = AURA_LINGER_TICKS
@@ -623,6 +648,99 @@ func _burrow(u: Entity, down: bool) -> void:
 	world._event("burrowed" if down else "unburrowed", {"id": u.id})
 
 
+# --- Healing ---
+
+## The one way HP is restored by abilities. Applies the anti-sustain rules
+## (data/healing): fatigue from recent healing on this target, and a cut
+## while it was damaged moments ago; never above max HP. Returns HP restored.
+func heal(source: Entity, t: Entity, amount: int, ability_id: String) -> int:
+	if amount <= 0 or t == null or not t.alive:
+		return 0
+	var rules: GameData.HealingRules = world.data.healing
+	var fatigue: int = _fatigue.get(t.id, 0)
+	var eff := 100000 - mini(fatigue, rules.fatigue_max_pct * 1000)
+	if _last_hit.has(t.id) and world.tick - int(_last_hit[t.id]) <= rules.recent_damage_ticks:
+		eff = eff * rules.recent_damage_pct / 100
+	var applied := mini(amount * eff / 100000, max_hp(t) - t.hp)
+	if applied <= 0:
+		return 0
+	t.hp += applied
+	_fatigue[t.id] = mini(fatigue + applied * rules.fatigue_per_100hp_milli / 100, rules.fatigue_max_pct * 1000)
+	world._event("healed", {"id": t.id, "amount": applied, "ability": ability_id,
+		"source": source.id if source != null else -1})
+	return applied
+
+
+## Client VFX hooks: "heal_spit" for a single-target heal (a projectile of
+## fluid / silk from source to target), "heal_pulse" for an area heal burst.
+## amount is the planned healing (before the anti-sustain rules).
+func _heal_vfx_event(u: Entity, a: GameData.AbilityDef, lvl: int, target: Entity, aim: Vector2i) -> void:
+	var planned := 0
+	var heals := false
+	for f in a.effects:
+		match f.type:
+			"heal":
+				heals = true
+				planned += f.at(f.amount, f.amount_per_level, lvl)
+			"hot":
+				heals = true
+				planned += f.at(f.dps_milli_per_tick, f.dps_per_level_milli_per_tick, lvl) \
+					* f.at(f.duration_ticks, f.duration_per_level_ticks, lvl) / 1000
+			"heal_zone":
+				heals = true
+	if not heals:
+		return
+	if a.needs_unit() and target != null:
+		world._event("heal_spit", {"source": u.id, "target": target.id, "amount": planned, "ability": a.id})
+	else:
+		world._event("heal_pulse", {"source": u.id, "pos": aim if a.needs_point() else u.position,
+			"radius": a.radius, "amount": planned, "ability": a.id})
+
+
+## Zones pulse once a second on every ally inside (heal_pulse per pulse).
+func _pulse_zones() -> void:
+	var kept: Array[Dictionary] = []
+	for z in zones:
+		z["ticks"] -= 1
+		if z["ticks"] % HEAL_PULSE_TICKS == 0:
+			var src: Entity = world.get_entity(z["source"])
+			var healed := 0
+			for t: Entity in world.entities():
+				if t.alive and t.is_unit() and t.owner == z["owner"] and not t.hidden \
+						and Fixed.dist(t.position, z["pos"]) <= z["radius"] + t.radius:
+					healed += heal(src, t, z["per_pulse"], z["ability"])
+			world._event("heal_pulse", {"source": z["source"], "pos": z["pos"], "radius": z["radius"],
+				"amount": healed, "ability": z["ability"]})
+		if z["ticks"] > 0:
+			kept.append(z)
+	zones = kept
+
+
+## Marks units hit this tick (combat "damaged", spell damage) for the
+## recently-damaged heal cut.
+func _mark_damaged(limit: int) -> void:
+	for i in limit:
+		var ev: Dictionary = world.events[i]
+		if ev["type"] == "damaged" or ev["type"] == "ability_damage":
+			if int(ev.get("amount", 0)) > 0:
+				_last_hit[ev["id"]] = world.tick
+
+
+## Fatigue recovers over time; stale hit marks are dropped. Id order (keys
+## are inserted in tick order, so sort for a stable walk).
+func _decay_heal_state() -> void:
+	var rules: GameData.HealingRules = world.data.healing
+	for id: int in _fatigue.keys():
+		var v: int = _fatigue[id] - rules.fatigue_decay_milli_per_tick
+		if v <= 0 or world.get_entity(id) == null:
+			_fatigue.erase(id)
+		else:
+			_fatigue[id] = v
+	for id: int in _last_hit.keys():
+		if world.tick - int(_last_hit[id]) > rules.recent_damage_ticks:
+			_last_hit.erase(id)
+
+
 # --- Per-tick ---
 
 ## Runs once per step after every unit has acted (world.step): buffs and
@@ -630,12 +748,15 @@ func _burrow(u: Entity, down: bool) -> void:
 ## autocast, then XP and hero death from this tick's deaths, then revives.
 func tick() -> void:
 	var events_before: int = world.events.size()
+	_mark_damaged(events_before)
+	_decay_heal_state()
 	for e: Entity in world.entities().duplicate():
 		if e.alive and e.ability_state != null:
 			_tick_state(e)
 	_on_attack_passives(events_before)
 	_auras()
 	_hatch_eggs()
+	_pulse_zones()
 	_autocast()
 	for ev: Dictionary in world.events:
 		if ev["type"] == "died":
@@ -656,10 +777,15 @@ func _tick_state(e: Entity) -> void:
 			s.cooldowns[k] -= 1
 	var dot := 0
 	var source := -1
+	var hot := 0
+	var healer := -1
 	for b in s.buffs.duplicate():
 		if b.type == "dot":
 			dot += b.dot_milli
 			source = b.source_id
+		elif b.type == "hot":
+			hot += b.dot_milli
+			healer = b.source_id
 		if b.ticks_left > 0:
 			b.ticks_left -= 1
 			if b.ticks_left == 0:
@@ -672,14 +798,24 @@ func _tick_state(e: Entity) -> void:
 		s.dot_acc -= whole * 1000
 		if whole > 0:
 			e.hp -= whole
+			_last_hit[e.id] = world.tick
 			if e.hp <= 0:
 				world._kill(e, source)
 				return
+	if hot > 0:
+		s.hot_acc += hot
+		var whole_heal := s.hot_acc / 1000
+		s.hot_acc -= whole_heal * 1000
+		if whole_heal > 0:
+			heal(world.get_entity(healer), e, whole_heal, "")
 	if not e.is_unit():
 		return
 	var ud: GameData.UnitDef = world.data.units[e.type_id]
 	var hs = world.heroes.stats(e)
 	var regen: int = ud.mana_regen_milli + hs.mana_regen_milli + _mods(e, "mana_regen").y / Fixed.TICK_RATE
+	# Energy (workers) refills only while resting: idle or holding position.
+	if ud.energy and e.order != Entity.Order.IDLE and e.order != Entity.Order.HOLD:
+		regen = 0
 	s.mana_milli = clampi(s.mana_milli + regen, 0, hs.max_mana * 1000)
 	var hp_regen: int = ud.hp_regen_milli + hs.hp_regen_milli + _mods(e, "hp_regen").y / Fixed.TICK_RATE
 	if hp_regen > 0 and e.hp < max_hp(e):
@@ -769,7 +905,7 @@ func _autocast() -> void:
 	for u: Entity in world.entities():
 		if not u.alive or u.ability_state == null or u.ability_state.autocast.is_empty() or u.hidden:
 			continue
-		if u.order == Entity.Order.CAST or is_stunned(u):
+		if u.order == Entity.Order.CAST or is_stunned(u) or BUSY_ORDERS.has(u.order):
 			continue
 		for ab in u.ability_state.autocast:
 			var a := def(ab)
@@ -785,18 +921,25 @@ func _autocast() -> void:
 func _autocast_target(u: Entity, a: GameData.AbilityDef) -> Entity:
 	var affects := _main_affects(a)
 	if affects == "ally":
-		# Most hurt ally in range that is missing at least a quarter of its HP.
+		# Not wasteful: only allies below the ability's HP threshold, heroes
+		# first, then the lowest HP fraction (lowest id on ties). Unit and
+		# point heals look within cast range, self-centred ones within radius.
+		var reach := a.range if a.needs_unit() or a.needs_point() else a.radius
 		var best: Entity = null
-		var best_missing := 0
+		var best_key := 0
 		for t: Entity in world.entities():
 			if not _passes_filter(u, t, a.target_filter, "ally"):
 				continue
-			if a.needs_unit() and Fixed.dist(u.position, t.position) > a.range + u.radius + t.radius:
+			var m := max_hp(t)
+			if t.hp * 100 >= m * a.autocast_threshold_pct:
 				continue
-			var missing := max_hp(t) - t.hp
-			if missing * 4 >= max_hp(t) and missing > best_missing:
+			if Fixed.dist(u.position, t.position) > reach + u.radius + t.radius:
+				continue
+			# Lower key wins: heroes get a head start below everyone else.
+			var key := t.hp * 1000 / maxi(m, 1) - (2000 if world.heroes.is_hero(t) else 0)
+			if best == null or key < best_key:
 				best = t
-				best_missing = missing
+				best_key = key
 		return best
 	var t: Entity = world.get_entity(u.attack_target)
 	if t == null or not _passes_filter(u, t, a.target_filter, "enemy"):
@@ -806,6 +949,22 @@ func _autocast_target(u: Entity, a: GameData.AbilityDef) -> Entity:
 
 
 func hash_into(h) -> void:
+	for dict: Dictionary in [_fatigue, _last_hit]:
+		var keys := dict.keys()
+		keys.sort()
+		h.add_int(keys.size())
+		for k: int in keys:
+			h.add_int(k)
+			h.add_int(dict[k])
+	h.add_int(zones.size())
+	for z in zones:
+		h.add_int(z["owner"])
+		h.add_int(z["source"])
+		h.add_vec(z["pos"])
+		h.add_int(z["radius"])
+		h.add_int(z["per_pulse"])
+		h.add_int(z["ticks"])
+		h.add_str(z["ability"])
 	h.add_int(eggs.size())
 	for egg in eggs:
 		h.add_int(egg["owner"])

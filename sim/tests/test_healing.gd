@@ -1,0 +1,198 @@
+## Healing: instant + over time, heal zones, autocast threshold and priority,
+## self heal, no overheal, energy that refills only at rest, building repair,
+## and the anti-sustain rules (fatigue, recently damaged).
+extends "test_case.gd"
+
+const H = preload("helpers.gd")
+const Command = preload("res://sim/command.gd")
+const Entity = preload("res://sim/entity.gd")
+const World = preload("res://sim/world.gd")
+const Fixed = preload("res://sim/fixed.gd")
+
+
+func _ids(e: Entity) -> Array[int]:
+	return [e.id] as Array[int]
+
+
+## A world with the anti-sustain rules off, so heal numbers are exact.
+func _plain_world() -> World:
+	var w := H.hero_world()
+	w.data.healing.fatigue_per_100hp_milli = 0
+	w.data.healing.recent_damage_pct = 100
+	return w
+
+
+func _nurse(w: World, at := Vector2(0, 0)) -> Entity:
+	var n := w.spawn_unit("test_nurse", 0, H.at(at.x, at.y))
+	n.ability_state.autocast.clear()
+	return n
+
+
+func test_heal_now_and_over_time() -> void:
+	var w := _plain_world()
+	var n := _nurse(w)
+	var ally := w.spawn_unit("ant_soldier", 0, H.at(2, 0))
+	ally.hp = 50
+	w.issue(Command.cast(0, 0, _ids(n), "test_heal_spit", ally.id))
+	var ev := H.step_until(w, "heal_spit", 10)
+	check_eq([ev.get("source"), ev.get("target"), ev.get("amount")], [n.id, ally.id, 40], "heal_spit event: 20 now + 5/s x 4 s")
+	check_eq(ally.hp, 70, "20 at once")
+	w.run(80)
+	check_eq(ally.hp, 90, "plus 5 per second for 4 seconds")
+	w.run(40)
+	check_eq(ally.hp, 90, "and then it stops")
+
+
+func test_no_overheal() -> void:
+	var w := _plain_world()
+	var n := _nurse(w)
+	var ally := w.spawn_unit("ant_soldier", 0, H.at(2, 0))
+	ally.hp = 115
+	w.issue(Command.cast(0, 0, _ids(n), "test_heal_spit", ally.id))
+	var healed := 0
+	for i in 100:
+		w.step()
+		for e in H.events_of(w, "healed"):
+			healed += int(e["amount"])
+	check_eq(ally.hp, 120, "capped at max hp")
+	check_eq(healed, 5, "healed events count only what was restored")
+
+
+func test_self_heal_by_autocast() -> void:
+	var w := _plain_world()
+	var n := _nurse(w)
+	n.ability_state.autocast.append("test_heal_spit")
+	n.hp = 50
+	H.step_until(w, "heal_spit", 5)
+	check(n.hp >= 70, "an idle nurse heals itself")
+
+
+func test_autocast_threshold_and_priority() -> void:
+	var w := _plain_world()
+	var n := _nurse(w)
+	n.ability_state.autocast.append("test_heal_spit")
+	var scratched := w.spawn_unit("ant_soldier", 0, H.at(2, 0))
+	scratched.hp = 90  # 75%: above the 70% threshold
+	w.run(5)
+	check(H.events_of(w, "heal_spit").is_empty() and scratched.hp == 90, "not wasted on light wounds")
+	var hurt := w.spawn_unit("ant_soldier", 0, H.at(-2, 0))
+	hurt.hp = 30  # 25%
+	var hero := w.spawn_unit("hero_test_queen", 0, H.at(0, 2))
+	hero.hp = 340  # 68% of 500: hurt less than the soldier, but a hero (one heal lifts it over 70%)
+	var ev := H.step_until(w, "heal_spit", 5)
+	check_eq(ev.get("target"), hero.id, "heroes first")
+	n.ability_state.cooldowns.clear()
+	ev = H.step_until(w, "heal_spit", 5)
+	check_eq(ev.get("target"), hurt.id, "then the most wounded")
+
+
+func test_autocast_does_not_interrupt_gathering() -> void:
+	var w := _plain_world()
+	w.spawn_building("ant_hive", 0, H.at(-6, 0))
+	var node := w.spawn_resource("food", 500, H.at(4, 0))
+	var n := _nurse(w)
+	n.ability_state.autocast.append("test_heal_spit")
+	var ally := w.spawn_unit("ant_soldier", 0, H.at(1, 1))
+	ally.hp = 20
+	w.issue(Command.gather(0, 0, _ids(n), node.id))
+	w.run(30)
+	check_eq(n.order, Entity.Order.GATHER, "still gathering")
+	check_eq(ally.hp, 20, "no autocast while gathering")
+	w.issue(Command.cast(w.tick, 0, _ids(n), "test_heal_spit", ally.id))
+	H.step_until(w, "heal_spit", 40)
+	check(ally.hp > 20, "a direct order still heals")
+
+
+func test_energy_refills_only_at_rest() -> void:
+	var w := _plain_world()
+	var n := _nurse(w)
+	var ally := w.spawn_unit("ant_soldier", 0, H.at(2, 0))
+	ally.hp = 10
+	check_eq(w.abilities.mana(n), 30, "full energy")
+	for i in 3:
+		n.ability_state.cooldowns.clear()
+		w.issue(Command.cast(w.tick, 0, _ids(n), "test_heal_spit", ally.id))
+		w.step()
+	check_eq(w.abilities.mana(n), 0, "three spits drain 30 energy")
+	n.ability_state.cooldowns.clear()
+	w.issue(Command.cast(w.tick, 0, _ids(n), "test_heal_spit", ally.id))
+	w.step()
+	check(H.events_of(w, "rejected").any(func(e) -> bool: return e["reason"] == "not enough mana"), "empty")
+	w.issue(Command.move(w.tick, 0, _ids(n), H.at(-40, 0)))
+	w.run(40)
+	check_eq(w.abilities.mana(n), 0, "no refill while walking")
+	w.issue(Command.stop(w.tick, 0, _ids(n)))
+	w.run(41)
+	check_eq(w.abilities.mana(n), 4, "2 per second once idle")
+
+
+func test_repair_building() -> void:
+	var w := _plain_world()
+	var n := _nurse(w)
+	var hive := w.spawn_building("ant_hive", 0, H.at(5, 0))
+	hive.hp = 1000
+	w.issue(Command.cast(0, 0, _ids(n), "test_heal_spit", hive.id))
+	H.step_until(w, "heal_spit", 40)
+	check_eq(hive.hp, 1020, "spit repairs an own building")
+	var enemy_hive := w.spawn_building("ant_hive", 1, H.at(5, 12))
+	enemy_hive.hp = 1000
+	n.ability_state.cooldowns.clear()
+	w.issue(Command.cast(w.tick, 0, _ids(n), "test_heal_spit", enemy_hive.id))
+	w.step()
+	check(H.events_of(w, "rejected").any(func(e) -> bool: return e["reason"] == "invalid target"), "never an enemy's")
+
+
+func test_heal_zone_pulses_allies_inside() -> void:
+	var w := _plain_world()
+	var n := _nurse(w)
+	var inside := w.spawn_unit("ant_soldier", 0, H.at(5, 1))
+	var outside := w.spawn_unit("ant_soldier", 0, H.at(5, 6))
+	var enemy := w.spawn_unit("ant_soldier", 1, H.at(5, -1))
+	for u: Entity in [inside, outside, enemy]:
+		u.hp = 50
+		u.speed = 0
+	enemy.attack_cooldown = 100000
+	w.issue(Command.cast(0, 0, _ids(n), "test_heal_zone", -1, H.at(5, 0)))
+	H.step_until(w, "heal_pulse", 10)
+	var pulses := 0
+	var enemy_heals := 0
+	for i in 100:
+		w.step()
+		pulses += H.events_of(w, "heal_pulse").size()
+		enemy_heals += H.events_of(w, "healed").filter(func(e) -> bool: return e["id"] == enemy.id).size()
+	check_eq(pulses, 4, "one pulse per second for 4 seconds")
+	check_eq(inside.hp, 90, "10 per pulse inside")
+	check_eq(outside.hp, 50, "nothing outside the radius")
+	check_eq(enemy_heals, 0, "enemies are never healed")
+
+
+func test_fatigue_and_recent_damage() -> void:
+	var w := H.hero_world()  # shipped defaults: 15% per 100 hp, max 60%, recent damage 70%
+	var n := _nurse(w)
+	var tank := w.spawn_unit("ant_soldier", 0, H.at(2, 0))
+	tank.hp = 10
+	check_eq(w.abilities.heal(n, tank, 100, "t"), 100, "fresh target: full heal")
+	check_eq(w.abilities.heal(n, tank, 100, "t") < 100, true, "the same target right after: less")
+	tank.hp = 10
+	w.abilities._fatigue.clear()
+	w.abilities._last_hit[tank.id] = w.tick
+	check_eq(w.abilities.heal(n, tank, 100, "t"), 70, "recently damaged: 70%")
+	w.abilities._last_hit.clear()
+	w.abilities._fatigue[tank.id] = 1000000
+	check_eq(w.abilities.heal(n, tank, 100, "t"), 40, "fatigue caps at 60%: heals never stop entirely")
+	w.run(200)
+	check(not w.abilities._fatigue.has(tank.id), "fatigue wears off")
+
+
+func test_healing_is_deterministic() -> void:
+	var hashes: Array[int] = []
+	for k in 2:
+		var w := H.hero_world(3)
+		var n := w.spawn_unit("test_nurse", 0, H.at(0, 0))
+		for i in 4:
+			w.spawn_unit("ant_soldier", 0, H.at(1 + i, 1)).hp = 30 + i * 10
+		var foe := w.spawn_unit("ant_soldier", 1, H.at(3, 3))
+		w.issue(Command.cast(2, 0, [n.id] as Array[int], "test_heal_zone", -1, H.at(2, 1)))
+		w.run(300)
+		hashes.append(w.state_hash())
+	check_eq(hashes[0], hashes[1], "same seed, same healing")
