@@ -35,6 +35,7 @@ const MapSetup = preload("res://sim/map_setup.gd")
 const Settings = preload("res://scripts/settings.gd")
 const ResourceInfo = preload("res://scripts/resource_info.gd")
 const HoverFeedback = preload("res://scripts/hover_feedback.gd")
+const TargetRings = preload("res://scripts/target_rings.gd")
 const HoverInfo = preload("res://scripts/hover_info.gd")
 const InputMode = preload("res://scripts/ui/input_mode.gd")
 const MinimapTerrain = preload("res://editor/map/minimap.gd")
@@ -130,6 +131,8 @@ var _settings: RefCounted
 var _node_kinds := {}
 ## Hover ring, plate, context cursor, Shift details and range rings.
 var hover: Node3D
+## Pooled order / target rings.
+var target_rings: Node3D
 ## Map creep camp level per creep entity id.
 var _creep_levels := {}
 var _hovered: Entity = null
@@ -190,6 +193,11 @@ func _ready() -> void:
 	for e in world.entities():
 		if e.kind == Entity.Kind.RESOURCE:
 			_node_kinds[e.id] = e.resource_kind
+	target_rings = TargetRings.new()
+	target_rings.name = "TargetRings"
+	target_rings.world = world
+	target_rings.views = views
+	add_child(target_rings)
 	hover = HoverFeedback.new()
 	hover.name = "HoverFeedback"
 	hover.world = world
@@ -377,6 +385,7 @@ func _process(delta: float) -> void:
 		# The camera can scroll under a held box; keep its start corner pinned.
 		_update_drag_rect(get_viewport().get_mouse_position())
 	views.sync(_accumulator / tick_seconds, selection.ids)
+	target_rings.show_attack_targets(selection.ids)
 	_update_hover()
 	# Shift over an own unit shows its orders as if it were selected.
 	if hover.shift and hover.kind == HoverInfo.Kind.FRIENDLY and _hovered != null and _hovered.is_unit() \
@@ -693,7 +702,7 @@ func _smart_command(target: Entity, ground: Variant, shift := false) -> void:
 	if not selection.is_commandable():
 		_set_rally(ground, target)
 		return
-	_issue(Orders.smart(world, LOCAL_PLAYER, selection.ids, target, _fp3(ground), shift), ground)
+	_issue(Orders.smart(world, LOCAL_PLAYER, selection.ids, target, _fp3(ground), shift), ground, target)
 
 
 ## Mutation button on a building's card: the nearest suitable worker of the
@@ -727,7 +736,7 @@ func _mutate_from_building(mutation_id: String) -> void:
 	if not why.is_empty():
 		hud.show_error(why)
 		return
-	_issue(Orders.mutate_at(world, LOCAL_PLAYER, [best.id] as Array[int], mutation_id, building), _ground_under(building))
+	_issue(Orders.mutate_at(world, LOCAL_PLAYER, [best.id] as Array[int], mutation_id, building), _ground_under(building), building)
 	hud.show_message("%s walks into the %s" % [world.data.units[m.from_unit].name, world.data.buildings[m.building].name], 2.0)
 
 
@@ -740,7 +749,7 @@ func _set_rally(at: Vector3, target: Entity = null) -> void:
 			rally[id] = {"at": at, "target": target.id if target != null else -1}
 			set_any = true
 	if set_any:
-		_spawn_order_marker(at, Color("ffcf5a"))
+		target_rings.on_ground(at, Color("ffcf5a"))
 		var on_node := target != null and target.kind == Entity.Kind.RESOURCE
 		hud.show_message("Rally point set%s" % (": new workers gather there" if on_node else ""), 1.5)
 
@@ -813,7 +822,7 @@ func _resolve_target(target: Entity, ground: Variant, shift := false) -> void:
 		"attack":
 			var hit := Orders.attack(world, LOCAL_PLAYER, selection.ids, target, shift)
 			if not hit.is_empty():
-				_issue(hit, _ground_under(target))
+				_issue(hit, _ground_under(target), target)
 			else:
 				_issue(Orders.attack_move(world, LOCAL_PLAYER, selection.ids, _fp3(ground), shift), ground)
 		"patrol":
@@ -826,7 +835,7 @@ func _resolve_target(target: Entity, ground: Variant, shift := false) -> void:
 				# WC3 keeps the cursor armed after an invalid target.
 				hud.show_error("Must target a resource node")
 				return
-			_issue(cmds, _ground_under(target))
+			_issue(cmds, _ground_under(target), target)
 		"mutate":
 			var m: GameData.MutationDef = world.data.mutations[targeting_arg]
 			var cmds := Orders.mutate_at(world, LOCAL_PLAYER, selection.active_ids(), targeting_arg, target, shift)
@@ -838,7 +847,7 @@ func _resolve_target(target: Entity, ground: Variant, shift := false) -> void:
 				# The sim would refuse at the door; say so now, in red.
 				hud.show_error(why)
 				return
-			_issue(cmds, _ground_under(target))
+			_issue(cmds, _ground_under(target), target)
 	# SC2: holding shift keeps the targeting cursor for the next waypoint.
 	if not shift:
 		_cancel_targeting()
@@ -909,42 +918,22 @@ func _cancel_targeting() -> void:
 	hud.set_targeting("")
 
 
-func _issue(cmds: Array[Command], ground: Variant = null) -> void:
+## Sends the commands and shows where they went (target_rings.gd): on a
+## target a ring shrinks onto it (enemy red, friendly green, resource
+## yellow), on the ground one expands (move green, attack-move red).
+func _issue(cmds: Array[Command], ground: Variant = null, target: Entity = null) -> void:
 	for c in cmds:
 		world.issue(c)
-	if not cmds.is_empty() and ground != null:
-		var hostile := cmds.any(func(c: Command) -> bool:
-			return c.type == Command.Type.ATTACK or c.type == Command.Type.ATTACK_MOVE)
-		_spawn_order_marker(ground, ATTACK_COLOR if hostile else MOVE_COLOR)
-
-
-## Brief expanding ring where an order was given (WC3/SC2 click feedback):
-## green for move/gather/build, red for attack. Drawn over the terrain so a
-## hill never hides it.
-func _spawn_order_marker(at: Vector3, color: Color = MOVE_COLOR) -> void:
-	var marker := MeshInstance3D.new()
-	marker.name = "OrderMarker"
-	# Sibling names must be unique, so later rings get auto names: tag them.
-	marker.add_to_group(&"order_markers")
-	var torus := TorusMesh.new()
-	torus.inner_radius = 0.5
-	torus.outer_radius = 0.62
-	marker.mesh = torus
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.no_depth_test = true
-	marker.material_override = mat
-	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	marker.set_meta("color", color)
-	marker.position = at + Vector3(0, 0.08, 0)
-	marker.scale = Vector3(0.4, 0.15, 0.4)
-	add_child(marker)
-	var tw := create_tween().set_parallel()
-	tw.tween_property(marker, "scale", Vector3(1.8, 0.15, 1.8), 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tw.tween_property(mat, "albedo_color:a", 0.0, 0.5).set_ease(Tween.EASE_IN)
-	tw.chain().tween_callback(marker.queue_free)
+	if cmds.is_empty():
+		return
+	var hostile := cmds.any(func(c: Command) -> bool:
+		return c.type == Command.Type.ATTACK or c.type == Command.Type.ATTACK_MOVE)
+	if target != null:
+		var col := TargetRings.ENEMY if hostile else (TargetRings.RESOURCE if target.kind == Entity.Kind.RESOURCE
+			else TargetRings.FRIEND)
+		target_rings.on_target(target, col)
+	elif ground != null:
+		target_rings.on_ground(ground, ATTACK_COLOR if hostile else MOVE_COLOR)
 
 
 # --- Abilities and heroes ---
@@ -980,7 +969,17 @@ func _resolve_ability(target: Entity, ground: Variant, shift: bool) -> void:
 	if cmds.is_empty():
 		hud.show_message("Invalid target")
 		return
-	_issue(cmds, ground)
+	for c in cmds:
+		world.issue(c)
+	# The area preview collapses onto the target, in the spell's colour.
+	var a: GameData.AbilityDef = world.data.abilities.get(input_mode.arg)
+	if a != null:
+		var col: Color = hud.ability_bar._color_for(a)
+		var area := Fixed.to_float(a.radius)
+		if target != null:
+			target_rings.on_target(target, col, area)
+		elif ground != null:
+			target_rings.on_point(ground, maxf(area, 1.5), 0.4, col)
 	if not ability_input.is_active():
 		_cancel_targeting()
 
