@@ -7,5 +7,7 @@
     "food": 45,
     "minerals": 70
   },
-  "time": 21
+  "time": 21,
+  "description": "Worker Ant to Fire Spitter: a Red Ant worker brews burning venom.",
+  "tooltip": "Red Ants only. Costs {cost} and takes {time}s inside the Ember Nest. The worker stops gathering for good."
 }
