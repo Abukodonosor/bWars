@@ -380,7 +380,7 @@ class SimFieldsTest(PackTestCase):
 DAMAGE_TABLE = {
     "id": "damage_table",
     "multipliers": {
-        t: {"light": 100, "medium": 100, "armored": 100, "hero": 100, "structure": 100}
+        t: {"light": 100, "medium": 100, "armored": 100, "hero": 100, "structure": 100, "fortified": 100}
         for t in ("pierce", "chitin", "acid", "poison", "bite")
     },
 }

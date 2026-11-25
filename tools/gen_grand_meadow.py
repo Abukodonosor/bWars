@@ -73,19 +73,38 @@ EXPANSIONS = [
 
 # (preset id, x, y, respawn seconds or None). Easy camps near the base respawn so a hero can keep
 # farming early; bigger camps are one-off map control.
+# None = the preset's own respawn (boss presets: 600 s).
 CAMPS = [
-    ("easy_aphid_herd", 64.0, 62.0, 240),
+    ("easy_aphid_farm", 64.0, 62.0, 240),            # farm structure: big food bounty when broken
     ("easy_gnat_cloud", 22.0, 78.0, 240),
-    ("easy_ladybug_pair", 80.0, 22.0, None),
+    ("easy_spider_eggs", 80.0, 22.0, None),
     ("medium_beetle_ditch", 58.0, 100.0, None),     # guards the natural
-    ("medium_wasp_patrol", 96.0, 54.0, None),       # guards the third
-    ("medium_earwig_burrow", 84.0, 84.0, None),     # on the route to the centre bridge
-    ("hard_mantis_grove", 124.0, 100.0, None),      # guards the rich centre patch
+    ("medium_carnivorous_garden", 96.0, 54.0, None),  # guards the third
+    ("medium_night_lights", 84.0, 84.0, None),      # on the route to the centre bridge; wakes at night
+    ("boss_flytrap_behemoth", 124.0, 100.0, None),  # nature guardian of the rich centre patch
     ("hard_hornet_nest", 34.0, 136.0, None),        # route to the west bridge
-    ("hard_stag_hollow", 44.0, 172.0, None),        # west bridge approach
-    ("hard_scorpion_pit", 158.0, 48.0, None),       # guards the fourth
-    ("boss_rhino_wallow", 138.0, 70.0, None),       # high ground between centre and east bridge
-    ("boss_dragonfly_pond", 76.0, 146.0, None),     # by the pond
+    ("hard_pitcher_marsh", 44.0, 172.0, None),      # west bridge approach, in the mud
+    ("hard_termite_mound", 158.0, 48.0, None),      # guards the fourth
+    ("boss_queen_wasp", 138.0, 70.0, None),         # high ground between centre and east bridge
+    ("boss_treant_grove", 80.0, 132.0, None),       # stump guardian above the pond stream
+    ("medium_rogue_mound", 150.0, 24.0, None),      # behind the fourth
+    ("hard_bog", 176.0, 62.0, None),                # east bridge approach, in the mud
+    ("medium_honey_cache", 14.0, 152.0, None),      # out-of-the-way food cache
+    ("hard_crystal_cache", 108.0, 124.0, None),     # mineral cache near the centre
+]
+
+# A stream from the pond to the creek: its only ford is blocked by a fallen log, so breaking the log
+# opens a shortcut between the pond meadow and the west-bridge side.
+STREAM = ((64.0, 156.0), (97.0, 146.0))
+STREAM_HALF_WIDTH = 2.2
+FORD_HALF = 1.6        # world units of ford either side of the stream's midpoint
+# Neutral obstacles outside camps (building id, x, y). The first sits in the ford.
+OBSTACLES = [
+    ("neutral_fallen_log", 80.5, 151.0),
+    ("neutral_giant_web", 100.0, 136.0),            # strung beside the cross-creek tunnel mouth
+    ("neutral_bramble", 50.0, 128.0),
+    ("neutral_boulder", 186.0, 44.0),               # in the gap between the fourth and the creek
+    ("neutral_thorn_wall", 118.0, 52.0),
 ]
 
 # Mercenary camps (building id, x, y).
@@ -160,11 +179,23 @@ def load_unit_radii() -> dict:
     return out
 
 
+def load_building_radii() -> dict:
+    out = {}
+    for f in sorted((REPO_ROOT / "data").rglob("*.json")):
+        if "buildings" not in f.parts:
+            continue
+        d = json.loads(f.read_text(encoding="utf-8"))
+        for b in d if isinstance(d, list) else [d]:
+            out[b["id"]] = float(b.get("radius", 2.0))
+    return out
+
+
 class Gen:
     def __init__(self, seed: int):
         self.rng = random.Random(seed)
         self.presets = load_presets()
         self.radii = load_unit_radii()
+        self.bradii = load_building_radii()
         self.terrain = [[T["ground"]] * W for _ in range(H)]
         self.height = [[0] * (W + 1) for _ in range(H + 1)]
         self.next_id = 1
@@ -262,6 +293,23 @@ class Gen:
         for (a, b) in TUNNELS:
             for p in (a, b or mirror(a)):
                 self.paint_disc(p, 3.0, T["dirt"])
+
+    def paint_stream(self):
+        a, b = STREAM
+        ln = dist(a, b)
+        u = ((b[0] - a[0]) / ln, (b[1] - a[1]) / ln)
+        for y in range(H):
+            for x in range(W):
+                p = ((x + 0.5) * CELL, (y + 0.5) * CELL)
+                d = (p[0] - a[0], p[1] - a[1])
+                t = d[0] * u[0] + d[1] * u[1]
+                if not 0 <= t <= ln:
+                    continue
+                if abs(d[0] * u[1] - d[1] * u[0]) > STREAM_HALF_WIDTH:
+                    continue
+                ford = abs(t - ln / 2) <= FORD_HALF + CELL / 2
+                for cx, cy in ((x, y), (W - 1 - x, H - 1 - y)):
+                    self.terrain[cy][cx] = T["mud"] if ford else T["water"]
         for _bid, x, y in MERCS:
             self.paint_disc((x, y), 4.0, T["dirt"])
 
@@ -321,7 +369,7 @@ class Gen:
                 self.add("buildings", {"building": "neutral_burrow_entrance", "owner": -1, "x": pb[0], "y": pb[1],
                                        "tunnel_id": tid, "linked_to": ia})
                 tid += 1
-            for bid, x, y in MERCS:
+            for bid, x, y in MERCS + OBSTACLES:
                 p = f((x, y))
                 self.add("buildings", {"building": bid, "owner": -1, "x": p[0], "y": p[1]})
         for side in (0, 1):
@@ -334,14 +382,21 @@ class Gen:
                         "guard_radius": preset.get("guard_radius", DIFF_GUARD[diff]),
                         "level": DIFF_LEVEL[diff], "difficulty": diff, "hero_level": preset["hero_level"],
                         "preset": preset_id, "leash_radius": preset.get("leash_radius", DIFF_LEASH[diff])}
+                respawn = respawn if respawn is not None else preset.get("respawn")
                 if respawn:
                     camp["respawn"] = float(respawn)
                 camp_id = self.add("creep_camps", camp)
                 units = preset["units"]
-                ring = 1.0 + 1.6 * max(self.radii[u] for u in units) + 0.3 * len(units)
-                # The biggest creep sits in the middle when there are three or more.
+                structures = preset.get("structures", [])
+                # Structures (nests, mounds, caches) take the centre; creeps ring around them.
+                for sid in structures:
+                    self.add("buildings", {"building": sid, "owner": -1, "x": c[0], "y": c[1], "camp": camp_id})
+                core = max([self.bradii[s] for s in structures], default=0.0)
+                ring = max(1.0 + 1.6 * max(self.radii[u] for u in units) + 0.3 * len(units),
+                           core + max(self.radii[u] for u in units) + 1.0)
+                # The biggest creep sits in the middle when there are three or more and no structure.
                 order = sorted(range(len(units)), key=lambda i: -self.radii[units[i]])
-                first = order[0] if len(units) >= 3 else None
+                first = order[0] if len(units) >= 3 and not structures else None
                 rest = [i for i in order if i != first]
                 turn = 0.0 if side == 0 else math.pi
                 for k, i in enumerate(order):
@@ -446,6 +501,7 @@ class Gen:
     def build(self) -> dict:
         self.paint_base()
         self.paint_features()
+        self.paint_stream()
         self.paint_river()
         self.paint_heights()
         self.place_objects()

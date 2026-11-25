@@ -302,3 +302,30 @@ func test_structures_and_spawners_are_deterministic() -> void:
 		w.run(90 * TPS)
 		hashes.append(w.state_hash())
 	check_eq(hashes[0], hashes[1], "same seed and commands, same hash")
+
+
+## On Grand Meadow the fallen log is the only ford across the pond stream.
+func test_grand_meadow_ford_log_blocks_until_destroyed() -> void:
+	const MapData = preload("res://sim/map_data.gd")
+	const MapSetup = preload("res://sim/map_setup.gd")
+	var path := ProjectSettings.globalize_path("res://").path_join("../maps/grand_meadow.json").simplify_path()
+	var m: MapData = MapData.load_file(path)
+	var w := World.new(_real(), 1, 2)
+	MapSetup.populate(w, m, {0: "ants", 1: "spiders"}, MapSetup.read_faction_starts(DataLoader.default_data_dir()))
+	var log: Entity = null
+	for e in w.entities():
+		if e.type_id == "neutral_fallen_log" and Fixed.dist(e.position, H.at(80.5, 151)) < 100:
+			log = e
+	check(log != null, "ford log placed")
+	# Straight across the ford, perpendicular to the stream.
+	var a := H.at(79.0, 146.2)
+	var b := H.at(82.0, 155.8)
+	var u := w.spawn_unit("ant_worker", 0, a)
+	w.issue(Command.move(0, 0, _ids([u]), b))
+	w.run(150)
+	check(u.position.y < Fixed.from_float(151), "the log blocks the ford (at %s)" % u.position)
+	w._kill(log, u.id)
+	w.step()
+	w.issue(Command.move(w.tick, 0, _ids([u]), b))
+	w.run(150)
+	check(Fixed.dist(u.position, b) <= Fixed.SCALE / 10, "across once the log is gone (at %s)" % u.position)
