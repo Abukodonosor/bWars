@@ -82,6 +82,8 @@ class UnitDef:
 	var abilities: Array[String] = []
 	## XP a hero earns for killing this unit; -1 = derive from tier (HeroDef rules).
 	var xp_bounty: int = -1
+	## The mana pool is energy (workers): it only refills while the unit is idle.
+	var energy := false
 
 	func has_tag(tag: String) -> bool:
 		return tags.has(tag)
@@ -193,7 +195,7 @@ class EffectDef:
 	## Flat add in milli (armor 1 = 1000, regen 1 hp/s = 1000).
 	var add_milli: int = 0
 	var add_per_level_milli: int = 0
-	## dot: damage per tick in milli-hp.
+	## dot: damage per tick in milli-hp; hot / heal_zone: healing per tick in milli-hp.
 	var dps_milli_per_tick: int = 0
 	var dps_per_level_milli_per_tick: int = 0
 	## summon / spawn_eggs
@@ -233,6 +235,10 @@ class AbilityDef:
 	var ultimate := false
 	## The client may switch autocast on (WC3 right-click).
 	var autocast := false
+	## Autocast heals only allies below this percent of max HP.
+	var autocast_threshold_pct: int = 75
+	## Fixed command-card key for unit abilities ("" = next free bar key).
+	var hotkey: String = ""
 	var max_level: int = 1
 	var cooldown_ticks: int = 0
 	var cooldown_per_level_ticks: int = 0
@@ -361,6 +367,19 @@ class HeroDef:
 		return xp_table[i] if i >= 0 else 0
 
 
+## Anti-sustain rules for every heal (data/healing/healing_rules.json).
+## Defaults mirror the shipped file so tests without it behave the same.
+class HealingRules:
+	## Each 100 HP a unit is healed makes further healing on it this much
+	## weaker (percent, milli), capped at fatigue_max_pct; recovers over time.
+	var fatigue_per_100hp_milli: int = 15000
+	var fatigue_max_pct: int = 60
+	var fatigue_decay_milli_per_tick: int = 500
+	## A unit damaged within this many ticks heals at recent_damage_pct.
+	var recent_damage_ticks: int = 40
+	var recent_damage_pct: int = 70
+
+
 ## What a player starts a match with. Read from the faction file's "start".
 class FactionDef:
 	var id: String
@@ -408,6 +427,7 @@ var mutations: Dictionary = {}   # id -> MutationDef
 var factions: Dictionary = {}    # id -> FactionDef
 var abilities: Dictionary = {}   # id -> AbilityDef
 var heroes: Dictionary = {}      # id -> HeroDef (each also in units)
+var healing := HealingRules.new()
 ## Content id -> Array of species ids whose "add" list holds it. Anything in
 ## here is excluded from the base faction (schema rule).
 var species_only: Dictionary = {}

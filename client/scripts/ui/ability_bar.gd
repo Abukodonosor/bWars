@@ -301,6 +301,9 @@ func refresh() -> void:
 	else:
 		_title.text = "%s abilities" % ud.name
 		_points.text = ""
+		if ud.mana > 0:
+			_title.text += "  ·  %s %d/%d" % ["Energy" if ud.energy else "Mana", world.abilities.mana(u),
+				world.abilities.max_mana(u)]
 	var any_learnable := false
 	for i in MAX_SLOTS:
 		var s := _slots[i]

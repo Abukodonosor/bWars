@@ -30,7 +30,9 @@
   },
   "build_time": 13,
   "supply": 1,
-  "abilities": [],
+  "abilities": [
+    "spider_silk_patch"
+  ],
   "gather": {
     "resources": [
       "food",
@@ -49,5 +51,8 @@
     "blocks_pathing": false
   },
   "description": "The spiders' worker. Gathers, builds, and mutates into every spider warrior in the right den.",
-  "tooltip": "Economy first; a little tougher than an ant worker but slower."
+  "tooltip": "Economy first; a little tougher than an ant worker but slower.",
+  "mana": 45,
+  "mana_regen": 1.0,
+  "energy": true
 }

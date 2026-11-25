@@ -72,6 +72,11 @@ const ANIMS := {
 	"bee_fighter_dive_sting": {"strike": 0.2, "recover": 0.4, "impact": 1.0},
 	"bee_queen_sting": {"strike": 0.24, "recover": 0.45, "impact": 1.2},
 	"leech_latch": {"strike": 0.26, "recover": 0.5, "impact": 0.9},
+	# Healers (Agent K): they never attack; these are their heal gestures.
+	"nurse_fluid_spit": {"strike": 0.18, "recover": 0.3, "impact": 0.0},
+	"jelly_sac_squeeze": {"strike": 0.3, "recover": 0.45, "impact": 0.0},
+	"silk_wrap_bind": {"strike": 0.22, "recover": 0.35, "impact": 0.0},
+	"cocoon_spin": {"strike": 0.34, "recover": 0.5, "impact": 0.0},
 }
 
 ## Units allowed to share an animation (id -> reason). Empty on purpose.
@@ -135,6 +140,24 @@ static func _worker_nip(w: float, s: float, r: float, h: float, p: AttackPose) -
 	p.body.z = w * 0.03 - h * 0.06
 	p.head_pitch = -w * 0.15 + h * 0.25
 	p.jaw = w * 0.7 - h * 0.2
+
+
+## Nurse: head tilts up, a gentle squeeze of the gaster, fluid spat forward.
+static func _nurse_fluid_spit(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+	p.head_pitch = -w * 0.3 + h * 0.15
+	p.pump = w * 0.12 + h * 0.08
+	p.body.z = w * 0.02 + h * 0.03
+	p.jaw = w * 0.4
+
+
+## Jelly Carrier: rears slightly and squeezes the sac, a pulse spreading out.
+static func _jelly_sac_squeeze(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+	var pulse := sin(s * PI) if s > 0.0 else 0.0
+	p.pitch = w * 0.16
+	p.body.y = w * 0.05 - pulse * 0.03
+	p.curl = w * 0.6
+	p.pump = w * 0.3 + pulse * 0.25
+	p.raise_front = w * 0.2
 
 
 ## Broodling: twitchy, tiny repeated nibble.
@@ -252,6 +275,26 @@ static func _spiderling_fang(w: float, s: float, r: float, h: float, p: AttackPo
 	p.body.z = w * 0.03 - h * 0.1
 	p.pitch = w * 0.12 - h * 0.15
 	p.jaw = w * 0.8 - h * 0.3
+
+
+## Silk Healer: forelegs reach out and turn, wrapping the target in silk.
+static func _silk_wrap_bind(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+	var turn := sin(s * PI * 3.0) * 0.5 if s > 0.0 else 0.0
+	p.raise_front = w * 0.5 + h * 0.3
+	p.reach = h * 0.2
+	p.leg_side = turn
+	p.curl = -w * 0.4
+	p.yaw = turn * 0.08
+
+
+## Cocoon Tender: abdomen swings low side to side, spinning a cocoon on the ground.
+static func _cocoon_spin(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+	var sway := sin(s * PI * 2.0) if s > 0.0 else 0.0
+	p.curl = w * 0.7 + h * 0.4
+	p.pump = absf(sway) * 0.15
+	p.roll = sway * 0.08
+	p.body.y = -w * 0.04
+	p.pitch = -w * 0.1
 
 
 ## Hatchling: a quick, weak hop-bite.

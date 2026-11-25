@@ -1,0 +1,7 @@
+{
+  "id": "test_nurse", "faction": "ants", "hp": 100, "armor": 0, "speed": 3.0,
+  "mana": 30, "mana_regen": 2, "energy": true,
+  "cost": { "food": 50 }, "build_time": 1, "tags": ["worker"],
+  "attack": { "dmg": 2, "range": 0.5, "cooldown": 1.5 },
+  "abilities": ["test_heal_spit", "test_heal_zone"]
+}
