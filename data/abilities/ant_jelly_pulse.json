@@ -1,0 +1,28 @@
+{
+  "id": "ant_jelly_pulse",
+  "name": "Jelly Pulse",
+  "description": "The Jelly Carrier bursts a cloud of royal jelly: every ally around it heals a little at once and a little more over time.",
+  "kind": "target",
+  "target": "self",
+  "radius": 4.0,
+  "cooldown": 10,
+  "mana": 60,
+  "autocast": true,
+  "autocast_threshold": 65,
+  "hotkey": "R",
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 20,
+      "affects": "ally"
+    },
+    {
+      "type": "hot",
+      "hps": 4,
+      "duration": 5,
+      "affects": "ally"
+    }
+  ],
+  "tooltip": "Heals every ally around the Jelly Carrier (R). Less per unit than Nurse Spit, more in a crowd."
+}

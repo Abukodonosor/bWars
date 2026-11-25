@@ -44,5 +44,6 @@
       3
     ],
     "blocks_pathing": true
-  }
+  },
+  "tooltip": "Good against ground raids near your base; cannot move."
 }

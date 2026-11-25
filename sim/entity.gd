@@ -79,7 +79,7 @@ var sep_push := Vector2i.ZERO
 var sep_tick: int = -1
 ## Position after the unit's last collision check, and the tick of that
 ## check: a unit still standing there is asleep and costs nothing.
-var last_pos := Vector2i(1 << 40, 0)
+var last_pos := Vector2i(-2147483648, -2147483648)  # int32 min: never a real position
 var awake_tick: int = -1
 ## Per-tick caches of World._collides / _layer_of (not hashed: derived from
 ## hashed state at the start of each tick and refreshed in the collision pass).
@@ -190,6 +190,8 @@ var mutating := false
 # Resource node
 var resource_kind: String = ""
 var resource_amount: int = 0
+## Amount the node started with (for "1450 / 2000" and depletion visuals).
+var resource_max: int = 0
 
 # Abilities and micro (sim/abilities.gd, sim/micro_orders.gd)
 ## CAST order: the ability being cast (target_id / target_pos hold its target).
@@ -224,6 +226,7 @@ func hash_into(h: StateHash) -> void:
 	h.add_int(1 if mutating else 0)
 	h.add_str(resource_kind)
 	h.add_int(resource_amount)
+	h.add_int(resource_max)
 	h.add_int(attack_target)
 	h.add_int(attack_cooldown)
 	h.add_vec(velocity)

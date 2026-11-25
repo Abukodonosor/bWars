@@ -44,5 +44,6 @@
       2
     ],
     "blocks_pathing": true
-  }
+  },
+  "tooltip": "Good against ground units walking into it; cheap to rebuild."
 }

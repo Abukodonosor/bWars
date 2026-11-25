@@ -40,5 +40,7 @@
     "layer": "ground",
     "can_be_pushed": true,
     "blocks_pathing": false
-  }
+  },
+  "description": "Ranged poisoner whose Neurotoxin keeps hurting after each bite.",
+  "tooltip": "Good against light and medium units; poor against buildings and heavy armor."
 }

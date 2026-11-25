@@ -31,5 +31,6 @@
       "distance": 1.5,
       "affects": "enemy"
     }
-  ]
+  ],
+  "tooltip": "Closes the gap to ranged units."
 }

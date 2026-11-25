@@ -30,5 +30,7 @@
       4
     ],
     "blocks_pathing": true
-  }
+  },
+  "description": "Mutation building: turns a Spiderling into a Widow.",
+  "tooltip": "Poison damage against light and medium armies."
 }

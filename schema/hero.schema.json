@@ -22,6 +22,7 @@
     "faction": { "$ref": "common.schema.json#/$defs/id" },
     "name": { "$ref": "common.schema.json#/$defs/text" },
     "description": { "$ref": "common.schema.json#/$defs/text" },
+    "tooltip": { "$ref": "common.schema.json#/$defs/text" },
     "cost": { "$ref": "common.schema.json#/$defs/cost" },
     "build_time": { "$ref": "common.schema.json#/$defs/non_negative_number" },
     "supply": {

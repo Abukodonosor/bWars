@@ -32,5 +32,7 @@
       5
     ],
     "blocks_pathing": true
-  }
+  },
+  "description": "The colony's heart: trains Worker Ants, takes in gathered food and minerals, and provides supply. Lose every Hive and the colony falls.",
+  "tooltip": "Build more near new resource fields to shorten worker trips."
 }

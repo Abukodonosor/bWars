@@ -270,9 +270,10 @@ func plan(from: Vector2i, goal: Vector2i) -> Variant:
 		return {"points": [goal] as Array[Vector2i], "complete": true}
 	var target_cell := goal_cell
 	if not goal_ok:
-		target_cell = _nearest_walkable(goal_cell, goal, from)
-		if target_cell.x == 1 << 40:
+		var near: Variant = _nearest_walkable(goal_cell, goal, from)
+		if near == null:
 			return {"points": [] as Array[Vector2i], "complete": false}
+		target_cell = near
 	var shared: Variant = _join_shared(from, goal, target_cell, goal_ok)
 	if shared != null:
 		joins += 1
@@ -350,9 +351,11 @@ func _join_shared(from: Vector2i, goal: Vector2i, target_cell: Vector2i, goal_ok
 
 
 ## Walkable cell closest to `goal` (ties: closest to `prefer`) within a few
-## rings of `c`; x = 1 << 40 when none.
-func _nearest_walkable(c: Vector2i, goal: Vector2i, prefer: Vector2i) -> Vector2i:
-	var best := Vector2i(1 << 40, 0)
+## rings of `c`, or null when none. (A flag, not a sentinel cell: Vector2i
+## is 32-bit, so a "1 << 40" marker silently became cell (0, 0).)
+func _nearest_walkable(c: Vector2i, goal: Vector2i, prefer: Vector2i) -> Variant:
+	var found := false
+	var best := Vector2i.ZERO
 	var best_d := 0
 	var best_p := 0
 	for r in range(1, NEAREST_RINGS + 1):
@@ -365,14 +368,15 @@ func _nearest_walkable(c: Vector2i, goal: Vector2i, prefer: Vector2i) -> Vector2
 					var p := center(Vector2i(x, y))
 					var d := _d2(p, goal)
 					var dp := _d2(p, prefer)
-					if best.x == 1 << 40 or d < best_d or (d == best_d and dp < best_p):
+					if not found or d < best_d or (d == best_d and dp < best_p):
+						found = true
 						best = Vector2i(x, y)
 						best_d = d
 						best_p = dp
 				x += xstep
-		if best.x != 1 << 40:
+		if found:
 			return best
-	return best
+	return null
 
 
 static func _d2(a: Vector2i, b: Vector2i) -> int:

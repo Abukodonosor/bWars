@@ -10,6 +10,7 @@
     "id": { "$ref": "common.schema.json#/$defs/id" },
     "name": { "$ref": "common.schema.json#/$defs/text" },
     "description": { "$ref": "common.schema.json#/$defs/text" },
+    "tooltip": { "$ref": "common.schema.json#/$defs/text" },
     "kind": { "enum": ["target", "aura", "passive"] },
     "ultimate": { "type": "boolean" },
     "max_level": {
@@ -72,6 +73,14 @@
     "autocast": {
       "description": "The player may switch autocast on. Autocast abilities must have no cast_time.",
       "type": "boolean"
+    },
+    "autocast_threshold": {
+      "description": "Autocast heals only allies below this percent of max HP (heroes first, then the most hurt). Default 75.",
+      "type": "integer", "minimum": 1, "maximum": 100
+    },
+    "hotkey": {
+      "description": "Fixed key on the command card for unit abilities (hero abilities use Q W E R). Must not be a command-card order key (M S X H A P G B T D K L U V); free: Q W E R (and F, Z, C, Y).",
+      "type": "string", "pattern": "^[A-Z]$"
     }
   }
 }

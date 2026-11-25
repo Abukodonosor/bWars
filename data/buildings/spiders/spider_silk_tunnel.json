@@ -34,5 +34,6 @@
       2
     ],
     "blocks_pathing": true
-  }
+  },
+  "tooltip": "Link two to redeploy ambushers across the map."
 }

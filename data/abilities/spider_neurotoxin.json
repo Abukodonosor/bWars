@@ -14,5 +14,7 @@
       "affects": "enemy",
       "stacks": false
     }
-  ]
+  ],
+  "description": "Passive: Widow bites poison the target, dealing damage over time.",
+  "tooltip": "Good against light units."
 }

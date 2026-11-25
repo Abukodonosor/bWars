@@ -18,7 +18,9 @@
   },
   "supply": 10,
   "produces": [],
-  "mutates": [],
+  "mutates": [
+    "mut_spider_spiderling_to_silk_healer"
+  ],
   "requires": [
     "spider_nest"
   ],
@@ -31,5 +33,7 @@
       3
     ],
     "blocks_pathing": true
-  }
+  },
+  "description": "Cocoon Larder: stored prey that feeds more spiders. Raises your supply cap.",
+  "tooltip": "Build ahead of supply, or production stops."
 }

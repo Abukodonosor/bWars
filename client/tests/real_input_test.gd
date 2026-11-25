@@ -223,8 +223,8 @@ func _run() -> void:
 	# --- Card mutation errors in red ---
 	var w2 := d.ids_of(0, "ant_worker")[0]
 	await d.click_entity(w2)
-	await d.key(KEY_U)
-	check(g.hud.command_card.page() == "mutate", "U opens the mutation list")
+	await d.key(KEY_T)
+	check(g.hud.command_card.page() == "mutate", "T opens the mutation list")
 	var beetle_key := d.card_hotkey("mutate", "mut_ant_worker_to_rhino_beetle")
 	await d.key(OS.find_keycode_from_string(beetle_key))
 	var msg: String = g.hud.last_message()

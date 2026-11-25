@@ -17,5 +17,7 @@
       "amount_per_level": 120
     }
   ],
-  "autocast": true
+  "autocast": true,
+  "description": "Heals an allied unit.",
+  "tooltip": "Saves a wounded Major or Beetle."
 }

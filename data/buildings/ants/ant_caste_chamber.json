@@ -18,7 +18,8 @@
   },
   "produces": [],
   "mutates": [
-    "mut_ant_soldier_to_major"
+    "mut_ant_soldier_to_major",
+    "mut_ant_worker_to_jelly_carrier"
   ],
   "requires": [
     "ant_upgrade_spire"
@@ -30,5 +31,7 @@
       4
     ],
     "blocks_pathing": true
-  }
+  },
+  "description": "Mutation building: a Soldier Ant that walks in comes out as a Major Ant.",
+  "tooltip": "Turns your Soldiers into a heavy front line."
 }

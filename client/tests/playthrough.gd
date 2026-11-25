@@ -162,7 +162,7 @@ func _run() -> void:
 	if not soldiers.is_empty():
 		await d.look_at(d.pos3(soldiers[0]))
 		await d.box_select(soldiers)
-		milestone(g.selection.ids.size() == soldiers.size(), "box-selected the soldiers")
+		milestone(soldiers.all(func(id: int) -> bool: return g.selection.ids.has(id)), "box-selected the soldiers (%s)" % [g.selection.ids])
 		await d.key(KEY_1, false, true)
 		var nest: Entity = d.first_of(1, Entity.Kind.BUILDING, "spider_nest")
 		await d.key(KEY_A)
@@ -215,6 +215,15 @@ func _build(building: String, near: Vector3) -> bool:
 	if builder < 0:
 		log_step("no worker on screen to build %s" % building)
 		return false
+	# Cooperative buildings need a crew: shift-click more gatherers in.
+	var crew: int = w.data.buildings[building].workers_required
+	for id in d.ids_of(0, "ant_worker"):
+		if g.selection.ids.size() >= crew:
+			break
+		if id != builder and w.get_entity(id).order == Entity.Order.GATHER and d.on_open_ground(d.screen_of(id)):
+			await d.click_entity(id, MOUSE_BUTTON_LEFT, Vector2.ZERO, true)
+	if crew > 1:
+		log_step("selected a crew of %d for %s (needs %d)" % [g.selection.ids.size(), building, crew])
 	await d.key(KEY_B)
 	var k := d.card_hotkey("build", building)
 	await d.key(OS.find_keycode_from_string(k))
@@ -227,7 +236,8 @@ func _build(building: String, near: Vector3) -> bool:
 	await d.click(d.screen_of_ground(site.x, site.z))
 	log_step("placed %s (hotkey %s) at %.0f,%.0f" % [building, k, site.x, site.z])
 	_builders[building] = builder
-	return w.get_entity(builder).order == Entity.Order.BUILD
+	var building_now: int = g.selection.ids.filter(func(id: int) -> bool: return w.get_entity(id).order == Entity.Order.BUILD).size()
+	return building_now >= crew
 
 
 var _builders := {}

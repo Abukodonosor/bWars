@@ -18,7 +18,9 @@
   },
   "supply": 8,
   "produces": [],
-  "mutates": [],
+  "mutates": [
+    "mut_ant_worker_to_nurse"
+  ],
   "requires": [
     "ant_hive"
   ],
@@ -31,5 +33,7 @@
       3
     ],
     "blocks_pathing": true
-  }
+  },
+  "description": "Fungus Garden: grows the food that keeps more ants alive. Each one raises your supply cap.",
+  "tooltip": "Build one before supply runs out, or training and mutations stop."
 }

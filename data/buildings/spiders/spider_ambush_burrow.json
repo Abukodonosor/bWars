@@ -30,5 +30,7 @@
       2
     ],
     "blocks_pathing": true
-  }
+  },
+  "description": "Mutation building: turns a Spiderling into a Trapdoor Spider.",
+  "tooltip": "Ambush units that punish ranged attackers."
 }

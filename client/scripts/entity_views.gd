@@ -130,9 +130,12 @@ func sync(alpha: float, selected: Array[int]) -> void:
 		root.visible = not e.hidden
 		if _selected.has(e.id) and not e.hidden:
 			_ring(v, root.position)
+		if e.id == hovered and not e.hidden:
+			_ring(v, root.position, hover_color)
+		elif not highlight_ids.is_empty() and highlight_ids.has(e.id):
+			_ring(v, root.position, highlight_color)
 		if e.kind == Entity.Kind.RESOURCE:
-			var s := 0.45 + 0.55 * clampf(e.resource_amount / 1500.0, 0.0, 1.0)
-			(v["model"] as Node3D).scale = Vector3(s, s, s)
+			_show_depletion(e, v)
 		elif e.kind == Entity.Kind.BUILDING:
 			_sync_building(e, v["model"])
 	for id: int in _views.keys():
@@ -253,8 +256,17 @@ func _draw_statues() -> void:
 
 # --- selection rings (batched) ---
 
-func _ring(v: Dictionary, at: Vector3) -> void:
-	var color: Color = v["ring_color"]
+## Hovered entity (game.gd) and its highlight colour: drawn as one more
+## batched ring, green / red / creep-difficulty / resource colour.
+var hovered := -1
+var hover_color := Color.WHITE
+## Entities to ring as valid targets of the armed mode (e.g. mutation
+## buildings while picking where a worker should mutate).
+var highlight_ids: Array[int] = []
+var highlight_color := Color.WHITE
+
+
+func _ring(v: Dictionary, at: Vector3, color: Color = v["ring_color"]) -> void:
 	var mmi: MultiMeshInstance3D = _rings.get(color)
 	if mmi == null:
 		mmi = _make_ring_batch(color)
@@ -469,6 +481,25 @@ static func animated_model(model: Node) -> Node:
 		if c.has_method("die") or c.has_method("strike"):
 			return c
 	return model
+
+
+## Nodes shrink as they are mined; when low, a crystal dims and a food
+## source wilts (droops and flattens), so a glance tells which to replace.
+func _show_depletion(e: Entity, v: Dictionary) -> void:
+	var frac := clampf(float(e.resource_amount) / maxi(maxi(e.resource_max, e.resource_amount), 1), 0.0, 1.0)
+	var s := 0.45 + 0.55 * frac
+	var model: Node3D = v["model"]
+	var low := frac <= 0.25
+	if e.resource_kind == "food" and low:
+		model.scale = Vector3(s * 1.1, s * 0.6, s * 1.1)
+		model.rotation.x = 0.25
+	else:
+		model.scale = Vector3(s, s, s)
+		model.rotation.x = 0.0
+	if v.get("low", false) != low:
+		v["low"] = low
+		for g in model.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).transparency = 0.35 if low and e.resource_kind != "food" else 0.0
 
 
 ## World-space point above the entity for health bars, or null if unknown.

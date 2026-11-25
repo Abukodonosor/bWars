@@ -37,5 +37,6 @@
       "count_per_level": 1
     }
   ],
-  "cooldown_per_level": -15
+  "cooldown_per_level": -15,
+  "tooltip": "Turns a close fight into a win."
 }

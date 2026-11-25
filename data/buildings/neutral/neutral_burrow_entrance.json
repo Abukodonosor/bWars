@@ -23,5 +23,6 @@
       3
     ],
     "blocks_pathing": true
-  }
+  },
+  "tooltip": "Map tunnel: anyone's ground units can use a linked pair."
 }

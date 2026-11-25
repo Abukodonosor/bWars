@@ -41,5 +41,7 @@
     "layer": "ground",
     "can_be_pushed": true,
     "blocks_pathing": false
-  }
+  },
+  "description": "Mutated worker that lobs acid from range; its Acid Arc splashes a small area and strips armor.",
+  "tooltip": "Good against buildings and clumped melee; fragile, keep Soldiers in front of it."
 }

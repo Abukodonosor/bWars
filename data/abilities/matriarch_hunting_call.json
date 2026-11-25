@@ -14,5 +14,6 @@
       "mul": 1.1,
       "affects": "ally"
     }
-  ]
+  ],
+  "tooltip": "Pick for a bigger army."
 }
