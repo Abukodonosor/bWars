@@ -32,6 +32,8 @@ const DEFAULT_SPEED := 3.0
 const DEFAULT_UNIT_RADIUS := 0.5
 const DEFAULT_BUILDING_RADIUS := 2.0
 const DEFAULT_BUILD_TIME := 10.0
+## Build slots around a site (the sim places workers on 8 compass points).
+const MAX_BUILD_WORKERS := 8
 const DEFAULT_GATHER_AMOUNT := 5
 const DEFAULT_GATHER_TIME := 1.0
 const DEFAULT_FLIGHT_HEIGHT := 2.5
@@ -529,7 +531,14 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 	b.supply = int(_num(d, "supply", 0.0, path, data))
 	b.tier = int(_num(d, "tier", 1.0, path, data))
 	b.cost = _cost(d.get("cost", {}), path, data)
-	if d.has("build_time"):
+	var build: Variant = d.get("build")
+	if build is Dictionary:
+		b.build_ticks = Fixed.seconds_to_ticks(_num(build, "time", DEFAULT_BUILD_TIME, path, data))
+		b.workers_required = clampi(int(_num(build, "workers_required", 1.0, path, data)), 1, MAX_BUILD_WORKERS)
+		b.workers_max = clampi(int(_num(build, "workers_max", b.workers_required, path, data)), b.workers_required, MAX_BUILD_WORKERS)
+		b.build_speedup = int(_num(build, "speedup", 0.0, path, data))
+		b.cancel_refund = mini(100, int(_num(build, "cancel_refund", 75.0, path, data)))
+	elif d.has("build_time"):
 		b.build_ticks = Fixed.seconds_to_ticks(_num(d, "build_time", 0.0, path, data))
 	b.requires = _str_list(d.get("requires", []))
 	b.produces = _str_list(d.get("produces", []))
@@ -541,6 +550,20 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 	b.radius = Fixed.from_float(_num(d, "radius", DEFAULT_BUILDING_RADIUS, path, data))
 	b.tags = _str_list(d.get("tags", []))
 	b.armor_type = _enum(d, "armor_type", "structure", GameData.ARMOR_TYPES, path, data)
+	b.role = _enum(d, "role", "", GameData.BUILDING_ROLES, path, data)
+	var attack: Variant = d.get("attack")
+	if attack is Dictionary:
+		var wpn := GameData.UnitDef.new()
+		wpn.id = id
+		wpn.name = b.name
+		wpn.faction = b.faction
+		wpn.hp = b.hp
+		wpn.armor_type = b.armor_type
+		wpn.tags = b.tags
+		_load_attack(wpn, attack, path, data)
+		# A tower notices exactly what it can shoot (edge to edge).
+		wpn.acquire_range = wpn.attack_range + b.radius
+		b.weapon = wpn
 	data.buildings[id] = b
 
 

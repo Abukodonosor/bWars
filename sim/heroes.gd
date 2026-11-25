@@ -135,6 +135,9 @@ class HeroStats:
 
 func stats(e: Entity) -> HeroStats:
 	var st := HeroStats.new()
+	# Towers and traps attack too (combat.gd) but are never heroes: no bonuses.
+	if not e.is_unit():
+		return st
 	var ud: GameData.UnitDef = world.data.units[e.type_id]
 	st.max_hp = ud.hp
 	st.max_mana = ud.mana

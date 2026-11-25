@@ -99,7 +99,7 @@ func _run() -> void:
 	Engine.time_scale = SPEED
 	await d.wait_until(func() -> bool: return w.players[0]["minerals"] >= 100, 120.0)
 	Engine.time_scale = 1.0
-	milestone(await _build("ant_fungus_garden", hive_p + Vector3(-7, 0, 5)), "worker sent to build a Fungus Garden")
+	milestone(await _build("ant_house", hive_p + Vector3(-7, 0, 5)), "worker sent to build a Fungus Garden")
 	await d.screenshot("play_02_house_placed")
 
 	# --- Chitin Forge ---
@@ -108,14 +108,14 @@ func _run() -> void:
 	await d.wait_until(func() -> bool: return w.players[0]["minerals"] < 100, 30.0)
 	await d.wait_until(func() -> bool: return w.players[0]["minerals"] >= 140, 120.0)
 	Engine.time_scale = 1.0
-	_trace_builder("ant_fungus_garden")
+	_trace_builder("ant_house")
 	milestone(await _build("ant_chitin_forge", hive_p + Vector3(7, 0, 6)), "worker sent to build a Chitin Forge")
 	Engine.time_scale = SPEED
 	var forge_done := await d.wait_until(func() -> bool:
 		var f: Entity = d.first_of(0, Entity.Kind.BUILDING, "ant_chitin_forge")
 		return f != null and not f.constructing, 120.0)
 	var house_done := await d.wait_until(func() -> bool:
-		var h: Entity = d.first_of(0, Entity.Kind.BUILDING, "ant_fungus_garden")
+		var h: Entity = d.first_of(0, Entity.Kind.BUILDING, "ant_house")
 		return h != null and not h.constructing, 60.0)
 	Engine.time_scale = 1.0
 	milestone(house_done, "Fungus Garden finished (supply cap %d)" % w.supply_cap(0))

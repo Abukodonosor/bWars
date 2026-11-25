@@ -3,6 +3,7 @@
   "name": "Burrow Entrance",
   "description": "Neutral tunnel mouth. Linked pairs let any ground unit travel between them.",
   "faction": "neutral",
+  "role": "utility",
   "hp": 800,
   "armor": 5,
   "radius": 1.5,

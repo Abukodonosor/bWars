@@ -59,12 +59,12 @@ const BUILDINGS := {
 	"ant_chitin_forge": ["ant", 0.9], "ant_royal_altar": ["ant", 0.85],
 	"ant_venom_nest": ["ant", 0.85], "red_ember_nest": ["ant", 0.85],
 	"yellow_tunnel_network": ["ant", 0.85], "yellow_tunnel_mouth": ["ant", 0.85],
-	"ant_fungus_garden": ["ant", 0.85], "ant_feeder": ["ant", 0.85],
-	"ant_evolution_tower": ["ant", 0.9],
+	"ant_house": ["ant", 0.85], "ant_feeder": ["ant", 0.85],
+	"ant_upgrade_spire": ["ant", 0.9],
 	"spider_ambush_burrow": ["spider", 0.85], "spider_brood_throne": ["spider", 0.9],
 	"spider_shrine": ["spider", 0.85], "spider_silk_loom": ["spider", 0.9],
-	"spider_venom_den": ["spider", 0.85], "spider_cocoon_larder": ["spider", 0.85],
-	"spider_feeder": ["spider", 0.85], "spider_evolution_tower": ["spider", 0.9],
+	"spider_venom_den": ["spider", 0.85], "spider_house": ["spider", 0.85],
+	"spider_feeder": ["spider", 0.85], "spider_upgrade_spire": ["spider", 0.9],
 	# Neutral map tunnel (radius 1.5): untinted, belongs to nobody.
 	"neutral_burrow_entrance": ["neutral", 1.5],
 }

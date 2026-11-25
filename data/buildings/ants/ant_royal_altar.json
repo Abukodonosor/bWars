@@ -2,6 +2,7 @@
   "id": "ant_royal_altar",
   "name": "Royal Altar",
   "faction": "ants",
+  "role": "utility",
   "tier": 1,
   "hp": 800,
   "armor": 3,
@@ -9,7 +10,12 @@
     "food": 0,
     "minerals": 180
   },
-  "build_time": 50,
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 50,
+    "speedup": 35
+  },
   "produces": [
     "hero_queen_ant"
   ],

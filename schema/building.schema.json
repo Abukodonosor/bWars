@@ -9,6 +9,10 @@
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },
     "faction": { "$ref": "common.schema.json#/$defs/id" },
+    "role": {
+      "description": "What the building is for (docs/BUILDINGS.md): base = town hall, supply = raises the supply cap, economy = income/drop-off, mutation = workers/units mutate inside, upgrade = tech gate and research, defense = fights in place, utility = heroes, tunnels and other services.",
+      "enum": ["base", "supply", "economy", "mutation", "upgrade", "defense", "utility"]
+    },
     "name": { "$ref": "common.schema.json#/$defs/text" },
     "description": { "$ref": "common.schema.json#/$defs/text" },
     "tier": { "$ref": "common.schema.json#/$defs/tier" },
@@ -16,7 +20,42 @@
     "armor": { "$ref": "common.schema.json#/$defs/non_negative_number" },
     "armor_type": { "$ref": "common.schema.json#/$defs/armor_type" },
     "cost": { "$ref": "common.schema.json#/$defs/cost" },
-    "build_time": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "build_time": {
+      "description": "Legacy: seconds to build with one worker. Prefer build.time; do not set both.",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
+    "build": {
+      "description": "Cooperative construction. Construction only progresses while at least workers_required workers are building; each extra worker up to workers_max speeds it up with diminishing returns (the k-th extra worker adds speedup/k percent). No build block and no build_time = cannot be built by workers (map structures).",
+      "type": "object",
+      "required": ["workers_required", "time"],
+      "additionalProperties": false,
+      "properties": {
+        "workers_required": {
+          "description": "Workers that must be on site before construction progresses.",
+          "type": "integer", "minimum": 1, "maximum": 8
+        },
+        "workers_max": {
+          "description": "Most workers that can build at once (default workers_required). At least workers_required.",
+          "type": "integer", "minimum": 1, "maximum": 8
+        },
+        "time": {
+          "description": "Seconds to build with exactly workers_required workers.",
+          "$ref": "common.schema.json#/$defs/positive_number"
+        },
+        "speedup": {
+          "description": "Percent the first extra worker adds to the build rate (the k-th adds speedup/k). Default 0.",
+          "$ref": "common.schema.json#/$defs/percent"
+        },
+        "cancel_refund": {
+          "description": "Percent of the cost returned when an unfinished building is cancelled. Default 75 (WC3).",
+          "type": "integer", "minimum": 0, "maximum": 100
+        }
+      }
+    },
+    "attack": {
+      "description": "Defensive buildings (towers, traps): fights in place once finished, never moves. Same fields and rules as a unit attack; sight equals range.",
+      "$ref": "common.schema.json#/$defs/attack"
+    },
     "tunnel": {
       "description": "Present = this building is a tunnel entrance. Linking (tunnel_id, linked_to) is runtime/map state, not data.",
       "type": "object",
