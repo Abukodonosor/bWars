@@ -34,6 +34,8 @@ const MapData = preload("res://sim/map_data.gd")
 const MapSetup = preload("res://sim/map_setup.gd")
 const Settings = preload("res://scripts/settings.gd")
 const ResourceInfo = preload("res://scripts/resource_info.gd")
+const HoverFeedback = preload("res://scripts/hover_feedback.gd")
+const HoverInfo = preload("res://scripts/hover_info.gd")
 const MinimapTerrain = preload("res://editor/map/minimap.gd")
 # Map rendering, sandbox setup and the placeholder AI come from the editor
 # (Agent E) so the editor's playtest and the game stay identical. The AI is
@@ -114,6 +116,11 @@ var _dragging := false
 var _settings: RefCounted
 ## Node id -> resource kind, for the depletion notice once a node is gone.
 var _node_kinds := {}
+## Hover ring, plate, context cursor, Shift details and range rings.
+var hover: Node3D
+## Map creep camp level per creep entity id.
+var _creep_levels := {}
+var _hovered: Entity = null
 var _last_hover_pos := Vector2(-1, -1)
 ## Last pointer position from motion events (also right under --headless,
 ## where the viewport has no OS pointer to ask).
@@ -171,6 +178,13 @@ func _ready() -> void:
 	for e in world.entities():
 		if e.kind == Entity.Kind.RESOURCE:
 			_node_kinds[e.id] = e.resource_kind
+	hover = HoverFeedback.new()
+	hover.name = "HoverFeedback"
+	hover.world = world
+	hover.views = views
+	hover.local_player = LOCAL_PLAYER
+	hover.creep_levels = _creep_levels
+	add_child(hover)
 	_settings = Settings.load_settings()
 	camera_rig.apply_settings(_settings)
 	hud.setup(world, LOCAL_PLAYER, views, camera_rig)
@@ -263,6 +277,12 @@ func _setup_map_match(data: GameData, path: String) -> String:
 	for e: String in res["errors"]:
 		push_warning("map: %s" % e)
 	_link_map_tunnels(res["entity_ids"])
+	var camp_level := {}
+	for c in map.creep_camps:
+		camp_level[c["id"]] = int(c.get("level", 1))
+	for u in map.units:
+		if u.has("camp") and res["entity_ids"].has(u["id"]):
+			_creep_levels[int(res["entity_ids"][u["id"]])] = camp_level.get(u["camp"], 1)
 	if bool(opts["sandbox"]):
 		Playtest.add_sandbox_buildings(world, map, factions)
 	var size := map.world_size()
@@ -345,7 +365,14 @@ func _process(delta: float) -> void:
 		_update_drag_rect(get_viewport().get_mouse_position())
 	views.sync(_accumulator / tick_seconds, selection.ids)
 	_update_hover()
-	order_lines.selected = selection.ids
+	# Shift over an own unit shows its orders as if it were selected.
+	if hover.shift and hover.kind == HoverInfo.Kind.FRIENDLY and _hovered != null and _hovered.is_unit() \
+			and not selection.ids.has(_hovered.id):
+		var with_hovered: Array[int] = selection.ids.duplicate()
+		with_hovered.append(_hovered.id)
+		order_lines.selected = with_hovered
+	else:
+		order_lines.selected = selection.ids
 	if not placing.is_empty():
 		_update_ghost(get_viewport().get_mouse_position())
 
@@ -479,12 +506,28 @@ func _step_sim() -> void:
 ## Entity under the cursor for resource tooltips (re-picked when it moves).
 func _update_hover() -> void:
 	var p := _pointer
-	if p == _last_hover_pos and Engine.get_process_frames() % 10 != 0:
-		return
-	_last_hover_pos = p
-	var e: Entity = null if hud.is_over_hud(p) else _entity_at(p)
+	if p != _last_hover_pos or Engine.get_process_frames() % 10 == 0:
+		_last_hover_pos = p
+		_hovered = null if hud.is_over_hud(p) else _entity_at(p)
+	if _hovered != null and not _hovered.alive:
+		_hovered = null
+	var e := _hovered
 	hud.health_bars.hovered = e.id if e != null else -1
 	hud.health_bars.hover_pos = p
+	var units := selection.is_commandable()
+	var workers := false
+	var can_attack := false
+	if units:
+		for id in selection.active_ids():
+			var u := world.get_entity(id)
+			if u == null or not u.is_unit() or u.owner != LOCAL_PLAYER:
+				continue
+			workers = workers or world.data.units[u.type_id].gather_amount > 0
+			can_attack = can_attack or (e != null and world.can_attack(u, e))
+	hover.update(e, Input.is_key_pressed(KEY_SHIFT), units, workers, can_attack, targeting,
+		ability_input.is_active(), not placing.is_empty(), get_process_delta_time())
+	hud.health_bars.hover_color = hover.color
+	hud.health_bars.hover_details = hover.details
 
 
 # --- World input ---
@@ -935,6 +978,7 @@ func _on_node_depleted(id: int) -> void:
 
 func _back_to_menu() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	hover.reset_cursor()
 	if ResourceLoader.exists(MENU_SCENE):
 		get_tree().change_scene_to_file(MENU_SCENE)
 

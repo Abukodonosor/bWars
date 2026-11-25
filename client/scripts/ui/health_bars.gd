@@ -26,6 +26,9 @@ var local_player := 0
 var hovered := -1
 ## Where the cursor is, for the hover tooltip.
 var hover_pos := Vector2.ZERO
+## Hover highlight colour and, while Shift is held, the detail card lines.
+var hover_color := Color.WHITE
+var hover_details := PackedStringArray()
 
 
 func _ready() -> void:
@@ -41,6 +44,12 @@ func _draw() -> void:
 	if world == null or camera == null:
 		return
 	var show_all := Input.is_key_pressed(KEY_ALT)
+	if hovered >= 0:
+		var he := world.get_entity(hovered)
+		if he != null and he.kind != Entity.Kind.RESOURCE and not he.hidden:
+			_draw_plate(he)
+	if not hover_details.is_empty():
+		_draw_card(hover_details)
 	for e in world.entities():
 		if e.kind == Entity.Kind.RESOURCE:
 			if not e.hidden and (show_all or selected.has(e.id) or hovered == e.id):
@@ -126,6 +135,37 @@ static func crew_text(w: World, e: Entity) -> Dictionary:
 	if e.build_active < assigned:
 		text = "%d workers assigned (%d at work)" % [assigned, e.build_active]
 	return {"text": text, "short": false, "assigned": assigned, "required": need}
+
+
+## Floating name plate over the hovered unit or building: name in the
+## hover colour and a slim HP bar, above its normal bars.
+func _draw_plate(e: Entity) -> void:
+	var anchor: Variant = views.bar_anchor(e.id)
+	if anchor == null or camera.is_position_behind(anchor):
+		return
+	var p := camera.unproject_position(anchor) + Vector2(0, -30)
+	var font := get_theme_default_font()
+	var name: String = world.data.units[e.type_id].name if e.is_unit() else world.data.buildings[e.type_id].name
+	draw_string_outline(font, p + Vector2(-90, 0), name, HORIZONTAL_ALIGNMENT_CENTER, 180, 13, 4, Color.BLACK)
+	draw_string(font, p + Vector2(-90, 0), name, HORIZONTAL_ALIGNMENT_CENTER, 180, 13, hover_color)
+	var frac := float(e.hp) / maxi(world.max_hp(e), 1)
+	_bar(p + Vector2(0, 4), 60.0, frac, _hp_color(frac))
+
+
+## Shift detail card by the cursor.
+func _draw_card(lines: PackedStringArray) -> void:
+	var font := get_theme_default_font()
+	var w := 0.0
+	for l in lines:
+		w = maxf(w, font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x)
+	var box := Rect2(hover_pos + Vector2(20, 20), Vector2(w + 16, lines.size() * 17 + 10))
+	box.position.x = minf(box.position.x, size.x - box.size.x - 4)
+	box.position.y = minf(box.position.y, size.y - box.size.y - 260)
+	draw_rect(box, Color(0.06, 0.04, 0.02, 0.93))
+	draw_rect(box, hover_color, false, 1.5)
+	for k in lines.size():
+		draw_string(font, box.position + Vector2(8, 20 + k * 17), lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 13,
+			hover_color if k == 0 else Color("f2dcae"))
 
 
 ## Remaining-amount bar and number above a node; plus a tooltip by the

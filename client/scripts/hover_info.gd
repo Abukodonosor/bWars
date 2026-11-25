@@ -164,3 +164,19 @@ static func ranges(world: World, e: Entity) -> Vector2:
 	var reach := Fixed.to_float(ad.attack_range + e.radius) if ad.attack_damage > 0 else 0.0
 	var sight := Fixed.to_float(ad.acquire_range) if "acquire_range" in ad else 0.0
 	return Vector2(reach, sight)
+
+
+## Longest reach of a healing ability (world units), or 0: Shift shows it
+## for own healers.
+static func heal_range(world: World, e: Entity) -> float:
+	if e == null or not e.is_unit():
+		return 0.0
+	var best := 0
+	for ab in world.abilities.abilities_of(e):
+		var a: GameData.AbilityDef = world.data.abilities.get(ab)
+		if a == null:
+			continue
+		for f in a.effects:
+			if f.type == "heal":
+				best = maxi(best, a.range + e.radius)
+	return Fixed.to_float(best)
