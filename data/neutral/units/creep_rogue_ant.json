@@ -1,0 +1,52 @@
+{
+  "id": "creep_rogue_ant",
+  "name": "Rogue Ant",
+  "faction": "neutral",
+  "description": "Ants without a queen, defending a wild mound.",
+  "tier": 1,
+  "level": 2,
+  "xp": 30,
+  "hp": 260,
+  "armor": 1,
+  "armor_type": "medium",
+  "speed": 2.8,
+  "radius": 0.45,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 11,
+    "range": 0.9,
+    "cooldown": 1.2,
+    "windup": 0.35,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "ant",
+    "rogue",
+    "size_small"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "creep": {
+    "size": "small",
+    "bounty": {
+      "food": 5,
+      "minerals": 1
+    },
+    "drops": [
+      {
+        "item": "item_formic_vial",
+        "chance": 6
+      }
+    ]
+  }
+}

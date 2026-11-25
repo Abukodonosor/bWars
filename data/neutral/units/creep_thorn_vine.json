@@ -1,0 +1,56 @@
+{
+  "id": "creep_thorn_vine",
+  "name": "Thorn Vine",
+  "faction": "neutral",
+  "description": "Living bramble that lashes out and holds on.",
+  "tier": 1,
+  "level": 3,
+  "xp": 60,
+  "hp": 340,
+  "armor": 2,
+  "armor_type": "medium",
+  "speed": 0.0,
+  "radius": 0.45,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 14,
+    "range": 1.5,
+    "cooldown": 1.3,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "plant",
+    "wood",
+    "rooted",
+    "size_small"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "creep": {
+    "size": "small",
+    "bounty": {
+      "food": 13,
+      "minerals": 3
+    },
+    "drops": [
+      {
+        "item": "item_thorn_cluster",
+        "chance": 12
+      }
+    ]
+  },
+  "abilities": [
+    "creep_vine_grasp"
+  ]
+}

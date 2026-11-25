@@ -1,0 +1,37 @@
+{
+  "id": "neutral_spider_egg_sacs",
+  "name": "Spider Egg Sacs",
+  "description": "A cluster of silk egg sacs; spiderlings hatch in bursts.",
+  "faction": "neutral",
+  "role": "utility",
+  "hp": 450,
+  "armor": 0,
+  "armor_type": "fortified",
+  "radius": 1.6,
+  "tags": [
+    "spawner"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "blocks_pathing": true,
+    "xp": 60,
+    "bounty": {
+      "food": 30,
+      "minerals": 10
+    },
+    "drops": [
+      {
+        "item": "item_silk_bundle",
+        "chance": 40
+      }
+    ],
+    "spawner": {
+      "unit": "creep_spiderling",
+      "count": 3,
+      "interval": 15,
+      "max_alive": 9
+    }
+  }
+}

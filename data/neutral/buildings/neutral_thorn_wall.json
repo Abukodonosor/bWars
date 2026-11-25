@@ -1,0 +1,20 @@
+{
+  "id": "neutral_thorn_wall",
+  "name": "Thorn Wall",
+  "description": "A hedge of thorns across a gap.",
+  "faction": "neutral",
+  "role": "utility",
+  "hp": 500,
+  "armor": 3,
+  "armor_type": "fortified",
+  "radius": 1.6,
+  "tags": [
+    "destructible"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "blocks_pathing": true
+  }
+}

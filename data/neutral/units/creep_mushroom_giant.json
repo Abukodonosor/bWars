@@ -1,0 +1,59 @@
+{
+  "id": "creep_mushroom_giant",
+  "name": "Mushroom Giant",
+  "faction": "neutral",
+  "description": "Lumbering fungal brute; dies in a cloud of choking spores.",
+  "tier": 2,
+  "level": 6,
+  "xp": 150,
+  "hp": 1200,
+  "armor": 3,
+  "armor_type": "medium",
+  "speed": 1.8,
+  "radius": 0.95,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 32,
+    "range": 1.2,
+    "cooldown": 1.8,
+    "windup": 0.5,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite",
+    "splash_radius": 1.0
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "fungus",
+    "nocturnal",
+    "size_large"
+  ],
+  "supply": 3,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "large",
+    "bounty": {
+      "food": 22,
+      "minerals": 12
+    },
+    "drops": [
+      {
+        "item": "item_spore_sac",
+        "chance": 30
+      },
+      {
+        "item": "item_glow_cap",
+        "chance": 15
+      }
+    ],
+    "death_ability": "creep_spore_burst_large"
+  }
+}

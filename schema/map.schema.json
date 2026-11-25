@@ -95,6 +95,7 @@
           "y": { "$ref": "#/$defs/coord" },
           "facing": { "$ref": "#/$defs/facing" },
           "tunnel_id": { "$ref": "common.schema.json#/$defs/positive_int" },
+          "camp": { "description": "Neutral structures (nests, mounds, caches) can belong to a creep camp: a hit on them alerts the camp and spawners feed it.", "$ref": "#/$defs/object_id" },
           "linked_to": { "$ref": "#/$defs/object_id" }
         }
       }

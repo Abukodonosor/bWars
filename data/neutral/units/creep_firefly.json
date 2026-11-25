@@ -1,0 +1,54 @@
+{
+  "id": "creep_firefly",
+  "name": "Firefly",
+  "faction": "neutral",
+  "description": "Night sentry. Blinks awake at dusk and stings from the dark.",
+  "tier": 1,
+  "level": 2,
+  "xp": 40,
+  "hp": 140,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.6,
+  "radius": 0.3,
+  "sight": 7.0,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 8,
+    "range": 4.0,
+    "cooldown": 1.2,
+    "windup": 0.25,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce",
+    "projectile_speed": 16.0
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "ranged",
+    "nocturnal",
+    "night_guard",
+    "size_tiny"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "tiny",
+    "bounty": {
+      "food": 10,
+      "minerals": 2
+    },
+    "drops": [
+      {
+        "item": "item_glow_cap",
+        "chance": 10
+      }
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "creep_flytrap",
+  "name": "Flytrap",
+  "faction": "neutral",
+  "description": "Rooted snapper. Its jaws clamp shut on whatever wanders in; it closes for the night.",
+  "tier": 1,
+  "level": 3,
+  "xp": 60,
+  "hp": 420,
+  "armor": 2,
+  "armor_type": "medium",
+  "speed": 0.0,
+  "radius": 0.65,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 30,
+    "range": 1.2,
+    "cooldown": 2.2,
+    "windup": 0.5,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "plant",
+    "diurnal",
+    "rooted",
+    "size_medium"
+  ],
+  "supply": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "night",
+  "creep": {
+    "size": "medium",
+    "bounty": {
+      "food": 13,
+      "minerals": 6
+    },
+    "drops": [
+      {
+        "item": "item_nectar_bulb",
+        "chance": 12
+      }
+    ]
+  },
+  "abilities": [
+    "creep_flytrap_snap"
+  ]
+}

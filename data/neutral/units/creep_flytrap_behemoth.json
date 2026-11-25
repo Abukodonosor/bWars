@@ -1,0 +1,64 @@
+{
+  "id": "creep_flytrap_behemoth",
+  "name": "Venus Flytrap Behemoth",
+  "faction": "neutral",
+  "description": "Boss. A flytrap the size of a hive. Drags whole squads into its jaws.",
+  "tier": 3,
+  "level": 10,
+  "xp": 340,
+  "hp": 4000,
+  "armor": 6,
+  "armor_type": "armored",
+  "speed": 0.0,
+  "radius": 1.5,
+  "sight": 8.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 90,
+    "range": 1.5,
+    "cooldown": 2.4,
+    "windup": 0.6,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite",
+    "splash_radius": 1.5
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "plant",
+    "diurnal",
+    "rooted",
+    "nature_guardian",
+    "size_huge"
+  ],
+  "supply": 6,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "night",
+  "creep": {
+    "size": "huge",
+    "bounty": {
+      "food": 34,
+      "minerals": 20
+    },
+    "drops": [
+      {
+        "item": "item_behemoth_heart",
+        "chance": 100
+      },
+      {
+        "item": "item_amber_relic",
+        "chance": 30
+      }
+    ]
+  },
+  "abilities": [
+    "creep_behemoth_snap",
+    "creep_behemoth_lure"
+  ]
+}

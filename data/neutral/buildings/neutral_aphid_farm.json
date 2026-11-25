@@ -1,0 +1,29 @@
+{
+  "id": "neutral_aphid_farm",
+  "name": "Wild Aphid Farm",
+  "description": "A stem crawling with aphids. Breaking it pays a lot of food; aphids keep spawning until then.",
+  "faction": "neutral",
+  "role": "utility",
+  "hp": 800,
+  "armor": 2,
+  "armor_type": "fortified",
+  "radius": 2.0,
+  "tags": [
+    "destructible"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "blocks_pathing": false,
+    "bounty": {
+      "food": 400
+    },
+    "spawner": {
+      "unit": "creep_aphid",
+      "count": 1,
+      "interval": 30,
+      "max_alive": 4
+    }
+  }
+}

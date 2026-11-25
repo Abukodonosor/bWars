@@ -1,0 +1,26 @@
+{
+  "id": "neutral_boulder",
+  "name": "Boulder",
+  "description": "A pebble the size of a hive. Very hard to break.",
+  "faction": "neutral",
+  "role": "utility",
+  "hp": 1400,
+  "armor": 8,
+  "armor_type": "fortified",
+  "radius": 2.0,
+  "tags": [
+    "destructible"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "blocks_pathing": true,
+    "drops": [
+      {
+        "item": "item_glow_crystal",
+        "chance": 10
+      }
+    ]
+  }
+}

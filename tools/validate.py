@@ -422,6 +422,8 @@ class CrossRefChecker:
             radius = ent.obj.get("radius", 0.5)
             if not lo <= radius <= hi:
                 self.error(ent, f"radius: {radius} does not fit creep size {creep['size']!r} ({lo}..{hi})")
+            if "death_ability" in creep:
+                self.ref(ent, "creep.death_ability", "ability", creep["death_ability"])
             items = [d["item"] for d in creep.get("drops", [])]
             if len(items) != len(set(items)):
                 self.error(ent, "creep.drops: each item may appear once")
@@ -433,12 +435,24 @@ class CrossRefChecker:
             unit = self.ref(ent, "units", "unit", uid)
             if unit and unit.obj.get("faction") != NEUTRAL_FACTION:
                 self.error(ent, f"units: {uid!r} is not a neutral unit")
+        for bid in ent.obj.get("structures", []):
+            b = self.ref(ent, "structures", "building", bid)
+            if b and "destructible" not in b.obj:
+                self.error(ent, f"structures: {bid!r} has no destructible block")
         guard, leash = ent.obj.get("guard_radius"), ent.obj.get("leash_radius")
         if guard is not None and leash is not None and leash < guard:
             self.error(ent, "leash_radius: must be at least guard_radius")
 
     def check_building(self, ent: Entity) -> None:
         self.faction(ent)
+        dest = ent.obj.get("destructible")
+        if dest is not None:
+            if ent.obj["faction"] != NEUTRAL_FACTION:
+                self.error(ent, "destructible: only neutral buildings can be destructible")
+            if "invulnerable" in ent.obj.get("tags", []):
+                self.error(ent, "destructible: cannot also be invulnerable")
+            if "spawner" in dest:
+                self.ref(ent, "destructible.spawner.unit", "unit", dest["spawner"]["unit"])
         merc = ent.obj.get("mercenary")
         if merc is not None:
             if ent.obj["faction"] != NEUTRAL_FACTION:

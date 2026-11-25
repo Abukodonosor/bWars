@@ -1,0 +1,41 @@
+{
+  "id": "neutral_hornet_hive",
+  "name": "Hornet Hive",
+  "description": "A hornet fortress. Hornets keep coming until it falls.",
+  "faction": "neutral",
+  "role": "utility",
+  "hp": 2400,
+  "armor": 6,
+  "armor_type": "fortified",
+  "radius": 2.2,
+  "tags": [
+    "spawner"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "blocks_pathing": true,
+    "xp": 250,
+    "bounty": {
+      "food": 120,
+      "minerals": 80
+    },
+    "drops": [
+      {
+        "item": "item_royal_jelly",
+        "chance": 60
+      },
+      {
+        "item": "item_hive_wax",
+        "chance": 40
+      }
+    ],
+    "spawner": {
+      "unit": "creep_hornet",
+      "count": 1,
+      "interval": 30,
+      "max_alive": 3
+    }
+  }
+}

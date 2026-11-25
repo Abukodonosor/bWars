@@ -1,0 +1,31 @@
+{
+  "id": "neutral_ant_mound",
+  "name": "Rogue Ant Mound",
+  "description": "A queenless mound; rogue ants keep pouring out.",
+  "faction": "neutral",
+  "role": "utility",
+  "hp": 1500,
+  "armor": 4,
+  "armor_type": "fortified",
+  "radius": 2.2,
+  "tags": [
+    "spawner"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "blocks_pathing": true,
+    "xp": 100,
+    "bounty": {
+      "food": 50,
+      "minerals": 40
+    },
+    "spawner": {
+      "unit": "creep_rogue_ant",
+      "count": 2,
+      "interval": 25,
+      "max_alive": 6
+    }
+  }
+}

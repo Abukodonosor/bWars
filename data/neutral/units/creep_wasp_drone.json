@@ -1,0 +1,46 @@
+{
+  "id": "creep_wasp_drone",
+  "name": "Wasp Drone",
+  "faction": "neutral",
+  "description": "Spawned by wasp nests and the Queen Wasp. Weak alone, endless in numbers.",
+  "tier": 1,
+  "level": 1,
+  "xp": 10,
+  "hp": 140,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.6,
+  "radius": 0.3,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 8,
+    "range": 0.6,
+    "cooldown": 1.1,
+    "windup": 0.25,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "poison"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "summoned_creep",
+    "diurnal",
+    "size_tiny"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "creep": {
+    "size": "tiny",
+    "bounty": {
+      "food": 2
+    },
+    "drops": []
+  }
+}

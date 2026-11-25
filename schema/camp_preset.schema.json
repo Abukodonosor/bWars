@@ -18,6 +18,12 @@
       "maxItems": 8,
       "items": { "$ref": "common.schema.json#/$defs/id" }
     },
+    "structures": {
+      "description": "Neutral buildings with a destructible block placed in the camp (nests, mounds, caches). Spawners send their spawns into this camp.",
+      "type": "array",
+      "maxItems": 4,
+      "items": { "$ref": "common.schema.json#/$defs/id" }
+    },
     "guard_radius": { "description": "Aggro radius override (default by difficulty).", "$ref": "common.schema.json#/$defs/positive_number" },
     "leash_radius": { "$ref": "common.schema.json#/$defs/positive_number" },
     "respawn": { "description": "Seconds; 0 = never.", "$ref": "common.schema.json#/$defs/non_negative_number" }

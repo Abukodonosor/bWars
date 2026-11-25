@@ -1,0 +1,56 @@
+{
+  "id": "creep_bog_slime",
+  "name": "Bog Slime",
+  "faction": "neutral",
+  "description": "A quivering blob of swamp ooze. Sticky.",
+  "tier": 1,
+  "level": 2,
+  "xp": 40,
+  "hp": 280,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 1.6,
+  "radius": 0.45,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 8,
+    "range": 0.7,
+    "cooldown": 1.2,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "acid"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "swamp",
+    "nocturnal",
+    "size_small"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "small",
+    "bounty": {
+      "food": 10,
+      "minerals": 2
+    },
+    "drops": [
+      {
+        "item": "item_bog_jelly",
+        "chance": 12
+      }
+    ]
+  },
+  "abilities": [
+    "creep_sticky_dew"
+  ]
+}

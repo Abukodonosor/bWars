@@ -1,0 +1,20 @@
+{
+  "id": "creep_call_drones",
+  "name": "Call Drones",
+  "description": "Boss autocast while fighting: three Wasp Drones join her for 30 s.",
+  "kind": "target",
+  "target": "self",
+  "radius": 8.0,
+  "cooldown": 12,
+  "autocast": true,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "creep_wasp_drone",
+      "count": 3,
+      "duration": 30
+    }
+  ]
+}

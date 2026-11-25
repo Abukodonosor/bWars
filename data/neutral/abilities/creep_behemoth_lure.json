@@ -1,0 +1,24 @@
+{
+  "id": "creep_behemoth_lure",
+  "name": "Devouring Lure",
+  "description": "Boss autocast: drags every enemy within 7 up to 4 toward its jaws.",
+  "kind": "target",
+  "target": "self",
+  "radius": 7.0,
+  "cooldown": 10,
+  "autocast": true,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "knockback",
+      "distance": -4.0,
+      "affects": "enemy"
+    },
+    {
+      "type": "damage",
+      "amount": 30,
+      "affects": "enemy"
+    }
+  ]
+}

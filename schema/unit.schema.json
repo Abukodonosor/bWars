@@ -66,6 +66,10 @@
           "description": "Resources the killer's owner gets, e.g. {\"food\": 10, \"minerals\": 4}.",
           "$ref": "common.schema.json#/$defs/cost"
         },
+        "death_ability": {
+          "description": "Ability whose effects fire at the creep's position when it dies (e.g. a puffball's spore cloud). Use a kind target / target self ability with a radius.",
+          "$ref": "common.schema.json#/$defs/id"
+        },
         "drops": {
           "description": "Each entry rolls independently on death (seeded sim RNG); a hit drops a pickup a hero can collect.",
           "type": "array",

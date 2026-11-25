@@ -1,0 +1,17 @@
+{
+  "id": "creep_behemoth_snap",
+  "name": "Crushing Snap",
+  "description": "Boss passive: every bite stuns for 1 s.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stun",
+      "duration": 1.0,
+      "affects": "enemy"
+    }
+  ]
+}

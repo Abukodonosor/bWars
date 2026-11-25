@@ -1,0 +1,53 @@
+{
+  "id": "creep_thorn_bush",
+  "name": "Thorn Bush",
+  "faction": "neutral",
+  "description": "Flicks spines at anything in reach, day and night.",
+  "tier": 1,
+  "level": 2,
+  "xp": 40,
+  "hp": 300,
+  "armor": 3,
+  "armor_type": "armored",
+  "speed": 0.0,
+  "radius": 0.45,
+  "sight": 7.0,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 10,
+    "range": 4.5,
+    "cooldown": 1.6,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce",
+    "projectile_speed": 16.0
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "ranged",
+    "plant",
+    "rooted",
+    "size_small"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "creep": {
+    "size": "small",
+    "bounty": {
+      "food": 10,
+      "minerals": 2
+    },
+    "drops": [
+      {
+        "item": "item_thorn_cluster",
+        "chance": 10
+      }
+    ]
+  }
+}

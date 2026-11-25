@@ -1,0 +1,19 @@
+{
+  "id": "creep_sticky_dew",
+  "name": "Sticky",
+  "description": "Creep passive: hits glue the target, slowing it by 50% for 2 s.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.5,
+      "duration": 2,
+      "affects": "enemy"
+    }
+  ]
+}

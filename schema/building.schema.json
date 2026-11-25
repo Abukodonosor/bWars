@@ -72,6 +72,43 @@
         }
       }
     },
+    "destructible": {
+      "description": "Neutral obstacle, cache or spawner structure (docs/NEUTRALS.md). Player units only attack it on an explicit order unless it is tagged spawner. Its death pays bounty and xp to the killer's owner and heroes, rolls drops, and may respawn.",
+      "type": "object",
+      "required": ["blocks_pathing"],
+      "additionalProperties": false,
+      "properties": {
+        "blocks_pathing": { "description": "Ground units steer around its footprint (logs, walls, webs); false = they walk over it (caches).", "type": "boolean" },
+        "respawn": { "description": "Seconds after destruction before it regrows (0 or absent = never). Waits while a unit stands on it.", "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "xp": { "description": "Hero XP shared by the killer's heroes in XP range.", "$ref": "common.schema.json#/$defs/non_negative_int" },
+        "bounty": { "$ref": "common.schema.json#/$defs/cost" },
+        "drops": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "required": ["item", "chance"],
+            "additionalProperties": false,
+            "properties": {
+              "item": { "$ref": "common.schema.json#/$defs/id" },
+              "chance": { "description": "Percent.", "type": "integer", "minimum": 1, "maximum": 100 }
+            }
+          }
+        },
+        "spawner": {
+          "description": "Spawns count units every interval seconds while fewer than max_alive of its spawns live; they join the structure's camp. Stops when destroyed.",
+          "type": "object",
+          "required": ["unit", "count", "interval", "max_alive"],
+          "additionalProperties": false,
+          "properties": {
+            "unit": { "$ref": "common.schema.json#/$defs/id" },
+            "count": { "type": "integer", "minimum": 1, "maximum": 10 },
+            "interval": { "$ref": "common.schema.json#/$defs/positive_number" },
+            "max_alive": { "type": "integer", "minimum": 1, "maximum": 30 }
+          }
+        }
+      }
+    },
     "mercenary": {
       "description": "Neutral mercenary camp: any player with a unit within hire_radius may hire from offers (TRAIN command on this building). Each offer has a stock that refills one unit every restock seconds.",
       "type": "object",

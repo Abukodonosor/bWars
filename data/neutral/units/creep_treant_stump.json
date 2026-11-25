@@ -1,0 +1,61 @@
+{
+  "id": "creep_treant_stump",
+  "name": "Ancient Stump Guardian",
+  "faction": "neutral",
+  "description": "Living wood older than the meadow. Barely moves; roots anything it hits.",
+  "tier": 3,
+  "level": 8,
+  "xp": 235,
+  "hp": 2400,
+  "armor": 7,
+  "armor_type": "armored",
+  "speed": 1.0,
+  "radius": 1.4,
+  "sight": 8.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 50,
+    "range": 1.4,
+    "cooldown": 2.0,
+    "windup": 0.5,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin",
+    "splash_radius": 1.4
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "wood",
+    "nature_guardian",
+    "size_huge"
+  ],
+  "supply": 5,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "creep": {
+    "size": "huge",
+    "bounty": {
+      "food": 28,
+      "minerals": 16
+    },
+    "drops": [
+      {
+        "item": "item_heartwood",
+        "chance": 40
+      },
+      {
+        "item": "item_amber_relic",
+        "chance": 15
+      }
+    ]
+  },
+  "abilities": [
+    "creep_thick_carapace",
+    "creep_vine_grasp"
+  ]
+}

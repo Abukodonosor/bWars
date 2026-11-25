@@ -1,0 +1,19 @@
+{
+  "id": "creep_spore_burst_large",
+  "name": "Choking Spores",
+  "description": "On death: a big poison cloud, 15 damage per second for 5 s to enemies within 4.5.",
+  "kind": "target",
+  "target": "self",
+  "radius": 4.5,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 15,
+      "duration": 5,
+      "affects": "enemy"
+    }
+  ]
+}

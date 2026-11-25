@@ -1,0 +1,17 @@
+{
+  "id": "creep_vine_grasp",
+  "name": "Vine Grasp",
+  "description": "Creep passive: hits root the target in place for 1 s.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "root",
+      "duration": 1.0,
+      "affects": "enemy"
+    }
+  ]
+}

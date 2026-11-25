@@ -1,0 +1,17 @@
+{
+  "id": "creep_flytrap_snap",
+  "name": "Snap",
+  "description": "Plant passive: the jaws snap shut, stunning the victim for 0.6 s.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stun",
+      "duration": 0.6,
+      "affects": "enemy"
+    }
+  ]
+}

@@ -150,6 +150,8 @@ def _check_refs(doc: dict, data: DataIndex) -> list[str]:
             errors.append(f"$.buildings[{i}]: unknown building id {b['building']!r}")
         elif "tunnel_id" in b and "tunnel" not in building:
             errors.append(f"$.buildings[{i}]: {b['building']!r} is not a tunnel entrance (no tunnel object)")
+        elif "camp" in b and (b["owner"] != NEUTRAL or b["camp"] not in {c["id"] for c in doc.get("creep_camps", [])}):
+            errors.append(f"$.buildings[{i}]: camp {b['camp']} must be an existing camp and the building neutral")
         elif "mercenary" in building and b["owner"] != NEUTRAL:
             errors.append(f"$.buildings[{i}]: mercenary camp {b['building']!r} must be neutral (owner -1)")
     for s in doc.get("start_locations", []):

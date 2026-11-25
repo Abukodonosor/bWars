@@ -1,0 +1,31 @@
+{
+  "id": "neutral_termite_mound",
+  "name": "Termite Mound",
+  "description": "Rock-hard clay tower. Rich in minerals once broken.",
+  "faction": "neutral",
+  "role": "utility",
+  "hp": 2800,
+  "armor": 9,
+  "armor_type": "fortified",
+  "radius": 2.4,
+  "tags": [
+    "spawner"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "blocks_pathing": true,
+    "xp": 150,
+    "bounty": {
+      "food": 40,
+      "minerals": 200
+    },
+    "spawner": {
+      "unit": "creep_termite_soldier",
+      "count": 1,
+      "interval": 20,
+      "max_alive": 4
+    }
+  }
+}

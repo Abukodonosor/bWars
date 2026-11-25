@@ -1,0 +1,19 @@
+{
+  "id": "creep_spore_burst",
+  "name": "Spore Burst",
+  "description": "On death: a poison cloud, 8 damage per second for 4 s to enemies within 3.",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 8,
+      "duration": 4,
+      "affects": "enemy"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "neutral_giant_web",
+  "name": "Giant Web",
+  "description": "Old silk strung across a passage. Quick to cut, but it regrows.",
+  "faction": "neutral",
+  "role": "utility",
+  "hp": 300,
+  "armor": 0,
+  "armor_type": "fortified",
+  "radius": 1.8,
+  "tags": [
+    "destructible"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "blocks_pathing": true,
+    "respawn": 240
+  }
+}

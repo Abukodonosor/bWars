@@ -1,0 +1,20 @@
+{
+  "id": "neutral_fallen_log",
+  "name": "Fallen Log",
+  "description": "Blocks the way until chewed through. Opens a shortcut.",
+  "faction": "neutral",
+  "role": "utility",
+  "hp": 600,
+  "armor": 2,
+  "armor_type": "fortified",
+  "radius": 2.0,
+  "tags": [
+    "destructible"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "blocks_pathing": true
+  }
+}

@@ -63,8 +63,8 @@
       "enum": ["pierce", "chitin", "acid", "poison", "bite"]
     },
     "armor_type": {
-      "description": "What a target's hide is made of; pairs with damage_type in data/combat/damage_table.json. Sim defaults: units medium, buildings structure, heroes hero.",
-      "enum": ["light", "medium", "armored", "hero", "structure"]
+      "description": "What a target's hide is made of; pairs with damage_type in data/combat/damage_table.json. Sim defaults: units medium, buildings structure, heroes hero. fortified: neutral obstacles, nests and mounds (hard to pierce or poison, acid and chitin work).",
+      "enum": ["light", "medium", "armored", "hero", "structure", "fortified"]
     },
     "attack": {
       "description": "Melee attacks strike when the windup ends; ranged attacks launch a projectile when the windup ends. Cross-field rules (projectile fields only on ranged, windup <= cooldown, min_range < range) are checked by tools/validate.py.",

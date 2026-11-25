@@ -1,0 +1,21 @@
+{
+  "id": "neutral_bramble",
+  "name": "Dense Bramble",
+  "description": "Thick bramble that regrows a few minutes after it is cleared.",
+  "faction": "neutral",
+  "role": "utility",
+  "hp": 700,
+  "armor": 3,
+  "armor_type": "fortified",
+  "radius": 2.2,
+  "tags": [
+    "destructible"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "blocks_pathing": true,
+    "respawn": 180
+  }
+}
