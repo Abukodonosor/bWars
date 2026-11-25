@@ -59,8 +59,10 @@ EFFECT_TYPES = {
     "damage", "heal", "dot", "stat_mod", "stun", "root", "summon", "spawn_eggs",
     "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone",
 }
-# Command-card order keys (docs/ABILITIES.md); unit ability hotkeys must avoid them.
-ORDER_HOTKEYS = set("MSHAGBUVPX")
+# Command-card keys that are not ability cells (Agent I's card, client/scripts/ui/hotkeys.gd):
+# M move, S stop (X alias), H hold, A attack, P patrol, G gather, B build, T mutate, D burrow,
+# K spell book, L learn; U and V were mutate and burrow before. Unit ability hotkeys must avoid them.
+ORDER_HOTKEYS = set("MSXHAPGBTDKLUV")
 STAT_MOD_STATS = {"damage", "armor", "speed", "attack_speed", "hp_regen", "mana_regen"}
 # Attacks with no "kind" longer than this are ranged (matches the sim's legacy rule).
 LEGACY_MELEE_MAX_RANGE = 1.5

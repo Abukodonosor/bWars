@@ -269,6 +269,13 @@ class CrossReferenceTest(PackTestCase):
         self.ability("acid_spray")["cast_time"] = 0.5
         self.assertError("autocast abilities must have no cast_time")
 
+    def test_ability_hotkey_avoids_order_keys(self):
+        self.ability("acid_spray")["hotkey"] = "E"
+        self.assertValid()
+        for key in "STDKL":
+            self.ability("acid_spray")["hotkey"] = key
+            self.assertError("is an order key")
+
     def test_hero_ultimate_last(self):
         abilities = self.pack["heroes/queen_ant.json"]["abilities"]
         abilities[0], abilities[3] = abilities[3], abilities[0]
