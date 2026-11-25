@@ -465,6 +465,12 @@ func _apply_effects(caster: Entity, a: GameData.AbilityDef, lvl: int, target: En
 			"burrow":
 				_burrow(caster, not caster.burrowed)
 				continue
+			"barrage":
+				# Volley: a cluster of ballistic shells over the ability's radius.
+				world.combat.launch_barrage(caster, aim if a.needs_point() else caster.position,
+					f.at(f.count, f.count_per_level, lvl), f.at(f.amount, f.amount_per_level, lvl), a.radius,
+					f.splash, f.speed)
+				continue
 			"heal_zone":
 				var at: Vector2i = aim if a.needs_point() else caster.position
 				var per_sec: int = f.at(f.dps_milli_per_tick, f.dps_per_level_milli_per_tick, lvl) * Fixed.TICK_RATE / 1000

@@ -60,7 +60,7 @@ NEUTRAL_FACTION = "neutral"
 # Ability effect types the sim runs (keep in sync with sim/data_loader.gd EFFECT_TYPES).
 EFFECT_TYPES = {
     "damage", "heal", "dot", "stat_mod", "stun", "root", "summon", "spawn_eggs",
-    "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone",
+    "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone", "barrage",
 }
 # Command-card keys that are not ability cells (Agent I's card, client/scripts/ui/hotkeys.gd):
 # M move, S stop (X alias), H hold, A attack, P patrol, G gather, B build, T mutate, D burrow,
@@ -94,7 +94,7 @@ def day_night_errors(block: dict | None, where: str, base: dict | None = None) -
 
 
 # Attack fields that only make sense on a projectile.
-RANGED_ONLY_ATTACK_FIELDS = ("projectile_speed", "homing", "min_range")
+RANGED_ONLY_ATTACK_FIELDS = ("projectile_speed", "homing", "min_range", "trajectory", "arc_height")
 
 ANNOTATION_KEYWORDS = {"$schema", "$id", "$defs", "title", "description", "$comment"}
 SUPPORTED_KEYWORDS = ANNOTATION_KEYWORDS | {
@@ -441,6 +441,15 @@ class CrossRefChecker:
             self.error(ent, f"{where}.projectile_speed: required for ranged attacks")
         if attack.get("windup", 0) > attack["cooldown"]:
             self.error(ent, f"{where}.windup: must not exceed cooldown ({attack['cooldown']})")
+        traj = attack.get("trajectory")
+        if traj is not None and "homing" in attack and (traj == "homing") != attack["homing"]:
+            self.error(ent, f"{where}.trajectory: {traj!r} contradicts homing: {attack['homing']}")
+        if "arc_height" in attack and traj != "ballistic":
+            self.error(ent, f"{where}.arc_height: only for trajectory 'ballistic'")
+        if traj == "ballistic" and attack.get("can_target_air"):
+            self.error(ent, f"{where}: a ballistic shell lands on the ground and cannot hit air")
+        if "splash_falloff" in attack and "splash_radius" not in attack:
+            self.error(ent, f"{where}.splash_falloff: needs splash_radius")
         if "min_range" in attack and attack["min_range"] >= attack["range"]:
             self.error(ent, f"{where}.min_range: must be less than range ({attack['range']})")
         if "targets" in attack and ("can_target_air" in attack or "can_target_ground" in attack):
