@@ -35,7 +35,7 @@ Under *produces / mutates*, `a > b` means a worker or unit `a` mutates into `b` 
 | ant_upgrade_spire | ants | | upgrade | 2 | 3-5 | 50/150 | 45 | ant_chitin_forge | - |
 | ant_tunnel_entrance | ants | -yellow_ants | utility | 2 | 1-2 | 0/100 | 25 | ant_chitin_forge | - |
 | ant_caste_chamber | ants | -yellow_ants | mutation | 2 | 2-4 | 50/220 | 60 | ant_upgrade_spire | ant_soldier > ant_major; ant_worker > ant_jelly_carrier |
-| yellow_tunnel_network | ants | +yellow_ants | mutation | 2 | 2-4 | 50/200 | 55 | ant_upgrade_spire | ant_worker > yellow_runner |
+| yellow_tunnel_network | ants | +yellow_ants | mutation | 2 | 2-4 | 50/200 | 55 | ant_upgrade_spire | ant_worker > yellow_runner; ant_worker > ant_jelly_carrier |
 | yellow_tunnel_mouth | ants | +yellow_ants | utility | 2 | 1-2 | 0/75 | 20 | yellow_tunnel_network | - |
 | ant_beetle_pen | ants | | mutation | 3 | 2-4 | 100/320 | 80 | ant_caste_chamber | ant_worker > ant_rhino_beetle |
 | spider_nest | spiders | | base | 1 | 3-6 | 0/380 | 95 | - | spider_spiderling |

@@ -13,7 +13,8 @@
       "yellow_tunnel_mouth"
     ],
     "mutations": [
-      "mut_yellow_worker_to_runner"
+      "mut_yellow_worker_to_runner",
+      "mut_yellow_worker_to_jelly_carrier"
     ]
   },
   "remove": {
@@ -25,7 +26,8 @@
       "ant_tunnel_entrance"
     ],
     "mutations": [
-      "mut_ant_soldier_to_major"
+      "mut_ant_soldier_to_major",
+      "mut_ant_worker_to_jelly_carrier"
     ]
   },
   "override": {

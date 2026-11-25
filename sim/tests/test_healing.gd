@@ -232,3 +232,21 @@ func test_shipped_healers() -> void:
 	H.step_until(w, "heal_spit", 10)
 	check(soldier.hp >= 145, "a real Nurse autocast-heals a wounded soldier (%d)" % soldier.hp)
 	check(w.abilities.mana(nurse) < 160, "spending mana")
+
+
+## Every species keeps both healer kinds: Yellow Ants lose the Caste Chamber,
+## so they mutate the Jelly Carrier at their Tunnel Network instead.
+func test_every_species_has_both_healer_kinds() -> void:
+	var DL = load("res://sim/data_loader.gd")
+	var data = DL.load_dir(DL.default_data_dir())
+	for sp: Array in [["ants", ""], ["ants", "red_ants"], ["ants", "yellow_ants"], ["spiders", ""]]:
+		var kinds := {}
+		for m in data.mutations.values():
+			var u = data.units[m.to_unit]
+			if not u.has_tag("healer") or u.faction != sp[0]:
+				continue
+			if not data.available_to_species(m.id, sp[1]) or not data.available_to_species(m.building, sp[1]):
+				continue
+			for ab: String in u.abilities:
+				kinds["area" if data.abilities[ab].radius > 0 else "single"] = true
+		check(kinds.has("single") and kinds.has("area"), "%s %s has single and area healers (%s)" % [sp[0], sp[1], kinds.keys()])
