@@ -1,6 +1,9 @@
 ## Centre of the bottom HUD: a live 3D portrait of the primary selection, then
-## either its details (name, HP, stats, status, mutation progress) or, for a
-## group, a grid of unit tiles (click = select only that, shift+click = drop).
+## an info column with either its details (name, level, HP, mana, attributes,
+## stats, status, mutation progress) or, for a group, a grid of unit tiles
+## (click = select only that, shift+click = drop). The bottom of the column,
+## `ability_dock`, holds the spell book (ability_bar.gd) for the active
+## subgroup's hero or caster, so abilities sit under the name they belong to.
 extends HBoxContainer
 
 const World = preload("res://sim/world.gd")
@@ -40,16 +43,25 @@ var _tiles: GridContainer
 var _group_box: VBoxContainer
 var _group_title: Label
 var _empty_hint: Label
+## Right of the portrait: details or group tiles on top, abilities below.
+var info_column: VBoxContainer
+## Where the HUD docks the ability bar (bottom of info_column).
+var ability_dock: VBoxContainer
 
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 14)
 	_build_portrait()
+	info_column = VBoxContainer.new()
+	info_column.name = "InfoColumn"
+	info_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info_column.add_theme_constant_override("separation", 4)
+	add_child(info_column)
 	_build_details()
 	_group_box = VBoxContainer.new()
 	_group_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_group_box.add_theme_constant_override("separation", 8)
-	add_child(_group_box)
+	_group_box.add_theme_constant_override("separation", 6)
+	info_column.add_child(_group_box)
 	_group_title = Label.new()
 	_group_title.theme_type_variation = &"TitleLabel"
 	_group_box.add_child(_group_title)
@@ -64,6 +76,11 @@ func _ready() -> void:
 	_empty_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_empty_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(_empty_hint)
+	ability_dock = VBoxContainer.new()
+	ability_dock.name = "AbilityDock"
+	ability_dock.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ability_dock.alignment = BoxContainer.ALIGNMENT_END
+	info_column.add_child(ability_dock)
 	set_selection([] as Array[int])
 
 
@@ -76,6 +93,7 @@ func set_selection(ids: Array[int], active: Array[int] = []) -> void:
 	_details.visible = any and not multi
 	_group_box.visible = multi
 	_empty_hint.visible = not any
+	info_column.visible = any
 	if multi:
 		_rebuild_tiles()
 	_update_portrait()
@@ -112,6 +130,15 @@ func _show_unit(e: Entity) -> void:
 	var d: GameData.UnitDef = world.data.units[e.type_id]
 	_name.text = d.name
 	_subtitle.text = "%s  ·  %s" % [_owner_text(e.owner), _faction_text(d.faction)]
+	var rec = world.heroes.record_of(e)
+	if rec != null:
+		var next: int = world.heroes.xp_to_next(rec)
+		_subtitle.text = "Level %d hero  ·  %s" % [rec.level, "max level" if next < 0 else "XP %d / %d" % [rec.xp, next]]
+		var st = world.heroes.stats(e)
+		if not st.primary.is_empty():
+			# Primary attribute marked with *, as WC3 shows it in gold.
+			for a: Array in [["STR", st.str_pts, "str"], ["AGI", st.agi_pts, "agi"], ["INT", st.int_pts, "int"]]:
+				_subtitle.text += "   %s %d%s" % [a[0], a[1], "*" if st.primary == a[2] else ""]
 	# Current values: hero levels and buffs change them (world / abilities).
 	_set_hp(e.hp, world.max_hp(e))
 	var parts: Array[String] = ["Armor %d" % world._armor(e)]
@@ -120,7 +147,10 @@ func _show_unit(e: Entity) -> void:
 		parts.append("Range %.1f" % Fixed.to_float(d.attack_range))
 	parts.append("Speed %.1f" % (Fixed.to_float(d.speed) * World.TICK_RATE))
 	parts.append("Supply %d" % d.supply)
-	_stats.text = "     ".join(parts)
+	var max_mana: int = world.abilities.max_mana(e)
+	if max_mana > 0:
+		parts.append("Mana %d / %d" % [world.abilities.mana(e), max_mana])
+	_stats.text = "    ".join(parts)
 	_status.text = _unit_status(e)
 	_set_progress_rows([])
 
@@ -366,8 +396,8 @@ func _build_portrait() -> void:
 func _build_details() -> void:
 	_details = VBoxContainer.new()
 	_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_details.add_theme_constant_override("separation", 5)
-	add_child(_details)
+	_details.add_theme_constant_override("separation", 3)
+	info_column.add_child(_details)
 	_name = Label.new()
 	_name.theme_type_variation = &"TitleLabel"
 	_details.add_child(_name)
@@ -384,13 +414,21 @@ func _build_details() -> void:
 	_hp_bar.add_theme_stylebox_override("fill", fill)
 	_hp_text = _centered_label()
 	_hp_bar.add_child(_hp_text)
-	_details.add_child(_hp_bar)
-	_stats = Label.new()
-	_details.add_child(_stats)
+	# Status ("Harvesting minerals") beside the HP bar, not on its own line:
+	# the spell book below needs the height.
+	var hp_row := HBoxContainer.new()
+	hp_row.add_theme_constant_override("separation", 12)
+	_details.add_child(hp_row)
+	hp_row.add_child(_hp_bar)
 	_status = Label.new()
 	_status.theme_type_variation = &"ValueLabel"
 	_status.add_theme_color_override("font_color", Color("e8a33a"))
-	_details.add_child(_status)
+	_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_status.clip_text = true
+	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hp_row.add_child(_status)
+	_stats = Label.new()
+	_details.add_child(_stats)
 	_progress_box = VBoxContainer.new()
 	_details.add_child(_progress_box)
 

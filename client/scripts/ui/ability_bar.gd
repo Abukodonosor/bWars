@@ -37,6 +37,8 @@ var _learn: Array[Button] = []
 ## The unit the bar currently describes, and its ability ids in slot order.
 var _unit: Entity
 var _abilities: Array[String] = []
+## Set by dock(): compact single-row layout inside the centre info panel.
+var _docked := false
 
 
 ## One drawn ability button.
@@ -193,6 +195,29 @@ func _ready() -> void:
 	visible = false
 
 
+## Docked into the centre info panel (the HUD's "spell book" row): one row
+## of all slots, a little smaller, no own title (the panel above shows the
+## name and level) and no frame of its own. The skill-point badge stays.
+func dock(slot_size := Vector2(52, 52)) -> void:
+	_docked = true
+	theme_type_variation = &""
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	_grid.columns = MAX_SLOTS
+	_title.visible = false
+	_points.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var plus_style := StyleBoxFlat.new()
+	plus_style.bg_color = Color(0.45, 0.3, 0.0, 0.85)
+	plus_style.set_corner_radius_all(3)
+	for i in MAX_SLOTS:
+		_slots[i].custom_minimum_size = slot_size
+		# Theme buttons are 30 px tall; a slim flat "+" keeps the row short.
+		var plus := _learn[i]
+		plus.custom_minimum_size = Vector2(slot_size.x, 16)
+		for st in ["normal", "hover", "pressed", "disabled"]:
+			plus.add_theme_stylebox_override(st, plus_style)
+		plus.add_theme_font_size_override("font_size", 12)
+
+
 ## True when the bar owns the Q W E R T keys (a caster is in the active subgroup).
 func has_bindings() -> bool:
 	return visible and _unit != null
@@ -323,6 +348,9 @@ func refresh() -> void:
 				"" if reason.is_empty() else "\n" + reason.capitalize()]
 			any_learnable = any_learnable or reason.is_empty()
 	_points.modulate.a = 0.6 + 0.4 * absf(sin(Time.get_ticks_msec() / 300.0)) if any_learnable else 1.0
+	if _docked:
+		# Docked, the header only carries the skill-point badge.
+		_points.get_parent().visible = not _points.text.is_empty()
 
 
 func _tooltip(u: Entity, a: GameData.AbilityDef, lvl: int, rec) -> String:

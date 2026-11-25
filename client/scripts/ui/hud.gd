@@ -84,12 +84,10 @@ func _add_hero_widgets() -> void:
 	ability_bar.name = "AbilityBar"
 	ability_bar.world = world
 	ability_bar.local_player = local_player
-	ability_bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
-	ability_bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	ability_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	ability_bar.offset_right = -12
-	ability_bar.offset_bottom = -258
-	$Root.add_child(ability_bar)
+	# The spell book lives in the centre panel, under the selection's name
+	# and stats; the command card on the right keeps the basic orders.
+	selection_panel.ability_dock.add_child(ability_bar)
+	ability_bar.dock()
 	hero_panel = HeroPanel.new()
 	hero_panel.name = "HeroPanel"
 	hero_panel.world = world
