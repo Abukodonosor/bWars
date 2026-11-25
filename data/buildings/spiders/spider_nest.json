@@ -2,6 +2,7 @@
   "id": "spider_nest",
   "name": "Nest",
   "faction": "spiders",
+  "role": "base",
   "tier": 1,
   "hp": 1700,
   "armor": 5,
@@ -9,7 +10,12 @@
     "food": 0,
     "minerals": 380
   },
-  "build_time": 95,
+  "build": {
+    "workers_required": 3,
+    "workers_max": 6,
+    "time": 95,
+    "speedup": 30
+  },
   "supply": 10,
   "produces": [
     "spider_spiderling"

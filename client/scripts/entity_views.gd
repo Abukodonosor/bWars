@@ -457,7 +457,7 @@ func _create(e: Entity) -> Dictionary:
 				hover = Fixed.to_float(ud.flight_height)
 		Entity.Kind.BUILDING:
 			category = ModelFactory.Category.BUILDING
-	var model := ModelFactory.create(e.type_id, category, player_color(e.owner), radius, worker, hover)
+	var model := ModelFactory.create(e.type_id, category, player_color(e.owner), radius, worker, hover, species_of(e.owner))
 	root.add_child(model)
 	add_child(root)
 	var anim := animated_model(model)
@@ -483,6 +483,15 @@ func _swap_model(e: Entity, v: Dictionary) -> void:
 	v["type"] = e.type_id
 	old.name = "Evolving"
 	TransformFx.play(old, new_model)
+
+
+## The owner's species ("" = base faction), from the game's per-player
+## species picks (game.gd `species`); red ants build in scorched clay.
+func species_of(owner: int) -> String:
+	var sp: Variant = get_parent().get("species") if get_parent() != null else null
+	if sp is Array and owner >= 0 and owner < (sp as Array).size():
+		return str(sp[owner])
+	return ""
 
 
 func _ring_color(e: Entity) -> Color:

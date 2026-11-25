@@ -1,5 +1,7 @@
-## Caste Chamber (mutates soldiers into majors): twin brood towers of
-## stacked larval pods glowing crimson, joined by an arch over the door.
+## Caste Chamber (mutation, elite tier 2: Soldier -> Major).
+## Brief: a domed chamber ringed by a colonnade of standing chitin pillars
+## with team plates on the pillar tops and amber light inside the arches.
+## Reads as a barracks or temple for elites.
 extends RefCounted
 
 const B := preload("res://scripts/models/buildings/building_kit.gd")
@@ -9,25 +11,22 @@ const Kit := preload("res://scripts/models/mesh_kit.gd")
 static func build(team: Color, size := 1.0) -> Node3D:
 	var r := B.root("CasteChamber", size, "ants")
 	var b := r.body
-	var glow_c: Color = B.GLOW.caste
-	var tower := PackedVector2Array([Vector2(0.75, 0), Vector2(0.7, 0.6), Vector2(0.55, 1.6), Vector2(0.4, 2.2),
-		Vector2(0.2, 2.5), Vector2(0.0, 2.55)])
-	var pod := B.sac(glow_c, Color(0.85, 0.75, 0.6), 0.5)
-	for sx in [-1.0, 1.0]:
-		var base := Vector3(sx * 1.0, 0, 0.2)
-		B.mound(b, "caste_tower", tower, B.soil(), 0.14, 23, base)
-		for k in 5:
-			var y := 0.4 + k * 0.42
-			var a := k * 1.3 + (0.0 if sx > 0.0 else 0.7)
-			var rr := B.lathe_radius(tower, y) + 0.08
-			var m := B.part(b, B.mesh("caste_pod", func(): return Kit.ellipsoid(Vector3(0.17, 0.26, 0.17),
-					func(t: float) -> float: return 0.9 + 0.1 * sin(t * PI * 5.0), 0.7, 10, 10)), pod,
-					base + Vector3(cos(a) * rr, y, sin(a) * rr))
-			r.add_motion(m, "pulse", 0.05, 1.8, k + sx)
-	B.part(b, B.mesh("caste_bridge", func(): return B._arch(1.0, 1.9, 0.22)), B.soil(true), Vector3(0, 0.22, -0.1))
-	B.part(b, B.mesh("caste_crest", func(): return Kit.ellipsoid(Vector3(0.35, 0.22, 0.12))), B.team_plate(team), Vector3(0, 1.95, -0.15))
-	B.entrance(b, Vector3(0, 0, -0.3), 0.0, 0.55, 1.1, team, null)
-	B.part(b, B.mesh("caste_base", func(): return Kit.lathe(PackedVector2Array([Vector2(2.0, 0), Vector2(1.8, 0.2),
-			Vector2(0.0, 0.25)]), 24, 0.2, 2)), B.soil(true), Vector3.ZERO)
-	B.light(b, glow_c, 0.9, 3.0, Vector3(0, 1.4, -0.6))
+	var glow := B.main_glow()
+	B.part(b, B.mesh("caste_base", func(): return Kit.lathe(PackedVector2Array([Vector2(2.0, 0), Vector2(1.95, 0.18),
+			Vector2(0.0, 0.2)]), 24, 0.05, 2)), B.soil(true), Vector3.ZERO)
+	B.mound(b, "caste_dome", PackedVector2Array([Vector2(1.3, 0.15), Vector2(1.28, 0.8), Vector2(1.05, 1.55), Vector2(0.6, 1.95),
+			Vector2(0.0, 2.05)]), B.soil(), 0.06, 23)
+	var pillar := B.chitin(team)
+	for i in 10:
+		var a := float(i) / 10 * TAU
+		var at := Vector3(cos(a) * 1.65, 0.15, sin(a) * 1.65)
+		B.part(b, B.mesh("caste_pillar", func(): return Kit.tube(PackedVector3Array([Vector3.ZERO, Vector3(0, 0.8, 0), Vector3(0, 1.55, 0)]),
+				PackedFloat32Array([0.15, 0.12, 0.13]), 8)), pillar, at)
+		B.part(b, B.mesh("caste_cap", func(): return Kit.ellipsoid(Vector3(0.22, 0.08, 0.22))), B.team_plate(team), at + Vector3(0, 1.62, 0))
+		# Amber light between the pillars: the dome's arched windows.
+		var wa := a + PI / 10
+		B.part(b, B.mesh("caste_window", func(): return Kit.ellipsoid(Vector3(0.22, 0.32, 0.05))), B.glow(glow, 1.6),
+				Vector3(cos(wa) * 1.3, 0.7, sin(wa) * 1.3), Basis.looking_at(Vector3(cos(wa), 0, sin(wa))))
+	B.part(b, B.mesh("caste_lintel", func(): return B._ring_xz(1.65, 0.07)), pillar, Vector3(0, 1.72, 0))
+	B.light(b, glow, 1.0, 3.5, Vector3(0, 0.8, -1.8))
 	return r

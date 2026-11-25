@@ -96,8 +96,16 @@ class BuildingDef:
 	var supply: int = 0
 	var tier: int = 1
 	var cost: Dictionary = {}
-	## 0 = cannot be built by workers (e.g. neutral structures).
+	## 0 = cannot be built by workers (e.g. neutral structures). Ticks with
+	## exactly workers_required workers.
 	var build_ticks: int = 0
+	## Cooperative construction: progress needs workers_required on site;
+	## up to workers_max may build, the k-th extra adding build_speedup/k %.
+	var workers_required: int = 1
+	var workers_max: int = 1
+	var build_speedup: int = 0
+	## Percent of cost refunded when an unfinished site is cancelled.
+	var cancel_refund: int = 75
 	var requires: Array[String] = []
 	var produces: Array[String] = []
 	## Resource id -> amount per minute while finished.
@@ -108,10 +116,26 @@ class BuildingDef:
 
 	func is_tunnel() -> bool:
 		return tunnel_travel_ticks > 0
+
+	## Build rate in percent of the base rate with `active` workers on site:
+	## 0 below workers_required, then +speedup, +speedup/2, +speedup/3, ...
+	func build_rate_percent(active: int) -> int:
+		if active < workers_required:
+			return 0
+		var rate := 100
+		for k in range(1, mini(active, workers_max) - workers_required + 1):
+			rate += build_speedup / k
+		return rate
 	var radius: int
 	var tags: Array[String] = []
 	## One of ARMOR_TYPES.
 	var armor_type: String = "structure"
+	## One of BUILDING_ROLES ("" when data has none): what the building is for
+	## (docs/BUILDINGS.md), e.g. for grouping the build menu.
+	var role: String = ""
+	## Defensive buildings (towers, traps): the attack profile, or null.
+	## Fights in place once finished; never moves.
+	var weapon: UnitDef = null
 
 	func has_tag(tag: String) -> bool:
 		return tags.has(tag)
@@ -334,6 +358,8 @@ const ATTACK_RANGED := 1
 ## Same enums as schema/common.schema.json.
 const DAMAGE_TYPES: Array[String] = ["pierce", "chitin", "acid", "poison", "bite"]
 const ARMOR_TYPES: Array[String] = ["light", "medium", "armored", "hero", "structure"]
+## Same enum as schema/building.schema.json "role".
+const BUILDING_ROLES: Array[String] = ["base", "supply", "economy", "mutation", "upgrade", "defense", "utility"]
 
 ## Building tag that marks a resource drop-off (hive, nest).
 const TAG_DROPOFF := "dropoff"
@@ -381,12 +407,22 @@ func is_valid() -> bool:
 	return errors.is_empty()
 
 
+## Attack profile of a unit or building type (a building's weapon), or null.
+func attack_def(type_id: String) -> UnitDef:
+	var u: UnitDef = units.get(type_id)
+	if u != null:
+		return u
+	var b: BuildingDef = buildings.get(type_id)
+	return b.weapon if b != null else null
+
+
 ## False for content another species owns, or that this species removes.
 ## species_id "" is the base faction.
 func available_to_species(content_id: String, species_id: String) -> bool:
 	if species_only.has(content_id) and not (species_only[content_id] as Array).has(species_id):
 		return false
 	return not (species_removed.has(content_id) and (species_removed[content_id] as Array).has(species_id))
+
 
 ## Percent damage `damage_type` does to `armor_type` (100 = full).
 func damage_percent(damage_type: String, armor_type: String) -> int:

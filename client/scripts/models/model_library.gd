@@ -10,5 +10,5 @@ static func warm(type_id: String) -> void:
 	Registry.warm_up(type_id)
 
 
-static func create(type_id: String, team_color: Color) -> Node3D:
-	return Registry.try_build(type_id, team_color)
+static func create(type_id: String, team_color: Color, species := "") -> Node3D:
+	return Registry.try_build(type_id, team_color, species)

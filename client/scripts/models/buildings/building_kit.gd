@@ -35,6 +35,21 @@ const GLOW := {
 	"honey": Color(1.0, 0.7, 0.15),
 }
 
+## Faction glows (docs/BUILDINGS.md).
+const AMBER := Color("ffb347")
+const EMBER := Color("ff5a1f")
+const SULPHUR := Color("ffd84a")
+const VIOLET := Color("9b7bff")
+const SILK_TEAL := Color("4fe3d0")
+const VENOM := Color("7dff6a")
+const BONE := Color(0.86, 0.83, 0.74)
+const BASALT := Color(0.12, 0.11, 0.13)
+
+## Species of the building being built (set by the registry around build()):
+## red ants build in scorched clay with ember light, yellow ants in sandy
+## ochre with sulphur light.
+static var species := ""
+
 static var _meshes: Dictionary = {}
 static var _silk_sheet_mat: ShaderMaterial
 
@@ -58,11 +73,57 @@ static func root(node_name: String, size: float, faction: String) -> Prop:
 	return r
 
 
+static func use_species(sp: String) -> void:
+	species = sp
+
+
 # --- materials ---
 
+## Packed earth in the species' colour: scorched sooty clay with ember
+## glints for red ants, sandy ochre for yellow ants.
 static func soil(dark := false) -> ShaderMaterial:
-	return Mat.matte(DIRT_DARK if dark else DIRT, {"mottle_scale": 3.0, "mottling": 0.35, "pitting": 0.3,
-		"pit_scale": 30.0})
+	var c: Color = DIRT_DARK if dark else DIRT
+	var extra := {"mottle_scale": 3.0, "mottling": 0.35, "pitting": 0.3, "pit_scale": 30.0}
+	match species:
+		"red_ants":
+			c = Color(0.3, 0.13, 0.08) if not dark else Color(0.18, 0.08, 0.05)
+			extra.merge({"mottling": 0.55, "emission_color": EMBER, "fresnel_glow": 0.12}, true)
+		"yellow_ants":
+			c = Color(0.62, 0.48, 0.25) if not dark else Color(0.5, 0.37, 0.18)
+	return Mat.matte(c, extra)
+
+
+## The building's main light colour: amber (ants), ember (red), sulphur
+## (yellow), violet (spiders).
+static func main_glow() -> Color:
+	match species:
+		"red_ants": return EMBER
+		"yellow_ants": return SULPHUR
+		"spiders": return VIOLET
+	return AMBER
+
+
+## Amber resin: glossy, translucent, faintly lit.
+static func resin(energy := 0.25) -> ShaderMaterial:
+	var c := main_glow()
+	return Mat.glow(c, energy, {"base_color": c.darkened(0.35), "translucency": 0.9, "roughness": 0.15,
+		"clearcoat": 1.0, "fresnel_glow": 0.6})
+
+
+static func bone() -> ShaderMaterial:
+	return Mat.matte(BONE, {"roughness": 0.6, "rim": 0.3, "mottling": 0.2, "mottle_scale": 9.0, "pitting": 0.2,
+		"pit_scale": 30.0, "translucency": 0.3})
+
+
+static func basalt() -> ShaderMaterial:
+	return Mat.chitin(BASALT, Color.WHITE, 0.0, {"roughness": 0.3, "clearcoat": 0.6, "pitting": 0.35, "pit_scale": 18.0,
+		"rim": 0.25, "mottling": 0.2})
+
+
+## Team-coloured silk (spider banners, thread accents).
+static func team_silk(team: Color) -> ShaderMaterial:
+	return Mat.matte(Color(0.8, 0.8, 0.85), {"team_mix": 0.85, "team_color": team, "translucency": 0.6, "rim": 0.45,
+		"roughness": 0.7, "fuzz": 0.3})
 
 
 static func wood() -> ShaderMaterial:

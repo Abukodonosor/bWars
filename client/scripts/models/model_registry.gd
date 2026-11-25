@@ -33,12 +33,15 @@ const UNIT_IDS: Array[String] = [
 ## the sim footprint must match). data/buildings is the source of truth for
 ## ids: the model test fails when one is missing here.
 const BUILDINGS := {
-	"ant_hive": 1.0, "spider_nest": 1.0,
-	"ant_beetle_pen": 0.9, "ant_caste_chamber": 0.85, "ant_chitin_forge": 0.9, "ant_royal_altar": 0.85,
-	"ant_venom_nest": 0.85, "red_ember_nest": 0.85, "yellow_tunnel_network": 0.85, "yellow_tunnel_mouth": 0.85,
-	"ant_fungus_garden": 0.85, "ant_feeder": 0.85, "ant_evolution_tower": 0.9,
-	"spider_ambush_burrow": 0.85, "spider_brood_throne": 0.9, "spider_shrine": 0.85, "spider_silk_loom": 0.9,
-	"spider_venom_den": 0.85, "spider_cocoon_larder": 0.85, "spider_feeder": 0.85, "spider_evolution_tower": 0.9,
+	# Ants (docs/BUILDINGS.md: earth, resin, armour).
+	"ant_hive": 1.0, "ant_house": 0.9, "ant_feeder": 0.85, "ant_chitin_forge": 0.9, "ant_venom_nest": 0.85,
+	"red_ember_nest": 0.85, "ant_royal_altar": 0.9, "ant_spitter_mound": 0.72, "ant_upgrade_spire": 0.9,
+	"ant_tunnel_entrance": 0.75, "ant_caste_chamber": 0.9, "yellow_tunnel_network": 0.95, "yellow_tunnel_mouth": 0.75,
+	"ant_beetle_pen": 1.0,
+	# Spiders (silk, stone, bone).
+	"spider_nest": 1.0, "spider_house": 0.9, "spider_feeder": 0.9, "spider_silk_loom": 0.9,
+	"spider_ambush_burrow": 0.85, "spider_shrine": 0.9, "spider_web_trap": 0.5, "spider_upgrade_spire": 0.9,
+	"spider_silk_tunnel": 0.75, "spider_venom_den": 0.9, "spider_brood_throne": 1.0,
 	# Neutral map tunnel: the value is its footprint radius, not a scale.
 	"neutral_burrow_entrance": 1.5,
 	# PLACEHOLDER: bees have no buildings in data yet; shows the wax language.
@@ -71,7 +74,13 @@ static func try_build(unit_id: String, team_color: Color, species := "") -> Node
 	if RESOURCES.has(unit_id):
 		return _script(BUILDING_DIR % RESOURCES[unit_id]).call("build", Color.WHITE, 1.0)
 	if BUILDINGS.has(unit_id):
-		return _script(BUILDING_DIR % unit_id).call("build", team_color, float(BUILDINGS[unit_id]))
+		# Species material language (red: scorched clay and embers, yellow:
+		# ochre and sulphur) comes from the id prefix or the owner's species.
+		var sp := species if species != "" else _prefix_species(unit_id)
+		_script(BUILDING_DIR % "building_kit").call("use_species", sp)
+		var node: Node3D = _script(BUILDING_DIR % unit_id).call("build", team_color, float(BUILDINGS[unit_id]))
+		_script(BUILDING_DIR % "building_kit").call("use_species", "")
+		return node
 	var spec := unit_spec(unit_id, species)
 	if spec.is_empty():
 		return null
@@ -121,6 +130,13 @@ static func warm_up(unit_id: String, species := "") -> void:
 	var n := try_build(unit_id, Color.WHITE, species)
 	if n != null:
 		n.free()
+
+
+static func _prefix_species(id: String) -> String:
+	for prefix: String in PREFIX_SPECIES:
+		if id.begins_with(prefix):
+			return PREFIX_SPECIES[prefix]
+	return ""
 
 
 ## Which scripts have been loaded so far (tests: lazy loading).

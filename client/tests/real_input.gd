@@ -289,7 +289,7 @@ func open_ground_near(p: Vector3) -> Vector3:
 	for r in range(0, 12):
 		for k in 8:
 			var q := p + Vector3(cos(k * PI / 4.0), 0, sin(k * PI / 4.0)) * r
-			if game.world.placement_error("ant_fungus_garden", Placement.to_fixed(Placement.snap(q))).is_empty() \
+			if game.world.placement_error("ant_house", Placement.to_fixed(Placement.snap(q))).is_empty() \
 					and on_open_ground(screen_of_ground(q.x, q.z)):
 				return q
 	return p

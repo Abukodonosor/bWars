@@ -191,21 +191,63 @@ func _test_feet_stay_planted() -> void:
 	n.free()
 
 
-## Every building type has its own silhouette: no two share the same
-## bounding box shape (size rounded to 5 cm).
+## Every building id in data has its OWN model: its own script file (no two
+## ids share one), resolved through the same path the game uses
+## (ModelFactory -> model_library -> registry) without falling back to a
+## placeholder, with the construction-stage API, and no two buildings with
+## near-identical bounds (every axis within 5%). Checked for the base look and
+## for red ants (scorched clay), the species the player builds with.
 func _test_buildings_distinct() -> void:
-	var seen := {}
-	for id: String in Registry.BUILDINGS:
-		var n := Registry.build(id, Color.RED)
-		var box := _aabb(n, Transform3D.IDENTITY)
-		var key := "%d_%d_%d" % [roundi(box.size.x * 20), roundi(box.size.y * 20), roundi(box.size.z * 20)]
-		_check(not seen.has(key), "%s has the same silhouette box as %s" % [id, seen.get(key, "")])
-		seen[key] = id
-		n.free()
+	var MF: GDScript = load("res://scripts/model_factory.gd")
+	var ids := _data_ids("buildings")
+	_check(ids.size() >= 26, "expected the 26 catalog buildings in data (got %d)" % ids.size())
+	var scripts := {}
+	for id in ids:
+		_check(Registry.BUILDINGS.has(id), "building %s has no model entry" % id)
+		var path: String = Registry.BUILDING_DIR % id
+		_check(ResourceLoader.exists(path), "building %s has no model file %s" % [id, path])
+		_check(not scripts.has(path), "%s and %s share the model script %s" % [id, scripts.get(path, ""), path])
+		scripts[path] = id
+	for species in ["", "red_ants"]:
+		var boxes := {}
+		for id in ids:
+			var n: Node3D = MF.call("create", id, MF.Category.BUILDING, Color.RED, 2.0, false, 0.0, species)
+			_check(not n.name.begins_with("Placeholder"), "%s (%s) fell back to a placeholder in the game path" % [id, species])
+			_check(n.has_method("set_construction"), "%s has no construction stages" % id)
+			if n.has_method("set_construction"):
+				n.call("set_construction", 0.1)
+				n.call("set_construction", 1.0)
+			# The finished body only: the hidden scaffold is the same per faction.
+			var body := n.find_child("Body", false, false) as Node3D
+			boxes[id] = _aabb(body if body != null else n, Transform3D.IDENTITY).size * float(Registry.BUILDINGS[id])
+			n.free()
+		var keys: Array = boxes.keys()
+		for i in keys.size():
+			for j in range(i + 1, keys.size()):
+				var a: Vector3 = boxes[keys[i]]
+				var b: Vector3 = boxes[keys[j]]
+				var same := true
+				for axis in 3:
+					if absf(a[axis] - b[axis]) > 0.05 * maxf(a[axis], b[axis]):
+						same = false
+				_check(not same, "%s and %s have near-identical bounds (%s vs %s, %s)" % [keys[i], keys[j], a, b, species])
+
+
+## Ids of every data/<kind> json (recursive).
+func _data_ids(kind: String) -> PackedStringArray:
+	var root := OS.get_environment("MODEL_TEST_DATA")
+	if root == "":
+		root = ProjectSettings.globalize_path("res://../data")
+	var out := PackedStringArray()
+	for path in _json_files(root.path_join(kind)):
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if d is Dictionary and d.has("id"):
+			out.append(str(d.id))
+	return out
 
 
 func _test_building_stages() -> void:
-	for id in ["ant_hive", "spider_nest", "ant_chitin_forge", "bee_hive"]:
+	for id in ["ant_hive", "spider_nest", "ant_chitin_forge", "ant_spitter_mound", "spider_web_trap", "bee_hive"]:
 		var n := Registry.build(id, Color.RED)
 		_check(n.has_method("set_construction") and n.has_method("set_damage"), "%s lacks stage API" % id)
 		var scaffold := n.find_child("Scaffold", false, false) as Node3D

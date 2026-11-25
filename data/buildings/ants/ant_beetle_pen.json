@@ -2,6 +2,7 @@
   "id": "ant_beetle_pen",
   "name": "Beetle Pen",
   "faction": "ants",
+  "role": "mutation",
   "tier": 3,
   "hp": 1200,
   "armor": 5,
@@ -9,7 +10,12 @@
     "food": 100,
     "minerals": 320
   },
-  "build_time": 80,
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 80,
+    "speedup": 35
+  },
   "produces": [],
   "mutates": [
     "mut_ant_worker_to_rhino_beetle"

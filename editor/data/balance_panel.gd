@@ -208,7 +208,7 @@ func _mutation_cards(parent: Control, d: Dictionary) -> void:
 func _building_cards(parent: Control, d: Dictionary) -> void:
 	var cost: Dictionary = d.get("cost", {})
 	parent.add_child(_big("Build cost", "%d food  ·  %d minerals" % [int(cost.get("food", 0)), int(cost.get("minerals", 0))],
-		"%ss to build" % Balance.fmt(float(d.get("build_time", 0)))))
+		"%ss to build" % Balance.fmt(float((d.get("build", {}) as Dictionary).get("time", d.get("build_time", 0))))))
 	var rows: PackedStringArray = []
 	for mid: Variant in d.get("mutates", []):
 		var m: Dictionary = repo.get_data("mutation", str(mid))
