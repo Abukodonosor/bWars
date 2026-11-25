@@ -1,0 +1,98 @@
+{
+  "id": "ant_trading_post",
+  "name": "Aphid Market",
+  "faction": "ants",
+  "role": "utility",
+  "tier": 1,
+  "hp": 600,
+  "armor": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 120
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 3,
+    "time": 35,
+    "speedup": 40
+  },
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "ant_hive"
+  ],
+  "tags": [
+    "shop"
+  ],
+  "shop": {
+    "range": 6.0,
+    "sell_percent": 50,
+    "stock": [
+      {
+        "item": "item_honeydew_drop",
+        "count": 3,
+        "restock": 20
+      },
+      {
+        "item": "item_dew_bead",
+        "count": 3,
+        "restock": 20
+      },
+      {
+        "item": "item_wind_seed",
+        "count": 2,
+        "restock": 30
+      },
+      {
+        "item": "item_homing_pheromone",
+        "count": 2,
+        "restock": 40
+      },
+      {
+        "item": "item_spotted_shell",
+        "count": 1,
+        "restock": 60
+      },
+      {
+        "item": "item_mandible_blade",
+        "count": 1,
+        "restock": 60
+      },
+      {
+        "item": "item_pincer_charm",
+        "count": 1,
+        "restock": 60
+      },
+      {
+        "item": "item_amber_shard",
+        "count": 1,
+        "restock": 60
+      },
+      {
+        "item": "item_chitin_plate",
+        "count": 1,
+        "restock": 90,
+        "requires": [
+          "ant_upgrade_spire"
+        ]
+      },
+      {
+        "item": "item_nectar_draught",
+        "count": 2,
+        "restock": 45,
+        "requires": [
+          "ant_upgrade_spire"
+        ]
+      }
+    ]
+  },
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "The colony's trading post: honeydew, dew beads and basic gear for the Queen. Buys items back at half price.",
+  "tooltip": "Heroes buy and sell within 6. Better stock after the Evolution Spire."
+}

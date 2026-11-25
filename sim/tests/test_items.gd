@@ -77,6 +77,8 @@ func test_real_items_load_and_reference_real_abilities() -> void:
 		if b.shop != null:
 			for e: Dictionary in b.shop.stock:
 				check(data.items.has(e["item"]), "%s sells a real item" % b.id)
+	check(data.buildings.has("neutral_merchant_stand") and data.buildings["neutral_merchant_stand"].shop != null,
+		"neutral merchant is a shop")
 
 
 func test_loader_rejects_unknown_item_ability_and_stock() -> void:

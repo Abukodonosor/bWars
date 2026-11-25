@@ -37,13 +37,16 @@ const BUILDINGS := {
 	"ant_hive": 1.0, "ant_house": 0.9, "ant_feeder": 0.85, "ant_chitin_forge": 0.9, "ant_venom_nest": 0.85,
 	"red_ember_nest": 0.85, "ant_royal_altar": 0.9, "ant_spitter_mound": 0.72, "ant_upgrade_spire": 0.9,
 	"ant_tunnel_entrance": 0.75, "ant_caste_chamber": 0.9, "yellow_tunnel_network": 0.95, "yellow_tunnel_mouth": 0.75,
-	"ant_beetle_pen": 1.0,
+	"ant_beetle_pen": 1.0, "ant_trading_post": 0.85,
 	# Spiders (silk, stone, bone).
 	"spider_nest": 1.0, "spider_house": 0.9, "spider_feeder": 0.9, "spider_silk_loom": 0.9,
 	"spider_ambush_burrow": 0.85, "spider_shrine": 0.9, "spider_web_trap": 0.5, "spider_upgrade_spire": 0.9,
 	"spider_silk_tunnel": 0.75, "spider_venom_den": 0.9, "spider_brood_throne": 1.0,
+	"spider_trading_post": 0.85,
 	# Neutral map tunnel: the value is its footprint radius, not a scale.
 	"neutral_burrow_entrance": 1.5,
+	# Neutral item shop (docs/ITEMS.md).
+	"neutral_merchant_stand": 0.85,
 	# PLACEHOLDER: bees have no buildings in data yet; shows the wax language.
 	"bee_hive": 1.0,
 }
