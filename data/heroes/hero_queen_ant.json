@@ -1,7 +1,7 @@
 {
   "id": "hero_queen_ant",
   "name": "Queen Ant",
-  "description": "Mother of the Colony. Lays eggs that hatch into broodlings (and, at rank 3, a free worker), spurs her brood with an aura and calls the whole swarm with her ultimate.",
+  "description": "Queen Ant: mother and war leader of the colony. Lays eggs that hatch into fighters, heals with royal jelly and rallies the swarm.",
   "faction": "ants",
   "cost": {
     "food": 150,
@@ -185,5 +185,5 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Support hero: eggs, heals and auras; strong in long fights."
+  "tooltip": "Strength hero, melee. Lay Eggs adds free Broodlings; Formic Spray burns armor off a clump; Royal Jelly heals; Swarm Call (ultimate) frenzies the army and summons waves of brood. Strong in long fights, weak if caught alone. Evolves at levels {forms.0.level} and {forms.1.level}."
 }

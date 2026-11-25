@@ -1,7 +1,7 @@
 {
   "id": "hero_matriarch_spider",
   "name": "Matriarch Spider",
-  "description": "Spider Matriarch. Snares and poisons from range, hides egg sacs that hatch into spiderlings, and drops a Great Web that pins whole armies for an ambush.",
+  "description": "Matriarch Spider: an old hunting spider who rules the Silk Court. Snares, poisons and ambushes from range.",
   "faction": "spiders",
   "cost": {
     "food": 150,
@@ -192,5 +192,5 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Control hero: snares, webs and ambush; strong at catching armies."
+  "tooltip": "Intelligence hero, ranged. Web Snare roots a runner or grounds a flyer; Venom Fang poisons and slows; Egg Sac hatches Hatchlings; Great Web (ultimate) roots and slows a whole army. Fragile up close: keep her behind your line. Evolves at levels {forms.0.level} and {forms.1.level}."
 }
