@@ -44,7 +44,8 @@ Spells (centre panel) use **Q W E R** (then T D F...); Ctrl + spell key or the "
 | Left-click / drag a box | Select (Shift adds, Ctrl-click or double-click selects that type on screen); a box skips resource nodes |
 | Right-click ground / enemy / resource | Move (green ring) / attack (red ring) / gather |
 | Right-click own mutation building | The worker walks in and mutates |
-| Right-click with a building selected | Rally point (on a resource: new workers start gathering) |
+| Right-click with a building selected (or **Y**, then click) | Rally point: on a resource new workers gather, on your unit they follow it; **Shift** adds waypoints (a route A→B→C), **A** on the building card makes attack-move points, **C** / **Ctrl+Y** clears. Several buildings can share one route |
+| Ctrl + click a numbered waypoint | Remove that waypoint (unit order queues and rally routes) |
 | Shift + any order | Queue it |
 | **A** then click | An enemy: attack it; the ground: attack-move |
 | **B**, then the building's letter | Place a building (H house, F feeder, C Chitin Forge, V hive...) |

@@ -124,7 +124,8 @@ func _run() -> void:
 	await d.key(KEY_Y)
 	check(g.input_mode.mode == M.RALLY_SET and _button(card, "rally").active, "Y on the Hive arms Rally")
 	await d.click(ground)
-	check(g.rally.has(hive.id) and g.input_mode.is_normal(), "the click sets the rally point")
+	await d.sim_ticks(1)
+	check(not hive.rally_queue.is_empty() and g.input_mode.is_normal(), "the click sets the rally point")
 
 	# --- Spells: target spells arm, heals pick friends, self spells cast at once ---
 	var home := base + Vector2(2, 8)

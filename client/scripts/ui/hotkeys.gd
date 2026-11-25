@@ -34,6 +34,9 @@ const IDLE_WORKERS := "F8"
 
 ## Building card: set the rally point (WC3's Y), fixed in the last slot.
 const RALLY := [11, "Y"]
+## Building card: rally as attack-move (A), clear the route (C; Ctrl+Y too).
+const RALLY_ATTACK := [10, "A"]
+const CLEAR_RALLY := [9, "C"]
 
 ## Build menu letters by building id (mnemonic); anything missing gets the
 ## first free letter of its name.

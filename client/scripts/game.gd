@@ -22,6 +22,8 @@ const Command = preload("res://sim/command.gd")
 const Fixed = preload("res://sim/fixed.gd")
 const Selection = preload("res://scripts/selection.gd")
 const Orders = preload("res://scripts/orders.gd")
+const OrderPaths = preload("res://scripts/order_paths.gd")
+const RouteEdit = preload("res://scripts/route_edit.gd")
 const EntityViews = preload("res://scripts/entity_views.gd")
 const Placement = preload("res://scripts/placement.gd")
 const PlacementGhost = preload("res://scripts/placement_ghost.gd")
@@ -109,10 +111,6 @@ var targeting: String:
 var targeting_arg: String:
 	get:
 		return input_mode.arg
-## Rally points: own building id -> {"at": Vector3, "target": entity id or -1}.
-## Kept in the client and sent as ordinary Commands when a unit appears: a
-## rally on a resource node puts new workers straight to work (SC2).
-var rally := {}
 ## Units that were selected when they walked into a building to mutate; the
 ## unit that comes out is selected again unless the player moved on.
 var _reselect_on_exit := {}
@@ -403,14 +401,18 @@ func _process(delta: float) -> void:
 		_idle_check = 0.25
 		_update_idle_workers()
 	_update_hover()
-	# Shift over an own unit shows its orders as if it were selected.
-	if hover.shift and hover.kind == HoverInfo.Kind.FRIENDLY and _hovered != null and _hovered.is_unit() \
-			and not selection.ids.has(_hovered.id):
-		var with_hovered: Array[int] = selection.ids.duplicate()
-		with_hovered.append(_hovered.id)
-		order_lines.selected = with_hovered
-	else:
-		order_lines.selected = selection.ids
+	# Routes shown: the selection's; with Shift also the hovered own unit
+	# and every own building's rally route.
+	var shown: Array[int] = selection.ids
+	if hover.shift:
+		shown = selection.ids.duplicate()
+		if hover.kind == HoverInfo.Kind.FRIENDLY and _hovered != null and _hovered.is_unit() and not shown.has(_hovered.id):
+			shown.append(_hovered.id)
+		for e in world.entities():
+			if e.kind == Entity.Kind.BUILDING and e.owner == LOCAL_PLAYER and not e.rally_queue.is_empty() and not shown.has(e.id):
+				shown.append(e.id)
+	order_lines.selected = shown
+	_update_route_marks(shown)
 	if not placing.is_empty():
 		_update_ghost(_pointer)
 
@@ -522,8 +524,6 @@ func _step_sim() -> void:
 			"trained":
 				if ev["player"] == LOCAL_PLAYER:
 					hud.show_message("%s ready" % world.data.units[ev["unit"]].name, 2.0)
-					if rally.has(ev["building"]):
-						_send_to_rally(ev["id"], rally[ev["building"]])
 			"mutation_started":
 				if selection.has(ev["id"]):
 					_reselect_on_exit[ev["id"]] = true
@@ -574,6 +574,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		var mb := event as InputEventMouseButton
 		if hud.is_over_hud(mb.position):
+			return
+		if mb.button_index == MOUSE_BUTTON_LEFT and mb.ctrl_pressed and _remove_route_mark(mb.position):
+			get_viewport().set_input_as_handled()
 			return
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if not placing.is_empty():
@@ -663,6 +666,9 @@ func _handle_key(k: InputEventKey) -> bool:
 	if code == KEY_TAB:
 		selection.cycle_subgroup(k.shift_pressed)
 		return true
+	if code == KEY_Y and k.ctrl_pressed:
+		_clear_rally()
+		return true
 	if code == KEY_F8:
 		# A second press soon after (or Shift) takes all idle workers.
 		var now := Time.get_ticks_msec() / 1000.0
@@ -725,7 +731,7 @@ func _smart_command(target: Entity, ground: Variant, shift := false) -> void:
 	if ground == null:
 		return
 	if not selection.is_commandable():
-		_set_rally(ground, target)
+		_set_rally(ground, target, shift)
 		return
 	_issue(Orders.smart(world, LOCAL_PLAYER, selection.ids, target, _fp3(ground), shift), ground, target)
 
@@ -765,28 +771,66 @@ func _mutate_from_building(mutation_id: String) -> void:
 	hud.show_message("%s walks into the %s" % [world.data.units[m.from_unit].name, world.data.buildings[m.building].name], 2.0)
 
 
-## Right-click with only own buildings selected: new units go there.
-func _set_rally(at: Vector3, target: Entity = null) -> void:
-	var set_any := false
-	for id in selection.ids:
-		var e := world.get_entity(id)
-		if e != null and e.kind == Entity.Kind.BUILDING and e.owner == LOCAL_PLAYER:
-			rally[id] = {"at": at, "target": target.id if target != null else -1}
-			set_any = true
-	if set_any:
-		target_rings.on_ground(at, Color("ffcf5a"))
-		var on_node := target != null and target.kind == Entity.Kind.RESOURCE
-		hud.show_message("Rally point set%s" % (": new workers gather there" if on_node else ""), 1.5)
-
-
-func _send_to_rally(unit_id: int, r: Dictionary) -> void:
-	var ids: Array[int] = [unit_id]
-	var node := world.get_entity(int(r["target"]))
-	var cmds := Orders.gather(world, LOCAL_PLAYER, ids, node) if node != null else [] as Array[Command]
+## Rally for the selected own buildings (right-click, or Rally then
+## click): Shift appends a waypoint to the route, otherwise it replaces it.
+## `kind` "" picks from the target: resource -> gather, own unit -> follow,
+## else move; "attack" makes an attack-move point.
+func _set_rally(at: Vector3, target: Entity = null, shift := false, kind := "") -> void:
+	var cmds := Orders.rally(world, LOCAL_PLAYER, selection.ids, target, _fp3(at), shift, kind)
 	if cmds.is_empty():
-		cmds = Orders.move(world, LOCAL_PLAYER, ids, _fp3(r["at"]))
+		return
 	for c in cmds:
 		world.issue(c)
+	var k: String = cmds[0].rally[0]["kind"]
+	var col: Color = OrderPaths.COLORS.get(k, Color("ffcf5a"))
+	if target != null and k != "move" and k != "attack":
+		target_rings.on_target(target, col)
+	else:
+		target_rings.on_ground(at, col)
+	hud.show_message("Rally %s%s" % ["waypoint added" if shift else "point set",
+		": new workers gather there" if k == "gather" else ""], 1.5)
+
+
+## Numbered waypoint markers for every shown route (units and buildings,
+## same code: route_edit.gd); drawn by the HUD overlay.
+func _update_route_marks(ids: Array[int]) -> void:
+	var marks: Array[Dictionary] = []
+	for id in ids:
+		var e := world.get_entity(id)
+		if e == null or e.owner != LOCAL_PLAYER:
+			continue
+		for p in RouteEdit.numbered(world, e):
+			marks.append({"at": EntityViews.to_3d(p["pos"]), "n": p["n"], "id": id,
+				"color": OrderPaths.COLORS.get(p["kind"], Color.WHITE)})
+	hud.health_bars.route_marks = marks
+
+
+## Ctrl+click on a waypoint marker removes that waypoint. True if one was hit.
+func _remove_route_mark(screen_pos: Vector2) -> bool:
+	var cam: Camera3D = camera_rig.camera
+	for m: Dictionary in hud.health_bars.route_marks:
+		var at: Vector3 = m["at"]
+		if cam.is_position_behind(at) or cam.unproject_position(at).distance_to(screen_pos) > 14.0:
+			continue
+		var e := world.get_entity(m["id"])
+		var cmds := RouteEdit.without(world, LOCAL_PLAYER, e, m["n"])
+		if cmds.is_empty():
+			hud.show_error("That step cannot be removed")
+		else:
+			for c in cmds:
+				world.issue(c)
+			hud.show_message("Waypoint %d removed" % m["n"], 1.5)
+		return true
+	return false
+
+
+## Ctrl+Y / Clear rally: drops the selected buildings' routes.
+func _clear_rally() -> void:
+	var ids := Orders.own_buildings(world, LOCAL_PLAYER, selection.ids)
+	if ids.is_empty():
+		return
+	world.issue(Command.clear_rally(world.tick, LOCAL_PLAYER, ids))
+	hud.show_message("Rally cleared", 1.5)
 
 
 func _ground_under(e: Entity) -> Vector3:
@@ -810,10 +854,13 @@ func _on_card_action(action: String, arg: String) -> void:
 			input_mode.enter(InputMode.Mode.MUTATE_PICK, arg, world.data.units[m.to_unit].name)
 			hud.set_targeting("Mutate into %s: left-click your %s   (right-click or Esc cancels)" % [
 				world.data.units[m.to_unit].name, world.data.buildings[m.building].name])
-		"rally":
+		"rally", "rally_attack":
 			_cancel_targeting()
-			input_mode.enter(InputMode.Mode.RALLY_SET)
-			hud.set_targeting("Rally: left-click where new units should go   (right-click or Esc cancels)")
+			input_mode.enter(InputMode.Mode.RALLY_SET, "attack" if action == "rally_attack" else "")
+			hud.set_targeting("Rally%s: left-click where new units should go   (Shift adds waypoints, Esc cancels)" % [
+				" (attack-move)" if action == "rally_attack" else ""])
+		"clear_rally":
+			_clear_rally()
 		"train":
 			_issue(Orders.train(world, LOCAL_PLAYER, selection.active_ids(), arg))
 		"burrow", "unburrow":
@@ -853,7 +900,7 @@ func _resolve_target(target: Entity, ground: Variant, shift := false) -> void:
 		"patrol":
 			_issue(Orders.patrol(world, LOCAL_PLAYER, selection.ids, _fp3(ground), shift), ground)
 		"rally":
-			_set_rally(_ground_under(target) if target != null else ground, target)
+			_set_rally(_ground_under(target) if target != null else ground, target, shift, input_mode.arg)
 		"gather":
 			var cmds := Orders.gather(world, LOCAL_PLAYER, selection.ids, target, shift)
 			if cmds.is_empty():
