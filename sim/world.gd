@@ -938,6 +938,16 @@ func target_candidates(u: Entity, r: int, out: Array) -> void:
 		_btarget_idx.query(p, r + _max_building_radius + INDEX_PAD, q + 2, out)
 
 
+## Every visible unit (any owner) within about `r` of `p`, from the
+## per-tick target index; callers check exact distances.
+## `owner` other than -999 limits it to that owner's units.
+func units_near(p: Vector2i, r: int, out: Array, owner: int = -999) -> void:
+	_ensure_target_index()
+	for q in range(-1, players.size()):
+		if owner == -999 or q == owner:
+			_target_idx.query(p, r + _max_unit_radius + INDEX_PAD, q + 2, out)
+
+
 func _finish_move(u: Entity) -> void:
 	var group := u.move_group
 	_clear_order(u)

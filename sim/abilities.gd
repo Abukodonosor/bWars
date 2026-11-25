@@ -34,6 +34,8 @@ const MIN_SPEED_PCT := 10
 const MIN_ATTACK_SPEED_PCT := 20
 ## Summons and eggs spread on a ring this far apart (fixed-point).
 const SPAWN_SPACING := Fixed.SCALE
+## world.units_near: no owner filter.
+const World_ANY_OWNER := -999
 
 ## Untyped: world.gd preloads this file.
 ## Weak so World <-> module is not a reference cycle (RefCounted would leak).
@@ -43,6 +45,12 @@ var world:
 		return _world_ref.get_ref()
 ## Eggs waiting to hatch: {"owner", "pos": Vector2i, "unit", "ticks", "life", "ability"}.
 var eggs: Array[Dictionary] = []
+## Unit type -> whether its data abilities include an aura (heroes are
+## looked up live: their abilities change with level). Lookup cache only.
+var _aura_types := {}
+var _near: Array = []
+## "<ability>#<effect index>" buff keys, built once per ability.
+var _keys := {}
 
 
 func _init(sim_world) -> void:
@@ -512,8 +520,12 @@ func _apply_one(caster: Entity, a: GameData.AbilityDef, index: int, f: GameData.
 				ticks = -1
 			elif ticks <= 0:
 				return
+			var key := _buff_key(a.id, index)
+			if a.is_aura() and not f.stacks and t.ability_state != null \
+					and _refresh_aura(t.ability_state, key, caster, f, lvl, ticks):
+				return
 			var b := Buff.new()
-			b.key = "%s#%d" % [a.id, index]
+			b.key = key
 			b.ability_id = a.id
 			b.type = f.type
 			b.stat = f.stat
@@ -529,6 +541,38 @@ func _apply_one(caster: Entity, a: GameData.AbilityDef, index: int, f: GameData.
 				world.combat.cancel_windup(t)
 				if t.order == Entity.Order.CAST:
 					world._clear_order(t)
+
+
+func _buff_key(ability_id: String, index: int) -> String:
+	var ks: Variant = _keys.get(ability_id)
+	if ks == null:
+		ks = []
+		_keys[ability_id] = ks
+	while (ks as Array).size() <= index:
+		ks.append("%s#%d" % [ability_id, (ks as Array).size()])
+	return ks[index]
+
+
+## Aura refresh, every tick for every unit in range: the same result as
+## _add_buff replacing the old buff with a fresh one (non-stacking, level
+## not lower), but updating the existing buff in place without allocating.
+## Returns false when there is no such buff (first application).
+func _refresh_aura(s: AbilityState, key: String, caster: Entity, f: GameData.EffectDef, lvl: int, ticks: int) -> bool:
+	for old in s.buffs:
+		if old.key != key:
+			continue
+		if lvl < old.level:
+			return false
+		old.type = f.type
+		old.stat = f.stat
+		old.mul_delta = f.at(f.mul_pct, f.mul_per_level_pct, lvl) - 100
+		old.add_milli = f.at(f.add_milli, f.add_per_level_milli, lvl)
+		old.dot_milli = f.at(f.dps_milli_per_tick, f.dps_per_level_milli_per_tick, lvl)
+		old.ticks_left = ticks
+		old.source_id = caster.id
+		old.level = lvl
+		return true
+	return false
 
 
 func _add_buff(t: Entity, b: Buff, f: GameData.EffectDef) -> void:
@@ -651,12 +695,13 @@ func tick() -> void:
 
 func _tick_state(e: Entity) -> void:
 	var s := e.ability_state
-	for k: String in s.cooldowns.keys():
-		if s.cooldowns[k] > 0:
-			s.cooldowns[k] -= 1
+	if not s.cooldowns.is_empty():
+		for k: String in s.cooldowns.keys():
+			if s.cooldowns[k] > 0:
+				s.cooldowns[k] -= 1
 	var dot := 0
 	var source := -1
-	for b in s.buffs.duplicate():
+	for b in (s.buffs.duplicate() if not s.buffs.is_empty() else s.buffs):
 		if b.type == "dot":
 			dot += b.dot_milli
 			source = b.source_id
@@ -678,15 +723,22 @@ func _tick_state(e: Entity) -> void:
 	if not e.is_unit():
 		return
 	var ud: GameData.UnitDef = world.data.units[e.type_id]
-	var hs = world.heroes.stats(e)
-	var regen: int = ud.mana_regen_milli + hs.mana_regen_milli + _mods(e, "mana_regen").y / Fixed.TICK_RATE
-	s.mana_milli = clampi(s.mana_milli + regen, 0, hs.max_mana * 1000)
-	var hp_regen: int = ud.hp_regen_milli + hs.hp_regen_milli + _mods(e, "hp_regen").y / Fixed.TICK_RATE
-	if hp_regen > 0 and e.hp < max_hp(e):
+	# Non-heroes: hero stats are just the data (heroes.stats would build the
+	# same numbers, allocating every tick), and buff mods are zero without buffs.
+	var hero: bool = world.data.heroes.has(e.type_id)
+	var hs = world.heroes.stats(e) if hero else null
+	var buffed := not s.buffs.is_empty()
+	var regen: int = ud.mana_regen_milli + (hs.mana_regen_milli if hero else 0) \
+		+ (_mods(e, "mana_regen").y / Fixed.TICK_RATE if buffed else 0)
+	s.mana_milli = clampi(s.mana_milli + regen, 0, (hs.max_mana if hero else ud.mana) * 1000)
+	var hp_regen: int = ud.hp_regen_milli + (hs.hp_regen_milli if hero else 0) \
+		+ (_mods(e, "hp_regen").y / Fixed.TICK_RATE if buffed else 0)
+	var top: int = hs.max_hp if hero else ud.hp
+	if hp_regen > 0 and e.hp < top:
 		s.hp_acc += hp_regen
 		var gain := s.hp_acc / 1000
 		s.hp_acc -= gain * 1000
-		e.hp = mini(max_hp(e), e.hp + gain)
+		e.hp = mini(top, e.hp + gain)
 	if s.life_left > 0:
 		s.life_left -= 1
 		if s.life_left == 0:
@@ -698,6 +750,11 @@ func _tick_state(e: Entity) -> void:
 ## expired slow restores the data speed exactly.
 func _derive(e: Entity) -> void:
 	var ud: GameData.UnitDef = world.data.units[e.type_id]
+	if e.ability_state.buffs.is_empty() and not world.data.heroes.has(e.type_id):
+		# No buffs and no hero level: exactly the data values.
+		e.speed = ud.speed
+		e.air = ud.air
+		return
 	var base: int = ud.speed + world.heroes.bonus_speed(e)
 	if is_rooted(e) or is_stunned(e):
 		e.speed = 0
@@ -727,6 +784,8 @@ func _auras() -> void:
 	for e: Entity in world.entities():
 		if not e.alive or e.hidden or not e.is_unit():
 			continue
+		if not world.data.heroes.has(e.type_id) and not _has_aura(e.type_id):
+			continue
 		for ab in abilities_of(e):
 			var a := def(ab)
 			if a == null or not a.is_aura():
@@ -742,10 +801,27 @@ func _auras() -> void:
 					# Self-only passives (e.g. a carapace) are auras on the owner alone.
 					_apply_one(e, a, i, f, lvl, e, e.position)
 					continue
-				for t: Entity in world.entities():
+				# Candidates from the world's spatial index (only the caster's
+				# own units for ally auras). Order does not matter: an aura
+				# refresh touches each target on its own and emits no events.
+				_near.clear()
+				world.units_near(e.position, radius, _near, e.owner if f.affects == "ally" else World_ANY_OWNER)
+				for t: Entity in _near:
 					if t.alive and t.is_unit() and Fixed.dist(t.position, e.position) <= radius \
 							and _passes_filter(e, t, a.target_filter, f.affects):
 						_apply_one(e, a, i, f, lvl, t, e.position)
+
+
+func _has_aura(type_id: String) -> bool:
+	var v: Variant = _aura_types.get(type_id)
+	if v == null:
+		v = false
+		for ab in (world.data.units[type_id] as GameData.UnitDef).abilities:
+			var a := def(ab)
+			if a != null and a.is_aura():
+				v = true
+		_aura_types[type_id] = v
+	return v
 
 
 func _hatch_eggs() -> void:
