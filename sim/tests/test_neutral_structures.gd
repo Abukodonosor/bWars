@@ -83,7 +83,7 @@ func test_plants_close_at_night_and_night_guards_wake() -> void:
 
 func test_spawner_sends_waves_up_to_its_cap_into_its_camp() -> void:
 	var w := _world()
-	var g := _camp(w, [], ["neutral_wasp_nest"])
+	var g := _camp(w, [], ["neutral_wasp_nest"], {"guard_radius": 2.0})
 	var nest: Entity = g["structures"][0]
 	w.run(20 * TPS + 1)
 	check_eq(w.count_units(-1, "creep_wasp_drone"), 2, "first wave after 20 s")
@@ -93,8 +93,16 @@ func test_spawner_sends_waves_up_to_its_cap_into_its_camp() -> void:
 			drone = e
 			break
 	check_eq(w.neutral.camp_of(drone), CAMP, "spawns join the nest's camp")
-	w.run(80 * TPS)
-	check_eq(w.count_units(-1, "creep_wasp_drone"), 6, "capped at max_alive")
+	w.run(60 * TPS)
+	check_eq(w.count_units(-1, "creep_wasp_drone"), 2, "a calm nest keeps one wave on guard")
+	# A fight: waves keep coming up to max_alive. A tanky hero out of the drones' reach keeps it going.
+	var hero := w.spawn_unit("hero_queen_ant", 0, H.at(20, 14))
+	hero.speed = 0
+	hero.hp = 100000
+	w.issue(Command.attack(w.tick, 0, _ids([hero]), nest.id))
+	w.neutral._alert(w.neutral._camps[CAMP], hero, false)
+	w.run(45 * TPS)
+	check_eq(w.count_units(-1, "creep_wasp_drone"), 6, "waves up to max_alive while fighting")
 	# Kill it: no more waves, even after the drones die.
 	w._kill(nest, -1)
 	w.step()

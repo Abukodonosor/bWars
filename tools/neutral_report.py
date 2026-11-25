@@ -58,6 +58,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     creeps = {k: v for k, v in load("neutral/units/*.json").items()}
     presets = load("neutral/camp_presets/*.json")
+    structs = {k: v for k, v in load("neutral/buildings/*.json").items() if "destructible" in v}
     hero = load("heroes/*.json")[args.hero]
     xp_rules = hero["xp"]
     table = xp_rules["table"]
@@ -72,15 +73,29 @@ def main(argv=None) -> int:
               f"| {a['kind']} {a['dmg']}/{a['cooldown']}s r{a['range']} | {dps(u):.1f} | {u['speed']} | {u['radius']} "
               f"| {u['xp']} | {c['bounty'].get('food', 0)}/{c['bounty'].get('minerals', 0)} | {u.get('sleeps_at', '-')} | {drops} |")
     print()
-    print("| camp preset | difficulty | hero lvl | creeps | creep levels | total hp | total dps | XP at rec. level | bounty f/m |")
-    print("|---|---|---|---|---|---|---|---|---|")
+    print("| structure | kind | hp | armor | blocks | spawns | xp | bounty f/m | drops | regrows |")
+    print("|---|---|---|---|---|---|---|---|---|---|")
+    for b in sorted(structs.values(), key=lambda b: ("spawner" in b["destructible"], not b["destructible"]["blocks_pathing"], b["id"])):
+        d = b["destructible"]
+        kind = "spawner" if "spawner" in d else ("obstacle" if d["blocks_pathing"] else "cache")
+        sp = d.get("spawner")
+        spawns = f"{sp['count']} {sp['unit']} / {sp['interval']}s, max {sp['max_alive']}" if sp else "-"
+        drops = ", ".join(f"{x['item']} {x['chance']}%" for x in d.get("drops", [])) or "-"
+        bounty = d.get("bounty", {})
+        print(f"| {b['name']} | {kind} | {b['hp']} | {b['armor']} {b.get('armor_type', 'structure')} | {'yes' if d['blocks_pathing'] else 'no'} "
+              f"| {spawns} | {d.get('xp', 0)} | {bounty.get('food', 0)}/{bounty.get('minerals', 0)} | {drops} | {d.get('respawn', 0) or '-'} |")
+    print()
+    print("| camp preset | difficulty | hero lvl | creeps | structures | creep levels | total hp | total dps | XP at rec. level | bounty f/m | respawn |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|")
     for p in sorted(presets.values(), key=lambda p: (DIFFS.index(p["difficulty"]), p["hero_level"], p["id"])):
         us = [creeps[u] for u in p["units"]]
-        f = sum(u["creep"]["bounty"].get("food", 0) for u in us)
-        m = sum(u["creep"]["bounty"].get("minerals", 0) for u in us)
-        print(f"| {p['name']} | {p['difficulty']} | {p['hero_level']} | {len(us)} | {sum(u['level'] for u in us)} "
-              f"| {sum(u['hp'] for u in us)} | {sum(dps(u) for u in us):.0f} | {camp_xp(p['units'], creeps, xp_rules, p['hero_level'])} "
-              f"| {f}/{m} |")
+        ss = [structs[b]["destructible"] for b in p.get("structures", [])]
+        f = sum(u["creep"]["bounty"].get("food", 0) for u in us) + sum(d.get("bounty", {}).get("food", 0) for d in ss)
+        m = sum(u["creep"]["bounty"].get("minerals", 0) for u in us) + sum(d.get("bounty", {}).get("minerals", 0) for d in ss)
+        hp = sum(u["hp"] for u in us) + sum(structs[b]["hp"] for b in p.get("structures", []))
+        print(f"| {p['name']} | {p['difficulty']} | {p['hero_level']} | {len(us)} | {', '.join(structs[b]['name'] for b in p.get('structures', [])) or '-'} "
+              f"| {sum(u['level'] for u in us)} | {hp} | {sum(dps(u) for u in us):.0f} "
+              f"| {camp_xp(p['units'], creeps, xp_rules, p['hero_level']) + sum(d.get('xp', 0) for d in ss)} | {f}/{m} | {p.get('respawn', 0) or '-'} |")
     print()
     # Pacing: a hero always clears the hardest preset recommended for its level (ties: first id).
     print(f"Pacing for {hero['id']} (XP table {table}, creep {xp_rules['creep_percent']}%, "
@@ -93,7 +108,8 @@ def main(argv=None) -> int:
     while lvl < 10 and n < 200:
         fit = [p for p in by_level if p["hero_level"] <= lvl] or by_level[:1]
         camp = fit[-1]
-        xp += camp_xp(camp["units"], creeps, xp_rules, lvl)
+        xp += camp_xp(camp["units"], creeps, xp_rules, lvl) + sum(
+            structs[b]["destructible"].get("xp", 0) for b in camp.get("structures", []))
         n += 1
         new = level_of(table, xp)
         if new > lvl:

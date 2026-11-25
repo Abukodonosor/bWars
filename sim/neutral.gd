@@ -613,7 +613,9 @@ func _share_xp(player: int, pos: Vector2i, amount: int) -> void:
 		world.heroes.add_xp(h, amount / takers.size())
 
 
-## Spawners send a wave every interval while below their cap.
+## Spawners send a wave every interval while below their cap. A calm camp's
+## spawner only keeps one wave standing guard; waves up to max_alive come
+## while the camp fights (keeps idle maps light: every unit costs per tick).
 func _spawn_waves() -> void:
 	var ids: Array = _structs.keys()
 	ids.sort()
@@ -623,13 +625,18 @@ func _spawn_waves() -> void:
 		if b == null:
 			continue
 		var sp: Dictionary = (world.data.buildings[b.type_id] as GameData.BuildingDef).spawner
-		if sp.is_empty() or s.spawned.size() >= int(sp["max_alive"]):
+		if sp.is_empty():
+			continue
+		var cap := int(sp["max_alive"])
+		if s.camp_id >= 0 and (_camps[s.camp_id] as Camp).target < 0:
+			cap = mini(cap, int(sp["count"]))
+		if s.spawned.size() >= cap:
 			continue
 		s.timer -= 1
 		if s.timer > 0:
 			continue
 		s.timer = int(sp["interval_ticks"])
-		var n := mini(int(sp["count"]), int(sp["max_alive"]) - s.spawned.size())
+		var n := mini(int(sp["count"]), cap - s.spawned.size())
 		var wave: Array[int] = []
 		for k in n:
 			var at := b.position + _ring(k + s.spawned.size(), b.radius + Fixed.SCALE)
