@@ -18,12 +18,27 @@
     "can_target_air": false,
     "damage_type": "chitin"
   },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "armor_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "armor_pct": 10,
+      "speed_pct": 5,
+      "vision": 9
+    }
+  },
   "tags": [
     "ground",
     "melee",
     "armored",
     "siege",
-    "capital"
+    "capital",
+    "nocturnal"
   ],
   "cost": {
     "food": 0,

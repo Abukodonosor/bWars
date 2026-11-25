@@ -20,10 +20,23 @@
       "ranged": 125
     }
   },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
   "tags": [
     "ground",
     "melee",
-    "burrow"
+    "burrow",
+    "nocturnal"
   ],
   "cost": {
     "food": 0,

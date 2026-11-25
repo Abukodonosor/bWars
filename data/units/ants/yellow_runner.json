@@ -17,10 +17,23 @@
     "can_target_air": false,
     "damage_type": "bite"
   },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
   "tags": [
     "ground",
     "melee",
-    "raider"
+    "raider",
+    "diurnal"
   ],
   "cost": {
     "food": 0,

@@ -8,6 +8,7 @@ const MapData = preload("res://sim/map_data.gd")
 const MapSetup = preload("res://sim/map_setup.gd")
 const DataLoader = preload("res://sim/data_loader.gd")
 const DayNight = preload("res://sim/day_night.gd")
+const Balance = preload("res://sim/balance.gd")
 
 ## 10 s day (2 s dusk), 6 s night (2 s dawn): 320 ticks a cycle.
 const SHORT := {"day_seconds": 10, "night_seconds": 6, "twilight_seconds": 2, "start_seconds": 0}
@@ -288,3 +289,32 @@ func test_full_cycle_is_deterministic() -> void:
 			return
 	for t in ["dusk_begins", "night_begins", "dawn_begins", "day_begins", "creep_awake", "damaged"]:
 		check(seen.has(t), "cycle exercised %s" % t)
+
+
+func test_shipped_biases() -> void:
+	var data := DataLoader.load_dir(DataLoader.default_data_dir())
+	var w := World.new(data, 1, 2)
+	var noon := Balance.frozen_clock(data, "day")
+	var midnight := Balance.frozen_clock(data, "night")
+	var ant := w.spawn_unit("ant_soldier", 0, H.at(0, 0))
+	var spider := w.spawn_unit("spider_trapdoor", 1, H.at(20, 0))
+	var queen := w.spawn_unit("hero_queen_ant", 0, H.at(0, 20))
+	w.configure_day_night(noon)
+	check_eq(w.day_phase(), "day", "noon")
+	check_eq(w.abilities.attack_damage(ant, 100), 110, "ants +10% by day")
+	check_eq(w.abilities.attack_damage(spider, 100), 90, "spiders -10% by day")
+	check_eq(w.vision_range(ant), Fixed.from_float(8.0), "ant day vision 8")
+	w.configure_day_night(midnight)
+	check_eq(w.day_phase(), "night", "midnight")
+	check_eq(w.abilities.attack_damage(ant, 100), 90, "ants -10% at night")
+	check_eq(w.abilities.attack_damage(spider, 100), 110, "spiders +10% at night")
+	check_eq(w.vision_range(ant), Fixed.from_float(5.0), "ant night vision 5")
+	check_eq(w.vision_range(spider), Fixed.from_float(9.0), "spider night vision 9")
+	check(queen.alive, "hero spawned")
+	for u: GameData.UnitDef in data.units.values():
+		if u.circadian.is_empty():
+			continue
+		check(u.has_tag("diurnal") != u.has_tag("nocturnal"), "%s tagged with one bias" % u.id)
+		for phase: String in ["day", "night"]:
+			for stat: String in (u.circadian[phase] as Dictionary):
+				check(absi(u.circadian[phase][stat]) <= 20, "%s %s %s within 20%%" % [u.id, phase, stat])

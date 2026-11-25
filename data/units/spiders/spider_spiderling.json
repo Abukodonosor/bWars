@@ -17,12 +17,23 @@
     "can_target_air": false,
     "damage_type": "bite"
   },
+  "circadian": {
+    "day": {
+      "speed_pct": -5,
+      "vision": 7
+    },
+    "night": {
+      "speed_pct": 5,
+      "vision": 9
+    }
+  },
   "tags": [
     "ground",
     "worker",
     "builder",
     "gatherer",
-    "digger"
+    "digger",
+    "nocturnal"
   ],
   "cost": {
     "food": 60,

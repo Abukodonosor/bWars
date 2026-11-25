@@ -19,9 +19,22 @@
     "can_target_air": true,
     "damage_type": "poison"
   },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
   "tags": [
     "ground",
-    "ranged"
+    "ranged",
+    "nocturnal"
   ],
   "cost": {
     "food": 0,
