@@ -33,6 +33,7 @@ const AbilityOrders = preload("res://scripts/ability_orders.gd")
 const MapData = preload("res://sim/map_data.gd")
 const MapSetup = preload("res://sim/map_setup.gd")
 const Settings = preload("res://scripts/settings.gd")
+const ResourceInfo = preload("res://scripts/resource_info.gd")
 const MinimapTerrain = preload("res://editor/map/minimap.gd")
 # Map rendering, sandbox setup and the placeholder AI come from the editor
 # (Agent E) so the editor's playtest and the game stay identical. The AI is
@@ -111,6 +112,12 @@ var _drag_start := Vector2.ZERO
 var _drag_start_ground: Variant = null
 var _dragging := false
 var _settings: RefCounted
+## Node id -> resource kind, for the depletion notice once a node is gone.
+var _node_kinds := {}
+var _last_hover_pos := Vector2(-1, -1)
+## Last pointer position from motion events (also right under --headless,
+## where the viewport has no OS pointer to ask).
+var _pointer := Vector2(-1, -1)
 var _last_group_key := 0
 var _last_group_time := -1.0
 var _data_source := ""
@@ -161,6 +168,9 @@ func _ready() -> void:
 	overlay.views = views
 	add_child(overlay)
 	_setup_abilities()
+	for e in world.entities():
+		if e.kind == Entity.Kind.RESOURCE:
+			_node_kinds[e.id] = e.resource_kind
 	_settings = Settings.load_settings()
 	camera_rig.apply_settings(_settings)
 	hud.setup(world, LOCAL_PLAYER, views, camera_rig)
@@ -337,6 +347,7 @@ func _process(delta: float) -> void:
 		# The camera can scroll under a held box; keep its start corner pinned.
 		_update_drag_rect(get_viewport().get_mouse_position())
 	views.sync(_accumulator / tick_seconds, selection.ids)
+	_update_hover()
 	order_lines.selected = selection.ids
 	if not placing.is_empty():
 		_update_ghost(get_viewport().get_mouse_position())
@@ -417,6 +428,11 @@ func _step_sim() -> void:
 		hud.show_message(note, 4.0)
 	for ev in world.events:
 		match ev["type"]:
+			"deposited":
+				if ev["player"] == LOCAL_PLAYER:
+					hud.income.record(world.tick, ev["resource"], ev["amount"])
+			"depleted":
+				_on_node_depleted(ev["id"])
 			"died":
 				if ev["owner"] == LOCAL_PLAYER:
 					stats["lost"] += 1
@@ -433,6 +449,11 @@ func _step_sim() -> void:
 			"rejected":
 				if ev.get("player", LOCAL_PLAYER) == LOCAL_PLAYER:
 					hud.show_error(String(ev["reason"]).capitalize())
+			"construction_paused":
+				var site := world.get_entity(ev["id"])
+				if site != null and site.owner == LOCAL_PLAYER:
+					hud.show_error("%s is waiting for builders (%d of %d): right-click it with more workers" % [
+						world.data.buildings[site.type_id].name, ev["active"], ev["required"]])
 			"construction_finished":
 				if ev["player"] == LOCAL_PLAYER:
 					hud.show_message("%s complete" % world.data.buildings[ev["building"]].name)
@@ -456,6 +477,17 @@ func _step_sim() -> void:
 					hud.show_message("%s ready" % world.data.units[m.to_unit].name)
 			"hero_level_up", "hero_revived":
 				hud.hero_panel.flash_hero(ev["id"])
+
+
+## Entity under the cursor for resource tooltips (re-picked when it moves).
+func _update_hover() -> void:
+	var p := _pointer
+	if p == _last_hover_pos and Engine.get_process_frames() % 10 != 0:
+		return
+	_last_hover_pos = p
+	var e: Entity = null if hud.is_over_hud(p) else _entity_at(p)
+	hud.health_bars.hovered = e.id if e != null else -1
+	hud.health_bars.hover_pos = p
 
 
 # --- World input ---
@@ -492,6 +524,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Drag tracking lives in _input so a release over the HUD still ends the box.
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_pointer = event.position
 	if not _dragging:
 		return
 	if event is InputEventMouseMotion:
@@ -537,16 +571,23 @@ func _handle_key(k: InputEventKey) -> bool:
 	if code == KEY_ESCAPE and (not targeting.is_empty() or not placing.is_empty() or ability_input.is_active()):
 		_cancel_targeting()
 		return true
-	if code == KEY_F1:
-		_select_hero(hud.hero_panel.first_hero_id(), _last_group_key == -1 and \
+	if code >= KEY_F1 and code <= KEY_F3:
+		# WC3: F1/F2/F3 select hero 1/2/3; a quick second press centres on it.
+		var n := code - KEY_F1
+		var tag := -1 - n
+		_select_hero(hud.hero_panel.hero_id(n), _last_group_key == tag and \
 			Time.get_ticks_msec() / 1000.0 - _last_group_time < GROUP_DOUBLE_TAP)
-		_last_group_key = -1
+		_last_group_key = tag
 		_last_group_time = Time.get_ticks_msec() / 1000.0
 		return true
 	if selection.is_commandable() and hud.ability_bar.handle_hotkey(k.keycode, k.ctrl_pressed):
 		return true
 	if code == KEY_TAB:
 		selection.cycle_subgroup(k.shift_pressed)
+		return true
+	# Help is F12: F9 is the collision debug overlay, F10 the FPS overlay.
+	if code == KEY_F12:
+		hud.help_panel.toggle()
 		return true
 	# F10 belongs to the graphics FPS overlay.
 	if code == KEY_ESCAPE and k.shift_pressed:
@@ -602,6 +643,41 @@ func _smart_command(target: Entity, ground: Variant, shift := false) -> void:
 	_issue(Orders.smart(world, LOCAL_PLAYER, selection.ids, target, _fp3(ground), shift), ground)
 
 
+## Mutation button on a building's card: the nearest suitable worker of the
+## player (idle first, then gatherers) walks in.
+func _mutate_from_building(mutation_id: String) -> void:
+	var m: GameData.MutationDef = world.data.mutations[mutation_id]
+	var building: Entity = null
+	for id in selection.active_ids():
+		var e := world.get_entity(id)
+		if e != null and e.kind == Entity.Kind.BUILDING and e.type_id == m.building and not e.constructing:
+			building = e
+			break
+	if building == null:
+		return
+	var best: Entity = null
+	var best_score := INF
+	for e in world.entities():
+		if e.owner != LOCAL_PLAYER or not e.is_unit() or e.type_id != m.from_unit or e.mutating or e.hidden:
+			continue
+		if e.order != Entity.Order.IDLE and e.order != Entity.Order.GATHER:
+			continue
+		# Idle workers go before gatherers; then the closest.
+		var score := Fixed.to_float(Fixed.dist(e.position, building.position)) + (0.0 if e.order == Entity.Order.IDLE else 1000.0)
+		if score < best_score:
+			best = e
+			best_score = score
+	if best == null:
+		hud.show_error("No %s available to mutate" % world.data.units[m.from_unit].name)
+		return
+	var why: String = hud.command_card.shortfall_text(m.cost)
+	if not why.is_empty():
+		hud.show_error(why)
+		return
+	_issue(Orders.mutate_at(world, LOCAL_PLAYER, [best.id] as Array[int], mutation_id, building), _ground_under(building))
+	hud.show_message("%s walks into the %s" % [world.data.units[m.from_unit].name, world.data.buildings[m.building].name], 2.0)
+
+
 ## Right-click with only own buildings selected: new units go there.
 func _set_rally(at: Vector3, target: Entity = null) -> void:
 	var set_any := false
@@ -637,6 +713,8 @@ func _on_card_action(action: String, arg: String) -> void:
 			_issue(Orders.stop(world, LOCAL_PLAYER, selection.ids))
 		"hold":
 			_issue(Orders.hold(world, LOCAL_PLAYER, selection.ids))
+		"building_mutate":
+			_mutate_from_building(arg)
 		"mutate":
 			# WC3 style: pick the mutation, then click the building to enter.
 			_cancel_targeting()
@@ -717,6 +795,11 @@ func _place_building(screen_pos: Vector2, shift: bool) -> void:
 		hud.show_error("No selected worker can build that")
 		return
 	_issue(cmds, site)
+	var def: GameData.BuildingDef = world.data.buildings[placing]
+	var sent := Orders.crew_of(cmds)
+	if sent < def.workers_required:
+		hud.show_error("%s needs %d workers (%d assigned): right-click the site with %d more" % [def.name,
+			def.workers_required, sent, def.workers_required - sent])
 	if not shift:
 		_cancel_targeting()
 
@@ -824,6 +907,33 @@ func _select_hero(id: int, focus: bool) -> void:
 	selection.click(e, false)
 	if focus:
 		_focus_on_selection()
+
+
+## A node ran out: tell the player if it was theirs to mine (their workers
+## were on it, or it lay near one of their drop-offs) and ping the minimap.
+func _on_node_depleted(id: int) -> void:
+	var node := world.get_entity(id)
+	var at: Variant = views.interpolated_position(id)
+	if at == null and node != null:
+		at = EntityViews.to_3d(node.position)
+	if at == null:
+		return
+	var kind: String = node.resource_kind if node != null else _node_kinds.get(id, "minerals")
+	var mine := false
+	for e in world.entities():
+		if e.owner != LOCAL_PLAYER:
+			continue
+		if e.is_unit() and e.order == Entity.Order.GATHER and e.target_id == id:
+			mine = true
+		elif e.kind == Entity.Kind.BUILDING and world.data.buildings[e.type_id].is_dropoff() \
+				and EntityViews.to_3d(e.position).distance_to(at) < 25.0:
+			mine = true
+		if mine:
+			break
+	if not mine:
+		return
+	hud.show_message(ResourceInfo.depleted_message(kind), 4.0)
+	hud.minimap.ping(at, Color("5cb8ff") if kind == "minerals" else Color("74d64e"))
 
 
 func _back_to_menu() -> void:

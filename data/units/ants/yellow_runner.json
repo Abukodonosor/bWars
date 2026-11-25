@@ -37,5 +37,7 @@
     "layer": "ground",
     "can_be_pushed": true,
     "blocks_pathing": false
-  }
+  },
+  "description": "Yellow Ants' fastest warrior: a lightly armored biter built to raid workers and outrun anything that chases it.",
+  "tooltip": "Good against workers and undefended bases; loses straight fights with Soldiers and Majors."
 }

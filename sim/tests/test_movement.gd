@@ -289,3 +289,32 @@ func test_benchmark_sanity() -> void:
 		if e.is_unit() and e.position.x > 40000:
 			moved += 1
 	check(moved >= 30, "the army is crossing (%d units past x=40)" % moved)
+
+
+## Regression (Agent I): a goal inside a footprint's clearance band (a
+## builder's slot) made the planner aim at cell (0, 0), the map origin, so
+## a builder walked to the Hive and the site never progressed.
+func test_builder_reaches_its_slot_away_from_the_origin() -> void:
+	const DataLoader = preload("res://sim/data_loader.gd")
+	var w := World.new(DataLoader.load_dir(DataLoader.default_data_dir()), 1, 2)
+	w.spawn_building("ant_hive", 0, Vector2i(0, 0))
+	var u := w.spawn_unit("ant_worker", 0, H.at(-18, 2))
+	w.add_resources(0, {"minerals": 1000, "food": 1000})
+	w.issue(Command.build(0, 0, u.id, "ant_feeder", H.at(-10, 2)))
+	var progressed := false
+	for i in 600:
+		w.step()
+		var site := w.get_entity(H.first_id(w, 0, "ant_feeder"))
+		if site != null and site.build_progress > 0:
+			progressed = true
+			break
+	check(progressed, "construction progresses (worker at %s, joined %s)" % [u.position, u.build_joined])
+	check(Fixed.dist(u.position, H.at(-10, 2)) < 5 * Fixed.SCALE, "worker stayed at the site, not the Hive")
+
+
+func test_nearest_walkable_is_never_a_made_up_cell() -> void:
+	const Pathfinder = preload("res://sim/pathfinder.gd")
+	var nav := Pathfinder.new()
+	nav.block_circle(H.at(-10, 2), 1500, 1)
+	var c: Variant = nav._nearest_walkable(nav.cell_of(H.at(-10, 2)), H.at(-10, 2), H.at(-18, 2))
+	check(c != null and Fixed.dist(nav.center(c), H.at(-10, 2)) < 4 * Fixed.SCALE, "next to the blocked goal: %s" % [c])

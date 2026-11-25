@@ -24,5 +24,7 @@
       "add_per_level": -1
     }
   ],
-  "cast_time": 0.4
+  "cast_time": 0.4,
+  "description": "Sprays acid over an area: damage and reduced armor for the enemies hit.",
+  "tooltip": "Good against clumps; softens them for your army."
 }

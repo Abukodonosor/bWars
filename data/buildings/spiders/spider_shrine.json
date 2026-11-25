@@ -32,5 +32,7 @@
       4
     ],
     "blocks_pathing": true
-  }
+  },
+  "description": "Summons and revives the Matriarch Spider, the spiders' hero.",
+  "tooltip": "Build early so the hero can level."
 }

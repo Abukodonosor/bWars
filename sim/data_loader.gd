@@ -183,6 +183,8 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	var u := GameData.UnitDef.new()
 	u.id = id
 	u.name = str(d.get("name", id))
+	u.description = str(d.get("description", ""))
+	u.tooltip = str(d.get("tooltip", ""))
 	u.faction = str(d.get("faction", ""))
 	u.hp = _req_positive_int(d, "hp", path, data)
 	u.armor = int(_num(d, "armor", 0.0, path, data))
@@ -258,6 +260,7 @@ static func _add_ability(d: Dictionary, id: String, path: String, data: GameData
 	a.id = id
 	a.name = str(d.get("name", id))
 	a.description = str(d.get("description", ""))
+	a.tooltip = str(d.get("tooltip", ""))
 	a.kind = str(d.get("kind", "target"))
 	if not ["target", "aura", "passive"].has(a.kind):
 		data.errors.append("%s: kind must be target, aura or passive" % path)
@@ -349,6 +352,7 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 	var b: Dictionary = base
 	# The hero's unit side, as if it were a unit file.
 	var unit := {"id": id, "name": d.get("name", id), "faction": d.get("faction", ""),
+		"description": d.get("description", ""), "tooltip": d.get("tooltip", ""),
 		"hp": b.get("hp", 1), "armor": b.get("armor", 0), "speed": b.get("speed", DEFAULT_SPEED),
 		"mana": b.get("mana", 0), "mana_regen": b.get("mana_regen", 0.0), "hp_regen": b.get("hp_regen", 0.0),
 		"cost": d.get("cost", {}), "build_time": d.get("build_time", DEFAULT_BUILD_TIME),
@@ -546,6 +550,8 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 	var b := GameData.BuildingDef.new()
 	b.id = id
 	b.name = str(d.get("name", id))
+	b.description = str(d.get("description", ""))
+	b.tooltip = str(d.get("tooltip", ""))
 	b.faction = str(d.get("faction", ""))
 	b.hp = _req_positive_int(d, "hp", path, data)
 	b.armor = int(_num(d, "armor", 0.0, path, data))

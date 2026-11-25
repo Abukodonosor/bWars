@@ -12,6 +12,7 @@ const SUITES := [
 	preload("test_collision_overlay.gd"),
 	preload("test_settings.gd"),
 	preload("test_camera_settings.gd"),
+	preload("test_resource_info.gd"),
 ]
 
 

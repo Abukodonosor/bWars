@@ -40,5 +40,7 @@
     "layer": "ground",
     "can_be_pushed": true,
     "blocks_pathing": false
-  }
+  },
+  "description": "Ranged silk spinner with the longest reach of the spiders; every shot slows its target.",
+  "tooltip": "Good against light units and for kiting melee; weak against armored units and buildings."
 }

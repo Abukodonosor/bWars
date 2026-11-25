@@ -42,5 +42,7 @@
     "layer": "ground",
     "can_be_pushed": true,
     "blocks_pathing": false
-  }
+  },
+  "description": "Capital siege beetle mutated in the Beetle Pen. Charges into a target with a stun and crushes clumps with splash damage.",
+  "tooltip": "Good against buildings, armored units and tight groups; slow, and costly to lose."
 }

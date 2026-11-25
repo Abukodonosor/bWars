@@ -51,6 +51,8 @@ OVERLAY_SECTIONS = {
     "heroes": "hero",
     "abilities": "ability",
 }
+# Types whose files must carry player-facing "description" and "tooltip" text.
+DESCRIBED_TYPES = {"unit", "building", "ability", "hero"}
 # Creeps and mercenaries belong to this faction; it has no faction file.
 NEUTRAL_FACTION = "neutral"
 # Ability effect types the sim runs (keep in sync with sim/data_loader.gd EFFECT_TYPES).
@@ -366,6 +368,14 @@ class CrossRefChecker:
         for target_id in ent.obj.get(field_name, []):
             self.ref(ent, field_name, target_type, target_id)
 
+    def described(self, ent: Entity) -> None:
+        """Every player-facing entity explains itself: the HUD tooltips and the
+        in-game glossary read these fields, so a missing one is a blank tooltip."""
+        for name in ("description", "tooltip"):
+            value = ent.obj.get(name)
+            if not isinstance(value, str) or not value.strip():
+                self.error(ent, f"{ent.data_type} {ent.id!r} needs a non-empty {name!r} (shown to players)")
+
     def faction(self, ent: Entity, allow_neutral: bool = True) -> None:
         fid = ent.obj["faction"]
         if fid == NEUTRAL_FACTION and allow_neutral:
@@ -377,6 +387,8 @@ class CrossRefChecker:
             # Schema-invalid objects may have wrong field types; their errors are already reported.
             if ent.valid:
                 getattr(self, f"check_{ent.data_type}")(ent)
+                if ent.data_type in DESCRIBED_TYPES:
+                    self.described(ent)
         tables = self.index["damage_table"]
         if len(tables) > 1:
             for ent in list(tables.values())[1:]:

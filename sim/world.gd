@@ -273,6 +273,7 @@ func spawn_resource(resource_kind: String, amount: int, pos: Vector2i, radius: i
 	var e := _new_entity(Entity.Kind.RESOURCE, resource_kind + "_node", -1, pos)
 	e.resource_kind = resource_kind
 	e.resource_amount = amount
+	e.resource_max = amount
 	e.radius = radius
 	e.pushable = false
 	e.blocks_pathing = true
@@ -2042,8 +2043,9 @@ func _plan_formation(cmd: Command, orders: Array) -> void:
 			(pair[1] as Entity.QueuedOrder).speed_cap = slowest
 	var anchors: Array[Vector2i] = []
 	var sum := Vector2i.ZERO
-	var lo := Vector2i(1 << 60, 1 << 60)
-	var hi := Vector2i(-(1 << 60), -(1 << 60))
+	# Vector2i is 32-bit: start the box from int32 extremes, not 1 << 60.
+	var lo := Vector2i(2147483647, 2147483647)
+	var hi := Vector2i(-2147483648, -2147483648)
 	for pair: Array in orders:
 		var a := _plan_anchor(pair[0], cmd.queued)
 		anchors.append(a)

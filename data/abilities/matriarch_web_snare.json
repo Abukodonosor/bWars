@@ -24,5 +24,7 @@
       "duration_per_level": 1
     }
   ],
-  "cast_time": 0.3
+  "cast_time": 0.3,
+  "description": "Shoots a web that roots a ground enemy in place and pulls a flyer down to the ground.",
+  "tooltip": "Stops a runner or grounds a flyer."
 }

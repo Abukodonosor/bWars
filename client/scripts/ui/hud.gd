@@ -36,6 +36,16 @@ var _card_refresh := 0.0
 @onready var targeting_hint: Label = %TargetingHint
 @onready var end_screen: Control = %EndScreen
 
+const IncomeTracker = preload("res://scripts/income_tracker.gd")
+const HelpPanel = preload("help_panel.gd")
+## F12 help: controls and glossary (pauses the match while open).
+var help_panel: Control
+## Fed by game.gd from "deposited" events; shown as "+N/min" in the top bar.
+var income := IncomeTracker.new()
+var food_income: Label
+var minerals_income: Label
+var _income_refresh := 0.0
+
 const MESSAGE_COLOR := Color(1, 0.82, 0.48)
 const ERROR_COLOR := Color("ff5a48")
 
@@ -56,12 +66,79 @@ func _ready() -> void:
 		row.add_child(caption)
 		row.move_child(caption, value.get_index())
 		value.custom_minimum_size.x = 58 if pair[0] != "SupplyValue" else 70
+		if pair[0] != "SupplyValue":
+			var rate := Label.new()
+			rate.name = pair[1] + "Income"
+			rate.theme_type_variation = &"MutedLabel"
+			rate.tooltip_text = "%s gathered per minute (last minute) plus building income" % pair[1]
+			rate.mouse_filter = Control.MOUSE_FILTER_PASS
+			rate.custom_minimum_size.x = 64
+			row.add_child(rate)
+			row.move_child(rate, value.get_index() + 1)
+			if pair[0] == "FoodValue":
+				food_income = rate
+			else:
+				minerals_income = rate
+	_build_clock_bar()
+	help_panel = HelpPanel.new()
+	help_panel.name = "HelpPanel"
+	$Root.add_child(help_panel)
+	var help_button := Button.new()
+	help_button.name = "HelpButton"
+	help_button.text = "?"
+	help_button.tooltip_text = "Help and glossary (F12)"
+	help_button.focus_mode = Control.FOCUS_NONE
+	help_button.pressed.connect(func() -> void: help_panel.toggle())
+	%TopBar.get_node("Row").add_child(help_button)
+
+
+## Day/night clock, top centre (WC3), split out of the resource bar.
+var clock_bar: PanelContainer
+var day_label: Label
+
+
+func _build_clock_bar() -> void:
+	clock_bar = PanelContainer.new()
+	clock_bar.name = "ClockBar"
+	clock_bar.theme_type_variation = &"TopBarPanel"
+	clock_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	clock_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	clock_bar.offset_left = -80
+	clock_bar.offset_right = 80
+	clock_bar.offset_bottom = 46
+	clock_bar.mouse_filter = Control.MOUSE_FILTER_STOP
+	$Root.add_child(clock_bar)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	clock_bar.add_child(row)
+	var icon: Control = %TopBar.get_node("Row/ClockIcon")
+	icon.reparent(row, false)
+	clock_label.reparent(row, false)
+	day_label = Label.new()
+	day_label.name = "DayNight"
+	day_label.theme_type_variation = &"MutedLabel"
+	row.add_child(day_label)
+	var sep: Node = %TopBar.get_node_or_null("Row/Sep")
+	if sep != null:
+		sep.queue_free()
+
+
+## "Day" / "Night" when the world has a day/night cycle (duck-typed: the
+## cycle lands separately), else empty.
+func _update_day_night() -> void:
+	if world.has_method("is_night"):
+		day_label.text = "Night" if world.is_night() else "Day"
+	else:
+		day_label.text = ""
 
 
 func setup(sim_world: World, player: int, views: Node3D, camera_rig: Node3D) -> void:
 	world = sim_world
 	local_player = player
 	health_bars.world = world
+	health_bars.local_player = player
+	help_panel.world = world
 	health_bars.views = views
 	health_bars.camera = camera_rig.camera
 	minimap.world = world
@@ -84,17 +161,21 @@ func _add_hero_widgets() -> void:
 	ability_bar.name = "AbilityBar"
 	ability_bar.world = world
 	ability_bar.local_player = local_player
-	ability_bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
-	ability_bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	ability_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	ability_bar.offset_right = -12
-	ability_bar.offset_bottom = -258
-	$Root.add_child(ability_bar)
+	# WC3: spells sit in the command card. The bar stays hidden and keeps
+	# computing slot state; the card hosts its slot buttons in card cells.
+	var holder := Control.new()
+	holder.name = "AbilityBarHolder"
+	holder.visible = false
+	$Root.add_child(holder)
+	holder.add_child(ability_bar)
+	command_card.ability_bar = ability_bar
 	hero_panel = HeroPanel.new()
 	hero_panel.name = "HeroPanel"
 	hero_panel.world = world
 	hero_panel.local_player = local_player
-	hero_panel.position = Vector2(12, 12)
+	# WC3: hero avatars in a column on the left edge, under the top bar.
+	hero_panel.compact = true
+	hero_panel.position = Vector2(8, 56)
 	$Root.add_child(hero_panel)
 
 
@@ -170,7 +251,14 @@ func _process(delta: float) -> void:
 	supply_label.add_theme_color_override("font_color", Color("e8473a") if used > cap else Color("f2dcae"))
 	var secs := world.tick / World.TICK_RATE
 	clock_label.text = "%02d:%02d" % [secs / 60, secs % 60]
+	_update_day_night()
 	selection_panel.update_values()
+	_income_refresh -= delta
+	if _income_refresh <= 0.0:
+		_income_refresh = 1.0
+		var per_min := income.per_minute(world, local_player)
+		food_income.text = "+%d/min" % per_min["food"] if per_min.get("food", 0) > 0 else ""
+		minerals_income.text = "+%d/min" % per_min["minerals"] if per_min.get("minerals", 0) > 0 else ""
 	# Affordability changes as resources tick in; refresh the card a few times a second.
 	_card_refresh -= delta
 	if _card_refresh <= 0.0:
@@ -186,7 +274,7 @@ func _process(delta: float) -> void:
 ## True if the screen point is over an opaque HUD panel (so world clicks there
 ## are ignored even when an event slips past GUI handling).
 func is_over_hud(screen_pos: Vector2) -> bool:
-	for n: Control in [%BottomBar, %TopBar, ability_bar, hero_panel]:
-		if n != null and n.visible and n.get_global_rect().has_point(screen_pos):
+	for n: Control in [%BottomBar, %TopBar, clock_bar, hero_panel]:
+		if n != null and n.is_visible_in_tree() and n.get_global_rect().has_point(screen_pos):
 			return true
 	return false

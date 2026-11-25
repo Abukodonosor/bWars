@@ -30,7 +30,8 @@ func _ready() -> void:
 	clip_contents = true
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_tick_pings(delta)
 	queue_redraw()
 
 
@@ -56,6 +57,35 @@ func to_world(p: Vector2) -> Vector3:
 
 func to_map(p: Vector3) -> Vector2:
 	return Vector2((p.x - map_rect.position.x) / map_rect.size.x, (p.z - map_rect.position.y) / map_rect.size.y) * size
+
+
+## Expanding rings that draw the eye (a node depleted, an alert):
+## [world position, colour, seconds left].
+var _pings: Array = []
+const PING_SECONDS := 2.5
+
+
+func ping(at: Vector3, color: Color = Color("ffd34a")) -> void:
+	_pings.append([at, color, PING_SECONDS])
+
+
+func ping_count() -> int:
+	return _pings.size()
+
+
+func _tick_pings(delta: float) -> void:
+	for p: Array in _pings:
+		p[2] -= delta
+	_pings = _pings.filter(func(p: Array) -> bool: return p[2] > 0.0)
+
+
+func _draw_pings() -> void:
+	for p: Array in _pings:
+		var t: float = 1.0 - p[2] / PING_SECONDS
+		var c: Color = p[1]
+		for k in 2:
+			var tt := fmod(t * 2.0 + k * 0.5, 1.0)
+			draw_arc(to_map(p[0]), 4.0 + tt * 16.0, 0, TAU, 24, Color(c, 1.0 - tt), 2.0, true)
 
 
 func _draw() -> void:
@@ -86,6 +116,7 @@ func _draw() -> void:
 					draw_circle(p, 3.2, Color.WHITE)
 				draw_circle(p, 2.2, EntityViews.player_color(e.owner).lightened(0.15))
 	_draw_view_frustum()
+	_draw_pings()
 	draw_rect(Rect2(Vector2.ZERO, size), Color("8a5d22"), false, 2.0)
 
 

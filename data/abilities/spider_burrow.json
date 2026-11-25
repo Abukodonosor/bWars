@@ -17,5 +17,7 @@
       "mul": 2.0,
       "trigger": "first_attack_from_stealth"
     }
-  ]
+  ],
+  "description": "Digs in: hidden underground, then strikes harder when it surfaces.",
+  "tooltip": "Wait on an enemy path, then surface to ambush."
 }

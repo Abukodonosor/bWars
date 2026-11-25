@@ -47,5 +47,7 @@
     "layer": "ground",
     "can_be_pushed": true,
     "blocks_pathing": false
-  }
+  },
+  "description": "The colony's builder and gatherer. Carries food and minerals to the Hive or a Feeder, raises buildings, and walks into mutation buildings to become any ant warrior.",
+  "tooltip": "Economy first: every warrior you mutate is a worker you stop mining with."
 }

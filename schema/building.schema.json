@@ -15,6 +15,7 @@
     },
     "name": { "$ref": "common.schema.json#/$defs/text" },
     "description": { "$ref": "common.schema.json#/$defs/text" },
+    "tooltip": { "$ref": "common.schema.json#/$defs/text" },
     "tier": { "$ref": "common.schema.json#/$defs/tier" },
     "hp": { "$ref": "common.schema.json#/$defs/positive_int" },
     "armor": { "$ref": "common.schema.json#/$defs/non_negative_number" },

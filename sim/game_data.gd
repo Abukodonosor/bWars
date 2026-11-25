@@ -9,6 +9,9 @@ class UnitDef:
 	var id: String
 	## Display name; falls back to the id.
 	var name: String
+	## Player-facing text (tooltips, glossary); the sim never reads it.
+	var description: String = ""
+	var tooltip: String = ""
 	var faction: String
 	var hp: int
 	var armor: int = 0
@@ -99,6 +102,9 @@ class UnitDef:
 class BuildingDef:
 	var id: String
 	var name: String
+	## Player-facing text (tooltips, glossary); the sim never reads it.
+	var description: String = ""
+	var tooltip: String = ""
 	var faction: String
 	var hp: int
 	var armor: int = 0
@@ -216,6 +222,7 @@ class AbilityDef:
 	var name: String
 	## Display text for tooltips.
 	var description: String = ""
+	var tooltip: String = ""
 	## "target" | "aura" | "passive"
 	var kind: String
 	## kind target: "unit" | "point" | "self".
