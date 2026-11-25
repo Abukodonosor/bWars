@@ -265,8 +265,10 @@ func _run() -> void:
 	# --- Combat: right-click an enemy attacks; razing their base wins ---
 	var army: Array[int] = []
 	var enemy_base := Vector3(g.BASES[1].x, 0, g.BASES[1].y)
-	for i in 8:
-		army.append(w.spawn_unit("ant_soldier", 0, Vector2i(int((enemy_base.x - 8 + i) * 1000), int((enemy_base.z + 8) * 1000))).id)
+	# 16 soldiers: since the pace pass (unit HP halved, building HP not) 8 die
+	# to the base's defenders before they finish razing it.
+	for i in 16:
+		army.append(w.spawn_unit("ant_soldier", 0, Vector2i(int((enemy_base.x - 8 + i % 8) * 1000), int((enemy_base.z + 8 + (i / 8) * 1.2) * 1000))).id)
 	g.camera_rig.focus(enemy_base + Vector3(0, 0, 4))
 	await d.frames(3)
 	g.selection.box(d.entities(army), false)
