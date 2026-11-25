@@ -1,0 +1,21 @@
+{
+  "id": "spider_balloon_web_burst",
+  "name": "Web Burst",
+  "kind": "passive",
+  "trigger": "on_death",
+  "radius": 2.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.5,
+      "duration": 3,
+      "affects": "enemy"
+    }
+  ],
+  "description": "Passive. When it dies, by its own blast or shot down, its silk bursts over the enemies below: 50% slower for 3 seconds.",
+  "tooltip": "Even a shot-down bomber slows what is under it."
+}

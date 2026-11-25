@@ -1,0 +1,25 @@
+{
+  "id": "spider_orb_web",
+  "name": "Orb Web",
+  "kind": "aura",
+  "radius": 5.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.15,
+      "affects": "ally"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 0.8,
+      "affects": "enemy"
+    }
+  ],
+  "description": "Aura. Allies near the Orb Weaver deal 15% more damage; enemies near it attack 20% slower.",
+  "tooltip": "Fight inside its web."
+}

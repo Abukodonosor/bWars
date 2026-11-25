@@ -18,7 +18,9 @@
   },
   "produces": [],
   "mutates": [
-    "mut_spider_spiderling_to_widow"
+    "mut_spider_spiderling_to_widow",
+    "mut_spider_spiderling_to_balloon_bomber",
+    "mut_spider_widow_to_spitting_sniper"
   ],
   "requires": [
     "spider_upgrade_spire"

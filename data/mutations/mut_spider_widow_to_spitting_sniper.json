@@ -1,0 +1,15 @@
+{
+  "id": "mut_spider_widow_to_spitting_sniper",
+  "from_unit": "spider_widow",
+  "building": "spider_venom_den",
+  "to_unit": "spider_spitting_sniper",
+  "tier": 3,
+  "cost": {
+    "food": 60,
+    "minerals": 100
+  },
+  "time": 26,
+  "requires": [
+    "spider_brood_throne"
+  ]
+}

@@ -18,7 +18,8 @@
   },
   "produces": [],
   "mutates": [
-    "mut_spider_spiderling_to_trapdoor"
+    "mut_spider_spiderling_to_trapdoor",
+    "mut_spider_spiderling_to_wolf"
   ],
   "requires": [
     "spider_nest"

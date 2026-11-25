@@ -1,0 +1,18 @@
+{
+  "id": "spider_glue_spit",
+  "name": "Glue Spit",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "root",
+      "duration": 1.0,
+      "affects": "enemy"
+    }
+  ],
+  "description": "Passive. Every shot glues the target to the ground for 1 second.",
+  "tooltip": "Pins divers and fleeing casters."
+}
