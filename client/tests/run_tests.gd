@@ -15,6 +15,7 @@ const SUITES := [
 	preload("test_resource_info.gd"),
 	preload("test_hover_info.gd"),
 	preload("test_stat_lines.gd"),
+	preload("test_input_mode.gd"),
 ]
 
 

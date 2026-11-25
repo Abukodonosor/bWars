@@ -29,6 +29,8 @@ var hover_pos := Vector2.ZERO
 ## Hover highlight colour and, while Shift is held, the detail card lines.
 var hover_color := Color.WHITE
 var hover_details := PackedStringArray()
+## Armed mode's label (input_mode.gd), drawn by the cursor; "" in NORMAL.
+var mode_label := ""
 
 
 func _ready() -> void:
@@ -50,6 +52,11 @@ func _draw() -> void:
 			_draw_plate(he)
 	if not hover_details.is_empty():
 		_draw_card(hover_details)
+	if not mode_label.is_empty():
+		var font := get_theme_default_font()
+		var at := hover_pos + Vector2(22, -6)
+		draw_string_outline(font, at, mode_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color.BLACK)
+		draw_string(font, at, mode_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("ffd34a"))
 	for e in world.entities():
 		if e.kind == Entity.Kind.RESOURCE:
 			if not e.hidden and (show_all or selected.has(e.id) or hovered == e.id):

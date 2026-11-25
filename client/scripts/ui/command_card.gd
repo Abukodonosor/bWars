@@ -37,6 +37,8 @@ var selected: Array[int] = []
 var active: Array[int] = []
 
 var _page := "main"
+## Action of the button whose mode is armed (input_mode.gd): drawn lit.
+var active_action := ""
 var _buttons: Array[CommandButton] = []
 
 
@@ -225,6 +227,10 @@ func _fill_building_page() -> void:
 			_mutation_slot(i, m, "building_mutate", keys[i], _mutation_why(m, true, affordable))
 			i += 1
 		break
+	if i > 0:
+		_slot(Hotkeys.RALLY[0], CommandButton.Icon.MOVE, "Rally", "rally", "", Hotkeys.RALLY[1],
+			{"title": "Set Rally Point", "lines": ["Then click where new units should go.",
+			"On a resource node, new workers start gathering.", "Right-click with the building selected does the same."]}, true)
 
 
 func _mutation_slot(cell: int, m: GameData.MutationDef, action: String, key: String, why: String) -> void:
@@ -305,6 +311,8 @@ func _slot(slot: int, icon: CommandButton.Icon, label: String, action: String, a
 	b.tip = t
 	b.tooltip_text = b.plain_tip()
 	b.disabled = not enabled
+	b.active = not active_action.is_empty() and action == active_action
+	b.queue_redraw()
 	b.set_meta("why_not", why_not if not why_not.is_empty() else label + " is not available")
 
 

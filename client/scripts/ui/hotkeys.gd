@@ -26,7 +26,9 @@ const ALIASES := {"X": "S"}
 
 
 ## Building card: trained units, then offered mutations, in this order.
-const PRODUCTION_KEYS := ["W", "E", "R", "T", "Y", "U"]
+const PRODUCTION_KEYS := ["W", "E", "R", "T", "U", "I"]
+## Building card: set the rally point (WC3's Y), fixed in the last slot.
+const RALLY := [11, "Y"]
 
 ## Build menu letters by building id (mnemonic); anything missing gets the
 ## first free letter of its name.

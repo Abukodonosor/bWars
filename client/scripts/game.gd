@@ -36,6 +36,7 @@ const Settings = preload("res://scripts/settings.gd")
 const ResourceInfo = preload("res://scripts/resource_info.gd")
 const HoverFeedback = preload("res://scripts/hover_feedback.gd")
 const HoverInfo = preload("res://scripts/hover_info.gd")
+const InputMode = preload("res://scripts/ui/input_mode.gd")
 const MinimapTerrain = preload("res://editor/map/minimap.gd")
 # Map rendering, sandbox setup and the placeholder AI come from the editor
 # (Agent E) so the editor's playtest and the game stay identical. The AI is
@@ -90,11 +91,20 @@ var tick_seconds := GameSpeed.tick_seconds(GameSpeed.DEFAULT)
 var map: MapData
 var ai: SkirmishAI
 var terrain: Node3D
-## "" or the command card action waiting for a target click
-## ("move", "attack", "gather", "mutate").
-var targeting := ""
+## What the next left click does (ui/input_mode.gd); every button and
+## hotkey sets it, Esc / right-click cancels. The names below are read-only
+## views of it for the click code and tests.
+var input_mode := InputMode.new()
+## Card targeting waiting for a click: "" | "move" | "attack" | "patrol" |
+## "gather" | "mutate" | "rally" ("" while a spell is armed: ability_input).
+var targeting: String:
+	get:
+		var t := input_mode.targeting_name()
+		return "" if t == "ability" or t == "heal" else t
 ## Mutation id picked on the card while targeting == "mutate".
-var targeting_arg := ""
+var targeting_arg: String:
+	get:
+		return input_mode.arg
 ## Rally points: own building id -> {"at": Vector3, "target": entity id or -1}.
 ## Kept in the client and sent as ordinary Commands when a unit appears: a
 ## rally on a resource node puts new workers straight to work (SC2).
@@ -103,7 +113,9 @@ var rally := {}
 ## unit that comes out is selected again unless the player moved on.
 var _reselect_on_exit := {}
 ## Building type being placed with the ghost, or "".
-var placing := ""
+var placing: String:
+	get:
+		return input_mode.placing()
 ## Species per player ("" = base faction); picks species-only buildings.
 var species: Array[String] = ["", ""]
 
@@ -207,7 +219,8 @@ func _ready() -> void:
 		_issue(AbilityOrders.learn(world, LOCAL_PLAYER, hud.ability_bar.shown_unit(), ab)))
 	hud.ability_bar.autocast_pressed.connect(func(ab: String) -> void:
 		_issue(AbilityOrders.toggle_autocast(world, LOCAL_PLAYER, selection.active_ids(), ab)))
-	hud.hero_panel.hero_selected.connect(_select_hero)
+	hud.hero_panel.hero_selected.connect(func(id: int, _double: bool) -> void: _select_hero(id, true))
+	input_mode.changed.connect(_on_mode_changed)
 	hud.hero_panel.revive_requested.connect(func(t: String) -> void:
 		var cmds := AbilityOrders.revive(world, LOCAL_PLAYER, t)
 		if cmds.is_empty():
@@ -374,7 +387,7 @@ func _process(delta: float) -> void:
 	else:
 		order_lines.selected = selection.ids
 	if not placing.is_empty():
-		_update_ghost(get_viewport().get_mouse_position())
+		_update_ghost(_pointer)
 
 
 ## Changes how fast game time runs (not what happens: the sim tick is fixed),
@@ -756,31 +769,39 @@ func _on_card_action(action: String, arg: String) -> void:
 		"building_mutate":
 			_mutate_from_building(arg)
 		"mutate":
-			# WC3 style: pick the mutation, then click the building to enter.
+			# WC3 style: pick the mutation, then click the building to enter
+			# (the buildings that offer it are highlighted).
 			_cancel_targeting()
-			targeting = "mutate"
-			targeting_arg = arg
 			var m: GameData.MutationDef = world.data.mutations[arg]
+			input_mode.enter(InputMode.Mode.MUTATE_PICK, arg, world.data.units[m.to_unit].name)
 			hud.set_targeting("Mutate into %s: left-click your %s   (right-click or Esc cancels)" % [
 				world.data.units[m.to_unit].name, world.data.buildings[m.building].name])
-			Input.set_default_cursor_shape(Input.CURSOR_CROSS)
+		"rally":
+			_cancel_targeting()
+			input_mode.enter(InputMode.Mode.RALLY_SET)
+			hud.set_targeting("Rally: left-click where new units should go   (right-click or Esc cancels)")
 		"train":
 			_issue(Orders.train(world, LOCAL_PLAYER, selection.active_ids(), arg))
 		"burrow", "unburrow":
 			_issue(Orders.burrow(world, LOCAL_PLAYER, selection.ids, action == "burrow"))
 		"build":
 			_cancel_targeting()
-			placing = arg
 			var def: GameData.BuildingDef = world.data.buildings[arg]
+			# Cost first, with a clear reason, before any ghost appears.
+			var short: String = hud.command_card.shortfall_text(def.cost)
+			if not short.is_empty():
+				hud.show_error("%s: %s" % [def.name, short])
+				return
+			input_mode.enter(InputMode.Mode.BUILD_PLACE, arg, def.name)
 			ghost.show_for(arg, Fixed.to_float(def.radius))
 			hud.set_targeting("Place %s: left-click   (Shift keeps placing, right-click or Esc cancels)" % def.name)
 		"move", "gather", "attack", "patrol":
 			_cancel_targeting()
-			targeting = action
+			input_mode.enter({"move": InputMode.Mode.MOVE, "gather": InputMode.Mode.GATHER_PICK,
+				"attack": InputMode.Mode.ATTACK_MOVE, "patrol": InputMode.Mode.PATROL}[action])
 			var what: String = {"gather": "resource node", "attack": "enemy or point"}.get(action, "point")
 			hud.set_targeting("%s: left-click a %s   (Shift queues, right-click or Esc cancels)" % [
 				"Attack" if action == "attack" else action.capitalize(), what])
-			Input.set_default_cursor_shape(Input.CURSOR_CROSS)
 
 
 func _resolve_target(target: Entity, ground: Variant, shift := false) -> void:
@@ -797,6 +818,8 @@ func _resolve_target(target: Entity, ground: Variant, shift := false) -> void:
 				_issue(Orders.attack_move(world, LOCAL_PLAYER, selection.ids, _fp3(ground), shift), ground)
 		"patrol":
 			_issue(Orders.patrol(world, LOCAL_PLAYER, selection.ids, _fp3(ground), shift), ground)
+		"rally":
+			_set_rally(_ground_under(target) if target != null else ground, target)
 		"gather":
 			var cmds := Orders.gather(world, LOCAL_PLAYER, selection.ids, target, shift)
 			if cmds.is_empty():
@@ -855,16 +878,35 @@ func _update_ghost(screen_pos: Vector2) -> void:
 	ghost.update(site, Placement.check(world, LOCAL_PLAYER, placing, ground).is_empty())
 
 
+## The armed mode is always visible: its card button lights up, a label
+## follows the cursor, mutation targets glow.
+func _on_mode_changed(_mode: int, _arg: String) -> void:
+	hud.command_card.active_action = input_mode.button_action()
+	hud.command_card.refresh()
+	hud.health_bars.mode_label = input_mode.label()
+	views.highlight_ids = _mutation_targets() if input_mode.mode == InputMode.Mode.MUTATE_PICK else ([] as Array[int])
+	views.highlight_color = HoverInfo.FRIEND_COLOR
+
+
+## Own finished buildings that offer the armed mutation.
+func _mutation_targets() -> Array[int]:
+	var out: Array[int] = []
+	var m: GameData.MutationDef = world.data.mutations.get(input_mode.arg)
+	if m == null:
+		return out
+	for e in world.entities():
+		if e.kind == Entity.Kind.BUILDING and e.owner == LOCAL_PLAYER and e.type_id == m.building and not e.constructing:
+			out.append(e.id)
+	return out
+
+
 func _cancel_targeting() -> void:
-	targeting = ""
-	targeting_arg = ""
-	placing = ""
+	input_mode.cancel()
 	if ability_input != null:
 		ability_input.cancel()
 	if ghost != null:
 		ghost.hide_ghost()
 	hud.set_targeting("")
-	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
 
 func _issue(cmds: Array[Command], ground: Variant = null) -> void:
@@ -926,8 +968,11 @@ func _on_ability_pressed(ability_id: String) -> void:
 	var res := ability_input.begin(ability_id, selection.active_ids(), get_viewport().get_mouse_position())
 	_issue(res["commands"])
 	if not str(res["hint"]).is_empty():
+		# Needs a target: healing spells pick a friend, others anything.
+		var a: GameData.AbilityDef = world.data.abilities[ability_id]
+		var heals := a.effects.any(func(f) -> bool: return f.type == "heal")
+		input_mode.enter(InputMode.Mode.HEAL_TARGET if heals else InputMode.Mode.ABILITY_TARGET, ability_id, a.name)
 		hud.set_targeting(res["hint"])
-		Input.set_default_cursor_shape(Input.CURSOR_CROSS)
 
 
 func _resolve_ability(target: Entity, ground: Variant, shift: bool) -> void:
@@ -945,6 +990,8 @@ func _select_hero(id: int, focus: bool) -> void:
 	if e == null:
 		return
 	selection.click(e, false)
+	# Clicking an avatar selects and centres on the hero (user rule); F-keys
+	# centre on a second press.
 	if focus:
 		_focus_on_selection()
 
@@ -1013,7 +1060,8 @@ func _notification(what: int) -> void:
 # --- HUD callbacks ---
 
 func _on_selection_changed() -> void:
-	if (not targeting.is_empty() or not placing.is_empty()) and not selection.is_commandable():
+	# Rally is a building's mode; everything else needs units to order.
+	if not input_mode.is_normal() and input_mode.mode != InputMode.Mode.RALLY_SET and not selection.is_commandable():
 		_cancel_targeting()
 	hud.set_selection(selection.ids, selection.active_ids())
 

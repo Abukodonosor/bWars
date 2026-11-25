@@ -131,6 +131,8 @@ func sync(alpha: float, selected: Array[int]) -> void:
 			_ring(v, root.position)
 		if e.id == hovered and not e.hidden:
 			_ring(v, root.position, hover_color)
+		elif not highlight_ids.is_empty() and highlight_ids.has(e.id):
+			_ring(v, root.position, highlight_color)
 		if e.kind == Entity.Kind.RESOURCE:
 			_show_depletion(e, v)
 		elif e.kind == Entity.Kind.BUILDING:
@@ -257,6 +259,10 @@ func _draw_statues() -> void:
 ## batched ring, green / red / creep-difficulty / resource colour.
 var hovered := -1
 var hover_color := Color.WHITE
+## Entities to ring as valid targets of the armed mode (e.g. mutation
+## buildings while picking where a worker should mutate).
+var highlight_ids: Array[int] = []
+var highlight_color := Color.WHITE
 
 
 func _ring(v: Dictionary, at: Vector3, color: Color = v["ring_color"]) -> void:
