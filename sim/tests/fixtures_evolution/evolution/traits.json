@@ -1,0 +1,63 @@
+[
+  {
+    "id": "t_plating",
+    "name": "t_plating",
+    "building": "chitin_forge",
+    "description": "d",
+    "icon": "t_plating",
+    "cost": {
+      "food": 20,
+      "minerals": 20
+    },
+    "time": 3,
+    "stats": {
+      "armor": 1
+    },
+    "max_rank": 2
+  },
+  {
+    "id": "t_venom",
+    "name": "t_venom",
+    "building": "evo_venom_nest",
+    "description": "d",
+    "icon": "t_venom",
+    "cost": {
+      "food": 20,
+      "minerals": 20
+    },
+    "time": 3,
+    "stats": {
+      "damage": 2
+    }
+  },
+  {
+    "id": "t_bulk",
+    "name": "t_bulk",
+    "building": "evo_caste_chamber",
+    "description": "d",
+    "icon": "t_bulk",
+    "cost": {
+      "food": 20,
+      "minerals": 20
+    },
+    "time": 3,
+    "stats": {
+      "hp": 40
+    }
+  },
+  {
+    "id": "t_spire",
+    "name": "t_spire",
+    "building": "evo_spire",
+    "description": "d",
+    "icon": "t_spire",
+    "cost": {
+      "food": 20,
+      "minerals": 20
+    },
+    "time": 3,
+    "stats": {
+      "attack_speed_pct": 10
+    }
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "id": "evo_soldier_to_titan_by_hero",
+  "from_unit": "ant_soldier",
+  "building": "evo_venom_nest",
+  "to_unit": "evo_titan",
+  "cost": {
+    "food": 10
+  },
+  "time": 2,
+  "requires_hero_level": 3
+}

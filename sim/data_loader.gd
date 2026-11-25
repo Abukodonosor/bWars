@@ -26,6 +26,12 @@ const _CATEGORY_BY_DIR := {
 	"species": "species",
 	"combat": "damage_table",
 	"maps": "",
+	"evolution": "evolution",
+}
+## data/evolution/<stem>.json -> category (one folder, one file per kind).
+const _EVOLUTION_FILES := {
+	"traits": "trait", "aspects": "aspect", "combos": "combo", "set_bonuses": "set_bonus",
+	"super_forms": "super_form", "element_matrix": "element_matrix",
 }
 
 ## Defaults for optional fields, in data units (seconds, world units).
@@ -111,6 +117,8 @@ static func _load_file(path: String, data: GameData) -> void:
 		data.errors.append("%s:%d: %s" % [path, json.get_error_line(), json.get_error_message()])
 		return
 	var category := _category_from_path(path)
+	if category == "evolution":
+		category = _EVOLUTION_FILES.get(path.get_file().get_basename(), "")
 	if category == "":
 		data.skipped.append(path)
 		return
@@ -148,6 +156,8 @@ static func _load_def(item: Variant, category: String, path: String, data: GameD
 			_add_building(d, id, path, data)
 		"mutation":
 			_add_mutation(d, id, path, data)
+		"trait", "aspect", "combo", "set_bonus", "super_form", "element_matrix":
+			_add_evolution(category, d, id, path, data)
 		"faction":
 			_add_faction(d, id, path, data)
 		"ability":
@@ -568,6 +578,7 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 	elif d.has("build_time"):
 		b.build_ticks = Fixed.seconds_to_ticks(_num(d, "build_time", 0.0, path, data))
 	b.requires = _str_list(d.get("requires", []))
+	b.mutation_slots = maxi(0, int(_num(d, "mutation_slots", 0.0, path, data)))
 	b.produces = _str_list(d.get("produces", []))
 	b.income = _cost(d.get("income", {}), path, data)
 	var tunnel: Variant = d.get("tunnel")
@@ -610,7 +621,215 @@ static func _add_mutation(d: Dictionary, id: String, path: String, data: GameDat
 	if not d.has("time"):
 		data.errors.append("%s: mutation '%s' needs 'time' (seconds)" % [path, id])
 	m.ticks = Fixed.seconds_to_ticks(_num(d, "time", 1.0, path, data))
+	m.tier = int(_num(d, "tier", 0.0, path, data))
+	m.requires = _str_list(d.get("requires", []))
+	m.requires_research = _str_list(d.get("requires_research", []))
+	m.requires_hero_level = int(_num(d, "requires_hero_level", 0.0, path, data))
+	m.time_of_day = str(d.get("time_of_day", ""))
+	if not m.time_of_day in ["", "day", "night"]:
+		data.errors.append("%s: time_of_day must be day or night" % path)
+	m.keep_hp_pct = bool(d.get("keep_hp_pct", true))
+	m.traits = _str_list(d.get("traits", []))
 	data.mutations[id] = m
+
+
+## Flat stats in data units (hp, armor, damage, attack_speed percent, speed
+## world units/s, hp_regen hp/s, scale percent) -> sim units.
+static func _stats(v: Variant, path: String, data: GameData) -> GameData.StatBlock:
+	var st := GameData.StatBlock.new()
+	if not v is Dictionary:
+		return st
+	var d: Dictionary = v
+	# Signed: an aspect may trade speed for armour (Metal is heavier).
+	st.hp = int(_signed(d, "hp", path, data))
+	st.armor = int(_signed(d, "armor", path, data))
+	st.damage = int(_signed(d, "damage", path, data))
+	st.attack_speed_pct = int(_signed(d, "attack_speed_pct", path, data))
+	var spd := _signed(d, "speed", path, data)
+	st.speed = Fixed.speed_per_tick(spd) if spd >= 0.0 else -Fixed.speed_per_tick(-spd)
+	st.hp_regen_milli = _per_tick_milli(_signed(d, "hp_regen", path, data))
+	st.scale_pct = int(_signed(d, "scale_pct", path, data))
+	return st
+
+
+static func _int_map(v: Variant) -> Dictionary:
+	var out := {}
+	if v is Dictionary:
+		for k: Variant in v:
+			out[str(k)] = int(v[k])
+	return out
+
+
+static func _add_evolution(category: String, d: Dictionary, id: String, path: String, data: GameData) -> void:
+	var table: Dictionary = {"trait": data.traits, "aspect": data.aspects, "combo": data.combos,
+		"set_bonus": data.set_bonuses, "super_form": data.super_forms}.get(category, {})
+	if category != "element_matrix" and table.has(id):
+		data.errors.append("%s: duplicate %s id '%s'" % [path, category, id])
+		return
+	match category:
+		"trait":
+			var t := GameData.TraitDef.new()
+			t.id = id
+			t.name = str(d.get("name", id))
+			t.description = str(d.get("description", ""))
+			t.icon = str(d.get("icon", ""))
+			t.building = str(d.get("building", ""))
+			t.max_rank = maxi(1, int(_num(d, "max_rank", 1.0, path, data)))
+			t.cost = _cost(d.get("cost", {}), path, data)
+			t.ticks = Fixed.seconds_to_ticks(_num(d, "time", 10.0, path, data))
+			t.stats = _stats(d.get("stats", {}), path, data)
+			t.abilities = _str_list(d.get("abilities", []))
+			t.tags = _str_list(d.get("tags", []))
+			data.traits[id] = t
+		"aspect":
+			var a := GameData.AspectDef.new()
+			a.id = id
+			a.name = str(d.get("name", id))
+			a.adjective = str(d.get("adjective", a.name))
+			a.description = str(d.get("description", ""))
+			a.icon = str(d.get("icon", ""))
+			a.color = str(d.get("color", "#ffffff"))
+			a.material = str(d.get("material", ""))
+			a.vfx = str(d.get("vfx", ""))
+			a.buildings = _str_list(d.get("buildings", []))
+			a.stats = _stats(d.get("stats", {}), path, data)
+			a.abilities = _str_list(d.get("abilities", []))
+			a.resist = _int_map(d.get("resist", {}))
+			data.aspects[id] = a
+		"combo":
+			var c := GameData.ComboDef.new()
+			c.id = id
+			c.name = str(d.get("name", id))
+			c.description = str(d.get("description", ""))
+			c.icon = str(d.get("icon", ""))
+			c.color = str(d.get("color", "#ffffff"))
+			c.vfx = str(d.get("vfx", ""))
+			c.aspects = _str_list(d.get("aspects", []))
+			c.aspects.sort()
+			c.stats = _stats(d.get("stats", {}), path, data)
+			c.abilities = _str_list(d.get("abilities", []))
+			c.takes = _int_map(d.get("takes", {}))
+			c.deals = _int_map(d.get("deals", {}))
+			data.combos[id] = c
+		"set_bonus":
+			var sb := GameData.SetBonusDef.new()
+			sb.id = id
+			sb.name = str(d.get("name", id))
+			sb.description = str(d.get("description", ""))
+			sb.icon = str(d.get("icon", ""))
+			sb.faction = str(d.get("faction", ""))
+			sb.species = _str_list(d.get("species", []))
+			sb.distinct = int(_num(d, "distinct_buildings", 1.0, path, data))
+			sb.form = str(d.get("form", ""))
+			sb.stats = _stats(d.get("stats", {}), path, data)
+			sb.abilities = _str_list(d.get("abilities", []))
+			data.set_bonuses[id] = sb
+		"super_form":
+			var f := GameData.SuperFormDef.new()
+			f.id = id
+			f.name = str(d.get("name", id))
+			f.description = str(d.get("description", ""))
+			f.icon = str(d.get("icon", ""))
+			f.faction = str(d.get("faction", ""))
+			f.species = _str_list(d.get("species", []))
+			f.building = str(d.get("building", ""))
+			f.cost = _cost(d.get("cost", {}), path, data)
+			f.ticks = Fixed.seconds_to_ticks(_num(d, "time", 30.0, path, data))
+			f.cap = maxi(1, int(_num(d, "cap", 1.0, path, data)))
+			f.unit = str(d.get("unit", ""))
+			var req: Variant = d.get("requires", {})
+			if req is Dictionary:
+				f.all_buildings = bool(req.get("all_buildings", true))
+				f.aspects = _str_list(req.get("aspects", []))
+			var variants: Variant = d.get("variants", [])
+			if variants is Array:
+				for v: Variant in variants:
+					if v is Dictionary and v.has("unit"):
+						f.variants.append({"unit": str(v["unit"]), "aspect": str(v.get("aspect", "")),
+							"last_building": _str_list(v.get("last_building", []))})
+			data.super_forms[id] = f
+		"element_matrix":
+			var deals: Variant = d.get("deals", {})
+			if deals is Dictionary:
+				for k: Variant in deals:
+					data.element_matrix[str(k)] = _int_map(deals[k])
+			var hooks: Variant = d.get("hooks", [])
+			if hooks is Array:
+				for hv: Variant in hooks:
+					if not hv is Dictionary:
+						continue
+					var h := GameData.ElementHookDef.new()
+					h.id = str(hv.get("id", ""))
+					h.attacker = str(hv.get("attacker", ""))
+					h.target = str(hv.get("target", ""))
+					h.cleanse = _str_list(hv.get("cleanse", []))
+					h.lock = _str_list(hv.get("lock", []))
+					h.lock_ticks = Fixed.seconds_to_ticks(_num(hv, "lock_time", 0.0, path, data))
+					h.apply_ability = str(hv.get("apply_ability", ""))
+					h.vfx = str(hv.get("vfx", ""))
+					data.element_hooks.append(h)
+
+
+## Infusions (one per building with traits) and ascensions (one per super
+## form) as MutationDefs in data.evo_steps, so the World runs them like any
+## other mutation.
+static func _synthesise_steps(data: GameData) -> void:
+	var by_building := {}
+	var keys := data.traits.keys()
+	keys.sort()
+	for k: String in keys:
+		var t: GameData.TraitDef = data.traits[k]
+		if not data.buildings.has(t.building):
+			data.errors.append("trait '%s': unknown building '%s'" % [t.id, t.building])
+			continue
+		if not by_building.has(t.building):
+			var m := GameData.MutationDef.new()
+			m.id = GameData.INFUSE_PREFIX + t.building
+			m.from_unit = GameData.ANY_UNIT
+			m.building = t.building
+			m.to_unit = ""
+			m.kind = GameData.MUTATION_INFUSE
+			m.tier = (data.buildings[t.building] as GameData.BuildingDef).tier
+			m.keep_hp_pct = true
+			by_building[t.building] = m
+			data.evo_steps[m.id] = m
+		var inf: GameData.MutationDef = by_building[t.building]
+		for r: String in t.cost:
+			inf.cost[r] = int(inf.cost.get(r, 0)) + t.cost[r]
+		inf.ticks = maxi(inf.ticks, t.ticks)
+		for ab in t.abilities:
+			if not data.abilities.has(ab):
+				data.errors.append("trait '%s': unknown ability '%s'" % [t.id, ab])
+	for f: GameData.SuperFormDef in data.super_forms.values():
+		for u in f.units():
+			if not data.units.has(u):
+				data.errors.append("super form '%s': unknown unit '%s'" % [f.id, u])
+		if not data.buildings.has(f.building):
+			data.errors.append("super form '%s': unknown building '%s'" % [f.id, f.building])
+			continue
+		var m := GameData.MutationDef.new()
+		m.id = GameData.ASCEND_PREFIX + f.id
+		m.from_unit = GameData.ANY_UNIT
+		m.building = f.building
+		m.to_unit = f.unit
+		m.cost = f.cost
+		m.ticks = f.ticks
+		m.kind = GameData.MUTATION_ASCEND
+		m.super_form = f.id
+		m.tier = 4
+		data.evo_steps[m.id] = m
+	for table: Dictionary in [data.aspects, data.combos, data.set_bonuses]:
+		for def: Variant in table.values():
+			for ab: String in def.abilities:
+				if not data.abilities.has(ab):
+					data.errors.append("%s: unknown ability '%s'" % [def.id, ab])
+	for c: GameData.ComboDef in data.combos.values():
+		for a in c.aspects:
+			if not data.aspects.has(a):
+				data.errors.append("combo '%s': unknown aspect '%s'" % [c.id, a])
+	for h in data.element_hooks:
+		if not h.apply_ability.is_empty() and not data.abilities.has(h.apply_ability):
+			data.errors.append("element hook '%s': unknown ability '%s'" % [h.id, h.apply_ability])
 
 
 static func _add_faction(d: Dictionary, id: String, path: String, data: GameData) -> void:
@@ -643,8 +862,14 @@ static func _validate_refs(data: GameData) -> void:
 			data.errors.append("mutation '%s': unknown from_unit '%s'" % [m.id, m.from_unit])
 		if not data.units.has(m.to_unit):
 			data.errors.append("mutation '%s': unknown to_unit '%s'" % [m.id, m.to_unit])
+		elif m.tier <= 0:
+			m.tier = maxi(1, (data.units[m.to_unit] as GameData.UnitDef).tier)
 		if not data.buildings.has(m.building):
 			data.errors.append("mutation '%s': unknown building '%s'" % [m.id, m.building])
+		for t in m.traits:
+			if not data.traits.has(t):
+				data.errors.append("mutation '%s': unknown trait '%s'" % [m.id, t])
+	_synthesise_steps(data)
 	for f: GameData.FactionDef in data.factions.values():
 		if not f.worker.is_empty() and not data.units.has(f.worker):
 			data.errors.append("faction '%s': unknown worker '%s'" % [f.id, f.worker])
@@ -706,6 +931,14 @@ static func _num(d: Dictionary, key: String, fallback: float, path: String, data
 	if not (v is float or v is int) or float(v) < 0.0:
 		data.errors.append("%s: '%s' must be a non-negative number" % [path, key])
 		return fallback
+	return float(v)
+
+
+static func _signed(d: Dictionary, key: String, path: String, data: GameData) -> float:
+	var v: Variant = d.get(key, 0.0)
+	if not (v is float or v is int):
+		data.errors.append("%s: '%s' must be a number" % [path, key])
+		return 0.0
 	return float(v)
 
 

@@ -1,0 +1,53 @@
+[
+  {
+    "id": "fire",
+    "name": "Fire",
+    "buildings": [
+      "evo_venom_nest"
+    ],
+    "abilities": [
+      "evo_fx_burn",
+      "evo_fx_flare"
+    ],
+    "color": "#ff5a1f",
+    "icon": "element_fire",
+    "description": "d"
+  },
+  {
+    "id": "water",
+    "name": "Water",
+    "buildings": [
+      "evo_spire",
+      "evo_caste_chamber"
+    ],
+    "color": "#1f6fff",
+    "icon": "element_water",
+    "description": "d"
+  },
+  {
+    "id": "earth",
+    "name": "Earth",
+    "buildings": [
+      "evo_caste_chamber"
+    ],
+    "color": "#c8962c",
+    "icon": "element_earth",
+    "description": "d",
+    "resist": {
+      "dot": 50
+    }
+  },
+  {
+    "id": "metal",
+    "name": "Metal",
+    "buildings": [
+      "chitin_forge"
+    ],
+    "color": "#9aa4ae",
+    "icon": "element_metal",
+    "description": "d",
+    "resist": {
+      "bite": 80
+    }
+  }
+]

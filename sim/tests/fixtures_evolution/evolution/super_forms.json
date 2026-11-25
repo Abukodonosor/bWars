@@ -1,0 +1,32 @@
+[
+  {
+    "id": "super_fx",
+    "name": "Apex Bug",
+    "faction": "ants",
+    "building": "evo_spire",
+    "cost": {
+      "food": 100,
+      "minerals": 100
+    },
+    "time": 3,
+    "cap": 1,
+    "unit": "evo_super",
+    "variants": [
+      {
+        "unit": "evo_super_fire",
+        "aspect": "fire"
+      }
+    ],
+    "requires": {
+      "all_buildings": true,
+      "aspects": [
+        "fire",
+        "water",
+        "earth",
+        "metal"
+      ]
+    },
+    "description": "d",
+    "icon": "i"
+  }
+]

@@ -3,7 +3,7 @@
 extends RefCounted
 
 enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL, ATTACK, HOLD,
-	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD }
+	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD, CANCEL_MUTATE }
 
 var type: Type
 ## Tick on which the command takes effect. Lockstep schedules commands a few
@@ -15,6 +15,8 @@ var target_pos := Vector2i.ZERO
 ## Resource node (GATHER) or building (MUTATE).
 var target_id: int = -1
 var mutation_id: String = ""
+## MUTATE at a fork building: the aspect picked ("" = the building's first).
+var aspect: String = ""
 ## Building type (BUILD), unit type (TRAIN) or hero type (REVIVE).
 var type_id: String = ""
 ## CAST / LEARN / AUTOCAST: the ability.
@@ -203,16 +205,32 @@ static func hold(at_tick: int, by_player: int, ids: Array[int], shift := false):
 	return _make(Type.HOLD, at_tick, by_player, ids, shift)
 
 
-## `mut_id` may be empty: the World then picks the first mutation the building
-## offers for that worker type.
-static func mutate(at_tick: int, by_player: int, worker_id: int, building_id: int, mut_id: String = "", shift := false):
-	var ids: Array[int] = [worker_id]
+## Units walk into `building_id` and evolve. `units` is one id or an array:
+## a group spreads over the player's buildings of that type, nearest free
+## slot first (sim/mutation_rules.gd). `mut_id` may be empty: each unit then
+## takes the building's default step for its type (a type mutation, else the
+## ascension it qualifies for, else the infusion). `aspect` picks at a fork.
+static func mutate(at_tick: int, by_player: int, units: Variant, building_id: int, mut_id: String = "",
+		shift := false, pick_aspect := ""):
+	var ids: Array[int] = []
+	if units is Array:
+		for id: Variant in units:
+			ids.append(int(id))
+	else:
+		ids.append(int(units))
 	var c = _make(Type.MUTATE, at_tick, by_player, ids, shift)
 	c.target_id = building_id
 	c.mutation_id = mut_id
+	c.aspect = pick_aspect
 	return c
 
 
+## Units inside a building come back out with the full cost refunded; units
+## still walking or queued at the door just stop.
+static func cancel_mutation(at_tick: int, by_player: int, ids: Array[int]):
+	return _make(Type.CANCEL_MUTATE, at_tick, by_player, ids, false)
+
+
 func describe() -> String:
-	return "%s@%d p%d %s -> %s/%d %s%s%s%s%s" % [Type.keys()[type], tick, player, unit_ids, target_pos, target_id,
-		mutation_id, type_id, ability_id, " (queued)" if queued else "", " (pace)" if keep_pace else ""]
+	return "%s@%d p%d %s -> %s/%d %s%s%s%s%s%s" % [Type.keys()[type], tick, player, unit_ids, target_pos, target_id,
+		mutation_id, aspect, type_id, ability_id, " (queued)" if queued else "", " (pace)" if keep_pace else ""]
