@@ -18,7 +18,6 @@
     "speedup": 50
   },
   "supply": 0,
-  "radius": 1.0,
   "attack": {
     "kind": "melee",
     "dmg": 45,
@@ -38,5 +37,12 @@
   "tags": [
     "defense",
     "trap"
-  ]
+  ],
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": true
+  }
 }

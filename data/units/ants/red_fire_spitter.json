@@ -3,15 +3,15 @@
   "name": "Fire Spitter",
   "faction": "ants",
   "tier": 1,
-  "hp": 240,
+  "hp": 120,
   "armor": 0,
   "armor_type": "light",
-  "speed": 2.8,
+  "speed": 3.0,
   "attack": {
     "kind": "ranged",
     "dmg": 12,
     "range": 3.5,
-    "cooldown": 1.4,
+    "cooldown": 1.1,
     "windup": 0.35,
     "projectile_speed": 10.0,
     "homing": false,
@@ -32,5 +32,14 @@
   "supply": 1,
   "abilities": [
     "red_burning_venom"
-  ]
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.45,
+    "mass": 1.5,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  }
 }

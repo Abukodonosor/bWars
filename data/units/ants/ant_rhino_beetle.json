@@ -3,15 +3,15 @@
   "name": "Rhino Beetle",
   "faction": "ants",
   "tier": 3,
-  "hp": 2200,
+  "hp": 1100,
   "armor": 6,
   "armor_type": "armored",
-  "speed": 2.2,
+  "speed": 2.5,
   "attack": {
     "kind": "melee",
     "dmg": 70,
     "range": 1.5,
-    "cooldown": 2.5,
+    "cooldown": 2.0,
     "windup": 0.8,
     "splash_radius": 1.5,
     "can_target_ground": true,
@@ -33,5 +33,14 @@
   "supply": 6,
   "abilities": [
     "ant_beetle_charge"
-  ]
+  ],
+  "acceleration": 12,
+  "turn_rate": 360,
+  "collision": {
+    "radius": 1.4,
+    "mass": 20,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  }
 }

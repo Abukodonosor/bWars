@@ -45,30 +45,33 @@ VALID_PACK = {
             "id": "ant_worker", "faction": "ants", "hp": 60, "armor": 0, "speed": 3.0,
             "attack": {"dmg": 4, "range": 0.5, "cooldown": 1.5},
             "tags": ["worker", "ground"], "cost": {"food": 50}, "build_time": 12,
-            "radius": 0.5, "gather": {"resources": ["food", "minerals"], "amount": 5, "time": 2.0},
+            "collision": {"radius": 0.35, "mass": 1}, "gather": {"resources": ["food", "minerals"], "amount": 5, "time": 2.0},
         },
         {
             "id": "ant_soldier", "faction": "ants", "hp": 220, "armor": 2, "speed": 2.8,
             "attack": {"dmg": 14, "range": 0.5, "cooldown": 1.2, "targets": ["ground", "air"]},
             "tags": ["ground"], "cost": {"food": 25, "minerals": 75}, "build_time": 0,
+            "collision": {"radius": 0.5, "mass": 2, "layer": "ground", "can_be_pushed": True, "blocks_pathing": False},
         },
     ],
     "units/neutral/stag_beetle.json": {
         "id": "stag_beetle", "faction": "neutral", "hp": 400, "armor": 3, "speed": 2,
-        "cost": {}, "build_time": 0,
+        "cost": {}, "build_time": 0, "collision": {"radius": 1.2, "mass": 12},
     },
     "buildings/ant_hive.json": {
         "id": "ant_hive", "faction": "ants", "hp": 1500,
         "produces": ["ant_worker"], "mutates": [], "requires": [],
-        "tags": ["dropoff"], "radius": 2.0,
+        "tags": ["dropoff"], "collision": {"footprint": [5, 5]},
     },
     "buildings/ant_royal_altar.json": {
         "id": "ant_royal_altar", "faction": "ants", "hp": 900,
         "produces": ["queen_ant"], "mutates": [], "requires": ["ant_hive"],
+        "collision": {"footprint": [4, 4], "blocks_pathing": True},
     },
     "buildings/chitin_forge.json": {
         "id": "chitin_forge", "faction": "ants", "hp": 700, "cost": {"minerals": 150},
         "produces": [], "mutates": ["worker_to_soldier"], "requires": ["ant_hive"],
+        "collision": {"footprint": [4, 4]},
     },
     "mutations/worker_to_soldier.json": {
         "id": "worker_to_soldier", "from_unit": "ant_worker", "building": "chitin_forge",
@@ -87,6 +90,7 @@ VALID_PACK = {
         "per_level": {"hp": 70, "mana": 25, "dmg": 3},
         "abilities": ["acid_spray", "brood_call", "hardened_shell", "swarm_frenzy"],
         "aura": "royal_presence",
+        "collision": {"radius": 1.0, "mass": 10},
     },
     "maps/test_map.json": {"size": [64, 64]},
 }
@@ -169,6 +173,7 @@ class ValidPackTest(PackTestCase):
         self.pack["buildings/ant_hive.toml"] = (
             'id = "ant_hive"\nfaction = "ants"\nhp = 1500\n'
             'produces = ["ant_worker"]\nmutates = []\nrequires = []\n'
+            '[collision]\nfootprint = [5, 5]\n'
         )
         self.assertValid()
 
@@ -193,6 +198,26 @@ class SchemaViolationTest(PackTestCase):
     def test_bad_id_format(self):
         self.unit("ant_worker")["tags"] = ["Ground Unit"]
         self.assertError("does not match")
+
+    def test_unit_needs_collision(self):
+        del self.unit("ant_worker")["collision"]
+        self.assertError("missing required field 'collision'")
+
+    def test_collision_radius_must_be_positive(self):
+        self.unit("ant_worker")["collision"]["radius"] = 0
+        self.assertError("collision.radius")
+
+    def test_building_footprint_is_two_cells_counts(self):
+        self.pack["buildings/ant_hive.json"]["collision"]["footprint"] = [5]
+        self.assertError("footprint")
+
+    def test_building_has_no_radius_any_more(self):
+        self.pack["buildings/ant_hive.json"]["radius"] = 2.0
+        self.assertError("unknown field 'radius'")
+
+    def test_collision_layer_must_match_movement(self):
+        self.unit("ant_soldier")["collision"]["layer"] = "air"
+        self.assertError("does not match movement")
 
     def test_hero_needs_exactly_four_abilities(self):
         self.pack["heroes/queen_ant.json"]["abilities"].pop()
@@ -330,6 +355,7 @@ class SimFieldsTest(PackTestCase):
 
     def test_air_unit(self):
         self.unit("ant_soldier").update(movement="air", flight_height=3.0)
+        self.unit("ant_soldier")["collision"]["layer"] = "air"
         self.assertValid()
 
     def test_movement_enum(self):

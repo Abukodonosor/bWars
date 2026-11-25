@@ -27,5 +27,12 @@
   "requires": [
     "ant_chitin_forge"
   ],
-  "tags": []
+  "tags": [],
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": true
+  }
 }

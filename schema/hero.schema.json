@@ -15,7 +15,7 @@
       }
     }
   },
-  "required": ["id", "faction", "base_stats", "per_level", "abilities", "aura"],
+  "required": ["id", "faction", "base_stats", "per_level", "abilities", "aura", "collision"],
   "additionalProperties": false,
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },
@@ -32,6 +32,7 @@
     "ultimate_level": { "description": "Hero level needed for the ultimate. Sim default 6.", "type": "integer", "minimum": 1, "maximum": 100 },
     "ability_level_step": { "description": "Hero levels between ability ranks. Sim default 2.", "type": "integer", "minimum": 1, "maximum": 10 },
     "radius": { "description": "Footprint radius in world units. Sim default 0.8.", "$ref": "common.schema.json#/$defs/positive_number" },
+    "collision": { "$ref": "common.schema.json#/$defs/unit_collision" },
     "base_stats": {
       "type": "object",
       "required": ["hp", "mana", "armor", "speed", "attack"],

@@ -23,5 +23,12 @@
   "requires": [
     "spider_nest"
   ],
-  "tags": []
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  }
 }

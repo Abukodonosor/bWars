@@ -6,7 +6,6 @@
   "role": "utility",
   "hp": 800,
   "armor": 5,
-  "radius": 1.5,
   "tags": [
     "tunnel",
     "invulnerable"
@@ -17,5 +16,12 @@
   "tunnel": {
     "travel_time": 3,
     "capacity": 0
+  },
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
   }
 }
