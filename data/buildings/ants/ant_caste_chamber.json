@@ -31,6 +31,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Mutation building: a Soldier Ant that walks in comes out as a Major Ant.",
-  "tooltip": "Turns your Soldiers into a heavy front line."
+  "description": "Caste Chamber: a pillared hall where soldiers are fed until they grow into majors.",
+  "tooltip": "Mutation building: a Soldier Ant that walks in comes out as a Major Ant. Requires the Evolution Spire. Not available to Yellow Ants."
 }

@@ -32,6 +32,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Evolution Spire: researches upgrades and unlocks the tier-2 buildings.",
-  "tooltip": "Needed before the Venom Den."
+  "description": "Evolution Spire: a silk-wrapped needle where new spider breeds are spun.",
+  "tooltip": "Tier {tier} gate: unlocks the Venom Den, then the Brood Throne. Researching upgrades here is planned. Needs {workers} workers to build."
 }

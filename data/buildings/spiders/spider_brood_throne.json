@@ -31,6 +31,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Tier-3 mutation building: turns a Spiderling into a Giant Tarantula.",
-  "tooltip": "Needed for siege; expensive."
+  "description": "Brood Throne: a rock throne heaped with giant egg sacs.",
+  "tooltip": "Tier {tier} mutation building: a Spiderling comes out as a Giant Tarantula, your siege capital. Expensive, so plan for it. Requires the Venom Den."
 }

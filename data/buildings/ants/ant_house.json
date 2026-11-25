@@ -32,6 +32,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Fungus Garden: grows the food that keeps more ants alive. Each one raises your supply cap.",
-  "tooltip": "Build one before supply runs out, or training and mutations stop."
+  "description": "Fungus Garden: a farm of pale fungus grown on chewed leaves. Its crop feeds a bigger colony.",
+  "tooltip": "Raises your supply cap by {supply}. When supply is full, training and mutating stop, so build ahead. Cheap and quick: {workers} worker builds it in {time}s."
 }

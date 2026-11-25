@@ -4,7 +4,7 @@
   "faction": "spiders",
   "role": "defense",
   "tier": 1,
-  "description": "Trap: a low, cheap web that bursts venom on every ground enemy close by, then needs a while to re-arm.",
+  "description": "Web Trap: a flat web beaded with venom, laid across the ground.",
   "hp": 300,
   "armor": 1,
   "cost": {
@@ -45,5 +45,5 @@
     ],
     "blocks_pathing": true
   },
-  "tooltip": "Good against ground units walking into it; cheap to rebuild."
+  "tooltip": "Bursts for {damage} poison damage on every ground enemy within {splash}, then re-arms for {cooldown}s. Cheap; cannot hit air or move, and poison is weak against armor and buildings. Requires the Ambush Burrow."
 }

@@ -31,6 +31,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Tier-3 mutation building: turns a Worker Ant into a Rhino Beetle.",
-  "tooltip": "Needed for siege; expensive, plan for it."
+  "description": "Beetle Pen: a horned corral where a worker is raised into a rhino beetle.",
+  "tooltip": "Tier {tier} mutation building: a Worker Ant comes out as a Rhino Beetle, your siege capital. Expensive, so plan for it. Requires the Caste Chamber (Yellow Ants: the Tunnel Network)."
 }

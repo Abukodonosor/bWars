@@ -33,6 +33,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "The spiders' main lair: trains Spiderlings, takes in resources and provides supply.",
-  "tooltip": "Losing every Nest loses the game."
+  "description": "Nest: a funnel web anchored on stone, the spiders' lair and larder.",
+  "tooltip": "Trains Spiderlings and is the main drop-off. Gives {supply} supply. Needs {workers} to {workers_max} workers to build; more workers build faster. If all your buildings fall, you lose."
 }

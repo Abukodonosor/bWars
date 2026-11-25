@@ -35,6 +35,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Yellow Ants' fast tunnels; also turns a Worker Ant into a Runner.",
-  "tooltip": "Yellow Ants only: fast tunnels plus Runner raiders."
+  "description": "Tunnel Network: the Yellow Ants' wax-sealed galleries, dug for speed.",
+  "tooltip": "Yellow Ants only. A fast tunnel hub ({travel_time}s, {capacity} at a time) that links with Tunnel Mouths, and a mutation building: a Worker Ant comes out as a Runner Ant. Requires the Evolution Spire."
 }

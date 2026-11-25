@@ -31,6 +31,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Mutation building: turns a Spiderling into a Silk Weaver.",
-  "tooltip": "Your first ranged unit; unlocks the Evolution Spire."
+  "description": "Silk Loom: a harp of taut threads where spiderlings learn to weave.",
+  "tooltip": "Mutation building: a Spiderling comes out as a Silk Weaver, your ranged unit. Unlocks the Evolution Spire and the Silk Tunnel. Needs {workers} workers to build."
 }

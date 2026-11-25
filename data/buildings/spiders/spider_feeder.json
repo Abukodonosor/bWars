@@ -35,6 +35,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Drop-off post for gatherers, with a small food income.",
-  "tooltip": "Place next to a far resource field."
+  "description": "Feeder: a sheet web that catches drifting prey and serves as a drop-off.",
+  "tooltip": "Drop-off for gatherers, and +{income} food per minute on its own. Place it next to a far resource field so Spiderlings walk less."
 }
