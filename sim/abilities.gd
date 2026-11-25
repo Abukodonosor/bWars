@@ -75,12 +75,8 @@ func abilities_of(e: Entity) -> Array[String]:
 		out.append_array(world.heroes.granted_abilities(e))
 		if not h.aura.is_empty():
 			out.append(h.aura)
-	else:
-		out.assign((world.data.units[e.type_id] as GameData.UnitDef).abilities)
-	# Item abilities (sim/inventory.gd) come last: actives, passives, auras.
-	for ab in world.inventory.granted_abilities(e):
-		if not out.has(ab):
-			out.append(ab)
+		return out
+	out.assign((world.data.units[e.type_id] as GameData.UnitDef).abilities)
 	return out
 
 

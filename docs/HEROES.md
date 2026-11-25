@@ -67,7 +67,7 @@ The Queen leans toward a fast, tough frontline Mother; the Matriarch toward a lo
 | `choice` | `options`: the player picks one with the learn button, free and final |
 | `aura_radius` | `radius_bonus` added to the hero's aura |
 | `mutation_speed` | own buildings within `radius` mutate `percent` faster (strongest nearby hero counts) |
-| `item_slot` | one more item slot on top of the hero's base `item_slots` (6 at most; docs/ITEMS.md) |
+| `item_slot` | one more item slot (shown on the hero card, ready for the item system) |
 | `revive` | `cost_percent` / `time_percent` added to the revive cost and time (negative = cheaper / faster) |
 
 Queen Ant: the brood mother. Her path is more eggs, a bigger brood and faster mutations.
@@ -81,7 +81,7 @@ Queen Ant: the brood mother. Her path is more eggs, a bigger brood and faster mu
 | 6 | Royal Nursery: mutations within 10 finish 30% faster |
 | 7 | choice: Regal Carapace (her own +4 armor, +3 HP/s) or Pheromone Trail (allies +12% speed) |
 | 8 | Elite Egg: hatches a Major Ant |
-| 9 | Royal Satchel: sixth item slot (she starts with 5) |
+| 9 | Royal Satchel: item slot |
 | 10 | **Empress of the Colony** form; Undying Line: revive another 20% cheaper, 25% faster |
 
 Matriarch Spider: the ambusher. Her path is a wider ambush, hidden broods and a quick return.
@@ -90,12 +90,12 @@ Matriarch Spider: the ambusher. Her path is a wider ambush, hidden broods and a 
 |---|---|
 | 2 | Wider Ambush (+1.5 aura radius) |
 | 3 | Trapdoor Sac: hatches a Trapdoor Spider |
-| 4 | Silk Pouch: fifth item slot (she starts with 4) |
+| 4 | Silk Pouch: item slot |
 | 5 | **Silk Matriarch** form; Cocoon Rebirth: revive 40% faster |
 | 6 | choice: Web Skin (her own +3 armor, +2 HP/s) or Hunting Call (allies +10% attack speed) |
 | 7 | Brood Chamber: mutations within 10 finish 25% faster |
 | 8 | Widow Sac: hatches a Black Widow |
-| 9 | Silk Pouch II: sixth item slot |
+| 9 | Silk Pouch II: item slot |
 | 10 | **Brood Mother** form; Web of the Apex (+2 aura radius) |
 
 ## Client
@@ -110,6 +110,6 @@ Matriarch Spider: the ambusher. Her path is a wider ambush, hidden broods and a 
 
 ## Sim API (`world.heroes`)
 `stats(e)` (attributes and every derived number), `form_of(r)`, `form_type(r)`, `granted_abilities(e)`,
-`bar_order(e)`, `unlock_level(e, ability)`, `unlock_path(e)`, `aura_radius_bonus(e)`, `item_slots(r)` (base + unlocks; items: docs/ITEMS.md),
+`bar_order(e)`, `unlock_level(e, ability)`, `unlock_path(e)`, `aura_radius_bonus(e)`, `item_slots(r)`,
 `xp_scale_pct(hero_def, hero_level, victim_level)`, plus the level, learn and revive queries listed in
 `docs/ABILITIES.md`. Choices are picked with `Command.learn` (free when the ability is a choice option).

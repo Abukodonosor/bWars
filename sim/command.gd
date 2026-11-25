@@ -3,8 +3,7 @@
 extends RefCounted
 
 enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL, ATTACK, HOLD,
-	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD,
-	ITEM_PICKUP, ITEM_DROP, ITEM_MOVE, ITEM_GIVE, ITEM_USE, ITEM_BUY, ITEM_SELL }
+	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD }
 
 var type: Type
 ## Tick on which the command takes effect. Lockstep schedules commands a few
@@ -20,9 +19,6 @@ var mutation_id: String = ""
 var type_id: String = ""
 ## CAST / LEARN / AUTOCAST: the ability.
 var ability_id: String = ""
-## ITEM_*: the inventory slot acted on (0-5), and ITEM_MOVE's destination slot.
-var slot: int = -1
-var slot_to: int = -1
 ## Shift-click: append to each unit's order queue instead of replacing it.
 var queued := false
 ## MOVE / ATTACK_MOVE with several units: everyone moves at the slowest
@@ -185,63 +181,6 @@ static func patrol(at_tick: int, by_player: int, ids: Array[int], pos: Vector2i,
 	return c
 
 
-## Walk to an item on the ground (world.inventory.ground_items() id) and pick it up.
-static func pickup_item(at_tick: int, by_player: int, hero_id: int, ground_id: int):
-	var c = _make(Type.ITEM_PICKUP, at_tick, by_player, [hero_id] as Array[int], false)
-	c.target_id = ground_id
-	return c
-
-
-## Drop the item in `slot` at the carrier's feet.
-static func drop_item(at_tick: int, by_player: int, hero_id: int, slot: int):
-	var c = _make(Type.ITEM_DROP, at_tick, by_player, [hero_id] as Array[int], false)
-	c.slot = slot
-	return c
-
-
-## Move the item in `slot` to `to_slot` (swaps, or merges a stack).
-static func move_item(at_tick: int, by_player: int, hero_id: int, slot: int, to_slot: int):
-	var c = _make(Type.ITEM_MOVE, at_tick, by_player, [hero_id] as Array[int], false)
-	c.slot = slot
-	c.slot_to = to_slot
-	return c
-
-
-## Give the item in `slot` to another own hero (walks over when out of range).
-static func give_item(at_tick: int, by_player: int, hero_id: int, slot: int, to_id: int):
-	var c = _make(Type.ITEM_GIVE, at_tick, by_player, [hero_id] as Array[int], false)
-	c.slot = slot
-	c.target_id = to_id
-	return c
-
-
-## Use the item in `slot`. Items with an active ability cast it like CAST
-## (unit target `target`, point `pos`, shift queues); use items act at once.
-static func use_item(at_tick: int, by_player: int, hero_id: int, slot: int, target: int = -1,
-		pos := Vector2i.ZERO, shift := false):
-	var c = _make(Type.ITEM_USE, at_tick, by_player, [hero_id] as Array[int], shift)
-	c.slot = slot
-	c.target_id = target
-	c.target_pos = pos
-	return c
-
-
-## Buy `item` from shop building `shop_id` for the hero (must be in range).
-static func buy_item(at_tick: int, by_player: int, hero_id: int, shop_id: int, item: String):
-	var c = _make(Type.ITEM_BUY, at_tick, by_player, [hero_id] as Array[int], false)
-	c.target_id = shop_id
-	c.type_id = item
-	return c
-
-
-## Sell the item in `slot` to shop building `shop_id` (hero in range).
-static func sell_item(at_tick: int, by_player: int, hero_id: int, slot: int, shop_id: int):
-	var c = _make(Type.ITEM_SELL, at_tick, by_player, [hero_id] as Array[int], false)
-	c.slot = slot
-	c.target_id = shop_id
-	return c
-
-
 static func _make(t: Type, at_tick: int, by_player: int, ids: Array[int], shift: bool):
 	var c = new()
 	c.type = t
@@ -275,6 +214,5 @@ static func mutate(at_tick: int, by_player: int, worker_id: int, building_id: in
 
 
 func describe() -> String:
-	return "%s@%d p%d %s -> %s/%d %s%s%s%s%s%s" % [Type.keys()[type], tick, player, unit_ids, target_pos, target_id,
-		mutation_id, type_id, ability_id, " slot %d>%d" % [slot, slot_to] if slot >= 0 else "",
-		" (queued)" if queued else "", " (pace)" if keep_pace else ""]
+	return "%s@%d p%d %s -> %s/%d %s%s%s%s%s" % [Type.keys()[type], tick, player, unit_ids, target_pos, target_id,
+		mutation_id, type_id, ability_id, " (queued)" if queued else "", " (pace)" if keep_pace else ""]

@@ -60,7 +60,6 @@ building: id, faction, hp, produces[], mutates[], requires[], collision{footprin
 mutation: id, from_unit, building, to_unit, cost, time
 hero:     id, faction, base_stats, per_level, abilities[4], aura
 ability:  id, kind(target|aura|passive), effects[], cooldown, mana
-item:     id, rarity, slot, cost, level, stats{}, active, abilities[], on_hit[], use{}, charges (docs/ITEMS.md)
 map:      size, tiles, resource_nodes, start_locations, triggers[], doodads
 
 ## Movement and collision (sim)

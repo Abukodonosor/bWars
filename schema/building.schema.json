@@ -57,51 +57,6 @@
       "description": "Defensive buildings (towers, traps): fights in place once finished, never moves. Same fields and rules as a unit attack; sight equals range.",
       "$ref": "common.schema.json#/$defs/attack"
     },
-    "shop": {
-      "description": "Present = this building trades items (docs/ITEMS.md). A hero within range buys from the stock and sells sellable items back. Neutral shops (faction neutral) serve every player; faction shops serve their owner only.",
-      "type": "object",
-      "required": ["range", "stock"],
-      "additionalProperties": false,
-      "properties": {
-        "range": {
-          "description": "World units from the building's edge to the hero's body.",
-          "$ref": "common.schema.json#/$defs/positive_number"
-        },
-        "sell_percent": {
-          "description": "Percent of an item's cost paid back when sold (default 50, scaled by the charges left).",
-          "type": "integer", "minimum": 0, "maximum": 100
-        },
-        "buys": { "description": "Whether heroes may sell items here (default true).", "type": "boolean" },
-        "stock": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "object",
-            "required": ["item", "count"],
-            "additionalProperties": false,
-            "properties": {
-              "item": { "$ref": "common.schema.json#/$defs/id" },
-              "count": {
-                "description": "Copies on the shelf at the start, and the most it restocks to.",
-                "$ref": "common.schema.json#/$defs/positive_int"
-              },
-              "restock": {
-                "description": "Seconds to bring back one copy while below count (0 or absent = never).",
-                "$ref": "common.schema.json#/$defs/non_negative_number"
-              },
-              "price": {
-                "description": "Overrides the item's cost at this shop.",
-                "$ref": "common.schema.json#/$defs/cost"
-              },
-              "requires": {
-                "description": "Building ids the buyer must own, finished, to buy this.",
-                "$ref": "common.schema.json#/$defs/id_list"
-              }
-            }
-          }
-        }
-      }
-    },
     "tunnel": {
       "description": "Present = this building is a tunnel entrance. Linking (tunnel_id, linked_to) is runtime/map state, not data.",
       "type": "object",

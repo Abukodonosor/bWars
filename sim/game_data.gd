@@ -17,9 +17,6 @@ class UnitDef:
 	var armor: int = 0
 	## Supply this unit uses (data field optional, default 1).
 	var supply: int = 1
-	## Inventory slots: a hero's base slots (item_slot unlocks add more), or a
-	## special unit's carrying slots. 0 = carries nothing.
-	var item_slots: int = 0
 	## 0 when the unit has no attack.
 	var attack_damage: int = 0
 	## ATTACK_MELEE or ATTACK_RANGED.
@@ -159,8 +156,6 @@ class BuildingDef:
 	## Defensive buildings (towers, traps): the attack profile, or null.
 	## Fights in place once finished; never moves.
 	var weapon: UnitDef = null
-	## Item shop (sim/items.gd ShopDef), or null. Untyped: items.gd preloads this file.
-	var shop = null
 
 	func has_tag(tag: String) -> bool:
 		return tags.has(tag)
@@ -413,7 +408,6 @@ var mutations: Dictionary = {}   # id -> MutationDef
 var factions: Dictionary = {}    # id -> FactionDef
 var abilities: Dictionary = {}   # id -> AbilityDef
 var heroes: Dictionary = {}      # id -> HeroDef (each also in units)
-var items: Dictionary = {}       # id -> Items.ItemDef (sim/items.gd)
 ## Content id -> Array of species ids whose "add" list holds it. Anything in
 ## here is excluded from the base faction (schema rule).
 var species_only: Dictionary = {}

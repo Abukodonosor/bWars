@@ -40,7 +40,6 @@ TYPE_DIRS = {
     "factions": "faction",
     "species": "species",
     "combat": "damage_table",
-    "items": "item",
 }
 # Directories we know about but do not validate yet (no schema in v0).
 UNVALIDATED_DIRS = {"maps"}
@@ -53,7 +52,7 @@ OVERLAY_SECTIONS = {
     "abilities": "ability",
 }
 # Types whose files must carry player-facing "description" and "tooltip" text.
-DESCRIBED_TYPES = {"unit", "building", "ability", "hero", "item"}
+DESCRIBED_TYPES = {"unit", "building", "ability", "hero"}
 # Creeps and mercenaries belong to this faction; it has no faction file.
 NEUTRAL_FACTION = "neutral"
 # Ability effect types the sim runs (keep in sync with sim/data_loader.gd EFFECT_TYPES).
@@ -62,10 +61,6 @@ EFFECT_TYPES = {
     "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana",
 }
 STAT_MOD_STATS = {"damage", "armor", "speed", "attack_speed", "hp_regen", "mana_regen"}
-# Inventory size on the hero card (2 x 3); base item_slots plus item_slot unlocks may not exceed it.
-MAX_ITEM_SLOTS = 6
-# Tooltip {placeholders} an item may use besides its own stats / use keys.
-ITEM_PLACEHOLDERS = {"charges", "cooldown", "level", "max_stack", "hp_percent"}
 # Attacks with no "kind" longer than this are ranged (matches the sim's legacy rule).
 LEGACY_MELEE_MAX_RANGE = 1.5
 # Attack fields that only make sense on a projectile.
@@ -448,13 +443,6 @@ class CrossRefChecker:
             if pid not in self.index["unit"] and pid not in self.index["hero"]:
                 self.error(ent, f"produces: unknown unit or hero id {pid!r}")
         self.refs(ent, "requires", "building")
-        for i, entry in enumerate(ent.obj.get("shop", {}).get("stock", [])):
-            self.ref(ent, f"shop.stock[{i}].item", "item", entry["item"])
-            for bid in entry.get("requires", []):
-                self.ref(ent, f"shop.stock[{i}].requires", "building", bid)
-        stocked = [entry["item"] for entry in ent.obj.get("shop", {}).get("stock", [])]
-        for item_id in sorted({x for x in stocked if stocked.count(x) > 1}):
-            self.error(ent, f"shop.stock: item {item_id!r} is listed twice")
         for mid in ent.obj["mutates"]:
             mutation = self.ref(ent, "mutates", "mutation", mid)
             if mutation and mutation.obj.get("building") != ent.id:
@@ -508,10 +496,6 @@ class CrossRefChecker:
                 self.error(ent, f"forms[{i}]: id {form['id']!r} clashes with a unit or hero id")
             for aid in form.get("abilities", []):
                 self.ref(ent, f"forms[{i}].abilities", "ability", aid)
-        slots = ent.obj.get("item_slots", 0) + sum(
-            1 for u in ent.obj.get("unlocks", []) if u.get("kind") == "item_slot")
-        if slots > MAX_ITEM_SLOTS:
-            self.error(ent, f"item_slots: {slots} slots with unlocks, the hero card has {MAX_ITEM_SLOTS}")
         needs = {"ability": ("ability",), "choice": ("options",), "aura_radius": ("radius_bonus",),
                  "mutation_speed": ("percent", "radius"), "item_slot": (), "revive": ()}
         for i, unlock in enumerate(ent.obj.get("unlocks", [])):
@@ -555,49 +539,6 @@ class CrossRefChecker:
                 self.error(ent, f"effects[{i}]: stat_mod stat {eff.get('stat')!r} is not supported")
             if etype in ("summon", "spawn_eggs"):
                 self.ref(ent, f"effects[{i}].unit", "unit", eff.get("unit"))
-
-    def check_item(self, ent: Entity) -> None:
-        obj = ent.obj
-        active = obj.get("active")
-        if active is not None:
-            ab = self.ref(ent, "active", "ability", active)
-            if ab and ab.obj.get("kind") != "target":
-                self.error(ent, f"active: ability {active!r} has kind {ab.obj.get('kind')!r}, Use Item needs kind 'target'")
-            if ab and ab.obj.get("toggle"):
-                self.error(ent, f"active: ability {active!r} is a toggle; items cast, they do not toggle")
-        for aid in obj.get("abilities", []):
-            ab = self.ref(ent, "abilities", "ability", aid)
-            if ab and ab.obj.get("kind") not in ("passive", "aura"):
-                self.error(ent, f"abilities: {aid!r} is kind {ab.obj.get('kind')!r}; put castable abilities in 'active'")
-        for aid in obj.get("on_hit", []):
-            ab = self.ref(ent, "on_hit", "ability", aid)
-            if ab and (ab.obj.get("kind") != "passive" or ab.obj.get("trigger") != "on_attack"):
-                self.error(ent, f"on_hit: {aid!r} must be a passive ability with trigger 'on_attack'")
-        charges = obj.get("charges", 0)
-        if obj.get("stackable") and charges <= 0:
-            self.error(ent, "stackable: a stackable item needs charges (stacks add charges)")
-        if "max_stack" in obj and not obj.get("stackable"):
-            self.error(ent, "max_stack: only allowed on stackable items")
-        if obj.get("stackable") and obj.get("max_stack", charges) < charges:
-            self.error(ent, f"max_stack: must be at least charges ({charges})")
-        if obj.get("keep_empty") and charges <= 0:
-            self.error(ent, "keep_empty: only meaningful with charges")
-        usable = active is not None or "use" in obj
-        if obj["slot"] == "consumable" and (not usable or charges <= 0):
-            self.error(ent, "slot consumable: needs charges and an active ability or use effects")
-        if obj["slot"] == "artifact" and active is None and not obj.get("abilities"):
-            self.error(ent, "slot artifact: an artifact grants a spell (active) or an aura/passive (abilities)")
-        if "cooldown_group" in obj and not usable:
-            self.error(ent, "cooldown_group: only usable items (active or use) have a cooldown")
-        use = obj.get("use", {})
-        if "delay" in use and "teleport" not in use:
-            self.error(ent, "use.delay: only teleports wait")
-        if "reincarnate" in obj and charges <= 0:
-            self.error(ent, "reincarnate: needs charges (one is spent per revival)")
-        known = set(obj.get("stats", {})) | set(use) | set(obj.get("reincarnate", {})) | ITEM_PLACEHOLDERS
-        for name in re.findall(r"{([^{}]*)}", obj.get("tooltip", "") + " " + obj.get("description", "")):
-            if name not in known:
-                self.error(ent, f"tooltip: placeholder {{{name}}} is not a stat, use or item field of this item")
 
     def check_damage_table(self, ent: Entity) -> None:
         pass  # Completeness (every damage type x armor type) is enforced by the schema.
