@@ -2042,8 +2042,9 @@ func _plan_formation(cmd: Command, orders: Array) -> void:
 			(pair[1] as Entity.QueuedOrder).speed_cap = slowest
 	var anchors: Array[Vector2i] = []
 	var sum := Vector2i.ZERO
-	var lo := Vector2i(1 << 60, 1 << 60)
-	var hi := Vector2i(-(1 << 60), -(1 << 60))
+	# Vector2i is 32-bit: start the box from int32 extremes, not 1 << 60.
+	var lo := Vector2i(2147483647, 2147483647)
+	var hi := Vector2i(-2147483648, -2147483648)
 	for pair: Array in orders:
 		var a := _plan_anchor(pair[0], cmd.queued)
 		anchors.append(a)
