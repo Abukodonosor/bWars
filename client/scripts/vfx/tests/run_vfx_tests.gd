@@ -208,6 +208,14 @@ func _test_pool_reuses_nodes() -> void:
 		m.play("aoe_ring", {"pos": Vector3.ZERO})
 		_run(m, 1.0)
 	_check(m.get_child_count() == count, "repeated plays add no nodes")
+	# Steady state allocates no objects per frame (only Variants on the stack).
+	for i in 10:
+		m.play("buff_motes", {"pos": Vector3(i, 0, 0), "duration": 60.0})
+		m.play("aura_circle", {"pos": Vector3(0, 0, i), "duration": 60.0})
+	_run(m, 0.5)
+	var objects := Performance.get_monitor(Performance.OBJECT_COUNT)
+	_run(m, 2.0)
+	_check(Performance.get_monitor(Performance.OBJECT_COUNT) == objects, "no objects created per frame")
 	m.queue_free()
 	await process_frame
 
@@ -359,6 +367,14 @@ func _test_event_dispatch() -> void:
 		"pos": foe.position, "radius": 0}),
 		_ev("heal_spit", {"source": hero.id, "target": foe.id, "amount": 50, "ability": jelly})])
 	_check(m.pool("heal_glob").active_count() == 1, "heal_spit owns the missile (no double)")
+	# Self-cast AoE (stomp): the event's pos is (0, 0); the area goes on the caster.
+	if _data.abilities.has("spider_tarantula_stomp"):
+		(f["views"] as FakeViews).positions[hero.id] = Vector3(7, 0, 3)
+		_send(m, [_ev("ability_cast", {"id": hero.id, "player": 0, "ability": "spider_tarantula_stomp", "level": 1,
+			"target": -1, "pos": Vector2i.ZERO, "radius": Fixed.from_float(2.5)})])
+		var wave: VfxEffect = m.pool("quake_wave").nodes[0] if m.pool("quake_wave") != null else null
+		_check(wave != null and wave.position.is_equal_approx(Vector3(7, 0, 3)), "self-cast area centres on the caster")
+		(f["views"] as FakeViews).positions[hero.id] = Vector3.ZERO
 	# Buffs: stun icon until expiry, slow icon, motes, refresh instead of stacking.
 	_send(m, [_ev("buff_applied", {"id": foe.id, "ability": "spider_tarantula_stomp", "type": "stun", "stat": "", "ticks": 40})])
 	var stun := m.keyed("buff|%d|spider_tarantula_stomp|stun|" % foe.id)

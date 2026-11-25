@@ -39,7 +39,7 @@ func _tick_trail(_delta: float) -> void:
 		sag = (1.0 - life_fade()) * 0.4
 		Kit.set_fade(_strand, 0.9 * life_fade())
 	_place_strand(origin, position, sag)
-	_knot.rotation.z = age * 6.0
+	Kit.set_param(_knot, Kit.SPIN, age * 6.0)
 
 
 ## Stretches the unit cylinder (axis Y, centred) between a and b.

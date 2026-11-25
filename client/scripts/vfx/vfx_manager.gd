@@ -208,8 +208,9 @@ func on_events(events: Array[Dictionary]) -> void:
 				_on_ability_cast(ev)
 			"channel_tick":
 				var a := _def(ev["ability"])
-				if a != null:
-					_play_slot(a, "channel", {"pos": EntityViews.to_3d(ev["pos"]),
+				var center: Variant = _area_center(a, ev, ev["id"]) if a != null else null
+				if center != null:
+					_play_slot(a, "channel", {"pos": center,
 						"radius": Fixed.to_float(a.radius), "color": table.ability_color(a)})
 			"ability_damage":
 				var a := _def(ev["ability"])
@@ -259,7 +260,7 @@ func _on_cast_started(ev: Dictionary) -> void:
 	if int(ev["ticks"]) <= 0:
 		return
 	_play_slot(a, "cast", {"anchor": ev["id"], "duration": ev["ticks"] * TICK_SECONDS + 0.15,
-		"color": table.ability_color(a), "key": "cast|%d" % ev["id"]})
+		"color": table.ability_color(a), "key": "cast|%d" % ev["id"], "radius": _body_radius(ev["id"])})
 
 
 func _on_ability_cast(ev: Dictionary) -> void:
@@ -287,12 +288,27 @@ func _on_ability_cast(ev: Dictionary) -> void:
 	if target >= 0 and target != caster and not missile.is_empty():
 		_play_slot(a, "hit", {"anchor": target, "color": c, "delay": flight})
 	if int(ev["radius"]) > 0:
-		var ctx := {"pos": EntityViews.to_3d(ev["pos"]), "radius": Fixed.to_float(ev["radius"]),
+		var center: Variant = _area_center(a, ev, caster)
+		if center == null:
+			return
+		var ctx := {"pos": center, "radius": Fixed.to_float(ev["radius"]),
 			"color": c, "delay": flight}
 		var area := table.ability_slot(a, "area")
 		if bool(table.effect(area).get("zone", false)):
 			ctx["duration"] = _ability_seconds(a, int(ev["level"]))
 		_play_slot(a, "area", ctx)
+
+
+## Where an ability's area lands, by the sim's rule (abilities.gd _targets):
+## the cast point for point spells, else the target unit, else the caster.
+## Self casts report pos (0, 0) in their events, so pos is not trusted there.
+func _area_center(a: GameData.AbilityDef, ev: Dictionary, caster: int) -> Variant:
+	if a.needs_point():
+		return EntityViews.to_3d(ev["pos"])
+	var target: int = ev.get("target", -1)
+	if target >= 0 and target != caster:
+		return _anchor_pos(target)
+	return _anchor_pos(caster)
 
 
 ## Longest effect duration of the ability at `lvl`, for lingering zones.
