@@ -183,6 +183,12 @@ func test_sim_facing_points_the_model_the_right_way() -> void:
 		var yaw: float = Views.call("sim_facing", e)
 		var fwd := Basis(Vector3.UP, yaw) * Vector3.FORWARD
 		check(fwd.distance_to(expect[i]) < 0.01, "facing %d points %s, want %s" % [e.facing, fwd, expect[i]])
+	# The screenshot case: heading sim (+X, -Y) is facing 3584 (-45 deg);
+	# the model must face client (+X, -Z), not 110 degrees away.
+	var e2 = Ent.new()
+	e2.facing = full - full / 8
+	var fwd2 := Basis(Vector3.UP, Views.call("sim_facing", e2)) * Vector3.FORWARD
+	check(fwd2.distance_to(Vector3(1, 0, -1).normalized()) < 0.01, "facing %d points %s, want (+X, -Z)" % [e2.facing, fwd2])
 	# Movement direction in sim (x, y) -> client (x, z) the same way.
 	for d in [Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0), Vector2(0, -1), Vector2(1, 1).normalized()]:
 		var fwd := Basis(Vector3.UP, Views.call("dir_to_yaw", d)) * Vector3.FORWARD

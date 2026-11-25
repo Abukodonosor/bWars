@@ -10,6 +10,7 @@ const Driver = preload("scenario_driver.gd")
 const Entity = preload("res://sim/entity.gd")
 const MAX_DEG := 12.0
 const UNITS := ["ant_worker", "ant_soldier", "yellow_runner", "spider_trapdoor", "spider_giant_tarantula"]
+## Run with --you=yellow_ants too: the screenshot was a yellow worker.
 
 var _fails := 0
 
@@ -35,14 +36,17 @@ func _run() -> void:
 	var w = g.world
 	var hive: Entity = d.first_of_kind(0, Entity.Kind.BUILDING, "ant_hive")
 	var base := Vector2i(hive.position.x, hive.position.y + 14000)
-	var dirs := {"+X": Vector2i(1, 0), "-X": Vector2i(-1, 0), "+Z": Vector2i(0, 1), "-Z": Vector2i(0, -1)}
+	# The four axes plus the case from the user's screenshot: sim (+X, -Y),
+	# where reading facing as radians put the head ~110 degrees off.
+	var dirs := {"+X": Vector2i(1, 0), "-X": Vector2i(-1, 0), "+Z": Vector2i(0, 1), "-Z": Vector2i(0, -1),
+		"+X-Y": Vector2i(1, -1), "-X+Y": Vector2i(-1, 1)}
 	for type_id: String in UNITS:
 		var owner := 1 if type_id.begins_with("spider") else 0
 		var u: Entity = w.spawn_unit(type_id, owner, base)
 		g.camera_rig.focus(Vector3(base.x / 1000.0, 0, base.y / 1000.0))
 		for name: String in dirs:
 			var dir: Vector2i = dirs[name]
-			var goal := u.position + dir * 9000
+			var goal := u.position + Vector2i(Vector2(dir).normalized() * 9000.0)
 			for c in g.Orders.move(w, owner, [u.id] as Array[int], goal):
 				w.issue(c)
 			# Real time: sim ticks plus the client's interpolation and turning.
