@@ -31,6 +31,7 @@ const AbilityOrders = preload("res://scripts/ability_orders.gd")
 const MapData = preload("res://sim/map_data.gd")
 const MapSetup = preload("res://sim/map_setup.gd")
 const Settings = preload("res://scripts/settings.gd")
+const ResourceInfo = preload("res://scripts/resource_info.gd")
 const MinimapTerrain = preload("res://editor/map/minimap.gd")
 # Map rendering, sandbox setup and the placeholder AI come from the editor
 # (Agent E) so the editor's playtest and the game stay identical. The AI is
@@ -99,6 +100,12 @@ var _drag_start := Vector2.ZERO
 var _drag_start_ground: Variant = null
 var _dragging := false
 var _settings: RefCounted
+## Node id -> resource kind, for the depletion notice once a node is gone.
+var _node_kinds := {}
+var _last_hover_pos := Vector2(-1, -1)
+## Last pointer position from motion events (also right under --headless,
+## where the viewport has no OS pointer to ask).
+var _pointer := Vector2(-1, -1)
 var _last_group_key := 0
 var _last_group_time := -1.0
 var _data_source := ""
@@ -142,6 +149,9 @@ func _ready() -> void:
 	combat_fx.views = views
 	add_child(combat_fx)
 	_setup_abilities()
+	for e in world.entities():
+		if e.kind == Entity.Kind.RESOURCE:
+			_node_kinds[e.id] = e.resource_kind
 	_settings = Settings.load_settings()
 	camera_rig.apply_settings(_settings)
 	hud.setup(world, LOCAL_PLAYER, views, camera_rig)
@@ -315,6 +325,7 @@ func _process(delta: float) -> void:
 		# The camera can scroll under a held box; keep its start corner pinned.
 		_update_drag_rect(get_viewport().get_mouse_position())
 	views.sync(_accumulator / TICK_SECONDS, selection.ids)
+	_update_hover()
 	order_lines.selected = selection.ids
 	if not placing.is_empty():
 		_update_ghost(get_viewport().get_mouse_position())
@@ -386,6 +397,11 @@ func _step_sim() -> void:
 		hud.show_message(note, 4.0)
 	for ev in world.events:
 		match ev["type"]:
+			"deposited":
+				if ev["player"] == LOCAL_PLAYER:
+					hud.income.record(world.tick, ev["resource"], ev["amount"])
+			"depleted":
+				_on_node_depleted(ev["id"])
 			"died":
 				if ev["owner"] == LOCAL_PLAYER:
 					stats["lost"] += 1
@@ -432,6 +448,17 @@ func _step_sim() -> void:
 				hud.hero_panel.flash_hero(ev["id"])
 
 
+## Entity under the cursor for resource tooltips (re-picked when it moves).
+func _update_hover() -> void:
+	var p := _pointer
+	if p == _last_hover_pos and Engine.get_process_frames() % 10 != 0:
+		return
+	_last_hover_pos = p
+	var e: Entity = null if hud.is_over_hud(p) else _entity_at(p)
+	hud.health_bars.hovered = e.id if e != null else -1
+	hud.health_bars.hover_pos = p
+
+
 # --- World input ---
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -466,6 +493,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Drag tracking lives in _input so a release over the HUD still ends the box.
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_pointer = event.position
 	if not _dragging:
 		return
 	if event is InputEventMouseMotion:
@@ -802,6 +831,33 @@ func _select_hero(id: int, focus: bool) -> void:
 	selection.click(e, false)
 	if focus:
 		_focus_on_selection()
+
+
+## A node ran out: tell the player if it was theirs to mine (their workers
+## were on it, or it lay near one of their drop-offs) and ping the minimap.
+func _on_node_depleted(id: int) -> void:
+	var node := world.get_entity(id)
+	var at: Variant = views.interpolated_position(id)
+	if at == null and node != null:
+		at = EntityViews.to_3d(node.position)
+	if at == null:
+		return
+	var kind: String = node.resource_kind if node != null else _node_kinds.get(id, "minerals")
+	var mine := false
+	for e in world.entities():
+		if e.owner != LOCAL_PLAYER:
+			continue
+		if e.is_unit() and e.order == Entity.Order.GATHER and e.target_id == id:
+			mine = true
+		elif e.kind == Entity.Kind.BUILDING and world.data.buildings[e.type_id].is_dropoff() \
+				and EntityViews.to_3d(e.position).distance_to(at) < 25.0:
+			mine = true
+		if mine:
+			break
+	if not mine:
+		return
+	hud.show_message(ResourceInfo.depleted_message(kind), 4.0)
+	hud.minimap.ping(at, Color("5cb8ff") if kind == "minerals" else Color("74d64e"))
 
 
 func _back_to_menu() -> void:

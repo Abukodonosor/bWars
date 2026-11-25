@@ -36,6 +36,13 @@ var _card_refresh := 0.0
 @onready var targeting_hint: Label = %TargetingHint
 @onready var end_screen: Control = %EndScreen
 
+const IncomeTracker = preload("res://scripts/income_tracker.gd")
+## Fed by game.gd from "deposited" events; shown as "+N/min" in the top bar.
+var income := IncomeTracker.new()
+var food_income: Label
+var minerals_income: Label
+var _income_refresh := 0.0
+
 const MESSAGE_COLOR := Color(1, 0.82, 0.48)
 const ERROR_COLOR := Color("ff5a48")
 
@@ -56,6 +63,19 @@ func _ready() -> void:
 		row.add_child(caption)
 		row.move_child(caption, value.get_index())
 		value.custom_minimum_size.x = 58 if pair[0] != "SupplyValue" else 70
+		if pair[0] != "SupplyValue":
+			var rate := Label.new()
+			rate.name = pair[1] + "Income"
+			rate.theme_type_variation = &"MutedLabel"
+			rate.tooltip_text = "%s gathered per minute (last minute) plus building income" % pair[1]
+			rate.mouse_filter = Control.MOUSE_FILTER_PASS
+			rate.custom_minimum_size.x = 64
+			row.add_child(rate)
+			row.move_child(rate, value.get_index() + 1)
+			if pair[0] == "FoodValue":
+				food_income = rate
+			else:
+				minerals_income = rate
 
 
 func setup(sim_world: World, player: int, views: Node3D, camera_rig: Node3D) -> void:
@@ -169,6 +189,12 @@ func _process(delta: float) -> void:
 	var secs := world.tick / World.TICK_RATE
 	clock_label.text = "%02d:%02d" % [secs / 60, secs % 60]
 	selection_panel.update_values()
+	_income_refresh -= delta
+	if _income_refresh <= 0.0:
+		_income_refresh = 1.0
+		var per_min := income.per_minute(world, local_player)
+		food_income.text = "+%d/min" % per_min["food"] if per_min.get("food", 0) > 0 else ""
+		minerals_income.text = "+%d/min" % per_min["minerals"] if per_min.get("minerals", 0) > 0 else ""
 	# Affordability changes as resources tick in; refresh the card a few times a second.
 	_card_refresh -= delta
 	if _card_refresh <= 0.0:
