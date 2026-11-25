@@ -39,6 +39,6 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "description": "Mutated worker with hard mandibles. Cheap, tough front-line melee that charges onto a target to stun and shove it.",
-  "tooltip": "Good against light units and Spiderlings; weak to Silk Weavers and Widows kiting from range."
+  "description": "Soldier Ant: a worker remade with a hardened shell and heavy mandibles. The colony's cheap, sturdy front line.",
+  "tooltip": "Melee, {damage} bite damage, {armor} armor. Charge dashes onto a target, stuns and shoves it. Good against Spiderlings, Hatchlings and light raiders. Weak against Silk Weavers and Widows that kite it. Mutate a Worker Ant in the Chitin Forge."
 }

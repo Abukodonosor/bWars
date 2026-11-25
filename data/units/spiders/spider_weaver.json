@@ -41,6 +41,6 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "description": "Ranged silk spinner with the longest reach of the spiders; every shot slows its target.",
-  "tooltip": "Good against light units and for kiting melee; weak against armored units and buildings."
+  "description": "Silk Weaver: an orb-weaver that fires sticky silk darts. The spiders' long-range backbone.",
+  "tooltip": "Ranged {range}, {damage} pierce damage; hits air. Web Shot slows every target it hits. Good against light units and for kiting melee. Weak against armored units and buildings, where pierce glances off. Mutate a Spiderling in the Silk Loom."
 }

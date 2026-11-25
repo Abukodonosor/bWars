@@ -41,6 +41,6 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "description": "Ranged poisoner whose Neurotoxin keeps hurting after each bite.",
-  "tooltip": "Good against light and medium units; poor against buildings and heavy armor."
+  "description": "Widow: a black widow that spits neurotoxic venom, still working long after the hit.",
+  "tooltip": "Ranged {range}, {damage} poison damage; hits air. Neurotoxin poisons each target over time. Good against light and medium units such as Soldiers and Spitters. Poor against armored units and buildings, where poison barely bites. Mutate a Spiderling in the Venom Den."
 }

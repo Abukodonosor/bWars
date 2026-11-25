@@ -48,6 +48,6 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "description": "The spiders' worker. Gathers, builds, and mutates into every spider warrior in the right den.",
-  "tooltip": "Economy first; a little tougher than an ant worker but slower."
+  "description": "Spiderling: a young spider that spins, gathers and builds. Every spider warrior starts as one.",
+  "tooltip": "Gathers {gather} food or minerals per trip, builds and digs tunnels. Tougher than an ant worker ({hp} HP) but slower. Every spider warrior is a mutated Spiderling, so each mutation costs you a gatherer. Costs {cost}, uses {supply} supply."
 }

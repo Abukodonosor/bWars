@@ -38,6 +38,6 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "description": "Yellow Ants' fastest warrior: a lightly armored biter built to raid workers and outrun anything that chases it.",
-  "tooltip": "Good against workers and undefended bases; loses straight fights with Soldiers and Majors."
+  "description": "Runner Ant: a long-legged Yellow Ant forager that sprints along scent trails. Built to raid and to escape.",
+  "tooltip": "The fastest ant (speed {speed}). Melee, {damage} bite damage with quick attacks. Good against workers and undefended bases. Loses straight fights with Soldiers, Majors and Trapdoor Spiders. Yellow Ants only: mutate a Worker Ant in the Tunnel Network."
 }
