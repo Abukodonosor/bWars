@@ -69,6 +69,13 @@ class UnitDef:
 	var abilities: Array[String] = []
 	## XP a hero earns for killing this unit; -1 = derive from tier (HeroDef rules).
 	var xp_bounty: int = -1
+	## Neutral creeps (data "creep", "sleeps_at"; sim/neutral.gd): size class,
+	## resources paid to the killer's owner, item drops [{item, chance %}],
+	## and the phase ("day"/"night", "" = never) the creep sleeps through.
+	var creep_size: String = ""
+	var creep_bounty: Dictionary = {}
+	var creep_drops: Array[Dictionary] = []
+	var sleeps_at: String = ""
 
 	func has_tag(tag: String) -> bool:
 		return tags.has(tag)
@@ -136,6 +143,13 @@ class BuildingDef:
 	## Defensive buildings (towers, traps): the attack profile, or null.
 	## Fights in place once finished; never moves.
 	var weapon: UnitDef = null
+	## Mercenary camp (data "mercenary"; sim/neutral.gd): hire radius
+	## (fixed-point) and offers [{unit, cost, stock, restock_ticks}], or none.
+	var merc_radius: int = 0
+	var merc_offers: Array[Dictionary] = []
+
+	func is_mercenary() -> bool:
+		return not merc_offers.is_empty()
 
 	func has_tag(tag: String) -> bool:
 		return tags.has(tag)

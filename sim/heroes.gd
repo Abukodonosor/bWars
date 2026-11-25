@@ -29,6 +29,9 @@ class HeroRecord:
 	var revive_paid: Dictionary = {}
 	## Unlock index -> the option picked for a "choice" unlock.
 	var choices: Dictionary = {}
+	## Item ids picked up from creep drops (sim/neutral.gd), oldest first.
+	## Survives death; the item system will give them effects.
+	var items: Array[String] = []
 
 	func hash_into(h) -> void:
 		h.add_int(player)
@@ -50,6 +53,9 @@ class HeroRecord:
 		for k: int in ck:
 			h.add_int(k)
 			h.add_str(choices[k])
+		h.add_int(items.size())
+		for it in items:
+			h.add_str(it)
 
 
 ## Untyped: world.gd preloads this file, so a typed reference would be cyclic.

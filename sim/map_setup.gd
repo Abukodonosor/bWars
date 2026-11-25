@@ -52,6 +52,9 @@ static func populate(world, map: MapData, faction_by_player: Dictionary, faction
 			errors.append("building %d: owner %d has no player slot" % [b["id"], owner])
 		else:
 			ids[b["id"]] = world.spawn_building(b["building"], owner, to_fixed(b)).id
+	# Camps before their creeps, so each creep joins its camp as it spawns.
+	for c in map.creep_camps:
+		world.neutral.add_camp(c)
 	for u in map.units:
 		var owner := int(u.get("owner", MapData.NEUTRAL))
 		if not world.data.units.has(u["unit"]):
@@ -59,7 +62,10 @@ static func populate(world, map: MapData, faction_by_player: Dictionary, faction
 		elif owner >= world.players.size():
 			errors.append("unit %d: owner %d has no player slot" % [u["id"], owner])
 		else:
-			ids[u["id"]] = world.spawn_unit(u["unit"], owner, to_fixed(u)).id
+			var e = world.spawn_unit(u["unit"], owner, to_fixed(u))
+			ids[u["id"]] = e.id
+			if owner == MapData.NEUTRAL and u.has("camp"):
+				world.neutral.add_creep(e, int(u["camp"]))
 	return {"entity_ids": ids, "errors": errors}
 
 

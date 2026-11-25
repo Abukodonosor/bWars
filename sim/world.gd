@@ -19,6 +19,7 @@ const MicroOrders = preload("micro_orders.gd")
 const Combat = preload("combat.gd")
 const Projectile = preload("projectile.gd")
 const Construction = preload("construction.gd")
+const Neutral = preload("neutral.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -62,6 +63,8 @@ var defeated: Array[int] = []
 ## Ability and hero systems (sim/abilities.gd, sim/heroes.gd).
 var abilities: Abilities
 var heroes: Heroes
+## Creep camps, bounties, drops and mercenary camps (sim/neutral.gd).
+var neutral: Neutral
 
 ## Ascending by id; ids are never reused, so append keeps it sorted.
 var _entities: Array[Entity] = []
@@ -86,6 +89,7 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
 	heroes = Heroes.new(self)
 	combat = Combat.new(self)
 	construction = Construction.new(self)
+	neutral = Neutral.new(self)
 	for i in player_count:
 		var res := {}
 		for r in RESOURCES:
@@ -120,6 +124,7 @@ func spawn_building(type_id: String, owner: int, pos: Vector2i, constructing: bo
 		e.constructing = true
 		construction.init_site(e, def)
 		e.hp = maxi(1, def.hp * BUILD_START_HP_PERCENT / 100)
+	neutral.on_building_spawned(e)
 	return e
 
 
@@ -341,6 +346,7 @@ func step() -> void:
 		elif e.kind == Entity.Kind.BUILDING:
 			construction.update_site(e)
 	abilities.tick()
+	neutral.tick()
 	_remove_dead()
 	_check_victory()
 	tick += 1
@@ -368,6 +374,7 @@ func state_hash() -> int:
 	abilities.hash_into(h)
 	heroes.hash_into(h)
 	combat.hash_into(h)
+	neutral.hash_into(h)
 	return h.value
 
 
@@ -622,6 +629,9 @@ func _build_order_error(u: Entity, building_type: String, pos: Vector2i) -> Stri
 
 func _apply_train(cmd: Command) -> void:
 	var b := get_entity(cmd.target_id)
+	if b != null and b.kind == Entity.Kind.BUILDING and b.owner < 0 and data.buildings[b.type_id].is_mercenary():
+		neutral.hire(cmd, b)
+		return
 	if b == null or b.kind != Entity.Kind.BUILDING or b.owner != cmd.player:
 		_reject(cmd, "target is not your building")
 		return
@@ -671,6 +681,9 @@ func _update_unit(u: Entity) -> void:
 		return
 	# Mid-swing units finish (or lose) the attack before doing anything else.
 	if combat.update_windup(u):
+		return
+	# Camp creeps run their own AI (aggro, leash, return home).
+	if u.owner < 0 and neutral.update_creep(u):
 		return
 	match u.order:
 		Entity.Order.IDLE:

@@ -214,7 +214,23 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.hp_regen_milli = _per_tick_milli(_num(d, "hp_regen", 0.0, path, data))
 	u.abilities = _str_list(d.get("abilities", []))
 	u.xp_bounty = int(_num(d, "xp", -1.0, path, data)) if d.has("xp") else -1
+	_load_creep(u, d, path, data)
 	data.units[id] = u
+
+
+## Neutral creep extras: bounty, drops and sleeping (docs/NEUTRALS.md).
+static func _load_creep(u: GameData.UnitDef, d: Dictionary, path: String, data: GameData) -> void:
+	u.sleeps_at = _enum(d, "sleeps_at", "", ["day", "night"], path, data)
+	var creep: Variant = d.get("creep")
+	if not creep is Dictionary:
+		return
+	u.creep_size = str(creep.get("size", ""))
+	u.creep_bounty = _cost(creep.get("bounty", {}), path, data)
+	var drops: Variant = creep.get("drops", [])
+	if drops is Array:
+		for dr: Variant in drops:
+			if dr is Dictionary and dr.has("item"):
+				u.creep_drops.append({"item": str(dr["item"]), "chance": clampi(int(dr.get("chance", 0)), 0, 100)})
 
 
 ## Per-second rate -> milli per tick (integer, load time only).
@@ -564,6 +580,18 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 		# A tower notices exactly what it can shoot (edge to edge).
 		wpn.acquire_range = wpn.attack_range + b.radius
 		b.weapon = wpn
+	var merc: Variant = d.get("mercenary")
+	if merc is Dictionary:
+		b.merc_radius = Fixed.from_float(_num(merc, "hire_radius", 8.0, path, data))
+		var offers: Variant = merc.get("offers", [])
+		if offers is Array:
+			for o: Variant in offers:
+				if not o is Dictionary or not o.has("unit"):
+					data.errors.append("%s: mercenary offers need a unit" % path)
+					continue
+				b.merc_offers.append({"unit": str(o["unit"]), "cost": _cost(o.get("cost", {}), path, data),
+					"stock": maxi(1, int(_num(o, "stock", 1.0, path, data))),
+					"restock_ticks": Fixed.seconds_to_ticks(_num(o, "restock", 60.0, path, data))})
 	data.buildings[id] = b
 
 
@@ -624,6 +652,10 @@ static func _validate_refs(data: GameData) -> void:
 		for entry in f.start_units:
 			if not data.units.has(entry["id"]):
 				data.errors.append("faction '%s': unknown start unit '%s'" % [f.id, entry["id"]])
+	for b: GameData.BuildingDef in data.buildings.values():
+		for o: Dictionary in b.merc_offers:
+			if not data.units.has(o["unit"]):
+				data.errors.append("building '%s': unknown mercenary unit '%s'" % [b.id, o["unit"]])
 	for u: GameData.UnitDef in data.units.values():
 		for ab in u.abilities:
 			if not data.abilities.has(ab):
