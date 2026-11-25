@@ -3,23 +3,29 @@
   "name": "Silk Slinger",
   "faction": "spiders",
   "tier": 3,
-  "hp": 280,
-  "armor": 1,
+  "hp": 220,
+  "armor": 0,
   "armor_type": "medium",
-  "speed": 2.5,
+  "speed": 2.3,
   "attack": {
     "kind": "ranged",
-    "dmg": 45,
-    "range": 9.0,
-    "cooldown": 3.2,
-    "windup": 0.9,
-    "projectile_speed": 10.0,
+    "dmg": 85,
+    "range": 10.0,
+    "cooldown": 5.0,
+    "windup": 1.0,
+    "projectile_speed": 8.0,
     "homing": false,
     "can_target_ground": true,
     "can_target_air": false,
     "damage_type": "chitin",
-    "splash_radius": 1.6,
-    "min_range": 3.0
+    "splash_radius": 2.2,
+    "min_range": 3.5,
+    "trajectory": "ballistic",
+    "arc_height": 4.0,
+    "splash_falloff": 50,
+    "bonus_vs": {
+      "structure": 130
+    }
   },
   "tags": [
     "ground",
@@ -59,6 +65,6 @@
     }
   },
   "sleeps_at": "day",
-  "description": "A heavy spider that slings balls of silk-wrapped stone in a high arc: long range, splash, a dead zone up close, and everything it hits is gummed up and slowed.",
-  "tooltip": "Good against buildings, towers and clumps; bad against fast melee that gets inside {min_range}."
+  "description": "The silk-sling catapult: it slings a silk-wrapped stone in a high arc onto a spot on the ground. Devastating where it lands, and everything near the impact is gummed up and slowed; slow to reload, blind to flyers, helpless up close.",
+  "tooltip": "Good against buildings, towers and slow or holding clumps; bad against fast flankers, air and anything that moves off the spot. Needs an escort."
 }

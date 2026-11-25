@@ -1,0 +1,15 @@
+{
+  "id": "mut_spider_needle_spinner_to_needle_storm",
+  "from_unit": "spider_needle_spinner",
+  "building": "spider_silk_loom",
+  "to_unit": "spider_needle_storm",
+  "tier": 3,
+  "cost": {
+    "food": 60,
+    "minerals": 90
+  },
+  "time": 22,
+  "requires": [
+    "spider_brood_throne"
+  ]
+}

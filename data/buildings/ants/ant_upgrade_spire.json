@@ -19,7 +19,10 @@
   "supply": 0,
   "produces": [],
   "mutates": [
-    "mut_ant_worker_to_resin_layer"
+    "mut_ant_worker_to_resin_layer",
+    "mut_ant_worker_to_thorn_archer",
+    "mut_ant_thorn_archer_to_marksman",
+    "mut_ant_thorn_archer_to_volleyer"
   ],
   "requires": [
     "ant_chitin_forge"

@@ -32,7 +32,7 @@ Under *produces / mutates*, `a > b` means a worker or unit `a` mutates into `b` 
 | red_ember_nest | ants | +red_ants | mutation | 1 | 2-4 | 0/160 | 45 | ant_hive | ant_worker > red_fire_spitter |
 | ant_royal_altar | ants | | utility | 1 | 2-4 | 0/180 | 50 | ant_hive | hero_queen_ant; ant_worker > ant_alate; ant_worker > ant_herald |
 | ant_spitter_mound | ants | | defense | 1 | 2-3 | 40/150 | 35 | ant_chitin_forge | - |
-| ant_upgrade_spire | ants | | upgrade | 2 | 3-5 | 50/150 | 45 | ant_chitin_forge | ant_worker > ant_resin_layer |
+| ant_upgrade_spire | ants | | upgrade | 2 | 3-5 | 50/150 | 45 | ant_chitin_forge | ant_worker > ant_resin_layer; ant_worker > ant_thorn_archer; ant_thorn_archer > ant_thorn_marksman; ant_thorn_archer > ant_thorn_volleyer |
 | ant_tunnel_entrance | ants | -yellow_ants | utility | 2 | 1-2 | 0/100 | 25 | ant_chitin_forge | - |
 | ant_caste_chamber | ants | -yellow_ants | mutation | 2 | 2-4 | 50/220 | 60 | ant_upgrade_spire | ant_soldier > ant_major; ant_worker > ant_jelly_carrier |
 | yellow_tunnel_network | ants | +yellow_ants | mutation | 2 | 2-4 | 50/200 | 55 | ant_upgrade_spire | ant_worker > yellow_runner; ant_worker > ant_jelly_carrier |
@@ -41,7 +41,7 @@ Under *produces / mutates*, `a > b` means a worker or unit `a` mutates into `b` 
 | spider_nest | spiders | | base | 1 | 3-6 | 0/380 | 95 | - | spider_spiderling |
 | spider_house | spiders | | supply | 1 | 1-2 | 0/130 | 30 | spider_nest | spider_spiderling > spider_silk_healer |
 | spider_feeder | spiders | | economy | 1 | 1-2 | 0/120 | 30 | spider_nest | - |
-| spider_silk_loom | spiders | | mutation | 1 | 2-4 | 0/150 | 40 | spider_nest | spider_spiderling > spider_weaver; spider_weaver > spider_snare_weaver |
+| spider_silk_loom | spiders | | mutation | 1 | 2-4 | 0/150 | 40 | spider_nest | spider_spiderling > spider_weaver; spider_weaver > spider_snare_weaver; spider_spiderling > spider_needle_spinner; spider_needle_spinner > spider_needle_storm |
 | spider_ambush_burrow | spiders | | mutation | 1 | 2-4 | 0/160 | 45 | spider_nest | spider_spiderling > spider_trapdoor; spider_spiderling > spider_wolf |
 | spider_shrine | spiders | | utility | 1 | 2-4 | 0/180 | 50 | spider_nest | hero_matriarch_spider; spider_spiderling > spider_orb_weaver |
 | spider_web_trap | spiders | | defense | 1 | 1-2 | 0/90 | 20 | spider_ambush_burrow | - |

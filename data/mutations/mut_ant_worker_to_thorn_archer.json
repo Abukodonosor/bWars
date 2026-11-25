@@ -1,0 +1,12 @@
+{
+  "id": "mut_ant_worker_to_thorn_archer",
+  "from_unit": "ant_worker",
+  "building": "ant_upgrade_spire",
+  "to_unit": "ant_thorn_archer",
+  "tier": 2,
+  "cost": {
+    "food": 40,
+    "minerals": 50
+  },
+  "time": 18
+}

@@ -1,0 +1,15 @@
+{
+  "id": "mut_ant_thorn_archer_to_marksman",
+  "from_unit": "ant_thorn_archer",
+  "building": "ant_upgrade_spire",
+  "to_unit": "ant_thorn_marksman",
+  "tier": 3,
+  "cost": {
+    "food": 60,
+    "minerals": 90
+  },
+  "time": 22,
+  "requires": [
+    "ant_beetle_pen"
+  ]
+}
