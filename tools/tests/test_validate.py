@@ -95,6 +95,14 @@ VALID_PACK = {
     "maps/test_map.json": {"size": [64, 64]},
 }
 
+# Player-facing text the validator requires on units, buildings, abilities and
+# heroes (tooltips and the glossary read it).
+for _rel, _content in VALID_PACK.items():
+    if validate._data_type_for(Path(_rel)) in validate.DESCRIBED_TYPES:
+        for _obj in _content if isinstance(_content, list) else [_content]:
+            _obj.setdefault("description", f"Test {_obj['id']}.")
+            _obj.setdefault("tooltip", "Test tooltip.")
+
 
 class PackTestCase(unittest.TestCase):
     """Builds a data pack in a temp dir; each test mutates a fresh copy of VALID_PACK."""
@@ -172,6 +180,7 @@ class ValidPackTest(PackTestCase):
         del self.pack["buildings/ant_hive.json"]
         self.pack["buildings/ant_hive.toml"] = (
             'id = "ant_hive"\nfaction = "ants"\nhp = 1500\n'
+            'description = "The base."\ntooltip = "Protect it."\n'
             'produces = ["ant_worker"]\nmutates = []\nrequires = []\n'
             '[collision]\nfootprint = [5, 5]\n'
         )
@@ -194,6 +203,14 @@ class SchemaViolationTest(PackTestCase):
     def test_boolean_is_not_a_number(self):
         self.unit("ant_worker")["speed"] = True
         self.assertError("$.speed: expected number, got boolean")
+
+    def test_missing_description_is_reported(self):
+        del self.unit("ant_worker")["description"]
+        self.assertError("unit 'ant_worker' needs a non-empty 'description'")
+
+    def test_blank_tooltip_is_reported(self):
+        self.ability(self.pack["abilities/queen.json"][0]["id"])["tooltip"] = "  "
+        self.assertError("needs a non-empty 'tooltip'")
 
     def test_bad_id_format(self):
         self.unit("ant_worker")["tags"] = ["Ground Unit"]
