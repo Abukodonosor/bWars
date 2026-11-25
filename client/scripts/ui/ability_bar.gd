@@ -136,6 +136,10 @@ class AbilitySlot extends Button:
 		elif can_autocast and learned:
 			draw_rect(Rect2(Vector2.ONE, size - Vector2.ONE * 2), Color(AMBER, 0.45), false, 1.0)
 
+	## WC3-style tooltip (tooltip.gd), hotkey in gold; same text as before.
+	func _make_custom_tooltip(for_text: String) -> Object:
+		return preload("tooltip.gd").from_text(for_text, hotkey)
+
 	func _perimeter(t: float) -> Vector2:
 		var w := size.x - 4
 		var h := size.y - 4

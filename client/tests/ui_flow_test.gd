@@ -229,11 +229,13 @@ func _run() -> void:
 		"the trained worker goes straight to gathering at the rally")
 
 	# --- Refused actions say why, in red ---
-	await d.click(d.screen_of(before_workers[0]))
+	# (Selection by click is covered above; workers may be off screen now.)
+	g.selection.click(w.get_entity(before_workers[0]), false)
+	await d.frames(1)
 	var saved_minerals: int = w.players[0]["minerals"]
 	w.players[0]["minerals"] = 0
 	g.hud.command_card.refresh()
-	await d.key(KEY_U)
+	await d.key(KEY_T)
 	await d.key(OS.find_keycode_from_string(_hotkey_of(g, "mutate", "mut_ant_worker_to_soldier")))
 	check(g.hud.last_message() == "Not enough minerals", "an unaffordable mutation says 'Not enough minerals' (%s)" % g.hud.last_message())
 	var col: Color = g.hud.message_label.get_theme_color("font_color")

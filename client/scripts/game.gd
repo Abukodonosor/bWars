@@ -571,10 +571,13 @@ func _handle_key(k: InputEventKey) -> bool:
 	if code == KEY_ESCAPE and (not targeting.is_empty() or not placing.is_empty() or ability_input.is_active()):
 		_cancel_targeting()
 		return true
-	if code == KEY_F1:
-		_select_hero(hud.hero_panel.first_hero_id(), _last_group_key == -1 and \
+	if code >= KEY_F1 and code <= KEY_F3:
+		# WC3: F1/F2/F3 select hero 1/2/3; a quick second press centres on it.
+		var n := code - KEY_F1
+		var tag := -1 - n
+		_select_hero(hud.hero_panel.hero_id(n), _last_group_key == tag and \
 			Time.get_ticks_msec() / 1000.0 - _last_group_time < GROUP_DOUBLE_TAP)
-		_last_group_key = -1
+		_last_group_key = tag
 		_last_group_time = Time.get_ticks_msec() / 1000.0
 		return true
 	if selection.is_commandable() and hud.ability_bar.handle_hotkey(k.keycode, k.ctrl_pressed):
@@ -636,6 +639,41 @@ func _smart_command(target: Entity, ground: Variant, shift := false) -> void:
 	_issue(Orders.smart(world, LOCAL_PLAYER, selection.ids, target, _fp3(ground), shift), ground)
 
 
+## Mutation button on a building's card: the nearest suitable worker of the
+## player (idle first, then gatherers) walks in.
+func _mutate_from_building(mutation_id: String) -> void:
+	var m: GameData.MutationDef = world.data.mutations[mutation_id]
+	var building: Entity = null
+	for id in selection.active_ids():
+		var e := world.get_entity(id)
+		if e != null and e.kind == Entity.Kind.BUILDING and e.type_id == m.building and not e.constructing:
+			building = e
+			break
+	if building == null:
+		return
+	var best: Entity = null
+	var best_score := INF
+	for e in world.entities():
+		if e.owner != LOCAL_PLAYER or not e.is_unit() or e.type_id != m.from_unit or e.mutating or e.hidden:
+			continue
+		if e.order != Entity.Order.IDLE and e.order != Entity.Order.GATHER:
+			continue
+		# Idle workers go before gatherers; then the closest.
+		var score := Fixed.to_float(Fixed.dist(e.position, building.position)) + (0.0 if e.order == Entity.Order.IDLE else 1000.0)
+		if score < best_score:
+			best = e
+			best_score = score
+	if best == null:
+		hud.show_error("No %s available to mutate" % world.data.units[m.from_unit].name)
+		return
+	var why: String = hud.command_card.shortfall_text(m.cost)
+	if not why.is_empty():
+		hud.show_error(why)
+		return
+	_issue(Orders.mutate_at(world, LOCAL_PLAYER, [best.id] as Array[int], mutation_id, building), _ground_under(building))
+	hud.show_message("%s walks into the %s" % [world.data.units[m.from_unit].name, world.data.buildings[m.building].name], 2.0)
+
+
 ## Right-click with only own buildings selected: new units go there.
 func _set_rally(at: Vector3, target: Entity = null) -> void:
 	var set_any := false
@@ -671,6 +709,8 @@ func _on_card_action(action: String, arg: String) -> void:
 			_issue(Orders.stop(world, LOCAL_PLAYER, selection.ids))
 		"hold":
 			_issue(Orders.hold(world, LOCAL_PLAYER, selection.ids))
+		"building_mutate":
+			_mutate_from_building(arg)
 		"mutate":
 			# WC3 style: pick the mutation, then click the building to enter.
 			_cancel_targeting()
