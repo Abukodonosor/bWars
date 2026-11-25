@@ -10,6 +10,7 @@
   "build_time": 55,
   "supply": 4,
   "max_level": 10,
+  "item_slots": 5,
   "base_stats": {
     "hp": 100,
     "mana": 30,
@@ -167,7 +168,7 @@
       "level": 9,
       "kind": "item_slot",
       "name": "Royal Satchel",
-      "description": "A second item slot."
+      "description": "Her sixth item slot."
     },
     {
       "level": 10,

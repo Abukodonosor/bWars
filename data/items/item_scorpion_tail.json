@@ -1,0 +1,22 @@
+{
+  "id": "item_scorpion_tail",
+  "name": "Scorpion Tail",
+  "description": "A whip scorpion's tail, venom gland intact.",
+  "tooltip": "+{damage} damage, +{strength} strength; hits poison and slow.",
+  "icon": "icon_item_scorpion_tail",
+  "icon_color": "#8a2f1c",
+  "school": "venom",
+  "rarity": "epic",
+  "slot": "hand",
+  "cost": {
+    "minerals": 475
+  },
+  "level": 6,
+  "stats": {
+    "damage": 12,
+    "strength": 4
+  },
+  "on_hit": [
+    "item_scorpion_venom"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "item_scorpion_venom",
+  "name": "Scorpion Venom",
+  "description": "Attacks poison the target (6 per second for 4 seconds) and slow it by 20% for 3 seconds.",
+  "tooltip": "Nothing escapes the tail.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 6,
+      "duration": 4,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.8,
+      "duration": 3,
+      "affects": "enemy"
+    }
+  ]
+}

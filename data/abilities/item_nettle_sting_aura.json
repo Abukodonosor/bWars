@@ -1,0 +1,18 @@
+{
+  "id": "item_nettle_sting_aura",
+  "name": "Nettle Sting",
+  "description": "Enemies within 3.5 of the carrier take 5 damage per second.",
+  "tooltip": "Punishes melee crowds.",
+  "kind": "aura",
+  "radius": 3.5,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 5,
+      "affects": "enemy"
+    }
+  ]
+}

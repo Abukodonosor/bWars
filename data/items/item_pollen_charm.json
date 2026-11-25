@@ -1,0 +1,22 @@
+{
+  "id": "item_pollen_charm",
+  "name": "Pollen Charm",
+  "description": "A pouch of healing pollen that drifts over nearby allies.",
+  "tooltip": "+{intelligence} intelligence. Aura: allies +1.5 HP/s.",
+  "icon": "icon_item_pollen_charm",
+  "icon_color": "#ffd84a",
+  "school": "pollen",
+  "rarity": "rare",
+  "slot": "charm",
+  "cost": {
+    "minerals": 290
+  },
+  "level": 4,
+  "stats": {
+    "intelligence": 4
+  },
+  "abilities": [
+    "item_pollen_aura"
+  ],
+  "unique": true
+}

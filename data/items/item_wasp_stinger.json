@@ -1,0 +1,19 @@
+{
+  "id": "item_wasp_stinger",
+  "name": "Wasp Stinger",
+  "description": "Light and barbed: quick, painful strikes.",
+  "tooltip": "+{damage} damage, +{attack_speed}% attack speed.",
+  "icon": "icon_item_wasp_stinger",
+  "icon_color": "#f0c419",
+  "school": "venom",
+  "rarity": "uncommon",
+  "slot": "hand",
+  "cost": {
+    "minerals": 210
+  },
+  "level": 2,
+  "stats": {
+    "damage": 7,
+    "attack_speed": 10
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "item_heal_pulse",
+  "name": "Heal Pulse",
+  "description": "Pulses life: allies within 6 (the carrier too) recover 200 HP.",
+  "tooltip": "Turns a close fight.",
+  "kind": "target",
+  "target": "self",
+  "radius": 6.0,
+  "cooldown": 40,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 200,
+      "affects": "ally"
+    }
+  ]
+}

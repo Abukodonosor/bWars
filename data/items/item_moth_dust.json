@@ -1,0 +1,19 @@
+{
+  "id": "item_moth_dust",
+  "name": "Moth Dust",
+  "description": "Powdery wing scales. The carrier fades from sight for 20 seconds.",
+  "tooltip": "Invisibility for 20 s.",
+  "icon": "icon_item_moth_dust",
+  "icon_color": "#8c86a8",
+  "school": "shadow",
+  "rarity": "uncommon",
+  "slot": "consumable",
+  "cost": {
+    "food": 85
+  },
+  "level": 2,
+  "active": "item_moth_dust_veil",
+  "charges": 1,
+  "cooldown": 30,
+  "cooldown_group": "dust"
+}

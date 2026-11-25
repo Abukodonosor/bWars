@@ -1,0 +1,18 @@
+{
+  "id": "item_spotted_shell",
+  "name": "Spotted Shell",
+  "description": "A ladybug's spotted wing case, strapped on as a shield.",
+  "tooltip": "+{armor} armor.",
+  "icon": "icon_item_spotted_shell",
+  "icon_color": "#d63a2f",
+  "school": "chitin",
+  "rarity": "common",
+  "slot": "body",
+  "cost": {
+    "minerals": 90
+  },
+  "level": 1,
+  "stats": {
+    "armor": 2
+  }
+}

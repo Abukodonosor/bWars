@@ -1,0 +1,20 @@
+{
+  "id": "item_heal_pulse_charm",
+  "name": "Heal Pulse Charm",
+  "description": "A seed pod that bursts with life. Use: heal allies around you for 200.",
+  "tooltip": "+{hp_regen} HP/s. Use: heal allies 200 ({cooldown} s).",
+  "icon": "icon_item_heal_pulse_charm",
+  "icon_color": "#ff9ec7",
+  "school": "pollen",
+  "rarity": "rare",
+  "slot": "artifact",
+  "cost": {
+    "minerals": 350
+  },
+  "level": 4,
+  "stats": {
+    "hp_regen": 1.0
+  },
+  "active": "item_heal_pulse",
+  "unique": true
+}

@@ -1,0 +1,28 @@
+{
+  "id": "item_ember_seed_flare",
+  "name": "Ember Seed",
+  "description": "Sets the target alight: 80 damage, then 15 per second for 5 seconds.",
+  "tooltip": "Burst plus burn.",
+  "kind": "target",
+  "target": "unit",
+  "range": 6.0,
+  "cooldown": 18,
+  "target_filter": [
+    "enemy"
+  ],
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 80,
+      "affects": "enemy"
+    },
+    {
+      "type": "dot",
+      "dps": 15,
+      "duration": 5,
+      "affects": "enemy"
+    }
+  ]
+}

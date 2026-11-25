@@ -1,0 +1,23 @@
+{
+  "id": "item_blood_vial_drink",
+  "name": "Blood Vial",
+  "description": "Drink the vial: restores 120 HP and 60 mana at once.",
+  "tooltip": "Instant heal and mana.",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 120,
+      "affects": "self"
+    },
+    {
+      "type": "mana",
+      "amount": 60,
+      "affects": "self"
+    }
+  ]
+}

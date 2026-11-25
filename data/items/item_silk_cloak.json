@@ -1,0 +1,20 @@
+{
+  "id": "item_silk_cloak",
+  "name": "Silk Cloak",
+  "description": "Woven by a Silk Weaver: light, tough, and it mends what it touches.",
+  "tooltip": "+{armor} armor, +{agility} agility, +{hp_regen} HP/s.",
+  "icon": "icon_item_silk_cloak",
+  "icon_color": "#e8e4f0",
+  "school": "silk",
+  "rarity": "uncommon",
+  "slot": "body",
+  "cost": {
+    "minerals": 230
+  },
+  "level": 2,
+  "stats": {
+    "armor": 2,
+    "agility": 3,
+    "hp_regen": 1.0
+  }
+}

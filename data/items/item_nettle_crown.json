@@ -1,0 +1,23 @@
+{
+  "id": "item_nettle_crown",
+  "name": "Nettle Crown",
+  "description": "A crown of stinging nettles. Enemies close to the wearer burn.",
+  "tooltip": "+{strength} strength, +{armor} armor. Aura: enemies within 3.5 take 5/s.",
+  "icon": "icon_item_nettle_crown",
+  "icon_color": "#4b7a2c",
+  "school": "spore",
+  "rarity": "epic",
+  "slot": "artifact",
+  "cost": {
+    "minerals": 560
+  },
+  "level": 7,
+  "stats": {
+    "strength": 5,
+    "armor": 2
+  },
+  "abilities": [
+    "item_nettle_sting_aura"
+  ],
+  "unique": true
+}

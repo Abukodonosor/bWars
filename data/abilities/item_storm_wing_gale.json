@@ -1,0 +1,24 @@
+{
+  "id": "item_storm_wing_gale",
+  "name": "Storm Gale",
+  "description": "Beats a storm: 150 damage to enemies within 3.5, knocked back 2.",
+  "tooltip": "Peel divers off.",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.5,
+  "cooldown": 25,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 150,
+      "affects": "enemy"
+    },
+    {
+      "type": "knockback",
+      "distance": 2.0,
+      "affects": "enemy"
+    }
+  ]
+}

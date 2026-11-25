@@ -1,0 +1,19 @@
+{
+  "id": "item_mantis_claw",
+  "name": "Mantis Claw",
+  "description": "A praying mantis's raptorial claw: reach and speed.",
+  "tooltip": "+{damage} damage, +{agility} agility.",
+  "icon": "icon_item_mantis_claw",
+  "icon_color": "#4fa83d",
+  "school": "chitin",
+  "rarity": "rare",
+  "slot": "hand",
+  "cost": {
+    "minerals": 325
+  },
+  "level": 4,
+  "stats": {
+    "damage": 12,
+    "agility": 4
+  }
+}

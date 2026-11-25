@@ -1,0 +1,18 @@
+{
+  "id": "item_web_wand",
+  "name": "Web Wand",
+  "description": "A twig wound with sticky silk. Use: root a target for 3 seconds. {charges} charges.",
+  "tooltip": "Use: root 3 s. {charges} charges.",
+  "icon": "icon_item_web_wand",
+  "icon_color": "#f5f5ff",
+  "school": "silk",
+  "rarity": "uncommon",
+  "slot": "artifact",
+  "cost": {
+    "minerals": 135
+  },
+  "level": 2,
+  "active": "item_web_wand_snare",
+  "unique": true,
+  "charges": 4
+}

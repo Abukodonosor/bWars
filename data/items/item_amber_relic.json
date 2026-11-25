@@ -1,0 +1,25 @@
+{
+  "id": "item_amber_relic",
+  "name": "Amber Relic",
+  "description": "Ancient amber holding a whole lost meadow. Bound to its bearer: kept on death.",
+  "tooltip": "+{strength} to every attribute, +{armor} armor, +{hp_regen} HP/s, aura +{aura_radius} radius. Kept on death.",
+  "icon": "icon_item_amber_relic",
+  "icon_color": "#ff8c00",
+  "school": "amber",
+  "rarity": "relic",
+  "slot": "passive",
+  "cost": {
+    "minerals": 700
+  },
+  "level": 8,
+  "stats": {
+    "strength": 6,
+    "agility": 6,
+    "intelligence": 6,
+    "armor": 3,
+    "hp_regen": 2.0,
+    "aura_radius": 2.0
+  },
+  "unique": true,
+  "on_death": "keep"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "item_centipede_leg",
+  "name": "Centipede Leg",
+  "description": "One of a hundred legs, and it still wants to run.",
+  "tooltip": "+{move_speed} move speed, +{attack_speed}% attack speed.",
+  "icon": "icon_item_centipede_leg",
+  "icon_color": "#b5562a",
+  "school": "earth",
+  "rarity": "uncommon",
+  "slot": "charm",
+  "cost": {
+    "minerals": 160
+  },
+  "level": 3,
+  "stats": {
+    "move_speed": 0.3,
+    "attack_speed": 10
+  }
+}

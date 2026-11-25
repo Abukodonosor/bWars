@@ -1,0 +1,22 @@
+{
+  "id": "item_rhino_horn",
+  "name": "Ancient Rhino Horn",
+  "description": "The horn of the oldest beetle in the meadow. Bound to its bearer: kept on death.",
+  "tooltip": "+{damage} damage, +{strength} strength, +{armor} armor. Kept on death.",
+  "icon": "icon_item_rhino_horn",
+  "icon_color": "#3b2a20",
+  "school": "chitin",
+  "rarity": "relic",
+  "slot": "hand",
+  "cost": {
+    "minerals": 665
+  },
+  "level": 8,
+  "stats": {
+    "damage": 22,
+    "strength": 10,
+    "armor": 2
+  },
+  "unique": true,
+  "on_death": "keep"
+}

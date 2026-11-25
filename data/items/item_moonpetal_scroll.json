@@ -1,0 +1,21 @@
+{
+  "id": "item_moonpetal_scroll",
+  "name": "Moonpetal Scroll",
+  "description": "A petal that opens only at night. Eat it: +{intelligence} intelligence for good.",
+  "tooltip": "+{intelligence} intelligence, permanent.",
+  "icon": "icon_item_moonpetal_scroll",
+  "icon_color": "#9fa8ff",
+  "school": "dew",
+  "rarity": "uncommon",
+  "slot": "consumable",
+  "cost": {
+    "minerals": 140
+  },
+  "level": 1,
+  "use": {
+    "intelligence": 2
+  },
+  "charges": 1,
+  "cooldown": 1,
+  "cooldown_group": "tome"
+}

@@ -1,0 +1,31 @@
+{
+  "id": "item_silk_spool_bind",
+  "name": "Silk Bind",
+  "description": "Wraps the target in silk: 50% slower movement and 30% slower attacks for 6 seconds.",
+  "tooltip": "Cheap control.",
+  "kind": "target",
+  "target": "unit",
+  "range": 6.0,
+  "cooldown": 10,
+  "target_filter": [
+    "enemy"
+  ],
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.5,
+      "duration": 6,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 0.7,
+      "duration": 6,
+      "affects": "enemy"
+    }
+  ]
+}

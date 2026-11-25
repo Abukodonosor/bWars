@@ -1,0 +1,19 @@
+{
+  "id": "item_amber_shard",
+  "name": "Amber Shard",
+  "description": "A sliver of amber with a gnat inside.",
+  "tooltip": "+{intelligence} intelligence, +{mana_regen} mana/s.",
+  "icon": "icon_item_amber_shard",
+  "icon_color": "#ffb000",
+  "school": "amber",
+  "rarity": "common",
+  "slot": "charm",
+  "cost": {
+    "minerals": 135
+  },
+  "level": 1,
+  "stats": {
+    "intelligence": 3,
+    "mana_regen": 0.5
+  }
+}

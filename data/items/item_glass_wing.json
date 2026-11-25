@@ -1,0 +1,21 @@
+{
+  "id": "item_glass_wing",
+  "name": "Glass Wing Mantle",
+  "description": "A dragonfly alpha's clear wing, light as air.",
+  "tooltip": "+{agility} agility, +{move_speed} move speed, +{armor} armor.",
+  "icon": "icon_item_glass_wing",
+  "icon_color": "#bfe9f2",
+  "school": "wing",
+  "rarity": "epic",
+  "slot": "body",
+  "cost": {
+    "minerals": 380
+  },
+  "level": 6,
+  "stats": {
+    "agility": 8,
+    "move_speed": 0.4,
+    "armor": 2
+  },
+  "unique": true
+}

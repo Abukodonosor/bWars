@@ -1,0 +1,21 @@
+{
+  "id": "item_honeydew_drop",
+  "name": "Honeydew Drop",
+  "description": "A sticky drop milked from aphids. Drink to restore 150 HP.",
+  "tooltip": "Heals 150 HP. Stacks to {max_stack}.",
+  "icon": "icon_item_honeydew_drop",
+  "icon_color": "#e8c547",
+  "school": "nectar",
+  "rarity": "common",
+  "slot": "consumable",
+  "cost": {
+    "food": 40
+  },
+  "level": 1,
+  "active": "item_honeydew_sip",
+  "charges": 1,
+  "stackable": true,
+  "max_stack": 5,
+  "cooldown": 10,
+  "cooldown_group": "heal_potion"
+}

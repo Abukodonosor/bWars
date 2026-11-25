@@ -1,0 +1,18 @@
+{
+  "id": "item_moth_dust_veil",
+  "name": "Moth Dust",
+  "description": "Vanish in a cloud of scales: invisible for 20 seconds (until fog of war exists, only the look).",
+  "tooltip": "Scout or slip away.",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stealth",
+      "duration": 20,
+      "affects": "self"
+    }
+  ]
+}

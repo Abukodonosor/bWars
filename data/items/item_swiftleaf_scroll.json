@@ -1,0 +1,21 @@
+{
+  "id": "item_swiftleaf_scroll",
+  "name": "Swiftleaf Scroll",
+  "description": "A leaf veined with a cricket's spring. Eat it: +{agility} agility for good.",
+  "tooltip": "+{agility} agility, permanent.",
+  "icon": "icon_item_swiftleaf_scroll",
+  "icon_color": "#6fbf4a",
+  "school": "wing",
+  "rarity": "uncommon",
+  "slot": "consumable",
+  "cost": {
+    "minerals": 140
+  },
+  "level": 1,
+  "use": {
+    "agility": 2
+  },
+  "charges": 1,
+  "cooldown": 1,
+  "cooldown_group": "tome"
+}

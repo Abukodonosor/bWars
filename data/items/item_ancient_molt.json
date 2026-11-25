@@ -1,0 +1,22 @@
+{
+  "id": "item_ancient_molt",
+  "name": "Ancient Molt",
+  "description": "The shed skin of an elder bug, full of memories. Consume it to gain {levels} hero level.",
+  "tooltip": "+{levels} hero level.",
+  "icon": "icon_item_ancient_molt",
+  "icon_color": "#d9c9a3",
+  "school": "chitin",
+  "rarity": "rare",
+  "slot": "consumable",
+  "cost": {
+    "minerals": 450
+  },
+  "level": 1,
+  "use": {
+    "levels": 1
+  },
+  "charges": 1,
+  "cooldown": 1,
+  "cooldown_group": "tome",
+  "sellable": false
+}

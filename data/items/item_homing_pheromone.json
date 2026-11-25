@@ -1,0 +1,24 @@
+{
+  "id": "item_homing_pheromone",
+  "name": "Homing Pheromone",
+  "description": "A whiff of the home trail. After {delay} seconds the carrier is back at its nearest hive or nest.",
+  "tooltip": "Teleports home after {delay} s. Stacks to {max_stack}.",
+  "icon": "icon_item_homing_pheromone",
+  "icon_color": "#c98a4b",
+  "school": "earth",
+  "rarity": "uncommon",
+  "slot": "consumable",
+  "cost": {
+    "minerals": 85
+  },
+  "level": 1,
+  "use": {
+    "teleport": "home",
+    "delay": 3
+  },
+  "charges": 1,
+  "stackable": true,
+  "max_stack": 3,
+  "cooldown": 30,
+  "cooldown_group": "teleport"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "item_silk_spool",
+  "name": "Silk Spool",
+  "description": "A spool of binding silk. Use: slow a target for 6 seconds. {charges} charges.",
+  "tooltip": "Use: slow 6 s. {charges} charges.",
+  "icon": "icon_item_silk_spool",
+  "icon_color": "#ded6c4",
+  "school": "silk",
+  "rarity": "uncommon",
+  "slot": "artifact",
+  "cost": {
+    "minerals": 95
+  },
+  "level": 2,
+  "active": "item_silk_spool_bind",
+  "unique": true,
+  "charges": 5
+}

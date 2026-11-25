@@ -1,0 +1,19 @@
+{
+  "id": "item_firefly_lantern",
+  "name": "Glowing Firefly Lantern",
+  "description": "A lantern of living fireflies. Use it to light up an area.",
+  "tooltip": "+{vision} vision. Use: reveal an area.",
+  "icon": "icon_item_firefly_lantern",
+  "icon_color": "#d4ff5c",
+  "school": "ember",
+  "rarity": "uncommon",
+  "slot": "charm",
+  "cost": {
+    "minerals": 110
+  },
+  "level": 2,
+  "stats": {
+    "vision": 4
+  },
+  "active": "item_firefly_flare"
+}

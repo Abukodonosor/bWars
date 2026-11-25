@@ -1,0 +1,19 @@
+{
+  "id": "item_stag_antler",
+  "name": "Stag Antler Guard",
+  "description": "A stag beetle's antler worn as a breastplate.",
+  "tooltip": "+{strength} strength, +{armor} armor.",
+  "icon": "icon_item_stag_antler",
+  "icon_color": "#6e4b2a",
+  "school": "chitin",
+  "rarity": "epic",
+  "slot": "body",
+  "cost": {
+    "minerals": 410
+  },
+  "level": 6,
+  "stats": {
+    "strength": 10,
+    "armor": 4
+  }
+}

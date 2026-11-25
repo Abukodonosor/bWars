@@ -1,0 +1,21 @@
+{
+  "id": "item_blood_vial",
+  "name": "Blood Vial",
+  "description": "A mosquito's stolen meal. Restores 120 HP and 60 mana.",
+  "tooltip": "Heals 120 HP and 60 mana. Stacks to {max_stack}.",
+  "icon": "icon_item_blood_vial",
+  "icon_color": "#a3162a",
+  "school": "venom",
+  "rarity": "common",
+  "slot": "consumable",
+  "cost": {
+    "food": 60
+  },
+  "level": 1,
+  "active": "item_blood_vial_drink",
+  "charges": 1,
+  "stackable": true,
+  "max_stack": 3,
+  "cooldown": 10,
+  "cooldown_group": "heal_potion"
+}
