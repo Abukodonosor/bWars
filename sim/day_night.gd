@@ -136,6 +136,60 @@ func ticks_to_next_phase() -> int:
 	return n
 
 
+# --- Circadian effects ---
+
+## Percent delta for `stat` ("damage", "armor", "speed", "regen") of `e` in
+## the current phase: the day value by day, the night value by night, their
+## midpoint at dusk and dawn. 0 for buildings, units without a circadian
+## block, and when the clock is off.
+func stat_pct(e, stat: String) -> int:
+	if not enabled or not e.is_unit():
+		return 0
+	var ud = world.data.units.get(e.type_id)
+	if ud == null or ud.circadian.is_empty():
+		return 0
+	var d: int = (ud.circadian.get("day", {}) as Dictionary).get(stat, 0)
+	var n: int = (ud.circadian.get("night", {}) as Dictionary).get(stat, 0)
+	match phase:
+		Phase.DAY:
+			return d
+		Phase.NIGHT:
+			return n
+	# Truncates toward zero, the same on every machine.
+	return (d + n) / 2
+
+
+## `value` scaled by a percent delta (integer, truncating).
+static func scaled(value: int, pct: int) -> int:
+	return value * (100 + pct) / 100
+
+
+## Sight radius (fixed-point) of `e` now: its phase vision if data sets one,
+## else its normal sight. Twilight is the midpoint of day and night.
+func vision(e) -> int:
+	var ad = world.data.attack_def(e.type_id)
+	var base: int = ad.acquire_range if ad != null else 0
+	if not enabled or not e.is_unit():
+		return base
+	var ud = world.data.units.get(e.type_id)
+	var d: int = ud.vision_day if ud.vision_day >= 0 else base
+	var n: int = ud.vision_night if ud.vision_night >= 0 else base
+	match phase:
+		Phase.DAY:
+			return d
+		Phase.NIGHT:
+			return n
+	return (d + n) / 2
+
+
+## Whether a neutral creep should be asleep in the current phase.
+func should_sleep(e) -> bool:
+	if not enabled or not e.is_unit() or e.owner >= 0:
+		return false
+	var ud = world.data.units.get(e.type_id)
+	return ud != null and ud.sleeps_at != "" and ud.sleeps_at == phase_name()
+
+
 # --- Save / load ---
 
 ## Everything the clock needs to continue exactly (ticks, not seconds).

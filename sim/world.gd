@@ -31,6 +31,8 @@ const MAX_PRODUCTION := 5
 const BUILD_START_HP_PERCENT := 10
 ## Gap kept between buildings and resource nodes so workers can mine.
 const RESOURCE_CLEARANCE := Fixed.SCALE
+## Hitting a sleeping creep wakes its camp-mates within this distance.
+const CAMP_WAKE_RADIUS := Fixed.SCALE * 6
 ## Legacy rule for data without attack.kind: longer attacks are ranged.
 ## Prefer GameData.UnitDef.is_ranged().
 const MELEE_MAX_RANGE := Fixed.SCALE * 3 / 2
@@ -105,9 +107,10 @@ func spawn_unit(type_id: String, owner: int, pos: Vector2i) -> Entity:
 	assert(def != null, "unknown unit '%s'" % type_id)
 	var e := _new_entity(Entity.Kind.UNIT, type_id, owner, pos)
 	e.hp = def.hp
-	e.speed = def.speed
+	e.speed = DayNight.scaled(def.speed, day_night.stat_pct(e, "speed"))
 	e.radius = def.radius
 	e.air = def.air
+	e.sleeping = day_night.should_sleep(e)
 	abilities.on_spawn(e)
 	return e
 
@@ -393,10 +396,49 @@ func day_progress() -> float:
 	return day_night.progress()
 
 
+## Sight radius (fixed-point) of `e` right now; shorter at night for day
+## creatures. What fog of war and the client should use for vision.
+func vision_range(e: Entity) -> int:
+	return day_night.vision(e)
+
+
+## Applies clock settings (seconds, as in data/rules) and re-derives every
+## phase-dependent stat. For match setup and the editor.
+func configure_day_night(settings: Dictionary) -> void:
+	day_night.configure(settings)
+	_on_phase_changed()
+
+
 ## Re-applies phase-dependent state after the clock changed phase or was
-## reconfigured (match setup, map override, load).
+## reconfigured (match setup, map override, load). Units with ability state
+## re-derive speed every tick (abilities.gd); the rest are set here, in one
+## step per phase. Creeps fall asleep or wake by their sleeps_at; a creep
+## that is fighting stays awake until the next phase.
 func _on_phase_changed() -> void:
-	pass
+	for e in _entities:
+		if not e.alive or not e.is_unit():
+			continue
+		var ud: GameData.UnitDef = data.units[e.type_id]
+		if e.ability_state == null:
+			e.speed = DayNight.scaled(ud.speed, day_night.stat_pct(e, "speed"))
+		var sleep := day_night.should_sleep(e)
+		if sleep and get_entity(e.attack_target) != null:
+			sleep = false
+		if sleep != e.sleeping:
+			e.sleeping = sleep
+			_event("creep_asleep" if sleep else "creep_awake", {"id": e.id})
+
+
+## Something hit `t`: a sleeping creep wakes, and so does its camp (sleeping
+## neutral units within CAMP_WAKE_RADIUS), in id order.
+func _wake_on_hit(t: Entity) -> void:
+	if not t.sleeping:
+		return
+	for e in _entities:
+		if e.alive and e.sleeping and e.owner == t.owner \
+				and Fixed.dist(e.position, t.position) <= CAMP_WAKE_RADIUS:
+			e.sleeping = false
+			_event("creep_awake", {"id": e.id, "woken_by": t.id})
 
 
 func _remove_dead() -> void:
