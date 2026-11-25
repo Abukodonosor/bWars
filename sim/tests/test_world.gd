@@ -8,17 +8,23 @@ const Fixed = preload("res://sim/fixed.gd")
 
 func test_move_arrives_in_expected_ticks() -> void:
 	var w := H.make_world(1)
-	var id := H.first_id(w, 0, "ant_worker")
-	var u := w.get_entity(id)
+	# Open ground: the base workers stand in a row that would be in the way.
+	var u := w.spawn_unit("ant_worker", 0, H.at(0, 30))
+	var id := u.id
 	var dest := u.position + Vector2i(10 * Fixed.SCALE, 0)
 	w.issue(Command.move(0, 0, [id], dest))
 	var speed := u.speed
 	var expected := ceili(10.0 * Fixed.SCALE / speed)
 	w.run(expected - 1)
 	check(u.position != dest, "not there one tick early")
-	w.step()
-	check_eq(u.position, dest, "arrived")
-	check_eq(u.order, Entity.Order.IDLE, "idle after arrival")
+	# Speeding up and braking cost a couple of ticks over the ideal time.
+	var extra := 0
+	while u.order != Entity.Order.IDLE and extra < 10:
+		w.step()
+		extra += 1
+	check_eq(u.position, dest, "arrived exactly")
+	check(extra <= 3, "within 3 ticks of the full-speed time (took %d more)" % extra)
+	check_eq(u.velocity, Vector2i.ZERO, "stopped")
 
 
 func test_move_into_building_stops_at_edge() -> void:
@@ -79,6 +85,14 @@ func test_depleted_node_is_removed() -> void:
 	H.run_until_event(w, "deposited")
 	check_eq(w.players[0]["minerals"], 5, "last load banked")
 	check_eq(w.get_entity(id).order, Entity.Order.IDLE, "worker idles when node is gone")
+
+
+func test_resource_node_remembers_its_starting_amount() -> void:
+	var w := H.make_world(1)
+	var node := w.spawn_resource("minerals", 2000, H.at(3, 3))
+	check_eq(node.resource_max, 2000, "max is the spawn amount")
+	node.resource_amount -= 550
+	check_eq(node.resource_max, 2000, "max stays as the node is mined")
 
 
 func test_gather_respects_resource_list() -> void:

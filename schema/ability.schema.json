@@ -10,6 +10,7 @@
     "id": { "$ref": "common.schema.json#/$defs/id" },
     "name": { "$ref": "common.schema.json#/$defs/text" },
     "description": { "$ref": "common.schema.json#/$defs/text" },
+    "tooltip": { "$ref": "common.schema.json#/$defs/text" },
     "kind": { "enum": ["target", "aura", "passive"] },
     "ultimate": { "type": "boolean" },
     "max_level": {

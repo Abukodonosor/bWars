@@ -23,5 +23,14 @@
   "requires": [
     "ant_hive"
   ],
-  "tags": []
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Red Ants' mutation building: turns a Worker Ant into a Fire Spitter.",
+  "tooltip": "Red Ants' replacement for the Venom Nest."
 }

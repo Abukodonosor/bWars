@@ -23,5 +23,13 @@
   "supply": 1,
   "abilities": [
     "spider_silk_wrap"
-  ]
+  ],
+  "collision": {
+    "radius": 0.4,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Wraps one ally: heals it and adds armor while wrapped. No attack; protect it."
 }

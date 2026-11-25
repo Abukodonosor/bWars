@@ -18,5 +18,6 @@
       "hps": 6,
       "duration": 8
     }
-  ]
+  ],
+  "tooltip": "Spins a cocoon zone that heals allies inside every second for 8 s (R)."
 }

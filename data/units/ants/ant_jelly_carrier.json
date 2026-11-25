@@ -23,5 +23,13 @@
   "supply": 1,
   "abilities": [
     "ant_jelly_pulse"
-  ]
+  ],
+  "collision": {
+    "radius": 0.42,
+    "mass": 1.2,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Best in a clump: one pulse heals everyone around it a little. Fragile and slow to recharge."
 }

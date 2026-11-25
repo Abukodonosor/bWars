@@ -69,8 +69,11 @@ func test_air_bypasses_ground_steering() -> void:
 	var clearance := wall.radius + walker.radius
 	check(walker_min >= clearance - 1, "ground unit never enters the footprint (min %d, need %d)" % [walker_min, clearance])
 	check_eq(walker.position, H.at(0, 36), "ground unit still arrives")
-	check_eq(flyer_min, 0, "flyer passes straight over the centre")
-	check_eq(flyer_ticks, ceili(12000.0 / flyer.speed), "flyer takes the straight-line time")
+	check(flyer_min <= flyer.speed, "flyer passes straight over the centre (min %d)" % flyer_min)
+	var straight := ceili(12000.0 / flyer.speed)
+	# It starts facing +x, so it turns and speeds up first: a few ticks extra.
+	check(flyer_ticks >= straight and flyer_ticks <= straight + 6,
+		"flyer takes about the straight-line time (%d vs %d)" % [flyer_ticks, straight])
 
 
 func _tunnel_world():

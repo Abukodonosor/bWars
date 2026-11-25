@@ -23,5 +23,13 @@
   "supply": 1,
   "abilities": [
     "spider_regen_cocoon"
-  ]
+  ],
+  "collision": {
+    "radius": 0.45,
+    "mass": 1.3,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Spins a healing zone; fight inside it. Enemies can't use it, but splash punishes the crowd in it."
 }

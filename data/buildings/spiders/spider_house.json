@@ -26,5 +26,14 @@
   ],
   "tags": [
     "supply"
-  ]
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Cocoon Larder: stored prey that feeds more spiders. Raises your supply cap.",
+  "tooltip": "Build ahead of supply, or production stops."
 }

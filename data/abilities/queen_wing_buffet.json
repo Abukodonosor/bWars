@@ -15,5 +15,6 @@
       "duration": 1.5,
       "affects": "enemy"
     }
-  ]
+  ],
+  "tooltip": "Passive: her hits slow enemies."
 }

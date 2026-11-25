@@ -31,5 +31,6 @@
       "duration": 5,
       "affects": "ally"
     }
-  ]
+  ],
+  "tooltip": "Heals one ally and gives it +1 armor while wrapped (E)."
 }

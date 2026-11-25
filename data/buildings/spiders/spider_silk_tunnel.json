@@ -27,5 +27,13 @@
   "requires": [
     "spider_silk_loom"
   ],
-  "tags": []
+  "tags": [],
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": true
+  },
+  "tooltip": "Link two to redeploy ambushers across the map."
 }

@@ -23,5 +23,13 @@
   "supply": 1,
   "abilities": [
     "ant_nurse_spit"
-  ]
+  ],
+  "collision": {
+    "radius": 0.38,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Keep it behind the line: it heals one ally hard, but has no attack and little armor."
 }

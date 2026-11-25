@@ -23,5 +23,6 @@
       "duration": 5,
       "affects": "ally"
     }
-  ]
+  ],
+  "tooltip": "Heals every ally around the Jelly Carrier (R). Less per unit than Nurse Spit, more in a crowd."
 }

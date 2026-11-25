@@ -25,5 +25,7 @@
       "duration": 8,
       "affects": "enemy"
     }
-  ]
+  ],
+  "description": "A poisoned bite from range that damages over time and slows the target.",
+  "tooltip": "Good for catching fleeing units."
 }

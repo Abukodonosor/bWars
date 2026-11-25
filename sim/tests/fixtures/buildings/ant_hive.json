@@ -16,5 +16,12 @@
     "minerals": 350
   },
   "build_time": 90,
-  "tier": 1
+  "tier": 1,
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  }
 }

@@ -16,5 +16,12 @@
   ],
   "tags": [
     "upgrade"
-  ]
+  ],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  }
 }

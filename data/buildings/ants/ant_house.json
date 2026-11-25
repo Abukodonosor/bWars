@@ -26,5 +26,14 @@
   ],
   "tags": [
     "supply"
-  ]
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Fungus Garden: grows the food that keeps more ants alive. Each one raises your supply cap.",
+  "tooltip": "Build one before supply runs out, or training and mutations stop."
 }

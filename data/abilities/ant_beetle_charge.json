@@ -25,5 +25,7 @@
       "duration": 1.0,
       "affects": "enemy"
     }
-  ]
+  ],
+  "description": "Rushes an enemy and slams into it: heavy damage and a stun.",
+  "tooltip": "Opens fights; aim it at a dangerous target."
 }

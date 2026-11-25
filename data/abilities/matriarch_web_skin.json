@@ -20,5 +20,6 @@
       "add": 2,
       "affects": "self"
     }
-  ]
+  ],
+  "tooltip": "Pick to keep the Matriarch alive."
 }

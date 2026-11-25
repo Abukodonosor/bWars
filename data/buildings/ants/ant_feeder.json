@@ -27,5 +27,14 @@
   ],
   "tags": [
     "dropoff"
-  ]
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Drop-off post for gatherers, and a small trickle of food every minute.",
+  "tooltip": "Place next to a far resource field so workers walk less."
 }

@@ -24,5 +24,14 @@
   ],
   "tags": [
     "upgrade"
-  ]
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Evolution Spire: researches upgrades and unlocks the tier-2 buildings.",
+  "tooltip": "Needed before the Caste Chamber and the Tunnel Network."
 }

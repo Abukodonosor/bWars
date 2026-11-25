@@ -25,5 +25,6 @@
       "hps": 3,
       "duration": 5
     }
-  ]
+  ],
+  "tooltip": "Heals an ally or repairs a building (E). Uses energy, which refills only while the worker rests."
 }

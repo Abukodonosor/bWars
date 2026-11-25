@@ -21,5 +21,6 @@
       "mul": 0.6,
       "affects": "self"
     }
-  ]
+  ],
+  "tooltip": "Turn on to hold a choke; turn off to walk at full speed."
 }

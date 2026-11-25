@@ -37,6 +37,8 @@ var _learn: Array[Button] = []
 ## The unit the bar currently describes, and its ability ids in slot order.
 var _unit: Entity
 var _abilities: Array[String] = []
+## Set by dock(): compact single-row layout inside the centre info panel.
+var _docked := false
 
 
 ## One drawn ability button.
@@ -134,6 +136,10 @@ class AbilitySlot extends Button:
 		elif can_autocast and learned:
 			draw_rect(Rect2(Vector2.ONE, size - Vector2.ONE * 2), Color(AMBER, 0.45), false, 1.0)
 
+	## WC3-style tooltip (tooltip.gd), hotkey in gold; same text as before.
+	func _make_custom_tooltip(for_text: String) -> Object:
+		return preload("tooltip.gd").from_text(for_text, hotkey)
+
 	func _perimeter(t: float) -> Vector2:
 		var w := size.x - 4
 		var h := size.y - 4
@@ -191,6 +197,36 @@ func _ready() -> void:
 		cell.add_child(s)
 		_slots.append(s)
 	visible = false
+
+
+## Docked into the centre info panel beside the stats (WC3/SC2 style):
+## a compact grid (`columns` wide), no own title (the panel shows name and
+## level) and no frame; each "+" learn button becomes a badge on its slot's
+## corner so learning costs no extra row. The skill-point line stays.
+func dock(columns := 4, slot_size := Vector2(46, 46)) -> void:
+	_docked = true
+	theme_type_variation = &""
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	_grid.columns = columns
+	_title.visible = false
+	_points.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_points.add_theme_font_size_override("font_size", 12)
+	var plus_style := StyleBoxFlat.new()
+	plus_style.bg_color = Color(0.55, 0.38, 0.0, 0.95)
+	plus_style.set_corner_radius_all(9)
+	plus_style.set_content_margin_all(0)
+	for i in MAX_SLOTS:
+		_slots[i].custom_minimum_size = slot_size
+		var plus := _learn[i]
+		plus.reparent(_slots[i], false)
+		plus.custom_minimum_size = Vector2(18, 18)
+		for st in ["normal", "hover", "pressed", "disabled"]:
+			plus.add_theme_stylebox_override(st, plus_style)
+		plus.add_theme_font_size_override("font_size", 13)
+		# Size after the styles: the theme's padding would otherwise have
+		# grown it already.
+		plus.size = Vector2(18, 18)
+		plus.position = Vector2(slot_size.x - 19, 1)
 
 
 ## True when the bar owns the Q W E R T keys (a caster is in the active subgroup).
@@ -326,6 +362,9 @@ func refresh() -> void:
 				"" if reason.is_empty() else "\n" + reason.capitalize()]
 			any_learnable = any_learnable or reason.is_empty()
 	_points.modulate.a = 0.6 + 0.4 * absf(sin(Time.get_ticks_msec() / 300.0)) if any_learnable else 1.0
+	if _docked:
+		# Docked, the header only carries the skill-point badge.
+		_points.get_parent().visible = not _points.text.is_empty()
 
 
 func _tooltip(u: Entity, a: GameData.AbilityDef, lvl: int, rec) -> String:
@@ -336,6 +375,8 @@ func _tooltip(u: Entity, a: GameData.AbilityDef, lvl: int, rec) -> String:
 	lines.append(kind + ("  ·  Ultimate" if a.ultimate else ""))
 	if not a.description.is_empty():
 		lines.append(a.description)
+	if not a.tooltip.is_empty():
+		lines.append(a.tooltip)
 	var nums: Array[String] = []
 	var r := maxi(lvl, 1)
 	if a.mana_at(r) > 0:

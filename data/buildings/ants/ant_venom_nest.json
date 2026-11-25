@@ -23,5 +23,14 @@
   "requires": [
     "ant_hive"
   ],
-  "tags": []
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Mutation building: turns a Worker Ant into a Spitter.",
+  "tooltip": "Adds ranged acid to the army; not available to Red Ants."
 }
