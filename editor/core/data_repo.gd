@@ -12,12 +12,12 @@ const JsonSchema = preload("json_schema.gd")
 ## Folder name -> data type (same rule as tools/validate.py: nearest wins).
 const TYPE_DIRS := {
 	"units": "unit", "buildings": "building", "mutations": "mutation", "heroes": "hero",
-	"abilities": "ability", "factions": "faction", "species": "species",
+	"abilities": "ability", "factions": "faction", "species": "species", "camp_presets": "camp_preset",
 }
 ## Types the data editor shows as tabs, in tab order.
 const EDITABLE: Array[String] = ["unit", "building", "mutation", "hero", "ability"]
 const PLURAL := {"unit": "units", "building": "buildings", "mutation": "mutations", "hero": "heroes",
-	"ability": "abilities", "faction": "factions", "species": "species"}
+	"ability": "abilities", "faction": "factions", "species": "species", "camp_preset": "camp_presets"}
 const NEUTRAL := "neutral"
 ## Field -> data types its ids point at (mirrors validate.py's CrossRefChecker).
 const REFS := {

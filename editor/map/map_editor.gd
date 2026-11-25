@@ -22,9 +22,16 @@ const DOODADS := [
 ]
 const CATEGORIES := [
 	["units", "unit", "Units (U)"], ["buildings", "building", "Buildings (B)"], ["resources", "resource", "Resources (R)"],
-	["camps", "camp", "Creep camps (C)"], ["tunnels", "tunnel", "Tunnels (T)"], ["doodads", "doodad", "Doodads (D)"],
+	["camps", "camp", "Creep camps (C)"], ["creeps", "unit", "Neutral creeps (N)"], ["mercs", "building", "Mercenary camps (M)"],
+	["tunnels", "tunnel", "Tunnels (T)"], ["doodads", "doodad", "Doodads (E)"],
 	["starts", "start", "Start locations"], ["regions", "region", "Regions"],
 ]
+## Camp difficulty -> minimap level (WC3 green/orange/red; bosses share red) and
+## default guard / leash radii (docs/NEUTRALS.md, sim/neutral.gd).
+const CAMP_DIFFICULTY := {
+	"easy": {"level": 1, "guard": 6.0, "leash": 14.0}, "medium": {"level": 2, "guard": 7.0, "leash": 16.0},
+	"hard": {"level": 3, "guard": 8.0, "leash": 18.0}, "boss": {"level": 3, "guard": 9.0, "leash": 20.0},
+}
 const BRUSHES := [
 	[MapDocument.Brush.RAISE, "raise", "Raise", "1"], [MapDocument.Brush.LOWER, "lower", "Lower", "2"],
 	[MapDocument.Brush.SMOOTH, "smooth", "Smooth", "3"], [MapDocument.Brush.FLATTEN, "flatten", "Flatten (plateau)", "4"],
@@ -384,8 +391,38 @@ func _refresh_palette() -> void:
 					{"list": "resources", "fields": {"resource": r[0], "amount": r[1]}}, "%s node with %d" % [r[0].capitalize(), r[1]])
 		"camps":
 			for preset in _camp_presets():
-				add.call(preset["name"], Icons.get_icon("camp", 18, preset["color"]), {"list": "creep_camp_preset", "fields": preset},
-					"Level %d camp: %s" % [preset["level"], ", ".join(PackedStringArray(preset["units"]))])
+				var tip := "%s camp · hero level %d+\n%s" % [str(preset.get("difficulty", "easy")).capitalize(),
+					int(preset.get("hero_level", 1)), ", ".join(PackedStringArray(preset["units"]))]
+				if float(preset.get("respawn", 0.0)) > 0.0:
+					tip += "\nRespawns after %ds" % int(preset["respawn"])
+				add.call(preset["name"], Icons.get_icon("camp", 18, preset["color"]), {"list": "creep_camp_preset", "fields": preset}, tip)
+		"creeps":
+			# Neutral creeps by level; they join the camp you drop them in (owner is always neutral).
+			var creeps: Array = []
+			for id: String in repo.ids("unit"):
+				var d: Dictionary = repo.get_data("unit", id)
+				if d.get("faction") == "neutral":
+					creeps.append(d)
+			creeps.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+				return [int(a.get("level", 1)), str(a["id"])] < [int(b.get("level", 1)), str(b["id"])])
+			for d: Dictionary in creeps:
+				var c: Dictionary = d.get("creep", {})
+				var tip := "%s\nLevel %s · %s · hp %s · %s%s\nBounty %s · XP %s" % [d["id"], d.get("level", "?"), c.get("size", "?"),
+					d.get("hp", "?"), d.get("attack", {}).get("kind", "melee"),
+					" · sleeps at %s" % d["sleeps_at"] if d.has("sleeps_at") else "", JSON.stringify(c.get("bounty", {})), d.get("xp", "?")]
+				add.call("%s (Lv %s)" % [d.get("name", d["id"]), d.get("level", "?")], Icons.get_icon("unit", 18, ETheme.NEUTRAL_COLOR),
+					{"list": "units", "fields": {"unit": d["id"], "owner": -1, "facing": 270.0}}, tip)
+		"mercs":
+			for id: String in repo.ids("building"):
+				var d: Dictionary = repo.get_data("building", id)
+				if not d.has("mercenary"):
+					continue
+				var offers: PackedStringArray = []
+				for o: Dictionary in d["mercenary"].get("offers", []):
+					offers.append("%s ×%d" % [o["unit"], int(o.get("stock", 1))])
+				add.call(str(d.get("name", id)), Icons.get_icon("building", 18, Color("#e0c050")),
+					{"list": "buildings", "fields": {"building": id, "owner": -1}},
+					"%s\nHire: %s\nPlayers hire with a unit within %s" % [id, ", ".join(offers), d["mercenary"].get("hire_radius", 8.0)])
 		"tunnels":
 			for id: String in repo.ids("building"):
 				var d: Dictionary = repo.get_data("building", id)
@@ -412,10 +449,30 @@ func _refresh_palette() -> void:
 					"Named area for triggers")
 
 
-## Camp presets per faction: level 1 = two tier-1 fighters, level 2 = a tier-2
-## unit with two tier-1 escorts, level 3 = the tier-3 unit with a tier-2.
+## Camp presets: the neutral ones from data/neutral/camp_presets by
+## difficulty first, then generated per faction (level 1 = two tier-1
+## fighters, level 2 = a tier-2 unit with two tier-1 escorts, level 3 = the
+## tier-3 unit with a tier-2).
 func _camp_presets() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	var colors := {"easy": ETheme.OK, "medium": ETheme.WARN, "hard": ETheme.ERROR, "boss": Color("#b05ae0")}
+	var neutral: Array = []
+	for id: String in repo.ids("camp_preset"):
+		neutral.append(repo.get_data("camp_preset", id))
+	var order := ["easy", "medium", "hard", "boss"]
+	neutral.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return [order.find(a.get("difficulty")), int(a.get("hero_level", 1)), str(a["id"])] \
+			< [order.find(b.get("difficulty")), int(b.get("hero_level", 1)), str(b["id"])])
+	for p: Dictionary in neutral:
+		var diff := str(p.get("difficulty", "easy"))
+		var rules: Dictionary = CAMP_DIFFICULTY.get(diff, CAMP_DIFFICULTY["easy"])
+		var preset := {"name": str(p.get("name", p["id"])), "level": rules["level"], "difficulty": diff,
+			"hero_level": int(p.get("hero_level", 1)), "preset": p["id"], "units": p["units"],
+			"guard_radius": float(p.get("guard_radius", rules["guard"])), "leash_radius": float(p.get("leash_radius", rules["leash"])),
+			"color": colors.get(diff, ETheme.OK)}
+		if float(p.get("respawn", 0.0)) > 0.0:
+			preset["respawn"] = float(p["respawn"])
+		out.append(preset)
 	for f: String in repo.ids("faction"):
 		var tiers := {1: [], 2: [], 3: []}
 		for id: String in repo.ids("unit"):
@@ -528,7 +585,11 @@ func _rebuild_inspector() -> void:
 			_inspector.add_child(_header("camp", str(o.get("name", "Creep camp")), "Creep camp #%d" % sid,
 				preload("object_visuals.gd").CAMP_COLORS[clampi(int(o.get("level", 1)) - 1, 0, 2)]))
 			_text("Name", sid, "name")
+			_choice("Difficulty", sid, "difficulty", CAMP_DIFFICULTY.keys())
+			_number("Hero level", sid, "hero_level", 1, 10, 1, true)
 			_number("Guard radius", sid, "guard_radius", 1, 40, 0.5)
+			_number("Leash radius", sid, "leash_radius", 1, 60, 0.5)
+			_number("Respawn", sid, "respawn", 0, 900, 10, false, " s")
 			_number("Level", sid, "level", 1, 3, 1, true)
 			var members: PackedStringArray = []
 			for u in doc.map.units:

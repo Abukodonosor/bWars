@@ -572,6 +572,10 @@ func _place_at(p: Vector2, keep: bool) -> void:
 			var members: Array = fields.get("units", [])
 			var camp_fields := {"name": fields.get("name", "Creep camp"), "x": x, "y": y,
 				"guard_radius": fields.get("guard_radius", 6.0), "level": fields.get("level", 1)}
+			# Neutral presets carry difficulty, recommended hero level and leash/respawn.
+			for k in ["difficulty", "hero_level", "preset", "leash_radius", "respawn"]:
+				if fields.has(k):
+					camp_fields[k] = fields[k]
 			placed = doc.add_object("creep_camps", camp_fields)
 			for i in members.size():
 				var a := TAU * i / maxf(members.size(), 1)

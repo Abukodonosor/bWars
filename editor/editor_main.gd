@@ -374,6 +374,8 @@ func _shortcut_input(event: InputEvent) -> void:
 		KEY_B: map_editor.set_category("buildings")
 		KEY_R: map_editor.set_category("resources")
 		KEY_C: map_editor.set_category("camps")
+		KEY_N: map_editor.set_category("creeps")
+		KEY_M: map_editor.set_category("mercs")
 		KEY_T: map_editor.set_category("tunnels")
 		KEY_E: map_editor.set_category("doodads")
 		KEY_Q: map_editor._set_select_tool()
