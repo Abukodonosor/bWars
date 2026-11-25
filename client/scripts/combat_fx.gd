@@ -9,6 +9,9 @@ const EntityViews = preload("res://scripts/entity_views.gd")
 const BOLT_TIME := 0.18
 
 var world: World
+## The placeholder bolt for ranged attacks. game.gd turns it off when the VFX
+## system (scripts/vfx/) draws projectile trails instead.
+var ranged_bolts := true
 var views: Node3D
 var _bolt_mat := StandardMaterial3D.new()
 var _bolt_mesh := SphereMesh.new()
@@ -34,7 +37,7 @@ func on_events(events: Array[Dictionary]) -> void:
 			model = model.get_child(0)
 		if model != null and model.has_method("strike"):
 			model.call("strike")
-		if ev["ranged"]:
+		if ev["ranged"] and ranged_bolts:
 			_bolt(ev["attacker"], ev["target"])
 
 

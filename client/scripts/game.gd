@@ -26,6 +26,8 @@ const Placement = preload("res://scripts/placement.gd")
 const PlacementGhost = preload("res://scripts/placement_ghost.gd")
 const OrderLines = preload("res://scripts/order_lines.gd")
 const CombatFx = preload("res://scripts/combat_fx.gd")
+const VfxManager = preload("res://scripts/vfx/vfx_manager.gd")
+const VfxQuality = preload("res://scripts/vfx/vfx_quality.gd")
 const AbilityInput = preload("res://scripts/ability_input.gd")
 const AbilityOrders = preload("res://scripts/ability_orders.gd")
 const MapData = preload("res://sim/map_data.gd")
@@ -109,6 +111,8 @@ var _data_source := ""
 var ghost: Node3D
 var order_lines: MeshInstance3D
 var combat_fx: Node3D
+## Spell and event effects (scripts/vfx/, docs/VFX.md).
+var vfx: VfxManager
 ## Ability targeting, floating text and egg visuals (ability_input.gd).
 var ability_input: AbilityInput
 ## Local player's match stats for the end screen.
@@ -141,6 +145,14 @@ func _ready() -> void:
 	combat_fx.world = world
 	combat_fx.views = views
 	add_child(combat_fx)
+	vfx = VfxManager.new()
+	vfx.world = world
+	vfx.views = views
+	vfx.camera = camera_rig.camera
+	vfx.tier = VfxQuality.load_tier()
+	add_child(vfx)
+	# Projectile trails now come from vfx; keep combat_fx's melee strikes only.
+	combat_fx.ranged_bolts = false
 	_setup_abilities()
 	_settings = Settings.load_settings()
 	camera_rig.apply_settings(_settings)
@@ -382,6 +394,7 @@ func _step_sim() -> void:
 		ai.think()
 	world.step()
 	combat_fx.on_events(world.events)
+	vfx.on_events(world.events)
 	for note in ability_input.on_events(world.events):
 		hud.show_message(note, 4.0)
 	for ev in world.events:
