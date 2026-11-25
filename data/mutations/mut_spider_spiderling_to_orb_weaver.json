@@ -5,8 +5,8 @@
   "to_unit": "spider_orb_weaver",
   "tier": 3,
   "cost": {
-    "food": 90,
-    "minerals": 150
+    "food": 50,
+    "minerals": 80
   },
   "time": 26,
   "requires": [

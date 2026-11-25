@@ -9,9 +9,9 @@
   "speed": 2.5,
   "attack": {
     "kind": "ranged",
-    "dmg": 40,
+    "dmg": 45,
     "range": 9.0,
-    "cooldown": 3.4,
+    "cooldown": 3.2,
     "windup": 0.9,
     "projectile_speed": 10.0,
     "homing": false,

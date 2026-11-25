@@ -5,8 +5,8 @@
   "to_unit": "spider_balloon_bomber",
   "tier": 2,
   "cost": {
-    "food": 20,
-    "minerals": 50
+    "food": 15,
+    "minerals": 35
   },
   "time": 14
 }

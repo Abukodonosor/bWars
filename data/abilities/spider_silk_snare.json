@@ -13,17 +13,17 @@
   "effects": [
     {
       "type": "root",
-      "duration": 1.2,
+      "duration": 1.0,
       "affects": "enemy"
     },
     {
       "type": "stat_mod",
       "stat": "speed",
-      "mul": 0.6,
-      "duration": 4,
+      "mul": 0.7,
+      "duration": 3,
       "affects": "enemy"
     }
   ],
-  "description": "Throws a silk snare over an area: enemies are rooted for 1.2 seconds, then slowed by 40% for 4 seconds.",
+  "description": "Throws a silk snare over an area: enemies are rooted for 1 second, then slowed by 30% for 3 seconds.",
   "tooltip": "Costs one charge. Catches a charge or a retreat."
 }

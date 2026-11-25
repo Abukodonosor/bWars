@@ -5,7 +5,7 @@
   "target": "point",
   "range": 6.0,
   "hotkey": "Q",
-  "cooldown": 3,
+  "cooldown": 1,
   "mana": 30,
   "max_level": 1,
   "effects": [

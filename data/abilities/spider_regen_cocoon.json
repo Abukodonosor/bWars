@@ -5,18 +5,18 @@
   "kind": "target",
   "target": "point",
   "range": 6.0,
-  "radius": 3.0,
-  "cooldown": 16,
+  "radius": 3.5,
+  "cooldown": 10,
   "mana": 80,
   "autocast": true,
-  "autocast_threshold": 65,
+  "autocast_threshold": 80,
   "hotkey": "R",
   "max_level": 1,
   "effects": [
     {
       "type": "heal_zone",
-      "hps": 6,
-      "duration": 8
+      "hps": 14,
+      "duration": 10
     }
   ],
   "tooltip": "Allies standing inside heal {hps} a second."

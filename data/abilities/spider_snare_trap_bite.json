@@ -10,7 +10,7 @@
   "effects": [
     {
       "type": "root",
-      "duration": 2,
+      "duration": 2.5,
       "affects": "enemy"
     },
     {
@@ -19,6 +19,6 @@
       "affects": "self"
     }
   ],
-  "description": "Passive. When the web springs, enemies near it are rooted for 2 seconds and the web is spent.",
+  "description": "Passive. When the web springs, enemies near it are rooted for 2.5 seconds and the web is spent.",
   "tooltip": "Roots everyone within {radius}."
 }

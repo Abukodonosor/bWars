@@ -3,20 +3,20 @@
   "name": "Balloon Bomber",
   "faction": "spiders",
   "tier": 2,
-  "hp": 60,
+  "hp": 70,
   "armor": 0,
   "armor_type": "light",
   "speed": 3.2,
   "attack": {
     "kind": "melee",
-    "dmg": 32,
+    "dmg": 55,
     "range": 0.5,
     "cooldown": 1.0,
     "windup": 0.25,
     "can_target_ground": true,
     "can_target_air": false,
     "damage_type": "poison",
-    "splash_radius": 1.8
+    "splash_radius": 2.0
   },
   "tags": [
     "air",

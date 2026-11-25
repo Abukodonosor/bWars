@@ -3,7 +3,7 @@
   "name": "Widow",
   "faction": "spiders",
   "tier": 2,
-  "hp": 260,
+  "hp": 280,
   "armor": 1,
   "armor_type": "medium",
   "speed": 3.0,

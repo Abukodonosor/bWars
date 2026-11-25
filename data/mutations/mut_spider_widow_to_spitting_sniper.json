@@ -5,8 +5,8 @@
   "to_unit": "spider_spitting_sniper",
   "tier": 3,
   "cost": {
-    "food": 60,
-    "minerals": 100
+    "food": 20,
+    "minerals": 40
   },
   "time": 26,
   "requires": [

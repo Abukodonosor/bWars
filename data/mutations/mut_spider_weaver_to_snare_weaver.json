@@ -5,8 +5,8 @@
   "to_unit": "spider_snare_weaver",
   "tier": 2,
   "cost": {
-    "food": 40,
-    "minerals": 80
+    "food": 20,
+    "minerals": 50
   },
   "time": 20,
   "requires": [

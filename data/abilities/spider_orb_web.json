@@ -16,10 +16,10 @@
     {
       "type": "stat_mod",
       "stat": "attack_speed",
-      "mul": 0.8,
+      "mul": 0.85,
       "affects": "enemy"
     }
   ],
-  "description": "Aura. Allies near the Orb Weaver deal 15% more damage; enemies near it attack 20% slower.",
+  "description": "Aura. Allies near the Orb Weaver deal 15% more damage; enemies near it attack 15% slower.",
   "tooltip": "Fight inside its web."
 }
