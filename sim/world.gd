@@ -1694,6 +1694,15 @@ func _pair(i: int, j: int, ox: int, oy: int, dd: int, reach: int, soft: int) -> 
 		return
 	# +1: integer rounding must never leave a sliver of overlap.
 	var overlap := reach - root + 1
+	if _cflag[i] & 1 or _cflag[j] & 1:
+		# Someone is walking: soft separation so crowds can compress through
+		# chokes. The resolved share grows with depth (a quarter of a light
+		# touch, all of it past 75%), and never less than what restores the
+		# hard minimum of half the radii sum. Units at rest resolve fully, so
+		# idle units settle with no overlap.
+		var soft_push := overlap * (reach / 4 + overlap) / reach
+		var hard_push := reach / 2 - root + 1
+		overlap = clampi(maxi(soft_push, hard_push), 1, overlap)
 	var wu := _cw[i]
 	var wn := _cw[j]
 	var same_owner := _cown[i] == _cown[j]
@@ -1852,6 +1861,36 @@ func _exit_point(b: Entity, r: int = -1, air := false) -> Vector2i:
 			if _spot_free(p, r, air, near):
 				return p
 	return b.position + Vector2i(0, b.radius + r + EXIT_GAP)
+
+
+## Nearest spot to `p` where a new `type_id` unit stands clear of units of
+## its layer, footprints and water: `p` itself, else rings around it.
+## Eggs and summons use this so they never hatch on top of each other.
+func free_spot_for(type_id: String, p: Vector2i) -> Vector2i:
+	var ud: GameData.UnitDef = data.units.get(type_id)
+	if ud == null:
+		return p
+	var r := ud.radius
+	var step_out := 2 * r + EXIT_GAP
+	var reach := (EXIT_RINGS + 1) * step_out + _max_unit_radius
+	var layer := CollisionDef.LAYER_AIR if ud.air else CollisionDef.LAYER_GROUND
+	var near: Array = []
+	for e in _entities:
+		if e.alive and e.kind == Entity.Kind.UNIT and _collides(e) and _layer_of(e) == layer \
+				and absi(e.position.x - p.x) <= reach and absi(e.position.y - p.y) <= reach:
+			near.append(e)
+	_ensure_static_index()
+	if _spot_free(p, r, ud.air, near):
+		return p
+	for ring in range(1, EXIT_RINGS * 2 + 1):
+		var dist := ring * step_out
+		var count := maxi(6, dist * 6283 / 1000 / step_out)
+		for k in count:
+			var ang := k * Fixed.ANGLE_FULL / count + ring * 97
+			var q := p + Vector2i(Fixed.cos_of(ang) * dist / Fixed.TRIG_ONE, Fixed.sin_of(ang) * dist / Fixed.TRIG_ONE)
+			if _spot_free(q, r, ud.air, near):
+				return q
+	return p
 
 
 func _spot_free(p: Vector2i, r: int, air: bool, near: Array) -> bool:

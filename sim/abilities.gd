@@ -611,7 +611,8 @@ func deal_damage(source: Entity, t: Entity, amount: int, ability_id: String) -> 
 func _summon(caster: Entity, f: GameData.EffectDef, lvl: int, at: Vector2i) -> void:
 	var n := f.at(f.count, f.count_per_level, lvl)
 	for k in n:
-		var e: Entity = world.spawn_unit(f.unit, caster.owner, at + _ring_offset(k, n))
+		# Nearest free spot around the ring position: summons never stack.
+		var e: Entity = world.spawn_unit(f.unit, caster.owner, world.free_spot_for(f.unit, at + _ring_offset(k, n)))
 		if f.life_ticks > 0:
 			_state(e).life_left = f.life_ticks
 		world._event("summoned", {"id": e.id, "unit": f.unit, "source": caster.id})
@@ -831,7 +832,7 @@ func _hatch_eggs() -> void:
 		if egg["ticks"] > 0:
 			kept.append(egg)
 			continue
-		var e: Entity = world.spawn_unit(egg["unit"], egg["owner"], egg["pos"])
+		var e: Entity = world.spawn_unit(egg["unit"], egg["owner"], world.free_spot_for(egg["unit"], egg["pos"]))
 		if egg["life"] > 0:
 			_state(e).life_left = egg["life"]
 		world._event("egg_hatched", {"id": e.id, "player": egg["owner"], "unit": egg["unit"], "pos": egg["pos"]})

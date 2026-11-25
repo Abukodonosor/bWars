@@ -355,6 +355,11 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 	for k in ["sight", "attack", "armor_type"]:
 		if b.has(k):
 			unit[k] = b[k]
+	# Heroes are solid like every unit: their collision block (radius, mass)
+	# comes from the hero file's top level.
+	for k in ["collision", "acceleration", "turn_rate"]:
+		if d.has(k):
+			unit[k] = d[k]
 	_add_unit(unit, id, path, data)
 	var h := GameData.HeroDef.new()
 	h.id = id
@@ -427,6 +432,10 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		fu["id"] = fid
 		fu["name"] = f.get("name", fid)
 		fu["radius"] = f.get("radius", unit["radius"])
+		if f.has("radius") and unit.get("collision") is Dictionary:
+			var coll: Dictionary = (unit["collision"] as Dictionary).duplicate()
+			coll["radius"] = f["radius"]
+			fu["collision"] = coll
 		fu["speed"] = float(unit["speed"]) + float(f.get("speed_bonus", 0.0))
 		# Reached by levelling, never bought: no cost keeps forms out of
 		# production and balance tooling (revive prices use the base hero).
