@@ -1,10 +1,8 @@
-## HUD layout with the spell book docked in the centre info panel: the
-## ability row sits under the selection's name/stats, inside the centre
-## panel, clear of the portrait and the command card; the bottom HUD keeps
-## its 250 px height and fits a 16:10 screen (the project lays the HUD out
-## in 900 px-tall virtual pixels, so a wider or narrower window only changes
-## the width: 1440 for 16:10). The command card keeps only basic orders;
-## hotkeys reach both.
+## WC3 HUD layout, headless: minimap bottom-left, selection info centre,
+## command card bottom-right with spells in its cells, hero avatars down
+## the left edge, resources top-right, clock top-centre; nothing overlaps,
+## the bottom HUD stays 250 px tall and fits 16:10 (the HUD is laid out in
+## 900 px-tall virtual pixels, so only the width varies: 1440 for 16:10).
 ##   godot --headless --path client -s res://tests/hud_layout_test.gd
 ## Exits 0 on success, 1 on any failed check.
 extends SceneTree
@@ -12,10 +10,7 @@ extends SceneTree
 const Driver = preload("scenario_driver.gd")
 const Entity = preload("res://sim/entity.gd")
 const Fixed = preload("res://sim/fixed.gd")
-
-## Command card actions that are basic orders (or open their sub-pages).
-const BASIC := ["move", "stop", "hold", "attack", "patrol", "gather", "build_page", "mutate_page",
-	"burrow", "unburrow", ""]
+const Hotkeys = preload("res://scripts/ui/hotkeys.gd")
 
 var d: Driver
 var failures: Array[String] = []
@@ -37,122 +32,134 @@ func check(cond: bool, msg: String) -> void:
 
 
 func _run() -> void:
-	root.size = Vector2i(1600, 900)
 	d = Driver.new(self)
 	await d.start()
 	Engine.time_scale = 0.0
 	var g := d.game
 	var w = g.world
+	var hud = g.hud
+	var card = hud.command_card
+	var bar = hud.ability_bar
+	var panel = hud.selection_panel
 	var base: Vector2 = g.BASES[0]
 	var home := base + Vector2(2, 8)
 	var hero: Entity = w.spawn_unit("hero_queen_ant", 0, Vector2i(Fixed.from_float(home.x), Fixed.from_float(home.y)))
-	g.selection.click(hero, false)
+	await d.frames(3)
+	await d.key(KEY_F1)
 	await d.frames(4)
-	var bar: Control = g.hud.ability_bar
-	var panel: Control = g.hud.selection_panel
+	check(g.selection.ids == ([hero.id] as Array[int]), "F1 selects the first hero")
+	var vp: Vector2 = root.get_visible_rect().size
 
-	_check_layout(g, bar, panel, "hero, skill point to spend")
+	# --- Frame: where everything sits ---
+	var bottom: Rect2 = hud.get_node("%BottomBar").get_global_rect()
+	var mm: Rect2 = hud.minimap.get_global_rect()
+	var centre: Rect2 = panel.get_global_rect()
+	var card_r: Rect2 = card.get_global_rect()
+	var top: Rect2 = hud.get_node("%TopBar").get_global_rect()
+	var clock: Rect2 = hud.clock_bar.get_global_rect()
+	check(mm.position.x < 30 and mm.end.y > bottom.position.y, "minimap bottom-left")
+	check(card_r.end.x > vp.x - 40 and card_r.position.y > bottom.position.y, "command card bottom-right")
+	check(centre.position.x >= mm.end.x and centre.end.x <= card_r.position.x, "selection info between minimap and card")
+	check(top.end.x > vp.x - 30 and top.position.y < 5 and top.position.x > vp.x / 2.0, "resources top-right (%s)" % top)
+	check(absf(clock.get_center().x - vp.x / 2.0) < 4 and clock.position.y < 5, "clock top-centre")
+	check(not top.intersects(clock), "clock and resources apart")
+	var avatar: Control = hud.hero_panel.get_node("Hero0")
+	var av: Rect2 = avatar.get_global_rect()
+	check(av.position.x < 20 and av.position.y >= top.position.y and av.end.y < bottom.position.y,
+		"hero avatar on the left edge, between top and bottom bars (%s)" % av)
+	check(av.size.x < 90 and hud.hero_panel.compact, "WC3-size avatar, not a wide card")
+	check(bottom.size.y <= 250.5 and hud.get_node("%BottomBar").get_combined_minimum_size().y <= 250.0,
+		"bottom HUD keeps 250 px with a hero selected (needs %.0f)" % hud.get_node("%BottomBar").get_combined_minimum_size().y)
+	var row_min: float = hud.get_node("%BottomBar").get_child(0).get_combined_minimum_size().x
+	check(row_min <= 1440.0, "bottom row fits 16:10 (needs %.0f of 1440 px)" % row_min)
 
-	# --- Contents: name/level/attributes above, the spell book below ---
-	check(panel._name.text == "Queen Ant" or panel._name.text.contains("Queen"), "centre shows the hero's name (%s)" % panel._name.text)
-	check(panel._subtitle.text.begins_with("Level 1 hero") and panel._subtitle.text.contains("XP"), "and its level and XP (%s)" % panel._subtitle.text)
-	check(panel._subtitle.text.contains("STR 22*") and panel._subtitle.text.contains("INT"), "and its attributes, primary marked (%s)" % panel._subtitle.text)
-	check(panel._stats.text.contains("Mana 300 / 300"), "and its mana (%s)" % panel._stats.text)
-	# Energy pools (worker healers) are labelled Energy, not Mana.
-	var wdef = w.data.units["ant_worker"]
-	if "energy" in wdef:
-		var worker: Entity = w.get_entity(d.ids_of(0, "ant_worker")[0])
-		var was = wdef.energy
-		wdef.energy = true
-		g.selection.click(worker, false)
-		await d.frames(2)
-		check(w.abilities.max_mana(worker) <= 0 or panel._stats.text.contains("Energy"),
-			"an energy pool reads 'Energy' (%s)" % panel._stats.text)
-		wdef.energy = was
-		g.selection.click(hero, false)
-		await d.frames(2)
-	var hk: Array = []
-	for i in 4:
-		hk.append(bar._slots[i].hotkey)
-	check(hk == ["Q", "W", "E", "R"], "ability row: Q W E R (%s)" % [hk])
-	var form_slot: int = bar._abilities.find("queen_wing_buffet")
-	check(form_slot >= 0 and bar._slots[form_slot].locked_level == 5 and bar._slots[form_slot].visible,
-		"hybrid-form ability (Wing Buffet) shown greyed: unlocks at level 5")
-	check(bar._learn[0].visible, "learn '+' shown for an unspent skill point")
-	check(bar._points.visible and bar._points.text.begins_with("+1"), "skill-point badge (%s)" % bar._points.text)
+	# --- Centre: hero info, mana, inventory 2x3 ---
+	check(panel._name.text.contains("Queen") and panel._subtitle.text.begins_with("Level 1 hero"), "centre: name, level")
+	check(panel._subtitle.text.contains("STR"), "centre: attributes (%s)" % panel._subtitle.text)
+	check(panel._mana_bar.visible and panel._mana_text.text.contains("/"), "centre: mana bar with numbers")
+	check(panel._inventory.visible and panel._inventory.get_child_count() == 6 and panel._inventory.columns == 3,
+		"centre: 2x3 hero inventory")
+	check(panel._portrait_frame.get_global_rect().size.y >= 180, "centre: large portrait")
 
-	# --- The command card keeps the basic orders only ---
-	var card_actions: Array = []
-	for b in g.hud.command_card.get_children():
-		if b.visible and not b.action.is_empty():
-			card_actions.append(b.action)
-	check(card_actions.all(func(a: String) -> bool: return BASIC.has(a)), "command card: basic orders only (%s)" % [card_actions])
-	check(card_actions.has("move") and card_actions.has("stop") and card_actions.has("attack") and card_actions.has("hold")
-		and card_actions.has("patrol"), "with Move, Stop, Attack, Hold, Patrol")
-
-	# --- Hotkeys reach both: Ctrl+Q learns (spell book), S stops (card) ---
-	await d.key(KEY_Q, true)
-	await d.sim_ticks(1)
-	check(w.abilities.level_of(hero, "queen_lay_eggs") == 1, "Ctrl+Q learns from the docked spell book")
-	g.selection.click(hero, false)
-	await d.click(d.screen_of_ground(Vector3(home.x + 5, 0, home.y)), MOUSE_BUTTON_RIGHT)
-	await d.sim_ticks(1)
-	await d.key(KEY_S)
-	await d.sim_ticks(1)
-	check(hero.order == Entity.Order.IDLE, "S on the command card still stops the hero")
-	await d.key(KEY_Q)
-	check(g.ability_input.is_active(), "Q casts from the spell book (targeting armed)")
+	# --- Card: fixed orders, spells in the bottom row, Spell Book, Learn ---
+	var keys := _keys(card)
+	check(keys.get(0) == "M" and keys.get(1) == "S" and keys.get(2) == "H" and keys.get(3) == "A" and keys.get(4) == "P",
+		"orders fixed in row 1-2: M S H A / P (%s)" % [keys])
+	check(keys.get(8) == "Q" and keys.get(9) == "W" and keys.get(10) == "E" and keys.get(11) == "R",
+		"hero spells Q W E R in the bottom row")
+	check(bar._slots[0].get_parent() == card.get_child(8), "the Q cell shows the ability bar's own slot (cooldown, mana, pips)")
+	check(keys.get(6) == "K" and keys.get(7) == "L", "Spell Book (K) and Learn (L) on row 2")
+	check(_unique(card), "no key twice on the hero card")
+	for i in [8, 9, 10, 11]:
+		check(card.get_child(i).get_global_rect().intersects(card_r), "spell cell %d inside the card" % i)
+	await d.key(KEY_K)
+	check(card.page() == "spellbook", "K opens the spell book")
+	var form_i: int = bar._abilities.find("queen_wing_buffet")
+	check(form_i >= 0 and bar._slots[form_i].get_parent() == card.get_child(form_i) and bar._slots[form_i].locked_level == 5,
+		"spell book shows the hybrid-form ability greyed (Lv 5)")
+	await d.key(KEY_ESCAPE)
+	await d.key(KEY_L)
+	check(card.page() == "learn" and _visible_action(card, "learn") > 0, "L opens Learn with '+' buttons")
+	check(_unique(card), "no key twice on the learn card")
 	await d.key(KEY_ESCAPE)
 
-	# --- Mixed selection: the active subgroup (Tab) decides the spell book ---
+	# --- Tooltips: WC3 style with hotkey, description, costs ---
+	var move_tip: String = card.get_child(0).tooltip_text
+	check(move_tip.begins_with("Move (M)") and move_tip.contains("Order units"), "order tooltip: name, hotkey, what it does")
+	var t: Control = card.get_child(0)._make_custom_tooltip(move_tip)
+	check(t != null and t is PanelContainer, "rendered as a WC3-style panel")
+	if t != null:
+		t.free()
+
+	# --- Hive: train on W ---
+	var hive: Entity = d.first_of_kind(0, Entity.Kind.BUILDING, "ant_hive")
+	g.selection.click(hive, false)
+	await d.frames(2)
+	keys = _keys(card)
+	check(keys.get(0) == "W" and card.get_child(0).arg == "ant_worker", "Hive: Train Worker on W (%s)" % [keys])
+	var tip: String = card.get_child(0).tooltip_text
+	check(tip.contains("minerals") or tip.contains("food"), "train tooltip lists the cost (%s)" % tip.replace("\n", " | "))
+	var queued: int = hive.production.size()
+	w.add_resources(0, {"food": 500, "minerals": 500})
+	card.refresh()
+	await d.key(KEY_W)
+	await d.sim_ticks(1)
+	check(hive.production.size() == queued + 1, "W on the Hive card trains a worker")
+
+	# --- Mixed selection: Tab swaps the card's spells ---
 	var workers := d.ids_of(0, "ant_worker")
 	var mixed: Array[Entity] = [hero]
 	for id in workers.slice(0, 3):
 		mixed.append(w.get_entity(id))
 	g.selection.box(mixed, false)
-	await d.frames(3)
-	check(bar.visible and bar.shown_unit() == hero, "mixed selection, hero subgroup active: hero's spell book")
-	check(not panel._group_box.visible or panel._group_box.get_global_rect().end.y <= bar.get_global_rect().position.y + 1,
-		"group tiles sit above the spell book")
-	_check_layout(g, bar, panel, "mixed selection")
+	await d.frames(2)
+	check(_keys(card).get(8) == "Q", "mixed selection, hero active: hero spells on the card")
 	await d.key(KEY_TAB)
-	await d.frames(3)
-	var worker_casts: bool = not g.AbilityOrders.bar_abilities(w, w.get_entity(workers[0])).is_empty()
-	if worker_casts:
-		check(bar.visible and bar.shown_unit() != null and bar.shown_unit().type_id == "ant_worker",
-			"Tab to the workers: the workers' own spell book (e.g. healing)")
-	else:
-		check(not bar.visible, "Tab to the workers: no spell book (workers cast nothing)")
-	check(g.hud.command_card.get_children().any(func(b) -> bool: return b.visible and b.action == "gather"),
-		"and the card shows the workers' orders (Gather)")
-	await d.key(KEY_TAB)
-	await d.frames(3)
-	check(bar.visible and bar.shown_unit() == hero, "Tab back: the hero's spell book again")
+	await d.frames(2)
+	keys = _keys(card)
+	check(keys.get(5) == "G" and keys.get(6) == "B" and keys.get(7) == "T", "Tab to workers: Gather G, Build B, Mutate T (%s)" % [keys])
+	check(_unique(card), "no key twice on the worker card")
 
 	print("\n%d checks, %d failed" % [checks, failures.size()])
 	Engine.time_scale = 1.0
 	quit(0 if failures.is_empty() else 1)
 
 
-func _check_layout(g: Node, bar: Control, panel: Control, label: String) -> void:
-	var centre: Control = panel.get_parent().get_parent()   # SelectionFrame
-	var bottom: Rect2 = g.hud.get_node("%BottomBar").get_global_rect()
-	var bar_r := bar.get_global_rect()
-	var portrait: Rect2 = panel._portrait_frame.get_global_rect()
-	var card: Rect2 = g.hud.command_card.get_parent().get_global_rect()   # CardFrame
-	var details: Rect2 = panel._details.get_global_rect() if panel._details.visible else panel._group_box.get_global_rect()
-	check(bar.visible and centre.is_ancestor_of(bar), "[%s] the spell book is docked in the centre panel" % label)
-	check(centre.get_global_rect().grow(0.5).encloses(bar_r), "[%s] ...and fits inside it (%s in %s)" % [label, bar_r, centre.get_global_rect()])
-	check(bottom.grow(0.5).encloses(centre.get_global_rect()), "[%s] the centre panel stays inside the bottom HUD (%s in %s)" % [
-		label, centre.get_global_rect(), bottom])
-	check(not bar_r.intersects(portrait), "[%s] the spell book does not overlap the portrait" % label)
-	check(not bar_r.intersects(card), "[%s] ...nor the command card" % label)
-	check(bar_r.position.y >= details.end.y - 0.5, "[%s] it sits under the name/stats (%.0f >= %.0f)" % [label, bar_r.position.y, details.end.y])
-	var bottom_node: Control = g.hud.get_node("%BottomBar")
-	check(bottom.size.y <= 250.5 and bottom_node.get_combined_minimum_size().y <= 250.0,
-		"[%s] the bottom HUD keeps its 250 px height (%.0f, needs %.0f)" % [label, bottom.size.y, bottom_node.get_combined_minimum_size().y])
-	var row_min: float = bottom_node.get_child(0).get_combined_minimum_size().x
-	check(row_min <= 1440.0, "[%s] the bottom row fits a 16:10 screen (needs %.0f of 1440 px)" % [label, row_min])
-	var last_slot: Control = bar._slots[bar._abilities.size() - 1]
-	check(bar_r.grow(0.5).encloses(last_slot.get_global_rect()) and last_slot.get_global_rect().end.x <= card.position.x,
-		"[%s] every ability slot is on screen in the row, left of the card" % label)
+func _keys(card) -> Dictionary:
+	var out := {}
+	for k: Dictionary in card.visible_keys():
+		out[k["slot"]] = k["key"]
+	return out
+
+
+func _unique(card) -> bool:
+	var seen := {}
+	for k: Dictionary in card.visible_keys():
+		if seen.has(k["key"]):
+			return false
+		seen[k["key"]] = true
+	return true
+
+
+func _visible_action(card, action: String) -> int:
+	return card.get_children().filter(func(b) -> bool: return b.visible and b.action == action).size()

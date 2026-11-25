@@ -76,6 +76,48 @@ func _ready() -> void:
 				food_income = rate
 			else:
 				minerals_income = rate
+	_build_clock_bar()
+
+
+## Day/night clock, top centre (WC3), split out of the resource bar.
+var clock_bar: PanelContainer
+var day_label: Label
+
+
+func _build_clock_bar() -> void:
+	clock_bar = PanelContainer.new()
+	clock_bar.name = "ClockBar"
+	clock_bar.theme_type_variation = &"TopBarPanel"
+	clock_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	clock_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	clock_bar.offset_left = -80
+	clock_bar.offset_right = 80
+	clock_bar.offset_bottom = 46
+	clock_bar.mouse_filter = Control.MOUSE_FILTER_STOP
+	$Root.add_child(clock_bar)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	clock_bar.add_child(row)
+	var icon: Control = %TopBar.get_node("Row/ClockIcon")
+	icon.reparent(row, false)
+	clock_label.reparent(row, false)
+	day_label = Label.new()
+	day_label.name = "DayNight"
+	day_label.theme_type_variation = &"MutedLabel"
+	row.add_child(day_label)
+	var sep: Node = %TopBar.get_node_or_null("Row/Sep")
+	if sep != null:
+		sep.queue_free()
+
+
+## "Day" / "Night" when the world has a day/night cycle (duck-typed: the
+## cycle lands separately), else empty.
+func _update_day_night() -> void:
+	if world.has_method("is_night"):
+		day_label.text = "Night" if world.is_night() else "Day"
+	else:
+		day_label.text = ""
 
 
 func setup(sim_world: World, player: int, views: Node3D, camera_rig: Node3D) -> void:
@@ -104,15 +146,21 @@ func _add_hero_widgets() -> void:
 	ability_bar.name = "AbilityBar"
 	ability_bar.world = world
 	ability_bar.local_player = local_player
-	# The spell book lives in the centre panel, under the selection's name
-	# and stats; the command card on the right keeps the basic orders.
-	selection_panel.ability_dock.add_child(ability_bar)
-	ability_bar.dock()
+	# WC3: spells sit in the command card. The bar stays hidden and keeps
+	# computing slot state; the card hosts its slot buttons in card cells.
+	var holder := Control.new()
+	holder.name = "AbilityBarHolder"
+	holder.visible = false
+	$Root.add_child(holder)
+	holder.add_child(ability_bar)
+	command_card.ability_bar = ability_bar
 	hero_panel = HeroPanel.new()
 	hero_panel.name = "HeroPanel"
 	hero_panel.world = world
 	hero_panel.local_player = local_player
-	hero_panel.position = Vector2(12, 12)
+	# WC3: hero avatars in a column on the left edge, under the top bar.
+	hero_panel.compact = true
+	hero_panel.position = Vector2(8, 56)
 	$Root.add_child(hero_panel)
 
 
@@ -188,6 +236,7 @@ func _process(delta: float) -> void:
 	supply_label.add_theme_color_override("font_color", Color("e8473a") if used > cap else Color("f2dcae"))
 	var secs := world.tick / World.TICK_RATE
 	clock_label.text = "%02d:%02d" % [secs / 60, secs % 60]
+	_update_day_night()
 	selection_panel.update_values()
 	_income_refresh -= delta
 	if _income_refresh <= 0.0:
@@ -210,7 +259,7 @@ func _process(delta: float) -> void:
 ## True if the screen point is over an opaque HUD panel (so world clicks there
 ## are ignored even when an event slips past GUI handling).
 func is_over_hud(screen_pos: Vector2) -> bool:
-	for n: Control in [%BottomBar, %TopBar, ability_bar, hero_panel]:
-		if n != null and n.visible and n.get_global_rect().has_point(screen_pos):
+	for n: Control in [%BottomBar, %TopBar, clock_bar, hero_panel]:
+		if n != null and n.is_visible_in_tree() and n.get_global_rect().has_point(screen_pos):
 			return true
 	return false
