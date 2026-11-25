@@ -4,7 +4,7 @@
   "description": "Colony area healer (tier 2). Carries royal jelly into the fight and pulses it over nearby allies. It has no attack of its own.",
   "faction": "ants",
   "tier": 2,
-  "hp": 200,
+  "hp": 100,
   "armor": 1,
   "armor_type": "light",
   "speed": 2.6,
@@ -13,7 +13,8 @@
   "tags": [
     "ground",
     "support",
-    "healer"
+    "healer",
+    "diurnal"
   ],
   "cost": {
     "food": 0,
@@ -23,5 +24,28 @@
   "supply": 1,
   "abilities": [
     "ant_jelly_pulse"
-  ]
+  ],
+  "acceleration": 30,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.45,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
+  "tooltip": "Best with a clumped army; Bursters and splash punish the clump."
 }

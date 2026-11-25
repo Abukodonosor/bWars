@@ -25,5 +25,6 @@
       "hps": 6,
       "duration": 5
     }
-  ]
+  ],
+  "tooltip": "Heals one ally {amount} at once, then {hps} a second."
 }

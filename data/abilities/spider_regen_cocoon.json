@@ -18,5 +18,6 @@
       "hps": 6,
       "duration": 8
     }
-  ]
+  ],
+  "tooltip": "Allies standing inside heal {hps} a second."
 }

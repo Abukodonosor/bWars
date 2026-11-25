@@ -23,5 +23,6 @@
       "duration": 5,
       "affects": "ally"
     }
-  ]
+  ],
+  "tooltip": "Heals {amount} to every ally around it, then {hps} a second."
 }

@@ -31,5 +31,6 @@
       "duration": 5,
       "affects": "ally"
     }
-  ]
+  ],
+  "tooltip": "Heals one ally {amount} at once and hardens its shell (+1 armor)."
 }

@@ -25,5 +25,6 @@
       "hps": 3,
       "duration": 5
     }
-  ]
+  ],
+  "tooltip": "Workers patch up wounded allies and repair buildings between trips; energy refills only at rest."
 }
