@@ -34,9 +34,11 @@ static var _library_checked := false
 
 ## `radius` is the data footprint in world units; `is_worker` only changes the
 ## placeholder shape.
+## `species` (optional, e.g. "red_ants") picks the species' look where the
+## model has one (red ant buildings in scorched clay, yellow in ochre).
 static func create(type_id: String, category: Category, team_color: Color, radius: float,
-		is_worker: bool = false, hover: float = 0.0) -> Node3D:
-	var model := _from_library(type_id, team_color)
+		is_worker: bool = false, hover: float = 0.0, species: String = "") -> Node3D:
+	var model := _from_library(type_id, team_color, species)
 	if model == null:
 		model = _from_scene(type_id)
 	if model == null:
@@ -51,6 +53,13 @@ static func create(type_id: String, category: Category, team_color: Color, radiu
 	root.add_child(model)
 	root.add_child(shadow_blob(radius))
 	return root
+
+
+## Pre-builds a type's model (geometry caches) without showing it.
+static func warm(type_id: String) -> void:
+	_load_library()
+	if _library != null and _library.has_method("warm"):
+		_library.call("warm", type_id)
 
 
 ## Dark soft disc on the ground under a flyer, so its position reads.
@@ -82,14 +91,18 @@ static func model_aabb(model: Node3D) -> AABB:
 	return _merged_aabb(model, Transform3D.IDENTITY)
 
 
-static func _from_library(type_id: String, team_color: Color) -> Node3D:
+static func _load_library() -> void:
 	if not _library_checked:
 		_library_checked = true
 		if ResourceLoader.exists(LIBRARY_PATH):
 			_library = load(LIBRARY_PATH)
+
+
+static func _from_library(type_id: String, team_color: Color, species := "") -> Node3D:
+	_load_library()
 	if _library == null:
 		return null
-	var node: Variant = _library.call("create", type_id, team_color)
+	var node: Variant = _library.call("create", type_id, team_color, species)
 	return node as Node3D
 
 
