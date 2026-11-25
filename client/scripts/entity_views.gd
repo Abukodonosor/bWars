@@ -70,8 +70,7 @@ func sync(alpha: float, selected: Array[int]) -> void:
 		root.visible = not e.hidden
 		(v["ring"] as MeshInstance3D).visible = selected.has(e.id)
 		if e.kind == Entity.Kind.RESOURCE:
-			var s := 0.45 + 0.55 * clampf(e.resource_amount / 1500.0, 0.0, 1.0)
-			(v["model"] as Node3D).scale = Vector3(s, s, s)
+			_show_depletion(e, v)
 		elif e.kind == Entity.Kind.BUILDING:
 			# Sites rise out of the ground as construction progresses.
 			var p := 1.0 if not e.constructing else 0.2 + 0.8 * float(e.build_progress) / maxi(e.build_total, 1)
@@ -80,6 +79,25 @@ func sync(alpha: float, selected: Array[int]) -> void:
 		if not live.has(id):
 			(_views[id]["root"] as Node3D).queue_free()
 			_views.erase(id)
+
+
+## Nodes shrink as they are mined; when low, a crystal dims and a food
+## source wilts (droops and flattens), so a glance tells which to replace.
+func _show_depletion(e: Entity, v: Dictionary) -> void:
+	var frac := clampf(float(e.resource_amount) / maxi(maxi(e.resource_max, e.resource_amount), 1), 0.0, 1.0)
+	var s := 0.45 + 0.55 * frac
+	var model: Node3D = v["model"]
+	var low := frac <= 0.25
+	if e.resource_kind == "food" and low:
+		model.scale = Vector3(s * 1.1, s * 0.6, s * 1.1)
+		model.rotation.x = 0.25
+	else:
+		model.scale = Vector3(s, s, s)
+		model.rotation.x = 0.0
+	if v.get("low", false) != low:
+		v["low"] = low
+		for g in model.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).transparency = 0.35 if low and e.resource_kind != "food" else 0.0
 
 
 ## World-space point above the entity for health bars, or null if unknown.

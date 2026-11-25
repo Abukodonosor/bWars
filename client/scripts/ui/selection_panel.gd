@@ -12,6 +12,8 @@ const GameData = preload("res://sim/game_data.gd")
 const Fixed = preload("res://sim/fixed.gd")
 const ModelFactory = preload("res://scripts/model_factory.gd")
 const EntityViews = preload("res://scripts/entity_views.gd")
+const ResourceInfo = preload("res://scripts/resource_info.gd")
+const ResourceIcon = preload("resource_icon.gd")
 
 signal tile_clicked(id: int, shift: bool)
 
@@ -33,6 +35,8 @@ var _portrait_camera: Camera3D
 var _portrait_frame: PanelContainer
 var _details: VBoxContainer
 var _name: Label
+## Food leaf / mineral crystal glyph left of the name, for resource nodes.
+var _name_icon: Control
 var _subtitle: Label
 var _hp_bar: ProgressBar
 var _hp_text: Label
@@ -127,6 +131,7 @@ func _process(_delta: float) -> void:
 # --- Single selection ---
 
 func _show_unit(e: Entity) -> void:
+	_name_icon.visible = false
 	var d: GameData.UnitDef = world.data.units[e.type_id]
 	_name.text = d.name
 	_subtitle.text = "%s  ·  %s" % [_owner_text(e.owner), _faction_text(d.faction)]
@@ -159,6 +164,7 @@ func _show_unit(e: Entity) -> void:
 
 
 func _show_building(e: Entity) -> void:
+	_name_icon.visible = false
 	var d: GameData.BuildingDef = world.data.buildings[e.type_id]
 	_name.text = d.name
 	_subtitle.text = "%s  ·  %s" % [_owner_text(e.owner), _faction_text(d.faction)]
@@ -194,12 +200,20 @@ func _show_building(e: Entity) -> void:
 
 
 func _show_resource(e: Entity) -> void:
-	_name.text = e.resource_kind.capitalize()
-	_subtitle.text = "Resource node"
-	_set_hp(e.resource_amount, maxi(e.resource_amount, 1500))
-	_hp_text.text = "%d remaining" % e.resource_amount
-	_stats.text = "Workers gather here and carry it to a drop-off."
-	_status.text = ""
+	var i := ResourceInfo.info(world, e, local_player)
+	_name.text = i["name"]
+	_name_icon.kind = i["kind"] if i["kind"] in ["food", "minerals"] else "minerals"
+	_name_icon.visible = true
+	_subtitle.text = "Resource node  ·  %s" % ("running low" if i["low"] else "%d%% left" % roundi(i["fraction"] * 100.0))
+	_set_hp(i["remaining"], i["max"])
+	_hp_text.text = "%d / %d" % [i["remaining"], i["max"]]
+	if i["gatherers"] == 0:
+		_stats.text = "Nobody gathering. Select workers and right-click it to gather."
+		_status.text = ""
+	else:
+		_stats.text = "Gathering: %d worker%s%s   ·   about %d per minute" % [i["gatherers"], "" if i["gatherers"] == 1 else "s",
+			"" if i["own_gatherers"] == i["gatherers"] else " (%d yours)" % i["own_gatherers"], roundi(i["per_minute"])]
+		_status.text = "Depleted in ~%s" % ResourceInfo.format_eta(i["eta_seconds"])
 	_set_progress_rows([])
 
 
@@ -403,9 +417,16 @@ func _build_details() -> void:
 	_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_details.add_theme_constant_override("separation", 3)
 	info_column.add_child(_details)
+	var name_row := HBoxContainer.new()
+	name_row.add_theme_constant_override("separation", 6)
+	_details.add_child(name_row)
+	_name_icon = ResourceIcon.new()
+	_name_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_name_icon.visible = false
+	name_row.add_child(_name_icon)
 	_name = Label.new()
 	_name.theme_type_variation = &"TitleLabel"
-	_details.add_child(_name)
+	name_row.add_child(_name)
 	_subtitle = Label.new()
 	_subtitle.theme_type_variation = &"MutedLabel"
 	_details.add_child(_subtitle)

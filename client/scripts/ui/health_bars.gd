@@ -13,11 +13,17 @@ const HEIGHT := 5.0
 const BG := Color(0.05, 0.035, 0.02, 0.85)
 const PROGRESS := Color("e8a33a")
 const CARRY_COLORS := {"food": Color("74d64e"), "minerals": Color("5cb8ff")}
+const ResourceInfo = preload("res://scripts/resource_info.gd")
 
 var world: World
 var views: Node3D
 var camera: Camera3D
 var selected: Array[int] = []
+## Entity under the cursor (game.gd), or -1: resource nodes show their
+## amount and a tooltip while hovered.
+var hovered := -1
+## Where the cursor is, for the hover tooltip.
+var hover_pos := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -34,7 +40,11 @@ func _draw() -> void:
 		return
 	var show_all := Input.is_key_pressed(KEY_ALT)
 	for e in world.entities():
-		if e.hidden or e.kind == Entity.Kind.RESOURCE:
+		if e.kind == Entity.Kind.RESOURCE:
+			if not e.hidden and (show_all or selected.has(e.id) or hovered == e.id):
+				_draw_resource(e)
+			continue
+		if e.hidden:
 			continue
 		var max_hp := _max_hp(e)
 		var mutations: Array = world.mutations_in(e.id) if e.kind == Entity.Kind.BUILDING else []
@@ -74,6 +84,41 @@ func _draw() -> void:
 			draw_string(font, Vector2(p.x - 80, r.end.y + 14), label, HORIZONTAL_ALIGNMENT_CENTER, 160, 13, PROGRESS)
 		elif progress >= 0.0:
 			_bar(p + Vector2(0, HEIGHT + 3), w, progress, PROGRESS)
+
+
+## Remaining-amount bar and number above a node; plus a tooltip by the
+## cursor while it is hovered.
+func _draw_resource(e: Entity) -> void:
+	var anchor: Variant = views.bar_anchor(e.id)
+	if anchor == null or camera.is_position_behind(anchor):
+		return
+	var p := camera.unproject_position(anchor)
+	var i := ResourceInfo.info(world, e)
+	var col: Color = CARRY_COLORS.get(e.resource_kind, Color.WHITE)
+	if i["low"]:
+		col = Color("e8a33a")
+	_bar(p, BUILDING_WIDTH * 0.8, i["fraction"], col)
+	var font := get_theme_default_font()
+	var amount := str(i["remaining"])
+	draw_string_outline(font, p + Vector2(-40, -4), amount, HORIZONTAL_ALIGNMENT_CENTER, 80, 12, 4, Color.BLACK)
+	draw_string(font, p + Vector2(-40, -4), amount, HORIZONTAL_ALIGNMENT_CENTER, 80, 12, Color("f2dcae"))
+	if hovered != e.id:
+		return
+	var lines: Array[String] = ["%s" % i["name"], "%d / %d remaining" % [i["remaining"], i["max"]]]
+	if i["gatherers"] > 0:
+		lines.append("%d gathering · depleted in ~%s" % [i["gatherers"], ResourceInfo.format_eta(i["eta_seconds"])])
+	else:
+		lines.append("Right-click with workers to gather")
+	var w := 0.0
+	for l in lines:
+		w = maxf(w, font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x)
+	var box := Rect2(hover_pos + Vector2(18, 18), Vector2(w + 16, lines.size() * 17 + 10))
+	box.position.x = minf(box.position.x, size.x - box.size.x - 4)
+	draw_rect(box, Color(0.06, 0.04, 0.02, 0.92))
+	draw_rect(box, Color("8a5c21"), false, 1.5)
+	for k in lines.size():
+		draw_string(font, box.position + Vector2(8, 20 + k * 17), lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 13,
+			Color("ffd34a") if k == 0 else Color("f2dcae"))
 
 
 func _bar(center: Vector2, width: float, frac: float, color: Color) -> void:
