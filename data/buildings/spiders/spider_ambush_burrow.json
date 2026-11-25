@@ -2,6 +2,7 @@
   "id": "spider_ambush_burrow",
   "name": "Ambush Burrow",
   "faction": "spiders",
+  "role": "mutation",
   "tier": 1,
   "hp": 750,
   "armor": 3,
@@ -9,7 +10,12 @@
     "food": 0,
     "minerals": 160
   },
-  "build_time": 45,
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 45,
+    "speedup": 35
+  },
   "produces": [],
   "mutates": [
     "mut_spider_spiderling_to_trapdoor"

@@ -1,0 +1,48 @@
+{
+  "id": "spider_web_trap",
+  "name": "Web Trap",
+  "faction": "spiders",
+  "role": "defense",
+  "tier": 1,
+  "description": "Trap: a low, cheap web that bursts venom on every ground enemy close by, then needs a while to re-arm.",
+  "hp": 300,
+  "armor": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 90
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 2,
+    "time": 20,
+    "speedup": 50
+  },
+  "supply": 0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 45,
+    "range": 1.0,
+    "cooldown": 4.0,
+    "windup": 0.2,
+    "splash_radius": 2.0,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "poison"
+  },
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "spider_ambush_burrow"
+  ],
+  "tags": [
+    "defense",
+    "trap"
+  ],
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": true
+  }
+}

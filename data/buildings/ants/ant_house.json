@@ -1,7 +1,8 @@
 {
-  "id": "ant_fungus_garden",
+  "id": "ant_house",
   "name": "Fungus Garden",
   "faction": "ants",
+  "role": "supply",
   "tier": 1,
   "hp": 450,
   "armor": 1,
@@ -9,7 +10,12 @@
     "food": 0,
     "minerals": 100
   },
-  "build_time": 25,
+  "build": {
+    "workers_required": 1,
+    "workers_max": 2,
+    "time": 25,
+    "speedup": 50
+  },
   "supply": 8,
   "produces": [],
   "mutates": [],

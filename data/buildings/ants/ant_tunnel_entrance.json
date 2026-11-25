@@ -1,0 +1,38 @@
+{
+  "id": "ant_tunnel_entrance",
+  "name": "Tunnel Entrance",
+  "faction": "ants",
+  "role": "utility",
+  "tier": 2,
+  "description": "A plain dug entrance. Slower and narrower than Yellow's tunnel network, but any ant colony can dig it.",
+  "hp": 450,
+  "armor": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 100
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 2,
+    "time": 25,
+    "speedup": 50
+  },
+  "supply": 0,
+  "tunnel": {
+    "travel_time": 4,
+    "capacity": 3
+  },
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "ant_chitin_forge"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": true
+  }
+}

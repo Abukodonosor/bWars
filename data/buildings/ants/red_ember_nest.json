@@ -2,6 +2,7 @@
   "id": "red_ember_nest",
   "name": "Ember Nest",
   "faction": "ants",
+  "role": "mutation",
   "tier": 1,
   "hp": 650,
   "armor": 2,
@@ -9,7 +10,12 @@
     "food": 0,
     "minerals": 160
   },
-  "build_time": 45,
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 45,
+    "speedup": 35
+  },
   "produces": [],
   "mutates": [
     "mut_red_worker_to_fire_spitter"

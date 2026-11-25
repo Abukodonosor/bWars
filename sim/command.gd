@@ -3,7 +3,7 @@
 extends RefCounted
 
 enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL, ATTACK, HOLD,
-	CAST, LEARN, AUTOCAST, REVIVE, PATROL }
+	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD }
 
 var type: Type
 ## Tick on which the command takes effect. Lockstep schedules commands a few
@@ -69,6 +69,30 @@ static func build(at_tick: int, by_player: int, worker_id: int, building_type: S
 static func build_resume(at_tick: int, by_player: int, worker_id: int, building_id: int, shift := false):
 	var ids: Array[int] = [worker_id]
 	var c = _make(Type.BUILD, at_tick, by_player, ids, shift)
+	c.target_id = building_id
+	return c
+
+
+## Several workers place `building_type` at `pos` and build it together: the
+## first to arrive lays the foundation (and pays), the rest join it.
+static func build_group(at_tick: int, by_player: int, ids: Array[int], building_type: String, pos: Vector2i, shift := false):
+	var c = _make(Type.BUILD, at_tick, by_player, ids, shift)
+	c.type_id = building_type
+	c.target_pos = pos
+	return c
+
+
+## Several workers join an unfinished building (right-click on the site).
+static func join_build(at_tick: int, by_player: int, ids: Array[int], building_id: int, shift := false):
+	var c = _make(Type.BUILD, at_tick, by_player, ids, shift)
+	c.target_id = building_id
+	return c
+
+
+## Cancels an unfinished building: refunds BuildingDef.cancel_refund percent
+## of its cost and sends its builders idle.
+static func cancel_build(at_tick: int, by_player: int, building_id: int):
+	var c = _make(Type.CANCEL_BUILD, at_tick, by_player, [] as Array[int], false)
 	c.target_id = building_id
 	return c
 

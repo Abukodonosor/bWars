@@ -1,7 +1,8 @@
 {
-  "id": "spider_cocoon_larder",
+  "id": "spider_house",
   "name": "Cocoon Larder",
   "faction": "spiders",
+  "role": "supply",
   "tier": 1,
   "hp": 550,
   "armor": 2,
@@ -9,7 +10,12 @@
     "food": 0,
     "minerals": 130
   },
-  "build_time": 30,
+  "build": {
+    "workers_required": 1,
+    "workers_max": 2,
+    "time": 30,
+    "speedup": 50
+  },
   "supply": 10,
   "produces": [],
   "mutates": [],

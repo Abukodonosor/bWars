@@ -21,6 +21,7 @@ const Heroes = preload("heroes.gd")
 const MicroOrders = preload("micro_orders.gd")
 const Combat = preload("combat.gd")
 const Projectile = preload("projectile.gd")
+const Construction = preload("construction.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -98,6 +99,8 @@ var players: Array[Dictionary] = []
 var events: Array[Dictionary] = []
 ## Combat rules and projectiles in flight (combat.gd).
 var combat: Combat
+## Cooperative construction rules (construction.gd).
+var construction: Construction
 ## Match result: game_over turns true once at most one player still has
 ## buildings; winner is that player, or -1 for a draw.
 var game_over := false
@@ -216,6 +219,7 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
 	abilities = Abilities.new(self)
 	heroes = Heroes.new(self)
 	combat = Combat.new(self)
+	construction = Construction.new(self)
 	for i in player_count:
 		var res := {}
 		for r in RESOURCES:
@@ -260,7 +264,7 @@ func spawn_building(type_id: String, owner: int, pos: Vector2i, constructing: bo
 	e.hp = def.hp
 	if constructing:
 		e.constructing = true
-		e.build_total = def.build_ticks
+		construction.init_site(e, def)
 		e.hp = maxi(1, def.hp * BUILD_START_HP_PERCENT / 100)
 	return e
 
@@ -493,6 +497,9 @@ func step() -> void:
 		elif e.kind == Entity.Kind.BUILDING and not e.constructing:
 			_update_production(e)
 			_update_income(e)
+			combat.update_building(e)
+		elif e.kind == Entity.Kind.BUILDING:
+			construction.update_site(e)
 	abilities.tick()
 	_resolve_collisions()
 	_update_unit_nav_blocks()
@@ -571,6 +578,10 @@ func _apply(cmd: Command) -> void:
 			_apply_burrow(cmd)
 		Command.Type.LINK_TUNNEL:
 			_apply_link(cmd)
+		Command.Type.CANCEL_BUILD:
+			var reason := construction.cancel(cmd.player, get_entity(cmd.target_id))
+			if not reason.is_empty():
+				_reject(cmd, reason)
 		Command.Type.COLLAPSE_TUNNEL:
 			var e := get_entity(cmd.target_id)
 			if e == null or e.owner != cmd.player or not _is_entrance(e):
@@ -816,6 +827,8 @@ func _apply_train(cmd: Command) -> void:
 func _clear_order(u: Entity) -> void:
 	if u.order == Entity.Order.ENTER_TUNNEL and not u.in_tunnel:
 		_leave_line(u)
+	if u.order == Entity.Order.BUILD:
+		construction.release(u, "reassigned")
 	if u.order == Entity.Order.CAST:
 		abilities.on_cast_cleared(u)
 	u.patrol.clear()
@@ -902,7 +915,9 @@ func _touching(u: Entity, t: Entity, gap: int) -> bool:
 ## `ignore_id` is the building or resource the unit walks up to, if any.
 func _step_unit(u: Entity, goal: Vector2i, ignore_id: int) -> void:
 	var foot := get_entity(ignore_id) if ignore_id >= 0 else null
-	if foot != null and foot.kind == Entity.Kind.UNIT:
+	# Walking up to the footprint itself, or to a point next to it (a
+	# builder's slot): only the former is "reach the shape".
+	if foot != null and (foot.kind == Entity.Kind.UNIT or goal != foot.position):
 		foot = null
 	_move_toward(u, goal, 0, foot)
 
@@ -1257,9 +1272,11 @@ func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, foot: Entity = 
 	if u.sep_tick == tick - 1:
 		vd += u.sep_push
 	if u.stall_ticks >= STALL_ARRIVE and d > 0:
-		# Stuck behind something: sidestep, switching sides every 8 ticks.
+		# Stuck behind something: mostly sideways (full speed across, a
+		# quarter ahead), switching sides every 8 ticks, to get around it.
 		var side := 1 if ((u.id + u.stall_ticks / 8) & 1) == 0 else -1
-		vd += Vector2i(-to.y * side * (max_s / 2) / d, to.x * side * (max_s / 2) / d)
+		vd = Vector2i(to.x * (max_s / 4) / d, to.y * (max_s / 4) / d) \
+			+ Vector2i(-to.y * side * max_s / d, to.x * side * max_s / d)
 	var dv := vd - u.velocity
 	var acc := u.accel
 	if dv.x * dv.x + dv.y * dv.y > acc * acc:
@@ -1364,6 +1381,14 @@ func _waypoint(u: Entity, goal: Vector2i, foot: Entity) -> Vector2i:
 		_wp_final = true
 		return goal
 	if foot == null and _d2(u.position, last) <= WAYPOINT_REACH * WAYPOINT_REACH / 4:
+		# The planner stops short of goals inside a footprint's clearance
+		# band (a builder's slot, a spot hugging a wall). If the unit fits
+		# at the goal and it is close, finish the stretch straight.
+		if _d2(last, goal) <= 4 * nav.cell * nav.cell and _point_open(goal, u.radius):
+			u.path_index = n
+			u.best_dist = 0
+			_wp_final = true
+			return goal
 		_wp_short = true
 		return last
 	_wp_final = foot == null
@@ -1571,8 +1596,10 @@ func _resolve_collisions() -> void:
 		var idle := order == Entity.Order.IDLE and not moving \
 			or order == Entity.Order.GATHER and u.gather_slot == SLOT_WAITING
 		_cflag[n] = (1 if moving else 0) | (2 if idle else 0)
-		# Units on hold position hold it (SC2): nobody pushes them.
-		var mass := u.mass if u.pushable and order != Entity.Order.HOLD else UNPUSHABLE
+		# Units on hold position hold it (SC2), and so do workers constructing
+		# from their slot: nobody pushes them, passers-by go around.
+		var planted := order == Entity.Order.HOLD or order == Entity.Order.BUILD and u.build_joined
+		var mass := u.mass if u.pushable and not planted else UNPUSHABLE
 		_cmass[n] = mass
 		_cw[n] = UNPUSHABLE if mass == UNPUSHABLE else mass * (WEIGHT_MOVING if moving else (WEIGHT_IDLE if idle else WEIGHT_BUSY))
 		_cag[n] = u.arrived_group
@@ -1893,6 +1920,19 @@ func free_spot_for(type_id: String, p: Vector2i) -> Vector2i:
 	return p
 
 
+## Dry ground with room for a circle of radius r clear of every footprint.
+func _point_open(p: Vector2i, r: int) -> bool:
+	if not ground_passable(p):
+		return false
+	_ensure_static_index()
+	var statics: Variant = _static_idx.at(p)
+	if statics != null:
+		for s: Entity in statics:
+			if s.alive and _push_out(s, p, r, 0) != Vector2i.ZERO:
+				return false
+	return true
+
+
 func _spot_free(p: Vector2i, r: int, air: bool, near: Array) -> bool:
 	if not air:
 		if not ground_passable(p):
@@ -2175,49 +2215,10 @@ func _update_mutate(u: Entity) -> void:
 	_event("mutated", {"from_id": u.id, "to_id": out.id, "mutation": m.id})
 
 
-## Worker walks to the site, pays and lays the foundation on arrival, then
-## stays to construct it; HP grows with progress (WC3 style). If the worker
-## is pulled away the site waits unfinished until a worker resumes it.
+## Walk to the site, lay the foundation or join it, then build in a slot.
+## Rules in construction.gd.
 func _update_build(u: Entity) -> void:
-	if u.target_id < 0:
-		var def: GameData.BuildingDef = data.buildings[u.build_type]
-		# Close enough once the worker's edge reaches the future footprint.
-		var reach := u.radius + mini(def.half_extents.x, def.half_extents.y)
-		if Fixed.dist(u.position, u.target_pos) > reach:
-			_move_toward(u, u.target_pos, reach)
-			if Fixed.dist(u.position, u.target_pos) > reach:
-				return
-		var reason := _build_order_error(u, u.build_type, u.target_pos)
-		if reason.is_empty() and not _can_afford(u.owner, def.cost):
-			reason = "not enough resources"
-		if not reason.is_empty():
-			_reject_unit(u, reason)
-			_clear_order(u)
-			return
-		_pay(u.owner, def.cost)
-		var site := spawn_building(u.build_type, u.owner, u.target_pos, true)
-		u.target_id = site.id
-		_event("construction_started", {"id": site.id, "builder": u.id, "building": site.type_id})
-		return
-
-	var b := get_entity(u.target_id)
-	if b == null or not b.constructing:
-		_clear_order(u)
-		return
-	if not _approach(u, b):
-		return
-	var max_hp: int = data.buildings[b.type_id].hp
-	var start_hp := maxi(1, max_hp * BUILD_START_HP_PERCENT / 100)
-	b.build_progress += 1
-	# Recomputed from progress rather than incremented, so rounding never drifts.
-	b.hp = start_hp + (max_hp - start_hp) * b.build_progress / b.build_total
-	if b.build_progress >= b.build_total:
-		b.constructing = false
-		b.hp = max_hp
-		_event("construction_finished", {"id": b.id, "building": b.type_id, "player": b.owner})
-		if _is_entrance(b):
-			_auto_link(b)
-		_clear_order(u)
+	construction.update_worker(u)
 
 
 func _update_production(b: Entity) -> void:
@@ -2258,11 +2259,15 @@ func _update_income(b: Entity) -> void:
 func can_attack(attacker: Entity, target: Entity) -> bool:
 	if attacker == null or target == null or not attacker.alive or not target.alive:
 		return false
-	if not attacker.is_unit() or attacker.hidden or attacker.burrowed:
+	if attacker.hidden or attacker.burrowed or attacker.constructing:
+		return false
+	# Units, and finished buildings with a weapon (towers, traps).
+	var ad := data.attack_def(attacker.type_id)
+	if ad == null:
 		return false
 	# Same owner never fights; neutral (-1) creeps fight players and players
 	# fight creeps, like WC3 creep camps. Resources are never targets.
-	return combat.can_damage(attacker.owner, data.units[attacker.type_id], target)
+	return combat.can_damage(attacker.owner, ad, target)
 
 
 # --- Combat ---

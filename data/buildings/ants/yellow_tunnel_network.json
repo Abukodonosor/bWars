@@ -2,6 +2,7 @@
   "id": "yellow_tunnel_network",
   "name": "Tunnel Network",
   "faction": "ants",
+  "role": "mutation",
   "tier": 2,
   "hp": 850,
   "armor": 3,
@@ -9,7 +10,12 @@
     "food": 50,
     "minerals": 200
   },
-  "build_time": 55,
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 55,
+    "speedup": 35
+  },
   "tunnel": {
     "travel_time": 2,
     "capacity": 6
@@ -19,7 +25,7 @@
     "mut_yellow_worker_to_runner"
   ],
   "requires": [
-    "ant_chitin_forge"
+    "ant_upgrade_spire"
   ],
   "tags": [],
   "collision": {

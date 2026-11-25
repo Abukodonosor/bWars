@@ -1,0 +1,48 @@
+{
+  "id": "ant_spitter_mound",
+  "name": "Spitter Mound",
+  "faction": "ants",
+  "role": "defense",
+  "tier": 1,
+  "description": "Defensive tower: a mound of spitter ants that lob homing acid at anything in range, air included.",
+  "hp": 600,
+  "armor": 3,
+  "cost": {
+    "food": 40,
+    "minerals": 150
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 35,
+    "speedup": 40
+  },
+  "supply": 0,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 18,
+    "range": 6.0,
+    "cooldown": 1.8,
+    "windup": 0.3,
+    "projectile_speed": 10.0,
+    "homing": true,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "acid"
+  },
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "ant_chitin_forge"
+  ],
+  "tags": [
+    "defense"
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  }
+}
