@@ -153,3 +153,12 @@ func test_shipped_attack_fields() -> void:
 			check(u.is_ranged(), "%s tagged ranged" % u.id)
 		if u.has_tag("melee"):
 			check(not u.is_ranged(), "%s tagged melee" % u.id)
+
+
+func test_player_text_is_loaded() -> void:
+	var data := DataLoader.load_dir(DataLoader.default_data_dir())
+	check(data.units["ant_worker"].description.begins_with("The colony's builder"), "unit description")
+	check(not data.units["ant_soldier"].tooltip.is_empty(), "unit tooltip")
+	check(not data.buildings["ant_hive"].description.is_empty() and not data.buildings["ant_hive"].tooltip.is_empty(), "building text")
+	check(not data.abilities["queen_royal_jelly"].tooltip.is_empty(), "ability tooltip")
+	check(not data.units["hero_queen_ant"].description.is_empty(), "hero text reaches its unit side")
