@@ -48,7 +48,17 @@ class UnitDef:
 	var flight_height: int = 0
 	## Fixed-point units per tick.
 	var speed: int
+	## Fixed-point units per tick^2 (speeding up and braking).
+	var acceleration: int = 1
+	## Angle units (Fixed.ANGLE_FULL per turn) per tick.
+	var turn_rate: int = 1
+	## Collision (see collision_def.gd): fixed-point radius, mass x100,
+	## CollisionDef layer, and whether others may push it.
 	var radius: int
+	var mass: int = 100
+	var layer: int = 0
+	var can_be_pushed := true
+	var blocks_pathing := false
 	var tags: Array[String] = []
 	var cost: Dictionary = {}
 	var build_ticks: int
@@ -116,6 +126,9 @@ class BuildingDef:
 
 	func is_tunnel() -> bool:
 		return tunnel_travel_ticks > 0
+	## Solid footprint: half width/height, fixed-point. radius is the larger
+	## half side (spacing and visuals).
+	var half_extents := Vector2i(2000, 2000)
 
 	## Build rate in percent of the base rate with `active` workers on site:
 	## 0 below workers_required, then +speedup, +speedup/2, +speedup/3, ...
@@ -127,6 +140,7 @@ class BuildingDef:
 			rate += build_speedup / k
 		return rate
 	var radius: int
+	var blocks_pathing := true
 	var tags: Array[String] = []
 	## One of ARMOR_TYPES.
 	var armor_type: String = "structure"

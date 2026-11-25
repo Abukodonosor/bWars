@@ -27,5 +27,12 @@
   "requires": [
     "ant_upgrade_spire"
   ],
-  "tags": []
+  "tags": [],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  }
 }

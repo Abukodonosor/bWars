@@ -8,6 +8,8 @@ const SUITES := [
 	preload("test_selection.gd"),
 	preload("test_orders.gd"),
 	preload("test_paths_placement.gd"),
+	preload("test_collision_overlay.gd"),
+	preload("test_settings.gd"),
 	preload("test_camera_settings.gd"),
 	preload("test_resource_info.gd"),
 ]

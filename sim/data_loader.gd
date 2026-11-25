@@ -13,6 +13,7 @@ extends RefCounted
 
 const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
+const CollisionDef = preload("collision_def.gd")
 
 ## Folder name -> category. "" marks data that is valid but not simulated yet.
 const _CATEGORY_BY_DIR := {
@@ -29,8 +30,11 @@ const _CATEGORY_BY_DIR := {
 
 ## Defaults for optional fields, in data units (seconds, world units).
 const DEFAULT_SPEED := 3.0
-const DEFAULT_UNIT_RADIUS := 0.5
-const DEFAULT_BUILDING_RADIUS := 2.0
+## World units per second^2: a speed-3 unit is at full speed in ~0.15 s
+## (SC2 units feel near-instant; slower acceleration is opt-in per unit).
+const DEFAULT_ACCELERATION := 20.0
+## Degrees per second: a full about-face takes ~0.25 s.
+const DEFAULT_TURN_RATE := 720.0
 const DEFAULT_BUILD_TIME := 10.0
 ## Build slots around a site (the sim places workers on 8 compass points).
 const MAX_BUILD_WORKERS := 8
@@ -195,7 +199,15 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	if u.air:
 		u.flight_height = Fixed.from_float(_num(d, "flight_height", DEFAULT_FLIGHT_HEIGHT, path, data))
 	u.speed = Fixed.speed_per_tick(_num(d, "speed", DEFAULT_SPEED, path, data))
-	u.radius = Fixed.from_float(_num(d, "radius", DEFAULT_UNIT_RADIUS, path, data))
+	u.acceleration = Fixed.accel_per_tick(_num(d, "acceleration", DEFAULT_ACCELERATION, path, data))
+	u.turn_rate = Fixed.turn_rate_per_tick(_num(d, "turn_rate", DEFAULT_TURN_RATE, path, data))
+	u.radius = Fixed.from_float(CollisionDef.unit_radius(d))
+	u.mass = maxi(1, roundi(CollisionDef.unit_mass(d) * 100.0))
+	u.layer = CollisionDef.LAYERS[CollisionDef.unit_layer(d)]
+	if (u.layer == CollisionDef.LAYER_AIR) != u.air:
+		data.errors.append("%s: collision.layer does not match movement" % path)
+	u.can_be_pushed = CollisionDef.can_be_pushed(d)
+	u.blocks_pathing = CollisionDef.blocks_pathing(d, false)
 	u.tags = _str_list(d.get("tags", []))
 	u.cost = _cost(d.get("cost", {}), path, data)
 	u.build_ticks = Fixed.seconds_to_ticks(_num(d, "build_time", DEFAULT_BUILD_TIME, path, data))
@@ -345,6 +357,11 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 	for k in ["sight", "attack", "armor_type"]:
 		if b.has(k):
 			unit[k] = b[k]
+	# Heroes are solid like every unit: their collision block (radius, mass)
+	# comes from the hero file's top level.
+	for k in ["collision", "acceleration", "turn_rate"]:
+		if d.has(k):
+			unit[k] = d[k]
 	_add_unit(unit, id, path, data)
 	var h := GameData.HeroDef.new()
 	h.id = id
@@ -417,6 +434,10 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		fu["id"] = fid
 		fu["name"] = f.get("name", fid)
 		fu["radius"] = f.get("radius", unit["radius"])
+		if f.has("radius") and unit.get("collision") is Dictionary:
+			var coll: Dictionary = (unit["collision"] as Dictionary).duplicate()
+			coll["radius"] = f["radius"]
+			fu["collision"] = coll
 		fu["speed"] = float(unit["speed"]) + float(f.get("speed_bonus", 0.0))
 		# Reached by levelling, never bought: no cost keeps forms out of
 		# production and balance tooling (revive prices use the base hero).
@@ -547,7 +568,10 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 	if tunnel is Dictionary:
 		b.tunnel_travel_ticks = Fixed.seconds_to_ticks(_num(tunnel, "travel_time", 2.0, path, data))
 		b.tunnel_capacity = int(_num(tunnel, "capacity", 0.0, path, data))
-	b.radius = Fixed.from_float(_num(d, "radius", DEFAULT_BUILDING_RADIUS, path, data))
+	var fp := CollisionDef.footprint(d)
+	b.half_extents = Vector2i(fp.x * Fixed.SCALE / 2, fp.y * Fixed.SCALE / 2)
+	b.radius = maxi(b.half_extents.x, b.half_extents.y)
+	b.blocks_pathing = CollisionDef.blocks_pathing(d, true)
 	b.tags = _str_list(d.get("tags", []))
 	b.armor_type = _enum(d, "armor_type", "structure", GameData.ARMOR_TYPES, path, data)
 	b.role = _enum(d, "role", "", GameData.BUILDING_ROLES, path, data)

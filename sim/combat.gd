@@ -107,9 +107,21 @@ func _tags_of(e: Entity) -> Array[String]:
 	return (world.data.units[e.type_id] as GameData.UnitDef).tags
 
 
-## Edge-to-edge distance (negative when overlapping).
+## Edge-to-edge distance (negative when overlapping). Buildings are their
+## rectangular footprint, the same shape movement and collision use, so a
+## unit that walked up to a wall is in reach of it.
 static func gap(a: Entity, b: Entity) -> int:
+	if b.half_extents != Vector2i.ZERO:
+		return _rect_gap(b, a.position) - a.radius
+	if a.half_extents != Vector2i.ZERO:
+		return _rect_gap(a, b.position) - b.radius
 	return Fixed.dist(a.position, b.position) - a.radius - b.radius
+
+
+static func _rect_gap(r: Entity, p: Vector2i) -> int:
+	var dx := maxi(absi(p.x - r.position.x) - r.half_extents.x, 0)
+	var dy := maxi(absi(p.y - r.position.y) - r.half_extents.y, 0)
+	return Fixed.isqrt(dx * dx + dy * dy)
 
 
 ## Inside the attack's dead zone. Only attacks with a min_range have one:
@@ -120,6 +132,8 @@ static func _too_close(ud: GameData.UnitDef, g: int) -> bool:
 
 
 # --- Acquisition ---
+
+var _candidates: Array = []
 
 ## Auto-acquire for idle and attack-moving units. Keeps the current target
 ## while it stays valid, in sight and firable, unless a better-ranked enemy
@@ -150,12 +164,16 @@ func acquire(u: Entity, ud: GameData.UnitDef) -> Entity:
 	var best: Entity = null
 	var best_rank := 0
 	var best_d := 0
-	for e: Entity in world.entities():
+	# Only enemies in sight can qualify, so scan the spatial index instead of
+	# every entity; ties go to the lowest id, as the old id-order scan did.
+	_candidates.clear()
+	world.target_candidates(u, ud.acquire_range, _candidates)
+	for e: Entity in _candidates:
 		if not _acquirable(u, ud, e):
 			continue
 		var r := _rank(u, e)
 		var d := Fixed.dist(u.position, e.position) - e.radius
-		if best == null or r < best_rank or (r == best_rank and d < best_d):
+		if best == null or r < best_rank or (r == best_rank and (d < best_d or d == best_d and e.id < best.id)):
 			best = e
 			best_rank = r
 			best_d = d
@@ -188,7 +206,8 @@ func fight(u: Entity, t: Entity) -> void:
 	var g := gap(u, t)
 	if g > ud.attack_range:
 		if u.is_unit():
-			world._step_unit(u, t.position, t.id)
+			# Stops exactly at range (world steering), no overshoot into the target.
+			world._chase(u, t, ud.attack_range)
 		return
 	if _too_close(ud, g) or u.attack_cooldown > 0:
 		return

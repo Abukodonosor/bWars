@@ -3,15 +3,15 @@
   "name": "Hatchling",
   "faction": "spiders",
   "tier": 1,
-  "hp": 120,
+  "hp": 60,
   "armor": 0,
   "armor_type": "light",
-  "speed": 2.9,
+  "speed": 3.3,
   "attack": {
     "kind": "melee",
     "dmg": 7,
     "range": 0.9,
-    "cooldown": 1.2,
+    "cooldown": 0.95,
     "windup": 0.3,
     "can_target_ground": true,
     "can_target_air": false,
@@ -29,5 +29,14 @@
   "build_time": 0,
   "supply": 0,
   "abilities": [],
-  "xp": 8
+  "xp": 8,
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.35,
+    "mass": 0.8,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  }
 }

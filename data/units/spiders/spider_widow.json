@@ -3,15 +3,15 @@
   "name": "Widow",
   "faction": "spiders",
   "tier": 2,
-  "hp": 520,
+  "hp": 260,
   "armor": 1,
   "armor_type": "medium",
-  "speed": 2.8,
+  "speed": 3.0,
   "attack": {
     "kind": "ranged",
     "dmg": 32,
     "range": 4.0,
-    "cooldown": 1.8,
+    "cooldown": 1.45,
     "windup": 0.5,
     "projectile_speed": 11.0,
     "homing": true,
@@ -31,5 +31,14 @@
   "supply": 3,
   "abilities": [
     "spider_neurotoxin"
-  ]
+  ],
+  "acceleration": 30,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.75,
+    "mass": 3.5,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  }
 }

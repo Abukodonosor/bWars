@@ -23,5 +23,12 @@
   "requires": [
     "spider_venom_den"
   ],
-  "tags": []
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  }
 }
