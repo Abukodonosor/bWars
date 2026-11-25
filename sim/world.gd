@@ -117,6 +117,9 @@ var _by_id: Dictionary = {}
 var _next_id := 1
 ## Players that ever owned a building: only they can be "defeated".
 var _had_building: Dictionary = {}
+## Owner -> buildings in _entities (alive or dying this tick), kept up by
+## spawn_building and _remove_dead so victory checks need no scan.
+var _building_count: Dictionary = {}
 
 # Terrain grid (static map data, set once). Empty = open ground everywhere,
 # which is what tests and the demo base use.
@@ -255,6 +258,7 @@ func spawn_building(type_id: String, owner: int, pos: Vector2i, constructing: bo
 	assert(def != null, "unknown building '%s'" % type_id)
 	var e := _new_entity(Entity.Kind.BUILDING, type_id, owner, pos)
 	_had_building[owner] = true
+	_building_count[owner] = _building_count.get(owner, 0) + 1
 	e.def = def
 	e.radius = def.radius
 	e.half_extents = def.half_extents
@@ -535,12 +539,22 @@ func state_hash() -> int:
 
 
 func _remove_dead() -> void:
+	# Most ticks nobody died: a read-only scan instead of rebuilding the array.
+	var any_dead := false
+	for e in _entities:
+		if not e.alive:
+			any_dead = true
+			break
+	if not any_dead:
+		return
 	var kept: Array[Entity] = []
 	for e in _entities:
 		if e.alive:
 			kept.append(e)
 		else:
 			_by_id.erase(e.id)
+			if e.kind == Entity.Kind.BUILDING:
+				_building_count[e.owner] = _building_count.get(e.owner, 0) - 1
 			if e.kind != Entity.Kind.UNIT:
 				if e.blocks_pathing:
 					nav.block_shape(e.position, e.radius, e.half_extents, -1)
@@ -857,10 +871,11 @@ func _update_unit(u: Entity) -> void:
 	if u.attack_cooldown > 0:
 		u.attack_cooldown -= 1
 	# Stunned units (or rooted ones trying to walk) do nothing this tick.
-	if abilities.blocks_update(u):
+	# (Guards skip the calls when they cannot apply: stun and root are buffs.)
+	if u.ability_state != null and not u.ability_state.buffs.is_empty() and abilities.blocks_update(u):
 		return
 	# Mid-swing units finish (or lose) the attack before doing anything else.
-	if combat.update_windup(u):
+	if u.windup_timer > 0 and combat.update_windup(u):
 		return
 	match u.order:
 		Entity.Order.IDLE:
@@ -937,15 +952,9 @@ func _chase(u: Entity, t: Entity, gap: int) -> void:
 ## superset of what a full entity scan would accept; empty fast when no
 ## hostile owner is anywhere near.
 func target_candidates(u: Entity, r: int, out: Array) -> void:
+	if not _enemy_near(u, r):
+		return
 	var p := u.position
-	var o := u.owner + 1
-	if o < 0 or o >= _enemy_has.size() or not _enemy_has[o]:
-		return
-	var reach := r + _max_target_radius + INDEX_PAD
-	var lo := _enemy_lo[o]
-	var hi := _enemy_hi[o]
-	if p.x + reach < lo.x or p.x - reach > hi.x or p.y + reach < lo.y or p.y - reach > hi.y:
-		return
 	_ensure_target_index()
 	for q in range(-1, players.size()):
 		if q == u.owner:
@@ -962,6 +971,19 @@ func units_near(p: Vector2i, r: int, out: Array, owner: int = -999) -> void:
 	for q in range(-1, players.size()):
 		if owner == -999 or q == owner:
 			_target_idx.query(p, r + _max_unit_radius + INDEX_PAD, q + 2, out)
+
+
+## Is anything hostile to u (any other owner) within about `r` of it? One
+## bounding-box test per owner set, from the start of the tick.
+func _enemy_near(u: Entity, r: int) -> bool:
+	var o := u.owner + 1
+	if o < 0 or o >= _enemy_has.size() or not _enemy_has[o]:
+		return false
+	var reach := r + _max_target_radius + INDEX_PAD
+	var p := u.position
+	var lo := _enemy_lo[o]
+	var hi := _enemy_hi[o]
+	return not (p.x + reach < lo.x or p.x - reach > hi.x or p.y + reach < lo.y or p.y - reach > hi.y)
 
 
 func _finish_move(u: Entity) -> void:
@@ -2276,6 +2298,12 @@ func can_attack(attacker: Entity, target: Entity) -> bool:
 
 ## Rules live in combat.gd; these keep the unit-update call sites short.
 func _engage(u: Entity) -> bool:
+	# Exact shortcut: with no current target and no hostile owner within
+	# reach, combat.engage can only return false without side effects. Idle
+	# armies call this every tick, so skip the call chain.
+	var ud: GameData.UnitDef = u.def if u.def != null and u.def.id == u.type_id else data.units[u.type_id]
+	if u.attack_target < 0 and not _enemy_near(u, ud.acquire_range):
+		return false
 	return combat.engage(u)
 
 
@@ -2346,11 +2374,8 @@ func _check_victory() -> void:
 	for p in players.size():
 		if defeated.has(p):
 			continue
-		var has_building := false
-		for e in _entities:
-			if e.alive and e.kind == Entity.Kind.BUILDING and e.owner == p:
-				has_building = true
-				break
+		# Runs after _remove_dead, so the count is exactly the live buildings.
+		var has_building: bool = _building_count.get(p, 0) > 0
 		if has_building:
 			alive_players.append(p)
 		elif _ever_had_building(p):

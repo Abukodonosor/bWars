@@ -49,6 +49,7 @@ var eggs: Array[Dictionary] = []
 ## looked up live: their abilities change with level). Lookup cache only.
 var _aura_types := {}
 var _near: Array = []
+var _stateful: Array[Entity] = []
 ## "<ability>#<effect index>" buff keys, built once per ability.
 var _keys := {}
 
@@ -66,24 +67,28 @@ func def(ability_id: String) -> GameData.AbilityDef:
 ## Abilities shown for a unit, in bar order: a hero's 3 + ultimate (learned or
 ## not), then the aura; a unit's own list from data.
 func abilities_of(e: Entity) -> Array[String]:
+	# One WeakRef lookup instead of one per `world.` (hot path).
+	var w = world
 	var out: Array[String] = []
 	if e == null or not e.is_unit():
 		return out
-	var h: GameData.HeroDef = world.data.heroes.get(e.type_id)
+	var h: GameData.HeroDef = w.data.heroes.get(e.type_id)
 	if h != null:
 		out.assign(h.abilities)
-		out.append_array(world.heroes.granted_abilities(e))
+		out.append_array(w.heroes.granted_abilities(e))
 		if not h.aura.is_empty():
 			out.append(h.aura)
 		return out
-	out.assign((world.data.units[e.type_id] as GameData.UnitDef).abilities)
+	out.assign((w.data.units[e.type_id] as GameData.UnitDef).abilities)
 	return out
 
 
 func level_of(e: Entity, ability_id: String) -> int:
-	var h: GameData.HeroDef = world.data.heroes.get(e.type_id)
+	# One WeakRef lookup instead of one per `world.` (hot path).
+	var w = world
+	var h: GameData.HeroDef = w.data.heroes.get(e.type_id)
 	if h != null and h.aura == ability_id:
-		return world.heroes.aura_level(e)
+		return w.heroes.aura_level(e)
 	return e.ability_state.level_of(ability_id) if e.ability_state != null else 0
 
 
@@ -96,9 +101,11 @@ func max_mana(e: Entity) -> int:
 
 
 func max_hp(e: Entity) -> int:
+	# One WeakRef lookup instead of one per `world.` (hot path).
+	var w = world
 	if e.kind == Entity.Kind.BUILDING:
-		return world.data.buildings[e.type_id].hp
-	return world.heroes.max_hp(e)
+		return w.data.buildings[e.type_id].hp
+	return w.heroes.max_hp(e)
 
 
 func cooldown_left(e: Entity, ability_id: String) -> int:
@@ -246,7 +253,20 @@ func on_spawn(e: Entity) -> void:
 func _state(e: Entity) -> AbilityState:
 	if e.ability_state == null:
 		e.ability_state = AbilityState.new()
+		# Kept in id order, like the full entity scans the tick used to do.
+		var i := _stateful.bsearch_custom(e, func(a: Entity, b: Entity) -> bool: return a.id < b.id)
+		_stateful.insert(i, e)
 	return e.ability_state
+
+
+## Entities with ability state, in id order, dead ones dropped. The per-tick
+## loops walk this instead of every entity (most units have no state).
+func _live_stateful() -> Array[Entity]:
+	for e in _stateful:
+		if not e.alive:
+			_stateful = _stateful.filter(func(x: Entity) -> bool: return x.alive)
+			break
+	return _stateful
 
 
 # --- Commands that are not orders ---
@@ -674,27 +694,60 @@ func _burrow(u: Entity, down: bool) -> void:
 ## damage over time, regen, summon life, on-attack passives, auras, eggs,
 ## autocast, then XP and hero death from this tick's deaths, then revives.
 func tick() -> void:
-	var events_before: int = world.events.size()
-	for e: Entity in world.entities().duplicate():
-		if e.alive and e.ability_state != null:
+	# One WeakRef lookup instead of one per `world.` (hot path).
+	var w = world
+	var events_before: int = w.events.size()
+	var heroes_d: Dictionary = w.data.heroes
+	for e: Entity in _live_stateful().duplicate():
+		if e.alive and e.ability_state != null and not _quiet(e, heroes_d):
 			_tick_state(e)
 	_on_attack_passives(events_before)
 	_auras()
 	_hatch_eggs()
 	_autocast()
-	for ev: Dictionary in world.events:
+	for ev: Dictionary in w.events:
 		if ev["type"] == "died":
-			var victim: Entity = world._by_id.get(ev["id"])
-			var killer: Entity = world._by_id.get(ev["killer"])
+			var victim: Entity = w._by_id.get(ev["id"])
+			var killer: Entity = w._by_id.get(ev["killer"])
 			if victim != null:
-				world.heroes.on_death(victim, killer.owner if killer != null else -1)
-	world.heroes.tick()
-	for e: Entity in world.entities():
+				w.heroes.on_death(victim, killer.owner if killer != null else -1)
+	w.heroes.tick()
+	for e: Entity in _live_stateful():
 		if e.alive and e.ability_state != null and e.is_unit():
-			_derive(e)
+			# Inlined _derive fast path (no buffs, not a hero: the data values).
+			if e.ability_state.buffs.is_empty() and not heroes_d.has(e.type_id):
+				var ud: GameData.UnitDef = _def_of(e)
+				e.speed = ud.speed
+				e.air = ud.air
+			else:
+				_derive(e)
+
+
+## The entity's UnitDef without a dictionary lookup when its cached def is
+## current (hero forms change type_id, so check the id).
+func _def_of(e: Entity) -> GameData.UnitDef:
+	var d = e.def
+	if d != null and d.id == e.type_id:
+		return d
+	return world.data.units[e.type_id]
+
+
+## True when _tick_state would change nothing: a non-hero unit with no
+## cooldowns, buffs, regen or limited life, and mana already in range.
+func _quiet(e: Entity, heroes_d: Dictionary) -> bool:
+	var s := e.ability_state
+	if not s.cooldowns.is_empty() or not s.buffs.is_empty() or s.life_left != 0 or not e.is_unit():
+		return false
+	if heroes_d.has(e.type_id):
+		return false
+	var ud := _def_of(e)
+	return ud.mana_regen_milli == 0 and ud.hp_regen_milli == 0 \
+		and s.mana_milli >= 0 and s.mana_milli <= ud.mana * 1000
 
 
 func _tick_state(e: Entity) -> void:
+	# One WeakRef lookup instead of one per `world.` (hot path).
+	var w = world
 	var s := e.ability_state
 	if not s.cooldowns.is_empty():
 		for k: String in s.cooldowns.keys():
@@ -711,7 +764,7 @@ func _tick_state(e: Entity) -> void:
 			if b.ticks_left == 0:
 				s.buffs.erase(b)
 				if not def(b.ability_id).is_aura():
-					world._event("buff_expired", {"id": e.id, "ability": b.ability_id, "type": b.type})
+					w._event("buff_expired", {"id": e.id, "ability": b.ability_id, "type": b.type})
 	if dot > 0:
 		s.dot_acc += dot
 		var whole := s.dot_acc / 1000
@@ -719,15 +772,15 @@ func _tick_state(e: Entity) -> void:
 		if whole > 0:
 			e.hp -= whole
 			if e.hp <= 0:
-				world._kill(e, source)
+				w._kill(e, source)
 				return
 	if not e.is_unit():
 		return
-	var ud: GameData.UnitDef = world.data.units[e.type_id]
+	var ud: GameData.UnitDef = w.data.units[e.type_id]
 	# Non-heroes: hero stats are just the data (heroes.stats would build the
 	# same numbers, allocating every tick), and buff mods are zero without buffs.
-	var hero: bool = world.data.heroes.has(e.type_id)
-	var hs = world.heroes.stats(e) if hero else null
+	var hero: bool = w.data.heroes.has(e.type_id)
+	var hs = w.heroes.stats(e) if hero else null
 	var buffed := not s.buffs.is_empty()
 	var regen: int = ud.mana_regen_milli + (hs.mana_regen_milli if hero else 0) \
 		+ (_mods(e, "mana_regen").y / Fixed.TICK_RATE if buffed else 0)
@@ -743,20 +796,22 @@ func _tick_state(e: Entity) -> void:
 	if s.life_left > 0:
 		s.life_left -= 1
 		if s.life_left == 0:
-			world._event("expired", {"id": e.id})
-			world._kill(e, -1)
+			w._event("expired", {"id": e.id})
+			w._kill(e, -1)
 
 
 ## Speed and layer follow buffs and hero level; recomputed every tick so an
 ## expired slow restores the data speed exactly.
 func _derive(e: Entity) -> void:
-	var ud: GameData.UnitDef = world.data.units[e.type_id]
-	if e.ability_state.buffs.is_empty() and not world.data.heroes.has(e.type_id):
+	# One WeakRef lookup instead of one per `world.` (hot path).
+	var w = world
+	var ud: GameData.UnitDef = w.data.units[e.type_id]
+	if e.ability_state.buffs.is_empty() and not w.data.heroes.has(e.type_id):
 		# No buffs and no hero level: exactly the data values.
 		e.speed = ud.speed
 		e.air = ud.air
 		return
-	var base: int = ud.speed + world.heroes.bonus_speed(e)
+	var base: int = ud.speed + w.heroes.bonus_speed(e)
 	if is_rooted(e) or is_stunned(e):
 		e.speed = 0
 	else:
@@ -767,12 +822,14 @@ func _derive(e: Entity) -> void:
 ## On-attack passives from data (e.g. burning venom) ride on this tick's hits:
 ## the primary target of a landed melee strike or projectile (not splash).
 func _on_attack_passives(limit: int) -> void:
+	# One WeakRef lookup instead of one per `world.` (hot path).
+	var w = world
 	for i in limit:
-		var ev: Dictionary = world.events[i]
+		var ev: Dictionary = w.events[i]
 		if ev["type"] != "damaged" or ev["splash"]:
 			continue
-		var u: Entity = world.get_entity(ev["attacker"])
-		var t: Entity = world.get_entity(ev["id"])
+		var u: Entity = w.get_entity(ev["attacker"])
+		var t: Entity = w.get_entity(ev["id"])
 		if u == null or t == null or not t.is_unit():
 			continue
 		for ab in abilities_of(u):
@@ -782,10 +839,14 @@ func _on_attack_passives(limit: int) -> void:
 
 
 func _auras() -> void:
-	for e: Entity in world.entities():
+	# One WeakRef lookup instead of one per `world.` (hot path).
+	var w = world
+	# Aura sources are heroes and units with aura abilities: both always have
+	# ability state (on_spawn), so only stateful entities need looking at.
+	for e: Entity in _live_stateful():
 		if not e.alive or e.hidden or not e.is_unit():
 			continue
-		if not world.data.heroes.has(e.type_id) and not _has_aura(e.type_id):
+		if not w.data.heroes.has(e.type_id) and not _has_aura(e.type_id):
 			continue
 		for ab in abilities_of(e):
 			var a := def(ab)
@@ -794,8 +855,8 @@ func _auras() -> void:
 			var lvl := level_of(e, ab)
 			if lvl <= 0:
 				continue
-			var hero_aura: bool = world.heroes.is_hero(e) and (world.data.heroes[e.type_id] as GameData.HeroDef).aura == ab
-			var radius: int = a.radius + (world.heroes.aura_radius_bonus(e) if hero_aura else 0)
+			var hero_aura: bool = w.heroes.is_hero(e) and (w.data.heroes[e.type_id] as GameData.HeroDef).aura == ab
+			var radius: int = a.radius + (w.heroes.aura_radius_bonus(e) if hero_aura else 0)
 			for i in a.effects.size():
 				var f: GameData.EffectDef = a.effects[i]
 				if f.affects == "self":
@@ -806,7 +867,7 @@ func _auras() -> void:
 				# own units for ally auras). Order does not matter: an aura
 				# refresh touches each target on its own and emits no events.
 				_near.clear()
-				world.units_near(e.position, radius, _near, e.owner if f.affects == "ally" else World_ANY_OWNER)
+				w.units_near(e.position, radius, _near, e.owner if f.affects == "ally" else World_ANY_OWNER)
 				for t: Entity in _near:
 					if t.alive and t.is_unit() and Fixed.dist(t.position, e.position) <= radius \
 							and _passes_filter(e, t, a.target_filter, f.affects):
@@ -843,7 +904,7 @@ func _hatch_eggs() -> void:
 ## without a windup while the unit is idle or fighting, on the obvious target.
 ## Data keeps autocast abilities at cast_time 0 so this is the same cast.
 func _autocast() -> void:
-	for u: Entity in world.entities():
+	for u: Entity in _live_stateful():
 		if not u.alive or u.ability_state == null or u.ability_state.autocast.is_empty() or u.hidden:
 			continue
 		if u.order == Entity.Order.CAST or is_stunned(u):
@@ -860,12 +921,14 @@ func _autocast() -> void:
 
 
 func _autocast_target(u: Entity, a: GameData.AbilityDef) -> Entity:
+	# One WeakRef lookup instead of one per `world.` (hot path).
+	var w = world
 	var affects := _main_affects(a)
 	if affects == "ally":
 		# Most hurt ally in range that is missing at least a quarter of its HP.
 		var best: Entity = null
 		var best_missing := 0
-		for t: Entity in world.entities():
+		for t: Entity in w.entities():
 			if not _passes_filter(u, t, a.target_filter, "ally"):
 				continue
 			if a.needs_unit() and Fixed.dist(u.position, t.position) > a.range + u.radius + t.radius:
@@ -875,7 +938,7 @@ func _autocast_target(u: Entity, a: GameData.AbilityDef) -> Entity:
 				best = t
 				best_missing = missing
 		return best
-	var t: Entity = world.get_entity(u.attack_target)
+	var t: Entity = w.get_entity(u.attack_target)
 	if t == null or not _passes_filter(u, t, a.target_filter, "enemy"):
 		return null
 	var reach := (a.range if a.kind == "target" and a.target != "self" else a.radius) + u.radius + t.radius
