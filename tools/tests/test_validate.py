@@ -102,6 +102,11 @@ for _rel, _content in VALID_PACK.items():
         for _obj in _content if isinstance(_content, list) else [_content]:
             _obj.setdefault("description", f"Test {_obj['id']}.")
             _obj.setdefault("tooltip", "Test tooltip.")
+            # Effects that leave a buff or debuff explain it in the buff bar.
+            for _eff in _obj.get("effects", []):
+                if _eff["type"] in validate.STATUS_EFFECT_TYPES:
+                    _eff.setdefault("description", "Test status.")
+                    _eff.setdefault("tooltip", "Test status tooltip.")
 
 
 class PackTestCase(unittest.TestCase):
@@ -206,7 +211,7 @@ class SchemaViolationTest(PackTestCase):
 
     def test_missing_description_is_reported(self):
         del self.unit("ant_worker")["description"]
-        self.assertError("unit 'ant_worker' needs a non-empty 'description'")
+        self.assertError("missing required field 'description'")
 
     def test_blank_tooltip_is_reported(self):
         self.ability(self.pack["abilities/queen.json"][0]["id"])["tooltip"] = "  "
@@ -574,6 +579,82 @@ class SpeciesOverlayTest(PackTestCase):
     def test_bad_colour(self):
         self.species()["color"] = "red"
         self.assertError("$.color: 'red' does not match")
+
+
+class PlayerTextTest(PackTestCase):
+    """docs/TEXT_STYLE.md: plain ASCII, no hardcoded numbers, placeholders that resolve, HUD-sized."""
+
+    def test_placeholders_that_resolve_are_valid(self):
+        self.unit("ant_soldier")["tooltip"] = "Melee, {damage} damage every {cooldown}s, {hp} HP, costs {cost}."
+        self.ability("acid_spray")["tooltip"] = "Deals {damage} damage."
+        self.assertValid()
+
+    def test_hardcoded_number(self):
+        self.unit("ant_soldier")["tooltip"] = "Deals 14 damage."
+        self.assertError("units/ants.json[1]: tooltip: hardcodes a number")
+
+    def test_unknown_placeholder(self):
+        self.unit("ant_soldier")["tooltip"] = "Heals {heal} HP."
+        self.assertError("tooltip: placeholder {heal}: no such field")
+
+    def test_unknown_modifier(self):
+        self.unit("ant_soldier")["tooltip"] = "{damage|double}"
+        self.assertError("unknown modifier")
+
+    def test_stray_brace(self):
+        self.unit("ant_soldier")["description"] = "Deals {Damage} damage."
+        self.assertError("stray brace")
+
+    def test_cyrillic_is_rejected(self):
+        self.unit("ant_soldier")["description"] = "Soldier \u043c\u0440\u0430\u0432."
+        self.assertError("Cyrillic character")
+
+    def test_smart_punctuation_is_rejected(self):
+        self.unit("ant_soldier")["tooltip"] = "Front line \u2014 cheap."
+        self.assertError("non-ASCII character")
+
+    def test_length_is_measured_after_filling(self):
+        self.unit("ant_soldier")["description"] = "x" * 155 + "{cost}"  # 155 + "25 food, 75 minerals"
+        self.assertError("characters once filled, at most 160")
+        self.unit("ant_soldier")["description"] = "x" * 160
+        self.assertValid()
+
+    def test_every_rank_counts_toward_the_limit(self):
+        self.ability("acid_spray")["effects"][0]["amount_per_level"] = 25
+        self.ability("acid_spray")["tooltip"] = "x" * 312 + "{damage}"  # "75/100/125" is 10 characters
+        self.assertError("characters once filled, at most 320")
+
+    def test_mutation_needs_text(self):
+        del self.pack["mutations/worker_to_soldier.json"]["tooltip"]
+        self.assertError("mutations/worker_to_soldier.json: $: missing required field 'tooltip'")
+
+    def test_status_effect_needs_text(self):
+        del self.ability("hardened_shell")["effects"][0]["description"]
+        self.assertError("abilities/queen.json[2]: effects[0].description: needs non-empty player text")
+
+    def test_status_effect_text_falls_back_to_its_ability(self):
+        self.ability("hardened_shell")["effects"][0]["description"] = "+{add} armor for {duration}s; cooldown {cooldown}s."
+        self.assertValid()
+
+    def test_instant_effects_need_no_text(self):
+        self.assertEqual(self.ability("acid_spray")["effects"][0].get("description"), None)
+        self.assertValid()
+
+    def test_hero_form_needs_text_and_falls_back_to_the_hero(self):
+        hero = self.pack["heroes/queen_ant.json"]
+        hero["forms"] = [{"level": 5, "id": "winged_queen", "description": "At level {level}: range {range}."}]
+        self.assertError("missing required field 'tooltip'")
+        hero["forms"][0]["tooltip"] = "{damage} damage, {attributes.agi} Agility."
+        self.assertError("forms[0].tooltip: placeholder {attributes.agi}: no such field")
+        hero["forms"][0]["attributes"] = {"agi": 6}
+        self.assertValid()
+
+    def test_unlock_description_is_checked(self):
+        self.pack["heroes/queen_ant.json"]["unlocks"] = [
+            {"level": 4, "kind": "aura_radius", "radius_bonus": 2, "description": "Aura reaches 2 further."}]
+        self.assertError("unlocks[0].description: hardcodes a number")
+        self.pack["heroes/queen_ant.json"]["unlocks"][0]["description"] = "Aura reaches {radius_bonus} further."
+        self.assertValid()
 
 
 class CliTest(PackTestCase):

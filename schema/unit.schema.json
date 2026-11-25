@@ -4,7 +4,7 @@
   "title": "Unit",
   "description": "A trainable or mutated unit. Neutral creeps and mercenaries use this same schema with faction \"neutral\".",
   "type": "object",
-  "required": ["id", "faction", "hp", "armor", "speed", "cost", "build_time", "collision"],
+  "required": ["id", "faction", "hp", "armor", "speed", "cost", "build_time", "collision", "description", "tooltip"],
   "additionalProperties": false,
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },

@@ -4,7 +4,7 @@
   "title": "Building",
   "description": "A structure. produces = unit or hero ids trained here (an altar trains its hero); mutates = mutation ids a worker can enter here for; requires = building ids that must exist first.",
   "type": "object",
-  "required": ["id", "faction", "hp", "produces", "mutates", "requires", "collision"],
+  "required": ["id", "faction", "hp", "produces", "mutates", "requires", "collision", "description", "tooltip"],
   "additionalProperties": false,
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },

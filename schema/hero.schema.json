@@ -15,7 +15,7 @@
       }
     }
   },
-  "required": ["id", "faction", "base_stats", "per_level", "abilities", "aura", "collision"],
+  "required": ["id", "faction", "base_stats", "per_level", "abilities", "aura", "collision", "description", "tooltip"],
   "additionalProperties": false,
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },
@@ -87,7 +87,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["level", "id"],
+        "required": ["level", "id", "description", "tooltip"],
         "additionalProperties": false,
         "properties": {
           "level": { "type": "integer", "minimum": 2, "maximum": 100 },

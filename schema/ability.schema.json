@@ -4,7 +4,7 @@
   "title": "Ability",
   "description": "A hero or unit ability. Cast types: kind target + target unit (target_unit), + target point (target_ground; radius = area), + target self (no_target; radius = around the caster); toggle (flips at once, keeps the current order); kind aura (passive aura); kind passive + trigger on_attack. effects are generic engine effects (damage, heal, dot, stat_mod, stun, root, summon, spawn_eggs, knockback, dash, burrow, ground_flyer, mana, reveal, stealth): each needs a type, the remaining keys are its parameters. A numeric key may have a <key>_per_level companion. Effects may also set min_level (only from that rank), channel (pulses every channel_interval while channelling) and stacks / max_stacks (default: the same buff refreshes).",
   "type": "object",
-  "required": ["id", "kind", "effects", "cooldown", "mana"],
+  "required": ["id", "kind", "effects", "cooldown", "mana", "description", "tooltip"],
   "additionalProperties": false,
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },

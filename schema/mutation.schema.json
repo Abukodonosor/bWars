@@ -4,7 +4,7 @@
   "title": "Mutation",
   "description": "Rule: from_unit entering building, paying cost over time seconds, becomes to_unit. requires lists building ids (e.g. upgrades) that unlock this tier.",
   "type": "object",
-  "required": ["id", "from_unit", "building", "to_unit", "cost", "time"],
+  "required": ["id", "from_unit", "building", "to_unit", "cost", "time", "description", "tooltip"],
   "additionalProperties": false,
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },

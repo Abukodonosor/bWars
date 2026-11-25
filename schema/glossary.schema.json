@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "glossary.schema.json",
+  "title": "Glossary entry",
+  "description": "One game term for the in-game help and tooltips (data/glossary.json holds an array of these). term is the display name, short a one-line definition for hover text, long the full explanation for the help panel. Plain ASCII English; tools/validate.py checks lengths (term 40, short 160, long 900) and see_also ids. Glossary text has no placeholders: it explains rules, so keep numbers out of it unless they are controls (Ctrl+1).",
+  "type": "object",
+  "required": ["id", "term", "short", "long"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "term": { "$ref": "common.schema.json#/$defs/text" },
+    "short": { "$ref": "common.schema.json#/$defs/text" },
+    "long": { "$ref": "common.schema.json#/$defs/text" },
+    "category": {
+      "description": "Help panel grouping.",
+      "enum": ["economy", "combat", "units", "heroes", "world", "controls"]
+    },
+    "see_also": {
+      "description": "Ids of related glossary entries.",
+      "$ref": "common.schema.json#/$defs/id_list"
+    }
+  }
+}
