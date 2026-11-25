@@ -1,0 +1,233 @@
+## One-shot particle burst (hit sparks, ichor droplets, dirt chunks) drawn
+## as a single MultiMesh and simulated in a few lines: deterministic, no
+## particle shaders to compile mid-fight, and cheap on the low preset.
+## Frees itself when the last particle dies. Optionally leaves a ground splat.
+extends MultiMeshInstance3D
+
+const SPLAT := preload("res://assets/shaders/splat.gdshader")
+const EntityViews := preload("res://scripts/entity_views.gd")
+const RenderSettings := preload("res://scripts/render_settings.gd")
+
+var _pos := PackedVector3Array()
+var _vel := PackedVector3Array()
+var _life := PackedFloat32Array()
+var _size := PackedFloat32Array()
+var _max_life := 0.5
+var _gravity := 9.0
+var _drag := 1.5
+var _stretch := 0.0
+var _grow := 0.0
+var _t := 0.0
+
+static var _sphere: SphereMesh
+static var _shard: BoxMesh
+static var _mats: Dictionary = {}
+static var _splat_mat: ShaderMaterial
+static var _splat_mesh: QuadMesh
+
+
+## Bright, fast, short-lived chitin sparks thrown back toward the attacker.
+static func sparks(at: Vector3, toward: Vector3, strength := 1.0) -> Node3D:
+	var b := new()
+	var n := RenderSettings.particles(int(8 * strength) + 4)
+	b._setup(at, n, _material("spark", Color(1.0, 0.85, 0.5), 6.0), _shape("shard"), 0.28, 4.0, 0.5)
+	b._stretch = 0.06
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for i in n:
+		var d := (toward + Vector3(rng.randf_range(-1, 1), rng.randf_range(0.2, 1.2), rng.randf_range(-1, 1))).normalized()
+		b._vel[i] = d * rng.randf_range(3.0, 6.5) * strength
+		b._size[i] = rng.randf_range(0.02, 0.04)
+		b._life[i] = rng.randf_range(0.12, 0.28)
+	return b
+
+
+## Haemolymph droplets: a slower, wet puff that arcs and falls, leaving a
+## splat on the ground.
+static func ichor(at: Vector3, color: Color, strength := 1.0) -> Node3D:
+	var b := new()
+	var n := RenderSettings.particles(int(10 * strength) + 4)
+	b._setup(at, n, _material("ichor_%s" % color.to_html(), color, 0.25), _shape("sphere"), 0.8, 9.0, 1.2)
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for i in n:
+		var d := Vector3(rng.randf_range(-1, 1), rng.randf_range(0.3, 1.4), rng.randf_range(-1, 1)).normalized()
+		b._vel[i] = d * rng.randf_range(1.2, 3.2) * sqrt(strength)
+		b._size[i] = rng.randf_range(0.035, 0.07) * (0.8 + 0.2 * strength)
+		b._life[i] = rng.randf_range(0.4, 0.8)
+	b._add_splat(at, color, 0.35 + 0.25 * strength)
+	return b
+
+
+## Clods of earth knocked off a building.
+static func dirt(at: Vector3, strength := 1.0) -> Node3D:
+	var b := new()
+	var n := RenderSettings.particles(int(8 * strength) + 4)
+	b._setup(at, n, _material("dirt", Color(0.33, 0.24, 0.16), 0.0), _shape("shard"), 0.7, 9.0, 0.8)
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for i in n:
+		var d := Vector3(rng.randf_range(-1, 1), rng.randf_range(0.4, 1.3), rng.randf_range(-1, 1)).normalized()
+		b._vel[i] = d * rng.randf_range(1.5, 3.5)
+		b._size[i] = rng.randf_range(0.05, 0.11)
+		b._life[i] = rng.randf_range(0.4, 0.7)
+	return b
+
+
+## Acid/venom impact: droplets plus a sizzling splat.
+static func splash(at: Vector3, color: Color, strength := 1.0) -> Node3D:
+	var b := new()
+	var n := RenderSettings.particles(int(12 * strength) + 6)
+	b._setup(at, n, _material("splash_%s" % color.to_html(), color, 1.6), _shape("sphere"), 0.6, 8.0, 1.0)
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for i in n:
+		var d := Vector3(rng.randf_range(-1, 1), rng.randf_range(0.5, 1.6), rng.randf_range(-1, 1)).normalized()
+		b._vel[i] = d * rng.randf_range(1.5, 3.8)
+		b._size[i] = rng.randf_range(0.03, 0.06)
+		b._life[i] = rng.randf_range(0.25, 0.55)
+	b._add_splat(at, color, 0.5 * strength)
+	return b
+
+
+## A slow, rising puff of smoke over a damaged building.
+static func smoke(at: Vector3, strength := 1.0) -> Node3D:
+	var b := new()
+	var n := RenderSettings.particles(3)
+	var m := _material("smoke", Color(0.22, 0.2, 0.19, 0.5), 0.0)
+	b._setup(at, n, m, _shape("sphere"), 2.2, -0.6, 0.6)
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for i in n:
+		b._vel[i] = Vector3(rng.randf_range(-0.2, 0.2), rng.randf_range(0.5, 0.9), rng.randf_range(-0.2, 0.2))
+		b._size[i] = rng.randf_range(0.18, 0.3) * (0.7 + 0.5 * strength)
+		b._life[i] = rng.randf_range(1.4, 2.2)
+	b._grow = 0.35
+	return b
+
+
+func _setup(at: Vector3, n: int, mat: Material, mesh: Mesh, life: float, gravity: float, drag: float) -> void:
+	name = "Burst"
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	top_level = true
+	position = at
+	_max_life = life
+	_gravity = gravity
+	_drag = drag
+	multimesh = MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = mesh
+	multimesh.instance_count = n
+	material_override = mat
+	_pos.resize(n)
+	_vel.resize(n)
+	_life.resize(n)
+	_size.resize(n)
+	_pos.fill(Vector3.ZERO)
+
+
+## Ground splats live on their own (not in the burst) and are capped: in a
+## big fight hundreds of hits would otherwise pile up fading decals.
+const MAX_SPLATS := 48
+static var _splats: Array[MeshInstance3D] = []
+
+
+func _add_splat(at: Vector3, color: Color, radius: float) -> void:
+	if _splat_mat == null:
+		_splat_mat = ShaderMaterial.new()
+		_splat_mat.shader = SPLAT
+		_splat_mesh = QuadMesh.new()
+		_splat_mesh.orientation = PlaneMesh.FACE_Y
+		_splat_mesh.size = Vector2.ONE
+	# Drop splats that already faded (in place: filter() would return an
+	# untyped Array, which a typed array refuses).
+	for i in range(_splats.size() - 1, -1, -1):
+		if not is_instance_valid(_splats[i]):
+			_splats.remove_at(i)
+	if _splats.size() >= MAX_SPLATS:
+		_splats.pop_front().queue_free()
+	var s := MeshInstance3D.new()
+	s.name = "Splat"
+	s.mesh = _splat_mesh
+	s.material_override = _splat_mat
+	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	s.set_instance_shader_parameter("splat_color", color.darkened(0.2))
+	s.set_instance_shader_parameter("seed", randf() * 10.0)
+	s.set_instance_shader_parameter("fade", 1.0)
+	_splats.append(s)
+	# Parent to the burst's parent once we are in the tree, so the splat
+	# outlives the burst.
+	tree_entered.connect(func() -> void:
+		get_parent().add_child.call_deferred(s)
+		s.ready.connect(func() -> void:
+			s.global_position = Vector3(at.x, EntityViews.ground_y(at.x, at.z) + 0.02, at.z)
+			s.rotation.y = randf() * TAU
+			s.scale = Vector3.ONE * radius * 2.0
+			var tw := s.create_tween()
+			tw.tween_interval(2.5)
+			tw.tween_method(func(f: float) -> void: s.set_instance_shader_parameter("fade", f), 1.0, 0.0, 1.5)
+			tw.tween_callback(s.queue_free)), CONNECT_ONE_SHOT)
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	var alive := false
+	var g := Vector3(0, -_gravity, 0)
+	var damp := 1.0 / (1.0 + _drag * delta)
+	for i in _pos.size():
+		if _life[i] <= 0.0:
+			continue
+		_life[i] -= delta
+		if _life[i] <= 0.0:
+			multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), _pos[i]))
+			continue
+		alive = true
+		_vel[i] = (_vel[i] + g * delta) * damp
+		_pos[i] += _vel[i] * delta
+		var s := _size[i] * clampf(_life[i] / 0.15, 0.0, 1.0) + _grow * _t
+		var basis := Basis.from_scale(Vector3.ONE * s)
+		if _stretch > 0.0 and _vel[i].length_squared() > 0.01:
+			# Sparks stretch along their velocity: motion-blur streaks.
+			var v := _vel[i]
+			var fwd := v.normalized()
+			var side := fwd.cross(Vector3.UP if absf(fwd.y) < 0.95 else Vector3.RIGHT).normalized()
+			basis = Basis(side * s, fwd.cross(side) * s, fwd * (s + v.length() * _stretch))
+		multimesh.set_instance_transform(i, Transform3D(basis, _pos[i]))
+	if not alive:
+		queue_free()
+
+
+static func _shape(kind: String) -> Mesh:
+	if kind == "sphere":
+		if _sphere == null:
+			_sphere = SphereMesh.new()
+			_sphere.radius = 1.0
+			_sphere.height = 2.0
+			_sphere.radial_segments = 8
+			_sphere.rings = 4
+		return _sphere
+	if _shard == null:
+		_shard = BoxMesh.new()
+		_shard.size = Vector3(1.5, 1.5, 2.0)
+	return _shard
+
+
+static func _material(key: String, color: Color, emission: float) -> Material:
+	if _mats.has(key):
+		return _mats[key]
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = 0.12
+	m.metallic_specular = 0.9
+	if emission > 0.0:
+		m.emission_enabled = true
+		m.emission = color
+		m.emission_energy_multiplier = emission
+	if key == "spark":
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	if key == "smoke":
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.roughness = 1.0
+		m.metallic_specular = 0.0
+	_mats[key] = m
+	return m

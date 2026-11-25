@@ -30,5 +30,7 @@
       4
     ],
     "blocks_pathing": true
-  }
+  },
+  "description": "Tier-3 mutation building: turns a Spiderling into a Giant Tarantula.",
+  "tooltip": "Needed for siege; expensive."
 }

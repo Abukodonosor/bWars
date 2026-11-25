@@ -30,5 +30,7 @@
       4
     ],
     "blocks_pathing": true
-  }
+  },
+  "description": "Mutation building: turns a Spiderling into a Silk Weaver.",
+  "tooltip": "Your first ranged unit; unlocks the Evolution Spire."
 }

@@ -38,5 +38,7 @@
     "layer": "ground",
     "can_be_pushed": true,
     "blocks_pathing": false
-  }
+  },
+  "description": "Mutated worker with hard mandibles. Cheap, tough front-line melee that charges onto a target to stun and shove it.",
+  "tooltip": "Good against light units and Spiderlings; weak to Silk Weavers and Widows kiting from range."
 }

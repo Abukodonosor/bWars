@@ -30,5 +30,7 @@
       4
     ],
     "blocks_pathing": true
-  }
+  },
+  "description": "Tier-3 mutation building: turns a Worker Ant into a Rhino Beetle.",
+  "tooltip": "Needed for siege; expensive, plan for it."
 }

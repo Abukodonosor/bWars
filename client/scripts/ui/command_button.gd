@@ -4,6 +4,7 @@ extends Button
 
 enum Icon { NONE, MOVE, STOP, GATHER, MUTATE, BACK, UNIT, ATTACK, BUILD, BURROW, STRUCTURE, HOLD, PATROL }
 const RESOURCE_COLORS := {"food": Color("74d64e"), "minerals": Color("5cb8ff")}
+const Tooltip = preload("tooltip.gd")
 
 const AMBER := Color("e8a33a")
 const INK := Color("f2dcae")
@@ -17,6 +18,8 @@ var action := ""
 var arg := ""
 ## Resource cost drawn in the corner (build/mutate/train slots), or empty.
 var cost: Dictionary = {}
+## WC3-style tooltip content (see tooltip.gd), or empty.
+var tip: Dictionary = {}
 
 
 func _ready() -> void:
@@ -43,6 +46,7 @@ func clear_slot() -> void:
 	icon_kind = Icon.NONE
 	action = ""
 	cost = {}
+	tip = {}
 	tooltip_text = ""
 	disabled = true
 	queue_redraw()
@@ -126,3 +130,13 @@ func _draw() -> void:
 		var w := maxf(15.0, font.get_string_size(hotkey, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 6.0)
 		draw_rect(Rect2(3, 3, w, 15), Color(0, 0, 0, 0.55))
 		draw_string(font, Vector2(3, 15), hotkey, HORIZONTAL_ALIGNMENT_CENTER, w, 12, accent)
+
+
+func plain_tip() -> String:
+	return Tooltip.plain(tip) if not tip.is_empty() else ""
+
+
+func _make_custom_tooltip(for_text: String) -> Object:
+	if tip.is_empty():
+		return null
+	return Tooltip.build(tip)

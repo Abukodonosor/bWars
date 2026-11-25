@@ -42,5 +42,7 @@
     "layer": "ground",
     "can_be_pushed": true,
     "blocks_pathing": false
-  }
+  },
+  "description": "Capital spider from the Brood Throne. Huge HP, splash bites, and a stomp that stuns everything around it.",
+  "tooltip": "Good against buildings, armored units and swarms; slow and expensive."
 }

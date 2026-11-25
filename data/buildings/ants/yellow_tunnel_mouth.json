@@ -33,5 +33,7 @@
       2
     ],
     "blocks_pathing": true
-  }
+  },
+  "description": "A cheap extra exit for the Yellow tunnel network.",
+  "tooltip": "Place at expansions and attack routes for quick reinforcements."
 }

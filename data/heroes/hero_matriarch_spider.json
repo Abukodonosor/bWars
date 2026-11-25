@@ -191,5 +191,6 @@
     "layer": "ground",
     "can_be_pushed": true,
     "blocks_pathing": false
-  }
+  },
+  "tooltip": "Control hero: snares, webs and ambush; strong at catching armies."
 }

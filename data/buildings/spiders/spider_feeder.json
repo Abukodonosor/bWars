@@ -34,5 +34,7 @@
       3
     ],
     "blocks_pathing": true
-  }
+  },
+  "description": "Drop-off post for gatherers, with a small food income.",
+  "tooltip": "Place next to a far resource field."
 }

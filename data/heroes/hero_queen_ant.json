@@ -184,5 +184,6 @@
     "layer": "ground",
     "can_be_pushed": true,
     "blocks_pathing": false
-  }
+  },
+  "tooltip": "Support hero: eggs, heals and auras; strong in long fights."
 }

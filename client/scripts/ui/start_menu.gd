@@ -181,7 +181,7 @@ func _build() -> void:
 	help.text = ("Left-click / drag: select    Right-click: move, gather, attack, enter building    Shift: queue\n" +
 		"M move   S stop   H hold   A attack   G gather   B build   U mutate\n" +
 		"Scroll: screen edge, arrows, middle-drag, or WASD when no units are selected\n" +
-		"Ctrl+1-9 set group, 1-9 recall    Shift+Esc: back to this menu")
+		"Ctrl+1-9 set group, 1-9 recall    F1-F3 heroes    F12 help and glossary    Shift+Esc: back to this menu")
 	col.add_child(help)
 	if maps.is_empty():
 		map_info.text = "No maps found in %s" % _repo_dir("maps")

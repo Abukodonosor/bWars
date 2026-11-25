@@ -38,5 +38,7 @@
     "layer": "ground",
     "can_be_pushed": true,
     "blocks_pathing": false
-  }
+  },
+  "description": "Short-lived hatchling from the Queen's eggs. Free extra bodies that soak hits and nibble enemies.",
+  "tooltip": "Good as a distraction and to finish wounded enemies; dies quickly to splash."
 }

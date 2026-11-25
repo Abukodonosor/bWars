@@ -1,6 +1,8 @@
 ## Centre of the bottom HUD: a live 3D portrait of the primary selection, then
-## either its details (name, HP, stats, status, mutation progress) or, for a
-## group, a grid of unit tiles (click = select only that, shift+click = drop).
+## an info column with either its details (WC3: name, level, HP and mana
+## with numbers, attributes, damage/armor/speed, status, progress, and for
+## heroes the 2x3 item inventory and buff icons) or, for a group, a grid of
+## unit tiles (click = select only that, shift+click = drop).
 extends HBoxContainer
 
 const World = preload("res://sim/world.gd")
@@ -9,6 +11,8 @@ const GameData = preload("res://sim/game_data.gd")
 const Fixed = preload("res://sim/fixed.gd")
 const ModelFactory = preload("res://scripts/model_factory.gd")
 const EntityViews = preload("res://scripts/entity_views.gd")
+const ResourceInfo = preload("res://scripts/resource_info.gd")
+const ResourceIcon = preload("resource_icon.gd")
 
 signal tile_clicked(id: int, shift: bool)
 
@@ -30,6 +34,8 @@ var _portrait_camera: Camera3D
 var _portrait_frame: PanelContainer
 var _details: VBoxContainer
 var _name: Label
+## Food leaf / mineral crystal glyph left of the name, for resource nodes.
+var _name_icon: Control
 var _subtitle: Label
 var _hp_bar: ProgressBar
 var _hp_text: Label
@@ -40,16 +46,29 @@ var _tiles: GridContainer
 var _group_box: VBoxContainer
 var _group_title: Label
 var _empty_hint: Label
+## Right of the portrait: details or group tiles on top, abilities below.
+var info_column: VBoxContainer
+var _mana_bar: ProgressBar
+var _mana_text: Label
+## Hero inventory (2 rows x 3) and buff icons, under the stats.
+var _extras: HBoxContainer
+var _inventory: GridContainer
+var _buffs: HBoxContainer
 
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 14)
 	_build_portrait()
+	info_column = VBoxContainer.new()
+	info_column.name = "InfoColumn"
+	info_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info_column.add_theme_constant_override("separation", 4)
+	add_child(info_column)
 	_build_details()
 	_group_box = VBoxContainer.new()
 	_group_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_group_box.add_theme_constant_override("separation", 8)
-	add_child(_group_box)
+	_group_box.add_theme_constant_override("separation", 6)
+	info_column.add_child(_group_box)
 	_group_title = Label.new()
 	_group_title.theme_type_variation = &"TitleLabel"
 	_group_box.add_child(_group_title)
@@ -76,6 +95,7 @@ func set_selection(ids: Array[int], active: Array[int] = []) -> void:
 	_details.visible = any and not multi
 	_group_box.visible = multi
 	_empty_hint.visible = not any
+	info_column.visible = any
 	if multi:
 		_rebuild_tiles()
 	_update_portrait()
@@ -109,9 +129,19 @@ func _process(_delta: float) -> void:
 # --- Single selection ---
 
 func _show_unit(e: Entity) -> void:
+	_name_icon.visible = false
 	var d: GameData.UnitDef = world.data.units[e.type_id]
 	_name.text = d.name
 	_subtitle.text = "%s  ·  %s" % [_owner_text(e.owner), _faction_text(d.faction)]
+	var rec = world.heroes.record_of(e)
+	if rec != null:
+		var next: int = world.heroes.xp_to_next(rec)
+		_subtitle.text = "Level %d hero  ·  %s" % [rec.level, "max level" if next < 0 else "XP %d / %d" % [rec.xp, next]]
+		var st = world.heroes.stats(e)
+		if not st.primary.is_empty():
+			# Primary attribute marked with *, as WC3 shows it in gold.
+			for a: Array in [["STR", st.str_pts, "str"], ["AGI", st.agi_pts, "agi"], ["INT", st.int_pts, "int"]]:
+				_subtitle.text += "   %s %d%s" % [a[0], a[1], "*" if st.primary == a[2] else ""]
 	# Current values: hero levels and buffs change them (world / abilities).
 	_set_hp(e.hp, world.max_hp(e))
 	var parts: Array[String] = ["Armor %d" % world._armor(e)]
@@ -120,12 +150,24 @@ func _show_unit(e: Entity) -> void:
 		parts.append("Range %.1f" % Fixed.to_float(d.attack_range))
 	parts.append("Speed %.1f" % (Fixed.to_float(d.speed) * World.TICK_RATE))
 	parts.append("Supply %d" % d.supply)
-	_stats.text = "     ".join(parts)
+	var max_mana: int = world.abilities.max_mana(e)
+	if max_mana > 0:
+		# Workers with an "energy" pool (refills while idle) say so; d.get()
+		# keeps this working on data without the field.
+		var pool := "Energy" if d.get("energy") == true else "Mana"
+		parts.append("%s %d / %d" % [pool, world.abilities.mana(e), max_mana])
+	_stats.text = "    ".join(parts)
+	_stats.tooltip_text = _unit_tooltip(d)
 	_status.text = _unit_status(e)
+	_set_mana(e)
+	_set_extras(e, rec)
 	_set_progress_rows([])
 
 
 func _show_building(e: Entity) -> void:
+	_name_icon.visible = false
+	_mana_bar.visible = false
+	_extras.visible = false
 	var d: GameData.BuildingDef = world.data.buildings[e.type_id]
 	_name.text = d.name
 	_subtitle.text = "%s  ·  %s" % [_owner_text(e.owner), _faction_text(d.faction)]
@@ -138,7 +180,10 @@ func _show_building(e: Entity) -> void:
 	_stats.text = "     ".join(parts)
 	if e.constructing:
 		var pct := 100 * e.build_progress / maxi(e.build_total, 1)
-		_status.text = "Under construction  %d%%" % pct
+		var crew: Dictionary = preload("health_bars.gd").crew_text(world, e)
+		_status.text = "Under construction  %d%%  ·  %s" % [pct, crew["text"]]
+		if crew["short"]:
+			_status.text = "%s: right-click it with more workers" % crew["text"]
 		_set_progress_rows([{"label": "Constructing", "elapsed": e.build_progress, "total": e.build_total}])
 		return
 	var rows: Array[Dictionary] = []
@@ -159,13 +204,79 @@ func _show_building(e: Entity) -> void:
 
 
 func _show_resource(e: Entity) -> void:
-	_name.text = e.resource_kind.capitalize()
-	_subtitle.text = "Resource node"
-	_set_hp(e.resource_amount, maxi(e.resource_amount, 1500))
-	_hp_text.text = "%d remaining" % e.resource_amount
-	_stats.text = "Workers gather here and carry it to a drop-off."
-	_status.text = ""
+	_mana_bar.visible = false
+	_extras.visible = false
+	var i := ResourceInfo.info(world, e, local_player)
+	_name.text = i["name"]
+	_name_icon.kind = i["kind"] if i["kind"] in ["food", "minerals"] else "minerals"
+	_name_icon.visible = true
+	_subtitle.text = "Resource node  ·  %s" % ("running low" if i["low"] else "%d%% left" % roundi(i["fraction"] * 100.0))
+	_set_hp(i["remaining"], i["max"])
+	_hp_text.text = "%d / %d" % [i["remaining"], i["max"]]
+	if i["gatherers"] == 0:
+		_stats.text = "Nobody gathering. Select workers and right-click it to gather."
+		_status.text = ""
+	else:
+		_stats.text = "Gathering: %d worker%s%s   ·   about %d per minute" % [i["gatherers"], "" if i["gatherers"] == 1 else "s",
+			"" if i["own_gatherers"] == i["gatherers"] else " (%d yours)" % i["own_gatherers"], roundi(i["per_minute"])]
+		_status.text = "Depleted in ~%s" % ResourceInfo.format_eta(i["eta_seconds"])
 	_set_progress_rows([])
+
+
+func _set_mana(e: Entity) -> void:
+	var max_mana: int = world.abilities.max_mana(e)
+	_mana_bar.visible = max_mana > 0
+	if max_mana > 0:
+		_mana_bar.max_value = max_mana
+		_mana_bar.value = world.abilities.mana(e)
+		_mana_text.text = "%d / %d" % [world.abilities.mana(e), max_mana]
+
+
+## Heroes: 2x3 inventory (slots open with level; empty until items land).
+## Everyone: active buffs as small icons with their time left.
+func _set_extras(e: Entity, rec) -> void:
+	var open: int = world.heroes.item_slots(rec) if rec != null else 0
+	_inventory.visible = rec != null
+	for i in _inventory.get_child_count():
+		var slot: Control = _inventory.get_child(i)
+		slot.modulate = Color.WHITE if i < open else Color(1, 1, 1, 0.35)
+		slot.tooltip_text = "Item slot (empty)" if i < open else "Item slot: opens as the hero levels up"
+	var buffs: Array = world.abilities.buffs_of(e)
+	while _buffs.get_child_count() < buffs.size():
+		var icon := Label.new()
+		icon.custom_minimum_size = Vector2(24, 24)
+		icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		icon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		icon.mouse_filter = Control.MOUSE_FILTER_PASS
+		icon.add_theme_font_size_override("font_size", 11)
+		var bg := StyleBoxFlat.new()
+		bg.set_corner_radius_all(3)
+		icon.add_theme_stylebox_override("normal", bg)
+		_buffs.add_child(icon)
+	for i in _buffs.get_child_count():
+		var icon: Label = _buffs.get_child(i)
+		icon.visible = i < buffs.size()
+		if i >= buffs.size():
+			continue
+		var b = buffs[i]
+		var a: GameData.AbilityDef = world.data.abilities.get(b.ability_id)
+		var aname: String = a.name if a != null else b.ability_id
+		icon.text = aname.left(2).to_upper()
+		var harmful: bool = b.type in ["dot", "stun", "root"] or b.mul_delta < 0
+		(icon.get_theme_stylebox("normal") as StyleBoxFlat).bg_color = Color("8a2a1a") if harmful else Color("2a6a2a")
+		var left := "" if b.ticks_left < 0 else "  (%ds)" % ceili(float(b.ticks_left) / World.TICK_RATE)
+		icon.tooltip_text = "%s%s\n%s" % [aname, left, a.description if a != null else b.type]
+	_extras.visible = rec != null or not buffs.is_empty()
+
+
+## Full stats and the data description for hovering the stats line.
+func _unit_tooltip(d: GameData.UnitDef) -> String:
+	var UnitInfo = preload("unit_info.gd")
+	var lines: Array[String] = [d.name]
+	for l in [UnitInfo.description(d), UnitInfo.tooltip_line(d), UnitInfo.stats_line(d)]:
+		if not l.is_empty():
+			lines.append(l)
+	return "\n".join(lines)
 
 
 func _unit_status(e: Entity) -> String:
@@ -303,6 +414,7 @@ func _update_portrait() -> void:
 		return
 	_portrait_type = e.type_id
 	_portrait_owner = e.owner
+	_portrait_frame.tooltip_text = _portrait_tip(e)
 	for c in _portrait_pivot.get_children():
 		c.queue_free()
 	var category := ModelFactory.Category.RESOURCE
@@ -323,13 +435,27 @@ func _update_portrait() -> void:
 	_portrait_camera.look_at(centre)
 
 
+## Hovering the portrait explains what is selected (text from data).
+func _portrait_tip(e: Entity) -> String:
+	var UnitInfo = preload("unit_info.gd")
+	var ResourceInfoS = preload("res://scripts/resource_info.gd")
+	match e.kind:
+		Entity.Kind.UNIT:
+			return _unit_tooltip(world.data.units[e.type_id])
+		Entity.Kind.BUILDING:
+			var b: GameData.BuildingDef = world.data.buildings[e.type_id]
+			return "\n".join([b.name, UnitInfo.description(b), UnitInfo.tooltip_line(b)].filter(func(l: String) -> bool: return not l.is_empty()))
+	return "%s\nWorkers gather it and carry it to a drop-off. Right-click it with workers selected." % ResourceInfoS.display_name(e.resource_kind)
+
+
 func _build_portrait() -> void:
 	_portrait_frame = PanelContainer.new()
+	_portrait_frame.mouse_filter = Control.MOUSE_FILTER_PASS
 	_portrait_frame.theme_type_variation = &"InsetPanel"
 	add_child(_portrait_frame)
 	var container := SubViewportContainer.new()
 	container.stretch = true
-	container.custom_minimum_size = Vector2(140, 150)
+	container.custom_minimum_size = Vector2(170, 190)
 	_portrait_frame.add_child(container)
 	_viewport = SubViewport.new()
 	_viewport.own_world_3d = true
@@ -366,11 +492,18 @@ func _build_portrait() -> void:
 func _build_details() -> void:
 	_details = VBoxContainer.new()
 	_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_details.add_theme_constant_override("separation", 5)
-	add_child(_details)
+	_details.add_theme_constant_override("separation", 3)
+	info_column.add_child(_details)
+	var name_row := HBoxContainer.new()
+	name_row.add_theme_constant_override("separation", 6)
+	_details.add_child(name_row)
+	_name_icon = ResourceIcon.new()
+	_name_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_name_icon.visible = false
+	name_row.add_child(_name_icon)
 	_name = Label.new()
 	_name.theme_type_variation = &"TitleLabel"
-	_details.add_child(_name)
+	name_row.add_child(_name)
 	_subtitle = Label.new()
 	_subtitle.theme_type_variation = &"MutedLabel"
 	_details.add_child(_subtitle)
@@ -384,13 +517,55 @@ func _build_details() -> void:
 	_hp_bar.add_theme_stylebox_override("fill", fill)
 	_hp_text = _centered_label()
 	_hp_bar.add_child(_hp_text)
-	_details.add_child(_hp_bar)
-	_stats = Label.new()
-	_details.add_child(_stats)
+	# Status ("Harvesting minerals") beside the HP bar, not on its own line:
+	# the spell book below needs the height.
+	var hp_row := HBoxContainer.new()
+	hp_row.add_theme_constant_override("separation", 12)
+	_details.add_child(hp_row)
+	hp_row.add_child(_hp_bar)
 	_status = Label.new()
 	_status.theme_type_variation = &"ValueLabel"
 	_status.add_theme_color_override("font_color", Color("e8a33a"))
-	_details.add_child(_status)
+	_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_status.clip_text = true
+	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hp_row.add_child(_status)
+	_mana_bar = ProgressBar.new()
+	_mana_bar.show_percentage = false
+	_mana_bar.custom_minimum_size = Vector2(260, 14)
+	_mana_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var mana_fill := StyleBoxFlat.new()
+	mana_fill.bg_color = Color("3a6fd8")
+	mana_fill.set_corner_radius_all(3)
+	_mana_bar.add_theme_stylebox_override("fill", mana_fill)
+	_mana_text = _centered_label()
+	_mana_text.add_theme_font_size_override("font_size", 11)
+	_mana_bar.add_child(_mana_text)
+	_details.add_child(_mana_bar)
+	_stats = Label.new()
+	_stats.mouse_filter = Control.MOUSE_FILTER_PASS
+	_details.add_child(_stats)
+	_extras = HBoxContainer.new()
+	_extras.add_theme_constant_override("separation", 16)
+	_details.add_child(_extras)
+	_inventory = GridContainer.new()
+	_inventory.name = "Inventory"
+	_inventory.columns = 3
+	_inventory.add_theme_constant_override("h_separation", 3)
+	_inventory.add_theme_constant_override("v_separation", 3)
+	_extras.add_child(_inventory)
+	for i in 6:
+		var slot := Panel.new()
+		slot.name = "Item%d" % i
+		slot.custom_minimum_size = Vector2(24, 24)
+		slot.theme_type_variation = &"InsetPanel"
+		slot.mouse_filter = Control.MOUSE_FILTER_PASS
+		_inventory.add_child(slot)
+	_buffs = HBoxContainer.new()
+	_buffs.name = "Buffs"
+	_buffs.add_theme_constant_override("separation", 3)
+	_buffs.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_extras.add_child(_buffs)
 	_progress_box = VBoxContainer.new()
 	_details.add_child(_progress_box)
 

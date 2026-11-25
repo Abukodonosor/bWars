@@ -18,5 +18,6 @@
       "count_per_level": 1
     }
   ],
-  "cast_time": 0.4
+  "cast_time": 0.4,
+  "tooltip": "Free Hatchlings to block and distract."
 }

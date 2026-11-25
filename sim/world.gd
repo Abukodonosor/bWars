@@ -273,6 +273,7 @@ func spawn_resource(resource_kind: String, amount: int, pos: Vector2i, radius: i
 	var e := _new_entity(Entity.Kind.RESOURCE, resource_kind + "_node", -1, pos)
 	e.resource_kind = resource_kind
 	e.resource_amount = amount
+	e.resource_max = amount
 	e.radius = radius
 	e.pushable = false
 	e.blocks_pathing = true

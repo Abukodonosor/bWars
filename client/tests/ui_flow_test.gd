@@ -207,6 +207,77 @@ func _run() -> void:
 			break
 	check(built, "the feeder gets built")
 
+	# --- Cooperative build: select several workers, B, place: all go ---
+	var forge_def = w.data.buildings["ant_chitin_forge"]
+	w.add_resources(0, {"minerals": 1000, "food": 1000})
+	var crew_ids: Array[int] = []
+	for i in forge_def.workers_max + 2:
+		crew_ids.append(w.spawn_unit("ant_worker", 0, Vector2i(int((g.BASES[0].x + 4 + i) * 1000), int((g.BASES[0].y + 4) * 1000))).id)
+	var spare: int = crew_ids.pop_back()
+	g.selection.box(d.entities(crew_ids), false)
+	await d.frames(1)
+	await d.key(KEY_B)
+	await d.key(OS.find_keycode_from_string(_hotkey_of(g, "build", "ant_chitin_forge")))
+	check(g.placing == "ant_chitin_forge", "B, C: placing a Chitin Forge (needs %d workers)" % forge_def.workers_required)
+	var forge_site := _free_site(g, "ant_chitin_forge", Vector3(g.BASES[0].x + 12, 0, g.BASES[0].y + 6))
+	await d.click(d.screen_of_ground(forge_site))
+	await d.sim_ticks(1)
+	var going := crew_ids.filter(func(id: int) -> bool: return w.get_entity(id).order == Entity.Order.BUILD)
+	check(going.size() == mini(crew_ids.size(), forge_def.workers_max),
+		"every selected worker goes, up to the crew limit (%d of %d selected, max %d)" % [going.size(), crew_ids.size(), forge_def.workers_max])
+	var site_e: Entity = null
+	var site_pos := Vector2i(int(roundf(forge_site.x * 1000)), int(roundf(forge_site.z * 1000)))
+	for i in 600:
+		g._step_sim()
+		site_e = _site_near(w, "ant_chitin_forge", site_pos)
+		if site_e != null:
+			break
+	check(site_e != null and site_e.constructing, "the foundation is laid")
+	if site_e != null:
+		var crew: Dictionary = g.hud.health_bars.crew_text(w, site_e)
+		check(crew["assigned"] >= forge_def.workers_required and not crew["short"],
+			"the site shows its crew (%s)" % crew["text"])
+		var done := false
+		for i in 8000:
+			g._step_sim()
+			if not site_e.constructing:
+				done = true
+				break
+		check(done, "the crew finishes the Chitin Forge")
+	# One worker alone: the site says it needs another.
+	var lone: int = spare
+	g.selection.click(w.get_entity(lone), false)
+	await d.frames(1)
+	await d.key(KEY_B)
+	await d.key(OS.find_keycode_from_string(_hotkey_of(g, "build", "ant_chitin_forge")))
+	var lone_site := _free_site(g, "ant_chitin_forge", Vector3(g.BASES[0].x - 12, 0, g.BASES[0].y + 6))
+	await d.click(d.screen_of_ground(lone_site))
+	await d.sim_ticks(1)
+	check(g.hud.last_message().contains("needs %d workers (1 assigned)" % forge_def.workers_required),
+		"a lone builder is told the site needs more ('%s')" % g.hud.last_message())
+	var lone_e: Entity = null
+	for i in 600:
+		g._step_sim()
+		lone_e = _site_near(w, "ant_chitin_forge", Vector2i(int(roundf(lone_site.x * 1000)), int(roundf(lone_site.z * 1000))))
+		if lone_e != null:
+			break
+	if lone_e != null:
+		var lc: Dictionary = g.hud.health_bars.crew_text(w, lone_e)
+		check(lc["short"] and lc["text"] == "Needs %d workers (1 assigned)" % forge_def.workers_required,
+			"the site reads '%s'" % lc["text"])
+		g.selection.click(lone_e, false)
+		await d.frames(2)
+		check(g.hud.selection_panel._status.text.begins_with("Needs %d workers (1 assigned)" % forge_def.workers_required),
+			"and its panel says so (%s)" % g.hud.selection_panel._status.text)
+	else:
+		check(false, "the lone builder lays a foundation")
+	await d.key(KEY_ESCAPE)
+	# Leave supply as the rest of the flow expects.
+	for id in crew_ids + ([spare] as Array[int]):
+		if w.get_entity(id) != null:
+			w.get_entity(id).alive = false
+	await d.sim_ticks(1)
+
 	# --- Train from the hive, rallied onto a food node ---
 	await d.click(d.screen_of(hive.id))
 	var rally_food: Entity = d.first_of_kind(-1, Entity.Kind.RESOURCE, "food_node")
@@ -229,11 +300,13 @@ func _run() -> void:
 		"the trained worker goes straight to gathering at the rally")
 
 	# --- Refused actions say why, in red ---
-	await d.click(d.screen_of(before_workers[0]))
+	# (Selection by click is covered above; workers may be off screen now.)
+	g.selection.click(w.get_entity(before_workers[0]), false)
+	await d.frames(1)
 	var saved_minerals: int = w.players[0]["minerals"]
 	w.players[0]["minerals"] = 0
 	g.hud.command_card.refresh()
-	await d.key(KEY_U)
+	await d.key(KEY_T)
 	await d.key(OS.find_keycode_from_string(_hotkey_of(g, "mutate", "mut_ant_worker_to_soldier")))
 	check(g.hud.last_message() == "Not enough minerals", "an unaffordable mutation says 'Not enough minerals' (%s)" % g.hud.last_message())
 	var col: Color = g.hud.message_label.get_theme_color("font_color")
@@ -265,10 +338,10 @@ func _run() -> void:
 	# --- Combat: right-click an enemy attacks; razing their base wins ---
 	var army: Array[int] = []
 	var enemy_base := Vector3(g.BASES[1].x, 0, g.BASES[1].y)
-	# 16 soldiers: since the pace pass (unit HP halved, building HP not) 8 die
-	# to the base's defenders before they finish razing it.
-	for i in 16:
-		army.append(w.spawn_unit("ant_soldier", 0, Vector2i(int((enemy_base.x - 8 + i % 8) * 1000), int((enemy_base.z + 8 + (i / 8) * 1.2) * 1000))).id)
+	# Big enough to outlast the spiderlings' defence (balance changes over
+	# time; this checks the win condition, not the fight).
+	for i in 24:
+		army.append(w.spawn_unit("ant_soldier", 0, Vector2i(int((enemy_base.x - 12 + i) * 1000), int((enemy_base.z + 8 + i % 3) * 1000))).id)
 	g.camera_rig.focus(enemy_base + Vector3(0, 0, 4))
 	await d.frames(3)
 	g.selection.box(d.entities(army), false)
@@ -324,3 +397,23 @@ func _has_marker(game: Node, red: bool) -> bool:
 			if (red and c.r > 0.9 and c.g < 0.5) or (not red and c.g > 0.9 and c.r < 0.5):
 				return true
 	return false
+
+
+## Nearest spot to `near` where `building` may be placed and that is on screen.
+func _free_site(g: Node, building: String, near: Vector3) -> Vector3:
+	var Placement = load("res://scripts/placement.gd")
+	g.camera_rig.focus(near)
+	for r in range(0, 20):
+		for k in 12:
+			var q := near + Vector3(cos(k * TAU / 12.0), 0, sin(k * TAU / 12.0)) * r
+			if Placement.check(g.world, 0, building, q).is_empty() and not g.hud.is_over_hud(d.screen_of_ground(q)):
+				return Placement.snap(q)
+	return near
+
+
+## An unfinished `type` within 1.5 units of `pos`, or null.
+func _site_near(w, type: String, pos: Vector2i) -> Entity:
+	for e in w.entities():
+		if e.type_id == type and e.constructing and (e.position - pos).length() < 1500:
+			return e
+	return null
