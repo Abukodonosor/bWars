@@ -1,0 +1,26 @@
+{
+  "id": "spider_silk_patch",
+  "name": "Silk Patch",
+  "description": "Spiderlings dab fresh silk on a wound: a short heal over time on an ally, a hero or a building (repair), or on themselves. Costs energy, which refills only while the spiderling rests. About half a Silk Healer's healing. Autocast patches allies below 60% while idle; it never interrupts gathering.",
+  "tooltip": "Patches an ally or repairs a building over 8 s (E). Uses energy, which refills only while the spiderling rests.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally",
+    "structure"
+  ],
+  "range": 4.0,
+  "cooldown": 5,
+  "mana": 15,
+  "autocast": true,
+  "autocast_threshold": 60,
+  "hotkey": "E",
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "hot",
+      "hps": 5,
+      "duration": 8
+    }
+  ]
+}

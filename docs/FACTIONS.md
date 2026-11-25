@@ -38,8 +38,10 @@ late game. Mostly odd workers.
 - Signature: lifesteal and drain, mutation chains (a unit can mutate twice), air support.
 
 ## Healers (two kinds per faction)
-Every faction has a single-target healer (strong focused heal) and an area healer (heals less per
-target, more in total), each with its own identity, behind a building and tier, fragile and mana or
+Every faction's worker can patch warriors, heroes and buildings with an energy heal at 40-60% of its
+single-target healer (ants: Healing Spit; spiderlings: Silk Patch; the pattern for new factions such as
+the centipedes' symbiote sap is in docs/HEALING.md). On top, every faction has a single-target healer
+(strong focused heal) and an area healer (heals less per target, more in total), each with its own identity, behind a building and tier, fragile and mana or
 energy limited. Numbers: docs/BALANCE_NOTES.md (Healing).
 
 | faction | single target | area | status |
