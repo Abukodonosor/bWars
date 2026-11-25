@@ -541,7 +541,8 @@ func _pose_ground(delta: float) -> void:
 	pos.y += -cos(_phase * TAU * 2.0) * bob_amp * load_k * _blend
 	pos.y += sin(_time * 1.9 * _temper) * 0.004 * idle
 	pitch += clampf(_accel.z * 0.05, -0.12, 0.12)
-	roll += clampf(-_omega * Vector2(_vel.x, _vel.z).length() * 0.12, -0.12, 0.12)
+	# Lean into the turn (omega > 0 = turning left: left side down).
+	roll += clampf(_omega * Vector2(_vel.x, _vel.z).length() * 0.12, -0.12, 0.12)
 	roll += sin(_phase * TAU) * 0.025 * _blend
 	pos += clampf(_accel.z * 0.012, -0.03, 0.03) * Vector3.BACK
 	# Attack: this unit's own animation (attack_anims.gd).
@@ -898,7 +899,8 @@ func _pose_flight(delta: float) -> void:
 	var bob := (0.5 + 0.5 * sin(_time * 2.4 * _temper)) * hover_bob + (0.5 + 0.5 * sin(_time * 5.1)) * hover_bob * 0.2
 	var pos := bt.origin + Vector3(0, bob, 0)
 	var pitch := -0.3 * _blend + clampf(_accel.z * 0.06, -0.2, 0.2) + sin(_time * 1.7) * 0.04 * idle
-	var roll := clampf(-_omega * 0.25, -0.45, 0.45) + sin(_time * 1.1) * 0.06 * idle
+	# Bank into the turn like a flyer (turning left lowers the left wing).
+	var roll := clampf(_omega * 0.25, -0.45, 0.45) + sin(_time * 1.1) * 0.06 * idle
 	pitch += _ap.pitch
 	roll += _ap.roll
 	pos += _ap.body
