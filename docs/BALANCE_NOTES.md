@@ -77,7 +77,7 @@ sets it explicitly so the editor shows it.
   its button, only on units with the tag. Its extra effect is the ambush bonus: double damage on the first
   attack after unburrowing. The sim reads that from the ability's effects once combat lands (M3).
 - **Air**: there are no flying units in v0, so nothing has `movement: "air"` yet. The ranged units
-  (Spitter, Fire Spitter, Weaver, Widow) and the Matriarch already have `attack.targets: ["ground","air"]`,
+  (Spitter, Fire Spitter, Weaver, Widow) and the Matriarch already have `attack.can_target_air: true`,
   so both factions have anti-air ready for Bees. Melee units stay ground only.
 
 - **Neutral map tunnels** (`neutral_burrow_entrance`, added for Agent E's skirmish map): faction `neutral`,
@@ -108,7 +108,10 @@ sets it explicitly so the editor shows it.
   is added for each level above 1 (e.g. `amount: 90, amount_per_level: 55`).
 
 ## Fields beyond the architecture sketch (agreed with Agent A, in schema/)
-- `attack.targets` (`ground`/`air`; omitted means ground only): Bees are air, and Web Snare grounds flyers.
+- `attack.can_target_ground` / `attack.can_target_air` (defaults true / false): Bees are air, and Web Snare
+  grounds flyers. The older `attack.targets` list still loads but is deprecated.
+- `attack.kind`, `windup`, `projectile_speed`, `homing`, `splash_radius`, `min_range`, `damage_type`,
+  `bonus_vs`, and `armor_type` on units/buildings/heroes: see "Attack types" below and docs/COMBAT.md.
 - `unit.gather {resources?, amount, time}` on workers. Our 5 per 2.0 s is deliberate; the sim's 1.0 s is
   only a fallback for when `gather` is missing.
 - ability `max_level`, `target` (`unit`|`point`|`self`), `target_filter`, `trigger` (`on_attack`), `toggle`.
@@ -183,9 +186,63 @@ Heroes: Queen Ant has 650 hp and 14.1 DPS at L1 and 1280 hp and 30 DPS at L10. M
   heal, and an army-wide frenzy ult. Her aura gives +1/2/3 armor. Matriarch: root that also grounds flyers
   (a counter to Bees), poison plus slow, delayed summon, and a zone ult. Her aura gives +10/15/20% damage.
 
+## Attack types (combat v1, Agent J)
+Every unit now has `attack.kind` (`melee` or `ranged`), a `windup`, a `damage_type`, and an `armor_type`.
+Ranged attacks fire projectiles that travel (`projectile_speed`) and can miss. See docs/COMBAT.md for the
+exact rules. Numbers come from `godot --headless --path client -s res://sim/tests/balance_report.gd`,
+and `sim/tests/test_balance.gd` keeps loose limits on them.
+
+**Damage table** (`data/combat/damage_table.json`, percent of `dmg` before armor points):
+
+| damage \ armor | light | medium | armored | hero | structure |
+|---|---|---|---|---|---|
+| pierce (stingers, darts) | 125 | 100 | **60** | 90 | 50 |
+| chitin (crushing jaws, horns) | 90 | 100 | 125 | 100 | 125 |
+| acid (spit) | 100 | 100 | 110 | 90 | **150** |
+| poison (venom) | 125 | 110 | 75 | 100 | 25 |
+| bite (plain jaws) | 100 | 110 | 85 | 100 | 70 |
+
+The table is kept narrow (25-150%) so types shape matchups without hard counters. Pierce is weak against
+armored beetles, acid is the anti-building spit, poison melts light units and does almost nothing to
+buildings, chitin is the heavy-hitter type that capitals and Majors use, and bite is the all-rounder.
+
+**Who is what:**
+
+| unit | kind | damage | armor type | windup | notes |
+|---|---|---|---|---|---|
+| Worker, Spiderling, Broodling, Hatchling | melee | bite | light | 0.3 | |
+| Soldier, Trapdoor | melee | bite | medium | 0.35 / 0.4 | Trapdoor `bonus_vs {ranged: 125}`: it ambushes backlines |
+| Runner | melee | bite | light | 0.3 | raider, fragile |
+| Major | melee | chitin | armored | 0.5 | |
+| Rhino Beetle, Giant Tarantula | melee | chitin | armored | 0.8 / 0.7 | cleave `splash_radius` 1.5 / 1.25 |
+| Spitter | ranged, ballistic | acid | light | 0.4 | speed 9, splash 0.6: lobbed, can be sidestepped |
+| Fire Spitter (Red) | ranged, ballistic | acid | light | 0.35 | speed 10, splash 1.0: wider splash makes up for the shorter range |
+| Weaver | ranged, homing | pierce | light | 0.4 | speed 14: reliable, poor vs armored |
+| Widow | ranged, homing | poison | medium | 0.5 | speed 11 |
+| Queen Ant (hero) | melee | bite | hero | 0.4 | |
+| Matriarch (hero) | ranged, homing | poison | hero | 0.45 | speed 12 |
+
+`dmg`, `range` and `cooldown` did not change, so the Snapshot DPS column still holds (the cooldown runs
+from one attack start to the next, so a windup doesn't lower DPS). Air targeting moved from
+`targets` to `can_target_air` with the same values. Nothing has `min_range` yet. It is there for a future
+artillery unit.
+
+**Equal-budget duels** (600 resources a side, pure armies on open ground, from the report):
+- Capitals beat every T1/T2 army for the same money with 57-94% of their HP left, and the Tarantula
+  beats the Beetle. That matches "a capital beats about 4 T1 units", but the margins are big. Cleave is
+  part of it, so it is the first thing to reduce if capitals feel oppressive.
+- The Major beats every T1 army. Soldier and Spitter trade evenly: the Spitter wins with 6% HP left.
+- The Weaver loses every pure-army duel. That is expected for a backline unit whose value is Web Shot
+  (not simulated yet) and a frontline in front of it. Revisit after abilities land, and buff it if it still
+  loses alongside Soldiers/Trapdoors.
+- Ranged support decides even melee fights (sim test `test_ranged_support_wins_an_even_melee_fight`).
+
 ## Open questions
 - Hard supply maximum (WC3 100, SC2 200) is a sim/match setting, not data. 100 is my suggestion.
 - A third resource per faction (Silk for spiders, Nectar for bees) is out of v0 scope.
 - `ant_broodling` and `spider_hatchling` are summon-only, are tagged `summoned`, and have zero cost.
   Neutral creeps will reuse the unit data later.
-- There are no damage/armor types yet (pierce vs normal, etc.). The `armored` and `siege` tags are there so they can be added later.
+- Capitals win every equal-budget duel (see "Attack types"). Watch whether they need a longer gate or
+  less cleave once kiting and abilities are in.
+- There are no Bees in data yet; when they land they are the first air units and the first real test of
+  `can_target_air` and the pierce row.

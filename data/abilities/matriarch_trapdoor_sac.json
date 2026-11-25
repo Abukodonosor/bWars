@@ -1,0 +1,24 @@
+{
+  "id": "matriarch_trapdoor_sac",
+  "name": "Trapdoor Sac",
+  "description": "Unlocked at level 3: an egg sac that hatches a Trapdoor Spider ready to ambush.",
+  "kind": "target",
+  "target": "point",
+  "range": 4.0,
+  "cast_time": 0.5,
+  "cooldown": 30,
+  "mana": 80,
+  "cost": {
+    "food": 40,
+    "minerals": 20
+  },
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "spawn_eggs",
+      "unit": "spider_trapdoor",
+      "count": 1,
+      "delay": 8
+    }
+  ]
+}

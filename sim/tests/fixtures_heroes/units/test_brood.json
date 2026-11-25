@@ -1,0 +1,5 @@
+{
+  "id": "test_brood", "faction": "ants", "hp": 50, "armor": 0, "speed": 3.0,
+  "cost": {}, "build_time": 0, "supply": 0, "xp": 5,
+  "attack": { "dmg": 5, "range": 0.5, "cooldown": 1.0 }, "tags": ["summoned"]
+}

@@ -5,14 +5,17 @@
   "tier": 1,
   "hp": 360,
   "armor": 2,
+  "armor_type": "medium",
   "speed": 2.8,
   "attack": {
+    "kind": "melee",
     "dmg": 13,
     "range": 0.9,
     "cooldown": 1.2,
-    "targets": [
-      "ground"
-    ]
+    "windup": 0.35,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
   },
   "tags": [
     "ground",
@@ -24,5 +27,7 @@
   },
   "build_time": 0,
   "supply": 1,
-  "abilities": []
+  "abilities": [
+    "ant_soldier_charge"
+  ]
 }

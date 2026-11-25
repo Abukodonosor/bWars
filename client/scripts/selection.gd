@@ -187,7 +187,7 @@ func _replace_ids(new_ids: Array[int]) -> void:
 	changed.emit()
 
 
-## Distinct types in the selection: units before buildings, then by type id,
+## Distinct types in the selection: heroes, other units, then buildings, each by type id,
 ## so the order is stable no matter how the selection was built.
 func subgroup_types() -> Array[String]:
 	var units: Array[String] = []
@@ -201,7 +201,10 @@ func subgroup_types() -> Array[String]:
 			bucket.append(e.type_id)
 	units.sort()
 	others.sort()
-	return units + others
+	# Heroes lead (WC3): their abilities are on Q W E R right after selecting.
+	var heroes: Array[String] = units.filter(func(t: String) -> bool: return world.data.heroes.has(t))
+	var rest: Array[String] = units.filter(func(t: String) -> bool: return not world.data.heroes.has(t))
+	return heroes + rest + others
 
 
 func active_type() -> String:

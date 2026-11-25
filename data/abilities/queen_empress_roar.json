@@ -1,0 +1,24 @@
+{
+  "id": "queen_empress_roar",
+  "name": "Empress Roar",
+  "description": "Empress of the Colony: a deafening roar that damages and stuns every enemy around her.",
+  "kind": "target",
+  "target": "self",
+  "radius": 7.0,
+  "cast_time": 0.3,
+  "cooldown": 40,
+  "mana": 110,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 80,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 1.5,
+      "affects": "enemy"
+    }
+  ]
+}

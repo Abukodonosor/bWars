@@ -4,11 +4,13 @@
 ## entities (architecture rule: the client reads state and sends Commands).
 ##
 ## Launch options (the editor's "Play from here" uses the same flags):
-##   godot --path client -- --map=<map.json> --you=<faction> --ai=<faction>
-##         [--focus=x,y] [--sandbox] [--seed=N] [--no-ai]
-## Player 0 is you, player 1 the AI. Without --map the game opens
-## maps/twin_hollows.json in sandbox mode, or the built-in demo base if no map
-## is found (--demo forces it).
+##   godot --path client res://scenes/main.tscn -- --map=<map.json> --you=<faction|species>
+##         --ai=<faction|species> [--focus=x,y] [--sandbox] [--seed=N] [--no-ai] [--smartcast]
+## A species id (red_ants, yellow_ants) picks its faction plus that species'
+## buildings. Player 0 is you, player 1 the AI. The start menu
+## (scenes/start_menu.tscn, the project's main scene) fills `launch_args`.
+## Without --map the game opens maps/twin_hollows.json in sandbox mode, or the
+## built-in demo base if no map is found (--demo forces it).
 extends Node3D
 
 const DataLoader = preload("res://sim/data_loader.gd")
@@ -24,8 +26,11 @@ const Placement = preload("res://scripts/placement.gd")
 const PlacementGhost = preload("res://scripts/placement_ghost.gd")
 const OrderLines = preload("res://scripts/order_lines.gd")
 const CombatFx = preload("res://scripts/combat_fx.gd")
+const AbilityInput = preload("res://scripts/ability_input.gd")
+const AbilityOrders = preload("res://scripts/ability_orders.gd")
 const MapData = preload("res://sim/map_data.gd")
 const MapSetup = preload("res://sim/map_setup.gd")
+const Settings = preload("res://scripts/settings.gd")
 const MinimapTerrain = preload("res://editor/map/minimap.gd")
 # Map rendering, sandbox setup and the placeholder AI come from the editor
 # (Agent E) so the editor's playtest and the game stay identical. The AI is
@@ -53,19 +58,35 @@ const GROUP_DOUBLE_TAP := 0.35
 static var force_demo := false
 ## Tests set this instead of real command-line flags (same syntax).
 static var test_args: PackedStringArray = []
+## The start menu's choices (same syntax); used when there are no test args.
+static var launch_args: PackedStringArray = []
+const MENU_SCENE := "res://scenes/start_menu.tscn"
+## Screen-space slack (px) around a unit's silhouette for clicks.
+const PICK_SLACK_PX := 6.0
+const MOVE_COLOR := Color("4dff5e")
+const ATTACK_COLOR := Color("ff4a3a")
 
 var world: World
 var selection: Selection
 ## Parsed launch options; see the header.
 var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": false,
-	"seed": MATCH_SEED, "no-ai": false, "demo": false}
+	"seed": MATCH_SEED, "no-ai": false, "demo": false, "smartcast": false}
 ## The loaded map, or null in demo mode.
 var map: MapData
 var ai: SkirmishAI
 var terrain: Node3D
 ## "" or the command card action waiting for a target click
-## ("move", "attack", "gather").
+## ("move", "attack", "gather", "mutate").
 var targeting := ""
+## Mutation id picked on the card while targeting == "mutate".
+var targeting_arg := ""
+## Rally points: own building id -> {"at": Vector3, "target": entity id or -1}.
+## Kept in the client and sent as ordinary Commands when a unit appears: a
+## rally on a resource node puts new workers straight to work (SC2).
+var rally := {}
+## Units that were selected when they walked into a building to mutate; the
+## unit that comes out is selected again unless the player moved on.
+var _reselect_on_exit := {}
 ## Building type being placed with the ghost, or "".
 var placing := ""
 ## Species per player ("" = base faction); picks species-only buildings.
@@ -73,7 +94,11 @@ var species: Array[String] = ["", ""]
 
 var _accumulator := 0.0
 var _drag_start := Vector2.ZERO
+## Ground point under the box's start corner: the camera may edge-scroll
+## while the box is dragged, and the corner stays on the same spot.
+var _drag_start_ground: Variant = null
 var _dragging := false
+var _settings: RefCounted
 var _last_group_key := 0
 var _last_group_time := -1.0
 var _data_source := ""
@@ -84,6 +109,8 @@ var _data_source := ""
 var ghost: Node3D
 var order_lines: MeshInstance3D
 var combat_fx: Node3D
+## Ability targeting, floating text and egg visuals (ability_input.gd).
+var ability_input: AbilityInput
 ## Local player's match stats for the end screen.
 var stats := {"killed": 0, "lost": 0, "razed": 0}
 
@@ -91,7 +118,7 @@ var stats := {"killed": 0, "lost": 0, "razed": 0}
 func _ready() -> void:
 	_parse_args()
 	var data := _load_data()
-	var start_focus := Vector3(BASES[LOCAL_PLAYER].x, 0, BASES[LOCAL_PLAYER].y + 3)
+	var start_focus := Vector3(BASES[LOCAL_PLAYER].x, 0, BASES[LOCAL_PLAYER].y)
 	var map_path := _map_path()
 	var map_error := ""
 	if not map_path.is_empty():
@@ -114,15 +141,35 @@ func _ready() -> void:
 	combat_fx.world = world
 	combat_fx.views = views
 	add_child(combat_fx)
-	camera_rig.focus(start_focus)
+	_setup_abilities()
+	_settings = Settings.load_settings()
+	camera_rig.apply_settings(_settings)
 	hud.setup(world, LOCAL_PLAYER, views, camera_rig)
+	# Focus lands in the middle of the ground left visible between the HUD bars.
+	camera_rig.focus_anchor = Vector2(0.5, hud.free_view_center_y())
+	camera_rig.focus(start_focus)
 	if map != null:
 		hud.minimap.terrain = ImageTexture.create_from_image(MinimapTerrain.terrain_image(map))
 	hud.command_card.species = species[LOCAL_PLAYER]
 	hud.action_pressed.connect(_on_card_action)
+	hud.command_card.denied.connect(hud.show_error)
+	hud.end_screen.main_menu.connect(_back_to_menu)
+	hud.end_screen.keep_watching.connect(_update_mouse_mode)
+	_update_mouse_mode()
 	hud.tile_clicked.connect(_on_tile_clicked)
 	hud.minimap_ground_clicked.connect(_on_minimap_clicked)
 	hud.minimap_focus_requested.connect(func(p: Vector3) -> void: camera_rig.focus(p))
+	hud.ability_bar.cast_pressed.connect(_on_ability_pressed)
+	hud.ability_bar.learn_pressed.connect(func(ab: String) -> void:
+		_issue(AbilityOrders.learn(world, LOCAL_PLAYER, hud.ability_bar.shown_unit(), ab)))
+	hud.ability_bar.autocast_pressed.connect(func(ab: String) -> void:
+		_issue(AbilityOrders.toggle_autocast(world, LOCAL_PLAYER, selection.active_ids(), ab)))
+	hud.hero_panel.hero_selected.connect(_select_hero)
+	hud.hero_panel.revive_requested.connect(func(t: String) -> void:
+		var cmds := AbilityOrders.revive(world, LOCAL_PLAYER, t)
+		if cmds.is_empty():
+			hud.show_message("Build an altar to revive your hero")
+		_issue(cmds))
 	if not map_error.is_empty():
 		hud.show_message("Map failed, playing the demo base: %s" % map_error, 8.0)
 	elif map != null:
@@ -134,7 +181,9 @@ func _ready() -> void:
 
 
 func _parse_args() -> void:
-	for a in (test_args if not test_args.is_empty() else OS.get_cmdline_user_args()):
+	var args := test_args if not test_args.is_empty() else (
+		launch_args if not launch_args.is_empty() else OS.get_cmdline_user_args())
+	for a in args:
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		var k := kv[0]
 		if not opts.has(k):
@@ -172,6 +221,10 @@ func _setup_map_match(data: GameData, path: String) -> String:
 		return err
 	var factions := {LOCAL_PLAYER: str(opts["you"]), AI_PLAYER: str(opts["ai"])}
 	for p: int in factions:
+		# A species pick (red_ants) plays its faction with the species' buildings.
+		if data.species.has(factions[p]):
+			species[p] = factions[p]
+			factions[p] = str(data.species[factions[p]])
 		if not data.factions.has(factions[p]):
 			map = null
 			return "unknown faction '%s'" % factions[p]
@@ -227,7 +280,7 @@ func _map_focus() -> Vector3:
 	var parts := str(opts["focus"]).split(",")
 	if parts.size() == 2:
 		p = Vector2(parts[0].to_float(), parts[1].to_float())
-	return Vector3(p.x, 0, p.y + 3)
+	return Vector3(p.x, 0, p.y)
 
 
 func _setup_demo_world(data: GameData) -> void:
@@ -254,6 +307,13 @@ func _process(delta: float) -> void:
 	if steps == 5:
 		_accumulator = 0.0
 	selection.prune()
+	# Letters are unit commands (A attack, S stop) while units are selected;
+	# otherwise WASD pans like the arrows.
+	camera_rig.letter_keys_pan = not selection.is_commandable()
+	camera_rig.selection_dragging = _dragging
+	if _dragging:
+		# The camera can scroll under a held box; keep its start corner pinned.
+		_update_drag_rect(get_viewport().get_mouse_position())
 	views.sync(_accumulator / TICK_SECONDS, selection.ids)
 	order_lines.selected = selection.ids
 	if not placing.is_empty():
@@ -322,6 +382,8 @@ func _step_sim() -> void:
 		ai.think()
 	world.step()
 	combat_fx.on_events(world.events)
+	for note in ability_input.on_events(world.events):
+		hud.show_message(note, 4.0)
 	for ev in world.events:
 		match ev["type"]:
 			"died":
@@ -336,21 +398,33 @@ func _step_sim() -> void:
 				s["time"] = world.tick / World.TICK_RATE
 				hud.message_label.visible = false
 				hud.end_screen.show_result(result, s)
+				_update_mouse_mode()
 			"rejected":
 				if ev.get("player", LOCAL_PLAYER) == LOCAL_PLAYER:
-					hud.show_message(String(ev["reason"]).capitalize())
+					hud.show_error(String(ev["reason"]).capitalize())
 			"construction_finished":
 				if ev["player"] == LOCAL_PLAYER:
 					hud.show_message("%s complete" % world.data.buildings[ev["building"]].name)
 			"trained":
 				if ev["player"] == LOCAL_PLAYER:
 					hud.show_message("%s ready" % world.data.units[ev["unit"]].name, 2.0)
+					if rally.has(ev["building"]):
+						_send_to_rally(ev["id"], rally[ev["building"]])
+			"mutation_started":
+				if selection.has(ev["id"]):
+					_reselect_on_exit[ev["id"]] = true
 			"mutated":
 				selection.replace_id(ev["from_id"], ev["to_id"])
+				if _reselect_on_exit.has(ev["from_id"]):
+					_reselect_on_exit.erase(ev["from_id"])
+					if selection.ids.is_empty():
+						selection.click(world.get_entity(ev["to_id"]), false)
 				hud.set_groups(selection.groups)
 				var m: GameData.MutationDef = world.data.mutations[ev["mutation"]]
 				if world.get_entity(ev["to_id"]).owner == LOCAL_PLAYER:
 					hud.show_message("%s ready" % world.data.units[m.to_unit].name)
+			"hero_level_up", "hero_revived":
+				hud.hero_panel.flash_hero(ev["id"])
 
 
 # --- World input ---
@@ -363,19 +437,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if not placing.is_empty():
 				_place_building(mb.position, mb.shift_pressed)
+			elif ability_input.is_active():
+				_resolve_ability(_entity_at(mb.position), camera_rig.screen_to_ground(mb.position), mb.shift_pressed)
 			elif not targeting.is_empty():
 				_resolve_target(_entity_at(mb.position), camera_rig.screen_to_ground(mb.position), mb.shift_pressed)
 			elif mb.double_click:
 				selection.select_same_type(_entity_at(mb.position), _on_screen_entities(), mb.shift_pressed)
 			else:
 				_drag_start = mb.position
+				_drag_start_ground = camera_rig.screen_to_ground(mb.position)
 				_dragging = true
 			get_viewport().set_input_as_handled()
 		elif mb.button_index == MOUSE_BUTTON_RIGHT:
-			if not targeting.is_empty() or not placing.is_empty():
+			if not targeting.is_empty() or not placing.is_empty() or ability_input.is_active():
 				_cancel_targeting()
 			else:
-				_smart_command(_entity_at(mb.position), camera_rig.screen_to_ground(mb.position), mb.shift_pressed)
+				_right_click(mb.position, mb.shift_pressed)
 			get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if _handle_key(event as InputEventKey):
@@ -387,12 +464,26 @@ func _input(event: InputEvent) -> void:
 	if not _dragging:
 		return
 	if event is InputEventMouseMotion:
-		var rect := Rect2(_drag_start, event.position - _drag_start).abs()
-		hud.set_drag_rect(rect, rect.size.length() > DRAG_THRESHOLD)
+		_update_drag_rect(event.position)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		_dragging = false
+		_drag_start = _drag_start_screen()
 		hud.set_drag_rect(Rect2(), false)
 		_finish_left_click(event.position, event.shift_pressed, event.ctrl_pressed)
+
+
+## Where the box's start corner is on screen now (it moves if the camera did).
+func _drag_start_screen() -> Vector2:
+	var cam: Camera3D = camera_rig.camera
+	if _drag_start_ground == null or cam.is_position_behind(_drag_start_ground):
+		return _drag_start
+	return cam.unproject_position(_drag_start_ground)
+
+
+func _update_drag_rect(pointer: Vector2) -> void:
+	var start := _drag_start_screen()
+	var rect := Rect2(start, pointer - start).abs()
+	hud.set_drag_rect(rect, rect.size.length() > DRAG_THRESHOLD)
 
 
 func _finish_left_click(release_pos: Vector2, shift: bool, ctrl: bool) -> void:
@@ -412,15 +503,28 @@ func _handle_key(k: InputEventKey) -> bool:
 	if code >= KEY_1 and code <= KEY_9:
 		_group_key(code - KEY_0, k.ctrl_pressed, k.shift_pressed)
 		return true
-	if code == KEY_ESCAPE and (not targeting.is_empty() or not placing.is_empty()):
+	if code == KEY_ESCAPE and (not targeting.is_empty() or not placing.is_empty() or ability_input.is_active()):
 		_cancel_targeting()
+		return true
+	if code == KEY_F1:
+		_select_hero(hud.hero_panel.first_hero_id(), _last_group_key == -1 and \
+			Time.get_ticks_msec() / 1000.0 - _last_group_time < GROUP_DOUBLE_TAP)
+		_last_group_key = -1
+		_last_group_time = Time.get_ticks_msec() / 1000.0
+		return true
+	if selection.is_commandable() and hud.ability_bar.handle_hotkey(k.keycode, k.ctrl_pressed):
 		return true
 	if code == KEY_TAB:
 		selection.cycle_subgroup(k.shift_pressed)
 		return true
+	# F10 belongs to the graphics FPS overlay.
+	if code == KEY_ESCAPE and k.shift_pressed:
+		_back_to_menu()
+		return true
 	if selection.is_commandable():
 		return hud.command_card.handle_hotkey(k.keycode)
-	return false
+	# Buildings selected: their card (train buttons) answers hotkeys too.
+	return hud.command_card.handle_hotkey(k.keycode) if not selection.ids.is_empty() else false
 
 
 func _group_key(n: int, ctrl: bool, shift: bool) -> void:
@@ -449,21 +553,68 @@ func _focus_on_selection() -> void:
 
 # --- Orders ---
 
+func _right_click(screen_pos: Vector2, shift: bool) -> void:
+	var target := _entity_at(screen_pos)
+	var ground: Variant = camera_rig.screen_to_ground(screen_pos)
+	if target != null and ground != null:
+		# Mark the target itself, not the ground behind its silhouette.
+		ground = _ground_under(target)
+	_smart_command(target, ground, shift)
+
+
 func _smart_command(target: Entity, ground: Variant, shift := false) -> void:
-	if ground == null or not selection.is_commandable():
+	if ground == null:
+		return
+	if not selection.is_commandable():
+		_set_rally(ground, target)
 		return
 	_issue(Orders.smart(world, LOCAL_PLAYER, selection.ids, target, _fp3(ground), shift), ground)
+
+
+## Right-click with only own buildings selected: new units go there.
+func _set_rally(at: Vector3, target: Entity = null) -> void:
+	var set_any := false
+	for id in selection.ids:
+		var e := world.get_entity(id)
+		if e != null and e.kind == Entity.Kind.BUILDING and e.owner == LOCAL_PLAYER:
+			rally[id] = {"at": at, "target": target.id if target != null else -1}
+			set_any = true
+	if set_any:
+		_spawn_order_marker(at, Color("ffcf5a"))
+		var on_node := target != null and target.kind == Entity.Kind.RESOURCE
+		hud.show_message("Rally point set%s" % (": new workers gather there" if on_node else ""), 1.5)
+
+
+func _send_to_rally(unit_id: int, r: Dictionary) -> void:
+	var ids: Array[int] = [unit_id]
+	var node := world.get_entity(int(r["target"]))
+	var cmds := Orders.gather(world, LOCAL_PLAYER, ids, node) if node != null else [] as Array[Command]
+	if cmds.is_empty():
+		cmds = Orders.move(world, LOCAL_PLAYER, ids, _fp3(r["at"]))
+	for c in cmds:
+		world.issue(c)
+
+
+func _ground_under(e: Entity) -> Vector3:
+	var p: Variant = views.interpolated_position(e.id)
+	return p if p != null else EntityViews.to_3d(e.position)
 
 
 func _on_card_action(action: String, arg: String) -> void:
 	match action:
 		"stop":
 			_issue(Orders.stop(world, LOCAL_PLAYER, selection.ids))
+		"hold":
+			_issue(Orders.hold(world, LOCAL_PLAYER, selection.ids))
 		"mutate":
-			var cmds := Orders.mutate(world, LOCAL_PLAYER, selection.active_ids(), arg, Input.is_key_pressed(KEY_SHIFT))
-			if cmds.is_empty():
-				hud.show_message("No finished building for that mutation")
-			_issue(cmds)
+			# WC3 style: pick the mutation, then click the building to enter.
+			_cancel_targeting()
+			targeting = "mutate"
+			targeting_arg = arg
+			var m: GameData.MutationDef = world.data.mutations[arg]
+			hud.set_targeting("Mutate into %s: left-click your %s   (right-click or Esc cancels)" % [
+				world.data.units[m.to_unit].name, world.data.buildings[m.building].name])
+			Input.set_default_cursor_shape(Input.CURSOR_CROSS)
 		"train":
 			_issue(Orders.train(world, LOCAL_PLAYER, selection.active_ids(), arg))
 		"burrow", "unburrow":
@@ -474,12 +625,12 @@ func _on_card_action(action: String, arg: String) -> void:
 			var def: GameData.BuildingDef = world.data.buildings[arg]
 			ghost.show_for(arg, Fixed.to_float(def.radius))
 			hud.set_targeting("Place %s: left-click   (Shift keeps placing, right-click or Esc cancels)" % def.name)
-		"move", "gather", "attack":
+		"move", "gather", "attack", "patrol":
 			_cancel_targeting()
 			targeting = action
-			var what := "resource node" if action == "gather" else "point"
+			var what: String = {"gather": "resource node", "attack": "enemy or point"}.get(action, "point")
 			hud.set_targeting("%s: left-click a %s   (Shift queues, right-click or Esc cancels)" % [
-				"Attack-move" if action == "attack" else action.capitalize(), what])
+				"Attack" if action == "attack" else action.capitalize(), what])
 			Input.set_default_cursor_shape(Input.CURSOR_CROSS)
 
 
@@ -490,14 +641,32 @@ func _resolve_target(target: Entity, ground: Variant, shift := false) -> void:
 		"move":
 			_issue(Orders.move(world, LOCAL_PLAYER, selection.ids, _fp3(ground), shift), ground)
 		"attack":
-			_issue(Orders.attack_move(world, LOCAL_PLAYER, selection.ids, _fp3(ground), shift), ground)
+			var hit := Orders.attack(world, LOCAL_PLAYER, selection.ids, target, shift)
+			if not hit.is_empty():
+				_issue(hit, _ground_under(target))
+			else:
+				_issue(Orders.attack_move(world, LOCAL_PLAYER, selection.ids, _fp3(ground), shift), ground)
+		"patrol":
+			_issue(Orders.patrol(world, LOCAL_PLAYER, selection.ids, _fp3(ground), shift), ground)
 		"gather":
 			var cmds := Orders.gather(world, LOCAL_PLAYER, selection.ids, target, shift)
 			if cmds.is_empty():
 				# WC3 keeps the cursor armed after an invalid target.
-				hud.show_message("Must target a resource node")
+				hud.show_error("Must target a resource node")
 				return
-			_issue(cmds, ground)
+			_issue(cmds, _ground_under(target))
+		"mutate":
+			var m: GameData.MutationDef = world.data.mutations[targeting_arg]
+			var cmds := Orders.mutate_at(world, LOCAL_PLAYER, selection.active_ids(), targeting_arg, target, shift)
+			if cmds.is_empty():
+				hud.show_error("Must target your finished %s" % world.data.buildings[m.building].name)
+				return
+			var why: String = hud.command_card.shortfall_text(m.cost)
+			if not why.is_empty():
+				# The sim would refuse at the door; say so now, in red.
+				hud.show_error(why)
+				return
+			_issue(cmds, _ground_under(target))
 	# SC2: holding shift keeps the targeting cursor for the next waypoint.
 	if not shift:
 		_cancel_targeting()
@@ -509,12 +678,12 @@ func _place_building(screen_pos: Vector2, shift: bool) -> void:
 		return
 	var reason := Placement.check(world, LOCAL_PLAYER, placing, ground)
 	if not reason.is_empty():
-		hud.show_message("Can't build there: %s" % reason)
+		hud.show_error("Can't build there: %s" % reason)
 		return
 	var site: Vector3 = Placement.snap(ground)
 	var cmds := Orders.build(world, LOCAL_PLAYER, selection.active_ids(), placing, Placement.to_fixed(site), shift)
 	if cmds.is_empty():
-		hud.show_message("No selected worker can build that")
+		hud.show_error("No selected worker can build that")
 		return
 	_issue(cmds, site)
 	if not shift:
@@ -534,7 +703,10 @@ func _update_ghost(screen_pos: Vector2) -> void:
 
 func _cancel_targeting() -> void:
 	targeting = ""
+	targeting_arg = ""
 	placing = ""
+	if ability_input != null:
+		ability_input.cancel()
 	if ghost != null:
 		ghost.hide_ghost()
 	hud.set_targeting("")
@@ -545,28 +717,115 @@ func _issue(cmds: Array[Command], ground: Variant = null) -> void:
 	for c in cmds:
 		world.issue(c)
 	if not cmds.is_empty() and ground != null:
-		_spawn_order_marker(ground)
+		var hostile := cmds.any(func(c: Command) -> bool:
+			return c.type == Command.Type.ATTACK or c.type == Command.Type.ATTACK_MOVE)
+		_spawn_order_marker(ground, ATTACK_COLOR if hostile else MOVE_COLOR)
 
 
-## Short green pulse where an order was given, as in WC3/SC2.
-func _spawn_order_marker(at: Vector3) -> void:
+## Brief expanding ring where an order was given (WC3/SC2 click feedback):
+## green for move/gather/build, red for attack. Drawn over the terrain so a
+## hill never hides it.
+func _spawn_order_marker(at: Vector3, color: Color = MOVE_COLOR) -> void:
 	var marker := MeshInstance3D.new()
+	marker.name = "OrderMarker"
+	# Sibling names must be unique, so later rings get auto names: tag them.
+	marker.add_to_group(&"order_markers")
 	var torus := TorusMesh.new()
-	torus.inner_radius = 0.45
-	torus.outer_radius = 0.6
+	torus.inner_radius = 0.5
+	torus.outer_radius = 0.62
 	marker.mesh = torus
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("4dff5e")
+	mat.albedo_color = color
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.no_depth_test = true
 	marker.material_override = mat
-	marker.position = at + Vector3(0, 0.05, 0)
-	marker.scale = Vector3(1.4, 0.1, 1.4)
+	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	marker.set_meta("color", color)
+	marker.position = at + Vector3(0, 0.08, 0)
+	marker.scale = Vector3(0.4, 0.15, 0.4)
 	add_child(marker)
 	var tw := create_tween().set_parallel()
-	tw.tween_property(marker, "scale", Vector3(0.3, 0.1, 0.3), 0.45)
-	tw.tween_property(mat, "albedo_color:a", 0.0, 0.45)
+	tw.tween_property(marker, "scale", Vector3(1.8, 0.15, 1.8), 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.5).set_ease(Tween.EASE_IN)
 	tw.chain().tween_callback(marker.queue_free)
+
+
+# --- Abilities and heroes ---
+
+func _setup_abilities() -> void:
+	ability_input = AbilityInput.new()
+	ability_input.name = "AbilityInput"
+	ability_input.world = world
+	ability_input.views = views
+	ability_input.local_player = LOCAL_PLAYER
+	ability_input.smart_cast = bool(opts["smartcast"])
+	ability_input.pick_entity = _entity_at
+	ability_input.pick_ground = func(p: Vector2) -> Variant: return camera_rig.screen_to_ground(p)
+	add_child(ability_input)
+
+
+## Bar slot or hotkey: no-target abilities and toggles go out at once, the
+## rest arm targeting (or cast at the cursor with --smartcast).
+func _on_ability_pressed(ability_id: String) -> void:
+	_cancel_targeting()
+	var res := ability_input.begin(ability_id, selection.active_ids(), get_viewport().get_mouse_position())
+	_issue(res["commands"])
+	if not str(res["hint"]).is_empty():
+		hud.set_targeting(res["hint"])
+		Input.set_default_cursor_shape(Input.CURSOR_CROSS)
+
+
+func _resolve_ability(target: Entity, ground: Variant, shift: bool) -> void:
+	var cmds := ability_input.resolve(target, ground, shift)
+	if cmds.is_empty():
+		hud.show_message("Invalid target")
+		return
+	_issue(cmds, ground)
+	if not ability_input.is_active():
+		_cancel_targeting()
+
+
+func _select_hero(id: int, focus: bool) -> void:
+	var e := world.get_entity(id)
+	if e == null:
+		return
+	selection.click(e, false)
+	if focus:
+		_focus_on_selection()
+
+
+func _back_to_menu() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if ResourceLoader.exists(MENU_SCENE):
+		get_tree().change_scene_to_file(MENU_SCENE)
+
+
+## The pointer stays inside the window while a match is being played (edge
+## scrolling then works the same windowed or fullscreen, and a second
+## monitor cannot steal the cursor). Released when the window loses focus
+## (alt-tab), on the end screen, in the menu, or if the setting is off.
+func _update_mouse_mode() -> void:
+	if not is_inside_tree():
+		return
+	Input.mouse_mode = mouse_mode_for(_settings != null and _settings.confine_mouse,
+		DisplayServer.window_is_focused(), hud.end_screen.visible, get_tree().paused)
+
+
+static func mouse_mode_for(confine: bool, focused: bool, end_screen: bool, paused: bool) -> Input.MouseMode:
+	if confine and focused and not end_screen and not paused:
+		return Input.MOUSE_MODE_CONFINED
+	return Input.MOUSE_MODE_VISIBLE
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_WM_WINDOW_FOCUS_IN, \
+				NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_PAUSED, NOTIFICATION_UNPAUSED:
+			if hud != null:
+				_update_mouse_mode()
+		NOTIFICATION_EXIT_TREE:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 # --- HUD callbacks ---
@@ -583,7 +842,9 @@ func _on_tile_clicked(id: int, shift: bool) -> void:
 
 func _on_minimap_clicked(at: Vector3, button: int) -> void:
 	if button == MOUSE_BUTTON_LEFT:
-		if targeting.is_empty():
+		if ability_input.is_active():
+			_resolve_ability(_entity_at_world(Vector2(at.x, at.z), 1.5), at, Input.is_key_pressed(KEY_SHIFT))
+		elif targeting.is_empty():
 			camera_rig.focus(at)
 		else:
 			_resolve_target(_entity_at_world(Vector2(at.x, at.z), 1.5), at, Input.is_key_pressed(KEY_SHIFT))
@@ -593,11 +854,38 @@ func _on_minimap_clicked(at: Vector3, button: int) -> void:
 
 # --- Picking ---
 
+## Entity drawn under the cursor. Picks in screen space against each
+## entity's silhouette (its footprint plus model height), because the camera
+## is angled: a click on a tall building's roof or a unit's back hits the
+## ground well behind it. Units win over buildings they stand in front of.
 func _entity_at(screen_pos: Vector2) -> Entity:
-	var ground: Variant = camera_rig.screen_to_ground(screen_pos)
-	if ground == null:
-		return null
-	return _entity_at_world(Vector2(ground.x, ground.z), 0.6)
+	var cam: Camera3D = camera_rig.camera
+	# Things far off screen project to huge, meaningless coordinates near the
+	# camera plane; only consider what is (nearly) in view.
+	var view := get_viewport().get_visible_rect().grow(200.0)
+	var best: Entity = null
+	var best_score := INF
+	for e in world.entities():
+		if e.hidden:
+			continue
+		var pos: Variant = views.interpolated_position(e.id)
+		if pos == null or cam.is_position_behind(pos) or not view.has_point(cam.unproject_position(pos)):
+			continue
+		var r: float = Fixed.to_float(e.radius)
+		var top: Variant = views.bar_anchor(e.id)
+		var h: float = clampf((top.y - pos.y) * 0.8 if top != null else r, 0.2, 12.0)
+		var base_px := cam.unproject_position(pos)
+		var top_px := cam.unproject_position(pos + Vector3(0, h, 0))
+		var r_px := base_px.distance_to(cam.unproject_position(pos + cam.global_basis.x * r))
+		var reach := r_px + PICK_SLACK_PX
+		var d := screen_pos.distance_to(Geometry2D.get_closest_point_to_segment(screen_pos, base_px, top_px))
+		if d > reach:
+			continue
+		var score := d / reach + (1.0 if e.kind != Entity.Kind.UNIT else 0.0)
+		if score < best_score:
+			best = e
+			best_score = score
+	return best
 
 
 ## Entity whose footprint (plus `slack`) contains the point, preferring the one

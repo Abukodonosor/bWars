@@ -1,6 +1,7 @@
 {
   "id": "hero_matriarch_spider",
   "name": "Matriarch Spider",
+  "description": "Spider Matriarch. Snares and poisons from range, hides egg sacs that hatch into spiderlings, and drops a Great Web that pins whole armies for an ambush.",
   "faction": "spiders",
   "cost": {
     "food": 150,
@@ -10,31 +11,178 @@
   "supply": 4,
   "max_level": 10,
   "base_stats": {
-    "hp": 575,
-    "mana": 330,
-    "armor": 2,
+    "hp": 100,
+    "mana": 0,
+    "armor": 0,
+    "armor_type": "hero",
     "speed": 2.8,
     "attack": {
-      "dmg": 26,
+      "kind": "ranged",
+      "dmg": 4,
       "range": 4.0,
       "cooldown": 1.8,
-      "targets": [
-        "ground",
-        "air"
-      ]
-    }
+      "windup": 0.45,
+      "projectile_speed": 12.0,
+      "homing": true,
+      "can_target_ground": true,
+      "can_target_air": true,
+      "damage_type": "poison"
+    },
+    "mana_regen": 0,
+    "hp_regen": 0
   },
   "per_level": {
-    "hp": 60,
-    "mana": 30,
-    "dmg": 3,
-    "armor": 0.4
+    "speed": 0.02
   },
+  "attributes": {
+    "primary": "int",
+    "str": {
+      "base": 19,
+      "per_level": 2.0
+    },
+    "agi": {
+      "base": 13,
+      "per_level": 1.6
+    },
+    "int": {
+      "base": 22,
+      "per_level": 3.0
+    }
+  },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_matriarch_spider_hybrid",
+      "name": "Silk Matriarch",
+      "description": "Spins a silk mantle: longer reach and venom that lingers.",
+      "speed_bonus": 0.2,
+      "attack": {
+        "range": 5.0
+      },
+      "attributes": {
+        "agi": 4,
+        "int": 6
+      },
+      "abilities": [
+        "matriarch_silk_venom"
+      ]
+    },
+    {
+      "level": 10,
+      "id": "hero_matriarch_spider_apex",
+      "name": "Brood Mother",
+      "description": "The apex Matriarch: a huge web-weaver whose bolts splash and whose cocoons stun.",
+      "radius": 1.2,
+      "speed_bonus": 0.3,
+      "attack": {
+        "range": 5.0,
+        "splash_radius": 1.0
+      },
+      "attributes": {
+        "str": 10,
+        "agi": 4,
+        "int": 10
+      },
+      "abilities": [
+        "matriarch_cocoon"
+      ]
+    }
+  ],
   "abilities": [
     "matriarch_web_snare",
     "matriarch_venom_fang",
     "matriarch_egg_sac",
     "matriarch_great_web"
   ],
-  "aura": "matriarch_ambush_aura"
+  "aura": "matriarch_ambush_aura",
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "xp": {
+    "table": [
+      200,
+      500,
+      900,
+      1400,
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
+    ],
+    "radius": 12.0,
+    "unit_base": 10,
+    "unit_per_tier": 15,
+    "hero_per_level": 100,
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
+  },
+  "revive": {
+    "cost_percent": 40,
+    "cost_per_level_percent": 10,
+    "time": 20,
+    "time_per_level": 5
+  },
+  "unlocks": [
+    {
+      "level": 2,
+      "kind": "aura_radius",
+      "name": "Wider Ambush",
+      "description": "Ambush Aura reaches 1.5 further.",
+      "radius_bonus": 1.5
+    },
+    {
+      "level": 3,
+      "kind": "ability",
+      "ability": "matriarch_trapdoor_sac"
+    },
+    {
+      "level": 4,
+      "kind": "item_slot",
+      "name": "Silk Pouch",
+      "description": "An item slot."
+    },
+    {
+      "level": 5,
+      "kind": "revive",
+      "name": "Cocoon Rebirth",
+      "description": "She rebuilds in a cocoon: revive takes 40% less time.",
+      "time_percent": -40
+    },
+    {
+      "level": 6,
+      "kind": "choice",
+      "description": "Pick one, for good: silk armor for herself, or a hunting call that speeds allied attacks.",
+      "options": [
+        "matriarch_web_skin",
+        "matriarch_hunting_call"
+      ]
+    },
+    {
+      "level": 7,
+      "kind": "mutation_speed",
+      "name": "Brood Chamber",
+      "description": "Spiderlings mutating in buildings within 10 of her finish 25% faster.",
+      "percent": 25,
+      "radius": 10.0
+    },
+    {
+      "level": 8,
+      "kind": "ability",
+      "ability": "matriarch_widow_sac"
+    },
+    {
+      "level": 9,
+      "kind": "item_slot",
+      "name": "Silk Pouch II",
+      "description": "A second item slot."
+    },
+    {
+      "level": 10,
+      "kind": "aura_radius",
+      "name": "Web of the Apex",
+      "description": "Ambush Aura reaches another 2 further.",
+      "radius_bonus": 2.0
+    }
+  ]
 }

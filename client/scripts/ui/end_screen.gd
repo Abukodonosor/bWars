@@ -3,6 +3,7 @@
 extends Control
 
 signal keep_watching
+signal main_menu
 
 const WIN := Color("ffcf5a")
 const LOSE := Color("e8473a")
@@ -57,6 +58,11 @@ func _ready() -> void:
 		visible = false
 		keep_watching.emit())
 	buttons.add_child(watch)
+	var menu := Button.new()
+	menu.name = "MainMenu"
+	menu.text = "  Main menu  "
+	menu.pressed.connect(func() -> void: main_menu.emit())
+	buttons.add_child(menu)
 	var quit := Button.new()
 	quit.name = "Quit"
 	quit.text = "  Quit  "

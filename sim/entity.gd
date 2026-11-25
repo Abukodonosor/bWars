@@ -5,9 +5,10 @@
 extends RefCounted
 
 const StateHash = preload("state_hash.gd")
+const AbilityState = preload("ability_state.gd")
 
 enum Kind { UNIT, BUILDING, RESOURCE }
-enum Order { IDLE, MOVE, GATHER, MUTATE, ATTACK_MOVE, BUILD, ENTER_TUNNEL, ATTACK }
+enum Order { IDLE, MOVE, GATHER, MUTATE, ATTACK_MOVE, BUILD, ENTER_TUNNEL, ATTACK, HOLD, CAST, PATROL }
 enum GatherPhase { TO_NODE, HARVEST, TO_DROPOFF }
 
 var id: int
@@ -35,8 +36,12 @@ var burrowed := false
 # Combat
 ## Enemy currently being fought (explicit ATTACK target or auto-acquired).
 var attack_target: int = -1
-## Ticks until the next strike is allowed.
+## Ticks until the next attack may start.
 var attack_cooldown: int = 0
+## Ticks left in the current attack's windup (0 = not winding up). The strike
+## or launch happens when it reaches 0, against windup_target.
+var windup_timer: int = 0
+var windup_target: int = -1
 
 # Tunnels. On entrances: tunnel_id (shared by linked ends) and linked_to (the
 # other entrance's id), the same names the map format uses. On a travelling
@@ -55,6 +60,7 @@ class QueuedOrder:
 	var target_id: int = -1
 	var mutation_id: String = ""
 	var build_type: String = ""
+	var ability_id: String = ""
 
 	func hash_into(h) -> void:
 		h.add_int(order)
@@ -62,6 +68,7 @@ class QueuedOrder:
 		h.add_int(target_id)
 		h.add_str(mutation_id)
 		h.add_str(build_type)
+		h.add_str(ability_id)
 
 
 ## Upper bound on queued orders per unit (commands are external input).
@@ -103,6 +110,15 @@ var mutating := false
 var resource_kind: String = ""
 var resource_amount: int = 0
 
+# Abilities and micro (sim/abilities.gd, sim/micro_orders.gd)
+## CAST order: the ability being cast (target_id / target_pos hold its target).
+var ability_id: String = ""
+## PATROL order: the route walked in a loop and the waypoint being walked to.
+var patrol: Array[Vector2i] = []
+var patrol_index: int = 0
+## Mana, cooldowns, buffs, cast phase; null for units without any of those.
+var ability_state: AbilityState = null
+
 
 func is_unit() -> bool:
 	return kind == Kind.UNIT
@@ -129,6 +145,8 @@ func hash_into(h: StateHash) -> void:
 	h.add_int(resource_amount)
 	h.add_int(attack_target)
 	h.add_int(attack_cooldown)
+	h.add_int(windup_timer)
+	h.add_int(windup_target)
 	h.add_int(1 if air else 0)
 	h.add_int(1 if burrowed else 0)
 	h.add_int(tunnel_id)
@@ -154,3 +172,11 @@ func hash_into(h: StateHash) -> void:
 	for k: String in keys:
 		h.add_str(k)
 		h.add_int(income_acc[k])
+	h.add_str(ability_id)
+	h.add_int(patrol_index)
+	h.add_int(patrol.size())
+	for p in patrol:
+		h.add_vec(p)
+	h.add_int(speed)
+	if ability_state != null:
+		ability_state.hash_into(h)

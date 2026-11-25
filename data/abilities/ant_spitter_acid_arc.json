@@ -1,0 +1,27 @@
+{
+  "id": "ant_spitter_acid_arc",
+  "name": "Acid Arc",
+  "description": "Lobs a glob of acid that splashes enemies in a small area and eats their armor for a while. Autocast fires it at the current attack target.",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 1.5,
+  "cooldown": 12,
+  "mana": 0,
+  "autocast": true,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 30,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -2,
+      "duration": 6,
+      "affects": "enemy"
+    }
+  ]
+}

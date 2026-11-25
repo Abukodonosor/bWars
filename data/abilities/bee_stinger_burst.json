@@ -1,0 +1,26 @@
+{
+  "id": "bee_stinger_burst",
+  "name": "Stinger Burst",
+  "description": "Bees faction (data ready, units pending): sprays stingers in all directions, damaging and slowing enemies around the bee.",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.0,
+  "cast_time": 0.2,
+  "cooldown": 14,
+  "mana": 50,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 40,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.7,
+      "duration": 3,
+      "affects": "enemy"
+    }
+  ]
+}

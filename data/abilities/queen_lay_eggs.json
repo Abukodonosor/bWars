@@ -1,0 +1,32 @@
+{
+  "id": "queen_lay_eggs",
+  "name": "Lay Eggs",
+  "description": "The Mother lays a clutch of eggs at a spot. They hatch into broodlings after a few seconds; from rank 3 one egg is a worker that stays for good. Costs food as well as mana.",
+  "kind": "target",
+  "target": "point",
+  "range": 5.0,
+  "cast_time": 0.5,
+  "cooldown": 14,
+  "mana": 60,
+  "cost": {
+    "food": 20
+  },
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "spawn_eggs",
+      "unit": "ant_broodling",
+      "count": 2,
+      "count_per_level": 1,
+      "delay": 5,
+      "duration": 45
+    },
+    {
+      "type": "spawn_eggs",
+      "unit": "ant_worker",
+      "count": 1,
+      "delay": 8,
+      "min_level": 3
+    }
+  ]
+}

@@ -139,7 +139,11 @@ func _add_splat(at: Vector3, color: Color, radius: float) -> void:
 		_splat_mesh = QuadMesh.new()
 		_splat_mesh.orientation = PlaneMesh.FACE_Y
 		_splat_mesh.size = Vector2.ONE
-	_splats = _splats.filter(func(n: MeshInstance3D) -> bool: return is_instance_valid(n))
+	# Drop splats that already faded (in place: filter() would return an
+	# untyped Array, which a typed array refuses).
+	for i in range(_splats.size() - 1, -1, -1):
+		if not is_instance_valid(_splats[i]):
+			_splats.remove_at(i)
 	if _splats.size() >= MAX_SPLATS:
 		_splats.pop_front().queue_free()
 	var s := MeshInstance3D.new()
