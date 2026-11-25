@@ -22,6 +22,7 @@ const MicroOrders = preload("micro_orders.gd")
 const Combat = preload("combat.gd")
 const Projectile = preload("projectile.gd")
 const Construction = preload("construction.gd")
+const Inventory = preload("inventory.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -110,6 +111,8 @@ var defeated: Array[int] = []
 ## Ability and hero systems (sim/abilities.gd, sim/heroes.gd).
 var abilities: Abilities
 var heroes: Heroes
+## Inventories, ground items and shops (sim/inventory.gd).
+var inventory: Inventory
 
 ## Ascending by id; ids are never reused, so append keeps it sorted.
 var _entities: Array[Entity] = []
@@ -220,6 +223,7 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
 	heroes = Heroes.new(self)
 	combat = Combat.new(self)
 	construction = Construction.new(self)
+	inventory = Inventory.new(self)
 	for i in player_count:
 		var res := {}
 		for r in RESOURCES:
@@ -245,6 +249,7 @@ func spawn_unit(type_id: String, owner: int, pos: Vector2i) -> Entity:
 	e.pushable = def.can_be_pushed
 	e.blocks_pathing = def.blocks_pathing
 	abilities.on_spawn(e)
+	inventory.on_spawn(e)
 	return e
 
 
@@ -279,6 +284,13 @@ func spawn_resource(resource_kind: String, amount: int, pos: Vector2i, radius: i
 	e.blocks_pathing = true
 	_add_obstacle(e)
 	return e
+
+
+## Puts an item on the ground at `pos` (creep drop tables, map items,
+## triggers); a hero picks it up with Command.pickup_item. Returns its id in
+## inventory.ground_items(). `charges` -1 = a fresh copy.
+func spawn_item_drop(item_id: String, pos: Vector2i, charges: int = -1, source: String = "map") -> int:
+	return inventory.spawn_ground(item_id, pos, charges, source)
 
 
 func add_resources(player: int, amounts: Dictionary) -> void:
@@ -502,6 +514,7 @@ func step() -> void:
 		elif e.kind == Entity.Kind.BUILDING:
 			construction.update_site(e)
 	abilities.tick()
+	inventory.tick()
 	_resolve_collisions()
 	_update_unit_nav_blocks()
 	_remove_dead()
@@ -531,6 +544,7 @@ func state_hash() -> int:
 	abilities.hash_into(h)
 	heroes.hash_into(h)
 	combat.hash_into(h)
+	inventory.hash_into(h)
 	return h.value
 
 
@@ -593,6 +607,9 @@ func _apply(cmd: Command) -> void:
 			abilities.apply_command(cmd)
 		Command.Type.REVIVE:
 			heroes.apply_revive(cmd)
+		Command.Type.ITEM_PICKUP, Command.Type.ITEM_DROP, Command.Type.ITEM_MOVE, Command.Type.ITEM_GIVE, \
+				Command.Type.ITEM_USE, Command.Type.ITEM_BUY, Command.Type.ITEM_SELL:
+			inventory.apply_command(cmd)
 		_:
 			if cmd.type == Command.Type.CAST and abilities.try_toggle(cmd):
 				return

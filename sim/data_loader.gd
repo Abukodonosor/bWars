@@ -14,6 +14,7 @@ extends RefCounted
 const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
 const CollisionDef = preload("collision_def.gd")
+const Items = preload("items.gd")
 
 ## Folder name -> category. "" marks data that is valid but not simulated yet.
 const _CATEGORY_BY_DIR := {
@@ -25,6 +26,7 @@ const _CATEGORY_BY_DIR := {
 	"factions": "faction",
 	"species": "species",
 	"combat": "damage_table",
+	"items": "item",
 	"maps": "",
 }
 
@@ -156,6 +158,8 @@ static func _load_def(item: Variant, category: String, path: String, data: GameD
 			_add_hero(d, id, path, data)
 		"damage_table":
 			_add_damage_table(d, path, data)
+		"item":
+			Items.add_item(d, id, path, data)
 		"species":
 			# Only the add lists matter to the sim for now (species-only
 			# content); overrides apply when species are picked in matches.
@@ -189,6 +193,7 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.hp = _req_positive_int(d, "hp", path, data)
 	u.armor = int(_num(d, "armor", 0.0, path, data))
 	u.supply = int(_num(d, "supply", 1.0, path, data))
+	u.item_slots = mini(Items.MAX_SLOTS, int(_num(d, "item_slots", 0.0, path, data)))
 	u.acquire_range = Fixed.from_float(_num(d, "sight", DEFAULT_SIGHT, path, data))
 	u.armor_type = _enum(d, "armor_type", "medium", GameData.ARMOR_TYPES, path, data)
 	var attack: Variant = d.get("attack")
@@ -357,6 +362,7 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		"mana": b.get("mana", 0), "mana_regen": b.get("mana_regen", 0.0), "hp_regen": b.get("hp_regen", 0.0),
 		"cost": d.get("cost", {}), "build_time": d.get("build_time", DEFAULT_BUILD_TIME),
 		"supply": d.get("supply", 1), "radius": d.get("radius", DEFAULT_HERO_RADIUS),
+		"item_slots": d.get("item_slots", 0),
 		"tags": [GameData.TAG_HERO, "ground"], "tier": 3}
 	for k in ["sight", "attack", "armor_type"]:
 		if b.has(k):
@@ -594,6 +600,8 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 		# A tower notices exactly what it can shoot (edge to edge).
 		wpn.acquire_range = wpn.attack_range + b.radius
 		b.weapon = wpn
+	if d.has("shop"):
+		b.shop = Items.parse_shop(d["shop"], path, data)
 	data.buildings[id] = b
 
 
@@ -638,6 +646,7 @@ static func _add_faction(d: Dictionary, id: String, path: String, data: GameData
 
 ## Cross-file checks, run once everything is loaded.
 static func _validate_refs(data: GameData) -> void:
+	Items.validate_refs(data)
 	for m: GameData.MutationDef in data.mutations.values():
 		if not data.units.has(m.from_unit):
 			data.errors.append("mutation '%s': unknown from_unit '%s'" % [m.id, m.from_unit])

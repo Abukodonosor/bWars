@@ -9,6 +9,7 @@ const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
 const Entity = preload("entity.gd")
 const AbilityState = preload("ability_state.gd")
+const Items = preload("items.gd")
 
 
 class HeroRecord:
@@ -131,6 +132,8 @@ class HeroStats:
 	var mana_regen_milli: int = 0
 	## Fixed-point speed per tick added to the base speed.
 	var speed_bonus: int = 0
+	## Fixed-point sight added by items (for fog of war and the client).
+	var vision_bonus: int = 0
 
 
 func stats(e: Entity) -> HeroStats:
@@ -148,7 +151,16 @@ func stats(e: Entity) -> HeroStats:
 	# The UnitDef already holds level 1 (loader); add only what came since,
 	# including the current hybrid form's bonus attributes.
 	var form := form_of(r)
-	var now: Dictionary = h.derived(r.level, form.get("attr_bonus_milli", {}))
+	# Items and tomes add attributes before derivation, like a form does, so
+	# their HP, mana, armor, attack speed and regen come out of the same rules;
+	# their flat stats add below, and percent buffs apply on top later.
+	var ib = world.inventory.bonus_of(e)
+	var attr_bonus: Dictionary = form.get("attr_bonus_milli", {})
+	if ib != null:
+		attr_bonus = attr_bonus.duplicate()
+		for k: String in ib.attr_milli:
+			attr_bonus[k] = int(attr_bonus.get(k, 0)) + ib.attr_milli[k]
+	var now: Dictionary = h.derived(r.level, attr_bonus)
 	var first: Dictionary = h.derived(1)
 	st.str_pts = now["str"]
 	st.agi_pts = now["agi"]
@@ -163,6 +175,16 @@ func stats(e: Entity) -> HeroStats:
 	st.hp_regen_milli = now["hp_regen_milli"] / Fixed.TICK_RATE
 	st.mana_regen_milli = now["mana_regen_milli"] / Fixed.TICK_RATE
 	st.speed_bonus = h.speed_per_level * (r.level - 1)
+	if ib != null:
+		st.max_hp += ib.hp
+		st.max_mana += ib.mana
+		st.damage_bonus += ib.damage
+		st.armor_bonus += ib.armor
+		st.attack_speed_pct += ib.attack_speed_pct
+		st.hp_regen_milli += ib.hp_regen_milli / Fixed.TICK_RATE
+		st.mana_regen_milli += ib.mana_regen_milli / Fixed.TICK_RATE
+		st.speed_bonus += ib.speed
+		st.vision_bonus = ib.vision
 	return st
 
 
@@ -312,11 +334,14 @@ func aura_radius_bonus(e: Entity) -> int:
 	if r != null:
 		for u in _reached(r, "aura_radius"):
 			total += u["radius_bonus"]
-	return total
+	return total + world.inventory.stat(e, "aura_radius")
 
 
+## Open inventory slots: the hero's base slots plus item_slot unlocks, at
+## most the 6 on the hero card (sim/inventory.gd).
 func item_slots(r: HeroRecord) -> int:
-	return _reached(r, "item_slot").size()
+	var base: int = (world.data.units[r.type_id] as GameData.UnitDef).item_slots
+	return mini(Items.MAX_SLOTS, base + _reached(r, "item_slot").size())
 
 
 ## Abilities from forms and unlocks are owned at rank 1 (choices once picked).
@@ -505,6 +530,7 @@ func on_death(victim: Entity, killer_owner: int) -> void:
 		return
 	var r := record_of(victim)
 	if r != null:
+		world.inventory.on_hero_death(r, victim)
 		r.dead = true
 		r.entity_id = -1
 		world._event("hero_died", {"player": r.player, "hero": r.type_id, "level": r.level})

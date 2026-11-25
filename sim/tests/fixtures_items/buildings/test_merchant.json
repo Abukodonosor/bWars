@@ -1,0 +1,17 @@
+{
+  "id": "test_merchant",
+  "faction": "neutral",
+  "hp": 500,
+  "radius": 1.5,
+  "produces": [],
+  "shop": {
+    "range": 3.0,
+    "buys": false,
+    "stock": [
+      {
+        "item": "item_t_boots",
+        "count": 1
+      }
+    ]
+  }
+}
