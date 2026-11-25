@@ -167,6 +167,28 @@ func test_options_panel_is_one_compact_row() -> void:
 	panel.free()
 
 
+## Regression: the sim's facing is in 1/Fixed.ANGLE_FULL turns, not
+## fixed-point radians; reading it as radians turned every unit askew.
+## Facing 0 / quarter / half / three quarters must point a -Z-forward model
+## at sim +x / +y / -x / -y = client +X / +Z / -X / -Z.
+func test_sim_facing_points_the_model_the_right_way() -> void:
+	var Views: GDScript = load("res://scripts/entity_views.gd")
+	var Ent: GDScript = load("res://sim/entity.gd")
+	var Fx: GDScript = load("res://sim/fixed.gd")
+	var full: int = Fx.get("ANGLE_FULL")
+	var expect := [Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(-1, 0, 0), Vector3(0, 0, -1)]
+	for i in 4:
+		var e = Ent.new()
+		e.facing = full * i / 4
+		var yaw: float = Views.call("sim_facing", e)
+		var fwd := Basis(Vector3.UP, yaw) * Vector3.FORWARD
+		check(fwd.distance_to(expect[i]) < 0.01, "facing %d points %s, want %s" % [e.facing, fwd, expect[i]])
+	# Movement direction in sim (x, y) -> client (x, z) the same way.
+	for d in [Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0), Vector2(0, -1), Vector2(1, 1).normalized()]:
+		var fwd := Basis(Vector3.UP, Views.call("dir_to_yaw", d)) * Vector3.FORWARD
+		check(fwd.distance_to(Vector3(d.x, 0, d.y)) < 0.01, "direction %s -> forward %s" % [d, fwd])
+
+
 static func _frames(ms: float, n: int) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
 	out.resize(n)

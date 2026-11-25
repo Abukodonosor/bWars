@@ -361,16 +361,7 @@ func _sync_building(e: Entity, model: Node3D) -> void:
 ## model turns toward it at a capped rate, so path corners and retargets
 ## read as turns, not pops.
 func _turn(e: Entity, v: Dictionary, root: Node3D, from: Vector3, target: Vector3, dt: float) -> void:
-	var want: Variant = sim_facing(e)
-	if want == null and from.distance_squared_to(target) > 0.000025:
-		want = atan2(-(target.x - from.x), -(target.z - from.z))
-	if want == null:
-		var t: Entity = world.get_entity(e.attack_target) if e.attack_target >= 0 else null
-		if t != null:
-			var tp := to_3d(t.position)
-			var p := root.position
-			if Vector2(tp.x - p.x, tp.z - p.z).length_squared() > 0.0001:
-				want = atan2(-(tp.x - p.x), -(tp.z - p.z))
+	var want: Variant = desired_yaw(e, from, target, root.position)
 	var yaw: float = v.get("yaw", root.rotation.y)
 	if want != null:
 		if dt <= 0.0:
@@ -383,26 +374,53 @@ func _turn(e: Entity, v: Dictionary, root: Node3D, from: Vector3, target: Vector
 	root.rotation.y = yaw
 
 
+## The yaw a unit should face (models face -Z), or null to hold the last one:
+## 1. moving: the direction it moves (sim velocity, else this tick's step),
+##    so the body always walks head first, never crabwise;
+## 2. attacking or casting: toward the target;
+## 3. otherwise the sim's facing (it keeps turning a standing unit).
+func desired_yaw(e: Entity, from: Vector3, target: Vector3, at: Vector3) -> Variant:
+	var vel: Variant = e.get("velocity")
+	if vel is Vector2i and (vel as Vector2i) != Vector2i.ZERO:
+		return dir_to_yaw(Vector2(vel))
+	if from.distance_squared_to(target) > 0.000025:
+		return dir_to_yaw(Vector2(target.x - from.x, target.z - from.z))
+	var tid := e.attack_target if e.attack_target >= 0 else (e.target_id if e.order == Entity.Order.CAST else -1)
+	var t: Entity = world.get_entity(tid) if tid >= 0 else null
+	if t != null:
+		var tp := to_3d(t.position)
+		if Vector2(tp.x - at.x, tp.z - at.z).length_squared() > 0.0001:
+			return dir_to_yaw(Vector2(tp.x - at.x, tp.z - at.z))
+	elif e.order == Entity.Order.CAST and e.target_id < 0:
+		var gp := to_3d(e.target_pos)
+		if Vector2(gp.x - at.x, gp.z - at.z).length_squared() > 0.0001:
+			return dir_to_yaw(Vector2(gp.x - at.x, gp.z - at.z))
+	return sim_facing(e)
+
+
+## Model yaw (rotation.y) that points a -Z-forward model along the sim
+## direction `d` (sim x -> 3D x, sim y -> 3D z).
+static func dir_to_yaw(d: Vector2) -> float:
+	return atan2(-d.x, -d.y)
+
+
 ## The sim's facing for `e` as a model yaw, or null when the sim has none.
-## Accepts a `facing` angle (float radians or Fixed int, measured from +x
-## toward +y in sim space) or a direction vector, and a `velocity` vector.
+## The sim stores facing in 1/Fixed.ANGLE_FULL turns, 0 = +x, a quarter turn
+## = +y (client +z). (A float facing is read as radians, a vector as a
+## direction.)
 static func sim_facing(e: Entity) -> Variant:
 	var f: Variant = e.get("facing")
 	var dir := Vector2.ZERO
 	if f is float:
 		dir = Vector2(cos(f), sin(f))
 	elif f is int:
-		var a := Fixed.to_float(f)
+		var a: float = Fixed.angle_to_radians(f)
 		dir = Vector2(cos(a), sin(a))
 	elif f is Vector2 or f is Vector2i:
 		dir = Vector2(f)
-	if dir == Vector2.ZERO:
-		var vel: Variant = e.get("velocity")
-		if vel is Vector2 or vel is Vector2i:
-			dir = Vector2(vel)
 	if dir.length_squared() < 1e-6:
 		return null
-	return atan2(-dir.x, -dir.y)
+	return dir_to_yaw(dir)
 
 
 ## Marks a mutation this step (call before the next sync()): from_id's model
