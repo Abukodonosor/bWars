@@ -1,7 +1,7 @@
 {
   "id": "mut_spider_spiderling_to_silk_healer",
   "from_unit": "spider_spiderling",
-  "building": "spider_cocoon_larder",
+  "building": "spider_house",
   "to_unit": "spider_silk_healer",
   "cost": {
     "food": 50,

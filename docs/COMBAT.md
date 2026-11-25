@@ -21,6 +21,12 @@ it needs is in `world.events` (per step), `world.projectiles()` and a few `Entit
 | `damage_type` | `bite` melee, `pierce` ranged | `pierce`, `chitin`, `acid`, `poison`, `bite`. |
 | `bonus_vs` | none | Target tag -> percent, e.g. `{"ranged": 125}`. Several matching tags multiply. |
 
+Buildings may carry the same `attack` block (towers, traps). A finished building with one fights in place
+like a unit (acquires within its range, winds up, strikes or fires) and never moves; unfinished sites do
+nothing. Units rank anything that can hit them back, towers included, as top targets. Building attacks
+emit the same events, with the building's id as `attacker`; a projectile's `attacker_type` is then the
+building type id.
+
 `armor_type` on units (default `medium`), buildings (default `structure`) and hero `base_stats`
 (intended `hero`): `light`, `medium`, `armored`, `hero`, `structure`.
 

@@ -1,7 +1,7 @@
 {
   "id": "mut_spider_spiderling_to_cocoon_tender",
   "from_unit": "spider_spiderling",
-  "building": "spider_evolution_tower",
+  "building": "spider_upgrade_spire",
   "to_unit": "spider_cocoon_tender",
   "cost": {
     "food": 80,

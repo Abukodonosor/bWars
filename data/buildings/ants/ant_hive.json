@@ -2,6 +2,7 @@
   "id": "ant_hive",
   "name": "Hive",
   "faction": "ants",
+  "role": "base",
   "tier": 1,
   "hp": 1500,
   "armor": 5,
@@ -9,7 +10,12 @@
     "food": 0,
     "minerals": 350
   },
-  "build_time": 90,
+  "build": {
+    "workers_required": 3,
+    "workers_max": 6,
+    "time": 90,
+    "speedup": 30
+  },
   "supply": 10,
   "produces": [
     "ant_worker"

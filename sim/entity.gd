@@ -92,8 +92,22 @@ var queue: Array[QueuedOrder] = []
 ## Building type the worker will place (BUILD order, before the site exists).
 var build_type: String = ""
 var constructing := false
+## Work done / needed (see construction.gd: base rate is WORK_PER_TICK per
+## tick). Use the ratio for progress bars.
 var build_progress: int = 0
 var build_total: int = 0
+## On a site: worker id per build slot (-1 = free), sized workers_max.
+var build_slots: Array[int] = []
+## On a site: workers actually building this tick, and the resulting rate in
+## percent (0 = waiting for workers).
+var build_active: int = 0
+var build_rate: int = 0
+## On a site: true while construction cannot progress (too few workers).
+var build_waiting := false
+## On a builder: its slot on the site (-1 = none) and whether it has reached
+## the slot and is working.
+var build_slot: int = -1
+var build_joined := false
 
 # Production (buildings): unit type ids, head is in progress.
 var production: Array[String] = []
@@ -163,6 +177,14 @@ func hash_into(h: StateHash) -> void:
 	h.add_int(1 if constructing else 0)
 	h.add_int(build_progress)
 	h.add_int(build_total)
+	h.add_int(build_slots.size())
+	for s in build_slots:
+		h.add_int(s)
+	h.add_int(build_active)
+	h.add_int(build_rate)
+	h.add_int(1 if build_waiting else 0)
+	h.add_int(build_slot)
+	h.add_int(1 if build_joined else 0)
 	h.add_int(production.size())
 	for p in production:
 		h.add_str(p)
