@@ -78,9 +78,11 @@ func can_damage(owner: int, ad: GameData.UnitDef, target: Entity) -> bool:
 
 ## Damage one attack of `ad` does to `target` after the damage table, bonus_vs
 ## tags and armor points. Multipliers are combined before one division so the
-## result does not depend on tag order.
-func damage_for(ad: GameData.UnitDef, target: Entity) -> int:
-	var num: int = ad.attack_damage * world.data.damage_percent(ad.damage_type, armor_type_of(target))
+## result does not depend on tag order. `attacker`, when still alive, adds hero
+## level and damage buffs (abilities.gd).
+func damage_for(ad: GameData.UnitDef, target: Entity, attacker: Entity = null) -> int:
+	var base: int = ad.attack_damage if attacker == null else world.abilities.attack_damage(attacker, ad.attack_damage)
+	var num: int = base * world.data.damage_percent(ad.damage_type, armor_type_of(target))
 	var den := 100
 	var tags := _tags_of(target)
 	for tag: String in ad.bonus_vs:
@@ -108,6 +110,13 @@ func _tags_of(e: Entity) -> Array[String]:
 ## Edge-to-edge distance (negative when overlapping).
 static func gap(a: Entity, b: Entity) -> int:
 	return Fixed.dist(a.position, b.position) - a.radius - b.radius
+
+
+## Inside the attack's dead zone. Only attacks with a min_range have one:
+## bodies overlap all the time (no unit collision), so a plain `gap < 0`
+## must still allow the strike.
+static func _too_close(ud: GameData.UnitDef, g: int) -> bool:
+	return ud.attack_min_range > 0 and g < ud.attack_min_range
 
 
 # --- Acquisition ---
@@ -158,7 +167,7 @@ func _acquirable(u: Entity, ud: GameData.UnitDef, e: Entity) -> bool:
 		return false
 	if Fixed.dist(u.position, e.position) - e.radius > ud.acquire_range:
 		return false
-	return gap(u, e) >= ud.attack_min_range
+	return not _too_close(ud, gap(u, e))
 
 
 ## Target preference: 0 = anything that can hurt `u` back (units, towers),
@@ -181,9 +190,10 @@ func fight(u: Entity, t: Entity) -> void:
 		if u.is_unit():
 			world._step_unit(u, t.position, t.id)
 		return
-	if g < ud.attack_min_range or u.attack_cooldown > 0:
+	if _too_close(ud, g) or u.attack_cooldown > 0:
 		return
-	u.attack_cooldown = ud.attack_cooldown_ticks
+	# Attack-speed buffs and auras (abilities.gd) shorten the cooldown.
+	u.attack_cooldown = world.abilities.attack_cooldown(u, ud.attack_cooldown_ticks)
 	u.windup_target = t.id
 	u.windup_timer = ud.attack_windup_ticks
 	world._event("attack_windup", {"attacker": u.id, "target": t.id,
@@ -243,7 +253,7 @@ func _release(u: Entity) -> void:
 	var hit := gap(u, t) <= ud.attack_range + MELEE_LEEWAY
 	world._event("attack_hit", {"attacker": u.id, "target": t.id, "hit": hit, "pos": t.position})
 	# Deprecated alias kept for client code written before windups existed.
-	world._event("attacked", {"attacker": u.id, "target": t.id, "damage": damage_for(ud, t) if hit else 0, "ranged": false})
+	world._event("attacked", {"attacker": u.id, "target": t.id, "damage": damage_for(ud, t, u) if hit else 0, "ranged": false})
 	if not hit:
 		return
 	_damage(u.id, ud, t, false)
@@ -351,7 +361,7 @@ func _splash(attacker_id: int, owner: int, ad: GameData.UnitDef, center: Vector2
 func _damage(attacker_id: int, ad: GameData.UnitDef, t: Entity, splash: bool) -> void:
 	if not t.alive:
 		return
-	var dmg := damage_for(ad, t)
+	var dmg := damage_for(ad, t, world.get_entity(attacker_id))
 	t.hp -= dmg
 	world._event("damaged", {"id": t.id, "attacker": attacker_id, "amount": dmg,
 		"damage_type": ad.damage_type, "splash": splash, "hp": maxi(t.hp, 0)})

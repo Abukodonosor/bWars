@@ -1,0 +1,24 @@
+{
+  "id": "queen_spitter_egg",
+  "name": "Spitter Egg",
+  "description": "Unlocked at level 5: a spitter egg that hatches into a Spitter.",
+  "kind": "target",
+  "target": "point",
+  "range": 4.0,
+  "cast_time": 0.5,
+  "cooldown": 35,
+  "mana": 90,
+  "cost": {
+    "food": 40,
+    "minerals": 30
+  },
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "spawn_eggs",
+      "unit": "ant_spitter",
+      "count": 1,
+      "delay": 9
+    }
+  ]
+}

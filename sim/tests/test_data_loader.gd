@@ -101,6 +101,19 @@ func test_missing_dir_is_an_error() -> void:
 	check(not data.is_valid(), "missing dir flagged")
 
 
+func test_species_remove_lists_hide_content() -> void:
+	var data := DataLoader.load_dir(DataLoader.default_data_dir())
+	check(data.is_valid(), "shipped data loads: %s" % [data.errors])
+	var red: Array[String] = []
+	for b in data.buildable_by("ant_worker", "red_ants"):
+		red.append(b.id)
+	check(red.has("red_ember_nest") and not red.has("ant_venom_nest"),
+		"red ants swap the Venom Nest for the Ember Nest: %s" % [red])
+	check(not data.available_to_species("mut_ant_worker_to_spitter", "red_ants"), "red ants lose the spitter mutation")
+	check(data.available_to_species("mut_ant_worker_to_spitter", ""), "base ants keep it")
+	check(not data.available_to_species("mut_yellow_worker_to_runner", "red_ants"), "yellow-only mutation hidden from red")
+
+
 func test_legacy_attack_defaults() -> void:
 	var data := H.fixture_data()
 	var soldier = data.units["ant_soldier"]

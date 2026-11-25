@@ -53,6 +53,12 @@ OVERLAY_SECTIONS = {
 }
 # Creeps and mercenaries belong to this faction; it has no faction file.
 NEUTRAL_FACTION = "neutral"
+# Ability effect types the sim runs (keep in sync with sim/data_loader.gd EFFECT_TYPES).
+EFFECT_TYPES = {
+    "damage", "heal", "dot", "stat_mod", "stun", "root", "summon", "spawn_eggs",
+    "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana",
+}
+STAT_MOD_STATS = {"damage", "armor", "speed", "attack_speed", "hp_regen", "mana_regen"}
 # Attacks with no "kind" longer than this are ranged (matches the sim's legacy rule).
 LEGACY_MELEE_MAX_RANGE = 1.5
 # Attack fields that only make sense on a projectile.
@@ -450,6 +456,50 @@ class CrossRefChecker:
         aura = self.ref(ent, "aura", "ability", ent.obj["aura"])
         if aura and aura.obj.get("kind") != "aura":
             self.error(ent, f"aura: ability {aura.id!r} has kind {aura.obj.get('kind')!r}, expected 'aura'")
+        xp = ent.obj.get("xp", {})
+        table = xp.get("table")
+        max_level = ent.obj.get("max_level", 10)
+        if table is not None:
+            if len(table) < max_level - 1:
+                self.error(ent, f"xp.table: needs {max_level - 1} entries for max_level {max_level}, has {len(table)}")
+            if any(b <= a for a, b in zip(table, table[1:])):
+                self.error(ent, "xp.table: totals must strictly increase")
+        seen_levels = set()
+        for i, form in enumerate(ent.obj.get("forms", [])):
+            if form["level"] > max_level:
+                self.error(ent, f"forms[{i}]: level {form['level']} is above max_level {max_level}")
+            if form["level"] in seen_levels:
+                self.error(ent, f"forms[{i}]: two forms at level {form['level']}")
+            seen_levels.add(form["level"])
+            if form["id"] in self.index["unit"] or form["id"] in self.index["hero"]:
+                self.error(ent, f"forms[{i}]: id {form['id']!r} clashes with a unit or hero id")
+            for aid in form.get("abilities", []):
+                self.ref(ent, f"forms[{i}].abilities", "ability", aid)
+        needs = {"ability": ("ability",), "choice": ("options",), "aura_radius": ("radius_bonus",),
+                 "mutation_speed": ("percent", "radius"), "item_slot": (), "revive": ()}
+        for i, unlock in enumerate(ent.obj.get("unlocks", [])):
+            where = f"unlocks[{i}]"
+            if unlock["level"] > max_level:
+                self.error(ent, f"{where}: level {unlock['level']} is above max_level {max_level}")
+            for key in needs[unlock["kind"]]:
+                if key not in unlock:
+                    self.error(ent, f"{where}: kind {unlock['kind']!r} needs {key!r}")
+            if unlock["kind"] == "choice" and len(unlock.get("options", [])) < 2:
+                self.error(ent, f"{where}: a choice needs at least two options")
+            if "ability" in unlock:
+                self.ref(ent, f"{where}.ability", "ability", unlock["ability"])
+            for aid in unlock.get("options", []):
+                self.ref(ent, f"{where}.options", "ability", aid)
+        # The bar and the learn rules assume 3 regular abilities and the ultimate last.
+        for i, aid in enumerate(ent.obj["abilities"]):
+            ab = self.index["ability"].get(aid)
+            if ab is None:
+                continue
+            is_ult = bool(ab.obj.get("ultimate", False))
+            if i == len(ent.obj["abilities"]) - 1 and not is_ult:
+                self.error(ent, f"abilities: the last ability {aid!r} must be the ultimate (ultimate: true)")
+            elif i < len(ent.obj["abilities"]) - 1 and is_ult:
+                self.error(ent, f"abilities: ultimate {aid!r} must be listed last")
 
     def check_ability(self, ent: Entity) -> None:
         # These fields only mean something for one kind; elsewhere they signal a data mistake.
@@ -458,6 +508,16 @@ class CrossRefChecker:
             self.error(ent, f"target: only allowed for kind 'target', not {kind!r}")
         if "trigger" in ent.obj and kind != "passive":
             self.error(ent, f"trigger: only allowed for kind 'passive', not {kind!r}")
+        if ent.obj.get("autocast") and ent.obj.get("cast_time", 0) > 0:
+            self.error(ent, "autocast: autocast abilities must have no cast_time")
+        for i, eff in enumerate(ent.obj["effects"]):
+            etype = eff["type"]
+            if etype not in EFFECT_TYPES:
+                self.error(ent, f"effects[{i}]: unknown effect type {etype!r}")
+            if etype == "stat_mod" and eff.get("stat") not in STAT_MOD_STATS:
+                self.error(ent, f"effects[{i}]: stat_mod stat {eff.get('stat')!r} is not supported")
+            if etype in ("summon", "spawn_eggs"):
+                self.ref(ent, f"effects[{i}].unit", "unit", eff.get("unit"))
 
     def check_damage_table(self, ent: Entity) -> None:
         pass  # Completeness (every damage type x armor type) is enforced by the schema.

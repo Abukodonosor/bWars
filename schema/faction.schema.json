@@ -36,6 +36,10 @@
         }
       }
     },
-    "heroes": { "$ref": "common.schema.json#/$defs/id_list" }
+    "heroes": { "$ref": "common.schema.json#/$defs/id_list" },
+    "max_heroes": {
+      "description": "Heroes a player may own at once (alive, dead or in training). Sim default 1.",
+      "$ref": "common.schema.json#/$defs/positive_int"
+    }
   }
 }

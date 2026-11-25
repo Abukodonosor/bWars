@@ -1,0 +1,29 @@
+{
+  "id": "matriarch_cocoon",
+  "name": "Cocoon",
+  "description": "Brood Mother: wraps an enemy in silk, stunning it and draining its life.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy",
+    "ground"
+  ],
+  "range": 6.0,
+  "cast_time": 0.4,
+  "cooldown": 35,
+  "mana": 100,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stun",
+      "duration": 3,
+      "affects": "enemy"
+    },
+    {
+      "type": "dot",
+      "dps": 20,
+      "duration": 3,
+      "affects": "enemy"
+    }
+  ]
+}

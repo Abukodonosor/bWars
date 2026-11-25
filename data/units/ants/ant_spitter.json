@@ -30,5 +30,7 @@
   },
   "build_time": 0,
   "supply": 1,
-  "abilities": []
+  "abilities": [
+    "ant_spitter_acid_arc"
+  ]
 }

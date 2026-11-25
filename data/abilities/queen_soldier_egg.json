@@ -1,0 +1,24 @@
+{
+  "id": "queen_soldier_egg",
+  "name": "Soldier Egg",
+  "description": "Unlocked at level 3: the Mother lays a soldier egg that hatches into a Soldier Ant, no worker or mutation needed.",
+  "kind": "target",
+  "target": "point",
+  "range": 4.0,
+  "cast_time": 0.5,
+  "cooldown": 30,
+  "mana": 80,
+  "cost": {
+    "food": 40,
+    "minerals": 20
+  },
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "spawn_eggs",
+      "unit": "ant_soldier",
+      "count": 1,
+      "delay": 8
+    }
+  ]
+}
