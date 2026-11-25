@@ -59,6 +59,7 @@ building: id, faction, hp, produces[], mutates[], requires[]
 mutation: id, from_unit, building, to_unit, cost, time
 hero:     id, faction, base_stats, per_level, abilities[4], aura
 ability:  id, kind(target|aura|passive), effects[], cooldown, mana
+          (spell visuals are client data in client/assets/vfx/vfx_table.json: docs/VFX.md)
 map:      size, tiles, resource_nodes, start_locations, triggers[], doodads
 
 ## Editor (3 tools, shared data model)
