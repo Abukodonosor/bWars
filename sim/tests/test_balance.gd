@@ -18,7 +18,7 @@ func _data() -> GameData:
 func test_cost_follows_the_mutation_chain() -> void:
 	var data := _data()
 	check_eq(Balance.total_cost(data, "ant_soldier"), {"food": 90, "minerals": 50}, "worker + mutation")
-	check_eq(Balance.total_cost(data, "ant_major"), {"food": 150, "minerals": 170}, "worker + soldier + major mutations")
+	check_eq(Balance.total_cost(data, "ant_major"), {"food": 160, "minerals": 190}, "worker + soldier + major mutations")
 
 
 func test_attack_profiles_are_sane() -> void:

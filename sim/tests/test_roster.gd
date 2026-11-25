@@ -143,10 +143,10 @@ func test_fluid_pools_slow_and_burn() -> void:
 	w.issue(Command.cast(0, 0, _ids(rl), "ant_sticky_resin", -1, victim.position))
 	w.run(10)
 	check_eq(_count(w, "ant_resin_pool", 0), 1, "a resin pool is poured")
-	check(victim.speed < base * 6 / 10, "the pool slows enemies inside by 45%% (%d of %d)" % [victim.speed, base])
+	check(victim.speed <= base / 2, "the pool slows enemies inside by 50%% (%d of %d)" % [victim.speed, base])
 	check(w.abilities.attack_cooldown(victim, 100) > 100, "and slows their attacks")
-	w.run(Fixed.TICK_RATE * 9)
-	check_eq(_count(w, "ant_resin_pool"), 0, "the pool dries up after 8 s")
+	w.run(Fixed.TICK_RATE * 13)
+	check_eq(_count(w, "ant_resin_pool"), 0, "the pool dries up after 12 s")
 	check_eq(victim.speed, base, "speed is back once it is gone")
 	# Acid Pool: damage over time inside.
 	var hp := victim.hp

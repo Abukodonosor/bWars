@@ -110,10 +110,35 @@ static func count_for(data: GameData, id: String, budget: int) -> int:
 
 
 ## An army spec: Array of [unit id, count]. `mix` is [[id, budget share 0..1], ...].
+## Every listed unit gets at least one; the rest of the budget goes, one unit
+## at a time, to the unit furthest below its share, while it fits (both
+## armies of a battle then cost the same within one cheap unit).
 static func army(data: GameData, mix: Array, budget: int) -> Array:
-	var out := []
+	var counts := []
+	var spent := 0
 	for m in mix:
-		out.append([m[0], count_for(data, m[0], int(budget * float(m[1])))])
+		var n := maxi(1, int(budget * float(m[1])) / cost(data, m[0]))
+		counts.append(n)
+		spent += n * cost(data, m[0])
+	while true:
+		var pick := -1
+		var gap := 0.0
+		for i in mix.size():
+			var c := cost(data, mix[i][0])
+			var deficit: float = budget * float(mix[i][1]) - counts[i] * c
+			# A unit may overshoot the budget by at most half its cost.
+			if spent + c - budget > c / 2:
+				continue
+			if pick < 0 or deficit > gap:
+				pick = i
+				gap = deficit
+		if pick < 0 or gap <= 0.0:
+			break
+		counts[pick] += 1
+		spent += cost(data, mix[pick][0])
+	var out := []
+	for i in mix.size():
+		out.append([mix[i][0], counts[i]])
 	return out
 
 
@@ -150,13 +175,17 @@ static func spawn_army(w: World, side: int, spec: Array, formation: int, x0 := -
 	# Ranged and support units stand one row behind the melee.
 	var ordered := spec.duplicate()
 	ordered.sort_custom(func(p, q): return _row(w.data, p[0]) < _row(w.data, q[0]))
+	var fighters: Array[int] = []
 	for s in ordered:
 		for i in s[1]:
 			var pos := _slot(formation, k, total, _row(w.data, s[0]))
 			var e := w.spawn_unit(s[0], side, Vector2i(Fixed.from_float(x + back * pos.x), Fixed.from_float(pos.y)))
 			ids.append(e.id)
+			if (w.data.units[s[0]] as GameData.UnitDef).attack_damage > 0:
+				fighters.append(e.id)
 			k += 1
-	w.issue(Command.attack_move(0, side, ids, Vector2i(Fixed.from_float(GAP - x), 0)))
+	# Unarmed units (healers) follow the army instead (script_ai).
+	w.issue(Command.attack_move(0, side, fighters, Vector2i(Fixed.from_float(GAP - x), 0)))
 	return ids
 
 
@@ -235,6 +264,8 @@ static func script_ai(w: World, opts := [{}, {}]) -> void:
 		if u.order == Entity.Order.CAST:
 			continue
 		var o: Dictionary = opts[u.owner]
+		if o.get("no_ai", false):
+			continue
 		if o.get("kite", false) and _kite(w, u):
 			continue
 		if o.has("focus") and _focus(w, u, o["focus"]):
@@ -243,6 +274,9 @@ static func script_ai(w: World, opts := [{}, {}]) -> void:
 			for ab in w.abilities.abilities_of(u):
 				if _try_cast(w, u, ab):
 					break
+		if w.data.attack_def(u.type_id) == null or (w.data.units[u.type_id] as GameData.UnitDef).attack_damage <= 0:
+			_follow(w, u)
+			continue
 		if u.order == Entity.Order.IDLE:
 			var foe := _nearest_enemy(w, u, 1000.0)
 			if foe != null:
@@ -311,10 +345,30 @@ static func _kite(w: World, u: Entity) -> bool:
 	return false
 
 
-## Everyone attacks the nearest enemy of type `focus` while one lives.
+## Focus fire. `focus` "*": each unit finishes the weakest enemy within its
+## reach before picking another (bursts through heals). Any other value:
+## everyone attacks the nearest enemy of that type while one lives.
 static func _focus(w: World, u: Entity, focus: String) -> bool:
 	if w.data.attack_def(u.type_id) == null:
 		return false
+	if focus == "*":
+		# Finish the weakest enemy within reach (range + 1.5), keep it until dead.
+		var reach := (w.data.attack_def(u.type_id) as GameData.UnitDef).attack_range + Fixed.from_float(1.5)
+		var weak: Entity = null
+		for e in w.entities():
+			if e.owner == u.owner or e.owner < 0 or not e.is_unit() or not w.can_attack(u, e):
+				continue
+			if Fixed.dist(u.position, e.position) - u.radius - e.radius > reach:
+				continue
+			if weak == null or e.hp < weak.hp or (e.hp == weak.hp and e.id < weak.id):
+				weak = e
+		if weak == null:
+			return false
+		if u.order == Entity.Order.ATTACK and w.get_entity(u.target_id) != null:
+			return true
+		if u.attack_target != weak.id:
+			w.issue(Command.attack(w.tick, u.owner, [u.id] as Array[int], weak.id))
+		return true
 	if u.order == Entity.Order.ATTACK:
 		return true
 	var best: Entity = null
@@ -329,3 +383,22 @@ static func _focus(w: World, u: Entity, focus: String) -> bool:
 		return false
 	w.issue(Command.attack(w.tick, u.owner, [u.id] as Array[int], best.id))
 	return true
+
+
+## Unarmed supports keep 1.5 behind the nearest own fighter.
+static func _follow(w: World, u: Entity) -> void:
+	var best: Entity = null
+	var best_d := 0
+	for e in w.entities():
+		if e.owner != u.owner or not e.is_unit() or e == u or _is_effect(w, e):
+			continue
+		if (w.data.units[e.type_id] as GameData.UnitDef).attack_damage <= 0:
+			continue
+		var d := Fixed.dist(u.position, e.position)
+		if best == null or d < best_d:
+			best = e
+			best_d = d
+	if best == null or best_d < Fixed.from_float(2.5) or u.order == Entity.Order.MOVE:
+		return
+	var back := Fixed.from_float(-1.5 if u.owner == 0 else 1.5)
+	w.issue(Command.move(w.tick, u.owner, [u.id] as Array[int], best.position + Vector2i(back, 0)))
