@@ -1,0 +1,27 @@
+{
+  "id": "spider_silk_healer",
+  "name": "Silk Healer",
+  "description": "Silk Court single-target healer. Wraps one ally in healing silk that also hardens its shell. It has no attack of its own.",
+  "faction": "spiders",
+  "tier": 1,
+  "hp": 180,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 2.8,
+  "mana": 170,
+  "mana_regen": 2.0,
+  "tags": [
+    "ground",
+    "support",
+    "healer"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "spider_silk_wrap"
+  ]
+}

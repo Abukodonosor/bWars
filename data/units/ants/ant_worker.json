@@ -30,7 +30,9 @@
   },
   "build_time": 12,
   "supply": 1,
-  "abilities": [],
+  "abilities": [
+    "ant_healing_spit"
+  ],
   "gather": {
     "resources": [
       "food",
@@ -49,5 +51,8 @@
     "blocks_pathing": false
   },
   "description": "The colony's builder and gatherer. Carries food and minerals to the Hive or a Feeder, raises buildings, and walks into mutation buildings to become any ant warrior.",
-  "tooltip": "Economy first: every warrior you mutate is a worker you stop mining with."
+  "tooltip": "Economy first: every warrior you mutate is a worker you stop mining with.",
+  "mana": 45,
+  "mana_regen": 1.0,
+  "energy": true
 }

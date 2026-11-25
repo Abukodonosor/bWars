@@ -37,6 +37,22 @@ late game. Mostly odd workers.
   golden eyes, glass wings), Leech Mother (drain, water maps).
 - Signature: lifesteal and drain, mutation chains (a unit can mutate twice), air support.
 
+## Healers (two kinds per faction)
+Every faction has a single-target healer (strong focused heal) and an area healer (heals less per
+target, more in total), each with its own identity, behind a building and tier, fragile and mana or
+energy limited. Numbers: docs/BALANCE_NOTES.md (Healing).
+
+| faction | single target | area | status |
+|---|---|---|---|
+| Colony | Nurse Ant: Nurse Spit, burst of brood fluid + heal over time (Fungus Garden, T1). Workers also have Healing Spit on energy, and repair buildings | Jelly Carrier: Jelly Pulse, royal jelly burst + heal over time around it (Caste Chamber, T2; Yellow Ants, who have no Caste Chamber, use their Tunnel Network) | in data and sim |
+| Silk Court | Silk Healer: Silk Wrap, heal + heal over time + 1 armor while wrapped (Cocoon Larder, T1) | Cocoon Tender: Regen Cocoon, a ground zone that heals everyone inside for 8 s (Evolution Spire, T2) | in data and sim |
+| Beetle Dominion | Alchemist Beetle: Healing Brew, a thrown flask, big heal with a short slow on the drinker (beetles stay put) | Resin Weeper: Resin Mist, area heal over time that also grants armor while inside | design only (no faction pack yet) |
+| Hollow Swarm | Symbiote Medic: Life Transfer, drains a little from an enemy and heals an ally for more (needs an enemy in range) | Lacewing Seraph (air): Golden Pulse, a flying healer's periodic heal pulse around it | design only (no faction pack yet) |
+
+All of them use the same building blocks: target_unit heal (`heal`, `hot`), target_ground area heal over
+time (`heal_zone`), self-centred pulse (no-target with radius), aura heal passive (`stat_mod hp_regen`
+aura), and toggle autocast. Events for effects: `heal_spit` and `heal_pulse`.
+
 ## Neutral and mercenary camps
 Wasps, bees, hornets, dragonflies, ladybugs, earwigs, moths: creep camps and hire-for-gold
 units usable by any faction. Bees fly. Neutral hero tavern can hire one.
