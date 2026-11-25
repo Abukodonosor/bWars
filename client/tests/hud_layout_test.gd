@@ -58,6 +58,19 @@ func _run() -> void:
 	check(panel._subtitle.text.begins_with("Level 1 hero") and panel._subtitle.text.contains("XP"), "and its level and XP (%s)" % panel._subtitle.text)
 	check(panel._subtitle.text.contains("STR 22*") and panel._subtitle.text.contains("INT"), "and its attributes, primary marked (%s)" % panel._subtitle.text)
 	check(panel._stats.text.contains("Mana 300 / 300"), "and its mana (%s)" % panel._stats.text)
+	# Energy pools (worker healers) are labelled Energy, not Mana.
+	var wdef = w.data.units["ant_worker"]
+	if "energy" in wdef:
+		var worker: Entity = w.get_entity(d.ids_of(0, "ant_worker")[0])
+		var was = wdef.energy
+		wdef.energy = true
+		g.selection.click(worker, false)
+		await d.frames(2)
+		check(w.abilities.max_mana(worker) <= 0 or panel._stats.text.contains("Energy"),
+			"an energy pool reads 'Energy' (%s)" % panel._stats.text)
+		wdef.energy = was
+		g.selection.click(hero, false)
+		await d.frames(2)
 	var hk: Array = []
 	for i in 4:
 		hk.append(bar._slots[i].hotkey)

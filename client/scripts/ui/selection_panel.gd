@@ -149,7 +149,10 @@ func _show_unit(e: Entity) -> void:
 	parts.append("Supply %d" % d.supply)
 	var max_mana: int = world.abilities.max_mana(e)
 	if max_mana > 0:
-		parts.append("Mana %d / %d" % [world.abilities.mana(e), max_mana])
+		# Workers with an "energy" pool (refills while idle) say so; d.get()
+		# keeps this working on data without the field.
+		var pool := "Energy" if d.get("energy") == true else "Mana"
+		parts.append("%s %d / %d" % [pool, world.abilities.mana(e), max_mana])
 	_stats.text = "    ".join(parts)
 	_status.text = _unit_status(e)
 	_set_progress_rows([])
