@@ -86,21 +86,27 @@ static func attack_move(world: World, player: int, ids: Array[int], ground: Vect
 
 ## Build menu placement: the selected builder closest to the site goes (SC2).
 ## Returns [] when nobody selected can build it.
+## Cooperative buildings need a crew: the nearest workers_required selected
+## builders all get the same BUILD (the sim lets the first lay the
+## foundation and the rest join it). More helpers join with a right-click
+## on the site. Returns fewer commands than workers_required when the
+## selection is short; the caller tells the player.
 static func build(world: World, player: int, ids: Array[int], building_type: String, site: Vector2i,
 		shift := false) -> Array[Command]:
-	var best: Entity = null
-	var best_d := 0
+	var builders: Array[Entity] = []
 	for id in own_units(world, player, ids):
 		var u := world.get_entity(id)
-		if not world._can_build(u, building_type):
-			continue
-		var d := Fixed.dist(u.position, site)
-		if best == null or d < best_d:
-			best = u
-			best_d = d
-	if best == null:
-		return []
-	return [Command.build(world.tick, player, best.id, building_type, site, shift)]
+		if world._can_build(u, building_type):
+			builders.append(u)
+	builders.sort_custom(func(a: Entity, b: Entity) -> bool:
+		var da := Fixed.dist(a.position, site)
+		var db := Fixed.dist(b.position, site)
+		return da < db or (da == db and a.id < b.id))
+	var crew := maxi(1, (world.data.buildings[building_type] as GameData.BuildingDef).workers_required)
+	var out: Array[Command] = []
+	for u in builders.slice(0, crew):
+		out.append(Command.build(world.tick, player, u.id, building_type, site, shift))
+	return out
 
 
 ## Train from the selected own building with the shortest queue that can

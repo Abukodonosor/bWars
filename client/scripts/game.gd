@@ -402,6 +402,11 @@ func _step_sim() -> void:
 			"rejected":
 				if ev.get("player", LOCAL_PLAYER) == LOCAL_PLAYER:
 					hud.show_error(String(ev["reason"]).capitalize())
+			"construction_paused":
+				var site := world.get_entity(ev["id"])
+				if site != null and site.owner == LOCAL_PLAYER:
+					hud.show_error("%s is waiting for builders (%d of %d): right-click it with more workers" % [
+						world.data.buildings[site.type_id].name, ev["active"], ev["required"]])
 			"construction_finished":
 				if ev["player"] == LOCAL_PLAYER:
 					hud.show_message("%s complete" % world.data.buildings[ev["building"]].name)
@@ -686,6 +691,10 @@ func _place_building(screen_pos: Vector2, shift: bool) -> void:
 		hud.show_error("No selected worker can build that")
 		return
 	_issue(cmds, site)
+	var def: GameData.BuildingDef = world.data.buildings[placing]
+	if cmds.size() < def.workers_required:
+		hud.show_error("%s needs %d workers: right-click the site with %d more" % [def.name, def.workers_required,
+			def.workers_required - cmds.size()])
 	if not shift:
 		_cancel_targeting()
 

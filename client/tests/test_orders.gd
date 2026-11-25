@@ -104,6 +104,22 @@ func test_build_sends_nearest_builder() -> void:
 	check(Orders.build(w, 0, [soldier.id] as Array[int], "ant_feeder", H.at(-8, -10)).is_empty(), "non-builders cannot")
 
 
+func test_build_sends_a_crew_for_cooperative_buildings() -> void:
+	var w := H.make_world(1)
+	H.rich(w, 0)
+	var def = w.data.buildings["chitin_forge"]
+	def.workers_required = 2
+	def.workers_max = 3
+	var ws := H.ids_of(w, 0, "ant_worker")
+	var site := w.get_entity(ws[3]).position + Vector2i(5000, -12000)
+	var cmds := Orders.build(w, 0, ws, "chitin_forge", site)
+	check_eq(cmds.size(), 2, "exactly the two required workers go, not the whole selection")
+	check(cmds.all(func(c: Command) -> bool: return c.target_pos == site and c.type_id == "chitin_forge"), "same site")
+	var single := Orders.build(w, 0, [ws[0]] as Array[int], "chitin_forge", site)
+	check_eq(single.size(), 1, "one selected: one goes (the game warns it needs another)")
+	def.workers_required = 1
+
+
 func test_train_picks_shortest_queue() -> void:
 	var w := H.make_world(1)
 	H.rich(w, 0)

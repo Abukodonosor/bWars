@@ -168,7 +168,9 @@ func _show_building(e: Entity) -> void:
 	_stats.text = "     ".join(parts)
 	if e.constructing:
 		var pct := 100 * e.build_progress / maxi(e.build_total, 1)
-		_status.text = "Under construction  %d%%" % pct
+		_status.text = "Under construction  %d%%  ·  builders %d/%d" % [pct, e.build_active, d.workers_required]
+		if e.build_waiting:
+			_status.text = "Waiting for builders: %d of %d (right-click it with workers)" % [e.build_active, d.workers_required]
 		_set_progress_rows([{"label": "Constructing", "elapsed": e.build_progress, "total": e.build_total}])
 		return
 	var rows: Array[Dictionary] = []
