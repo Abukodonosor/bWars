@@ -339,9 +339,6 @@ func _process(delta: float) -> void:
 			break
 	_accumulator = minf(_accumulator, tick_seconds * MAX_BACKLOG_TICKS)
 	selection.prune()
-	# Letters are unit commands (A attack, S stop) while units are selected;
-	# otherwise WASD pans like the arrows.
-	camera_rig.letter_keys_pan = not selection.is_commandable()
 	camera_rig.selection_dragging = _dragging
 	if _dragging:
 		# The camera can scroll under a held box; keep its start corner pinned.

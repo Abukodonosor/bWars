@@ -49,7 +49,7 @@ Command card slots never move (WC3 grid), and all keys live in `client/scripts/u
 | Ctrl+1..9 / 1..9 (twice: jump) | Control groups |
 | Tab | Next type in a mixed selection (the card shows that type's orders and spells) |
 | Mouse at a screen edge (16 px zone, corners diagonal) | Scroll the camera, faster right at the edge and when zoomed out |
-| Arrow keys, middle-drag; WASD when no units are selected | Scroll the camera; mouse wheel zooms; left-click the minimap to jump |
+| Arrow keys, middle-drag, minimap click | Scroll the camera; mouse wheel zooms. Letter keys (W, A, S, D, ...) are always hotkeys, never camera movement |
 
 During a match the mouse is kept inside the window (released in menus, on the end screen, in the help
 and when you alt-tab), so edge scrolling works the same windowed or fullscreen. Dragging a selection

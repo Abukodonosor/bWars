@@ -122,7 +122,7 @@ static func controls_bbcode() -> String:
 	var lines: Array[String] = ["[b]Mouse[/b]",
 		"Left-click: select (Shift adds, Ctrl or double-click: all of that type on screen). Drag: box select.",
 		"Right-click: move, attack an enemy, gather a resource, enter a mutation building, build on a site; with a building selected, set its rally point. Shift queues orders.",
-		"Screen edge, arrow keys, middle-drag (and WASD with no units selected): scroll. Wheel: zoom. Minimap: jump or order.",
+		"Camera: screen edge, arrow keys, middle-drag, minimap click; wheel zooms. Letter keys are always hotkeys, never camera movement.",
 		"", "[b]Command card[/b] (orders always in the same slot)"]
 	var names := {"move": "Move", "stop": "Stop", "hold": "Hold position", "attack": "Attack / attack-move",
 		"patrol": "Patrol", "gather": "Gather", "build_page": "Build menu", "mutate_page": "Mutate menu",

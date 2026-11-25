@@ -92,7 +92,10 @@ func _run() -> void:
 	rig.focus(start)
 	ptr[0] = size / 2.0
 	rig.edge_pan_enabled = false
-	check(rig.letter_keys_pan, "WASD pans while no units are selected")
+	# --- Letters never move the camera (nothing selected) ---
+	check(_held_key_moves(rig, KEY_RIGHT) > 1.0, "an arrow key pans (the check below can see movement)")
+	for k in [KEY_W, KEY_A, KEY_S, KEY_D]:
+		check(_held_key_moves(rig, k) == 0.0, "nothing selected: holding %s does not move the camera" % OS.get_keycode_string(k))
 
 	# --- Box select ---
 	var rect := Rect2(d.screen_of(workers[0]), Vector2.ZERO)
@@ -102,7 +105,15 @@ func _run() -> void:
 	await d.drag(rect.position, rect.end)
 	check(g.selection.ids == workers, "drag-box selects exactly the 5 workers (got %s)" % [g.selection.ids])
 	await d.frames(1)
-	check(not rig.letter_keys_pan, "with units selected, A/S/W/D are commands, not camera pan")
+	# --- ...nor with units selected: they are hotkeys ---
+	for k in [KEY_W, KEY_A, KEY_S, KEY_D]:
+		check(_held_key_moves(rig, k) == 0.0, "workers selected: holding %s does not move the camera" % OS.get_keycode_string(k))
+	# The held A above went down the hotkey path (it armed attack), not the camera.
+	check(g.targeting == "attack", "held A with workers selected armed attack: a hotkey, not a pan")
+	await d.key(KEY_ESCAPE)
+	await d.key(KEY_A)
+	check(g.targeting == "attack", "A with workers selected arms attack (hotkey path)")
+	await d.key(KEY_ESCAPE)
 
 	# --- Right-click move, then shift-queue a second waypoint ---
 	var p1 := Vector3(g.BASES[0].x, 0, g.BASES[0].y + 12)
@@ -417,3 +428,24 @@ func _site_near(w, type: String, pos: Vector2i) -> Entity:
 		if e.type_id == type and e.constructing and (e.position - pos).length() < 1500:
 			return e
 	return null
+
+
+## Holds `key` (Input state, as a real key-down) while the camera runs for
+## a second, then releases it; returns how far the camera moved.
+func _held_key_moves(rig, key: Key) -> float:
+	var start: Vector3 = rig.position
+	rig._velocity = Vector2.ZERO
+	for pressed: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = key
+		e.physical_keycode = key
+		e.pressed = pressed
+		Input.parse_input_event(e)
+		Input.flush_buffered_events()
+		if pressed:
+			for i in 30:
+				rig._process(1.0 / 30.0)
+	var moved: float = rig.position.distance_to(start)
+	rig.position = start
+	rig._velocity = Vector2.ZERO
+	return moved
