@@ -265,8 +265,10 @@ func _run() -> void:
 	# --- Combat: right-click an enemy attacks; razing their base wins ---
 	var army: Array[int] = []
 	var enemy_base := Vector3(g.BASES[1].x, 0, g.BASES[1].y)
-	for i in 8:
-		army.append(w.spawn_unit("ant_soldier", 0, Vector2i(int((enemy_base.x - 8 + i) * 1000), int((enemy_base.z + 8) * 1000))).id)
+	# Big enough to outlast the spiderlings' defence (balance changes over
+	# time; this checks the win condition, not the fight).
+	for i in 24:
+		army.append(w.spawn_unit("ant_soldier", 0, Vector2i(int((enemy_base.x - 12 + i) * 1000), int((enemy_base.z + 8 + i % 3) * 1000))).id)
 	g.camera_rig.focus(enemy_base + Vector3(0, 0, 4))
 	await d.frames(3)
 	g.selection.box(d.entities(army), false)
