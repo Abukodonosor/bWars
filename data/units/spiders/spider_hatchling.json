@@ -5,16 +5,17 @@
   "tier": 1,
   "hp": 60,
   "armor": 0,
+  "armor_type": "light",
   "speed": 3.3,
-  "acceleration": 45,
-  "turn_rate": 1440,
   "attack": {
+    "kind": "melee",
     "dmg": 7,
     "range": 0.9,
     "cooldown": 0.95,
-    "targets": [
-      "ground"
-    ]
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
   },
   "tags": [
     "ground",
@@ -28,6 +29,9 @@
   "build_time": 0,
   "supply": 0,
   "abilities": [],
+  "xp": 8,
+  "acceleration": 45,
+  "turn_rate": 1440,
   "collision": {
     "radius": 0.35,
     "mass": 0.8,

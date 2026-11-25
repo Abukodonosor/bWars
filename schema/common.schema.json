@@ -52,16 +52,73 @@
         "minerals": { "$ref": "#/$defs/non_negative_int" }
       }
     },
+    "percent": {
+      "description": "Integer percentage multiplier: 100 = unchanged, 150 = +50%.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "damage_type": {
+      "description": "What an attack is made of; its multiplier against each armor_type lives in data/combat/damage_table.json. pierce: stingers and darts (good vs light, poor vs armored and structures). chitin: crushing mandibles and horns (good vs armored and structures). acid: corrosive spit (best vs structures). poison: venom (good vs light, useless vs structures). bite: plain jaws (all-rounder).",
+      "enum": ["pierce", "chitin", "acid", "poison", "bite"]
+    },
+    "armor_type": {
+      "description": "What a target's hide is made of; pairs with damage_type in data/combat/damage_table.json. Sim defaults: units medium, buildings structure, heroes hero.",
+      "enum": ["light", "medium", "armored", "hero", "structure"]
+    },
     "attack": {
+      "description": "Melee attacks strike when the windup ends; ranged attacks launch a projectile when the windup ends. Cross-field rules (projectile fields only on ranged, windup <= cooldown, min_range < range) are checked by tools/validate.py.",
       "type": "object",
       "required": ["dmg", "range", "cooldown"],
       "additionalProperties": false,
       "properties": {
+        "kind": {
+          "description": "Omitted: ranged when range > 1.5, else melee (legacy data).",
+          "enum": ["melee", "ranged"]
+        },
         "dmg": { "$ref": "#/$defs/non_negative_number" },
-        "range": { "$ref": "#/$defs/non_negative_number" },
-        "cooldown": { "$ref": "#/$defs/positive_number" },
+        "range": {
+          "description": "World units, edge to edge (both radii are added).",
+          "$ref": "#/$defs/non_negative_number"
+        },
+        "cooldown": {
+          "description": "Seconds from one attack start to the next.",
+          "$ref": "#/$defs/positive_number"
+        },
+        "windup": {
+          "description": "Seconds from starting the attack (animation) to the strike or launch. Sim default 0. At most cooldown.",
+          "$ref": "#/$defs/non_negative_number"
+        },
+        "projectile_speed": {
+          "description": "Ranged only, and required there: world units per second.",
+          "$ref": "#/$defs/positive_number"
+        },
+        "homing": {
+          "description": "Ranged only. true (default): follows the target and misses only if it dies or vanishes. false: ballistic, flies to where the target stood at launch and misses if it has moved off that spot.",
+          "type": "boolean"
+        },
+        "splash_radius": {
+          "description": "World units around the impact point; every enemy this attack may target inside it takes full damage. No friendly fire.",
+          "$ref": "#/$defs/positive_number"
+        },
+        "min_range": {
+          "description": "Ranged only: cannot fire at targets closer than this (edge to edge). Units do not back off by themselves.",
+          "$ref": "#/$defs/non_negative_number"
+        },
+        "can_target_air": { "description": "Sim default false.", "type": "boolean" },
+        "can_target_ground": { "description": "Sim default true.", "type": "boolean" },
+        "damage_type": {
+          "description": "Sim default bite for melee, pierce for ranged.",
+          "$ref": "#/$defs/damage_type"
+        },
+        "bonus_vs": {
+          "description": "Target tag -> percent multiplier on top of the damage table, e.g. {\"armored\": 150}. Several matching tags multiply.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "$ref": "#/$defs/percent" }
+        },
         "targets": {
-          "description": "Layers this attack can hit. Omitted means ground only.",
+          "description": "Deprecated, use can_target_air / can_target_ground (not both). Layers this attack can hit; omitted means ground only.",
           "type": "array",
           "items": { "enum": ["ground", "air"] },
           "minItems": 1,

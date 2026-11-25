@@ -115,3 +115,28 @@ static func idle(count: int, seed_value: int = 1) -> World:
 	var w := river_crossing(count, seed_value)
 	w.queue = (w.queue as Object).get_script().new()
 	return w
+
+
+## Shipped data, ants vs spiders: per side a hero, ranged units that fire
+## projectiles (Spitter, Weaver, Widow), melee units with abilities
+## (Soldier charge, autocast Acid Arc) and workers, attack-moving through
+## each other. Exercises projectiles, windups, abilities and heroes.
+static func war(count: int, seed_value: int = 1) -> World:
+	const DataLoader = preload("res://sim/data_loader.gd")
+	var w := World.new(DataLoader.load_dir(DataLoader.default_data_dir()), seed_value, 2)
+	H.rich(w, 0)
+	H.rich(w, 1)
+	var per_side := count / 2
+	var rosters := [["ant_soldier", "ant_spitter", "ant_soldier", "ant_major", "ant_spitter", "ant_worker"],
+		["spider_trapdoor", "spider_weaver", "spider_widow", "spider_weaver", "spider_trapdoor", "spider_spiderling"]]
+	var heroes := ["hero_queen_ant", "hero_matriarch_spider"]
+	for p in 2:
+		var ids: Array[int] = []
+		var x0 := 20.0 if p == 0 else 70.0
+		var dir := 1.0 if p == 0 else -1.0
+		ids.append(w.spawn_unit(heroes[p], p, H.at(x0 - 3 * dir, 30)).id)
+		for i in per_side - 1:
+			var pos := Vector2(x0 - (i % 12) * 1.6 * dir, 18 + (i / 12) * 1.6)
+			ids.append(w.spawn_unit(rosters[p][i % 6], p, H.at(pos.x, pos.y)).id)
+		w.issue(Command.attack_move(0, p, ids, H.at(70.0 if p == 0 else 20.0, 30)))
+	return w

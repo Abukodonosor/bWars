@@ -16,5 +16,6 @@
       "amount": 200,
       "amount_per_level": 120
     }
-  ]
+  ],
+  "autocast": true
 }

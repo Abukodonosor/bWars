@@ -5,16 +5,18 @@
   "tier": 3,
   "hp": 1100,
   "armor": 6,
+  "armor_type": "armored",
   "speed": 2.5,
-  "acceleration": 12,
-  "turn_rate": 360,
   "attack": {
+    "kind": "melee",
     "dmg": 70,
     "range": 1.5,
     "cooldown": 2.0,
-    "targets": [
-      "ground"
-    ]
+    "windup": 0.8,
+    "splash_radius": 1.5,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin"
   },
   "tags": [
     "ground",
@@ -32,6 +34,8 @@
   "abilities": [
     "ant_beetle_charge"
   ],
+  "acceleration": 12,
+  "turn_rate": 360,
   "collision": {
     "radius": 1.4,
     "mass": 20,

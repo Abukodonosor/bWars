@@ -5,16 +5,18 @@
   "tier": 3,
   "hp": 1300,
   "armor": 5,
+  "armor_type": "armored",
   "speed": 2.6,
-  "acceleration": 12,
-  "turn_rate": 360,
   "attack": {
+    "kind": "melee",
     "dmg": 80,
     "range": 1.2,
     "cooldown": 1.9,
-    "targets": [
-      "ground"
-    ]
+    "windup": 0.7,
+    "splash_radius": 1.25,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin"
   },
   "tags": [
     "ground",
@@ -32,6 +34,8 @@
   "abilities": [
     "spider_tarantula_stomp"
   ],
+  "acceleration": 12,
+  "turn_rate": 360,
   "collision": {
     "radius": 1.6,
     "mass": 24,

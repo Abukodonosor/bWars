@@ -16,6 +16,11 @@ const CommandQueue = preload("command_queue.gd")
 const Pathfinder = preload("pathfinder.gd")
 const SpatialIndex = preload("spatial_index.gd")
 const CollisionDef = preload("collision_def.gd")
+const Abilities = preload("abilities.gd")
+const Heroes = preload("heroes.gd")
+const MicroOrders = preload("micro_orders.gd")
+const Combat = preload("combat.gd")
+const Projectile = preload("projectile.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -27,7 +32,8 @@ const MAX_PRODUCTION := 5
 const BUILD_START_HP_PERCENT := 10
 ## Gap kept between buildings and resource nodes so workers can mine.
 const RESOURCE_CLEARANCE := Fixed.SCALE
-## Attacks longer than this are "ranged" (client draws a projectile).
+## Legacy rule for data without attack.kind: longer attacks are ranged.
+## Prefer GameData.UnitDef.is_ranged().
 const MELEE_MAX_RANGE := Fixed.SCALE * 3 / 2
 
 # Movement tuning (fixed-point / ticks).
@@ -87,13 +93,20 @@ var queue := CommandQueue.new()
 var players: Array[Dictionary] = []
 ## Things that happened during the last step(), for the client and tests:
 ## {"type": "rejected"|"mutated"|"deposited"|..., ...}. Cleared every step.
+## Combat events (attack_windup, attack_hit, projectile_spawned, ...) are
+## listed in docs/COMBAT.md.
 var events: Array[Dictionary] = []
+## Combat rules and projectiles in flight (combat.gd).
+var combat: Combat
 ## Match result: game_over turns true once at most one player still has
 ## buildings; winner is that player, or -1 for a draw.
 var game_over := false
 var winner: int = -1
 ## Players knocked out (had buildings, now have none).
 var defeated: Array[int] = []
+## Ability and hero systems (sim/abilities.gd, sim/heroes.gd).
+var abilities: Abilities
+var heroes: Heroes
 
 ## Ascending by id; ids are never reused, so append keeps it sorted.
 var _entities: Array[Entity] = []
@@ -200,6 +213,9 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
 			_max_gatherer_radius = maxi(_max_gatherer_radius, ud.radius)
 	if _max_gatherer_radius == 0:
 		_max_gatherer_radius = maxi(_max_unit_radius, Fixed.SCALE / 2)
+	abilities = Abilities.new(self)
+	heroes = Heroes.new(self)
+	combat = Combat.new(self)
 	for i in player_count:
 		var res := {}
 		for r in RESOURCES:
@@ -224,6 +240,7 @@ func spawn_unit(type_id: String, owner: int, pos: Vector2i) -> Entity:
 	e.layer = def.layer
 	e.pushable = def.can_be_pushed
 	e.blocks_pathing = def.blocks_pathing
+	abilities.on_spawn(e)
 	return e
 
 
@@ -347,6 +364,12 @@ func entities() -> Array[Entity]:
 	return _entities
 
 
+## Projectiles in flight, in id order (their own id sequence). Treat as
+## read-only. Not part of entities(): they cannot be selected or targeted.
+func projectiles() -> Array[Projectile]:
+	return combat.projectiles()
+
+
 func count_units(owner: int, type_id: String) -> int:
 	var n := 0
 	for e in _entities:
@@ -455,6 +478,7 @@ func step() -> void:
 	nav.begin_tick()
 	for cmd in queue.pop_due(tick):
 		_apply(cmd)
+	combat.update_projectiles()
 	_rebuild_indices()
 	# Snapshot: entities spawned this tick start acting next tick.
 	for e in _entities.duplicate():
@@ -469,6 +493,7 @@ func step() -> void:
 		elif e.kind == Entity.Kind.BUILDING and not e.constructing:
 			_update_production(e)
 			_update_income(e)
+	abilities.tick()
 	_resolve_collisions()
 	_update_unit_nav_blocks()
 	_remove_dead()
@@ -495,6 +520,9 @@ func state_hash() -> int:
 			h.add_int(p[k])
 	for e in _entities:
 		e.hash_into(h)
+	abilities.hash_into(h)
+	heroes.hash_into(h)
+	combat.hash_into(h)
 	return h.value
 
 
@@ -549,12 +577,21 @@ func _apply(cmd: Command) -> void:
 				_reject(cmd, "not your tunnel entrance")
 			else:
 				_collapse(e)
+		Command.Type.LEARN, Command.Type.AUTOCAST:
+			abilities.apply_command(cmd)
+		Command.Type.REVIVE:
+			heroes.apply_revive(cmd)
 		_:
+			if cmd.type == Command.Type.CAST and abilities.try_toggle(cmd):
+				return
 			var orders: Array = []
 			for u in _commandable_units(cmd):
 				var q := _order_from(cmd, u)
-				if q != null:
-					orders.append([u, q])
+				if q == null:
+					continue
+				if cmd.queued and q.order == Entity.Order.PATROL and MicroOrders.extend_patrol(u, q.target_pos):
+					continue
+				orders.append([u, q])
 			if cmd.type == Command.Type.MOVE or cmd.type == Command.Type.ATTACK_MOVE:
 				_plan_formation(cmd, orders)
 			for pair: Array in orders:
@@ -601,6 +638,12 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 			q.order = Entity.Order.MOVE
 		Command.Type.ATTACK_MOVE:
 			q.order = Entity.Order.ATTACK_MOVE
+		Command.Type.PATROL:
+			q.order = Entity.Order.PATROL
+		Command.Type.CAST:
+			q.order = Entity.Order.CAST
+			q.ability_id = cmd.ability_id
+			reason = abilities.order_error(cmd, u)
 		Command.Type.GATHER:
 			q.order = Entity.Order.GATHER
 			reason = _gather_error(u, get_entity(cmd.target_id))
@@ -616,6 +659,8 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 				reason = "no mutation for %s in %s" % [u.type_id, building.type_id]
 			else:
 				q.mutation_id = m.id
+		Command.Type.HOLD:
+			q.order = Entity.Order.HOLD
 		Command.Type.ATTACK:
 			q.order = Entity.Order.ATTACK
 			if not can_attack(u, get_entity(cmd.target_id)):
@@ -654,6 +699,8 @@ func _start_next_queued(u: Entity) -> void:
 func _start_order(u: Entity, q: Entity.QueuedOrder) -> bool:
 	_clear_order(u)
 	match q.order:
+		Entity.Order.HOLD:
+			u.order = Entity.Order.HOLD
 		Entity.Order.MOVE, Entity.Order.ATTACK_MOVE:
 			u.order = q.order
 			u.target_pos = q.target_pos
@@ -661,6 +708,10 @@ func _start_order(u: Entity, q: Entity.QueuedOrder) -> bool:
 			u.move_group = q.group
 			u.group_size = q.group_size
 			u.arrived_group = -1
+		Entity.Order.PATROL:
+			MicroOrders.start_patrol(u, q.target_pos)
+		Entity.Order.CAST:
+			return abilities.start_cast(u, q)
 		Entity.Order.GATHER:
 			var node := get_entity(q.target_id)
 			if not _gather_error(u, node).is_empty():
@@ -755,6 +806,8 @@ func _apply_train(cmd: Command) -> void:
 		_reject(cmd, "not enough resources")
 	elif not has_supply_for(cmd.player, ud.supply):
 		_reject(cmd, "not enough supply")
+	elif not heroes.train_error(cmd.player, ud.id).is_empty():
+		_reject(cmd, heroes.train_error(cmd.player, ud.id))
 	else:
 		_pay(cmd.player, ud.cost)
 		b.production.append(ud.id)
@@ -763,6 +816,10 @@ func _apply_train(cmd: Command) -> void:
 func _clear_order(u: Entity) -> void:
 	if u.order == Entity.Order.ENTER_TUNNEL and not u.in_tunnel:
 		_leave_line(u)
+	if u.order == Entity.Order.CAST:
+		abilities.on_cast_cleared(u)
+	u.patrol.clear()
+	combat.cancel_windup(u)
 	u.order = Entity.Order.IDLE
 	u.target_id = -1
 	u.timer = 0
@@ -785,9 +842,17 @@ func _clear_order(u: Entity) -> void:
 func _update_unit(u: Entity) -> void:
 	if u.attack_cooldown > 0:
 		u.attack_cooldown -= 1
+	# Stunned units (or rooted ones trying to walk) do nothing this tick.
+	if abilities.blocks_update(u):
+		return
+	# Mid-swing units finish (or lose) the attack before doing anything else.
+	if combat.update_windup(u):
+		return
 	match u.order:
 		Entity.Order.IDLE:
 			_engage(u)
+		Entity.Order.HOLD:
+			_hold(u)
 		Entity.Order.ATTACK:
 			var t := get_entity(u.attack_target)
 			if t == null or not can_attack(u, t):
@@ -810,6 +875,10 @@ func _update_unit(u: Entity) -> void:
 			_update_build(u)
 		Entity.Order.ENTER_TUNNEL:
 			_update_tunnel(u)
+		Entity.Order.CAST:
+			abilities.update_cast(u)
+		Entity.Order.PATROL:
+			MicroOrders.update_patrol(self, u)
 
 
 ## Moves toward `target` until touching it. Returns true once touching.
@@ -827,6 +896,46 @@ func _approach(u: Entity, target: Entity) -> bool:
 ## Whether u's edge is within `gap` of t's shape (circle or footprint).
 func _touching(u: Entity, t: Entity, gap: int) -> bool:
 	return _surface_dist(t, u.position) <= u.radius + gap
+
+
+## One tick of walking toward `goal` (combat, abilities and patrol use this).
+## `ignore_id` is the building or resource the unit walks up to, if any.
+func _step_unit(u: Entity, goal: Vector2i, ignore_id: int) -> void:
+	var foot := get_entity(ignore_id) if ignore_id >= 0 else null
+	if foot != null and foot.kind == Entity.Kind.UNIT:
+		foot = null
+	_move_toward(u, goal, 0, foot)
+
+
+## One tick of closing in on `t` until u's edge is `gap` from t's edge
+## (attack range): stops exactly there instead of walking into the target.
+func _chase(u: Entity, t: Entity, gap: int) -> void:
+	if t.kind == Entity.Kind.UNIT:
+		_move_toward(u, t.position, gap + u.radius + t.radius)
+	else:
+		_move_toward(u, t.position, gap, t)
+
+
+## Possible targets for `u` within `r` (edge distance) of it: enemy units
+## and buildings from the per-tick target index, appended to `out`. Exact
+## superset of what a full entity scan would accept; empty fast when no
+## hostile owner is anywhere near.
+func target_candidates(u: Entity, r: int, out: Array) -> void:
+	var p := u.position
+	var o := u.owner + 1
+	if o < 0 or o >= _enemy_has.size() or not _enemy_has[o]:
+		return
+	var reach := r + _max_target_radius + INDEX_PAD
+	var lo := _enemy_lo[o]
+	var hi := _enemy_hi[o]
+	if p.x + reach < lo.x or p.x - reach > hi.x or p.y + reach < lo.y or p.y - reach > hi.y:
+		return
+	_ensure_target_index()
+	for q in range(-1, players.size()):
+		if q == u.owner:
+			continue
+		_target_idx.query(p, r + _max_unit_radius + INDEX_PAD, q + 2, out)
+		_btarget_idx.query(p, r + _max_building_radius + INDEX_PAD, q + 2, out)
 
 
 func _finish_move(u: Entity) -> void:
@@ -1129,7 +1238,9 @@ func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, foot: Entity = 
 		var cr := fc * to.y - fs * to.x
 		if dot <= 0 or absi(cr) * 128 > dot:
 			err = _turn_toward(u, Fixed.atan2i(to.y, to.x))
-	want = want * Fixed.cos_of(err) / Fixed.TRIG_ONE if err < Fixed.ANGLE_QUARTER else 0
+	# Slow down while facing away, but keep creeping (a quarter of speed) so
+	# a unit can step back the very tick after an attack (stutter step).
+	want = maxi(want * Fixed.cos_of(err) / Fixed.TRIG_ONE, want / 4) if err < Fixed.ANGLE_QUARTER else want / 4
 	var vd := Vector2i.ZERO
 	if d > 0:
 		vd = Vector2i(to.x * want / d, to.y * want / d)
@@ -1450,9 +1561,10 @@ func _resolve_collisions() -> void:
 		var idle := order == Entity.Order.IDLE and not moving \
 			or order == Entity.Order.GATHER and u.gather_slot == SLOT_WAITING
 		_cflag[n] = (1 if moving else 0) | (2 if idle else 0)
-		var mass := u.mass if u.pushable else UNPUSHABLE
+		# Units on hold position hold it (SC2): nobody pushes them.
+		var mass := u.mass if u.pushable and order != Entity.Order.HOLD else UNPUSHABLE
 		_cmass[n] = mass
-		_cw[n] = UNPUSHABLE if not u.pushable else mass * (WEIGHT_MOVING if moving else (WEIGHT_IDLE if idle else WEIGHT_BUSY))
+		_cw[n] = UNPUSHABLE if mass == UNPUSHABLE else mass * (WEIGHT_MOVING if moving else (WEIGHT_IDLE if idle else WEIGHT_BUSY))
 		_cag[n] = u.arrived_group
 		_cmg[n] = u.move_group
 		_csx[n] = 0
@@ -1583,8 +1695,13 @@ func _pair(i: int, j: int, ox: int, oy: int, dd: int, reach: int, soft: int) -> 
 	if wu == UNPUSHABLE and wn == UNPUSHABLE:
 		wu = 1
 		wn = 1
-	# The heavier unit is displaced less: u moves by wn / (wu + wn).
+	# The heavier unit is displaced less: u moves by wn / (wu + wn). An
+	# unpushable side moves exactly zero (no rounding share).
 	var mu := overlap * wn / (wu + wn)
+	if wn == UNPUSHABLE:
+		mu = overlap
+	elif wu == UNPUSHABLE:
+		mu = 0
 	var mn := overlap - mu
 	var want_u := Vector2i(off.x * mu / d, off.y * mu / d)
 	var want_n := Vector2i(-off.x * mn / d, -off.y * mn / d)
@@ -1692,7 +1809,9 @@ func _update_unit_nav_blocks() -> void:
 ## units (same layer), footprints and water: rings outward from the
 ## building's edge, starting at its front (+y, seeded spread so batches fan
 ## out) and alternating sides.
-func _exit_point(b: Entity, r: int, air := false) -> Vector2i:
+func _exit_point(b: Entity, r: int = -1, air := false) -> Vector2i:
+	if r < 0:
+		r = _max_unit_radius
 	var spread := Fixed.ANGLE_FULL / 16
 	var base := Fixed.ANGLE_QUARTER + rng.range_int(-spread, spread)
 	var step_out := 2 * r + EXIT_GAP
@@ -2094,140 +2213,45 @@ func can_attack(attacker: Entity, target: Entity) -> bool:
 		return false
 	# Same owner never fights; neutral (-1) creeps fight players and players
 	# fight creeps, like WC3 creep camps. Resources are never targets.
-	if target.kind == Entity.Kind.RESOURCE or target.owner == attacker.owner:
-		return false
-	if target.hidden or target.burrowed:
-		return false
-	if target.kind == Entity.Kind.BUILDING and (target.def as GameData.BuildingDef).has_tag(GameData.TAG_INVULNERABLE):
-		return false
-	var ad: GameData.UnitDef = attacker.def
-	return ad.can_target_air() if target.air else ad.can_target_ground()
+	return combat.can_damage(attacker.owner, data.units[attacker.type_id], target)
 
 
 # --- Combat ---
 
-## Auto-acquire for idle and attack-moving units: keep fighting the current
-## target while it stays valid and in sight, else pick the nearest valid
-## enemy in sight (lowest id wins ties). Returns false when there is none.
+## Rules live in combat.gd; these keep the unit-update call sites short.
 func _engage(u: Entity) -> bool:
+	return combat.engage(u)
+
+
+## Hold position: fight only targets already within attack range, never step
+## toward one (WC3/SC2 hold). Stays on hold until given another order.
+func _hold(u: Entity) -> void:
 	if u.hidden or u.burrowed:
-		return false
-	var ud: GameData.UnitDef = u.def
-	if ud.attack_damage <= 0:
-		return false
-	var t := get_entity(u.attack_target) if u.attack_target >= 0 else null
-	if t == null or not can_attack(u, t) or _surface_dist(t, u.position) > ud.acquire_range:
-		t = _acquire(u, ud) if _enemy_maybe_near(u, ud.acquire_range) else null
-		u.attack_target = t.id if t != null else -1
-	if t == null:
-		return false
-	_fight(u, t)
-	return true
-
-
-## Cheap pre-check: is anything hostile within `r` of u's bounding box
-## of all enemies (as of the start of the tick)?
-func _enemy_maybe_near(u: Entity, r: int) -> bool:
-	var i := u.owner + 1
-	if i < 0 or i >= _enemy_has.size() or not _enemy_has[i]:
-		return false
-	var reach := r + _max_target_radius + INDEX_PAD
-	var p := u.position
-	var lo := _enemy_lo[i]
-	var hi := _enemy_hi[i]
-	return not (p.x + reach < lo.x or p.x - reach > hi.x or p.y + reach < lo.y or p.y - reach > hi.y)
-
-
-## Nearest attackable enemy in sight; ties go to the lower id. Candidates
-## come from the per-owner target index, so idle armies do not scan every
-## entity every tick.
-func _acquire(u: Entity, ud: GameData.UnitDef) -> Entity:
-	var r := ud.acquire_range
-	var p := u.position
-	var reach := r + _max_target_radius + INDEX_PAD
-	_acq_layers.clear()
-	for o in range(-1, players.size()):
-		var i := o + 1
-		if o == u.owner or i >= _owner_has.size() or not _owner_has[i]:
-			continue
-		var lo := _owner_lo[i]
-		var hi := _owner_hi[i]
-		if p.x + reach < lo.x or p.x - reach > hi.x or p.y + reach < lo.y or p.y - reach > hi.y:
-			continue
-		_acq_layers.append(o + 2)
-	if _acq_layers.is_empty():
-		return null
-	_ensure_target_index()
-	_acq_best = null
-	_acq_best_d = 0
-	# Buildings: few, from the coarse index.
-	_near2.clear()
-	for layer in _acq_layers:
-		_btarget_idx.query(p, r + _max_building_radius + INDEX_PAD, layer, _near2)
-	for e: Entity in _near2:
-		_acq_consider(u, e, p, r)
-	# Units: rings of cells outward from the scanner; stop once a ring is
-	# farther than the best target found (exact: ties still go to lower id).
-	var c := TARGET_CELL
-	var ucx := _fdiv(p.x, c)
-	var ucy := _fdiv(p.y, c)
-	var slack := _max_unit_radius + INDEX_PAD
-	var max_k := (r + slack) / c + 1
-	for k in max_k + 1:
-		if _acq_best != null and (k - 1) * c - slack > _acq_best_d:
-			break
-		for y in range(ucy - k, ucy + k + 1):
-			var edge := y == ucy - k or y == ucy + k
-			var x := ucx - k
-			var step := 1 if edge or k == 0 else 2 * k
-			while x <= ucx + k:
-				for layer in _acq_layers:
-					var b: Variant = _target_idx.bucket(x, y, layer)
-					if b != null:
-						for e: Entity in b:
-							_acq_consider(u, e, p, r)
-				x += step
-	return _acq_best
-
-
-var _acq_best: Entity = null
-var _acq_best_d := 0
-
-
-func _acq_consider(u: Entity, e: Entity, p: Vector2i, r: int) -> void:
-	if not can_attack(u, e):
 		return
-	var d := _surface_dist(e, p)
-	if d <= r and (_acq_best == null or d < _acq_best_d or d == _acq_best_d and e.id < _acq_best.id):
-		_acq_best = e
-		_acq_best_d = d
-
-
-## Strike when in range and off cooldown, otherwise close the distance.
-func _fight(u: Entity, t: Entity) -> void:
 	var ud: GameData.UnitDef = data.units[u.type_id]
-	if not _touching(u, t, ud.attack_range):
-		# Walk until exactly in range, then stand and shoot (no overshoot).
-		if t.kind == Entity.Kind.UNIT:
-			_move_toward(u, t.position, ud.attack_range + u.radius + t.radius)
-		else:
-			_move_toward(u, t.position, ud.attack_range, t)
-		if not _touching(u, t, ud.attack_range):
-			return
-	_face(u, t.position)
-	if u.attack_cooldown > 0:
+	if ud.attack_damage <= 0:
 		return
-	u.attack_cooldown = ud.attack_cooldown_ticks
-	var dmg := damage_against(ud.attack_damage, _armor(t))
-	t.hp -= dmg
-	_event("attacked", {"attacker": u.id, "target": t.id, "damage": dmg,
-		"ranged": ud.attack_range > MELEE_MAX_RANGE})
-	if t.hp <= 0:
-		_kill(t, u)
-		if u.order == Entity.Order.ATTACK:
-			_clear_order(u)
-		else:
-			u.attack_target = -1
+	var t := get_entity(u.attack_target)
+	if t == null or not can_attack(u, t) or not _in_attack_range(u, ud, t):
+		t = null
+		var best_d := 0
+		for e in _entities:
+			if can_attack(u, e) and _in_attack_range(u, ud, e):
+				var d := Fixed.dist(u.position, e.position)
+				if t == null or d < best_d:
+					t = e
+					best_d = d
+		u.attack_target = t.id if t != null else -1
+	if t != null:
+		_fight(u, t)
+
+
+func _in_attack_range(u: Entity, ud: GameData.UnitDef, t: Entity) -> bool:
+	return Fixed.dist(u.position, t.position) <= ud.attack_range + u.radius + t.radius
+
+
+func _fight(u: Entity, t: Entity) -> void:
+	combat.fight(u, t)
 
 
 ## Armor reduces damage by a diminishing percentage (6% per point, as in WC3)
@@ -2239,10 +2263,15 @@ static func damage_against(damage: int, armor: int) -> int:
 func _armor(e: Entity) -> int:
 	if e.kind == Entity.Kind.BUILDING:
 		return data.buildings[e.type_id].armor
-	return data.units[e.type_id].armor
+	return abilities.armor(e, data.units[e.type_id].armor)
 
 
-func _kill(t: Entity, killer: Entity) -> void:
+## Current max HP (heroes grow per level; the client's bars use this).
+func max_hp(e: Entity) -> int:
+	return abilities.max_hp(e)
+
+
+func _kill(t: Entity, killer_id: int) -> void:
 	t.alive = false
 	t.hp = 0
 	if t.kind == Entity.Kind.BUILDING and _is_entrance(t):
@@ -2251,7 +2280,7 @@ func _kill(t: Entity, killer: Entity) -> void:
 			partner.linked_to = -1
 			partner.tunnel_id = -1
 	_event("died", {"id": t.id, "type_id": t.type_id, "kind": t.kind, "owner": t.owner,
-		"killer": killer.id if killer != null else -1})
+		"killer": killer_id, "pos": t.position})
 
 
 func _check_victory() -> void:

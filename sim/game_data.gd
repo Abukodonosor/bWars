@@ -16,9 +16,28 @@ class UnitDef:
 	var supply: int = 1
 	## 0 when the unit has no attack.
 	var attack_damage: int = 0
-	## Fixed-point.
+	## ATTACK_MELEE or ATTACK_RANGED.
+	var attack_kind: int = ATTACK_MELEE
+	## Fixed-point, edge to edge (both radii are added).
 	var attack_range: int = 0
+	## Fixed-point, edge to edge: ranged units cannot fire at anything closer.
+	var attack_min_range: int = 0
+	## Ticks from one attack start to the next.
 	var attack_cooldown_ticks: int = 0
+	## Ticks from attack start to the strike (melee) or launch (ranged).
+	var attack_windup_ticks: int = 0
+	## Fixed-point units per tick (ranged only).
+	var projectile_speed: int = 0
+	## Homing projectiles follow the target; ballistic ones fly to where it stood.
+	var projectile_homing := true
+	## Fixed-point; 0 = single target.
+	var splash_radius: int = 0
+	## One of DAMAGE_TYPES.
+	var damage_type: String = "bite"
+	## Target tag -> percent multiplier.
+	var bonus_vs: Dictionary = {}
+	## One of ARMOR_TYPES.
+	var armor_type: String = "medium"
 	## Fixed-point distance at which idle / attack-moving units notice enemies.
 	var acquire_range: int = 0
 	## Layers the attack can hit ("ground", "air"); data default is ground only.
@@ -48,6 +67,18 @@ class UnitDef:
 	var gather_ticks: int = 0
 	## Resource ids this unit may gather; empty means any.
 	var gather_resources: Array[String] = []
+	var tier: int = 1
+	## Level for hero XP falloff (data "level", default = tier); creeps set it.
+	var level: int = 1
+	## Mana pool and regen in milli-mana per tick (abilities.gd keeps mana in milli).
+	var mana: int = 0
+	var mana_regen_milli: int = 0
+	## HP regen in milli-hp per tick.
+	var hp_regen_milli: int = 0
+	## Ability ids (unit abilities are always known at level 1; heroes learn theirs).
+	var abilities: Array[String] = []
+	## XP a hero earns for killing this unit; -1 = derive from tier (HeroDef rules).
+	var xp_bounty: int = -1
 
 	func has_tag(tag: String) -> bool:
 		return tags.has(tag)
@@ -57,6 +88,9 @@ class UnitDef:
 
 	func can_target_ground() -> bool:
 		return attack_damage > 0 and attack_targets.has("ground")
+
+	func is_ranged() -> bool:
+		return attack_kind == ATTACK_RANGED
 
 	func can_gather(resource_id: String) -> bool:
 		return gather_amount > 0 and (gather_resources.is_empty() or gather_resources.has(resource_id))
@@ -90,6 +124,8 @@ class BuildingDef:
 	var radius: int
 	var blocks_pathing := true
 	var tags: Array[String] = []
+	## One of ARMOR_TYPES.
+	var armor_type: String = "structure"
 
 	func has_tag(tag: String) -> bool:
 		return tags.has(tag)
@@ -109,6 +145,191 @@ class MutationDef:
 	var ticks: int
 
 
+## One effect of an ability, normalised to sim units. Level scaling: a value
+## at ability level L is base + per_level * (L - 1).
+class EffectDef:
+	var type: String
+	## Who it hits: "enemy" | "ally" | "self" | "any".
+	var affects: String = "enemy"
+	var amount: int = 0
+	var amount_per_level: int = 0
+	var duration_ticks: int = 0
+	var duration_per_level_ticks: int = 0
+	## stat_mod: "damage" | "armor" | "speed" | "attack_speed" | "hp_regen" | "mana_regen".
+	var stat: String = ""
+	## Multiplier in percent (100 = unchanged).
+	var mul_pct: int = 100
+	var mul_per_level_pct: int = 0
+	## Flat add in milli (armor 1 = 1000, regen 1 hp/s = 1000).
+	var add_milli: int = 0
+	var add_per_level_milli: int = 0
+	## dot: damage per tick in milli-hp.
+	var dps_milli_per_tick: int = 0
+	var dps_per_level_milli_per_tick: int = 0
+	## summon / spawn_eggs
+	var unit: String = ""
+	var count: int = 0
+	var count_per_level: int = 0
+	## spawn_eggs: hatch delay; summon: life time (0 = permanent).
+	var delay_ticks: int = 0
+	var life_ticks: int = 0
+	## knockback: fixed-point distance.
+	var distance: int = 0
+	## Same buff from the same ability refreshes unless stacks (up to max_stacks).
+	var stacks := false
+	var max_stacks: int = 1
+	## Effect only applies once the ability has at least this level.
+	var min_level: int = 1
+	## Re-applied every channel interval while channelling (else once at cast).
+	var channel := false
+
+	func at(base: int, per_level: int, level: int) -> int:
+		return base + per_level * (level - 1)
+
+
+class AbilityDef:
+	var id: String
+	var name: String
+	## Display text for tooltips.
+	var description: String = ""
+	## "target" | "aura" | "passive"
+	var kind: String
+	## kind target: "unit" | "point" | "self".
+	var target: String = ""
+	var target_filter: Array[String] = []
+	var trigger: String = ""
+	var toggle := false
+	var ultimate := false
+	## The client may switch autocast on (WC3 right-click).
+	var autocast := false
+	var max_level: int = 1
+	var cooldown_ticks: int = 0
+	var cooldown_per_level_ticks: int = 0
+	var mana: int = 0
+	var mana_per_level: int = 0
+	## Resource cost per cast (e.g. eggs cost food).
+	var cost: Dictionary = {}
+	## Fixed-point.
+	var range: int = 0
+	var radius: int = 0
+	## Windup before the effect lands; a new order during it cancels the cast for free.
+	var cast_ticks: int = 0
+	var channel_ticks: int = 0
+	var channel_interval_ticks: int = 0
+	var effects: Array[EffectDef] = []
+
+	func is_aura() -> bool:
+		return kind == "aura"
+
+	func is_passive() -> bool:
+		return kind == "passive"
+
+	func needs_unit() -> bool:
+		return kind == "target" and target == "unit"
+
+	func needs_point() -> bool:
+		return kind == "target" and target == "point"
+
+	func mana_at(level: int) -> int:
+		return maxi(0, mana + mana_per_level * (level - 1))
+
+	func cooldown_at(level: int) -> int:
+		return maxi(0, cooldown_ticks + cooldown_per_level_ticks * (level - 1))
+
+
+## Hero progression. The hero itself is also a UnitDef (same id, tag "hero")
+## built from base_stats, so training, combat, selection and models treat it
+## like any unit; this holds what only heroes have.
+class HeroDef:
+	var id: String
+	var faction: String
+	## 3 regular abilities then the ultimate.
+	var abilities: Array[String] = []
+	var aura: String = ""
+	var max_level: int = 6
+	## Hero level needed for the ultimate; regular ability rank n needs 1 + step * (n - 1).
+	var ultimate_level: int = 6
+	var ability_level_step: int = 2
+	## Growth per level above 1 (hp, mana whole; armor, dmg in milli).
+	var hp_per_level: int = 0
+	var mana_per_level: int = 0
+	var dmg_per_level_milli: int = 0
+	var armor_per_level_milli: int = 0
+	var speed_per_level: int = 0
+	## WC3-style attributes: "str" | "agi" | "int" -> milli-points at level 1
+	## and per level. Empty = a hero without attributes (stats from base_stats
+	## and per_level only). `primary` also adds damage.
+	var primary: String = ""
+	var attr_base_milli: Dictionary = {}
+	var attr_per_level_milli: Dictionary = {}
+	## What one attribute point gives (data "attribute_rules", WC3 defaults).
+	var hp_per_str: int = 25
+	var hp_regen_per_str_milli: int = 50
+	var armor_per_agi_milli: int = 300
+	var attack_speed_per_agi_milli: int = 1000
+	var mana_per_int: int = 15
+	var mana_regen_per_int_milli: int = 50
+	var damage_per_primary_milli: int = 1000
+	## Hybrid forms by level (WC3 hero evolution), ascending:
+	## {"level", "id" (its own UnitDef: model, size, speed, attack), "name",
+	##  "attr_bonus_milli" (str/agi/int while in this form, not cumulative),
+	##  "abilities" (granted on reaching it; kept for good)}.
+	var forms: Array[Dictionary] = []
+	## Level unlocks, ascending: {"level", "kind", "name", "description", ...}
+	## kind ability:        "ability" granted for good (egg commands, passives)
+	## kind choice:         "options" [a, b]: the player picks one, free, for good
+	## kind aura_radius:    "radius_bonus" (fixed-point) on the hero's aura
+	## kind mutation_speed: "percent" faster mutations in own buildings within "radius"
+	## kind item_slot:      one more item slot (for the item system)
+	## kind revive:         "cost_percent" / "time_percent" added to revive cost and time
+	var unlocks: Array[Dictionary] = []
+	## Total XP needed for level i + 2 (index 0 = level 2).
+	var xp_table: Array[int] = []
+	## Fixed-point radius in which heroes share kill XP.
+	var xp_radius: int = 0
+	var xp_unit_base: int = 10
+	var xp_unit_per_tier: int = 15
+	var xp_hero_per_level: int = 100
+	## Neutral creep kills give this percent of the normal XP.
+	var xp_creep_pct: int = 100
+	## Level-difference scaling: XP drops this percent per level the hero is
+	## above the victim, down to xp_min_pct (so maxed heroes cannot farm creeps).
+	var xp_falloff_pct: int = 0
+	var xp_min_pct: int = 100
+	## Revive at an altar: percent of the hero cost and time, growing per level.
+	var revive_cost_pct: int = 40
+	var revive_cost_per_level_pct: int = 10
+	var revive_ticks: int = 0
+	var revive_per_level_ticks: int = 0
+
+	## Everything level and attributes add at `level`, as whole numbers:
+	## {"str", "agi", "int", "hp", "mana", "damage", "armor", "attack_speed_pct",
+	##  "hp_regen_milli", "mana_regen_milli" (per second)}. The single source
+	## for hero growth: the loader bakes level 1 into the hero's UnitDef and
+	## heroes.gd adds derived(level) - derived(1) on top.
+	func derived(level: int, bonus_milli: Dictionary = {}) -> Dictionary:
+		var lv := level - 1
+		var pts := {}
+		for a in ["str", "agi", "int"]:
+			pts[a] = (int(attr_base_milli.get(a, 0)) + int(attr_per_level_milli.get(a, 0)) * lv
+				+ int(bonus_milli.get(a, 0))) / 1000
+		var primary_pts: int = pts.get(primary, 0)
+		return {"str": pts["str"], "agi": pts["agi"], "int": pts["int"],
+			"hp": hp_per_level * lv + hp_per_str * pts["str"],
+			"mana": mana_per_level * lv + mana_per_int * pts["int"],
+			"damage": (dmg_per_level_milli * lv + damage_per_primary_milli * primary_pts) / 1000,
+			"armor": (armor_per_level_milli * lv + armor_per_agi_milli * pts["agi"]) / 1000,
+			"attack_speed_pct": attack_speed_per_agi_milli * pts["agi"] / 1000,
+			"hp_regen_milli": hp_regen_per_str_milli * pts["str"],
+			"mana_regen_milli": mana_regen_per_int_milli * pts["int"]}
+
+	func xp_for_level(level: int) -> int:
+		if level <= 1:
+			return 0
+		var i := mini(level - 2, xp_table.size() - 1)
+		return xp_table[i] if i >= 0 else 0
+
+
 ## What a player starts a match with. Read from the faction file's "start".
 class FactionDef:
 	var id: String
@@ -118,7 +339,15 @@ class FactionDef:
 	var start_buildings: Array[String] = []
 	## [{"id": unit_id, "count": n}, ...]
 	var start_units: Array[Dictionary] = []
+	## Heroes a player of this faction may own at once (alive or dead).
+	var max_heroes: int = 1
 
+
+const ATTACK_MELEE := 0
+const ATTACK_RANGED := 1
+## Same enums as schema/common.schema.json.
+const DAMAGE_TYPES: Array[String] = ["pierce", "chitin", "acid", "poison", "bite"]
+const ARMOR_TYPES: Array[String] = ["light", "medium", "armored", "hero", "structure"]
 
 ## Building tag that marks a resource drop-off (hive, nest).
 const TAG_DROPOFF := "dropoff"
@@ -133,23 +362,49 @@ const TAG_BURROW := "burrow"
 ## Building tag: cannot be targeted or damaged (map structures such as
 ## neutral tunnel entrances).
 const TAG_INVULNERABLE := "invulnerable"
+## Unit tag set on heroes (added by the loader).
+const TAG_HERO := "hero"
+## Unit tag on hero form units (hybrid evolutions; not trainable).
+const TAG_HERO_FORM := "hero_form"
+## Building tag: heroes are trained and revived here.
+const TAG_ALTAR := "altar"
 
 var units: Dictionary = {}       # id -> UnitDef
 var buildings: Dictionary = {}   # id -> BuildingDef
 var mutations: Dictionary = {}   # id -> MutationDef
 var factions: Dictionary = {}    # id -> FactionDef
+var abilities: Dictionary = {}   # id -> AbilityDef
+var heroes: Dictionary = {}      # id -> HeroDef (each also in units)
 ## Content id -> Array of species ids whose "add" list holds it. Anything in
 ## here is excluded from the base faction (schema rule).
 var species_only: Dictionary = {}
 var species: Dictionary = {}      # id -> faction id
+## Content id -> Array of species ids whose "remove" list drops it (Red Ants
+## lose the Venom Nest and Spitter, for example).
+var species_removed: Dictionary = {}
+## damage_type -> armor_type -> percent (data/combat/damage_table.json).
+## Missing pairs (or no table at all) mean 100%.
+var damage_table: Dictionary = {}
 ## Load/validation problems. A non-empty list means the data must not be used.
 var errors: Array[String] = []
-## Files skipped because their type is not simulated yet (heroes, maps, ...).
+## Files skipped because their type is not simulated yet (maps, ...).
 var skipped: Array[String] = []
 
 
 func is_valid() -> bool:
 	return errors.is_empty()
+
+
+## False for content another species owns, or that this species removes.
+## species_id "" is the base faction.
+func available_to_species(content_id: String, species_id: String) -> bool:
+	if species_only.has(content_id) and not (species_only[content_id] as Array).has(species_id):
+		return false
+	return not (species_removed.has(content_id) and (species_removed[content_id] as Array).has(species_id))
+
+## Percent damage `damage_type` does to `armor_type` (100 = full).
+func damage_percent(damage_type: String, armor_type: String) -> int:
+	return (damage_table.get(damage_type, {}) as Dictionary).get(armor_type, 100)
 
 
 ## Buildings a unit can construct, by tier then id (command card order).
@@ -162,7 +417,7 @@ func buildable_by(unit_id: String, species_id: String = "") -> Array[BuildingDef
 	for b: BuildingDef in buildings.values():
 		if b.faction != u.faction or b.build_ticks <= 0:
 			continue
-		if species_only.has(b.id) and not (species_only[b.id] as Array).has(species_id):
+		if not available_to_species(b.id, species_id):
 			continue
 		if b.is_tunnel() and u.has_tag(TAG_DIGGER) or not b.is_tunnel() and u.has_tag(TAG_BUILDER):
 			out.append(b)

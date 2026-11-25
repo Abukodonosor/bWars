@@ -5,17 +5,20 @@
   "tier": 1,
   "hp": 120,
   "armor": 0,
+  "armor_type": "light",
   "speed": 3.0,
-  "acceleration": 45,
-  "turn_rate": 1440,
   "attack": {
+    "kind": "ranged",
     "dmg": 12,
     "range": 3.5,
     "cooldown": 1.1,
-    "targets": [
-      "ground",
-      "air"
-    ]
+    "windup": 0.35,
+    "projectile_speed": 10.0,
+    "homing": false,
+    "splash_radius": 1.0,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "acid"
   },
   "tags": [
     "ground",
@@ -30,6 +33,8 @@
   "abilities": [
     "red_burning_venom"
   ],
+  "acceleration": 45,
+  "turn_rate": 1440,
   "collision": {
     "radius": 0.45,
     "mass": 1.5,

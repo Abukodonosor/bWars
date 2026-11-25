@@ -80,9 +80,9 @@ VALID_PACK = {
     "abilities/queen.json": [
         {"id": "acid_spray", "kind": "target", "target": "unit", "target_filter": ["enemy"], "max_level": 3, "effects": [{"type": "damage", "amount": 75}], "cooldown": 8, "mana": 75},
         {"id": "brood_call", "kind": "target", "effects": [{"type": "summon", "unit": "ant_worker", "count": 2}], "cooldown": 30, "mana": 100},
-        {"id": "hardened_shell", "kind": "passive", "trigger": "on_attack", "effects": [{"type": "armor_bonus", "amount": 2}], "cooldown": 0, "mana": 0},
-        {"id": "swarm_frenzy", "kind": "target", "ultimate": True, "effects": [{"type": "haste", "pct": 50}], "cooldown": 120, "mana": 200},
-        {"id": "royal_presence", "kind": "aura", "radius": 9, "effects": [{"type": "attack_speed_pct", "amount": 15}], "cooldown": 0, "mana": 0},
+        {"id": "hardened_shell", "kind": "passive", "trigger": "on_attack", "effects": [{"type": "stat_mod", "stat": "armor", "add": 2, "duration": 3}], "cooldown": 0, "mana": 0},
+        {"id": "swarm_frenzy", "kind": "target", "ultimate": True, "effects": [{"type": "stat_mod", "stat": "attack_speed", "mul": 1.5, "duration": 10}], "cooldown": 120, "mana": 200},
+        {"id": "royal_presence", "kind": "aura", "radius": 9, "effects": [{"type": "stat_mod", "stat": "attack_speed", "mul": 1.15}], "cooldown": 0, "mana": 0},
     ],
     "heroes/queen_ant.json": {
         "id": "queen_ant", "faction": "ants",
@@ -277,6 +277,46 @@ class CrossReferenceTest(PackTestCase):
         self.pack["heroes/queen_ant.json"]["aura"] = "acid_spray"
         self.assertError("has kind 'target', expected 'aura'")
 
+    def test_ability_unknown_effect_type(self):
+        self.ability("acid_spray")["effects"][0]["type"] = "meteor"
+        self.assertError("unknown effect type 'meteor'")
+
+    def test_ability_stat_mod_stat(self):
+        self.ability("royal_presence")["effects"][0]["stat"] = "luck"
+        self.assertError("stat_mod stat 'luck' is not supported")
+
+    def test_ability_summon_unknown_unit(self):
+        self.ability("brood_call")["effects"][0]["unit"] = "ant_drone"
+        self.assertError("effects[0].unit: unknown unit id 'ant_drone'")
+
+    def test_autocast_needs_no_cast_time(self):
+        self.ability("acid_spray")["autocast"] = True
+        self.ability("acid_spray")["cast_time"] = 0.5
+        self.assertError("autocast abilities must have no cast_time")
+
+    def test_hero_ultimate_last(self):
+        abilities = self.pack["heroes/queen_ant.json"]["abilities"]
+        abilities[0], abilities[3] = abilities[3], abilities[0]
+        self.assertError("must be listed last")
+        self.assertError("must be the ultimate")
+
+    def test_hero_xp_and_revive(self):
+        hero = self.pack["heroes/queen_ant.json"]
+        hero["xp"] = {"table": [200, 500, 900, 1400, 2000, 2700, 3500, 4400, 5400], "radius": 12,
+                      "level_falloff_percent": 10, "min_percent": 20}
+        hero["revive"] = {"cost_percent": 40, "time": 20}
+        self.assertValid()
+        hero["xp"]["table"] = []
+        self.assertError("xp.table")
+
+    def test_hero_xp_table_covers_max_level(self):
+        hero = self.pack["heroes/queen_ant.json"]
+        hero["max_level"] = 10
+        hero["xp"] = {"table": [200, 500, 900]}
+        self.assertError("needs 9 entries for max_level 10")
+        hero["xp"]["table"] = [200, 500, 400, 1400, 2000, 2700, 3500, 4400, 5400]
+        self.assertError("must strictly increase")
+
     def test_unknown_faction(self):
         self.unit("ant_worker")["faction"] = "termites"
         self.assertError("faction: unknown faction id 'termites'")
@@ -361,6 +401,92 @@ class SimFieldsTest(PackTestCase):
     def test_start_unknown_unit(self):
         self.pack["factions/ants/faction.json"]["start"]["units"][0]["id"] = "ant_drone"
         self.assertError("start.units: unknown unit id 'ant_drone'")
+
+
+DAMAGE_TABLE = {
+    "id": "damage_table",
+    "multipliers": {
+        t: {"light": 100, "medium": 100, "armored": 100, "hero": 100, "structure": 100}
+        for t in ("pierce", "chitin", "acid", "poison", "bite")
+    },
+}
+
+
+class CombatFieldsTest(PackTestCase):
+    def spitter(self, **attack):
+        unit = copy.deepcopy(self.unit("ant_soldier"))
+        unit["id"] = "ant_spitter"
+        unit["attack"] = {"kind": "ranged", "dmg": 10, "range": 4.5, "cooldown": 1.5, "projectile_speed": 9.0}
+        unit["attack"].update(attack)
+        self.pack["units/ants.json"].append(unit)
+        return unit
+
+    def test_full_ranged_attack_is_valid(self):
+        self.spitter(windup=0.4, homing=False, splash_radius=1.0, min_range=1.0, can_target_air=True,
+                     can_target_ground=True, damage_type="acid", bonus_vs={"armored": 150})
+        self.unit("ant_soldier")["armor_type"] = "armored"
+        self.pack["combat/damage_table.json"] = DAMAGE_TABLE
+        self.assertValid()
+
+    def test_ranged_needs_projectile_speed(self):
+        del self.spitter()["attack"]["projectile_speed"]
+        self.assertError("attack.projectile_speed: required for ranged attacks")
+
+    def test_kind_omitted_is_inferred_from_range(self):
+        # Legacy data: range 4.5 without kind is ranged, so it needs a projectile speed too.
+        attack = self.spitter()["attack"]
+        del attack["kind"], attack["projectile_speed"]
+        self.assertError("attack.projectile_speed: required for ranged attacks")
+
+    def test_projectile_fields_only_on_ranged(self):
+        self.unit("ant_soldier")["attack"].update(homing=True, min_range=0.2)
+        report = self.assertError("attack.homing: only allowed on ranged attacks")
+        self.assertTrue(any("attack.min_range: only allowed on ranged" in e for e in report.errors))
+
+    def test_kind_enum(self):
+        self.unit("ant_soldier")["attack"]["kind"] = "magic"
+        self.assertError("'magic' is not one of ['melee', 'ranged']")
+
+    def test_windup_not_longer_than_cooldown(self):
+        self.unit("ant_soldier")["attack"]["windup"] = 2.0
+        self.assertError("attack.windup: must not exceed cooldown (1.2)")
+
+    def test_min_range_below_range(self):
+        self.spitter(min_range=4.5)
+        self.assertError("attack.min_range: must be less than range (4.5)")
+
+    def test_targets_and_can_target_do_not_mix(self):
+        self.unit("ant_soldier")["attack"]["can_target_air"] = False
+        self.assertError("attack.targets: deprecated, do not combine")
+
+    def test_attack_must_hit_some_layer(self):
+        self.spitter(can_target_air=False, can_target_ground=False)
+        self.assertError("attack: can target neither air nor ground")
+
+    def test_damage_and_armor_type_enums(self):
+        self.spitter(damage_type="fire")
+        self.unit("ant_worker")["armor_type"] = "paper"
+        report = self.assertError("'fire' is not one of")
+        self.assertTrue(any("'paper' is not one of" in e for e in report.errors))
+
+    def test_bonus_vs_is_a_percent(self):
+        self.spitter(bonus_vs={"armored": 1.5})
+        self.assertError("$.attack.bonus_vs.armored: expected integer")
+
+    def test_hero_attack_is_checked(self):
+        self.pack["heroes/queen_ant.json"]["base_stats"]["attack"]["kind"] = "ranged"
+        self.assertError("base_stats.attack.projectile_speed: required for ranged attacks")
+
+    def test_damage_table_must_be_complete(self):
+        table = copy.deepcopy(DAMAGE_TABLE)
+        del table["multipliers"]["acid"]["structure"]
+        self.pack["combat/damage_table.json"] = table
+        self.assertError("$.multipliers.acid: missing required field 'structure'")
+
+    def test_only_one_damage_table(self):
+        self.pack["combat/damage_table.json"] = DAMAGE_TABLE
+        self.pack["combat/other.json"] = dict(DAMAGE_TABLE, id="other_table")
+        self.assertError("only one damage table is allowed")
 
 
 class SpeciesOverlayTest(PackTestCase):

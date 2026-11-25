@@ -2,8 +2,19 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "hero.schema.json",
   "title": "Hero",
-  "description": "Pack leader. abilities holds exactly 4 ability ids: 3 regular + the ultimate last. aura is the id of an ability with kind \"aura\".",
+  "description": "Pack leader (WC3-style hero). abilities holds exactly 4 ability ids: 3 regular (rank n needs hero level 1 + ability_level_step * (n - 1)) + the ultimate last (needs ultimate_level). aura is the id of an ability with kind \"aura\"; it is innate and ranks up every ability_level_step levels. The sim also builds a unit (tag hero) from base_stats, so a hero trains, fights and is selected like any unit.",
   "type": "object",
+  "$defs": {
+    "attribute": {
+      "type": "object",
+      "required": ["base", "per_level"],
+      "additionalProperties": false,
+      "properties": {
+        "base": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "per_level": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+      }
+    }
+  },
   "required": ["id", "faction", "base_stats", "per_level", "abilities", "aura", "collision"],
   "additionalProperties": false,
   "properties": {
@@ -17,7 +28,10 @@
       "description": "Supply this hero USES, like unit.supply. Sim default 1.",
       "$ref": "common.schema.json#/$defs/non_negative_int"
     },
-    "max_level": { "type": "integer", "minimum": 1, "maximum": 100 },
+    "max_level": { "description": "Level cap. Sim default 10.", "type": "integer", "minimum": 1, "maximum": 100 },
+    "ultimate_level": { "description": "Hero level needed for the ultimate. Sim default 6.", "type": "integer", "minimum": 1, "maximum": 100 },
+    "ability_level_step": { "description": "Hero levels between ability ranks. Sim default 2.", "type": "integer", "minimum": 1, "maximum": 10 },
+    "radius": { "description": "Footprint radius in world units. Sim default 0.8.", "$ref": "common.schema.json#/$defs/positive_number" },
     "collision": { "$ref": "common.schema.json#/$defs/unit_collision" },
     "base_stats": {
       "type": "object",
@@ -27,8 +41,11 @@
         "hp": { "$ref": "common.schema.json#/$defs/positive_int" },
         "mana": { "$ref": "common.schema.json#/$defs/non_negative_int" },
         "armor": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "armor_type": { "$ref": "common.schema.json#/$defs/armor_type" },
         "speed": { "$ref": "common.schema.json#/$defs/non_negative_number" },
         "sight": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "mana_regen": { "description": "Mana per second.", "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "hp_regen": { "description": "HP per second.", "$ref": "common.schema.json#/$defs/non_negative_number" },
         "attack": { "$ref": "common.schema.json#/$defs/attack" }
       }
     },
@@ -51,6 +68,119 @@
       "maxItems": 4,
       "uniqueItems": true
     },
-    "aura": { "$ref": "common.schema.json#/$defs/id" }
+    "aura": { "$ref": "common.schema.json#/$defs/id" },
+    "attributes": {
+      "description": "WC3-style Strength / Agility / Intelligence. Strength adds HP and HP regen, Agility armor and attack speed, Intelligence mana and mana regen; the primary attribute also adds damage (see attribute_rules). With attributes, base_stats hp / mana / armor / attack.dmg are the values before attributes.",
+      "type": "object",
+      "required": ["primary", "str", "agi", "int"],
+      "additionalProperties": false,
+      "properties": {
+        "primary": { "enum": ["str", "agi", "int"] },
+        "str": { "$ref": "#/$defs/attribute" },
+        "agi": { "$ref": "#/$defs/attribute" },
+        "int": { "$ref": "#/$defs/attribute" }
+      }
+    },
+    "forms": {
+      "description": "Hybrid evolution by hero level (WC3-like transformation). Each form is its own unit id (model, size): radius, speed_bonus and attack (merged over the base attack) are relative to the base hero; attributes is the bonus while in that form (not cumulative, so list what the form keeps); abilities are granted for good on reaching it, without skill points.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["level", "id"],
+        "additionalProperties": false,
+        "properties": {
+          "level": { "type": "integer", "minimum": 2, "maximum": 100 },
+          "id": { "$ref": "common.schema.json#/$defs/id" },
+          "name": { "$ref": "common.schema.json#/$defs/text" },
+          "description": { "$ref": "common.schema.json#/$defs/text" },
+          "radius": { "$ref": "common.schema.json#/$defs/positive_number" },
+          "speed_bonus": { "type": "number" },
+          "attack": { "type": "object" },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "str": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+              "agi": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+              "int": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+            }
+          },
+          "abilities": { "$ref": "common.schema.json#/$defs/id_list" }
+        }
+      }
+    },
+    "unlocks": {
+      "description": "What levelling opens up besides numbers. kind ability: a new command or passive, granted for good; choice: options (two or more), the player picks one, free and final; aura_radius: radius_bonus (world units) on the hero's aura; mutation_speed: percent faster mutations in own buildings within radius; item_slot: one more item slot; revive: cost_percent / time_percent added to revive cost and time (negative = cheaper / faster). Locked entries show greyed in the client with their level.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["level", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "level": { "type": "integer", "minimum": 1, "maximum": 100 },
+          "kind": { "enum": ["ability", "choice", "aura_radius", "mutation_speed", "item_slot", "revive"] },
+          "name": { "$ref": "common.schema.json#/$defs/text" },
+          "description": { "$ref": "common.schema.json#/$defs/text" },
+          "ability": { "$ref": "common.schema.json#/$defs/id" },
+          "options": { "$ref": "common.schema.json#/$defs/id_list" },
+          "radius_bonus": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+          "percent": { "$ref": "common.schema.json#/$defs/non_negative_int" },
+          "radius": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+          "cost_percent": { "type": "integer", "minimum": -90, "maximum": 100 },
+          "time_percent": { "type": "integer", "minimum": -90, "maximum": 100 }
+        }
+      }
+    },
+    "attribute_rules": {
+      "description": "What one attribute point gives. Defaults (WC3): hp_per_str 25, hp_regen_per_str 0.05, armor_per_agi 0.3, attack_speed_percent_per_agi 1, mana_per_int 15, mana_regen_per_int 0.05, damage_per_primary 1.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hp_per_str": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "hp_regen_per_str": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "armor_per_agi": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "attack_speed_percent_per_agi": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "mana_per_int": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "mana_regen_per_int": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "damage_per_primary": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+      }
+    },
+    "xp": {
+      "description": "Experience. A kill gives the killer's heroes within radius XP, split evenly: hero victims hero_per_level * their level, units their xp field or unit_base + unit_per_tier * (tier - 1); neutral creeps creep_percent of that.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "table": {
+          "description": "Total XP needed for level 2, 3, ... (at least max_level - 1 entries, increasing).",
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/positive_int" },
+          "minItems": 1
+        },
+        "radius": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "unit_base": { "$ref": "common.schema.json#/$defs/non_negative_int" },
+        "unit_per_tier": { "$ref": "common.schema.json#/$defs/non_negative_int" },
+        "hero_per_level": { "$ref": "common.schema.json#/$defs/non_negative_int" },
+        "creep_percent": { "$ref": "common.schema.json#/$defs/non_negative_int" },
+        "level_falloff_percent": {
+          "description": "Kill XP drops this percent per level the hero is above the victim (unit level = its level field, else tier; hero = its level).",
+          "$ref": "common.schema.json#/$defs/non_negative_int"
+        },
+        "min_percent": {
+          "description": "Floor for the falloff, in percent of full XP.",
+          "$ref": "common.schema.json#/$defs/non_negative_int"
+        }
+      }
+    },
+    "revive": {
+      "description": "Revive at an altar that produces this hero: (cost_percent + cost_per_level_percent * (level - 1))% of the hero cost, time + time_per_level * (level - 1) seconds.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cost_percent": { "$ref": "common.schema.json#/$defs/non_negative_int" },
+        "cost_per_level_percent": { "$ref": "common.schema.json#/$defs/non_negative_int" },
+        "time": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "time_per_level": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+      }
+    }
   }
 }

@@ -1,0 +1,41 @@
+[
+  { "id": "test_lay_eggs", "kind": "target", "target": "point", "range": 5.0, "cast_time": 0.5,
+    "cooldown": 10, "mana": 50, "cost": { "food": 20 }, "max_level": 3,
+    "effects": [
+      { "type": "spawn_eggs", "unit": "test_brood", "count": 2, "count_per_level": 1, "delay": 2, "duration": 10 },
+      { "type": "spawn_eggs", "unit": "ant_worker", "count": 1, "delay": 3, "min_level": 3 }
+    ] },
+  { "id": "test_nuke", "kind": "target", "target": "unit", "target_filter": ["enemy"], "range": 5.0,
+    "cast_time": 1.0, "cooldown": 8, "cooldown_per_level": -1, "mana": 40, "mana_per_level": 10, "max_level": 3,
+    "effects": [ { "type": "damage", "amount": 50, "amount_per_level": 25 } ] },
+  { "id": "test_heal", "kind": "target", "target": "unit", "target_filter": ["ally"], "range": 5.0,
+    "cooldown": 5, "mana": 30, "max_level": 3, "autocast": true,
+    "effects": [ { "type": "heal", "amount": 60, "amount_per_level": 40 } ] },
+  { "id": "test_ult", "kind": "target", "target": "self", "ultimate": true, "radius": 6.0, "cast_time": 0.2,
+    "channel_time": 2, "channel_interval": 1, "cooldown": 60, "mana": 100, "max_level": 3,
+    "effects": [
+      { "type": "stat_mod", "stat": "attack_speed", "mul": 1.5, "duration": 10, "affects": "ally" },
+      { "type": "summon", "unit": "test_brood", "count": 2, "duration": 20, "channel": true }
+    ] },
+  { "id": "test_aura", "kind": "aura", "radius": 6.0, "cooldown": 0, "mana": 0, "max_level": 3,
+    "effects": [
+      { "type": "stat_mod", "stat": "armor", "add": 1, "add_per_level": 1, "affects": "ally" },
+      { "type": "stat_mod", "stat": "hp_regen", "add": 2, "affects": "ally" }
+    ] },
+  { "id": "test_splash", "kind": "target", "target": "point", "range": 6.0, "radius": 2.0,
+    "cooldown": 5, "mana": 20, "max_level": 1, "autocast": true,
+    "effects": [
+      { "type": "damage", "amount": 30 },
+      { "type": "stat_mod", "stat": "speed", "mul": 0.5, "duration": 3, "affects": "enemy" }
+    ] },
+  { "id": "test_toggle", "kind": "target", "target": "self", "toggle": true, "cooldown": 1, "mana": 10, "max_level": 1,
+    "effects": [ { "type": "stat_mod", "stat": "armor", "add": 5, "affects": "self" } ] },
+  { "id": "test_venom", "kind": "passive", "trigger": "on_attack", "cooldown": 0, "mana": 0, "max_level": 1,
+    "effects": [ { "type": "dot", "dps": 10, "duration": 2, "affects": "enemy" } ] },
+  { "id": "test_stun", "kind": "target", "target": "unit", "target_filter": ["enemy"], "range": 5.0,
+    "cooldown": 6, "mana": 10, "max_level": 1,
+    "effects": [
+      { "type": "stun", "duration": 1.0 },
+      { "type": "knockback", "distance": 2.0 }
+    ] }
+]

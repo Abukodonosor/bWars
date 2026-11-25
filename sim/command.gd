@@ -2,7 +2,8 @@
 ## ever talks to the sim through these.
 extends RefCounted
 
-enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL, ATTACK }
+enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL, ATTACK, HOLD,
+	CAST, LEARN, AUTOCAST, REVIVE, PATROL }
 
 var type: Type
 ## Tick on which the command takes effect. Lockstep schedules commands a few
@@ -14,8 +15,10 @@ var target_pos := Vector2i.ZERO
 ## Resource node (GATHER) or building (MUTATE).
 var target_id: int = -1
 var mutation_id: String = ""
-## Building type (BUILD) or unit type (TRAIN).
+## Building type (BUILD), unit type (TRAIN) or hero type (REVIVE).
 var type_id: String = ""
+## CAST / LEARN / AUTOCAST: the ability.
+var ability_id: String = ""
 ## Shift-click: append to each unit's order queue instead of replacing it.
 var queued := false
 ## MOVE / ATTACK_MOVE with several units: everyone moves at the slowest
@@ -111,6 +114,49 @@ static func collapse_tunnel(at_tick: int, by_player: int, entrance_id: int):
 	return c
 
 
+## Cast an ability. Unit-target abilities use `target`, point abilities `pos`,
+## no-target abilities neither. Shift queues the cast after current orders.
+## Toggle abilities flip at once without touching the current order.
+static func cast(at_tick: int, by_player: int, ids: Array[int], ability: String, target: int = -1,
+		pos := Vector2i.ZERO, shift := false):
+	var c = _make(Type.CAST, at_tick, by_player, ids, shift)
+	c.ability_id = ability
+	c.target_id = target
+	c.target_pos = pos
+	return c
+
+
+## Spend a hero skill point on the next rank of `ability`.
+static func learn(at_tick: int, by_player: int, hero_id: int, ability: String):
+	var c = _make(Type.LEARN, at_tick, by_player, [hero_id] as Array[int], false)
+	c.ability_id = ability
+	return c
+
+
+## Switch autocast of `ability` on or off for the units.
+static func autocast(at_tick: int, by_player: int, ids: Array[int], ability: String, on: bool):
+	var c = _make(Type.AUTOCAST, at_tick, by_player, ids, false)
+	c.ability_id = ability
+	c.target_id = 1 if on else 0
+	return c
+
+
+## Revive the player's dead hero of `hero_type` at an own altar (pays now).
+static func revive(at_tick: int, by_player: int, altar_id: int, hero_type: String):
+	var c = _make(Type.REVIVE, at_tick, by_player, [] as Array[int], false)
+	c.target_id = altar_id
+	c.type_id = hero_type
+	return c
+
+
+## Patrol between the unit's position and `pos`, fighting on the way. Shift
+## while patrolling adds `pos` as another waypoint of the loop.
+static func patrol(at_tick: int, by_player: int, ids: Array[int], pos: Vector2i, shift := false):
+	var c = _make(Type.PATROL, at_tick, by_player, ids, shift)
+	c.target_pos = pos
+	return c
+
+
 static func _make(t: Type, at_tick: int, by_player: int, ids: Array[int], shift: bool):
 	var c = new()
 	c.type = t
@@ -127,6 +173,12 @@ static func stop(at_tick: int, by_player: int, ids: Array[int]):
 	return _make(Type.STOP, at_tick, by_player, ids, false)
 
 
+## Hold position: stay put and only fight what comes into attack range.
+## New types go at the end of the enum so recorded replays keep their meaning.
+static func hold(at_tick: int, by_player: int, ids: Array[int], shift := false):
+	return _make(Type.HOLD, at_tick, by_player, ids, shift)
+
+
 ## `mut_id` may be empty: the World then picks the first mutation the building
 ## offers for that worker type.
 static func mutate(at_tick: int, by_player: int, worker_id: int, building_id: int, mut_id: String = "", shift := false):
@@ -138,5 +190,5 @@ static func mutate(at_tick: int, by_player: int, worker_id: int, building_id: in
 
 
 func describe() -> String:
-	return "%s@%d p%d %s -> %s/%d %s%s%s%s" % [Type.keys()[type], tick, player, unit_ids, target_pos, target_id,
-		mutation_id, type_id, " (queued)" if queued else "", " (pace)" if keep_pace else ""]
+	return "%s@%d p%d %s -> %s/%d %s%s%s%s%s" % [Type.keys()[type], tick, player, unit_ids, target_pos, target_id,
+		mutation_id, type_id, ability_id, " (queued)" if queued else "", " (pace)" if keep_pace else ""]
