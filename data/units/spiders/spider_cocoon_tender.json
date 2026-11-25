@@ -1,0 +1,35 @@
+{
+  "id": "spider_cocoon_tender",
+  "name": "Cocoon Tender",
+  "description": "Silk Court area healer (tier 2). Spins regeneration cocoons on the ground that heal everyone standing in them. It has no attack of its own.",
+  "faction": "spiders",
+  "tier": 2,
+  "hp": 220,
+  "armor": 1,
+  "armor_type": "light",
+  "speed": 2.5,
+  "mana": 240,
+  "mana_regen": 2.5,
+  "tags": [
+    "ground",
+    "support",
+    "healer"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "spider_regen_cocoon"
+  ],
+  "collision": {
+    "radius": 0.45,
+    "mass": 1.3,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Spins a healing zone; fight inside it. Enemies can't use it, but splash punishes the crowd in it."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "mut_ant_worker_to_jelly_carrier",
+  "from_unit": "ant_worker",
+  "building": "ant_caste_chamber",
+  "to_unit": "ant_jelly_carrier",
+  "cost": {
+    "food": 70,
+    "minerals": 110
+  },
+  "time": 24
+}
