@@ -157,8 +157,11 @@ static func cost_text(cost: Dictionary) -> String:
 
 ## 12 -> "12", 1.5 -> "1.5", 1.2000001 -> "1.2" (two decimals at most).
 static func number_text(value: float) -> String:
-	var t := String.num(snappedf(value, 0.01), 2)
-	return "0" if t == "-0" else t
+	var v := snappedf(value, 0.01)
+	if is_equal_approx(v, roundf(v)):
+		return str(int(roundf(v)))  # also turns -0 into 0
+	var t := "%.2f" % v
+	return t.rstrip("0").rstrip(".")
 
 
 ## [container, key] holding the value at `path`, or [] when absent.
