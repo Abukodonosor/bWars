@@ -72,26 +72,26 @@ second. Attack: kind, damage type, damage / cooldown. Armor type in brackets.
 <!-- roster:ants:start -->
 | id | role | tier | building | source | cost | supply | time | hp | armor | attack | range | speed | abilities | good against | bad against |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ant_worker | worker, heals | 1 | ant_hive | - | 50/0 | 1 | 12 | 60 | 0 (light) | melee bite 5/1.2 | 0.8 | 3.0 | ant_healing_spit | - | everything |
-| ant_soldier | bruiser, charger | 1 | ant_chitin_forge | ant_worker | 90/50 | 1 | 18 | 180 | 2 (medium) | melee bite 13/0.95 | 0.9 | 3.15 | ant_soldier_charge | light units, siege, casters | kiting ranged, splash |
-| ant_spitter | ranged | 1 | ant_venom_nest | ant_worker | 90/70 | 1 | 21 | 120 | 0 (light) | ranged acid 15/1.3, splash 0.6 | 4.5 | 3.0 | ant_spitter_acid_arc | melee that walks in, buildings, air | Trapdoor, Wolf, Bursters |
-| red_fire_spitter | ranged (Red) | 1 | red_ember_nest | ant_worker | 95/70 | 1 | 21 | 120 | 0 (light) | ranged acid 12/1.1, splash 1.0 | 3.5 | 3.0 | red_burning_venom | clumped light units | range, armor |
-| ant_major | tank | 2 | ant_caste_chamber | ant_soldier | 150/170 | 2 | 28 | 390 | 4 (armored) | melee chitin 28/1.2 | 0.9 | 2.9 | ant_major_shield_wall | pierce ranged, melee lines | poison, kiting, Bombardier splash |
-| yellow_runner | raider (Yellow) | 2 | yellow_tunnel_network | ant_worker | 100/60 | 1 | 18 | 150 | 1 (light) | melee bite 12/0.8 | 0.9 | 4.4 | - | workers, siege, healers | armored, slows |
-| ant_burster | kamikaze | 2 | ant_chitin_forge | ant_worker | 70/40 | 1 | 12 | 70 | 0 (light) | melee acid 40/1.0, splash 1.6, self-destructs | 0.3 | 3.7 | ant_burster_detonate, ant_burster_death_burst | clumps, buildings, static defense | spread armies, ranged fire, slows |
-| ant_resin_layer | trapper, fluids | 2 | ant_upgrade_spire | ant_worker | 100/80 | 1 | 20 | 130 | 0 (light) | ranged acid 8/1.5 | 4.0 | 2.9 | ant_sticky_resin, ant_acid_pool | chasers, melee rushes, chokes | ranged out of reach, air |
-| ant_alate | air, anti-air | 2 | ant_royal_altar | ant_worker | 110/90 | 2 | 22 | 140 | 0 (light) | ranged pierce 12/1.0, x1.5 vs air | 3.5 | 3.6 | ant_nuptial_flight | air, melee-only armies, raids | anti-air ranged (Weaver, Widow), armored |
-| ant_bombardier_beetle | siege, catapult | 3 | ant_beetle_pen | ant_worker | 170/180 | 3 | 32 | 260 | 1 (armored) | ranged acid 45/3.2, splash 1.5, arc | 3-9 | 2.6 | ant_boiling_spray | buildings, towers, slow clumps | melee divers inside 3, fast units |
-| ant_bullet_ant | berserker | 3 | ant_chitin_forge | ant_soldier | 160/160 | 2 | 24 | 240 | 0 (medium) | melee poison 24/1.0 | 0.9 | 3.4 | ant_bullet_frenzy, ant_bullet_last_stand | light and medium units, healers | armored, slows, kiting |
-| ant_herald | buffer, banner, scout | 3 | ant_royal_altar | ant_worker | 130/140 | 2 | 24 | 200 | 1 (light) | melee bite 6/1.2 | 0.9 | 3.0 | ant_war_pheromone, ant_alarm_pheromone | makes a swarm win | alone; focus it |
-| ant_rhino_beetle | capital, siege | 3 | ant_beetle_pen | ant_worker | 250/350 | 6 | 70 | 1100 | 6 (armored) | melee chitin 70/2.0, cleave 1.5 | 1.5 | 2.5 | ant_beetle_charge | armored, buildings, clumps | kiting, poison swarms |
+| ant_worker | worker, heals | 1 | ant_hive | - | 50/0 | 1 | 12 | 60 | 0 (light) | melee bite 5/1.2 | 0.9 | 3 | ant_healing_spit | - | everything |
+| ant_soldier | bruiser, charger | 1 | ant_chitin_forge | ant_worker | 90/50 | 1 | 20 | 185 | 2 (medium) | melee bite 13/0.95 | 0.9 | 3.15 | ant_soldier_charge | light units, siege, casters | kiting ranged, splash |
+| ant_spitter | ranged | 1 | ant_venom_nest | ant_worker | 90/70 | 1 | 21 | 120 | 0 (light) | ranged acid 14/1.3, splash 0.6 | 4.5 | 3 | ant_spitter_acid_arc | melee that walks in, buildings, air | Trapdoor, Wolf, Bursters |
+| red_fire_spitter | ranged (Red) | 1 | red_ember_nest | ant_worker | 95/70 | 1 | 21 | 135 | 0 (light) | ranged acid 12/1.1, splash 1 | 3.5 | 3 | red_burning_venom | clumped light units | range, armor |
+| ant_major | tank | 2 | ant_caste_chamber | ant_soldier | 160/190 | 2 | 28 | 400 | 4 (armored) | melee chitin 25/1.2 | 1 | 2.9 | ant_major_shield_wall | pierce ranged, melee lines | poison, kiting, Bombardier splash |
+| yellow_runner | raider (Yellow) | 2 | yellow_tunnel_network | ant_worker | 100/60 | 1 | 18 | 200 | 1 (light) | melee bite 15/0.8 | 0.9 | 4.4 | - | workers, siege, healers | armored, slows |
+| ant_burster | kamikaze | 2 | ant_chitin_forge | ant_worker | 85/45 | 1 | 12 | 140 | 0 (light) | melee acid 40/1, splash 2, self-destructs | 0.3 | 3.7 | ant_burster_detonate, ant_burster_death_burst | clumps, buildings, static defense | spread armies, ranged fire, slows |
+| ant_resin_layer | trapper, fluids | 2 | ant_upgrade_spire | ant_worker | 90/60 | 1 | 20 | 130 | 0 (light) | ranged acid 12/1.5 | 4 | 2.9 | ant_sticky_resin, ant_acid_pool | chasers, melee rushes, chokes | ranged out of reach, air |
+| ant_alate | air, anti-air | 2 | ant_royal_altar | ant_worker | 110/90 | 2 | 22 | 120 | 0 (light) | ranged pierce 11/1, x1.5 vs air | 3.5 | 3.6 | ant_nuptial_flight | air, melee-only armies, raids | anti-air ranged (Weaver, Widow), armored |
+| ant_bombardier_beetle | siege, catapult | 3 | ant_beetle_pen | ant_worker | 140/140 | 3 | 32 | 260 | 1 (medium) | ranged acid 45/3.2, splash 1.5 | 3-9 | 2.6 | ant_boiling_spray | buildings, towers, slow clumps | melee divers inside 3, fast units |
+| ant_bullet_ant | berserker | 3 | ant_chitin_forge | ant_soldier | 135/125 | 2 | 24 | 240 | 1 (medium) | melee poison 21/1 | 0.9 | 3.4 | ant_bullet_frenzy, ant_bullet_last_stand | light and medium units, healers | armored, slows, kiting |
+| ant_herald | buffer, banner, scout | 3 | ant_royal_altar | ant_worker | 130/140 | 2 | 24 | 200 | 1 (light) | melee bite 6/1.2 | 0.9 | 3 | ant_war_pheromone, ant_alarm_pheromone | makes a swarm win | alone; focus it |
+| ant_rhino_beetle | capital, siege | 3 | ant_beetle_pen | ant_worker | 320/440 | 6 | 70 | 570 | 5 (armored) | melee chitin 45/2, splash 1 | 1.5 | 2.5 | ant_beetle_charge | armored, buildings, clumps | kiting, poison swarms |
 | ant_nurse | healer, single | 1 | ant_house | ant_worker | 90/60 | 1 | 18 | 80 | 0 (light) | - | - | 2.8 | ant_nurse_spit | rewards focus fire on one tank | being focused |
-| ant_jelly_carrier | healer, area | 2 | ant_caste_chamber | ant_worker | 120/110 | 1 | 24 | 100 | 1 (light) | - | - | 2.6 | ant_jelly_pulse | clumped armies | splash, Bursters |
+| ant_jelly_carrier | healer, area | 2 | ant_caste_chamber | ant_worker | 80/50 | 1 | 24 | 100 | 1 (light) | - | - | 2.6 | ant_jelly_pulse | clumped armies | splash, Bursters |
 <!-- roster:ants:end -->
 
 Summoned ground effects (no cost or supply, `invulnerable`, `ground_effect`, timed life):
-`ant_resin_pool` (Sticky Resin: enemies inside -45% speed, -25% attack speed, 8 s) and `ant_acid_puddle`
-(Acid Pool: 10 damage a second to enemies inside, 6 s).
+`ant_resin_pool` (Sticky Resin: enemies inside -50% speed, -25% attack speed, 12 s) and `ant_acid_puddle`
+(Acid Pool: 14 damage a second to enemies inside, 8 s).
 
 ### Colony visual briefs (silhouette first; team colour on chitin plates; amber `#ffb347` glow)
 
@@ -109,23 +109,23 @@ Summoned ground effects (no cost or supply, `invulnerable`, `ground_effect`, tim
 <!-- roster:spiders:start -->
 | id | role | tier | building | source | cost | supply | time | hp | armor | attack | range | speed | abilities | good against | bad against |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| spider_spiderling | worker | 1 | spider_nest | - | 60/0 | 1 | 13 | 75 | 0 (light) | melee bite 6/1.1 | 0.8 | 2.85 | - | - | everything |
-| spider_trapdoor | ambusher | 1 | spider_ambush_burrow | spider_spiderling | 120/80 | 2 | 24 | 240 | 2 (medium) | melee bite 22/1.3, x1.25 vs ranged | 0.9 | 3.15 | spider_burrow | ranged backlines, chasers | armored, detection, splash |
-| spider_weaver | ranged, slow | 1 | spider_silk_loom | spider_spiderling | 110/70 | 2 | 22 | 150 | 0 (light) | ranged pierce 14/1.35 | 5.0 | 2.95 | spider_web_shot | melee (kites with the slow), air | armored, divers |
-| spider_widow | ranged poison | 2 | spider_venom_den | spider_spiderling | 140/140 | 3 | 32 | 260 | 1 (medium) | ranged poison 32/1.45 | 4.5 | 3.0 | spider_neurotoxin | light swarms, workers | armored, buildings |
-| spider_wolf | charger, flanker | 2 | spider_ambush_burrow | spider_spiderling | 130/100 | 2 | 22 | 230 | 1 (medium) | melee bite 20/1.1 | 0.9 | 3.6 | spider_wolf_pounce | ranged, siege, casters | armored tanks, traps |
-| spider_snare_weaver | trapper | 2 | spider_silk_loom | spider_weaver | 150/150 | 2 | 20 | 170 | 0 (light) | ranged pierce 9/1.4 | 5.0 | 2.95 | spider_lay_web_trap, spider_silk_snare | chasers, melee rushes, raiders | ranged, air |
-| spider_balloon_bomber | kamikaze, air | 2 | spider_venom_den | spider_spiderling | 80/50 | 1 | 14 | 60 | 0 (light) | melee poison 32/1.0, splash 1.8, self-destructs | 0.5 | 3.2 | spider_balloon_detonate, spider_balloon_web_burst | clumps, melee-only armies | anti-air, spread armies |
-| spider_spitting_sniper | sniper | 3 | spider_venom_den | spider_widow | 200/240 | 3 | 26 | 220 | 0 (light) | ranged pierce 55/3.0 | 8.5 | 2.8 | spider_glue_spit | casters, healers, siege, heroes | divers, swarms, armored |
-| spider_silk_slinger | siege, catapult | 3 | spider_brood_throne | spider_spiderling | 170/170 | 3 | 32 | 280 | 1 (medium) | ranged chitin 40/3.4, splash 1.6, arc | 3-9 | 2.5 | spider_sticky_payload | buildings, towers, clumps | divers inside 3, fast units |
-| spider_orb_weaver | buffer, control | 3 | spider_shrine | spider_spiderling | 150/150 | 3 | 26 | 260 | 1 (medium) | ranged pierce 10/1.4 | 4.5 | 2.7 | spider_orb_web | makes a few units win | alone; focus it |
-| spider_giant_tarantula | capital | 3 | spider_brood_throne | spider_spiderling | 280/380 | 7 | 75 | 1300 | 5 (armored) | melee chitin 80/1.9, cleave 1.25 | 1.5 | 2.6 | spider_tarantula_stomp | armored, clumps | kiting, poison swarms |
-| spider_silk_healer | healer, single | 1 | spider_house | spider_spiderling | 110/70 | 1 | 20 | 90 | 0 (light) | - | - | 2.8 | spider_silk_wrap | rewards focus fire | being focused |
-| spider_cocoon_tender | healer, area | 2 | spider_upgrade_spire | spider_spiderling | 140/120 | 1 | 26 | 110 | 1 (light) | - | - | 2.5 | spider_regen_cocoon | clumped armies | splash, Balloon Bombers |
+| spider_spiderling | worker | 1 | spider_nest | - | 60/0 | 1 | 13 | 75 | 0 (light) | melee bite 6/1.1 | 0.9 | 2.85 | - | - | everything |
+| spider_trapdoor | ambusher | 1 | spider_ambush_burrow | spider_spiderling | 110/70 | 2 | 24 | 255 | 2 (medium) | melee bite 24/1.3, x1.25 vs ranged | 0.9 | 3.15 | spider_burrow | ranged backlines, chasers | armored, detection, splash |
+| spider_weaver | ranged, slow | 1 | spider_silk_loom | spider_spiderling | 100/50 | 2 | 22 | 165 | 1 (light) | ranged pierce 15/1.35 | 5 | 2.95 | spider_web_shot | melee (kites with the slow), air | armored, divers |
+| spider_widow | ranged poison | 2 | spider_venom_den | spider_spiderling | 140/140 | 3 | 32 | 280 | 1 (medium) | ranged poison 32/1.45 | 4 | 3 | spider_neurotoxin | light swarms, workers | armored, buildings |
+| spider_wolf | charger, flanker | 2 | spider_ambush_burrow | spider_spiderling | 130/100 | 2 | 22 | 250 | 1 (medium) | melee bite 22/1.1 | 0.9 | 3.6 | spider_wolf_pounce | ranged, siege, casters | armored tanks, traps |
+| spider_snare_weaver | trapper | 2 | spider_silk_loom | spider_weaver | 120/100 | 2 | 20 | 170 | 0 (light) | ranged pierce 9/1.4 | 5 | 2.95 | spider_lay_web_trap, spider_silk_snare | chasers, melee rushes, raiders | ranged, air |
+| spider_balloon_bomber | kamikaze, air | 2 | spider_venom_den | spider_spiderling | 75/35 | 1 | 14 | 70 | 0 (light) | melee poison 55/1, splash 2, self-destructs | 0.5 | 3.2 | spider_balloon_detonate, spider_balloon_web_burst | clumps, melee-only armies | anti-air, spread armies |
+| spider_spitting_sniper | sniper | 3 | spider_venom_den | spider_widow | 160/180 | 3 | 26 | 240 | 0 (light) | ranged pierce 70/2.8 | 8.5 | 2.8 | spider_glue_spit | casters, healers, siege, heroes | divers, swarms, armored |
+| spider_silk_slinger | siege, catapult | 3 | spider_brood_throne | spider_spiderling | 170/170 | 3 | 32 | 280 | 1 (medium) | ranged chitin 45/3.2, splash 1.6 | 3-9 | 2.5 | spider_sticky_payload | buildings, towers, clumps | divers inside 3, fast units |
+| spider_orb_weaver | buffer, control | 3 | spider_shrine | spider_spiderling | 110/80 | 3 | 26 | 260 | 1 (medium) | ranged pierce 10/1.4 | 4.5 | 2.7 | spider_orb_web | makes a few units win | alone; focus it |
+| spider_giant_tarantula | capital | 3 | spider_brood_throne | spider_spiderling | 300/400 | 7 | 75 | 600 | 4 (armored) | melee chitin 50/1.9, splash 0.9 | 1.2 | 2.6 | spider_tarantula_stomp | armored, clumps | kiting, poison swarms |
+| spider_silk_healer | healer, single | 1 | spider_house | spider_spiderling | 100/50 | 1 | 20 | 90 | 0 (light) | - | - | 2.8 | spider_silk_wrap | rewards focus fire | being focused |
+| spider_cocoon_tender | healer, area | 2 | spider_upgrade_spire | spider_spiderling | 110/70 | 1 | 26 | 110 | 1 (light) | - | - | 2.5 | spider_regen_cocoon | clumped armies | splash, Balloon Bombers |
 <!-- roster:spiders:end -->
 
 Summoned ground effect: `spider_snare_trap` (Web Trap: a hidden web on the ground that bites the first
-enemy to step on it for poison splash and roots everyone near for 2 s, then is spent; lasts 40 s).
+enemy to step on it for 35 poison splash and roots everyone within 1.6 for 2.5 s, then is spent; lasts 40 s).
 
 ### Silk Court visual briefs (silk, stone, bone; team colour on silk threads; violet `#9b7bff`, teal `#4fe3d0`, venom `#7dff6a`)
 
@@ -146,25 +146,25 @@ Agent N, feat/game-text). Charges are mana: each cast costs a slice of a small p
 | id | unit | cast | effect | tags |
 |---|---|---|---|---|
 | ant_burster_detonate | ant_burster | passive on attack | Its strike is the blast; it dies doing it. | kamikaze |
-| ant_burster_death_burst | ant_burster | passive on death | 20 acid damage to enemies within 1.5, also when shot down. | kamikaze, death_burst |
+| ant_burster_death_burst | ant_burster | passive on death | 25 damage to enemies within 1.8, also when shot down. | kamikaze, death_burst |
 | red_burster_ember_burst | ant_burster (Red) | passive on death | 15 damage and a 6/s burn for 4 s within 1.6. | kamikaze, fire |
-| ant_sticky_resin | ant_resin_layer | point, 6 range, autocast, 30 mana | Summons a resin pool (r 2.0, 8 s): enemies inside -45% speed, -25% attack speed. | fluid, slow, ground_effect |
-| ant_acid_pool | ant_resin_layer | point, 6 range, 35 mana | Summons an acid puddle (r 1.8, 6 s): 10 damage a second inside. | fluid, dot, ground_effect |
+| ant_sticky_resin | ant_resin_layer | point, 6 range, autocast, 30 mana, 1.5 s cd | Summons a resin pool (r 2.0, 12 s): enemies inside -50% speed, -25% attack speed. | fluid, slow, ground_effect |
+| ant_acid_pool | ant_resin_layer | point, 6 range, 35 mana, 2 s cd | Summons an acid puddle (r 1.8, 8 s): 14 damage a second inside. | fluid, dot, ground_effect |
 | ant_nuptial_flight | ant_alate | self, 20 s cd | +60% speed for 4 s: dive in, or escape. | air, mobility |
-| ant_boiling_spray | ant_bombardier_beetle | self r 2.2, 12 s cd | 35 damage and a 1.5 shove to enemies hugging it (inside its min range). | siege, self_defense |
-| ant_bullet_frenzy | ant_bullet_ant | passive on attack | +12% attack speed and +5% speed per hit, 5 stacks, 3 s. | berserker |
+| ant_boiling_spray | ant_bombardier_beetle | self r 2.2, 16 s cd | 25 damage and a 1.5 shove to enemies hugging it (inside its min range). | siege, self_defense |
+| ant_bullet_frenzy | ant_bullet_ant | passive on attack | +10% attack speed and +5% speed per hit, 4 stacks, 3 s. | berserker |
 | ant_bullet_last_stand | ant_bullet_ant | aura on self | Below 50% HP: +40% damage. | berserker, low_hp |
-| ant_war_pheromone | ant_herald | aura r 5 | Allies: +20% attack speed, +10% speed. | buffer, aura |
+| ant_war_pheromone | ant_herald | aura r 5 | Allies: +15% attack speed, +10% speed. | buffer, aura |
 | ant_alarm_pheromone | ant_herald | self r 6, 25 s cd | Allies +15% damage for 6 s, reveals the area. | buffer, scout |
 | spider_wolf_pounce | spider_wolf | unit, 5 range, autocast, 10 s cd | Leaps onto the target: 20 damage, 0.6 s stun. | charger, dash |
-| spider_lay_web_trap | spider_snare_weaver | point, 6 range, 30 mana | Lays a hidden web trap (spider_snare_trap) for 40 s. | trap, ground_effect |
-| spider_snare_trap_bite | spider_snare_trap | passive on attack | Roots enemies within 1.6 for 2 s and spends the trap. | trap, root |
-| spider_silk_snare | spider_snare_weaver | point r 2.0, 6 range, autocast, 40 mana | Root 1.2 s, then -40% speed for 4 s. | trap, root, slow |
+| spider_lay_web_trap | spider_snare_weaver | point, 6 range, 30 mana, 1 s cd | Lays a hidden web trap (spider_snare_trap) for 40 s. | trap, ground_effect |
+| spider_snare_trap_bite | spider_snare_trap | passive on attack | 35 poison splash, roots enemies within 1.6 for 2.5 s, and spends the trap. | trap, root |
+| spider_silk_snare | spider_snare_weaver | point r 2.0, 6 range, autocast, 40 mana, 12 s cd | Root 1 s, then -30% speed for 3 s. | trap, root, slow |
 | spider_balloon_detonate | spider_balloon_bomber | passive on attack | Its strike is the blast; it dies doing it. | kamikaze |
 | spider_balloon_web_burst | spider_balloon_bomber | passive on death | Enemies within 2.0: -50% speed for 3 s, also when shot down. | kamikaze, slow, death_burst |
 | spider_glue_spit | spider_spitting_sniper | passive on attack | Roots the target for 1 s. | sniper, root |
 | spider_sticky_payload | spider_silk_slinger | passive on attack | Enemies within 1.6 of the hit: -30% speed for 3 s. | siege, slow |
-| spider_orb_web | spider_orb_weaver | aura r 5 | Allies +15% damage; enemies -20% attack speed. | buffer, aura, control |
+| spider_orb_web | spider_orb_weaver | aura r 5 | Allies +15% damage; enemies -15% attack speed. | buffer, aura, control |
 
 ## Counter rules (what must stay true)
 
@@ -183,6 +183,121 @@ Checked by `sim/tests/balance_matrix.gd` (see "Balance matrix" below) and the me
 6. **Healers reward focus fire.** A healed army beats the same army without a healer when the enemy
    spreads its damage; focusing the healer first removes the advantage.
 7. **Air beats melee-only, anti-air beats air.** Alates beat Soldiers; Weavers beat Alates.
+
+## Balance matrix and cost efficiency
+
+From `godot --headless --path client -s res://sim/tests/balance_matrix.gd` (full mode, final tuning round;
+how it works and the tuning rounds: docs/BALANCE_NOTES.md, "Unit roster and the balance matrix"). **Win rate**
+is the unit's army (the unit as 50% of the budget, supports, healers and kamikazes 25%, next to its
+faction's T1 escort) against every other unit's army of equal cost, at 800, 1200 and 1600 resources; the
+suite fails outside 30-70%. **power/cost²** is the crude DPS x eHP / cost² score from
+`sim/tests/balance_report.gd` (it ignores range, splash, abilities and kamikaze deaths).
+
+| unit | win rate | cost f/m | DPS | eHP | power/cost² |
+|---|---|---|---|---|---|
+| ant_nurse | 41% | - | - | - | - |
+| ant_soldier | 57% | 90/50 | 13.7 | 207 | 14.47 |
+| ant_spitter | 61% | 90/70 | 10.8 | 120 | 5.05 |
+| red_fire_spitter | 63% | 95/70 | 10.9 | 135 | 5.41 |
+| ant_alate | 45% | 110/90 | 11.0 | 120 | 3.30 |
+| ant_burster | 47% | 85/45 | 40.0 | 140 | 33.14 |
+| ant_jelly_carrier | 34% | - | - | - | - |
+| ant_major | 63% | 160/190 | 20.8 | 496 | 8.44 |
+| ant_resin_layer | 36% | 90/60 | 8.0 | 130 | 4.62 |
+| yellow_runner | 57% | 100/60 | 18.8 | 212 | 15.53 |
+| ant_bombardier_beetle | 68% | 140/140 | 14.1 | 276 | 4.94 |
+| ant_bullet_ant | 32% | 135/125 | 21.0 | 254 | 7.90 |
+| ant_herald | 52% | 130/140 | 5.0 | 212 | 1.45 |
+| ant_rhino_beetle | 67% | 320/440 | 22.5 | 741 | 2.89 |
+| spider_silk_healer | 51% | - | - | - | - |
+| spider_trapdoor | 53% | 110/70 | 18.5 | 286 | 16.27 |
+| spider_weaver | 33% | 100/50 | 11.1 | 175 | 8.64 |
+| spider_balloon_bomber | 61% | 75/35 | 55.0 | 70 | 31.82 |
+| spider_cocoon_tender | 55% | - | - | - | - |
+| spider_snare_weaver | 36% | 120/100 | 6.4 | 170 | 2.26 |
+| spider_widow | 67% | 140/140 | 22.1 | 297 | 8.35 |
+| spider_wolf | 41% | 130/100 | 20.0 | 265 | 10.02 |
+| spider_giant_tarantula | 41% | 300/400 | 26.3 | 744 | 4.00 |
+| spider_orb_weaver | 55% | 110/80 | 7.1 | 276 | 5.45 |
+| spider_silk_slinger | 51% | 170/170 | 14.1 | 297 | 3.61 |
+| spider_spitting_sniper | 32% | 160/180 | 25.0 | 240 | 5.19 |
+
+Rock-paper-scissors-plus matrix (row army vs column army, win %; column codes are faction initial + the
+last word of the id, e.g. SSN = spider_spitting_sniper):
+
+```
+                         ANU ASO ASP RSP AAL ABU ACA AMA ALA YRU ABE AAN AHE ABE SHE STR SWE SBO STE SWE SWI SWO STA SWE SSL SSN   rate
+ant_nurse                  -   0  33  33 100  67  67  33 100  33   0  67   0  67   0  67  33   0  33  67   0 100  33  67  33   0    41%
+ant_soldier              100   -  67  33   0   0  33   0  33  33   0 100  67  67  67  33  67  67  67 100 100  67 100  67  67 100    57%
+ant_spitter               67  33   -  67 100 100 100 100 100 100   0 100 100  33  67  33  67   0  33  67  33  33  67  33  33  67    61%
+red_fire_spitter          67  67  33   - 100 100  33 100 100 100   0 100  67  67  33 100  67   0   0  67  33 100 100  67   0  67    63%
+ant_alate                  0 100   0   0   -   0   0 100 100 100  67 100  33  67  67 100   0   0   0   0   0 100 100   0 100   0    45%
+ant_burster               33 100   0   0 100   -  33  33 100  33  67  33  33  33  33  33  67   0  67  33  33  67  67   0  67 100    47%
+ant_jelly_carrier         33  67   0  67 100  67   -  33  67   0   0  33   0  67   0  33  33  33   0  33   0  33  33  33  50  33    34%
+ant_major                 67 100   0   0   0  67  67   -  67  33  33  67  33  33 100  67 100  33 100 100  67  67 100 100  67 100    63%
+ant_resin_layer            0  67   0   0   0   0  33  33   -  67   0  67  67  33  67  33  67   0   0 100  33  33  67  33   0 100    36%
+yellow_runner             67  67   0   0   0  67 100  67  33   -  33  67  33  33  33 100 100  67  67  67 100 100  67  67   0 100    57%
+ant_bombardier_beetle    100 100 100 100  33  33 100  67 100  67   -  67 100  67  67  33  67  67   0 100  67 100  33  33  67  33    68%
+ant_bullet_ant            33   0   0   0   0  67  67  33  33  33  33   -   0  33  33   0  67   0  67  33   0  33 100  33  33  67    32%
+ant_herald               100  33   0  33  67  67 100  67  33  67   0 100   -  33  33   0  67   0  67  33  67 100  67  67  33  67    52%
+ant_rhino_beetle          33  33  67  33  33  67  33  67  67  67  33  67  67   - 100 100 100 100  67 100  67  67  67  67  67 100    67%
+spider_silk_healer       100  33  33  67  33  67 100   0  33  67  33  67  67   0   -   0  67  33  67 100   0  67  33  67  67  67    51%
+spider_trapdoor           33  67  67   0   0  67  67  33  67   0  67 100 100   0 100   - 100 100  33   0  33  67  33  67  33 100    53%
+spider_weaver             67  33  33  33 100  33  67   0  33   0  33  33  33   0  33   0   -  33  33  67   0   0  33  33  33  67    33%
+spider_balloon_bomber    100  33 100 100 100 100  67  67 100  33  33 100 100   0  67   0  67   -  67  67  33  33  33   0  67  67    61%
+spider_cocoon_tender      67  33  67 100 100  33 100   0 100  33 100  33  33  33  33  67  67  33   -  67   0  67  67   0 100  33    55%
+spider_snare_weaver       33   0  33  33 100  67  67   0   0  33   0  67  67   0   0 100  33  33  33   -  67   0  33  33  33  33    36%
+spider_widow             100   0  67  67 100  67 100  33  67   0  33 100  33  33 100  67 100  67 100  33   - 100  67  67  67 100    67%
+spider_wolf                0  33  67   0   0  33  67  33  67   0   0  67   0  33  33  33 100  67  33 100   0   -  33  67  67 100    41%
+spider_giant_tarantula    67   0  33   0   0  33  67   0  33  33  67   0  33  33  67  67  67  67  33  67  33  67   -  67  33  67    41%
+spider_orb_weaver         33  33  67  33 100 100  67   0  67  33  67  67  33  33  33  33  67 100 100  67  33  33  33   -  33 100    55%
+spider_silk_slinger       67  33  67 100   0  33  50  33 100 100  33  67  67  33  33  67  67  33   0  67  33  33  67  67   -  33    51%
+spider_spitting_sniper   100   0  33  33 100   0  67   0   0   0  67  33  33   0  33   0  33  33  67  67   0   0  33   0  67   -    32%
+```
+
+Counter checks (all must hold):
+- melee ant_soldier beats siege ant_bombardier_beetle
+- melee spider_wolf beats siege spider_silk_slinger
+- melee spider_wolf beats siege ant_bombardier_beetle
+- melee ant_soldier beats siege spider_silk_slinger
+- kiting Weavers beat Soldiers
+- kiting Spitters beat Trapdoors
+- ant_bombardier_beetle kills a Spitter Mound untouched ({ "killed": true, "lost": 0, "hp_lost": 0, "ticks": 359 })
+- the same money in melee takes damage doing it ({ "killed": true, "lost": 1, "hp_lost": 16, "ticks": 530 })
+- spider_silk_slinger kills a Spitter Mound untouched ({ "killed": true, "lost": 0, "hp_lost": 0, "ticks": 565 })
+- the same money in melee takes damage doing it ({ "killed": true, "lost": 0, "hp_lost": 176, "ticks": 487 })
+- ant_burster destroys 92% of a clumped spider_trapdoor army (at least 70%)
+- ant_burster destroys only 50% of the same army spread out (at most 50%)
+- spider_balloon_bomber destroys 100% of a clumped ant_soldier army (at least 70%)
+- spider_balloon_bomber destroys only 35% of the same army spread out (at most 50%)
+- spider_snare_weaver's ground effects punish chasing yellow_runner (margin -0.13 vs -0.71 without)
+- ant_resin_layer's ground effects punish chasing spider_trapdoor (margin 0.08 vs -0.53 without)
+- focusing ant_nurse first beats spreading damage (0.38 < 0.74)
+- ant_nurse is worth its cost (0.21 over the same money in ant_soldier)
+- focusing spider_silk_healer first beats spreading damage (0.49 < 0.56)
+- spider_silk_healer is worth its cost (0.14 over the same money in spider_trapdoor)
+- ant_jelly_carrier is worth its cost (0.27 over the same money in ant_soldier)
+- spider_cocoon_tender is worth its cost (0.07 over the same money in spider_trapdoor)
+- Alates beat melee-only Soldiers
+- anti-air spider_weaver beats ant_alate
+- anti-air ant_spitter beats spider_balloon_bomber
+- anti-air ant_alate beats spider_balloon_bomber
+- Wolf Spiders dive Spitting Spiders
+- Spitting Spiders pick off Heralds
+- Colony wins 39% of mixed-army games vs Silk Court (35-65%)
+- red_ants win 38% vs yellow_ants (30-70%)
+- red_ants win 50% vs spiders (30-70%)
+- yellow_ants win 33% vs spiders (30-70%)
+
+Faction and species games (W/L/D for the first-named side, two budgets each):
+```
+  T1:  clock off ants W(0.51/0.00) W(0.51/0.00)  day ants W(0.51/0.00) W(0.72/0.00)  night ants L(0.00/0.67) L(0.00/0.45)
+  T2:  clock off ants L(0.00/0.47) L(0.00/0.16)  day ants L(0.00/0.55) L(0.00/0.40)  night ants L(0.00/0.65) L(0.00/0.42)
+  T3:  clock off ants L(0.00/0.08) L(0.00/0.32)  day ants W(0.34/0.00) W(0.14/0.00)  night ants W(0.21/0.00) L(0.00/0.46)
+  red_ants vs yellow_ants: T1 day LL T1 night LL T2 day WL T2 night WW T3 day WL T3 night DL
+  red_ants vs spiders: T1 day WW T1 night LL T2 day WW T2 night WL T3 day WL T3 night LL
+  yellow_ants vs spiders: T1 day WW T1 night LL T2 day LW T2 night LL T3 day LW T3 night LL
+```
 
 ## Engine needs
 
