@@ -137,6 +137,7 @@ func setup(sim_world: World, player: int, views: Node3D, camera_rig: Node3D) -> 
 	world = sim_world
 	local_player = player
 	health_bars.world = world
+	health_bars.local_player = player
 	help_panel.world = world
 	health_bars.views = views
 	health_bars.camera = camera_rig.camera

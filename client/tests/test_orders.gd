@@ -113,11 +113,15 @@ func test_build_sends_a_crew_for_cooperative_buildings() -> void:
 	var ws := H.ids_of(w, 0, "ant_worker")
 	var site := w.get_entity(ws[3]).position + Vector2i(5000, -12000)
 	var cmds := Orders.build(w, 0, ws, "chitin_forge", site)
-	check_eq(cmds.size(), 2, "exactly the two required workers go, not the whole selection")
-	check(cmds.all(func(c: Command) -> bool: return c.target_pos == site and c.type_id == "chitin_forge"), "same site")
+	check_eq(cmds.size(), 1, "one BUILD group")
+	check_eq(Orders.crew_of(cmds), 3, "every selected builder goes, up to workers_max (3 of %d)" % ws.size())
+	check(cmds[0].target_pos == site and cmds[0].type_id == "chitin_forge", "same site")
+	var two: Array[int] = [ws[0], ws[1]]
+	check_eq(Orders.crew_of(Orders.build(w, 0, two, "chitin_forge", site)), 2, "two selected: both go")
 	var single := Orders.build(w, 0, [ws[0]] as Array[int], "chitin_forge", site)
-	check_eq(single.size(), 1, "one selected: one goes (the game warns it needs another)")
+	check_eq(Orders.crew_of(single), 1, "one selected: one goes (the game warns it needs another)")
 	def.workers_required = 1
+	def.workers_max = 1
 
 
 func test_train_picks_shortest_queue() -> void:

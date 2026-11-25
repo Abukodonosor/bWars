@@ -796,9 +796,10 @@ func _place_building(screen_pos: Vector2, shift: bool) -> void:
 		return
 	_issue(cmds, site)
 	var def: GameData.BuildingDef = world.data.buildings[placing]
-	if cmds.size() < def.workers_required:
-		hud.show_error("%s needs %d workers: right-click the site with %d more" % [def.name, def.workers_required,
-			def.workers_required - cmds.size()])
+	var sent := Orders.crew_of(cmds)
+	if sent < def.workers_required:
+		hud.show_error("%s needs %d workers (%d assigned): right-click the site with %d more" % [def.name,
+			def.workers_required, sent, def.workers_required - sent])
 	if not shift:
 		_cancel_targeting()
 

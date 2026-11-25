@@ -19,6 +19,8 @@ var world: World
 var views: Node3D
 var camera: Camera3D
 var selected: Array[int] = []
+## The HUD's player: only their sites show the crew line.
+var local_player := 0
 ## Entity under the cursor (game.gd), or -1: resource nodes show their
 ## amount and a tooltip while hovered.
 var hovered := -1
@@ -84,6 +86,46 @@ func _draw() -> void:
 			draw_string(font, Vector2(p.x - 80, r.end.y + 14), label, HORIZONTAL_ALIGNMENT_CENTER, 160, 13, PROGRESS)
 		elif progress >= 0.0:
 			_bar(p + Vector2(0, HEIGHT + 3), w, progress, PROGRESS)
+		if e.constructing and e.owner == world_player():
+			_draw_crew(e, p + Vector2(0, HEIGHT * 2 + 8))
+
+
+func world_player() -> int:
+	return local_player
+
+
+## Under a site's bars: "Needs 2 workers (1 assigned)" in red while it is
+## short of its crew, else the crew at work.
+func _draw_crew(e: Entity, at: Vector2) -> void:
+	var c := crew_text(world, e)
+	var font := get_theme_default_font()
+	var col := Color("ff5a48") if c["short"] else Color("f2dcae")
+	draw_string_outline(font, at + Vector2(-110, 12), c["text"], HORIZONTAL_ALIGNMENT_CENTER, 220, 13, 4, Color.BLACK)
+	draw_string(font, at + Vector2(-110, 12), c["text"], HORIZONTAL_ALIGNMENT_CENTER, 220, 13, col)
+
+
+## {"text", "short", "assigned", "required"} for an unfinished building.
+## Assigned = workers ordered to it: holding a slot, walking there, or
+## still on the way with the same build order (they join on arrival).
+static func crew_text(w: World, e: Entity) -> Dictionary:
+	var def: GameData.BuildingDef = w.data.buildings[e.type_id]
+	var crew := {}
+	for s in e.build_slots:
+		if s >= 0:
+			crew[s] = true
+	for u in w.entities():
+		if u.is_unit() and u.owner == e.owner and u.order == Entity.Order.BUILD and (u.target_id == e.id \
+				or (u.target_id < 0 and u.build_type == e.type_id and u.target_pos == e.position)):
+			crew[u.id] = true
+	var assigned := crew.size()
+	var need := maxi(1, def.workers_required)
+	if assigned < need:
+		return {"text": "Needs %d worker%s (%d assigned)" % [need, "" if need == 1 else "s", assigned], "short": true,
+			"assigned": assigned, "required": need}
+	var text := "%d worker%s building" % [assigned, "" if assigned == 1 else "s"]
+	if e.build_active < assigned:
+		text = "%d workers assigned (%d at work)" % [assigned, e.build_active]
+	return {"text": text, "short": false, "assigned": assigned, "required": need}
 
 
 ## Remaining-amount bar and number above a node; plus a tooltip by the

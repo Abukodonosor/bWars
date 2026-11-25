@@ -86,11 +86,11 @@ static func attack_move(world: World, player: int, ids: Array[int], ground: Vect
 
 ## Build menu placement: the selected builder closest to the site goes (SC2).
 ## Returns [] when nobody selected can build it.
-## Cooperative buildings need a crew: the nearest workers_required selected
-## builders all get the same BUILD (the sim lets the first lay the
-## foundation and the rest join it). More helpers join with a right-click
-## on the site. Returns fewer commands than workers_required when the
-## selection is short; the caller tells the player.
+## Cooperative buildings need a crew: every selected builder goes, up to
+## the building's workers_max (nearest first; the sim would turn the rest
+## away), as one BUILD group (the first to arrive lays the foundation, the
+## others join it). Fewer than workers_required is allowed: the site waits
+## and the caller tells the player how many more it needs (crew_of()).
 static func build(world: World, player: int, ids: Array[int], building_type: String, site: Vector2i,
 		shift := false) -> Array[Command]:
 	var builders: Array[Entity] = []
@@ -102,11 +102,21 @@ static func build(world: World, player: int, ids: Array[int], building_type: Str
 		var da := Fixed.dist(a.position, site)
 		var db := Fixed.dist(b.position, site)
 		return da < db or (da == db and a.id < b.id))
-	var crew := maxi(1, (world.data.buildings[building_type] as GameData.BuildingDef).workers_required)
-	var out: Array[Command] = []
-	for u in builders.slice(0, crew):
-		out.append(Command.build(world.tick, player, u.id, building_type, site, shift))
-	return out
+	if builders.is_empty():
+		return []
+	var def: GameData.BuildingDef = world.data.buildings[building_type]
+	var crew: Array[int] = []
+	for u in builders.slice(0, maxi(1, maxi(def.workers_max, def.workers_required))):
+		crew.append(u.id)
+	return [Command.build_group(world.tick, player, crew, building_type, site, shift)]
+
+
+## How many workers a list of commands sends (for "needs N workers").
+static func crew_of(cmds: Array[Command]) -> int:
+	var n := 0
+	for c in cmds:
+		n += c.unit_ids.size()
+	return n
 
 
 ## Train from the selected own building with the shortest queue that can
