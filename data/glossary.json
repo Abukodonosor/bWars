@@ -1,0 +1,623 @@
+[
+  {
+    "id": "worker",
+    "term": "Worker",
+    "category": "economy",
+    "short": "The faction's gatherer and builder (Worker Ant, Spiderling), and the raw material of every warrior.",
+    "long": "Workers gather food and minerals and carry them to a drop-off (Hive, Nest or Feeder), place and build structures, and dig tunnels. They fight poorly. Every warrior in Bug Wars is a worker that walked into a mutation building, so the central choice of the game is how many workers to keep mining and how many to turn into an army. Train more from your Hive or Nest.",
+    "see_also": [
+      "mutation",
+      "food",
+      "minerals",
+      "construction"
+    ]
+  },
+  {
+    "id": "mutation",
+    "term": "Mutation",
+    "category": "economy",
+    "short": "How armies are made: a worker (or another unit) walks into a mutation building and comes out as a new unit.",
+    "long": "There are no barracks. Select a worker and right-click a mutation building, or press T and pick the result. The worker walks in, is gone for the mutation time while a bar shows its progress, and walks out as the new unit; the cost is paid when it starts. The building decides the result: Chitin Forge makes Soldier Ants, Silk Loom makes Silk Weavers. Some mutations start from a warrior instead (Soldier Ant to Major Ant in the Caste Chamber). A mutated worker never gathers again.",
+    "see_also": [
+      "worker",
+      "tech_tier",
+      "supply"
+    ]
+  },
+  {
+    "id": "food",
+    "term": "Food",
+    "category": "economy",
+    "short": "Resource gathered from fruit and fungus nodes; pays for workers, mutations and heroes.",
+    "long": "Workers harvest food from food nodes and carry it home. Feeders also make a small amount of food every minute on their own. Workers cost food, and most mutations cost both food and minerals. Nodes run out: select one to see how much is left.",
+    "see_also": [
+      "minerals",
+      "worker"
+    ]
+  },
+  {
+    "id": "minerals",
+    "term": "Minerals",
+    "category": "economy",
+    "short": "Crystal resource gathered from mineral patches; pays for buildings and most mutations.",
+    "long": "Workers mine minerals from crystal patches and carry them to a drop-off. Nearly every building costs minerals, and so do most mutations and heroes. A patch has a fixed amount and is announced when it is depleted, so expand to new fields with a second Hive or Nest, or a Feeder next to the field.",
+    "see_also": [
+      "food",
+      "worker"
+    ]
+  },
+  {
+    "id": "supply",
+    "term": "Supply",
+    "category": "economy",
+    "short": "How many units you can field. Every unit uses some; when supply is full, training and mutating stop.",
+    "long": "The top bar shows supply used and your cap. Your Hive or Nest and your houses (Fungus Garden, Cocoon Larder) raise the cap. Bigger warriors use more supply than workers, so a mutation can need free supply too. Summoned units such as Broodlings and Hatchlings use none. Build houses ahead of time.",
+    "see_also": [
+      "upkeep"
+    ]
+  },
+  {
+    "id": "upkeep",
+    "term": "Upkeep",
+    "category": "economy",
+    "short": "Planned: a tax on income for large armies. There is no upkeep in the game yet.",
+    "long": "In the style of classic hero RTS games, upkeep would reduce your gathering income once your army passes a supply threshold, pushing players to fight instead of maxing out. It is planned, not implemented: today your income does not depend on army size.",
+    "see_also": [
+      "supply"
+    ]
+  },
+  {
+    "id": "cooperative_building",
+    "term": "Cooperative building",
+    "category": "economy",
+    "short": "Bigger buildings need several workers on site at once; extra workers build faster.",
+    "long": "Each building lists how many workers it needs (for example two for a Chitin Forge) and how many can help at most. Select enough workers and place the building: every one walks to the site and takes a free spot around it. Construction only advances while the minimum crew is there; if workers leave, the site pauses. Each extra worker beyond the minimum adds a bit less speed than the one before. Right-click a site with more workers to join it.",
+    "see_also": [
+      "construction",
+      "worker"
+    ]
+  },
+  {
+    "id": "construction",
+    "term": "Construction",
+    "category": "economy",
+    "short": "Placing and raising a building with workers.",
+    "long": "Select workers, press B and the building's letter, then click open ground. The first worker to arrive pays and lays the foundation; the rest join it. The site's health grows with progress, so an unfinished building is easy to kill. Shift queues the build after the worker's current order. Cancelling refunds most of the cost and sends the crew idle. When it is done the workers go idle or on to their queued orders.",
+    "see_also": [
+      "cooperative_building",
+      "queue"
+    ]
+  },
+  {
+    "id": "tech_tier",
+    "term": "Tech tier",
+    "category": "economy",
+    "short": "How far up the tech tree something is: tier one basics, tier two advanced mutations, tier three capital units.",
+    "long": "Tier one is your hall, houses, first mutation buildings and the hero altar. The Evolution Spire is the tier two gate: it unlocks advanced mutations such as the Caste Chamber or the Venom Den. Tier three buildings (Beetle Pen, Brood Throne) make capital units, the expensive siege monsters. A building's tooltip names what it requires; missing requirements show in red.",
+    "see_also": [
+      "upgrade",
+      "mutation"
+    ]
+  },
+  {
+    "id": "upgrade",
+    "term": "Upgrade",
+    "category": "economy",
+    "short": "Planned research at the Evolution Spire. Today the Spire unlocks tier two buildings.",
+    "long": "The Evolution Spire is meant to research faction upgrades such as tougher shells or stronger venom. Research is not implemented yet; the Spire currently acts as the tech gate to tier two buildings.",
+    "see_also": [
+      "tech_tier"
+    ]
+  },
+  {
+    "id": "rally",
+    "term": "Rally point",
+    "category": "controls",
+    "short": "Where new units from a building go. Set it by right-clicking with the building selected.",
+    "long": "Select a Hive, Nest or mutation building and right-click the ground: new units walk there. Right-click a resource node and new workers start gathering it at once.",
+    "see_also": [
+      "queue"
+    ]
+  },
+  {
+    "id": "armor",
+    "term": "Armor",
+    "category": "combat",
+    "short": "Armor points reduce damage from attacks; each point helps a little less than the one before.",
+    "long": "Every unit and building has armor points and an armor type. Points reduce incoming attack damage with diminishing returns, and every hit still does at least a little. Armor can be lowered by debuffs such as Acid Arc and Formic Spray, which makes every following hit land harder. Spell damage from abilities ignores armor points.",
+    "see_also": [
+      "armor_types",
+      "damage_types"
+    ]
+  },
+  {
+    "id": "armor_types",
+    "term": "Armor types",
+    "category": "combat",
+    "short": "Light, medium, armored, hero and structure. Each damage type does more or less against each.",
+    "long": "Light: workers, Spitters, Weavers and other small bodies. Medium: Soldier Ants, Trapdoor Spiders, Widows. Armored: Majors, Rhino Beetles, Giant Tarantulas. Hero: every hero. Structure: every building. The damage table decides how much each damage type does against each armor type before armor points apply.",
+    "see_also": [
+      "damage_types",
+      "armor"
+    ]
+  },
+  {
+    "id": "damage_types",
+    "term": "Damage types",
+    "category": "combat",
+    "short": "What an attack is made of: bite, chitin, acid, poison or pierce. Each is strong and weak against different armor.",
+    "long": "Bite: plain jaws, an all-rounder, weak against buildings. Chitin: crushing mandibles and horns, best against armored units and buildings. Acid: corrosive spit, best against buildings. Poison: venom, strong against light and medium, poor against armored and almost useless against buildings. Pierce: stingers and silk darts, strong against light, poor against armored and buildings. Match your army to what the enemy fields.",
+    "see_also": [
+      "bite",
+      "chitin",
+      "acid",
+      "poison",
+      "pierce",
+      "armor_types"
+    ]
+  },
+  {
+    "id": "bite",
+    "term": "Bite",
+    "category": "combat",
+    "short": "Plain jaw damage: an all-rounder, weak against buildings and a little weak against armor.",
+    "long": "Workers, Soldier Ants, Runners, Trapdoor Spiders and the Queen bite. It does full damage to light units, a little more to medium, and less to armored units and buildings.",
+    "see_also": [
+      "damage_types"
+    ]
+  },
+  {
+    "id": "chitin",
+    "term": "Chitin",
+    "category": "combat",
+    "short": "Crushing damage from mandibles and horns: strong against armored units and buildings.",
+    "long": "Majors, Rhino Beetles and Giant Tarantulas crush with chitin. It is the answer to heavy armor and the main siege damage; it is slightly weak against light units.",
+    "see_also": [
+      "damage_types"
+    ]
+  },
+  {
+    "id": "acid",
+    "term": "Acid",
+    "category": "combat",
+    "short": "Corrosive spit: very strong against buildings, solid against everything else.",
+    "long": "Spitters, Fire Spitters and the Spitter Mound use acid. It melts structures and is a little better than average against armored units; heroes resist it slightly. Acid abilities often also strip armor.",
+    "see_also": [
+      "damage_types"
+    ]
+  },
+  {
+    "id": "poison",
+    "term": "Poison",
+    "category": "combat",
+    "short": "Venom: strong against light and medium units, poor against armored ones, almost useless against buildings.",
+    "long": "Widows, the Web Trap and the Matriarch use poison. Many poison attacks also leave damage over time. Do not send poison to kill buildings or heavy armor.",
+    "see_also": [
+      "damage_types",
+      "dot"
+    ]
+  },
+  {
+    "id": "pierce",
+    "term": "Pierce",
+    "category": "combat",
+    "short": "Stingers and silk darts: strong against light units, poor against armored units and buildings.",
+    "long": "Silk Weavers shoot pierce. It shreds workers, Spitters and other light bodies and glances off Majors, beetles and structures.",
+    "see_also": [
+      "damage_types"
+    ]
+  },
+  {
+    "id": "melee",
+    "term": "Melee",
+    "category": "combat",
+    "short": "Attacks at close range by striking the target directly.",
+    "long": "A melee unit must reach its target. The strike lands when its attack animation ends, so a target that steps away in time makes it miss. Melee units are kited by ranged units and blocked by bodies in the way.",
+    "see_also": [
+      "ranged"
+    ]
+  },
+  {
+    "id": "ranged",
+    "term": "Ranged",
+    "category": "combat",
+    "short": "Attacks from a distance with a projectile.",
+    "long": "A ranged unit fires when its windup ends; most shots follow the target, but some (like spitter globs) fly to where the target stood and miss if it moved. Ranged units stop at their maximum range and do not back off on their own: move them yourself to kite. Only some attacks can hit air.",
+    "see_also": [
+      "melee",
+      "air_units"
+    ]
+  },
+  {
+    "id": "splash",
+    "term": "Splash",
+    "category": "combat",
+    "short": "Damage that also hits every enemy near the target.",
+    "long": "Spitters, Fire Spitters, Rhino Beetles, Giant Tarantulas and the Web Trap splash. Every enemy whose body overlaps the splash circle takes the full hit; your own units are safe. Spread out against splash and clump up against single-target armies.",
+    "see_also": [
+      "aoe"
+    ]
+  },
+  {
+    "id": "air_units",
+    "term": "Air units",
+    "category": "combat",
+    "short": "Flyers ignore ground obstacles and can only be hit by attacks that target air.",
+    "long": "No playable faction has flyers yet; the Bees and neutral flyers are planned. Flyers cross cliffs and walls and can only be attacked by units whose attack can hit air (Spitters, Silk Weavers, Widows, the Spitter Mound). Web Snare pulls a flyer down so ground attacks can hit it.",
+    "see_also": [
+      "ranged"
+    ]
+  },
+  {
+    "id": "aoe",
+    "term": "AoE (area of effect)",
+    "category": "combat",
+    "short": "An effect that hits everything in an area instead of one target.",
+    "long": "Area abilities show a circle when you aim them, such as Formic Spray, Acid Arc, Great Web or Tarantula Stomp. Self-centred ones hit around the caster. Clumped armies take the most from them.",
+    "see_also": [
+      "splash",
+      "single_target"
+    ]
+  },
+  {
+    "id": "single_target",
+    "term": "Single target",
+    "category": "combat",
+    "short": "An effect that hits only the unit you click.",
+    "long": "Single-target abilities such as Royal Jelly, Venom Fang, Web Snare and Cocoon need a unit as the target. Use them on the most valuable unit: a hero, a capital unit or a key caster.",
+    "see_also": [
+      "aoe"
+    ]
+  },
+  {
+    "id": "dot",
+    "term": "Damage over time",
+    "category": "combat",
+    "short": "A debuff that deals damage every second for a while after the hit.",
+    "long": "Poisons and burns such as Neurotoxin, Burning Venom and Venom Fang keep hurting after the attack. A new hit usually refreshes the timer instead of stacking. Heal the target to outlast it.",
+    "see_also": [
+      "debuff",
+      "poison"
+    ]
+  },
+  {
+    "id": "hot",
+    "term": "HoT (heal over time)",
+    "category": "combat",
+    "short": "A buff that restores health every second instead of all at once.",
+    "long": "Regeneration auras such as the Queen's Brood Aura heal a little every second while units stand near her. Royal Jelly is the opposite: one instant heal.",
+    "see_also": [
+      "regen",
+      "buff"
+    ]
+  },
+  {
+    "id": "regen",
+    "term": "Regeneration",
+    "category": "combat",
+    "short": "Health or mana a unit recovers every second on its own.",
+    "long": "Heroes regenerate health from Strength and mana from Intelligence. Auras and choices such as Brood Aura, Regal Carapace and Web Skin add health regeneration.",
+    "see_also": [
+      "hot",
+      "attributes"
+    ]
+  },
+  {
+    "id": "buff",
+    "term": "Buff",
+    "category": "combat",
+    "short": "A helpful status on a unit: faster attacks, more armor, regeneration.",
+    "long": "Buffs show as icons on the selected unit; hover one to see what it does and how long it lasts. Auras give buffs while units stay near the hero. The same buff refreshes rather than stacking.",
+    "see_also": [
+      "debuff",
+      "aura"
+    ]
+  },
+  {
+    "id": "debuff",
+    "term": "Debuff",
+    "category": "combat",
+    "short": "A harmful status on a unit: slowed, stunned, rooted, poisoned or lower armor.",
+    "long": "Debuffs show as icons on the selected unit; hover one to see what it does and how to play around it. Most wear off after a few seconds. The same debuff refreshes rather than stacking.",
+    "see_also": [
+      "buff",
+      "stun",
+      "slow",
+      "root"
+    ]
+  },
+  {
+    "id": "stun",
+    "term": "Stun",
+    "category": "combat",
+    "short": "The unit cannot move, attack or cast until it wears off.",
+    "long": "Stuns come from Charge, Beetle Charge, Tarantula Stomp, Empress Roar and Cocoon. A stun also cancels an attack windup, a cast or a channel in progress. Spread out against area stuns.",
+    "see_also": [
+      "debuff"
+    ]
+  },
+  {
+    "id": "slow",
+    "term": "Slow",
+    "category": "combat",
+    "short": "The unit moves slower for a while.",
+    "long": "Slows come from Web Shot, Venom Fang, Wing Buffet, Great Web and Shield Wall on your own Majors. Slowed melee units cannot catch ranged ones, and slowed units cannot escape. Movement speed never drops below a small floor.",
+    "see_also": [
+      "debuff",
+      "root"
+    ]
+  },
+  {
+    "id": "root",
+    "term": "Root",
+    "category": "combat",
+    "short": "The unit is stuck in place but can still attack and cast.",
+    "long": "Web Snare and Great Web root. A rooted ranged unit keeps shooting; a rooted melee unit can only hit what is next to it. Roots are the counter to runners and charging melee.",
+    "see_also": [
+      "debuff",
+      "slow"
+    ]
+  },
+  {
+    "id": "aura",
+    "term": "Aura",
+    "category": "heroes",
+    "short": "A passive bonus a hero gives to nearby allies, or to herself.",
+    "long": "Each hero has an innate aura that grows as she levels, such as Brood Aura or Ambush Aura. Allies inside the radius get the buff and lose it when they leave. Some level choices are auras for the hero alone. Fight near your hero to use it.",
+    "see_also": [
+      "buff",
+      "hero"
+    ]
+  },
+  {
+    "id": "burrow",
+    "term": "Burrow",
+    "category": "units",
+    "short": "Dig underground: hidden from attacks, but unable to move or attack.",
+    "long": "Trapdoor Spiders can burrow (D). A burrowed unit cannot be targeted or hit, and cannot move or attack until it surfaces. Burrow on an enemy path and surface when it walks past. A bonus first strike after surfacing is planned.",
+    "see_also": [
+      "tunnel"
+    ]
+  },
+  {
+    "id": "tunnel",
+    "term": "Tunnel",
+    "category": "world",
+    "short": "Linked entrances that move ground units across the map underground.",
+    "long": "Dig two of your tunnel buildings (Tunnel Entrance, Silk Tunnel, or the Yellow Ants' Tunnel Network and Mouths) and they link: a unit that enters one comes out of the other after the travel time, a few at a time. They need diggable ground. Maps can also hold neutral Burrow Entrances that anyone may use. Destroying one end breaks the link.",
+    "see_also": [
+      "burrow"
+    ]
+  },
+  {
+    "id": "capital_unit",
+    "term": "Capital unit",
+    "category": "units",
+    "short": "A tier three siege monster: huge, slow, expensive and decisive.",
+    "long": "Rhino Beetle and Giant Tarantula. They crush buildings and armored units with chitin splash and carry a stun ability. They take a long mutation, so losing one is a big setback; slows and roots are their weakness.",
+    "see_also": [
+      "tech_tier",
+      "chitin"
+    ]
+  },
+  {
+    "id": "hero",
+    "term": "Hero",
+    "category": "heroes",
+    "short": "A unique leader unit that levels up, learns abilities and changes form. One per army.",
+    "long": "Summon your hero at the altar (Royal Altar, Matriarch Shrine). Heroes gain XP from kills nearby, level up, spend a skill point per level on abilities, unlock new abilities and choices, and transform into hybrid forms. A fallen hero can be revived at the altar for a price. Click her portrait on the left or press F1 to select her.",
+    "see_also": [
+      "level",
+      "xp",
+      "attributes",
+      "hybrid_form",
+      "aura",
+      "revive"
+    ]
+  },
+  {
+    "id": "level",
+    "term": "Level",
+    "category": "heroes",
+    "short": "A hero's rank. Each new level raises her attributes and gives one skill point.",
+    "long": "Heroes start at level one. Each level grows Strength, Agility and Intelligence, grants a skill point and may unlock something new: an ability, a choice between two, a wider aura, faster mutations nearby, an item slot or a cheaper revive. Regular abilities gain ranks early and the ultimate later, and there are more ranks than points, so every build skips some.",
+    "see_also": [
+      "xp",
+      "skill_point",
+      "hybrid_form"
+    ]
+  },
+  {
+    "id": "xp",
+    "term": "XP (experience)",
+    "category": "heroes",
+    "short": "Points a hero earns from kills near her; enough XP raises her level.",
+    "long": "When an enemy dies, every hero of the killer's side near it shares the XP. Bigger units give more, heroes give a lot, and neutral creeps give a bonus. A hero far above the victim's level gets only part of the XP, so creep camps help early but not at the top.",
+    "see_also": [
+      "level",
+      "creep_camp"
+    ]
+  },
+  {
+    "id": "skill_point",
+    "term": "Skill point",
+    "category": "heroes",
+    "short": "Earned once per level and spent to learn or rank up an ability.",
+    "long": "When a hero has unspent points her portrait shows a plus. Press L, the plus button, or Ctrl with the ability key to learn. Each ability rank needs a minimum hero level, and the ultimate opens later than the rest.",
+    "see_also": [
+      "level",
+      "ultimate"
+    ]
+  },
+  {
+    "id": "ultimate",
+    "term": "Ultimate",
+    "category": "heroes",
+    "short": "A hero's strongest ability, learned later than the others, with a long cooldown.",
+    "long": "Swarm Call and Great Web are the ultimates. They can turn a fight, so save them for the decisive moment and watch their cooldown.",
+    "see_also": [
+      "skill_point",
+      "hero"
+    ]
+  },
+  {
+    "id": "attributes",
+    "term": "Attributes",
+    "category": "heroes",
+    "short": "Strength, Agility and Intelligence: the hero stats that grow every level.",
+    "long": "Strength adds health and health regeneration. Agility adds armor and attack speed. Intelligence adds mana and mana regeneration. Each hero has a primary attribute (gold on her card) that also adds attack damage.",
+    "see_also": [
+      "strength",
+      "agility",
+      "intelligence"
+    ]
+  },
+  {
+    "id": "strength",
+    "term": "Strength",
+    "category": "heroes",
+    "short": "Hero attribute: more health and health regeneration.",
+    "long": "The Queen Ant's primary attribute. Strength heroes are sturdy and can stand in the front line.",
+    "see_also": [
+      "attributes"
+    ]
+  },
+  {
+    "id": "agility",
+    "term": "Agility",
+    "category": "heroes",
+    "short": "Hero attribute: more armor and faster attacks.",
+    "long": "Agility makes a hero harder to kill with attacks and raises her damage per second.",
+    "see_also": [
+      "attributes"
+    ]
+  },
+  {
+    "id": "intelligence",
+    "term": "Intelligence",
+    "category": "heroes",
+    "short": "Hero attribute: more mana and mana regeneration.",
+    "long": "The Matriarch Spider's primary attribute. Intelligence heroes cast more often.",
+    "see_also": [
+      "attributes",
+      "mana"
+    ]
+  },
+  {
+    "id": "mana",
+    "term": "Mana",
+    "category": "heroes",
+    "short": "The energy heroes and casters spend on abilities. It refills slowly over time.",
+    "long": "Each ability shows its mana cost. Intelligence raises a hero's mana and how fast it refills. Some abilities, such as egg-laying, also cost food or minerals.",
+    "see_also": [
+      "intelligence"
+    ]
+  },
+  {
+    "id": "hybrid_form",
+    "term": "Hybrid form",
+    "category": "heroes",
+    "short": "A hero's transformation at set levels: a new body, bonus attributes and a new ability.",
+    "long": "At levels set by each hero she transforms for good: the Queen becomes the Winged Queen and later the Empress of the Colony; the Matriarch becomes the Silk Matriarch and later the Brood Mother. Each form adds attributes, may change range, speed or size, and grants an ability without spending a point.",
+    "see_also": [
+      "hero",
+      "level"
+    ]
+  },
+  {
+    "id": "revive",
+    "term": "Revive",
+    "category": "heroes",
+    "short": "Bring a fallen hero back at her altar, for resources and time.",
+    "long": "When a hero dies she can be revived at the altar that summoned her: click her portrait on the left. Higher-level heroes cost more and take longer. Some level unlocks make revives cheaper or faster.",
+    "see_also": [
+      "hero"
+    ]
+  },
+  {
+    "id": "day_night",
+    "term": "Day and night",
+    "category": "world",
+    "short": "The world clock in the top centre. A day and night cycle is in development.",
+    "long": "The HUD clock shows the time of day. A full cycle that changes the fight is in development: diurnal bugs such as ants fight best by day and nocturnal ones such as spiders by night, sight shrinks at night, and creeps sleep through part of the cycle. Until it lands, the time of day has no effect on units.",
+    "see_also": [
+      "diurnal",
+      "nocturnal"
+    ]
+  },
+  {
+    "id": "diurnal",
+    "term": "Diurnal",
+    "category": "world",
+    "short": "Active by day. In development: diurnal bugs will be stronger in daylight.",
+    "long": "Ants hunt by day. With the day and night cycle in development, diurnal units get their bonuses in daylight and weaker values at night.",
+    "see_also": [
+      "day_night",
+      "nocturnal"
+    ]
+  },
+  {
+    "id": "nocturnal",
+    "term": "Nocturnal",
+    "category": "world",
+    "short": "Active at night. In development: nocturnal bugs will be stronger in the dark.",
+    "long": "Spiders hunt at night. With the day and night cycle in development, nocturnal units get their bonuses at night and weaker values by day.",
+    "see_also": [
+      "day_night",
+      "diurnal"
+    ]
+  },
+  {
+    "id": "creep_camp",
+    "term": "Creep camp",
+    "category": "world",
+    "short": "A group of neutral bugs guarding a spot on the map. Kill them for hero XP.",
+    "long": "Camps sit on the map from the start and attack anyone who comes close. Their kills give your heroes bonus XP, so clearing camps early levels your hero. On the current maps they are guarded by neutral faction units such as a Widow nest; a full neutral roster (aphids, ladybugs, beetles, mantises) with bounty, item drops and respawns is in development.",
+    "see_also": [
+      "xp",
+      "mercenary"
+    ]
+  },
+  {
+    "id": "mercenary",
+    "term": "Mercenary",
+    "category": "world",
+    "short": "Planned: neutral units any player can hire at a mercenary camp.",
+    "long": "Mercenary camps that sell neutral bugs to whoever stands nearby are in development. They are not in the game yet.",
+    "see_also": [
+      "creep_camp"
+    ]
+  },
+  {
+    "id": "hotkeys",
+    "term": "Hotkeys",
+    "category": "controls",
+    "short": "Keyboard shortcuts for every command. Each order sits in the same card slot on every unit.",
+    "long": "Move M, Stop S (or X), Hold H, Attack A, Patrol P, Gather G, Build B, Mutate T, Burrow D. Abilities are Q W E R, then T. Heroes: Spell Book K, Learn L, Ctrl plus an ability key to learn it. On a building, W E R T train or mutate. Esc or right-click cancels targeting. F1 to F3 select heroes, F12 opens help, Tab cycles unit types in a mixed selection.",
+    "see_also": [
+      "control_groups",
+      "queue"
+    ]
+  },
+  {
+    "id": "control_groups",
+    "term": "Control groups",
+    "category": "controls",
+    "short": "Save a selection to a number key and recall it instantly.",
+    "long": "Select units and press Ctrl plus a number to save the group. Press the number to select it again; press it twice to move the camera there.",
+    "see_also": [
+      "hotkeys"
+    ]
+  },
+  {
+    "id": "queue",
+    "term": "Queue",
+    "category": "controls",
+    "short": "Hold Shift to line up orders, or several units in a building.",
+    "long": "Hold Shift while giving orders and the unit does them one after another: waypoints, builds, attacks or casts. Buildings also queue several units in production, paying when each is queued.",
+    "see_also": [
+      "hotkeys",
+      "rally"
+    ]
+  }
+]

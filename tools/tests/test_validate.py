@@ -657,6 +657,43 @@ class PlayerTextTest(PackTestCase):
         self.assertValid()
 
 
+class GlossaryTest(PackTestCase):
+    """data/glossary.json: one file in the data root holding every game term."""
+
+    def add_glossary(self, *entries):
+        self.pack["glossary.json"] = list(entries) or [
+            {"id": "supply", "term": "Supply", "short": "How many units you can field.",
+             "long": "Houses raise the cap. Ctrl+1 saves a group.", "see_also": ["worker"]},
+            {"id": "worker", "term": "Worker", "short": "Gathers and builds.", "long": "Mutates into warriors."},
+        ]
+
+    def test_glossary_in_the_data_root_is_validated(self):
+        self.add_glossary()
+        report = self.assertValid()
+        self.assertEqual(report.entities, 17)
+
+    def test_glossary_needs_short_and_long(self):
+        self.add_glossary({"id": "supply", "term": "Supply", "short": "Units you can field."})
+        self.assertError("glossary.json[0]: $: missing required field 'long'")
+
+    def test_glossary_see_also_must_exist(self):
+        self.add_glossary({"id": "supply", "term": "Supply", "short": "Cap.", "long": "Houses.", "see_also": ["food"]})
+        self.assertError("see_also: unknown glossary id 'food'")
+
+    def test_glossary_has_no_placeholders(self):
+        self.add_glossary({"id": "supply", "term": "Supply", "short": "Gives {supply}.", "long": "Houses."})
+        self.assertError("placeholders need a data object")
+
+    def test_glossary_text_is_plain_and_bounded(self):
+        self.add_glossary({"id": "supply", "term": "Supply", "short": "x" * 161, "long": "Caf\u00e9."})
+        self.assertError("short: 161 characters, at most 160")
+        self.assertError("long: non-ASCII character")
+
+    def test_other_root_files_are_still_rejected(self):
+        self.pack["notes.json"] = {"id": "x"}
+        self.assertError("notes.json: cannot tell the data type")
+
+
 class CliTest(PackTestCase):
     def run_cli(self, *args):
         out = io.StringIO()
