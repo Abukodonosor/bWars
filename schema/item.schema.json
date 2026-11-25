@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "item.schema.json",
+  "title": "Item",
+  "description": "A hero item (WC3 style, docs/ITEMS.md). Carried in a hero's inventory (6 slots, opened by base slots plus item_slot unlocks). stats are flat bonuses added before every percent modifier (buffs, day/night). active = the ability a Use Item command casts; abilities = passives and auras granted while carried; on_hit = passive on_attack abilities granted while carried; use = instant effects run by the inventory itself (tomes, teleport). Granted ability ids live in data/abilities.",
+  "type": "object",
+  "required": ["id", "name", "description", "tooltip", "icon", "icon_color", "school", "rarity", "slot", "cost", "level"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/text" },
+    "description": { "$ref": "common.schema.json#/$defs/text" },
+    "tooltip": {
+      "description": "Short player-facing text. {placeholders} name keys of stats, use or the item itself (charges, cooldown, level) and are filled in by the client (world.inventory.tooltip).",
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "icon": {
+      "description": "Icon id for the client's icon atlas (Agent O draws them).",
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "icon_color": {
+      "description": "Iconic colour of the item as #rrggbb (frame tint, ground glow).",
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "school": {
+      "description": "Theme family, used for icon style and rarity frames.",
+      "enum": ["chitin", "venom", "silk", "amber", "pollen", "wing", "spore", "ember", "nectar", "dew", "storm", "shadow", "earth"]
+    },
+    "rarity": { "enum": ["common", "uncommon", "rare", "epic", "relic"] },
+    "slot": {
+      "description": "Slot kind: what the item is. hand = weapons, body = armour and boots, charm = trinkets, consumable = used up, passive = always-on relics, artifact = spell items. Any open inventory slot holds any kind.",
+      "enum": ["hand", "body", "charm", "consumable", "passive", "artifact"]
+    },
+    "cost": { "$ref": "common.schema.json#/$defs/cost" },
+    "level": {
+      "description": "Hero level needed to buy, pick up or receive the item.",
+      "type": "integer", "minimum": 1, "maximum": 10
+    },
+    "unique": {
+      "description": "A hero may carry only one copy.",
+      "type": "boolean"
+    },
+    "stackable": {
+      "description": "Copies merge into one slot by adding charges (up to max_stack).",
+      "type": "boolean"
+    },
+    "charges": {
+      "description": "Charges a fresh copy has. Each use spends one; at 0 the item is used up unless keep_empty.",
+      "$ref": "common.schema.json#/$defs/non_negative_int"
+    },
+    "max_stack": {
+      "description": "Most charges a stack may hold (stackable items).",
+      "$ref": "common.schema.json#/$defs/positive_int"
+    },
+    "keep_empty": {
+      "description": "Stays in the slot (inert) at 0 charges instead of being used up.",
+      "type": "boolean"
+    },
+    "cooldown": {
+      "description": "Seconds before another item of the same cooldown_group can be used (use items; active items take their ability's cooldown when larger).",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
+    "cooldown_group": {
+      "description": "Items sharing a group share one cooldown on a hero (default: the item id).",
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "on_death": {
+      "description": "What happens when the carrier dies: drop on the ground at the death spot (default), keep it, or destroy it.",
+      "enum": ["drop", "keep", "destroy"]
+    },
+    "droppable": { "description": "May be dropped or given away (default true).", "type": "boolean" },
+    "sellable": { "description": "Shops buy it back (default true).", "type": "boolean" },
+    "stats": {
+      "description": "Flat bonuses while carried. strength/agility/intelligence feed the hero's attribute derivation (HP, mana, armor, attack speed, regen, primary damage). attack_speed and move_speed: attack_speed in percent, move_speed in world units per second.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "strength": { "type": "integer", "minimum": -50, "maximum": 50 },
+        "agility": { "type": "integer", "minimum": -50, "maximum": 50 },
+        "intelligence": { "type": "integer", "minimum": -50, "maximum": 50 },
+        "damage": { "type": "integer", "minimum": -100, "maximum": 200 },
+        "armor": { "type": "integer", "minimum": -20, "maximum": 30 },
+        "hp": { "type": "integer", "minimum": -1000, "maximum": 2000 },
+        "mana": { "type": "integer", "minimum": -1000, "maximum": 2000 },
+        "hp_regen": { "type": "number", "minimum": -20, "maximum": 50 },
+        "mana_regen": { "type": "number", "minimum": -20, "maximum": 50 },
+        "move_speed": { "type": "number", "minimum": -2, "maximum": 2 },
+        "attack_speed": { "type": "integer", "minimum": -100, "maximum": 200 },
+        "vision": { "type": "number", "minimum": -10, "maximum": 20 },
+        "aura_radius": { "type": "number", "minimum": 0, "maximum": 10 }
+      }
+    },
+    "active": {
+      "description": "Ability (data/abilities, kind target) cast by Use Item. Spends one charge when it fires, if the item has charges.",
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "abilities": {
+      "description": "Passive or aura abilities granted while carried.",
+      "$ref": "common.schema.json#/$defs/id_list"
+    },
+    "on_hit": {
+      "description": "Passive on_attack abilities granted while carried: their effects land on every primary target the carrier hits.",
+      "$ref": "common.schema.json#/$defs/id_list"
+    },
+    "use": {
+      "description": "Instant effects of Use Item run by the inventory (no ability): permanent attributes (tomes), XP or whole levels, teleport home after delay seconds.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "strength": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "agility": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "intelligence": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "xp": { "type": "integer", "minimum": 1, "maximum": 10000 },
+        "levels": { "type": "integer", "minimum": 1, "maximum": 9 },
+        "teleport": {
+          "description": "home = the carrier's nearest own drop-off (hive or nest).",
+          "enum": ["home"]
+        },
+        "delay": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+      }
+    },
+    "reincarnate": {
+      "description": "Brings the carrier back where it died after delay seconds with hp_percent of its HP, spending one charge (resurrect charms).",
+      "type": "object",
+      "required": ["hp_percent"],
+      "additionalProperties": false,
+      "properties": {
+        "hp_percent": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "delay": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+      }
+    }
+  }
+}

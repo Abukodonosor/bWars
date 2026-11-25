@@ -30,6 +30,10 @@
       "$ref": "common.schema.json#/$defs/non_negative_int"
     },
     "max_level": { "description": "Level cap. Sim default 10.", "type": "integer", "minimum": 1, "maximum": 100 },
+    "item_slots": {
+      "description": "Item slots the hero has at level 1; item_slot unlocks add more, up to the 6 on the hero card. Default 0.",
+      "type": "integer", "minimum": 0, "maximum": 6
+    },
     "ultimate_level": { "description": "Hero level needed for the ultimate. Sim default 6.", "type": "integer", "minimum": 1, "maximum": 100 },
     "ability_level_step": { "description": "Hero levels between ability ranks. Sim default 2.", "type": "integer", "minimum": 1, "maximum": 10 },
     "radius": { "description": "Footprint radius in world units. Sim default 0.8.", "$ref": "common.schema.json#/$defs/positive_number" },

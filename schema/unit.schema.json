@@ -52,6 +52,10 @@
       "description": "Supply this unit USES. Sim default 1. (building.supply means the cap a building PROVIDES.)",
       "$ref": "common.schema.json#/$defs/non_negative_int"
     },
+    "item_slots": {
+      "description": "Item slots of a non-hero unit that may carry and use items (couriers, special units). Default 0.",
+      "type": "integer", "minimum": 0, "maximum": 6
+    },
     "collision": { "$ref": "common.schema.json#/$defs/unit_collision" },
     "attack": { "$ref": "common.schema.json#/$defs/attack" },
     "gather": {
