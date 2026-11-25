@@ -139,15 +139,17 @@ var _candidates: Array = []
 ## while it stays valid, in sight and firable, unless a better-ranked enemy
 ## (see _rank) appears. Returns false when there is nothing to fight.
 func engage(u: Entity) -> bool:
+	# One WeakRef lookup instead of one per `world.` (hot path).
+	var w = world
 	if u.hidden or u.burrowed:
 		return false
-	var ud: GameData.UnitDef = world.data.attack_def(u.type_id)
+	var ud: GameData.UnitDef = w.data.attack_def(u.type_id)
 	if ud == null or ud.attack_damage <= 0:
 		return false
-	var t: Entity = world.get_entity(u.attack_target)
+	var t: Entity = w.get_entity(u.attack_target)
 	if t != null and not _acquirable(u, ud, t):
 		t = null
-	var recheck: bool = t != null and _rank(u, t) > 0 and (world.tick + u.id) % RETARGET_TICKS == 0
+	var recheck: bool = t != null and _rank(u, t) > 0 and (w.tick + u.id) % RETARGET_TICKS == 0
 	if t == null or recheck:
 		var best := acquire(u, ud)
 		if best != null and (t == null or _rank(u, best) < _rank(u, t)):
@@ -202,20 +204,22 @@ func _rank(u: Entity, e: Entity) -> int:
 ## Close in until in range, then start an attack when off cooldown.
 ## Buildings never move: out of range they just wait.
 func fight(u: Entity, t: Entity) -> void:
-	var ud: GameData.UnitDef = world.data.attack_def(u.type_id)
+	# One WeakRef lookup instead of one per `world.` (hot path).
+	var w = world
+	var ud: GameData.UnitDef = w.data.attack_def(u.type_id)
 	var g := gap(u, t)
 	if g > ud.attack_range:
 		if u.is_unit():
 			# Stops exactly at range (world steering), no overshoot into the target.
-			world._chase(u, t, ud.attack_range)
+			w._chase(u, t, ud.attack_range)
 		return
 	if _too_close(ud, g) or u.attack_cooldown > 0:
 		return
 	# Attack-speed buffs and auras (abilities.gd) shorten the cooldown.
-	u.attack_cooldown = world.abilities.attack_cooldown(u, ud.attack_cooldown_ticks)
+	u.attack_cooldown = w.abilities.attack_cooldown(u, ud.attack_cooldown_ticks)
 	u.windup_target = t.id
 	u.windup_timer = ud.attack_windup_ticks
-	world._event("attack_windup", {"attacker": u.id, "target": t.id,
+	w._event("attack_windup", {"attacker": u.id, "target": t.id,
 		"kind": "ranged" if ud.is_ranged() else "melee", "windup_ticks": ud.attack_windup_ticks,
 		"damage_type": ud.damage_type})
 	if u.windup_timer == 0:
@@ -259,20 +263,22 @@ func cancel_windup(u: Entity) -> void:
 
 ## The windup finished: strike or launch.
 func _release(u: Entity) -> void:
-	var ud: GameData.UnitDef = world.data.attack_def(u.type_id)
-	var t: Entity = world.get_entity(u.windup_target)
+	# One WeakRef lookup instead of one per `world.` (hot path).
+	var w = world
+	var ud: GameData.UnitDef = w.data.attack_def(u.type_id)
+	var t: Entity = w.get_entity(u.windup_target)
 	u.windup_target = -1
-	if t == null or not world.can_attack(u, t):
+	if t == null or not w.can_attack(u, t):
 		u.attack_cooldown = 0
-		world._event("attack_cancelled", {"attacker": u.id, "target": t.id if t != null else -1})
+		w._event("attack_cancelled", {"attacker": u.id, "target": t.id if t != null else -1})
 		return
 	if ud.is_ranged():
 		_launch(u, ud, t)
 		return
 	var hit := gap(u, t) <= ud.attack_range + MELEE_LEEWAY
-	world._event("attack_hit", {"attacker": u.id, "target": t.id, "hit": hit, "pos": t.position})
+	w._event("attack_hit", {"attacker": u.id, "target": t.id, "hit": hit, "pos": t.position})
 	# Deprecated alias kept for client code written before windups existed.
-	world._event("attacked", {"attacker": u.id, "target": t.id, "damage": damage_for(ud, t, u) if hit else 0, "ranged": false})
+	w._event("attacked", {"attacker": u.id, "target": t.id, "damage": damage_for(ud, t, u) if hit else 0, "ranged": false})
 	if not hit:
 		return
 	_damage(u.id, ud, t, false)

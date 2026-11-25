@@ -199,27 +199,34 @@ func _ready() -> void:
 	visible = false
 
 
-## Docked into the centre info panel (the HUD's "spell book" row): one row
-## of all slots, a little smaller, no own title (the panel above shows the
-## name and level) and no frame of its own. The skill-point badge stays.
-func dock(slot_size := Vector2(52, 52)) -> void:
+## Docked into the centre info panel beside the stats (WC3/SC2 style):
+## a compact grid (`columns` wide), no own title (the panel shows name and
+## level) and no frame; each "+" learn button becomes a badge on its slot's
+## corner so learning costs no extra row. The skill-point line stays.
+func dock(columns := 4, slot_size := Vector2(46, 46)) -> void:
 	_docked = true
 	theme_type_variation = &""
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	_grid.columns = MAX_SLOTS
+	_grid.columns = columns
 	_title.visible = false
 	_points.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_points.add_theme_font_size_override("font_size", 12)
 	var plus_style := StyleBoxFlat.new()
-	plus_style.bg_color = Color(0.45, 0.3, 0.0, 0.85)
-	plus_style.set_corner_radius_all(3)
+	plus_style.bg_color = Color(0.55, 0.38, 0.0, 0.95)
+	plus_style.set_corner_radius_all(9)
+	plus_style.set_content_margin_all(0)
 	for i in MAX_SLOTS:
 		_slots[i].custom_minimum_size = slot_size
-		# Theme buttons are 30 px tall; a slim flat "+" keeps the row short.
 		var plus := _learn[i]
-		plus.custom_minimum_size = Vector2(slot_size.x, 16)
+		plus.reparent(_slots[i], false)
+		plus.custom_minimum_size = Vector2(18, 18)
 		for st in ["normal", "hover", "pressed", "disabled"]:
 			plus.add_theme_stylebox_override(st, plus_style)
-		plus.add_theme_font_size_override("font_size", 12)
+		plus.add_theme_font_size_override("font_size", 13)
+		# Size after the styles: the theme's padding would otherwise have
+		# grown it already.
+		plus.size = Vector2(18, 18)
+		plus.position = Vector2(slot_size.x - 19, 1)
 
 
 ## True when the bar owns the Q W E R T keys (a caster is in the active subgroup).
@@ -294,6 +301,9 @@ func refresh() -> void:
 	else:
 		_title.text = "%s abilities" % ud.name
 		_points.text = ""
+		if ud.mana > 0:
+			_title.text += "  ·  %s %d/%d" % ["Energy" if ud.energy else "Mana", world.abilities.mana(u),
+				world.abilities.max_mana(u)]
 	var any_learnable := false
 	for i in MAX_SLOTS:
 		var s := _slots[i]

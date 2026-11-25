@@ -18,7 +18,8 @@
   },
   "produces": [],
   "mutates": [
-    "mut_ant_soldier_to_major"
+    "mut_ant_soldier_to_major",
+    "mut_ant_worker_to_jelly_carrier"
   ],
   "requires": [
     "ant_upgrade_spire"

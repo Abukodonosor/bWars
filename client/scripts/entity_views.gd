@@ -126,9 +126,14 @@ func sync(alpha: float, selected: Array[int]) -> void:
 		if e.is_unit():
 			units += 1
 			_turn(e, v, root, from, target, dt)
+			_sync_work(e, v)
 		root.visible = not e.hidden
 		if _selected.has(e.id) and not e.hidden:
 			_ring(v, root.position)
+		if e.id == hovered and not e.hidden:
+			_ring(v, root.position, hover_color)
+		elif not highlight_ids.is_empty() and highlight_ids.has(e.id):
+			_ring(v, root.position, highlight_color)
 		if e.kind == Entity.Kind.RESOURCE:
 			_show_depletion(e, v)
 		elif e.kind == Entity.Kind.BUILDING:
@@ -251,8 +256,17 @@ func _draw_statues() -> void:
 
 # --- selection rings (batched) ---
 
-func _ring(v: Dictionary, at: Vector3) -> void:
-	var color: Color = v["ring_color"]
+## Hovered entity (game.gd) and its highlight colour: drawn as one more
+## batched ring, green / red / creep-difficulty / resource colour.
+var hovered := -1
+var hover_color := Color.WHITE
+## Entities to ring as valid targets of the armed mode (e.g. mutation
+## buildings while picking where a worker should mutate).
+var highlight_ids: Array[int] = []
+var highlight_color := Color.WHITE
+
+
+func _ring(v: Dictionary, at: Vector3, color: Color = v["ring_color"]) -> void:
 	var mmi: MultiMeshInstance3D = _rings.get(color)
 	if mmi == null:
 		mmi = _make_ring_batch(color)
@@ -312,6 +326,30 @@ func _make_ring_batch(color: Color) -> MultiMeshInstance3D:
 	return mmi
 
 
+## Work gestures and cargo from the worker's sim state (only on change):
+## harvesting at a node -> gather_minerals / gather_food, standing in a
+## build slot at a site under construction -> build; carry -> set_cargo.
+func _sync_work(e: Entity, v: Dictionary) -> void:
+	var rig: Node3D = v.get("rig")
+	if rig == null or not rig.has_method("play_work"):
+		return
+	var kind := ""
+	if e.order == Entity.Order.GATHER and e.gather_phase == Entity.GatherPhase.HARVEST:
+		var node := world.get_entity(e.target_id)
+		kind = "gather_minerals" if node != null and node.resource_kind == "minerals" else "gather_food"
+	elif e.order == Entity.Order.BUILD and int(e.get("build_slot")) >= 0:
+		var site := world.get_entity(e.target_id)
+		if site != null and site.constructing:
+			kind = "build"
+	if v.get("work", "") != kind:
+		v["work"] = kind
+		rig.call("play_work", kind)
+	var cargo_key := "%s:%d" % [e.carry_resource, e.carry_amount]
+	if v.get("cargo", "") != cargo_key:
+		v["cargo"] = cargo_key
+		rig.call("set_cargo", e.carry_resource, e.carry_amount)
+
+
 ## Construction stage and damage state from the sim. Models without the
 ## stage API just rise out of the ground.
 func _sync_building(e: Entity, model: Node3D) -> void:
@@ -320,6 +358,11 @@ func _sync_building(e: Entity, model: Node3D) -> void:
 		model.scale = Vector3(1.0, 0.2 + 0.8 * p, 1.0)
 		return
 	model.call("set_construction", p)
+	if model.has_method("set_working"):
+		var busy: bool = not e.production.is_empty()
+		if not busy and world.has_method("mutations_in"):
+			busy = not world.mutations_in(e.id).is_empty()
+		model.call("set_working", busy)
 	var bd = world.data.buildings.get(e.type_id)
 	if bd != null and bd.hp > 0 and not e.constructing:
 		model.call("set_damage", 1.0 - clampf(float(e.hp) / bd.hp, 0.0, 1.0))

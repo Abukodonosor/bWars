@@ -1,0 +1,9 @@
+{
+  "id": "healing_rules",
+  "description": "Anti-sustain rules applied to every ability heal (instant, over time and zones). See docs/BALANCE_NOTES.md (Healing).",
+  "fatigue_per_100_hp": 15,
+  "fatigue_max_percent": 60,
+  "fatigue_decay_per_second": 10,
+  "recent_damage_seconds": 2,
+  "recent_damage_heal_percent": 70
+}

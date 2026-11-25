@@ -1,15 +1,11 @@
 ## WC3-style command card: a fixed 4x3 grid where an order always sits in
 ## the same slot with the same key (hotkeys.gd holds the table). Pages:
-##   main      unit orders, then the active subgroup's abilities (Q W E R on
-##             the bottom row); heroes add Spell Book (K) and Learn (L)
-##   spellbook every ability of the hero/caster (unlocks and forms greyed)
-##   learn     the hero's learnable abilities ("+", or Ctrl+ability key)
+##   main      unit orders (heroes: no gather / build / mutate)
 ##   build     buildings the active builder can place
 ##   mutate    mutations the selection can start
 ##   building  trains (W E R ...) and the mutations a building offers
-## Ability buttons are the ability bar's own slots (ability_bar.gd: cooldown
-## sweep, mana, rank pips, autocast), hosted in card cells; the bar itself
-## stays hidden and keeps computing their state.
+## Spells are not here: they sit in the centre panel beside the stats
+## (ability_bar.gd), and their hotkeys work from there.
 ## It works on the selection's active subgroup (Tab), emits actions, and the
 ## game turns them into Commands or targeting/placement modes.
 extends GridContainer
@@ -39,13 +35,11 @@ var species := ""
 ## Whole selection (shared orders) and the active subgroup (type buttons).
 var selected: Array[int] = []
 var active: Array[int] = []
-## Agent K's ability bar (hidden); its slots are shown in card cells.
-var ability_bar: Node
 
 var _page := "main"
+## Action of the button whose mode is armed (input_mode.gd): drawn lit.
+var active_action := ""
 var _buttons: Array[CommandButton] = []
-## Ability index -> card cell currently hosting that slot.
-var _hosted := {}
 
 
 func _ready() -> void:
@@ -87,7 +81,6 @@ func visible_keys() -> Array[Dictionary]:
 
 ## Rebuilds the slots for the current selection, resources and supply.
 func refresh() -> void:
-	_return_ability_slots()
 	for b in _buttons:
 		b.clear_slot()
 	if world == null:
@@ -97,26 +90,11 @@ func refresh() -> void:
 		_page = "main"
 		_fill_building_page()
 		return
-	if ability_bar != null:
-		ability_bar.refresh()
 	match _page:
 		"build":
 			_fill_build_page()
 		"mutate":
 			_fill_mutate_page()
-		"spellbook":
-			if _caster() == null:
-				_page = "main"
-				_fill_unit_page(units)
-			else:
-				_fill_spellbook_page()
-		"learn":
-			var rec = _hero_record()
-			if rec == null or rec.points <= 0:
-				_page = "main"
-				_fill_unit_page(units)
-			else:
-				_fill_learn_page()
 		_:
 			_fill_unit_page(units)
 
@@ -163,8 +141,7 @@ func _fill_unit_page(units: Array[int]) -> void:
 		movable and can_attack, "This unit cannot attack")
 	_order("patrol", CommandButton.Icon.PATROL, "Patrol", ["Walk back and forth to a point, fighting on the way.",
 		"Shift adds more waypoints."], movable)
-	var hero: Variant = _hero_record()
-	if hero == null:
+	if not _any_hero(units):
 		if can_gather:
 			_order("gather", CommandButton.Icon.GATHER, "Gather", ["Harvest food or minerals and carry them to the nearest drop-off.",
 				"Shortcut: right-click a resource node."], movable)
@@ -179,67 +156,9 @@ func _fill_unit_page(units: Array[int]) -> void:
 			var down := burrowed < burrowers
 			_order("burrow" if down else "unburrow", CommandButton.Icon.BURROW, "Burrow" if down else "Unburrow",
 				["Go underground: hidden and safe, but cannot move or attack."] if down else ["Surface again."], true)
-	_place_abilities(hero != null)
 
 
-## Abilities on the main card: Q W E R on the bottom row, T and other keyed
-## abilities in free cells; the rest live in the spell book.
-func _place_abilities(is_hero: bool) -> void:
-	var caster := _caster()
-	if caster == null:
-		return
-	var abilities: Array = ability_bar._abilities
-	var free: Array[int] = []
-	for c in [7, 6, 5, 4]:
-		if _buttons[c].action.is_empty():
-			free.append(c)
-	if is_hero:
-		free.erase(Hotkeys.SPELLBOOK[0])
-		free.erase(Hotkeys.LEARN[0])
-	var overflow := false
-	for i in abilities.size():
-		var key: String = ability_bar._slots[i].hotkey
-		var cell: int = Hotkeys.ABILITY_SLOTS.get(key, -1)
-		if cell >= 0 and not _buttons[cell].action.is_empty():
-			cell = -1
-		if cell < 0 and not key.is_empty() and not is_hero and not free.is_empty():
-			cell = free.pop_front()
-		if cell < 0:
-			overflow = true
-			continue
-		free.erase(cell)
-		_host_ability(i, cell)
-	if is_hero or overflow:
-		_slot(Hotkeys.SPELLBOOK[0], CommandButton.Icon.MUTATE, "Spells", "spellbook_page", "", Hotkeys.SPELLBOOK[1],
-			{"title": "Spell Book", "lines": ["Every ability, including locked unlocks and hybrid forms."]}, true)
-	var rec = _hero_record()
-	if rec != null and rec.points > 0:
-		_slot(Hotkeys.LEARN[0], CommandButton.Icon.UNIT, "Learn", "learn_page", "", Hotkeys.LEARN[1],
-			{"title": "Learn Skill", "lines": ["%d skill point%s to spend." % [rec.points, "" if rec.points == 1 else "s"],
-			"Ctrl+ability key learns directly."]}, true, "+")
 
-
-func _fill_spellbook_page() -> void:
-	var n: int = mini(ability_bar._abilities.size(), SLOTS - 1)
-	for i in n:
-		_host_ability(i, i)
-	_back()
-
-
-func _fill_learn_page() -> void:
-	var abilities: Array = ability_bar._abilities
-	var c := 0
-	for i in abilities.size():
-		var plus: Button = ability_bar._learn[i]
-		if not plus.visible or c >= SLOTS - 1:
-			continue
-		var a: GameData.AbilityDef = world.data.abilities[abilities[i]]
-		var s = ability_bar._slots[i]
-		_slot(c, CommandButton.Icon.UNIT, a.name, "learn", a.id, s.hotkey,
-			{"title": "Learn %s" % a.name, "key": s.hotkey, "lines": [plus.tooltip_text, UnitInfo.description(a)]},
-			not plus.disabled, "+" + ability_bar._initials(a.name).left(1), plus.tooltip_text)
-		c += 1
-	_back()
 
 
 func _fill_build_page() -> void:
@@ -308,6 +227,10 @@ func _fill_building_page() -> void:
 			_mutation_slot(i, m, "building_mutate", keys[i], _mutation_why(m, true, affordable))
 			i += 1
 		break
+	if i > 0:
+		_slot(Hotkeys.RALLY[0], CommandButton.Icon.MOVE, "Rally", "rally", "", Hotkeys.RALLY[1],
+			{"title": "Set Rally Point", "lines": ["Then click where new units should go.",
+			"On a resource node, new workers start gathering.", "Right-click with the building selected does the same."]}, true)
 
 
 func _mutation_slot(cell: int, m: GameData.MutationDef, action: String, key: String, why: String) -> void:
@@ -337,43 +260,18 @@ func _mutation_why(m: GameData.MutationDef, available: bool, affordable: bool) -
 
 # --- Ability cells ---
 
-## The active subgroup's caster, if the ability bar shows one.
-func _caster() -> Entity:
-	if ability_bar == null or not ability_bar.has_bindings():
-		return null
-	return ability_bar.shown_unit()
 
-
-func _hero_record():
-	var u := _caster()
-	return world.heroes.record_of(u) if u != null else null
-
-
-## Shows ability slot `i` (the bar's own button) in card cell `cell`.
-func _host_ability(i: int, cell: int) -> void:
-	var s: Control = ability_bar._slots[i]
-	var host := _buttons[cell]
-	if not s.has_meta("home"):
-		s.set_meta("home", s.get_parent())
-	s.reparent(host, false)
-	s.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	s.visible = true
-	host.configure(CommandButton.Icon.NONE, "", s.hotkey, "ability", ability_bar._abilities[i])
-	host.disabled = false
-	host.tooltip_text = ""
-	_hosted[i] = cell
-
-
-## Ability slots go back to the hidden bar before every rebuild.
-func _return_ability_slots() -> void:
-	for i: int in _hosted:
-		var s: Control = ability_bar._slots[i]
-		if s.has_meta("home") and is_instance_valid(s.get_meta("home")):
-			s.reparent(s.get_meta("home"), false)
-	_hosted.clear()
 
 
 # --- Helpers ---
+
+func _any_hero(units: Array[int]) -> bool:
+	for id in active:
+		var e := world.get_entity(id)
+		if e != null and world.heroes.record_of(e) != null:
+			return true
+	return false
+
 
 func _order(action: String, icon: CommandButton.Icon, title: String, lines: Array, enabled: bool,
 		why_not := "") -> void:
@@ -413,6 +311,8 @@ func _slot(slot: int, icon: CommandButton.Icon, label: String, action: String, a
 	b.tip = t
 	b.tooltip_text = b.plain_tip()
 	b.disabled = not enabled
+	b.active = not active_action.is_empty() and action == active_action
+	b.queue_redraw()
 	b.set_meta("why_not", why_not if not why_not.is_empty() else label + " is not available")
 
 
@@ -428,18 +328,10 @@ func _on_slot_pressed(b: CommandButton) -> void:
 		"build_page":
 			_page = "build"
 			refresh()
-		"spellbook_page":
-			_page = "main" if _page == "spellbook" else "spellbook"
-			refresh()
-		"learn_page":
-			_page = "learn"
-			refresh()
 		"back":
 			show_main_page()
-		"ability", "":
+		"":
 			pass
-		"learn":
-			ability_bar.learn_pressed.emit(b.arg)
 		_:
 			action_pressed.emit(b.action, b.arg)
 			if b.action == "mutate" or b.action == "build":

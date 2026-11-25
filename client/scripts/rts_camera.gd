@@ -1,9 +1,9 @@
 ## StarCraft 2 style RTS camera: fixed steep pitch, no rotation, pan and zoom
 ## clamped to the map.
 ##
-## Pan: arrow keys, WASD (only while `letter_keys_pan`; the game turns it off
-## when units are selected, because A/S are attack/stop then), screen-edge
-## scrolling, or middle-mouse drag.
+## Pan: screen-edge scrolling, arrow keys, middle-mouse drag (and the
+## minimap). Letter keys never move the camera: they are command hotkeys
+## (W worker, A attack, S stop, B build, ...), whatever is selected.
 ##
 ## Edge scrolling, as in WC3/SC2: with the window focused, a cursor within
 ## `edge_margin_px` of a window edge pans that way (corners diagonally),
@@ -52,8 +52,6 @@ var _target_distance := 34.0
 var _velocity := Vector2.ZERO
 var _middle_drag := false
 
-## WASD pans (the game clears it while letters are unit commands).
-var letter_keys_pan := true
 ## Set by the game while a selection box is dragged: keeps scrolling when
 ## the pointer leaves the window past an edge.
 var selection_dragging := false
@@ -161,15 +159,18 @@ func screen_to_ground(screen_pos: Vector2) -> Variant:
 ## Keys plus edge scroll, as a velocity factor (1 = pan_speed).
 func _pan_input() -> Vector2:
 	var dir := Vector2.ZERO
-	var up := Input.is_physical_key_pressed(KEY_UP) or letter_keys_pan and Input.is_physical_key_pressed(KEY_W)
-	var down := Input.is_physical_key_pressed(KEY_DOWN) or letter_keys_pan and Input.is_physical_key_pressed(KEY_S)
-	var left := Input.is_physical_key_pressed(KEY_LEFT) or letter_keys_pan and Input.is_physical_key_pressed(KEY_A)
-	var right := Input.is_physical_key_pressed(KEY_RIGHT) or letter_keys_pan and Input.is_physical_key_pressed(KEY_D)
-	dir.y += (1.0 if down else 0.0) - (1.0 if up else 0.0)
-	dir.x += (1.0 if right else 0.0) - (1.0 if left else 0.0)
+	dir += key_dir()
 	dir = dir.limit_length(1.0)
 	var edge := edge_dir(get_viewport().get_visible_rect().size) * edge_speed
 	return (dir + edge).limit_length(maxf(1.0, edge_speed))
+
+
+## Arrow keys only. Subclasses (the map editor) may add their own keys.
+func key_dir() -> Vector2:
+	var dir := Vector2.ZERO
+	dir.y += (1.0 if Input.is_physical_key_pressed(KEY_DOWN) else 0.0) - (1.0 if Input.is_physical_key_pressed(KEY_UP) else 0.0)
+	dir.x += (1.0 if Input.is_physical_key_pressed(KEY_RIGHT) else 0.0) - (1.0 if Input.is_physical_key_pressed(KEY_LEFT) else 0.0)
+	return dir
 
 
 ## Edge scroll vector for the current pointer, or zero when edge scrolling
