@@ -27,6 +27,11 @@ const ALIASES := {"X": "S"}
 
 ## Building card: trained units, then offered mutations, in this order.
 const PRODUCTION_KEYS := ["W", "E", "R", "T", "U", "I"]
+## Select the next idle worker (Shift or a quick second press: all idle).
+## Function keys: F1-F3 heroes, F8 idle workers, F9 collision overlay
+## (debug), F10 FPS overlay, F12 help.
+const IDLE_WORKERS := "F8"
+
 ## Building card: set the rally point (WC3's Y), fixed in the last slot.
 const RALLY := [11, "Y"]
 

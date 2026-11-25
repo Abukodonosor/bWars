@@ -16,8 +16,10 @@ Skip the menu (scripts, the editor's Play from here):
 
 ## Screen (WC3 layout)
 - Top right: minerals, food, supply (and per-minute income). Top centre: game clock (Day/Night).
-- Left edge: hero avatars (golden ring, level, **+** while skill points wait, HP and mana). Click selects,
-  double-click centres; **F1 F2 F3** do the same; a fallen hero's avatar revives it.
+- Left edge: hero avatars (golden ring, level, **+** while skill points wait, HP and mana). Click selects
+  and centres; **F1 F2 F3** select (twice: centre); a fallen hero's avatar revives it. Below them the
+  idle-worker button: count of idle workers, click for the next one, Shift/double-click for all
+  (**F8**; twice quickly: all); it hides when nobody is idle.
 - Bottom: minimap left; selection in the centre (portrait, name, level, HP/mana, attributes, stats,
   2x3 hero inventory, buffs; a grid of icons for a group) with the spells right beside the stats
   (Q W E R..., "+" badges to learn, locked unlocks greyed); the 4x3 command card right holds only

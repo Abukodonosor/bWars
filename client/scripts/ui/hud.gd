@@ -38,6 +38,11 @@ var _card_refresh := 0.0
 
 const IncomeTracker = preload("res://scripts/income_tracker.gd")
 const HelpPanel = preload("help_panel.gd")
+const IdleWorkerButton = preload("idle_worker_button.gd")
+const Hotkeys = preload("hotkeys.gd")
+## Left edge: hero avatars, then the idle-worker button.
+var left_column: VBoxContainer
+var idle_button: Control
 ## F12 help: controls and glossary (pauses the match while open).
 var help_panel: Control
 ## Fed by game.gd from "deposited" events; shown as "+N/min" in the top bar.
@@ -169,10 +174,20 @@ func _add_hero_widgets() -> void:
 	hero_panel.name = "HeroPanel"
 	hero_panel.world = world
 	hero_panel.local_player = local_player
-	# WC3: hero avatars in a column on the left edge, under the top bar.
+	# WC3: hero avatars in a column on the left edge, under the top bar,
+	# then the idle-worker button.
 	hero_panel.compact = true
-	hero_panel.position = Vector2(8, 56)
-	$Root.add_child(hero_panel)
+	left_column = VBoxContainer.new()
+	left_column.name = "LeftColumn"
+	left_column.position = Vector2(8, 56)
+	left_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left_column.add_theme_constant_override("separation", 8)
+	$Root.add_child(left_column)
+	left_column.add_child(hero_panel)
+	idle_button = IdleWorkerButton.new()
+	idle_button.name = "IdleWorkers"
+	idle_button.hotkey = Hotkeys.IDLE_WORKERS
+	left_column.add_child(idle_button)
 
 
 func set_selection(ids: Array[int], active: Array[int]) -> void:
@@ -270,7 +285,7 @@ func _process(delta: float) -> void:
 ## True if the screen point is over an opaque HUD panel (so world clicks there
 ## are ignored even when an event slips past GUI handling).
 func is_over_hud(screen_pos: Vector2) -> bool:
-	for n: Control in [%BottomBar, %TopBar, clock_bar, hero_panel]:
+	for n: Control in [%BottomBar, %TopBar, clock_bar, hero_panel, idle_button]:
 		if n != null and n.is_visible_in_tree() and n.get_global_rect().has_point(screen_pos):
 			return true
 	return false

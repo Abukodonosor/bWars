@@ -36,6 +36,9 @@ const Settings = preload("res://scripts/settings.gd")
 const ResourceInfo = preload("res://scripts/resource_info.gd")
 const HoverFeedback = preload("res://scripts/hover_feedback.gd")
 const TargetRings = preload("res://scripts/target_rings.gd")
+const IdleWorkers = preload("res://scripts/idle_workers.gd")
+## Seconds between "Worker idle" notices (they are a nudge, not a nag).
+const IDLE_NOTICE_GAP := 10.0
 const HoverInfo = preload("res://scripts/hover_info.gd")
 const InputMode = preload("res://scripts/ui/input_mode.gd")
 const MinimapTerrain = preload("res://editor/map/minimap.gd")
@@ -133,6 +136,13 @@ var _node_kinds := {}
 var hover: Node3D
 ## Pooled order / target rings.
 var target_rings: Node3D
+## Idle-worker button state: the last one picked (cycling), busy workers at
+## the last check (to spot one that just finished), notice throttle.
+var _idle_last := -1
+var _idle_busy := {}
+var _idle_check := 0.0
+var _idle_notice_at := -100.0
+var _idle_key_time := -1.0
 ## Map creep camp level per creep entity id.
 var _creep_levels := {}
 var _hovered: Entity = null
@@ -229,6 +239,8 @@ func _ready() -> void:
 		_issue(AbilityOrders.toggle_autocast(world, LOCAL_PLAYER, selection.active_ids(), ab)))
 	hud.hero_panel.hero_selected.connect(func(id: int, _double: bool) -> void: _select_hero(id, true))
 	input_mode.changed.connect(_on_mode_changed)
+	hud.idle_button.select_next.connect(select_next_idle_worker)
+	hud.idle_button.select_all.connect(select_all_idle_workers)
 	hud.hero_panel.revive_requested.connect(func(t: String) -> void:
 		var cmds := AbilityOrders.revive(world, LOCAL_PLAYER, t)
 		if cmds.is_empty():
@@ -386,6 +398,10 @@ func _process(delta: float) -> void:
 		_update_drag_rect(get_viewport().get_mouse_position())
 	views.sync(_accumulator / tick_seconds, selection.ids)
 	target_rings.show_attack_targets(selection.ids)
+	_idle_check -= delta
+	if _idle_check <= 0.0:
+		_idle_check = 0.25
+		_update_idle_workers()
 	_update_hover()
 	# Shift over an own unit shows its orders as if it were selected.
 	if hover.shift and hover.kind == HoverInfo.Kind.FRIENDLY and _hovered != null and _hovered.is_unit() \
@@ -646,6 +662,15 @@ func _handle_key(k: InputEventKey) -> bool:
 		return true
 	if code == KEY_TAB:
 		selection.cycle_subgroup(k.shift_pressed)
+		return true
+	if code == KEY_F8:
+		# A second press soon after (or Shift) takes all idle workers.
+		var now := Time.get_ticks_msec() / 1000.0
+		if k.shift_pressed or now - _idle_key_time < GROUP_DOUBLE_TAP:
+			select_all_idle_workers()
+		else:
+			select_next_idle_worker()
+		_idle_key_time = now
 		return true
 	# Help is F12: F9 is the collision debug overlay, F10 the FPS overlay.
 	if code == KEY_F12:
@@ -993,6 +1018,48 @@ func _select_hero(id: int, focus: bool) -> void:
 	# centre on a second press.
 	if focus:
 		_focus_on_selection()
+
+
+## Button count, and a throttled "Worker idle" notice with a minimap ping
+## when a worker has just finished a task.
+func _update_idle_workers() -> void:
+	var idle := IdleWorkers.list(world, LOCAL_PLAYER)
+	var worker_type := "ant_worker"
+	if not idle.is_empty():
+		worker_type = world.get_entity(idle[0]).type_id
+	hud.idle_button.set_count(idle.size(), worker_type)
+	var fresh := IdleWorkers.newly_idle(idle, _idle_busy)
+	var now := Time.get_ticks_msec() / 1000.0
+	if not fresh.is_empty() and now - _idle_notice_at >= IDLE_NOTICE_GAP and not world.game_over:
+		_idle_notice_at = now
+		hud.show_message("Worker idle", 2.5)
+		hud.minimap.ping(_ground_under(world.get_entity(fresh[0])), Color("ffd34a"))
+	_idle_busy.clear()
+	for e in world.entities():
+		if e.owner == LOCAL_PLAYER and e.is_unit() and not IdleWorkers.is_idle(world, e, LOCAL_PLAYER):
+			_idle_busy[e.id] = true
+
+
+## Selects the next idle worker (wrapping) and centres the camera on it.
+func select_next_idle_worker() -> void:
+	var idle := IdleWorkers.list(world, LOCAL_PLAYER)
+	var id := IdleWorkers.next_after(idle, _idle_last)
+	if id < 0:
+		return
+	_idle_last = id
+	selection.click(world.get_entity(id), false)
+	camera_rig.focus(_ground_under(world.get_entity(id)))
+
+
+func select_all_idle_workers() -> void:
+	var idle := IdleWorkers.list(world, LOCAL_PLAYER)
+	if idle.is_empty():
+		return
+	var ents: Array[Entity] = []
+	for id in idle:
+		ents.append(world.get_entity(id))
+	selection.box(ents, false)
+	_focus_on_selection()
 
 
 ## A node ran out: tell the player if it was theirs to mine (their workers
