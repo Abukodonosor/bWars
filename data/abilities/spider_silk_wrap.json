@@ -1,0 +1,35 @@
+{
+  "id": "spider_silk_wrap",
+  "name": "Silk Wrap",
+  "description": "The Silk Healer binds an ally's wounds in fresh silk: a heal, a heal over time and +1 armor while wrapped.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally"
+  ],
+  "range": 5.0,
+  "cooldown": 5,
+  "mana": 30,
+  "autocast": true,
+  "autocast_threshold": 70,
+  "hotkey": "E",
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 35
+    },
+    {
+      "type": "hot",
+      "hps": 8,
+      "duration": 5
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 1,
+      "duration": 5,
+      "affects": "ally"
+    }
+  ]
+}

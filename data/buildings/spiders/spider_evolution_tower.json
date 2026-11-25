@@ -12,7 +12,9 @@
   "build_time": 45,
   "supply": 0,
   "produces": [],
-  "mutates": [],
+  "mutates": [
+    "mut_spider_spiderling_to_cocoon_tender"
+  ],
   "requires": [
     "spider_silk_loom"
   ],

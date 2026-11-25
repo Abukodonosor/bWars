@@ -12,7 +12,9 @@
   "build_time": 25,
   "supply": 8,
   "produces": [],
-  "mutates": [],
+  "mutates": [
+    "mut_ant_worker_to_nurse"
+  ],
   "requires": [
     "ant_hive"
   ],

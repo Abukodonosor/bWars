@@ -196,3 +196,39 @@ func test_healing_is_deterministic() -> void:
 		w.run(300)
 		hashes.append(w.state_hash())
 	check_eq(hashes[0], hashes[1], "same seed, same healing")
+
+
+## Shipped data: every implemented faction has a single-target healer (T1
+## building) and an area healer (T2 building), both mutated from its worker;
+## ant workers spit-heal with energy.
+func test_shipped_healers() -> void:
+	var DL = load("res://sim/data_loader.gd")
+	var data = DL.load_dir(DL.default_data_dir())
+	check(data.is_valid(), "data valid: %s" % [data.errors])
+	var expect := {"ant_nurse": ["ant_worker", 1, "ant_nurse_spit"], "ant_jelly_carrier": ["ant_worker", 2, "ant_jelly_pulse"],
+		"spider_silk_healer": ["spider_spiderling", 1, "spider_silk_wrap"],
+		"spider_cocoon_tender": ["spider_spiderling", 2, "spider_regen_cocoon"]}
+	for id: String in expect:
+		var u = data.units.get(id)
+		check(u != null and u.has_tag("healer"), "%s is a healer" % id)
+		check(u != null and u.attack_damage == 0, "%s has no attack (focus it, it cannot fight back)" % id)
+		var m = null
+		for mm in data.mutations.values():
+			if mm.to_unit == id:
+				m = mm
+		check(m != null and m.from_unit == expect[id][0], "%s mutates from the worker" % id)
+		check(m != null and data.buildings[m.building].tier == expect[id][1], "%s gated at tier %d" % [id, expect[id][1]])
+		check(u != null and u.abilities.has(expect[id][2]), "%s has %s" % [id, expect[id][2]])
+	var single = data.abilities["ant_nurse_spit"]
+	var area = data.abilities["ant_jelly_pulse"]
+	check(single.needs_unit() and area.radius > 0, "one single-target, one area heal")
+	var worker = data.units["ant_worker"]
+	check(worker.energy and worker.mana > 0 and worker.abilities.has("ant_healing_spit"), "workers heal with energy")
+	check_eq(data.abilities["ant_healing_spit"].hotkey, "E", "Healing Spit on E")
+	var w := World.new(data, 1, 2)
+	var nurse := w.spawn_unit("ant_nurse", 0, Vector2i.ZERO)
+	var soldier := w.spawn_unit("ant_soldier", 0, Vector2i(2000, 0))
+	soldier.hp = 100
+	H.step_until(w, "heal_spit", 10)
+	check(soldier.hp >= 145, "a real Nurse autocast-heals a wounded soldier (%d)" % soldier.hp)
+	check(w.abilities.mana(nurse) < 160, "spending mana")

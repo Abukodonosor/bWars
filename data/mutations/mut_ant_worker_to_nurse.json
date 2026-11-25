@@ -1,0 +1,11 @@
+{
+  "id": "mut_ant_worker_to_nurse",
+  "from_unit": "ant_worker",
+  "building": "ant_fungus_garden",
+  "to_unit": "ant_nurse",
+  "cost": {
+    "food": 40,
+    "minerals": 60
+  },
+  "time": 18
+}

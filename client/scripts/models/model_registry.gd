@@ -42,6 +42,13 @@ const FALLBACK := {
 	"spider_weaver": ["spider_spiderling", {"scale": 1.25}],
 	"spider_widow": ["spider_trapdoor", {"scale": 1.3, "abdomen": Vector3(0.36, 0.33, 0.42)}],
 	"spider_giant_tarantula": ["spider_trapdoor", {"scale": 2.6}],
+	# Healers (Agent K): placeholders on worker bodies until they get their own look.
+	"ant_nurse": ["ant_worker", {"scale": 1.05, "gaster": Vector3(0.28, 0.25, 0.34),
+		"gaster_glow": Color(0.45, 1.0, 0.55)}],
+	"ant_jelly_carrier": ["ant_worker", {"scale": 1.15, "gaster": Vector3(0.32, 0.27, 0.38),
+		"gaster_glow": Color(1.0, 0.85, 0.35)}],
+	"spider_silk_healer": ["spider_spiderling", {"scale": 1.15}],
+	"spider_cocoon_tender": ["spider_spiderling", {"scale": 1.35}],
 	# Heroes: oversized versions until bespoke hero models exist.
 	"hero_queen_ant": ["ant_soldier", {"scale": 1.9, "gaster": Vector3(0.3, 0.25, 0.4)}],
 	"hero_matriarch_spider": ["spider_trapdoor", {"scale": 2.0, "abdomen": Vector3(0.36, 0.32, 0.42)}],

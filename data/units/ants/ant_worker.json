@@ -30,7 +30,9 @@
   },
   "build_time": 12,
   "supply": 1,
-  "abilities": [],
+  "abilities": [
+    "ant_healing_spit"
+  ],
   "gather": {
     "resources": [
       "food",
@@ -38,5 +40,8 @@
     ],
     "amount": 5,
     "time": 2.0
-  }
+  },
+  "mana": 45,
+  "mana_regen": 1.0,
+  "energy": true
 }
