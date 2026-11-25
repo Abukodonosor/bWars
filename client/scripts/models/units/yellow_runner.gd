@@ -5,7 +5,7 @@ extends RefCounted
 
 const Anatomy := preload("res://scripts/models/ant_anatomy.gd")
 
-const SPEC := {"kind": "ant", "key": "yellow_runner", "scale": 1.1, "tier": 2, "head": Vector3(0.13, 0.11, 0.15),
+const SPEC := {"kind": "ant", "key": "yellow_runner", "attack_anim": "runner_double_snap", "scale": 1.1, "tier": 2, "head": Vector3(0.13, 0.11, 0.15),
 	"head_shape": "round", "mandible": 1.1, "jaws": "sickle", "legs": 1.35, "thorax_len": 1.15, "antenna": 1.25,
 	"stance": 0.34, "gaster": Vector3(0.17, 0.15, 0.24)}
 
