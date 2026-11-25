@@ -296,11 +296,38 @@ New buildings:
 - **`spider_silk_tunnel`**: 110m, crew 1-2, 25 s, tier 2, requires the Silk Loom, `tunnel {3 s, 4}`.
   It sits between the base ant and Yellow tunnels, for moving ambushers around.
 
+## Neutrals and Grand Meadow (Agent M)
+Rules, the creep and camp tables and the XP pacing are in docs/NEUTRALS.md (`tools/neutral_report.py`).
+- **Creep stats** follow level, not faction tiers: HP roughly 120 x level for small bodies and up to
+  300 x level for the armored bosses, DPS 4-7 at levels 1-2, ~11 at 3-4, 16 at 5, 25 at 6-8, 35 at 9-10.
+  A level 1 Queen (650 HP, ~14 DPS) clears an easy camp alone with about half her HP left; medium camps
+  want her plus 3-4 Soldiers; hard camps a level 5 hero and a squad; bosses a level 7+ hero and an army.
+- **XP** uses the WC3 creep curve (25 ... 340) and the existing 120% creep bonus and 10%/level falloff:
+  ~17 camps to level 10 when always fighting the hardest suitable camp; level 5 after ~9.
+- **Bounty** is 4 + 3 x level food and level (small bodies) or 2 x level (medium and up) minerals per creep.
+  An easy camp pays ~25 food, a boss camp ~60 food and ~35 minerals: a route reward, not an income.
+- **Drops**: 5-50% per item, bigger creeps drop more and rarer things (amber relics only from bosses).
+- **Mercenaries** cost about 1.5x a comparable mutation and come with limited stock, so they top up an army
+  after a fight rather than replace production.
+- **Grand Meadow** (128x128 cells, 4x Twin Hollows): per side a main (2 food 2000, 2 minerals 1500), a
+  natural (2500 + 1500 food, 2500 minerals), a flank third (2500 food, 2500 + 1500 minerals), a far fourth
+  (3000 + 3000) and a rich centre patch (4000 + 4000) near the creek; 12 camps, 2 merc camps; three
+  leaf bridges and three tunnel pairs. Base-to-base walk is roughly 260 world units (about 90 s for a
+  Soldier), so rushes are slower than on Twin Hollows and expanding is the norm.
+- **Perf** (headless `sim/tests/bench_map.gd`, this branch): idle Grand Meadow 4.5 ms/tick (Twin Hollows
+  1.0); 40 units + hero per side attack-moving across it 39 ms/tick avg, 100 ms worst (Twin Hollows 15 / 42).
+  The cost is O(units x entities) scans in acquire, steering and auras; auto-acquire now box-rejects far
+  entities first (8.3 -> 1.4 ms/tick for ten idle units on Grand Meadow). Agent H's spatial index is the
+  real fix. Agent H's A* (feat/sim-pace-perf) on Grand Meadow: 6.0 ms per plan on average, 66 ms worst
+  (a base-to-base search around the creek), against 1.6 / 18 ms on Twin Hollows. A region graph over the
+  bridges and tunnels (hierarchical A*) or cached bridge-to-bridge legs would cut the worst case.
+
 ## Open questions
 - Hard supply maximum (WC3 100, SC2 200) is a sim/match setting, not data. 100 is my suggestion.
 - A third resource per faction (Silk for spiders, Nectar for bees) is out of v0 scope.
 - `ant_broodling` and `spider_hatchling` are summon-only, are tagged `summoned`, and have zero cost.
-  Neutral creeps will reuse the unit data later.
+- Twin Hollows still uses faction units as creeps (soldiers, widows, a rhino beetle); they have no
+  creep block, so they pay no bounty and drop nothing. Swap them for `creep_*` units when it is retuned.
 - Capitals win every equal-budget duel (see "Attack types"). Watch whether they need a longer gate or
   less cleave once kiting and abilities are in.
 - There are no Bees in data yet; when they land they are the first air units and the first real test of

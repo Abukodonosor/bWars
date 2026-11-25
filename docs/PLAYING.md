@@ -12,6 +12,14 @@ Skip the menu (scripts, the editor's Play from here):
 
     godot --path client -- --map=$PWD/maps/twin_hollows.json --you=red_ants --ai=spiders [--sandbox] [--no-ai]
 
+Maps: **Twin Hollows** (64x64, quick games) and **Grand Meadow** (128x128, four times the area: a creek
+with three leaf bridges, tunnels, five expansions a side and 24 creep camps). Creep camps wake when you walk
+into their ring or hit one of them, chase you to their leash and then walk home healing; killing creeps
+gives your hero XP, pays a small food/mineral bounty and sometimes drops an item your hero picks up by
+walking over it. Diurnal creeps sleep at night and nocturnal ones by day, and sleeping camps are only
+fought when you order it. Mercenary camps (Wasp Nest, Beetle Den) sell neutral units to a player with a
+unit nearby. Details: docs/NEUTRALS.md.
+
 ![Start screen](screenshots/play_01_start_menu.jpg)
 
 ## Controls (SC2 style)
