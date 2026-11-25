@@ -98,8 +98,13 @@ func on_events(events: Array[Dictionary]) -> void:
 				var caster := _rig(int(ev.get("id", -1)))
 				if caster != null and caster.has_method("play_cast"):
 					caster.call("play_cast", str(ev.get("ability", "")), "cast")
+			"deposited":
+				play_deposit(int(ev["id"]), int(ev.get("amount", 0)), str(ev.get("resource", "")))
+			"construction_progress":
+				play_build_dust(int(ev["id"]))
 			"mutated":
 				views.mark_mutation(int(ev["from_id"]), int(ev["to_id"]))
+				play_mutation_exit(int(ev["to_id"]))
 			"died":
 				var id := int(ev["id"])
 				cancel_windup(id)
@@ -229,6 +234,62 @@ func spawn_projectile(attacker_id: int, target_id := -1, style := "", aim: Varia
 	add_child(p)
 	p.global_position = start
 	return p
+
+
+## Drop-off: the worker hops as it sets the load down and a small "+N"
+## rises over the building it delivered to.
+func play_deposit(worker_id: int, amount: int, resource: String) -> void:
+	var rig := _rig(worker_id)
+	if rig != null and rig.has_method("play_work"):
+		rig.call("play_work", "drop")
+	var e := world.get_entity(worker_id)
+	var at_id: int = int(e.get("dropoff_id")) if e != null and e.get("dropoff_id") != null else -1
+	var at: Variant = views.interpolated_position(at_id) if at_id >= 0 else views.interpolated_position(worker_id)
+	if at == null or amount <= 0:
+		return
+	var label := Label3D.new()
+	label.text = "+%d" % amount
+	label.modulate = Color("8fe06a") if resource == "food" else Color("7cc8ff")
+	label.outline_modulate = Color(0, 0, 0, 0.8)
+	label.font_size = 40
+	label.outline_size = 10
+	label.pixel_size = 0.01
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	add_child(label)
+	label.global_position = (at as Vector3) + Vector3(randf_range(-0.4, 0.4), _height_of(at_id) + 0.4, 0)
+	var tw := label.create_tween().set_parallel(true)
+	tw.tween_property(label, "global_position:y", label.global_position.y + 1.2, 0.9)
+	tw.tween_property(label, "modulate:a", 0.0, 0.9).set_delay(0.3)
+	tw.chain().tween_callback(label.queue_free)
+
+
+## The mutated unit bursts out: dust and sparks where it emerges.
+func play_mutation_exit(unit_id: int) -> void:
+	var e := world.get_entity(unit_id)
+	if e == null:
+		return
+	var at := EntityViews.to_3d(e.position) + Vector3(0, 0.4, 0)
+	add_child(Burst.dirt(at, 1.2))
+	add_child(Burst.sparks(at, Vector3.UP, 1.0))
+
+
+## Dust off a construction site while its crew works (throttled).
+var _dust_at: Dictionary = {}
+
+
+func play_build_dust(site_id: int) -> void:
+	var now := Time.get_ticks_msec()
+	if now - int(_dust_at.get(site_id, 0)) < 600:
+		return
+	_dust_at[site_id] = now
+	var at: Variant = views.interpolated_position(site_id)
+	if at == null:
+		return
+	var p := (at as Vector3) + Vector3(randf_range(-1.2, 1.2), 0.3, randf_range(-1.2, 1.2))
+	var fx: Node3D = Burst.work("dust", p)
+	if fx != null:
+		add_child(fx)
 
 
 ## Splatter where a unit died: a heavier ichor burst.

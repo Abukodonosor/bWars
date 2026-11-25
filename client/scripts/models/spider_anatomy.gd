@@ -77,6 +77,7 @@ static func build(spec: Dictionary, team: Color) -> Node3D:
 	rig.mandible_open = 0.35
 	rig.front_raise = float(spec.get("raise_front", 0.0))
 	rig.attack_anim = str(spec.get("attack_anim", ""))
+	rig.work_style = "spider"
 	if spec.get("veil", false):
 		I.add_veil(rig, tmpl)
 	rig.finalize()

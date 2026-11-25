@@ -41,6 +41,7 @@ func _init() -> void:
 	_test_primitive_winding()
 	_test_units_distinct()
 	_test_attack_animations_distinct()
+	_test_worker_animations()
 	_test_tiers_and_mutations_visible()
 	_test_team_plates_face_up()
 	_test_library_returns_null_for_unknown()
@@ -477,6 +478,54 @@ func _test_attack_animations_distinct() -> void:
 		n.call("play_cast", "test", "cast")
 		n.call("_pose", 0.3)
 		n.free()
+
+
+## Every worker unit (data tag "worker", plus the bee worker placeholder)
+## has gather, build and carry animations; the hooks are callable, work
+## moves the rig, and cargo shows and hides.
+func _test_worker_animations() -> void:
+	var workers := PackedStringArray(["bee_worker"])
+	var root := OS.get_environment("MODEL_TEST_DATA")
+	if root == "":
+		root = ProjectSettings.globalize_path("res://../data")
+	for path in _json_files(root.path_join("units")):
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if d is Dictionary and (d.get("tags", []) as Array).has("worker"):
+			workers.append(str(d.id))
+	_check(workers.size() >= 3, "expected the ant and spider workers in data")
+	for id in workers:
+		var n := Registry.build(id, Color.RED)
+		n.set("auto_speed", false)
+		for kind in ["gather_minerals", "gather_food", "build", "repair", "drop"]:
+			_check(n.has_method("play_work") and bool(n.call("has_work", kind)), "%s has no '%s' work animation" % [id, kind])
+		var skel := n.find_child("Skeleton", true, false) as Skeleton3D
+		var body := skel.find_bone("Body")
+		n.call("_pose", 0.1)
+		var rest := skel.get_bone_pose(body)
+		n.call("play_work", "build")
+		var moved := false
+		for k in 30:
+			n.call("_pose", 1.0 / 30.0)
+			if not skel.get_bone_pose(body).is_equal_approx(rest):
+				moved = true
+		_check(moved, "%s build animation does not move the body" % id)
+		_check(n.call("work_kind") == "build", "%s work kind not kept" % id)
+		n.call("play_work", "")
+		n.call("set_cargo", "minerals", 5)
+		var c: Dictionary = n.call("cargo")
+		_check(c.visible and c.kind == "minerals", "%s cargo does not show (%s)" % [id, c])
+		n.call("set_cargo", "food", 10)
+		_check((n.call("cargo") as Dictionary).visible, "%s food cargo does not show" % id)
+		n.call("set_cargo", "", 0)
+		_check(not (n.call("cargo") as Dictionary).visible, "%s cargo does not hide" % id)
+		n.call("play_work", "drop")
+		n.call("_pose", 0.1)
+		n.free()
+	var hive := Registry.build("ant_hive", Color.RED)
+	_check(hive.has_method("set_working"), "buildings lack set_working")
+	hive.call("set_working", true)
+	_check(bool(hive.call("is_working")), "set_working not kept")
+	hive.free()
 
 
 ## Tier visuals: tier 1 plain, tier 2 team armour plates, tier 3 ornate gold
