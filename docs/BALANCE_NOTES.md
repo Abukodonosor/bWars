@@ -311,14 +311,26 @@ Rules, the creep and camp tables and the XP pacing are in docs/NEUTRALS.md (`too
   after a fight rather than replace production.
 - **Grand Meadow** (128x128 cells, 4x Twin Hollows): per side a main (2 food 2000, 2 minerals 1500), a
   natural (2500 + 1500 food, 2500 minerals), a flank third (2500 food, 2500 + 1500 minerals), a far fourth
-  (3000 + 3000) and a rich centre patch (4000 + 4000) near the creek; 12 camps, 2 merc camps; three
+  (3000 + 3000) and a rich centre patch (4000 + 4000) near the creek; 16 camps (v2), 2 merc camps; three
   leaf bridges and three tunnel pairs. Base-to-base walk is roughly 260 world units (about 90 s for a
   Soldier), so rushes are slower than on Twin Hollows and expanding is the norm.
+- **Non-bug neutrals and structures**: plants are rooted turrets with control (stun, pull, slow, root),
+  so they punish melee walking in and reward ranged heroes; fungi punish clumping with death clouds.
+  Structures use the new `fortified` armor (pierce 40%, poison 25%, bite 60%, chitin 110%, acid 125%), so
+  spitters and capitals open paths, stingers do not. Caches pay 300-400 of one resource, about one
+  mutation and a half: worth a detour with an army, not a hero alone. Spawners give 60-250 XP and keep a camp
+  growing until they fall, so leaving a nest standing costs you later.
+- **Grand Meadow v2**: 16 camps per side mixing bugs, plants and structures, with three nature guardians
+  per side, five obstacles per side (the ford log closes a pond-stream shortcut) and two caches per side.
 - **Perf** (headless `sim/tests/bench_map.gd`, this branch): idle Grand Meadow 4.5 ms/tick (Twin Hollows
   1.0); 40 units + hero per side attack-moving across it 39 ms/tick avg, 100 ms worst (Twin Hollows 15 / 42).
   The cost is O(units x entities) scans in acquire, steering and auras; auto-acquire now box-rejects far
   entities first (8.3 -> 1.4 ms/tick for ten idle units on Grand Meadow). Agent H's spatial index is the
-  real fix. Agent H's A* (feat/sim-pace-perf) on Grand Meadow: 6.0 ms per plan on average, 66 ms worst
+  real fix.
+  Grand Meadow v2 (32 camps, 106 creeps, 34 neutral buildings): idle 5.6 ms/tick, armies 50 ms/tick avg,
+  71 ms worst, i.e. at the 50 ms budget. Calm spawners keep only one wave standing (filled nests made it
+  7.9 / 67). The remaining cost is per-unit ability upkeep (about 2.8 ms idle, which Agent H's branch
+  trims) and O(units x entities) scans; merge H's spatial index before shipping armies this size here. Agent H's A* (feat/sim-pace-perf) on Grand Meadow: 6.0 ms per plan on average, 66 ms worst
   (a base-to-base search around the creek), against 1.6 / 18 ms on Twin Hollows. A region graph over the
   bridges and tunnels (hierarchical A*) or cached bridge-to-bridge legs would cut the worst case.
 

@@ -41,6 +41,9 @@ WASD, wheel zoom, plus middle-drag pan), minimap, inspector and history on the r
   - **Neutral creeps (N)**: every `faction: "neutral"` unit sorted by level, tooltip with size, HP, sleep
     phase, bounty and XP. Always placed neutral; drop them inside a camp ring and set their `camp`.
   - **Mercenary camps (M)**: neutral buildings with a `mercenary` block (tooltip lists the offers).
+  - **Neutral structures (X)**: obstacles (logs, boulders, thorn walls, webs, brambles), spawners (nests,
+    mounds, egg sacs) and caches; tooltips show HP, armor, waves, bounty and regrow time. Presets with
+    `structures` put them in the camp's middle with `camp` set; a camp drags and deletes its structures.
 - **Select**: click, Shift-click, or drag a box. Drag to move (a camp drags its creeps). The inspector edits
   every field of the selection; spin-box nudges merge into one undo step.
 - **Tunnels**: the tunnel palette places both ends (two clicks) and links them. `L` links any two selected
@@ -96,7 +99,7 @@ editor-only and are stored in the user folder, never in `data/`.
 | F1 | Shortcut sheet |
 | Q, 1–6 | Select tool; Raise, Lower, Smooth, Flatten, Roughen, Paint |
 | [ ] , Ctrl+wheel, Shift+wheel | Brush size, brush size, brush strength |
-| U B R C N M T E | Palette: units, buildings, resources, camps, neutral creeps, mercenary camps, tunnels, doodads |
+| U B R C N M X T E | Palette: units, buildings, resources, camps, neutral creeps, mercenary camps, neutral structures, tunnels, doodads |
 | Del, Ctrl+D, L | Delete, duplicate, link tunnel pair |
 | F / Home / G | Frame selection / whole map / toggle grid |
 | Ctrl+F (data) | Search records |
@@ -141,6 +144,8 @@ editor-only and are stored in the user folder, never in `data/`.
 - **Creeps**: normal unit ids with `owner: -1` and `camp` set to their camp's id, placed inside the camp's
   `guard_radius` (their spawn is their home spot). Camp fields and creep AI: docs/NEUTRALS.md.
 - **Mercenary camps**: `buildings` entries with owner -1 whose type has a `mercenary` block.
+- **Neutral structures**: `buildings` entries with owner -1 whose type has a `destructible` block; set
+  `camp` to make a nest or cache part of a creep camp.
 - **Generated maps**: `maps/grand_meadow.json` comes from `python3 tools/gen_grand_meadow.py` (seeded; it
   writes this same layout, so saving it unchanged in the editor is a no-op). Edit the tables at the top of
   the script and rerun rather than hand-editing, or hand-edit and stop regenerating.
