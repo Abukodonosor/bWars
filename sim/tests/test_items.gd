@@ -279,16 +279,23 @@ func test_consumable_heals_and_shares_cooldown() -> void:
 	check_eq(used.get("charges"), 0, "last charge")
 	check_eq(e.hp, 300, "healed 200")
 	check_eq(w.inventory.item_in(e, 0), "", "potion used up")
-	check_eq(w.inventory.cooldown_left(e, 1), Fixed.seconds_to_ticks(5) - 1, "big potion shares the group cooldown")
+	check_eq(w.inventory.cooldown_left(e, 1), Fixed.seconds_to_ticks(5), "big potion shares the group cooldown")
+	check_eq(w.abilities.cooldown_left(e, "item_t_heal_big"), Fixed.seconds_to_ticks(5), "its ability shows the same wait")
 	w.issue(Command.use_item(w.tick, 0, e.id, 1))
 	w.step()
 	check(_rejected(w, "item is on cooldown"), "shared cooldown blocks")
 	w.issue(Command.cast(w.tick, 0, [e.id] as Array[int], "item_t_heal_big"))
 	w.step()
 	check(_rejected(w, "ability is on cooldown"), "direct cast obeys it too")
-	w.run(Fixed.seconds_to_ticks(5))
+	w.run(Fixed.seconds_to_ticks(5) - 3)  # two ticks went to the rejected attempts
+	check_eq(w.inventory.cooldown_left(e, 1), 1, "one tick to go")
+	w.step()
+	check_eq(w.inventory.cooldown_left(e, 1), 0, "item ready")
+	check_eq(w.abilities.cooldown_left(e, "item_t_heal_big"), 0, "ability ready on the same tick")
 	w.issue(Command.use_item(w.tick, 0, e.id, 1))
-	check(not H.step_until(w, "item_used", 5).is_empty(), "usable after the cooldown")
+	check(not H.step_until(w, "item_used", 5).is_empty(), "usable right after the cooldown")
+	check_eq(w.inventory.item_in(e, 1), "", "big potion drunk")
+	check_eq(w.spawn_item_drop("no_such_item", Vector2i.ZERO), -1, "unknown drops are refused")
 
 
 func test_active_item_casts_its_ability() -> void:

@@ -333,10 +333,12 @@ func tooltip(item_id: String) -> String:
 # --- Hooks from the World and the other modules ---
 
 ## world.spawn_item_drop: puts an item on the ground (creep drop tables, map
-## items, scripted rewards). `charges` -1 = a fresh copy. Returns its id.
+## items, scripted rewards). `charges` -1 = a fresh copy. Returns its id, or
+## -1 for an unknown item (map and drop data are external input).
 func spawn_ground(item_id: String, pos: Vector2i, charges: int = -1, source: String = "map") -> int:
 	var d := def(item_id)
-	assert(d != null, "unknown item '%s'" % item_id)
+	if d == null:
+		return -1
 	var g := GroundItem.new()
 	g.id = _next_ground_id
 	_next_ground_id += 1
@@ -585,14 +587,16 @@ func _cmd_sell(cmd, u: Entity) -> void:
 # --- Per tick (after abilities.tick: deaths and casts of this tick are known) ---
 
 func tick() -> void:
-	_scan_events()
-	_follow_intents()
-	_run_pending()
+	# Count down first: a cooldown started this tick stays full, in step with
+	# the ability cooldowns it mirrors (abilities.tick counts those first too).
 	for bag: Bag in _all_bags():
 		for k: String in bag.cooldowns.keys():
 			bag.cooldowns[k] -= 1
 			if bag.cooldowns[k] <= 0:
 				bag.cooldowns.erase(k)
+	_scan_events()
+	_follow_intents()
+	_run_pending()
 	_restock()
 
 
