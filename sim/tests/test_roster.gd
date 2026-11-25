@@ -228,8 +228,17 @@ func test_roster_shape_per_faction() -> void:
 				continue
 			tiers[u.tier] += 1
 			check(not u.abilities.is_empty() or u.has_tag("ranged") or u.has_tag("melee"), "%s has a role" % id)
-		check_eq(tiers, {1: 2, 2: 4, 3: 3}, "%s: 2 T1, 4 T2, 3 T3 combat types" % faction)
+		# 2 T1, then at least 4 T2 and 3 T3 (the archer line added a fifth T2
+		# and more T3 types; docs/UNIT_ROSTER.md).
+		check_eq(tiers[1], 2, "%s: 2 T1 combat types" % faction)
+		check(tiers[2] >= 4 and tiers[3] >= 3, "%s: at least 4 T2 and 3 T3 combat types: %s" % [faction, tiers])
 		check_eq(capitals, 1, "%s: one capital" % faction)
+		var archer_aa := false
+		for id: String in data.units:
+			var a: GameData.UnitDef = data.units[id]
+			if a.faction == faction and a.has_tag("archer") and a.can_target_air():
+				archer_aa = true
+		check(archer_aa, "%s: an archer that hits air" % faction)
 
 
 func test_mixed_army_is_deterministic() -> void:
