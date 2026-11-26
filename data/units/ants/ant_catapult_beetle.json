@@ -63,5 +63,5 @@
   },
   "sleeps_at": "night",
   "description": "Catapult Beetle: a broad beetle that flings hardened pebbles from its back.",
-  "tooltip": "Long-range siege: {damage} chitin damage, range {range}, small splash, no shots inside {attack.min_range}. Strong against buildings, weak against air and fast melee. Fuse a Worker Ant and a Spitter in the Siege Workshop."
+  "tooltip": "Long-range siege: {damage} chitin damage, range {range}, small splash, no shots inside {attack.min_range}. Strong against buildings, weak against air and fast melee. Fuse a Worker Ant and a Soldier Ant in the Siege Workshop."
 }
