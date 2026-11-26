@@ -1,0 +1,200 @@
+{
+  "id": "hero_firefly_sage",
+  "name": "Firefly Sage",
+  "description": "A Lampyris glow-worm sage who reads the night by its lights. Its cold light heals friends and blinds foes.",
+  "faction": "neutral",
+  "mercenary": true,
+  "affinity": {
+    "element": "fire",
+    "time": "nocturnal"
+  },
+  "cost": {
+    "food": 200,
+    "minerals": 350
+  },
+  "build_time": 0,
+  "supply": 4,
+  "max_level": 10,
+  "base_stats": {
+    "hp": 100,
+    "mana": 0,
+    "armor": 0,
+    "armor_type": "hero",
+    "speed": 3.0,
+    "sight": 10.0,
+    "attack": {
+      "kind": "ranged",
+      "dmg": 2,
+      "range": 5.0,
+      "cooldown": 1.5,
+      "windup": 0.4,
+      "projectile_speed": 14.0,
+      "homing": true,
+      "can_target_ground": true,
+      "can_target_air": true,
+      "damage_type": "pierce"
+    },
+    "mana_regen": 0.5,
+    "hp_regen": 0.25
+  },
+  "per_level": {
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "int",
+    "str": {
+      "base": 16,
+      "per_level": 1.8
+    },
+    "agi": {
+      "base": 15,
+      "per_level": 1.5
+    },
+    "int": {
+      "base": 24,
+      "per_level": 3.3
+    }
+  },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_firefly_sage_hybrid",
+      "name": "Lampyris Sage",
+      "description": "Its lantern segments brighten and its wings unfold: it can light a beacon for the army.",
+      "attack": {
+        "range": 6.0
+      },
+      "attributes": {
+        "str": 2,
+        "int": 6
+      },
+      "abilities": [
+        "firefly_beacon"
+      ]
+    },
+    {
+      "level": 10,
+      "id": "hero_firefly_sage_apex",
+      "name": "Aurora Sage",
+      "description": "The apex Sage: a living aurora whose light splashes and whose cold fire heals the ground it touches.",
+      "speed_bonus": 0.2,
+      "attack": {
+        "range": 6.0,
+        "splash_radius": 0.8
+      },
+      "attributes": {
+        "str": 4,
+        "agi": 4,
+        "int": 12
+      },
+      "abilities": [
+        "firefly_cold_fire"
+      ]
+    }
+  ],
+  "abilities": [
+    "firefly_flash",
+    "firefly_glow_mend",
+    "firefly_lantern_bolt",
+    "firefly_synchronous_flash"
+  ],
+  "aura": "firefly_lantern_light",
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "xp": {
+    "table": [
+      200,
+      500,
+      900,
+      1400,
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
+    ],
+    "radius": 12.0,
+    "unit_base": 10,
+    "unit_per_tier": 15,
+    "hero_per_level": 100,
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
+  },
+  "revive": {
+    "cost_percent": 50,
+    "cost_per_level_percent": 10,
+    "time": 25,
+    "time_per_level": 5
+  },
+  "unlocks": [
+    {
+      "level": 1,
+      "kind": "ability",
+      "ability": "affinity_fire"
+    },
+    {
+      "level": 2,
+      "kind": "aura_radius",
+      "name": "Brighter Lantern",
+      "description": "Lantern Light reaches {radius_bonus} further.",
+      "radius_bonus": 1.5
+    },
+    {
+      "level": 3,
+      "kind": "item_slot",
+      "name": "Glow Pouch",
+      "description": "An item slot."
+    },
+    {
+      "level": 4,
+      "kind": "mutation_speed",
+      "name": "Bright Brood",
+      "description": "Workers mutating in buildings within {radius} of it finish {percent}% faster.",
+      "percent": 20,
+      "radius": 10.0
+    },
+    {
+      "level": 6,
+      "kind": "revive",
+      "name": "Rekindled",
+      "description": "Revive takes {time_percent|abs}% less time.",
+      "time_percent": -25
+    },
+    {
+      "level": 7,
+      "kind": "choice",
+      "description": "Pick one, for good: a bright lure that slows enemies, or a soft glow that shields itself.",
+      "options": [
+        "firefly_bright_lure",
+        "firefly_soft_glow"
+      ]
+    },
+    {
+      "level": 8,
+      "kind": "ability",
+      "ability": "firefly_mating_signal"
+    },
+    {
+      "level": 9,
+      "kind": "item_slot",
+      "name": "Glow Pouch II",
+      "description": "A second item slot."
+    },
+    {
+      "level": 10,
+      "kind": "aura_radius",
+      "name": "Aurora",
+      "description": "Lantern Light reaches another {radius_bonus} further.",
+      "radius_bonus": 2.0
+    }
+  ],
+  "collision": {
+    "radius": 0.8,
+    "mass": 7,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Mercenary support: blinding flashes, glowing heals and a lantern aura that refills mana. Good for any army that lacks a healer. Weak against divers. Hire at a tavern."
+}

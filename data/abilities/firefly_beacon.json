@@ -1,0 +1,26 @@
+{
+  "id": "firefly_beacon",
+  "name": "Beacon",
+  "description": "A hovering light that shows the enemy and quickens friends.",
+  "kind": "target",
+  "target": "point",
+  "range": 10.0,
+  "radius": 5.0,
+  "cooldown": 30,
+  "mana": 60,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "reveal",
+      "duration": 10
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.15,
+      "duration": 6,
+      "affects": "ally"
+    }
+  ],
+  "tooltip": "Reveals enemies within {radius} for {effects[reveal].duration}s; allies there move {effects[stat_mod:speed].mul|pct} faster for {effects[stat_mod:speed].duration}s."
+}

@@ -1,0 +1,24 @@
+{
+  "id": "firefly_soft_glow",
+  "name": "Soft Glow",
+  "description": "A steady inner light.",
+  "kind": "aura",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 3,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 2,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Passive: +{effects[stat_mod:hp_regen].add} HP per second and +{effects[stat_mod:armor].add} armor."
+}

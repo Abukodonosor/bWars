@@ -1,0 +1,29 @@
+{
+  "id": "firefly_glow_mend",
+  "name": "Glow Mend",
+  "description": "Bathes an ally in a soft green glow that closes wounds.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally"
+  ],
+  "range": 6.0,
+  "cast_time": 0.2,
+  "cooldown": 8,
+  "mana": 75,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 80,
+      "amount_per_level": 45
+    },
+    {
+      "type": "hot",
+      "hps": 5,
+      "hps_per_level": 3,
+      "duration": 5
+    }
+  ],
+  "tooltip": "Heals an ally within {range} for {heal}, then {effects[hot].hps} HP per second for {duration}s."
+}

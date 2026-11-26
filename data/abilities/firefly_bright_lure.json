@@ -1,0 +1,19 @@
+{
+  "id": "firefly_bright_lure",
+  "name": "Bright Lure",
+  "description": "Like the femme fatale fireflies, its light draws prey in and confuses it.",
+  "kind": "aura",
+  "radius": 5.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.9,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Aura: enemies within {radius} move {effects[stat_mod:speed].mul|pct} slower."
+}

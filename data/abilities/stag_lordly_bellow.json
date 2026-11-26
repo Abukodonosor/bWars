@@ -1,0 +1,31 @@
+{
+  "id": "stag_lordly_bellow",
+  "name": "Lordly Bellow",
+  "description": "He rattles his wing cases in challenge; enemies falter, his followers stand firm.",
+  "kind": "target",
+  "target": "self",
+  "radius": 4.5,
+  "cast_time": 0.2,
+  "cooldown": 16,
+  "mana": 75,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 0.8,
+      "mul_per_level": -0.04,
+      "duration": 6,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 2,
+      "add_per_level": 1,
+      "duration": 6,
+      "affects": "ally"
+    }
+  ],
+  "tooltip": "Enemies within {radius} deal {effects[stat_mod:damage].mul|pct} less damage for {duration}s; allies gain +{effects.1.add} armor."
+}

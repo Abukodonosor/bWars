@@ -1,0 +1,19 @@
+{
+  "id": "stag_war_banner",
+  "name": "War Banner",
+  "description": "His raised antlers are a banner to every follower.",
+  "kind": "aura",
+  "radius": 6.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.08,
+      "affects": "ally"
+    }
+  ],
+  "tooltip": "Aura: allies within {radius} attack {effects[stat_mod:attack_speed].mul|pct} faster."
+}

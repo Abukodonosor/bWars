@@ -1,0 +1,27 @@
+{
+  "id": "firefly_lantern_bolt",
+  "name": "Lantern Bolt",
+  "description": "A bolt of concentrated light that burns and marks the target.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 7.0,
+  "cast_time": 0.2,
+  "cooldown": 7,
+  "mana": 60,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 70,
+      "amount_per_level": 35
+    },
+    {
+      "type": "reveal",
+      "duration": 8
+    }
+  ],
+  "tooltip": "Deals {damage} damage to an enemy within {range} and reveals it for {duration}s."
+}
