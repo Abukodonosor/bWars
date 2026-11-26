@@ -29,6 +29,7 @@ const _CATEGORY_BY_DIR := {
 	"factions": "faction",
 	"species": "species",
 	"combat": "damage_table",
+	"raids": "raid_rules",
 	"rules": "rules",
 	"maps": "",
 	"modes": "",
@@ -210,6 +211,10 @@ static func _load_def(item: Variant, category: String, path: String, data: GameD
 			hr.fatigue_decay_milli_per_tick = _per_tick_milli(_num(d, "fatigue_decay_per_second", 10.0, path, data))
 			hr.recent_damage_ticks = _ticks(_num(d, "recent_damage_seconds", 2.0, path, data))
 			hr.recent_damage_pct = mini(100, int(_num(d, "recent_damage_heal_percent", 70.0, path, data)))
+		"raid_rules":
+			if not data.raid_rules.is_empty():
+				data.errors.append("%s: only one raid rules file" % path)
+			data.raid_rules = d.duplicate(true)
 		"species":
 			# Only the add lists matter to the sim for now (species-only
 			# content); overrides apply when species are picked in matches.
@@ -295,7 +300,24 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.abilities = _str_list(d.get("abilities", []))
 	u.xp_bounty = int(_num(d, "xp", -1.0, path, data)) if d.has("xp") else -1
 	u.energy = bool(d.get("energy", false))
+	_load_creep(u, d, path, data)
 	data.units[id] = u
+
+
+## Neutral creep extras: bounty, threat class, death ability, life
+## (docs/NEUTRALS.md). Loot comes from sim/loot.gd tables; sleeps_at above.
+static func _load_creep(u: GameData.UnitDef, d: Dictionary, path: String, data: GameData) -> void:
+	var creep: Variant = d.get("creep")
+	if not creep is Dictionary:
+		return
+	u.creep_size = str(creep.get("size", ""))
+	u.death_ability = str(creep.get("death_ability", ""))
+	u.threat_class = str(creep.get("threat_class", ""))
+	u.boss = bool(creep.get("boss", false))
+	var life := _num(creep, "life", 0.0, path, data)
+	u.creep_life_ticks = Fixed.seconds_to_ticks(life) if life > 0.0 else 0
+	u.creep_bounty = _cost(creep.get("bounty", {}), path, data)
+
 
 
 ## Per-second rate -> milli per tick (integer, load time only).
@@ -395,7 +417,8 @@ static func _effect(e: Dictionary, a: GameData.AbilityDef, default_duration: flo
 	f.unit = str(e.get("unit", ""))
 	f.count = int(_num(e, "count", 1.0, path, data))
 	f.count_per_level = int(_snum(e, "count_per_level", 0.0, path, data))
-	f.distance = Fixed.from_float(_num(e, "distance", 0.0, path, data))
+	# Negative knockback distance pulls toward the source (pitcher plants).
+	f.distance = Fixed.from_float(_snum(e, "distance", 0.0, path, data))
 	f.stacks = bool(e.get("stacks", false))
 	f.max_stacks = maxi(1, int(_num(e, "max_stacks", 5.0 if f.stacks else 1.0, path, data)))
 	f.min_level = maxi(1, int(_num(e, "min_level", 1.0, path, data)))
@@ -731,6 +754,31 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 		# A tower notices exactly what it can shoot (edge to edge).
 		wpn.acquire_range = wpn.attack_range + b.radius
 		b.weapon = wpn
+	var dest: Variant = d.get("destructible")
+	if dest is Dictionary:
+		b.destructible = true
+		var respawn := _num(dest, "respawn", 0.0, path, data)
+		b.dest_respawn_ticks = Fixed.seconds_to_ticks(respawn) if respawn > 0.0 else 0
+		b.dest_xp = int(_num(dest, "xp", 0.0, path, data))
+		b.dest_bounty = _cost(dest.get("bounty", {}), path, data)
+		b.dest_loot = str(dest.get("loot", ""))
+		var sp: Variant = dest.get("spawner")
+		if sp is Dictionary:
+			b.spawner = {"unit": str(sp.get("unit", "")), "count": maxi(1, int(_num(sp, "count", 1.0, path, data))),
+				"interval_ticks": Fixed.seconds_to_ticks(_num(sp, "interval", 20.0, path, data)),
+				"max_alive": maxi(1, int(_num(sp, "max_alive", 1.0, path, data)))}
+	var merc: Variant = d.get("mercenary")
+	if merc is Dictionary:
+		b.merc_radius = Fixed.from_float(_num(merc, "hire_radius", 8.0, path, data))
+		var offers: Variant = merc.get("offers", [])
+		if offers is Array:
+			for o: Variant in offers:
+				if not o is Dictionary or not o.has("unit"):
+					data.errors.append("%s: mercenary offers need a unit" % path)
+					continue
+				b.merc_offers.append({"unit": str(o["unit"]), "cost": _cost(o.get("cost", {}), path, data),
+					"stock": maxi(1, int(_num(o, "stock", 1.0, path, data))),
+					"restock_ticks": Fixed.seconds_to_ticks(_num(o, "restock", 60.0, path, data))})
 	data.buildings[id] = b
 
 
@@ -1032,7 +1080,15 @@ static func _validate_refs(data: GameData) -> void:
 		for entry in f.start_units:
 			if not data.units.has(entry["id"]):
 				data.errors.append("faction '%s': unknown start unit '%s'" % [f.id, entry["id"]])
+	for b: GameData.BuildingDef in data.buildings.values():
+		if not b.spawner.is_empty() and not data.units.has(b.spawner["unit"]):
+			data.errors.append("building '%s': unknown spawner unit '%s'" % [b.id, b.spawner["unit"]])
+		for o: Dictionary in b.merc_offers:
+			if not data.units.has(o["unit"]):
+				data.errors.append("building '%s': unknown mercenary unit '%s'" % [b.id, o["unit"]])
 	for u: GameData.UnitDef in data.units.values():
+		if not u.death_ability.is_empty() and not data.abilities.has(u.death_ability):
+			data.errors.append("unit '%s': unknown death_ability '%s'" % [u.id, u.death_ability])
 		for ab in u.abilities:
 			if not data.abilities.has(ab):
 				data.errors.append("unit '%s': unknown ability '%s'" % [u.id, ab])

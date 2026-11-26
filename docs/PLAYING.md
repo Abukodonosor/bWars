@@ -16,6 +16,22 @@ Skip the menu (scripts, the editor's Play from here):
 levels, instant build, god mode, snapshots); **Watch demo** plays a captioned tour of the game. Both are
 described in [DEMO.md](DEMO.md).
 
+Maps: **Twin Hollows** (64x64, quick games) and **Grand Meadow** (128x128, four times the area: a creek
+with three leaf bridges, tunnels, five expansions a side and 32 creep camps). Camps mix bugs, carnivorous
+plants, fungi and swamp things; bosses (Venus Flytrap Behemoth, Queen Wasp, Stump Guardian) guard the
+centre and expansions. Logs, webs, brambles and boulders block shortcuts until you attack them (they are
+never attacked automatically), nests and mounds keep spawning until destroyed, and honey pots, aphid farms
+and crystal caches pay a big bounty when broken. Creep camps wake when you walk
+into their ring or hit one of them, chase you to their leash and then walk home healing; killing creeps
+gives your hero XP, pays a small food/mineral bounty and drops loot (docs/LOOT.md). Diurnal creeps sleep at night and nocturnal ones by day, and sleeping camps are only
+fought when you order it. Mercenary camps (Wasp Nest, Beetle Den) sell neutral units to a player with a
+unit nearby. Details: docs/NEUTRALS.md.
+
+**Neutral pressure**: from 3.5 minutes, neutral nests raid your bases every 2-3 minutes (expansions first),
+with an on-screen warning and a minimap arrow 18 s ahead. Raids grow over time and at night; bosses, birds,
+kamikaze beetles and hazards (a giant foot, a lawn mower, a spray can, storms) come later. Destroy nests to
+stop their raids. The game mode sets the pressure (Off, Low, Normal, High or Brutal; Sandbox is Off).
+
 ![Start screen](screenshots/play_01_start_menu.jpg)
 
 ## Screen (WC3 layout)

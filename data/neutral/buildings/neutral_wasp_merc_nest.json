@@ -1,0 +1,55 @@
+{
+  "id": "neutral_wasp_merc_nest",
+  "name": "Wasp Mercenary Nest",
+  "faction": "neutral",
+  "description": "Neutral mercenary camp. Bring a unit or hero close to hire wasps and hornets for food and minerals.",
+  "tooltip": "Mercenary camp. Bring a unit close and hire neutral fighters for food and minerals; stock refills over time.",
+  "role": "utility",
+  "hp": 1500,
+  "armor": 5,
+  "tags": [
+    "mercenary",
+    "invulnerable"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "mercenary": {
+    "hire_radius": 8.0,
+    "offers": [
+      {
+        "unit": "creep_mosquito",
+        "cost": {
+          "food": 60,
+          "minerals": 30
+        },
+        "stock": 3,
+        "restock": 40
+      },
+      {
+        "unit": "creep_wasp",
+        "cost": {
+          "food": 110,
+          "minerals": 60
+        },
+        "stock": 2,
+        "restock": 60
+      },
+      {
+        "unit": "creep_hornet",
+        "cost": {
+          "food": 160,
+          "minerals": 100
+        },
+        "stock": 1,
+        "restock": 90
+      }
+    ]
+  },
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ]
+  }
+}

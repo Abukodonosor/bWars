@@ -1,0 +1,51 @@
+{
+  "id": "hazard_spray_can",
+  "name": "Spray Can",
+  "faction": "neutral",
+  "description": "Hiss. A poison cloud settles over your base.",
+  "tooltip": "Boss: hazard event. {hp} HP. Counter: destroy the can fast; pull units out of the cloud; healers.",
+  "tier": 3,
+  "level": 9,
+  "xp": 285,
+  "hp": 2500,
+  "armor": 6,
+  "armor_type": "armored",
+  "speed": 0.0,
+  "sight": 9.0,
+  "tags": [
+    "ground",
+    "creep",
+    "threat_hazard",
+    "hazard",
+    "size_huge",
+    "creep_huge"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "creep": {
+    "size": "huge",
+    "bounty": {
+      "food": 31,
+      "minerals": 18
+    },
+    "threat_class": "hazard",
+    "threat_level": 5,
+    "counter": "Destroy the can fast; pull units out of the cloud; healers.",
+    "boss": true,
+    "life": 45
+  },
+  "abilities": [
+    "hazard_spray_mist"
+  ],
+  "collision": {
+    "radius": 1.5,
+    "mass": 8,
+    "layer": "ground",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  }
+}

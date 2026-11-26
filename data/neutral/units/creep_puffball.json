@@ -1,0 +1,59 @@
+{
+  "id": "creep_puffball",
+  "name": "Puffball",
+  "faction": "neutral",
+  "description": "Waddling fungus. Pop it and it bursts into a poison cloud.",
+  "tooltip": "Fungus. {hp} HP, {damage} damage per hit. Counter: fire (acid) and spreading out vs spore clouds.",
+  "tier": 1,
+  "level": 1,
+  "xp": 25,
+  "hp": 110,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 1.2,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 4,
+    "range": 0.6,
+    "cooldown": 1.5,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "poison"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "fungus",
+    "nocturnal",
+    "size_tiny",
+    "threat_fungus",
+    "creep_tiny"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "tiny",
+    "bounty": {
+      "food": 7,
+      "minerals": 1
+    },
+    "death_ability": "creep_spore_burst",
+    "threat_class": "fungus",
+    "threat_level": 1,
+    "counter": "Fire (acid) and spreading out vs spore clouds."
+  },
+  "collision": {
+    "radius": 0.3,
+    "mass": 0.5,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
+}

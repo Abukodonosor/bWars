@@ -1,0 +1,42 @@
+{
+  "id": "neutral_parasite_gall",
+  "name": "Parasite Gall",
+  "faction": "neutral",
+  "description": "A swollen plant gall humming with parasitoids.",
+  "tooltip": "Raid nest. {hp} HP, {armor_type} armor. Parasite nest: flying parasite swarms day and night. Counter: anti-air and healers.",
+  "role": "utility",
+  "hp": 1000,
+  "armor": 2,
+  "armor_type": "fortified",
+  "tags": [
+    "spawner",
+    "raid_nest",
+    "diurnal"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "xp": 120,
+    "bounty": {
+      "food": 60,
+      "minerals": 40
+    },
+    "spawner": {
+      "unit": "creep_fly_swarm",
+      "count": 1,
+      "interval": 25,
+      "max_alive": 3
+    },
+    "threat_class": "parasite",
+    "counter": "Anti-air and healers.",
+    "loot": "cache:small"
+  },
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  }
+}

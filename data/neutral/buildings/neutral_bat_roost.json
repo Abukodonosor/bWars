@@ -1,0 +1,42 @@
+{
+  "id": "neutral_bat_roost",
+  "name": "Bat Roost",
+  "faction": "neutral",
+  "description": "A hollow stump full of hanging bats.",
+  "tooltip": "Raid nest. {hp} HP, {armor_type} armor. Predator nest: bat raids at night. Counter: anti-air.",
+  "role": "utility",
+  "hp": 2000,
+  "armor": 4,
+  "armor_type": "fortified",
+  "tags": [
+    "spawner",
+    "raid_nest",
+    "nocturnal"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "xp": 200,
+    "bounty": {
+      "food": 90,
+      "minerals": 60
+    },
+    "spawner": {
+      "unit": "creep_bat",
+      "count": 1,
+      "interval": 45,
+      "max_alive": 2
+    },
+    "threat_class": "predator",
+    "counter": "Anti-air.",
+    "loot": "cache:large"
+  },
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  }
+}

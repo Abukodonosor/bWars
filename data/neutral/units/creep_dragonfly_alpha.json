@@ -1,0 +1,63 @@
+{
+  "id": "creep_dragonfly_alpha",
+  "name": "Dragonfly Alpha",
+  "faction": "neutral",
+  "description": "Pond-edge apex hunter. Skims low over the ground and shreds from range.",
+  "tooltip": "Boss: predator. {hp} HP, {damage} damage per hit. Counter: group up and focus.",
+  "tier": 3,
+  "level": 10,
+  "xp": 340,
+  "hp": 1800,
+  "armor": 4,
+  "armor_type": "armored",
+  "speed": 4.5,
+  "sight": 8.0,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 55,
+    "range": 5.0,
+    "cooldown": 1.6,
+    "windup": 0.35,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce",
+    "projectile_speed": 20.0
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "ranged",
+    "diurnal",
+    "size_huge",
+    "threat_predator",
+    "creep_huge"
+  ],
+  "supply": 6,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "night",
+  "creep": {
+    "size": "huge",
+    "bounty": {
+      "food": 34,
+      "minerals": 20
+    },
+    "threat_class": "predator",
+    "threat_level": 5,
+    "counter": "Group up and focus.",
+    "boss": true
+  },
+  "abilities": [
+    "creep_swarm_frenzy"
+  ],
+  "collision": {
+    "radius": 1.5,
+    "mass": 8,
+    "layer": "ground",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  }
+}

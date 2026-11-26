@@ -1,0 +1,21 @@
+{
+  "id": "creep_scorpion_venom",
+  "name": "Vinegar Spray",
+  "description": "Vinegar spray that keeps burning.",
+  "tooltip": "Each hit burns {dps} HP per second for {duration} seconds.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 8,
+      "duration": 4,
+      "affects": "enemy",
+      "description": "Burning.",
+      "tooltip": "Takes {dps} damage per second for {duration} seconds."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "creep_flytrap_snap",
+  "name": "Snap",
+  "description": "The jaws of the trap snap shut.",
+  "tooltip": "Each hit stuns the target for {stun} seconds.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stun",
+      "duration": 0.6,
+      "affects": "enemy",
+      "description": "Stunned.",
+      "tooltip": "Cannot act for {duration} seconds."
+    }
+  ]
+}

@@ -1,0 +1,530 @@
+[
+  {
+    "id": "easy_aphid_herd",
+    "name": "Aphid herd",
+    "difficulty": "easy",
+    "hero_level": 1,
+    "units": [
+      "creep_aphid",
+      "creep_aphid",
+      "creep_aphid"
+    ]
+  },
+  {
+    "id": "easy_gnat_cloud",
+    "name": "Gnat cloud",
+    "difficulty": "easy",
+    "hero_level": 1,
+    "units": [
+      "creep_gnat",
+      "creep_gnat",
+      "creep_fruit_fly"
+    ]
+  },
+  {
+    "id": "easy_ladybug_pair",
+    "name": "Ladybug pair",
+    "difficulty": "easy",
+    "hero_level": 2,
+    "units": [
+      "creep_ladybug",
+      "creep_ladybug",
+      "creep_aphid"
+    ]
+  },
+  {
+    "id": "medium_earwig_burrow",
+    "name": "Earwig burrow",
+    "difficulty": "medium",
+    "hero_level": 3,
+    "units": [
+      "creep_earwig",
+      "creep_earwig",
+      "creep_cricket"
+    ]
+  },
+  {
+    "id": "medium_wasp_patrol",
+    "name": "Wasp patrol",
+    "difficulty": "medium",
+    "hero_level": 4,
+    "units": [
+      "creep_wasp",
+      "creep_wasp",
+      "creep_mosquito"
+    ]
+  },
+  {
+    "id": "medium_beetle_ditch",
+    "name": "Beetle ditch",
+    "difficulty": "medium",
+    "hero_level": 4,
+    "units": [
+      "creep_ground_beetle",
+      "creep_earwig",
+      "creep_ladybug",
+      "creep_ladybug"
+    ]
+  },
+  {
+    "id": "hard_mantis_grove",
+    "name": "Mantis grove",
+    "difficulty": "hard",
+    "hero_level": 5,
+    "units": [
+      "creep_mantis_nymph",
+      "creep_mantis_nymph",
+      "creep_centipede"
+    ]
+  },
+  {
+    "id": "hard_stag_hollow",
+    "name": "Stag hollow",
+    "difficulty": "hard",
+    "hero_level": 5,
+    "units": [
+      "creep_stag_beetle",
+      "creep_ground_beetle",
+      "creep_ground_beetle"
+    ]
+  },
+  {
+    "id": "hard_hornet_nest",
+    "name": "Hornet nest",
+    "difficulty": "hard",
+    "hero_level": 6,
+    "units": [
+      "creep_hornet",
+      "creep_hornet",
+      "creep_wasp",
+      "creep_wasp"
+    ]
+  },
+  {
+    "id": "hard_scorpion_pit",
+    "name": "Scorpion pit",
+    "difficulty": "hard",
+    "hero_level": 6,
+    "units": [
+      "creep_whip_scorpion",
+      "creep_centipede"
+    ]
+  },
+  {
+    "id": "boss_mantis_throne",
+    "name": "Mantis throne",
+    "difficulty": "boss",
+    "hero_level": 7,
+    "units": [
+      "creep_giant_mantis",
+      "creep_mantis_nymph",
+      "creep_mantis_nymph"
+    ],
+    "respawn": 600
+  },
+  {
+    "id": "boss_rhino_wallow",
+    "name": "Rhino wallow",
+    "difficulty": "boss",
+    "hero_level": 8,
+    "units": [
+      "creep_rhino_ancient",
+      "creep_stag_beetle"
+    ],
+    "respawn": 600
+  },
+  {
+    "id": "boss_dragonfly_pond",
+    "name": "Dragonfly pond",
+    "difficulty": "boss",
+    "hero_level": 8,
+    "units": [
+      "creep_dragonfly_alpha",
+      "creep_wasp",
+      "creep_wasp"
+    ],
+    "respawn": 600
+  },
+  {
+    "id": "boss_hornet_court",
+    "name": "Hornet queen's court",
+    "difficulty": "boss",
+    "hero_level": 9,
+    "units": [
+      "creep_hornet_guard",
+      "creep_hornet_guard",
+      "creep_hornet",
+      "creep_hornet"
+    ],
+    "respawn": 600
+  },
+  {
+    "id": "easy_aphid_farm",
+    "name": "Aphid farm",
+    "difficulty": "easy",
+    "hero_level": 1,
+    "units": [
+      "creep_aphid",
+      "creep_aphid"
+    ],
+    "structures": [
+      "neutral_aphid_farm"
+    ]
+  },
+  {
+    "id": "easy_spider_eggs",
+    "name": "Spider egg sacs",
+    "difficulty": "easy",
+    "hero_level": 2,
+    "units": [
+      "creep_spiderling",
+      "creep_spiderling",
+      "creep_spiderling"
+    ],
+    "structures": [
+      "neutral_spider_egg_sacs"
+    ]
+  },
+  {
+    "id": "easy_spore_patch",
+    "name": "Spore patch",
+    "difficulty": "easy",
+    "hero_level": 2,
+    "units": [
+      "creep_puffball",
+      "creep_puffball",
+      "creep_puffball",
+      "creep_bog_slime"
+    ]
+  },
+  {
+    "id": "medium_carnivorous_garden",
+    "name": "Carnivorous garden",
+    "difficulty": "medium",
+    "hero_level": 3,
+    "units": [
+      "creep_flytrap",
+      "creep_sundew",
+      "creep_thorn_bush"
+    ]
+  },
+  {
+    "id": "medium_night_lights",
+    "name": "Night lights",
+    "difficulty": "medium",
+    "hero_level": 3,
+    "units": [
+      "creep_firefly",
+      "creep_firefly",
+      "creep_moth",
+      "creep_moth"
+    ]
+  },
+  {
+    "id": "medium_wasp_nest",
+    "name": "Wasp nest",
+    "difficulty": "medium",
+    "hero_level": 4,
+    "units": [
+      "creep_wasp",
+      "creep_wasp_drone",
+      "creep_wasp_drone"
+    ],
+    "structures": [
+      "neutral_wasp_nest"
+    ]
+  },
+  {
+    "id": "medium_rogue_mound",
+    "name": "Rogue ant mound",
+    "difficulty": "medium",
+    "hero_level": 4,
+    "units": [
+      "creep_rogue_ant",
+      "creep_rogue_ant",
+      "creep_rogue_ant"
+    ],
+    "structures": [
+      "neutral_ant_mound"
+    ]
+  },
+  {
+    "id": "medium_honey_cache",
+    "name": "Honey cache",
+    "difficulty": "medium",
+    "hero_level": 3,
+    "units": [
+      "creep_hornet",
+      "creep_wasp"
+    ],
+    "structures": [
+      "neutral_honey_pot"
+    ]
+  },
+  {
+    "id": "hard_bog",
+    "name": "Sunken bog",
+    "difficulty": "hard",
+    "hero_level": 5,
+    "units": [
+      "creep_mud_elemental",
+      "creep_bog_slime",
+      "creep_bog_slime",
+      "creep_puffball"
+    ]
+  },
+  {
+    "id": "hard_fungus_ring",
+    "name": "Fungus ring",
+    "difficulty": "hard",
+    "hero_level": 5,
+    "units": [
+      "creep_mushroom_giant",
+      "creep_puffball",
+      "creep_puffball",
+      "creep_puffball"
+    ]
+  },
+  {
+    "id": "hard_pitcher_marsh",
+    "name": "Pitcher marsh",
+    "difficulty": "hard",
+    "hero_level": 5,
+    "units": [
+      "creep_pitcher_plant",
+      "creep_pitcher_plant",
+      "creep_thorn_vine",
+      "creep_sundew"
+    ]
+  },
+  {
+    "id": "hard_termite_mound",
+    "name": "Termite mound",
+    "difficulty": "hard",
+    "hero_level": 6,
+    "units": [
+      "creep_termite_soldier",
+      "creep_termite_soldier",
+      "creep_ground_beetle"
+    ],
+    "structures": [
+      "neutral_termite_mound"
+    ]
+  },
+  {
+    "id": "hard_crystal_cache",
+    "name": "Crystal cache",
+    "difficulty": "hard",
+    "hero_level": 5,
+    "units": [
+      "creep_ground_beetle",
+      "creep_moth",
+      "creep_firefly"
+    ],
+    "structures": [
+      "neutral_crystal_cache"
+    ]
+  },
+  {
+    "id": "boss_queen_wasp",
+    "name": "Queen Wasp's hive",
+    "difficulty": "boss",
+    "hero_level": 9,
+    "units": [
+      "creep_queen_wasp",
+      "creep_hornet",
+      "creep_hornet"
+    ],
+    "structures": [
+      "neutral_hornet_hive"
+    ],
+    "respawn": 600
+  },
+  {
+    "id": "boss_flytrap_behemoth",
+    "name": "Behemoth's maw",
+    "difficulty": "boss",
+    "hero_level": 9,
+    "units": [
+      "creep_flytrap_behemoth",
+      "creep_pitcher_plant",
+      "creep_thorn_vine",
+      "creep_thorn_vine"
+    ],
+    "respawn": 600
+  },
+  {
+    "id": "boss_treant_grove",
+    "name": "Stump guardian grove",
+    "difficulty": "boss",
+    "hero_level": 7,
+    "units": [
+      "creep_treant_stump",
+      "creep_thorn_vine",
+      "creep_thorn_vine",
+      "creep_sundew"
+    ],
+    "respawn": 600
+  },
+  {
+    "id": "medium_worm_castings",
+    "name": "Worm castings",
+    "difficulty": "medium",
+    "hero_level": 3,
+    "units": [
+      "creep_nematode_swarm",
+      "creep_nematode_swarm",
+      "creep_bristle_worm"
+    ],
+    "structures": [
+      "neutral_worm_castings"
+    ]
+  },
+  {
+    "id": "medium_spore_mound",
+    "name": "Spore mound",
+    "difficulty": "medium",
+    "hero_level": 4,
+    "units": [
+      "creep_puffball",
+      "creep_puffball",
+      "creep_cordyceps_ant"
+    ],
+    "structures": [
+      "neutral_spore_mound"
+    ]
+  },
+  {
+    "id": "medium_parasite_gall",
+    "name": "Parasite gall",
+    "difficulty": "medium",
+    "hero_level": 4,
+    "units": [
+      "creep_parasitoid_wasp",
+      "creep_fly_swarm",
+      "creep_mite_swarm"
+    ],
+    "structures": [
+      "neutral_parasite_gall"
+    ]
+  },
+  {
+    "id": "hard_toad_pond",
+    "name": "Toad pond",
+    "difficulty": "hard",
+    "hero_level": 6,
+    "units": [
+      "creep_toad",
+      "creep_leech",
+      "creep_leech"
+    ]
+  },
+  {
+    "id": "hard_mole_hill",
+    "name": "Mole hill",
+    "difficulty": "hard",
+    "hero_level": 6,
+    "units": [
+      "creep_mole_cricket",
+      "creep_shrew"
+    ],
+    "structures": [
+      "neutral_mole_hill"
+    ]
+  },
+  {
+    "id": "hard_bat_roost",
+    "name": "Bat roost",
+    "difficulty": "hard",
+    "hero_level": 6,
+    "units": [
+      "creep_bat",
+      "creep_tick",
+      "creep_tick"
+    ],
+    "structures": [
+      "neutral_bat_roost"
+    ]
+  },
+  {
+    "id": "hard_antlion_pit",
+    "name": "Ant-lion pit",
+    "difficulty": "hard",
+    "hero_level": 5,
+    "units": [
+      "creep_antlion",
+      "creep_rove_beetle",
+      "creep_rove_beetle"
+    ]
+  },
+  {
+    "id": "boss_bird_feeder",
+    "name": "Bird feeder",
+    "difficulty": "boss",
+    "hero_level": 8,
+    "units": [
+      "creep_dragonfly",
+      "creep_dragonfly",
+      "creep_fly_swarm"
+    ],
+    "structures": [
+      "neutral_bird_feeder"
+    ],
+    "respawn": 600
+  },
+  {
+    "id": "boss_hedgehog",
+    "name": "Hedgehog's hollow",
+    "difficulty": "boss",
+    "hero_level": 8,
+    "units": [
+      "creep_hedgehog",
+      "creep_tick"
+    ],
+    "respawn": 600
+  },
+  {
+    "id": "boss_mole",
+    "name": "Mole's run",
+    "difficulty": "boss",
+    "hero_level": 8,
+    "units": [
+      "creep_mole",
+      "creep_mole_cricket",
+      "creep_mole_cricket"
+    ],
+    "respawn": 600
+  },
+  {
+    "id": "roam_mantis_pack",
+    "name": "Hunting mantises",
+    "difficulty": "medium",
+    "hero_level": 4,
+    "units": [
+      "creep_mantis_nymph",
+      "creep_mantis_nymph"
+    ],
+    "hunt": true
+  },
+  {
+    "id": "roam_hornet_scouts",
+    "name": "Hornet scouts",
+    "difficulty": "medium",
+    "hero_level": 4,
+    "units": [
+      "creep_hornet",
+      "creep_wasp"
+    ],
+    "hunt": true
+  },
+  {
+    "id": "roam_shrew",
+    "name": "Prowling shrew",
+    "difficulty": "hard",
+    "hero_level": 6,
+    "units": [
+      "creep_shrew"
+    ],
+    "hunt": true
+  }
+]

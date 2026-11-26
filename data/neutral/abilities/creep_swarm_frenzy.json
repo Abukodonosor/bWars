@@ -1,0 +1,21 @@
+{
+  "id": "creep_swarm_frenzy",
+  "name": "Swarm Frenzy",
+  "description": "The swarm grows frantic around its leader.",
+  "tooltip": "Nearby creeps within {radius} attack faster.",
+  "kind": "aura",
+  "radius": 6.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.15,
+      "affects": "ally",
+      "description": "Frenzied.",
+      "tooltip": "Attacks {mul|pct} faster while nearby."
+    }
+  ]
+}

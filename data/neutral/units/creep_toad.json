@@ -1,0 +1,62 @@
+{
+  "id": "creep_toad",
+  "name": "Toad",
+  "faction": "neutral",
+  "description": "An amphibian ambusher by the ponds. Its tongue reaches far.",
+  "tooltip": "Predator. {hp} HP, {damage} damage per hit. Pulls units in with its tongue and leaps on them. Counter: kill it from range in a group; do not straggle near ponds.",
+  "tier": 2,
+  "level": 6,
+  "xp": 150,
+  "hp": 1400,
+  "armor": 2,
+  "armor_type": "medium",
+  "speed": 2.0,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 40,
+    "range": 1.2,
+    "cooldown": 1.6,
+    "windup": 0.4,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "threat_predator",
+    "swamp",
+    "nocturnal",
+    "size_large",
+    "creep_large"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "large",
+    "bounty": {
+      "food": 22,
+      "minerals": 12
+    },
+    "threat_class": "predator",
+    "threat_level": 4,
+    "counter": "Kill it from range in a group; do not straggle near ponds."
+  },
+  "abilities": [
+    "creep_toad_tongue",
+    "creep_toad_leap"
+  ],
+  "collision": {
+    "radius": 1.2,
+    "mass": 4,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
+}

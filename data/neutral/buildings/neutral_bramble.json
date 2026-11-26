@@ -1,0 +1,29 @@
+{
+  "id": "neutral_bramble",
+  "name": "Dense Bramble",
+  "faction": "neutral",
+  "description": "Thick bramble that regrows a few minutes after it is cleared.",
+  "tooltip": "Obstacle. {hp} HP, {armor_type} armor. Thick bramble that regrows a few minutes after it is cleared. Counter: attack it on purpose (never auto-attacked); acid and chitin beat fortified armor.",
+  "role": "utility",
+  "hp": 700,
+  "armor": 3,
+  "armor_type": "fortified",
+  "tags": [
+    "destructible"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "respawn": 180,
+    "threat_class": "hazard",
+    "counter": "Attack it on purpose (never auto-attacked); acid and chitin beat fortified armor."
+  },
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  }
+}

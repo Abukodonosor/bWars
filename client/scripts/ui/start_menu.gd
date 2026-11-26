@@ -45,6 +45,7 @@ var difficulty_ids: Array[String] = []
 var personality_ids: Array[String] = []
 var sandbox_check: CheckBox
 var ai_check: CheckBox
+
 var map_info: Label
 var start_button: Button
 var settings: RefCounted

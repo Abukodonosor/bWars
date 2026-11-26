@@ -1,0 +1,43 @@
+{
+  "id": "neutral_spore_mound",
+  "name": "Spore Mound",
+  "faction": "neutral",
+  "description": "A rotting heap breathing out puffballs.",
+  "tooltip": "Raid nest. {hp} HP, {armor_type} armor. Fungus nest: sends spore raids at night. Counter: fire and acid.",
+  "role": "utility",
+  "hp": 1200,
+  "armor": 2,
+  "armor_type": "fortified",
+  "tags": [
+    "spawner",
+    "raid_nest",
+    "fungus",
+    "nocturnal"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "xp": 120,
+    "bounty": {
+      "food": 60,
+      "minerals": 30
+    },
+    "spawner": {
+      "unit": "creep_puffball",
+      "count": 2,
+      "interval": 20,
+      "max_alive": 6
+    },
+    "threat_class": "fungus",
+    "counter": "Fire and acid.",
+    "loot": "cache:small"
+  },
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  }
+}

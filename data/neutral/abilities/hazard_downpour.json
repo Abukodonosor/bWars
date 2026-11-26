@@ -1,0 +1,29 @@
+{
+  "id": "hazard_downpour",
+  "name": "Downpour",
+  "description": "Heavy rain pounds the ground; everything wades.",
+  "tooltip": "Units within {radius} move and attack slower while the storm lasts.",
+  "kind": "aura",
+  "radius": 9.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.6,
+      "affects": "enemy",
+      "description": "Slowed.",
+      "tooltip": "Moves {mul|pct} slower while nearby."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 0.9,
+      "affects": "enemy",
+      "description": "Pestered.",
+      "tooltip": "Attacks {mul|pct} slower while nearby."
+    }
+  ]
+}

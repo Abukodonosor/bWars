@@ -109,13 +109,21 @@ def _check_objects(doc: dict) -> list[str]:
         if not (0 <= s["x"] <= size_x and 0 <= s["y"] <= size_y):
             errors.append(f"$.start_locations: player {s['player']} is outside the map")
 
-    camps = {c["id"] for c in doc.get("creep_camps", [])}
+    camps = {c["id"]: c for c in doc.get("creep_camps", [])}
+    for c in camps.values():
+        if c.get("leash_radius", c["guard_radius"]) < c["guard_radius"]:
+            errors.append(f"creep camp {c['id']}: leash_radius must be at least guard_radius")
     for i, unit in enumerate(doc.get("units", [])):
         if "camp" in unit:
             if unit["camp"] not in camps:
                 errors.append(f"$.units[{i}]: camp {unit['camp']} does not exist")
             elif unit["owner"] != NEUTRAL:
                 errors.append(f"$.units[{i}]: creeps in a camp must be neutral (owner -1)")
+            else:
+                camp = camps[unit["camp"]]
+                # The AI's home spot must be inside its own guard ring, or it aggroes on its own camp area.
+                if ((unit["x"] - camp["x"]) ** 2 + (unit["y"] - camp["y"]) ** 2) ** 0.5 > camp["guard_radius"]:
+                    errors.append(f"$.units[{i}]: outside its camp's guard_radius ({camp['guard_radius']})")
 
     # Tunnel entrances (agreed with Agents A and C): buildings sharing a tunnel_id are one link.
     by_tunnel: dict[int, list[dict]] = {}
@@ -145,6 +153,10 @@ def _check_refs(doc: dict, data: DataIndex) -> list[str]:
             errors.append(f"$.buildings[{i}]: unknown building id {b['building']!r}")
         elif "tunnel_id" in b and "tunnel" not in building:
             errors.append(f"$.buildings[{i}]: {b['building']!r} is not a tunnel entrance (no tunnel object)")
+        elif "camp" in b and (b["owner"] != NEUTRAL or b["camp"] not in {c["id"] for c in doc.get("creep_camps", [])}):
+            errors.append(f"$.buildings[{i}]: camp {b['camp']} must be an existing camp and the building neutral")
+        elif "mercenary" in building and b["owner"] != NEUTRAL:
+            errors.append(f"$.buildings[{i}]: mercenary camp {b['building']!r} must be neutral (owner -1)")
     for s in doc.get("start_locations", []):
         if "faction" in s and not data.has("faction", s["faction"]):
             errors.append(f"$.start_locations: unknown faction {s['faction']!r}")

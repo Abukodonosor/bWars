@@ -65,6 +65,10 @@ static func populate(world, map: MapData, faction_by_player: Dictionary, faction
 		var e = world.spawn_resource(str(r["resource"]), int(r["amount"]), to_fixed(r),
 				Fixed.from_float(float(r.get("radius", 1.0))))
 		ids[r["id"]] = e.id
+	world.neutral.set_map_size(map.world_size())
+	# Camps first, so structures and creeps join their camp as they spawn.
+	for c in map.creep_camps:
+		world.neutral.add_camp(c)
 	for b in map.buildings:
 		var owner := int(b.get("owner", MapData.NEUTRAL))
 		if not world.data.buildings.has(b["building"]):
@@ -72,7 +76,10 @@ static func populate(world, map: MapData, faction_by_player: Dictionary, faction
 		elif owner >= world.players.size():
 			errors.append("building %d: owner %d has no player slot" % [b["id"], owner])
 		else:
-			ids[b["id"]] = world.spawn_building(b["building"], owner, to_fixed(b)).id
+			var be = world.spawn_building(b["building"], owner, to_fixed(b))
+			ids[b["id"]] = be.id
+			if owner == MapData.NEUTRAL and b.has("camp"):
+				world.neutral.add_structure(be, int(b["camp"]))
 	var neutral_i := 0
 	for u in map.units:
 		var owner := int(u.get("owner", MapData.NEUTRAL))
@@ -87,9 +94,15 @@ static func populate(world, map: MapData, faction_by_player: Dictionary, faction
 		elif owner >= world.players.size():
 			errors.append("unit %d: owner %d has no player slot" % [u["id"], owner])
 		else:
-			ids[u["id"]] = world.spawn_unit(u["unit"], owner, to_fixed(u)).id
+			var e = world.spawn_unit(u["unit"], owner, to_fixed(u))
+			ids[u["id"]] = e.id
+			var camp := int(u.get("camp", -1)) if owner == MapData.NEUTRAL else -1
+			if camp >= 0:
+				world.neutral.add_creep(e, camp)
 			for k in copies - 1:
-				world.spawn_unit(u["unit"], owner, world.free_spot_for(u["unit"], to_fixed(u)))
+				var extra = world.spawn_unit(u["unit"], owner, world.free_spot_for(u["unit"], to_fixed(u)))
+				if camp >= 0:
+					world.neutral.add_creep(extra, camp)
 	_setup_waves(world, map, faction_by_player, species_by_player, wave_owner, errors)
 	return {"entity_ids": ids, "errors": errors}
 

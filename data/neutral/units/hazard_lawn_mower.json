@@ -1,0 +1,51 @@
+{
+  "id": "hazard_lawn_mower",
+  "name": "Lawn Mower",
+  "faction": "neutral",
+  "description": "The roar comes first. It cuts a lane through the meadow.",
+  "tooltip": "Boss: hazard event. {hp} HP. Counter: get out of the lane, burrow, or bring everything you have.",
+  "tier": 3,
+  "level": 10,
+  "xp": 340,
+  "hp": 6000,
+  "armor": 10,
+  "armor_type": "armored",
+  "speed": 6.0,
+  "sight": 9.0,
+  "tags": [
+    "ground",
+    "creep",
+    "threat_hazard",
+    "hazard",
+    "size_huge",
+    "creep_huge"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "creep": {
+    "size": "huge",
+    "bounty": {
+      "food": 34,
+      "minerals": 20
+    },
+    "threat_class": "hazard",
+    "threat_level": 5,
+    "counter": "Get out of the lane, burrow, or bring everything you have.",
+    "boss": true,
+    "life": 20
+  },
+  "abilities": [
+    "hazard_mower_blades"
+  ],
+  "collision": {
+    "radius": 2.0,
+    "mass": 8,
+    "layer": "ground",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  }
+}

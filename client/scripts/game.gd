@@ -640,6 +640,14 @@ func _step_sim() -> void:
 				hud.message_label.visible = false
 				hud.end_screen.show_result(result, s)
 				_update_mouse_mode()
+			"raid_warning":
+				if ev["player"] == LOCAL_PLAYER:
+					hud.show_message(String(ev["text"]), 6.0)
+					hud.minimap.raid_ping(EntityViews.to_3d(ev["target_pos"]), EntityViews.to_3d(ev["from"]),
+						float(ev["eta_ticks"]) / World.TICK_RATE, bool(ev.get("boss", false)) or ev["kind"] in ["hazard", "sky"])
+			"raid_defeated":
+				if ev["player"] == LOCAL_PLAYER:
+					hud.show_message("Raid repelled", 3.0)
 			"rejected":
 				if ev.get("player", LOCAL_PLAYER) == LOCAL_PLAYER:
 					hud.show_error(String(ev["reason"]).capitalize())

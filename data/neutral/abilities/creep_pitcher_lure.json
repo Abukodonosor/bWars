@@ -1,0 +1,26 @@
+{
+  "id": "creep_pitcher_lure",
+  "name": "Sweet Lure",
+  "description": "The scent pulls prey into the pitcher, where acid digests it.",
+  "tooltip": "Each hit pulls the target toward the plant and burns {dps} HP per second for {duration} seconds.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "knockback",
+      "distance": -2.5,
+      "affects": "enemy"
+    },
+    {
+      "type": "dot",
+      "dps": 6,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Burning.",
+      "tooltip": "Takes {dps} damage per second for {duration} seconds."
+    }
+  ]
+}

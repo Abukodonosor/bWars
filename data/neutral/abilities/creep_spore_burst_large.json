@@ -1,0 +1,22 @@
+{
+  "id": "creep_spore_burst_large",
+  "name": "Choking Spores",
+  "description": "A thick cloud of choking spores when it falls.",
+  "tooltip": "On death poisons enemies within {radius} for {dps} damage per second for {duration} seconds.",
+  "kind": "target",
+  "target": "self",
+  "radius": 4.5,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 15,
+      "duration": 5,
+      "affects": "enemy",
+      "description": "Burning.",
+      "tooltip": "Takes {dps} damage per second for {duration} seconds."
+    }
+  ]
+}

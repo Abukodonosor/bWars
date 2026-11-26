@@ -1,0 +1,25 @@
+{
+  "id": "creep_behemoth_lure",
+  "name": "Devouring Lure",
+  "description": "Sweet scent drags whole squads toward the behemoth's jaws.",
+  "tooltip": "Pulls every enemy within {radius} toward it and deals {damage} damage.",
+  "kind": "target",
+  "target": "self",
+  "radius": 7.0,
+  "cooldown": 10,
+  "autocast": true,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "knockback",
+      "distance": -4.0,
+      "affects": "enemy"
+    },
+    {
+      "type": "damage",
+      "amount": 30,
+      "affects": "enemy"
+    }
+  ]
+}

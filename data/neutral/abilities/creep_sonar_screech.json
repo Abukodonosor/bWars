@@ -1,0 +1,20 @@
+{
+  "id": "creep_sonar_screech",
+  "name": "Sonar Screech",
+  "description": "A screech that rattles bug nerves.",
+  "tooltip": "Each bite stuns the target for {stun} seconds.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stun",
+      "duration": 0.5,
+      "affects": "enemy",
+      "description": "Stunned.",
+      "tooltip": "Cannot act for {duration} seconds."
+    }
+  ]
+}

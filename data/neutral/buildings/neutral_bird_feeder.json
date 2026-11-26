@@ -1,0 +1,42 @@
+{
+  "id": "neutral_bird_feeder",
+  "name": "Bird Feeder",
+  "faction": "neutral",
+  "description": "Human seed tray on a pole. Birds come here, and then for you.",
+  "tooltip": "Raid nest. {hp} HP, {armor_type} armor. Sky nest: while it stands, sky hunters raid. Counter: destroy it to stop the birds; anti-air.",
+  "role": "utility",
+  "hp": 3000,
+  "armor": 10,
+  "armor_type": "fortified",
+  "tags": [
+    "spawner",
+    "raid_nest",
+    "diurnal"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "xp": 250,
+    "bounty": {
+      "food": 150,
+      "minerals": 150
+    },
+    "spawner": {
+      "unit": "creep_dragonfly",
+      "count": 1,
+      "interval": 40,
+      "max_alive": 2
+    },
+    "threat_class": "predator",
+    "counter": "Destroy it to stop the birds; anti-air.",
+    "loot": "cache:large"
+  },
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  }
+}

@@ -103,6 +103,18 @@ class UnitDef:
 	var abilities: Array[String] = []
 	## XP a hero earns for killing this unit; -1 = derive from tier (HeroDef rules).
 	var xp_bounty: int = -1
+	## Neutral creeps (data "creep"; sim/neutral.gd): size class and the
+	## resources paid to the killer's owner. Drops come from sim/loot.gd
+	## tables (creep_<size> tags, docs/LOOT.md); sleeps_at is above.
+	var creep_size: String = ""
+	var creep_bounty: Dictionary = {}
+	## Ability fired at the creep's position when it dies ("" = none).
+	var death_ability: String = ""
+	## Threat class (bug, plant, fungus, swamp, soil, predator, parasite,
+	## hazard), boss flag, and life in ticks for hazards that leave (0 = stays).
+	var threat_class: String = ""
+	var boss := false
+	var creep_life_ticks: int = 0
 	## The mana pool is energy (workers): it only refills while the unit is idle.
 	var energy := false
 
@@ -193,6 +205,24 @@ class BuildingDef:
 	## Defensive buildings (towers, traps): the attack profile, or null.
 	## Fights in place once finished; never moves.
 	var weapon: UnitDef = null
+	## Mercenary camp (data "mercenary"; sim/neutral.gd): hire radius
+	## (fixed-point) and offers [{unit, cost, stock, restock_ticks}], or none.
+	var merc_radius: int = 0
+	var merc_offers: Array[Dictionary] = []
+
+	func is_mercenary() -> bool:
+		return not merc_offers.is_empty()
+
+	## Neutral obstacles, caches and spawner structures (data "destructible";
+	## sim/neutral.gd). Caches set collision.blocks_pathing false (walk over).
+	## dest_loot: loot table or matcher rolled where it falls ("" = none).
+	var destructible := false
+	var dest_respawn_ticks: int = 0
+	var dest_xp: int = 0
+	var dest_bounty: Dictionary = {}
+	var dest_loot: String = ""
+	## {unit, count, interval_ticks, max_alive}, or empty.
+	var spawner: Dictionary = {}
 
 	func has_tag(tag: String) -> bool:
 		return tags.has(tag)
@@ -655,7 +685,7 @@ const ATTACK_MELEE := 0
 const ATTACK_RANGED := 1
 ## Same enums as schema/common.schema.json.
 const DAMAGE_TYPES: Array[String] = ["pierce", "chitin", "acid", "poison", "bite"]
-const ARMOR_TYPES: Array[String] = ["light", "medium", "armored", "hero", "structure"]
+const ARMOR_TYPES: Array[String] = ["light", "medium", "armored", "hero", "structure", "fortified"]
 ## Same enum as schema/building.schema.json "role".
 const BUILDING_ROLES: Array[String] = ["base", "supply", "economy", "mutation", "upgrade", "defense", "utility"]
 
@@ -726,6 +756,8 @@ var day_night: Dictionary = {}
 ## damage_type -> armor_type -> percent (data/combat/damage_table.json).
 ## Missing pairs (or no table at all) mean 100%.
 var damage_table: Dictionary = {}
+## Neutral raid schedule and wave table (data/neutral/raids, sim/raids.gd), raw.
+var raid_rules: Dictionary = {}
 ## Load/validation problems. A non-empty list means the data must not be used.
 var errors: Array[String] = []
 ## Files skipped because their type is not simulated yet (maps, ...).

@@ -1,0 +1,63 @@
+{
+  "id": "creep_flytrap",
+  "name": "Flytrap",
+  "faction": "neutral",
+  "description": "Rooted snapper. Its jaws clamp shut on whatever wanders in; it closes for the night.",
+  "tooltip": "Carnivorous plant. {hp} HP, {damage} damage per hit. Counter: stay out of reach or kill from range; rooted.",
+  "tier": 1,
+  "level": 3,
+  "xp": 60,
+  "hp": 420,
+  "armor": 2,
+  "armor_type": "medium",
+  "speed": 0.0,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 30,
+    "range": 1.2,
+    "cooldown": 2.2,
+    "windup": 0.5,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "plant",
+    "diurnal",
+    "rooted",
+    "size_medium",
+    "threat_plant",
+    "creep_medium"
+  ],
+  "supply": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "night",
+  "creep": {
+    "size": "medium",
+    "bounty": {
+      "food": 13,
+      "minerals": 6
+    },
+    "threat_class": "plant",
+    "threat_level": 2,
+    "counter": "Stay out of reach or kill from range; rooted."
+  },
+  "abilities": [
+    "creep_flytrap_snap"
+  ],
+  "collision": {
+    "radius": 0.65,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  }
+}

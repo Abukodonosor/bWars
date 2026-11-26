@@ -1,0 +1,56 @@
+{
+  "id": "creep_siege_beetle",
+  "name": "Siege Beetle",
+  "faction": "neutral",
+  "description": "A battering-ram beetle that goes for buildings.",
+  "tooltip": "Neutral bug. {hp} HP, {damage} damage per hit. Slow, armored, wrecks buildings. Counter: kill it before it reaches walls: acid, chitin, focus fire.",
+  "tier": 2,
+  "level": 6,
+  "xp": 150,
+  "hp": 1500,
+  "armor": 6,
+  "armor_type": "armored",
+  "speed": 1.8,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 45,
+    "range": 1.0,
+    "cooldown": 2.0,
+    "windup": 0.5,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "threat_bug",
+    "nocturnal",
+    "size_large",
+    "creep_large"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "creep": {
+    "size": "large",
+    "bounty": {
+      "food": 22,
+      "minerals": 12
+    },
+    "threat_class": "bug",
+    "threat_level": 4,
+    "counter": "Kill it before it reaches walls: acid, chitin, focus fire."
+  },
+  "collision": {
+    "radius": 1.0,
+    "mass": 4,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
+}

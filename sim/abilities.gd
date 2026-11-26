@@ -752,8 +752,10 @@ func _dash(u: Entity, target: Entity) -> void:
 func _knockback(t: Entity, from: Vector2i, distance: int) -> void:
 	var dir := t.position - from
 	var d := Fixed.dist(t.position, from)
-	if d == 0 or distance <= 0:
+	if d == 0 or distance == 0:
 		return
+	# A pull (negative distance) stops at the source instead of passing it.
+	distance = maxi(distance, -d)
 	var to := t.position + dir * distance / d
 	t.position = world.clamp_to_map(to) if t.air else world._terrain_step(t.position, to)
 	world._event("knocked_back", {"id": t.id, "to": t.position})

@@ -1,0 +1,42 @@
+{
+  "id": "neutral_wasp_nest",
+  "name": "Wasp Nest",
+  "faction": "neutral",
+  "description": "Paper nest. Sends out wasp drones until it is torn down.",
+  "tooltip": "Raid nest. {hp} HP, {armor_type} armor. Raid nest: sends day raids at your bases until destroyed. Counter: destroy it to stop its raids (big bounty); towers and an army at home meanwhile.",
+  "role": "utility",
+  "hp": 1200,
+  "armor": 3,
+  "armor_type": "fortified",
+  "tags": [
+    "spawner",
+    "raid_nest",
+    "diurnal"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "xp": 120,
+    "bounty": {
+      "food": 60,
+      "minerals": 30
+    },
+    "spawner": {
+      "unit": "creep_wasp_drone",
+      "count": 2,
+      "interval": 20,
+      "max_alive": 6
+    },
+    "threat_class": "bug",
+    "counter": "Destroy it to stop its raids (big bounty); towers and an army at home meanwhile.",
+    "loot": "cache:small"
+  },
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  }
+}
