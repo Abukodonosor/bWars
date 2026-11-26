@@ -1129,7 +1129,14 @@ func _apply_rally(cmd: Command) -> void:
 				continue
 			var q := Entity.QueuedOrder.new()
 			q.order = RALLY_KINDS[kind]
-			q.target_pos = p.get("pos", b.position)
+			# Rally points arrive in an untyped Dictionary from the client or
+			# the network: a non-Vector2i would raise mid-tick, and an
+			# off-map point would send every new unit off the map.
+			var pos: Variant = p.get("pos", b.position)
+			if typeof(pos) != TYPE_VECTOR2I:
+				_reject(cmd, "bad rally point")
+				continue
+			q.target_pos = clamp_to_map(pos)
 			q.target_id = int(p.get("target_id", -1)) if kind == "gather" or kind == "follow" else -1
 			b.rally_queue.append(q)
 
