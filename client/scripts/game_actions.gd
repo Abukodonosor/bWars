@@ -12,6 +12,7 @@ const Command = preload("res://sim/command.gd")
 const Fixed = preload("res://sim/fixed.gd")
 const Orders = preload("res://scripts/orders.gd")
 const InputMode = preload("res://scripts/ui/input_mode.gd")
+const FusionLogic = preload("res://scripts/ui/fusion_logic.gd")
 
 const ORDER_MODES := {"move": InputMode.Mode.MOVE, "gather": InputMode.Mode.GATHER_PICK,
 	"attack": InputMode.Mode.ATTACK_MOVE, "patrol": InputMode.Mode.PATROL}
@@ -144,6 +145,11 @@ func mutate_from_building(mutation_id: String) -> void:
 			building = e
 			break
 	if building == null:
+		return
+	if m.is_fusion():
+		# Several inputs: the player picks which units go in.
+		g.hud.show_message("%s: select them and right-click the %s" % [
+			FusionLogic.needs_label(w.data, m), w.data.buildings[m.building].name], 4.0)
 		return
 	var best: Entity = null
 	var best_score := INF

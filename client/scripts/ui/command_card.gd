@@ -216,8 +216,8 @@ func _evolve_slot(cell: int, opt: Dictionary, key: String, aspect: String) -> vo
 	var lines: Array = ["%s%s in the %s" % [from_def.name, "" if opt["count"] <= 1 else " x%d" % opt["count"], opt["building_name"]]]
 	if opt["to_type"] != opt["from_type"]:
 		lines.append_array([UnitInfo.description(to_def), "Change: " + UnitInfo.diff_line(from_def, to_def)])
+	lines.insert(0, opt["needs"] if not String(opt["needs"]).is_empty() else FusionLogic.needs_label(world.data, opt["mutation"]))
 	if not String(opt["needs"]).is_empty():
-		lines.append(opt["needs"])
 		var short := FusionLogic.missing_for(world, local_player, active, opt["mutation"])
 		if not short.is_empty():
 			lines.append(short + " (the others wait inside)")
@@ -291,8 +291,11 @@ func _mutation_slot(cell: int, m: GameData.MutationDef, action: String, key: Str
 	var lines: Array = ["%s → %s in the %s" % [from_def.name, to_def.name, world.data.buildings[m.building].name],
 		UnitInfo.description(to_def), UnitInfo.tooltip_line(to_def), "Change: " + UnitInfo.diff_line(from_def, to_def),
 		UnitInfo.stats_line(to_def)]
-	if action == "building_mutate":
-		lines.append("Sends the nearest %s in." % from_def.name)
+	lines.insert(0, FusionLogic.needs_label(world.data, m))
+	if action == "building_mutate" and m.is_fusion():
+		lines.append("Select those units and right-click this building to feed them in.")
+	elif action == "building_mutate":
+		lines.append("Sends the nearest %s in (or right-click here with units selected)." % from_def.name)
 	_slot(cell, CommandButton.Icon.UNIT, _short(to_def.name), action, m.id, key,
 		{"title": "Mutate into %s" % to_def.name, "cost": m.cost, "supply": to_def.supply - from_def.supply,
 		"time": UnitInfo.secs(m.ticks), "lines": lines, "why": why},

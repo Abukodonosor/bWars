@@ -29,7 +29,9 @@ func _init(w, v: Node3D, rig: Node3D) -> void:
 	camera_rig = rig
 
 
-func at(screen_pos: Vector2, view_rect: Rect2) -> Entity:
+## `skip`: ids never returned (right-click skips the selected units so the
+## building they crowd around still takes the order).
+func at(screen_pos: Vector2, view_rect: Rect2, skip: Array[int] = []) -> Entity:
 	var cam: Camera3D = camera_rig.camera
 	var ground: Variant = camera_rig.screen_to_ground(screen_pos)
 	# Far off-screen points project to meaningless coordinates near the
@@ -38,7 +40,7 @@ func at(screen_pos: Vector2, view_rect: Rect2) -> Entity:
 	var best: Entity = null
 	var best_score := INF
 	for e: Entity in world.entities():
-		if e.hidden:
+		if e.hidden or skip.has(e.id):
 			continue
 		var pos: Variant = views.interpolated_position(e.id)
 		if pos == null or cam.is_position_behind(pos) or not view.has_point(cam.unproject_position(pos)):

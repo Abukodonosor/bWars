@@ -943,6 +943,12 @@ func _focus_on_selection() -> void:
 
 func _right_click(screen_pos: Vector2, shift: bool) -> void:
 	var target := _entity_at(screen_pos)
+	# A selected unit standing in a building's doorway must not steal the
+	# right-click that feeds the selection into that building.
+	if target != null and selection.has(target.id):
+		var behind: Entity = _picker.at(screen_pos, get_viewport().get_visible_rect(), selection.ids)
+		if behind != null and behind.kind == Entity.Kind.BUILDING:
+			target = behind
 	var ground: Variant = camera_rig.screen_to_ground(screen_pos)
 	if target != null and ground != null:
 		# Mark the target itself, not the ground behind its silhouette.

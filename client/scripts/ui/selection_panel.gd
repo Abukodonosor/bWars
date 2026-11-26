@@ -5,6 +5,7 @@
 ## unit tiles (click = select only that, shift+click = drop).
 extends HBoxContainer
 
+const FusionLogic = preload("fusion_logic.gd")
 const World = preload("res://sim/world.gd")
 const EvolutionText = preload("evolution_logic.gd")
 const Entity = preload("res://sim/entity.gd")
@@ -361,7 +362,7 @@ func _set_evolutions() -> void:
 		b.cost = m.cost
 		b.tip = {"title": "Evolve into %s" % to_d.name, "cost": m.cost, "supply": to_d.supply - from_d.supply,
 			"time": UnitInfo.secs(m.ticks), "why": why, "lines": [
-			"%s → %s in the %s" % [from_d.name, to_d.name, bname], UnitInfo.description(to_d),
+			FusionLogic.needs_label(world.data, m), "%s → %s in the %s" % [from_d.name, to_d.name, bname], UnitInfo.description(to_d),
 			"Change: " + UnitInfo.diff_line(from_d, to_d)].filter(func(l: String) -> bool: return not l.is_empty())}
 		b.tooltip_text = b.plain_tip()
 		b.disabled = not why.is_empty()

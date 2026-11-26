@@ -49,3 +49,13 @@ static func smart(world: World, player: int, ids: Array[int], b: Entity, shift :
 			used.append_array(group)
 			cmds.append(Command.mutate(world.tick, player, group, b.id, m.id, shift))
 	return {"commands": cmds, "used": used}
+
+
+## "Needs: 1 Worker + 1 Warrior" for any mutation (a plain one needs its
+## single source unit), shown on every mutation button.
+static func needs_label(data: GameData, m: GameData.MutationDef) -> String:
+	if m.is_fusion():
+		return Inputs.needs_text(data, m)
+	if data.units.has(m.from_unit):
+		return "Needs: 1 %s" % data.units[m.from_unit].name
+	return "Needs: 1 fighter"
