@@ -49,8 +49,8 @@ terrain.gd        choke on the way to the enemy (narrowest walkable width) and h
 production.gd     army composition by role, worker mutations, fighter evolutions, hero train/revive
 army_base.gd      army state, queries, movement helpers
 army.gd           (extends it) decisions: rally / defend / attack / retreat / creep, harass
-micro.gd          focus fire, stutter step and kiting, wounded retreat, spreading, healers,
-                  abilities (pure scoring functions are static and unit-tested)
+micro.gd          (extends micro_casts.gd < micro_score.gd) focus fire, stutter step, kiting,
+                  retreat, spreading; micro_casts: healers, abilities; micro_score: pure rules
 hero_control.gd   skill order, cast priority with mana reserve, hero retreat and rejoin
 scouting.gd       opening scout and re-scouts
 bot_match.gd      headless match runner (tests, reports)
