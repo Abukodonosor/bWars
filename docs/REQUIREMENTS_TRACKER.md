@@ -9,7 +9,7 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 - **Not on master yet:** demo sandbox (needs a master merge).
 - **Blocked:** air-bees (e56cb61 has master but 118 validate errors; owner out of usage, needs a new session).
 - **Next up (owners should merge master):** bees, beetles, centipedes (unit-roster is now on master).
-- **In progress:** combat bot, perf core, neutrals/bigger map.
+- **In progress:** perf core (more coming), neutrals/bigger map (Agent M merging master), centipedes, beetles.
 - **Gaps with no owner:** none known. Loot pickups and glossary terms may still show stand-in
   icons until Agent O maps them. Hero item-slot unlocks (Queen L9, Matriarch L4/L9) do nothing
   since the loot pivot: needs a hero-design decision (no inventory).
@@ -42,7 +42,7 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 | Fog of war with in-game toggle | feat/fog-of-war (Agent U, docs/FOG.md) merged aba01f3 | merged (untested) |
 | Neutral creeps, raids, natural enemies | feat/neutral-farming-bigmap (Agent M) | in progress |
 | Bigger map | feat/neutral-farming-bigmap | in progress |
-| Bot that fights | feat/combat-bot (Agent X) | in progress |
+| Bot that fights | feat/combat-bot (Agent X) merged c743340 | merged (untested) |
 | Game modes and mods (combat simulator) | feat/game-modes (Agent V, docs/MODES.md, docs/MODDING.md) merged aae6b07 | merged (untested) |
 | Demo sandbox | feat/demo-sandbox (Agent T, docs/DEMO.md) | in branch |
 | Faction: ants | master | merged |
