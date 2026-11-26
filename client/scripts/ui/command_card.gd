@@ -86,20 +86,26 @@ func visible_keys() -> Array[Dictionary]:
 func refresh() -> void:
 	for b in _buttons:
 		b.clear_slot()
-	if world == null:
-		return
+	if world != null:
+		_fill_pages()
+	for b in _buttons:
+		if b.action.is_empty() and b.icon_kind == CommandButton.Icon.NONE:
+			b.disabled = true
+
+
+func _fill_pages() -> void:
 	var units := Orders.own_units(world, local_player, selected, true)
 	if units.is_empty():
 		_page = "main"
 		_fill_building_page()
-		return
-	match _page:
-		"build":
-			_fill_build_page()
-		"mutate":
-			_fill_mutate_page()
-		_:
-			_fill_unit_page(units)
+	else:
+		match _page:
+			"build":
+				_fill_build_page()
+			"mutate":
+				_fill_mutate_page()
+			_:
+				_fill_unit_page(units)
 
 
 ## Returns true when the key was a command card hotkey.

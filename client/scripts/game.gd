@@ -36,6 +36,7 @@ const Orders = preload("res://scripts/orders.gd")
 const OrderPaths = preload("res://scripts/order_paths.gd")
 const RouteEdit = preload("res://scripts/route_edit.gd")
 const GameActions = preload("res://scripts/game_actions.gd")
+const EntityPicker = preload("res://scripts/entity_picker.gd")
 const EntityViews = preload("res://scripts/entity_views.gd")
 const Placement = preload("res://scripts/placement.gd")
 const PlacementGhost = preload("res://scripts/placement_ghost.gd")
@@ -120,8 +121,6 @@ var tour_player: DemoTourPlayer
 ## The flags this match was started with (arena restarts reuse them).
 var _args: PackedStringArray = []
 const MENU_SCENE := "res://scenes/start_menu.tscn"
-## Screen-space slack (px) around a unit's silhouette for clicks.
-const PICK_SLACK_PX := 6.0
 const MOVE_COLOR := Color("4dff5e")
 const ATTACK_COLOR := Color("ff4a3a")
 
@@ -205,6 +204,8 @@ var _pointer := Vector2(-1, -1)
 var _mode_frame := -1
 ## Every card action as one function (game_actions.gd).
 var actions := GameActions.new(self)
+## Screen point -> entity (entity_picker.gd); built on first use.
+var _picker: RefCounted
 var _last_group_key := 0
 var _last_group_time := -1.0
 var _data_source := ""
@@ -1495,33 +1496,9 @@ func _on_minimap_clicked(at: Vector3, button: int) -> void:
 ## is angled: a click on a tall building's roof or a unit's back hits the
 ## ground well behind it. Units win over buildings they stand in front of.
 func _entity_at(screen_pos: Vector2) -> Entity:
-	var cam: Camera3D = camera_rig.camera
-	# Things far off screen project to huge, meaningless coordinates near the
-	# camera plane; only consider what is (nearly) in view.
-	var view := get_viewport().get_visible_rect().grow(200.0)
-	var best: Entity = null
-	var best_score := INF
-	for e in world.entities():
-		if e.hidden:
-			continue
-		var pos: Variant = views.interpolated_position(e.id)
-		if pos == null or cam.is_position_behind(pos) or not view.has_point(cam.unproject_position(pos)):
-			continue
-		var r: float = Fixed.to_float(e.radius)
-		var top: Variant = views.bar_anchor(e.id)
-		var h: float = clampf((top.y - pos.y) * 0.8 if top != null else r, 0.2, 12.0)
-		var base_px := cam.unproject_position(pos)
-		var top_px := cam.unproject_position(pos + Vector3(0, h, 0))
-		var r_px := base_px.distance_to(cam.unproject_position(pos + cam.global_basis.x * r))
-		var reach := r_px + PICK_SLACK_PX
-		var d := screen_pos.distance_to(Geometry2D.get_closest_point_to_segment(screen_pos, base_px, top_px))
-		if d > reach:
-			continue
-		var score := d / reach + (1.0 if e.kind != Entity.Kind.UNIT else 0.0)
-		if score < best_score:
-			best = e
-			best_score = score
-	return best
+	if _picker == null:
+		_picker = EntityPicker.new(world, views, camera_rig)
+	return _picker.at(screen_pos, get_viewport().get_visible_rect())
 
 
 ## Entity whose footprint (plus `slack`) contains the point, preferring the one

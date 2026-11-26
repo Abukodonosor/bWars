@@ -7,7 +7,8 @@
 ## - Shift+click toggles an own unit in/out of an own-unit selection.
 ## - Box selects own units; only if the box holds none, own buildings.
 ## - Shift+box adds to an own-unit selection.
-## - Double-click / ctrl+click selects own units of the clicked type on screen.
+## - Double-click / ctrl+click selects own units (or own buildings) of the
+##   clicked type on screen.
 ## - Ctrl+N stores, Shift+N adds to, N recalls a control group.
 ## - Units that mutate keep their slot: the new unit replaces the old id.
 ## - Tab cycles the active subgroup (one type at a time) for the portrait and
@@ -103,6 +104,14 @@ func box(candidates: Array[Entity], additive: bool) -> void:
 ## `on_screen` are the entities currently visible; only own units of
 ## `clicked`'s type among them are selected.
 func select_same_type(clicked: Entity, on_screen: Array[Entity], additive: bool) -> void:
+	if clicked != null and clicked.kind == Entity.Kind.BUILDING and clicked.owner == local_player:
+		var same: Array[int] = []
+		for e in on_screen:
+			if e.kind == Entity.Kind.BUILDING and e.owner == local_player and e.type_id == clicked.type_id \
+					and e.constructing == clicked.constructing:
+				same.append(e.id)
+		_replace_ids(same if not same.is_empty() else [clicked.id] as Array[int])
+		return
 	if clicked == null or not _own_unit(clicked):
 		click(clicked, additive)
 		return
