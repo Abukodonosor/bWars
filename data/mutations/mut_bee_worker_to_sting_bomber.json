@@ -1,0 +1,16 @@
+{
+  "id": "mut_bee_worker_to_sting_bomber",
+  "from_unit": "bee_worker",
+  "building": "bee_stinger_barracks",
+  "to_unit": "bee_sting_bomber",
+  "cost": {
+    "food": 30,
+    "minerals": 40
+  },
+  "time": 12,
+  "requires": [
+    "bee_upgrade_spire"
+  ],
+  "description": "A Worker Bee flies into the Stinger Barracks and comes out as a Sting Bomber.",
+  "tooltip": "Costs {cost} and takes {time}s. The Worker Bee leaves the economy for good."
+}

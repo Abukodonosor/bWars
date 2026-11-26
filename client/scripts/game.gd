@@ -507,7 +507,10 @@ func _setup_match() -> void:
 	var faction_ids := world.data.factions.keys()
 	faction_ids.sort()
 	var picks: Array[String] = ["ants" if world.data.factions.has("ants") else faction_ids[0]]
-	picks.append(faction_ids[1] if faction_ids.size() > 1 and faction_ids[1] != picks[0] else faction_ids[0])
+	# Spiders stay the default opponent now that more factions (bees) sort before them.
+	var second: String = "spiders" if world.data.factions.has("spiders") and picks[0] != "spiders" \
+		else (faction_ids[1] if faction_ids.size() > 1 and faction_ids[1] != picks[0] else faction_ids[0])
+	picks.append(second)
 	for p in 2:
 		var base := BASES[p]
 		world.spawn_faction_start(p, picks[p], _fp(base))

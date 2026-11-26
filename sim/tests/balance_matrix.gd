@@ -5,8 +5,8 @@
 ##    escort, against every other unit fielded the same way (three budgets).
 ##    Its win rate against that average must stay within 30-70%.
 ## 2. Counter relationships from the roster doc hold (no inverted counter).
-## 3. Colony vs Silk Court mixed armies by tier, by day, by night and with
-##    the clock off: roughly even (35-65%).
+## 3. Colony vs Silk Court, and the Hive (bees) vs each, mixed armies by tier,
+##    by day, by night and with the clock off: roughly even (35-65%).
 ## 4. Red vs Yellow Ants (species overrides applied), by day and by night.
 ## "quick" runs one budget instead of two; "only=<part>" runs one part.
 extends SceneTree
@@ -26,6 +26,7 @@ const FACTION_MAX := 0.65
 const ESCORT := {
 	"ants": [["ant_soldier", 0.25], ["ant_spitter", 0.25]],
 	"spiders": [["spider_trapdoor", 0.25], ["spider_weaver", 0.25]],
+	"bees": [["bee_guard", 0.25], ["bee_stinger_archer", 0.25]],
 }
 ## Mixed armies by tier for the faction and species checks (budget shares).
 const COMPS := {
@@ -38,6 +39,11 @@ const COMPS := {
 		[["spider_trapdoor", 0.45], ["spider_weaver", 0.35], ["spider_silk_healer", 0.2]],
 		[["spider_trapdoor", 0.25], ["spider_weaver", 0.2], ["spider_widow", 0.2], ["spider_wolf", 0.15], ["spider_snare_weaver", 0.1], ["spider_cocoon_tender", 0.1]],
 		[["spider_trapdoor", 0.2], ["spider_weaver", 0.15], ["spider_widow", 0.1], ["spider_wolf", 0.1], ["spider_spitting_sniper", 0.15], ["spider_silk_slinger", 0.15], ["spider_orb_weaver", 0.15]],
+	],
+	"bees": [
+		[["bee_guard", 0.45], ["bee_stinger_archer", 0.35], ["bee_royal_nurse", 0.2]],
+		[["bee_guard", 0.25], ["bee_stinger_archer", 0.2], ["bee_wasp_raider", 0.2], ["bee_sting_bomber", 0.1], ["bee_honey_dripper", 0.15], ["bee_pollen_drifter", 0.1]],
+		[["bee_guard", 0.2], ["bee_stinger_archer", 0.15], ["bee_hornet", 0.2], ["bee_honey_bomber", 0.15], ["bee_banner_drone", 0.1], ["bee_wasp_raider", 0.1], ["bee_royal_nurse", 0.1]],
 	],
 	"red_ants": [
 		[["ant_soldier", 0.5], ["red_fire_spitter", 0.3], ["ant_nurse", 0.2]],
@@ -98,7 +104,7 @@ static func roster(data: GameData) -> Array[String]:
 	var out: Array[String] = []
 	for id: String in data.units:
 		var u: GameData.UnitDef = data.units[id]
-		if not ["ants", "spiders"].has(u.faction) or u.has_tag("worker") or u.has_tag("summoned") \
+		if not ["ants", "spiders", "bees"].has(u.faction) or u.has_tag("worker") or u.has_tag("summoned") \
 				or u.has_tag("hero") or u.has_tag("ground_effect") or RB.cost(data, id) <= 1:
 			continue
 		out.append(id)
@@ -263,6 +269,14 @@ func counters(data: GameData) -> void:
 	for a in [["ant_alate", "spider_weaver"], ["spider_balloon_bomber", "ant_spitter"], ["spider_balloon_bomber", "ant_alate"]]:
 		var vs_aa := RB.fight(data, RB.army(data, [[a[0], 1.0]], b), RB.army(data, [[a[1], 1.0]], b))
 		expect(vs_aa.winner == 1, "anti-air %s beats %s" % [a[1], a[0]])
+	# 7b. Bees (docs/BEES.md): bee air beats melee-only armies; the archer
+	#     lines (+60% vs air) beat bee air; bee anti-air beats other flyers.
+	for c in [["bee_wasp_raider", "ant_soldier", 0], ["bee_wasp_raider", "spider_trapdoor", 0],
+			["bee_wasp_raider", "ant_thorn_archer", 1], ["bee_wasp_raider", "spider_needle_spinner", 1],
+			["bee_stinger_archer", "ant_thorn_archer", 1], ["bee_stinger_archer", "spider_balloon_bomber", 0],
+			["bee_hornet", "ant_alate", 0]]:
+		var rc := RB.fight(data, RB.army(data, [[c[0], 1.0]], b), RB.army(data, [[c[1], 1.0]], b))
+		expect(rc.winner == c[2], "%s %s %s" % [c[0], "beats" if c[2] == 0 else "loses to", c[1]])
 	# 9. Catapults are devastating but fair: equal-cost fast melee flankers and
 	#    air wipe them out, while a clump holding its ground or creeping slowly
 	#    is shelled from out of reach.
@@ -361,24 +375,29 @@ static func _count_like(data: GameData, id: String, n: int, other: String) -> in
 	return maxi(1, roundi(float(RB.cost(data, id) * n) / RB.cost(data, other)))
 
 
+## Faction pairs for the mixed-army check (first name = side 0).
+const FACTION_PAIRS := [["ants", "spiders"], ["bees", "ants"], ["bees", "spiders"]]
+
+
 func factions(data: GameData) -> void:
-	print("== Colony vs Silk Court (mixed armies at %s, by tier and time of day)" % [FACTION_BUDGETS])
-	var total := 0.0
-	var games := 0
-	for tier in 3:
-		var line := "  T%d:" % (tier + 1)
-		for tod in ["", "day", "night"]:
-			line += "  %s ants" % (tod if tod != "" else "clock off")
-			for budget: int in FACTION_BUDGETS:
-				var r := RB.fight(data, RB.army(data, COMPS["ants"][tier], budget),
-					RB.army(data, COMPS["spiders"][tier], budget), RB.Formation.LINE, RB.Formation.LINE, tod, 2400)
-				line += " %s(%.2f/%.2f)" % [_wl(r), r.value[0], r.value[1]]
-				total += score(r)
-				games += 1
-		print(line)
-	var rate := total / games
-	expect(rate >= FACTION_MIN and rate <= FACTION_MAX, "Colony wins %d%% of mixed-army games vs Silk Court (%d-%d%%)" % [
-		roundi(rate * 100.0), roundi(FACTION_MIN * 100), roundi(FACTION_MAX * 100)])
+	for pair in FACTION_PAIRS:
+		print("== %s vs %s (mixed armies at %s, by tier and time of day)" % [pair[0], pair[1], FACTION_BUDGETS])
+		var total := 0.0
+		var games := 0
+		for tier in 3:
+			var line := "  T%d:" % (tier + 1)
+			for tod in ["", "day", "night"]:
+				line += "  %s %s" % [tod if tod != "" else "clock off", pair[0]]
+				for budget: int in FACTION_BUDGETS:
+					var r := RB.fight(data, RB.army(data, COMPS[pair[0]][tier], budget),
+						RB.army(data, COMPS[pair[1]][tier], budget), RB.Formation.LINE, RB.Formation.LINE, tod, 2400)
+					line += " %s(%.2f/%.2f)" % [_wl(r), r.value[0], r.value[1]]
+					total += score(r)
+					games += 1
+			print(line)
+		var rate := total / games
+		expect(rate >= FACTION_MIN and rate <= FACTION_MAX, "%s win %d%% of mixed-army games vs %s (%d-%d%%)" % [
+			pair[0], roundi(rate * 100.0), pair[1], roundi(FACTION_MIN * 100), roundi(FACTION_MAX * 100)])
 
 
 func species() -> void:

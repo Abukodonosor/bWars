@@ -1,0 +1,19 @@
+{
+  "id": "bee_sting_bomber_burst",
+  "name": "Venom Spray",
+  "kind": "passive",
+  "trigger": "on_death",
+  "radius": 1.6,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 20,
+      "affects": "enemy"
+    }
+  ],
+  "description": "Passive. Shot down, the Sting Bomber still bursts its venom sac where it falls.",
+  "tooltip": "Deals {damage} damage to ground enemies within {radius} of where it dies. Shoot it far from your army."
+}

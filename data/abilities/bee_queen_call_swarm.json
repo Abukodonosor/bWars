@@ -1,0 +1,21 @@
+{
+  "id": "bee_queen_call_swarm",
+  "name": "Call the Swarm",
+  "kind": "target",
+  "target": "self",
+  "hotkey": "W",
+  "cooldown": 18,
+  "mana": 80,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "bee_swarmling",
+      "count": 2,
+      "count_per_level": 1,
+      "duration": 25
+    }
+  ],
+  "description": "The Queen calls swarmlings out of the comb.",
+  "tooltip": "Summons {count} Swarmlings for {life}s. Costs {mana} mana. Cooldown {cooldown}s. Swarmlings fly and sting, then return to the comb."
+}

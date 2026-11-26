@@ -590,7 +590,8 @@ func _create(e: Entity) -> Dictionary:
 			category = ModelFactory.Category.UNIT
 			var ud: GameData.UnitDef = world.data.units[e.type_id]
 			worker = ud.has_tag(GameData.TAG_WORKER)
-			if ud.air:
+			# Flyers and hover units (low flyers on the ground layer) are lifted.
+			if ud.flight_height > 0:
 				hover = Fixed.to_float(ud.flight_height)
 		Entity.Kind.BUILDING:
 			category = ModelFactory.Category.BUILDING

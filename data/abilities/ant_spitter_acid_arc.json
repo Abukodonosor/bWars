@@ -26,5 +26,9 @@
       "tooltip": "Every hit on a corroded unit lands harder. Pull it back until the acid wears off."
     }
   ],
-  "tooltip": "Hits an area of radius {radius} up to {range} away: {damage} damage and -{effects[stat_mod:armor].add|abs} armor for {duration}s. Cooldown {cooldown}s. Autocast fires it at the current target. Strip armor before your melee hits."
+  "tooltip": "Hits an area of radius {radius} up to {range} away: {damage} damage and -{effects[stat_mod:armor].add|abs} armor for {duration}s. Cooldown {cooldown}s. Autocast fires it at the current target. Strip armor before your melee hits.",
+  "target_filter": [
+    "ground",
+    "air"
+  ]
 }

@@ -1,0 +1,53 @@
+{
+  "id": "bee_pollen_drifter",
+  "name": "Pollen Drifter",
+  "faction": "bees",
+  "tier": 2,
+  "hp": 95,
+  "armor": 1,
+  "armor_type": "light",
+  "speed": 3.0,
+  "tags": [
+    "air",
+    "healer",
+    "support",
+    "diurnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "bee_pollen_cloud"
+  ],
+  "acceleration": 60,
+  "turn_rate": 1800,
+  "collision": {
+    "radius": 0.45,
+    "mass": 1.2,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
+  "movement": "air",
+  "flight_height": 2.2,
+  "mana": 150,
+  "mana_regen": 1.6,
+  "description": "A fluffy bee in a cloud of pollen. Its Pollen Cloud heals every ally around it a little: best over a tight swarm.",
+  "tooltip": "Best with a clumped army; splash and Bursters punish the clump."
+}

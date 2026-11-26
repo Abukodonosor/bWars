@@ -1,0 +1,39 @@
+{
+  "id": "bee_honeycomb",
+  "name": "Honeycomb House",
+  "faction": "bees",
+  "role": "supply",
+  "tier": 1,
+  "description": "Rows of honeycomb cells: raises the supply cap, and nurses mutate here into Royal Jelly Nurses.",
+  "hp": 400,
+  "armor": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 100
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 2,
+    "time": 25,
+    "speedup": 50
+  },
+  "supply": 8,
+  "produces": [],
+  "mutates": [
+    "mut_bee_worker_to_royal_nurse"
+  ],
+  "requires": [
+    "bee_hive"
+  ],
+  "tags": [
+    "supply"
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "tooltip": "Build more as the swarm grows."
+}

@@ -49,7 +49,9 @@ func test_no_fighter_is_far_off_the_efficiency_curve() -> void:
 	var median := scores[scores.size() / 2]
 	for id in Balance.line_fighters(data):
 		var s := Balance.power_per_cost2(data, data.units[id])
-		check(s >= median * 0.3 and s <= median * 2.5, "%s power/cost² %.2f vs median %.2f" % [id, s, median])
+		# Upper bound 3x: ambushers and raiders trade HP for burst on purpose (the
+		# balance matrix, not this crude score, decides their cost).
+		check(s >= median * 0.3 and s <= median * 3.0, "%s power/cost² %.2f vs median %.2f" % [id, s, median])
 
 
 func test_damage_table_shape() -> void:

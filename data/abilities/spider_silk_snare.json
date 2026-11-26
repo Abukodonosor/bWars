@@ -26,8 +26,19 @@
       "affects": "enemy",
       "description": "Tangled: moving {mul|pct} slower.",
       "tooltip": "It fades soon."
+    },
+    {
+      "type": "ground_flyer",
+      "duration": 1.5,
+      "affects": "enemy",
+      "description": "Grounded: pulled down out of the air for {duration}s.",
+      "tooltip": "Ground melee can reach it until it takes off again."
     }
   ],
   "description": "Silk Snare: the Snare Weaver throws a net of silk over an area.",
-  "tooltip": "Enemies within {radius} at range {range} are rooted for {root}s, then slowed {slow} for a while. Costs {mana} mana. Cooldown {cooldown}s."
+  "tooltip": "Enemies within {radius} at range {range} are rooted for {root}s, then slowed {slow} for a while. Costs {mana} mana. Cooldown {cooldown}s.",
+  "target_filter": [
+    "ground",
+    "air"
+  ]
 }

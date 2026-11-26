@@ -1,0 +1,61 @@
+{
+  "id": "bee_banner_drone",
+  "name": "Banner Drone",
+  "faction": "bees",
+  "tier": 3,
+  "hp": 190,
+  "armor": 1,
+  "armor_type": "light",
+  "speed": 3.4,
+  "attack": {
+    "kind": "melee",
+    "dmg": 6,
+    "range": 0.6,
+    "cooldown": 1.2,
+    "windup": 0.25,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "pierce"
+  },
+  "tags": [
+    "air",
+    "melee",
+    "support",
+    "diurnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 2,
+  "abilities": [
+    "bee_pheromone_banner"
+  ],
+  "acceleration": 60,
+  "turn_rate": 1800,
+  "collision": {
+    "radius": 0.5,
+    "mass": 1.5,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
+  "movement": "air",
+  "flight_height": 2.4,
+  "description": "A big-eyed drone carrying a petal banner soaked in pheromone. Allies around it sting faster and fly faster.",
+  "tooltip": "Makes a swarm win; alone it is nothing, so the enemy will focus it."
+}
