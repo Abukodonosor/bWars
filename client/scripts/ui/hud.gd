@@ -37,11 +37,13 @@ var _card_refresh := 0.0
 @onready var group_bar: HBoxContainer = %GroupBar
 @onready var targeting_hint: Label = %TargetingHint
 @onready var end_screen: Control = %EndScreen
+@onready var top_bar: Control = %TopBar
 
 const IncomeTracker = preload("res://scripts/income_tracker.gd")
 const HelpPanel = preload("help_panel.gd")
 const IdleWorkerButton = preload("idle_worker_button.gd")
 const Hotkeys = preload("hotkeys.gd")
+const TopStrip = preload("top_strip.gd")
 ## Left edge: hero avatars, then the idle-worker button.
 var left_column: VBoxContainer
 var idle_button: Control
@@ -108,65 +110,39 @@ func _ready() -> void:
 				food_income = rate
 			else:
 				minerals_income = rate
-	_build_clock_bar()
+	top_strip = TopStrip.new()
+	$Root.add_child(top_strip)
+	top_strip.build(top_bar, clock_label, top_bar.get_node("Row/ClockIcon"))
+	clock_bar = top_strip.clock_bar
 	help_panel = HelpPanel.new()
 	help_panel.name = "HelpPanel"
 	$Root.add_child(help_panel)
-	var help_button := Button.new()
-	help_button.name = "HelpButton"
-	help_button.text = "?"
-	help_button.tooltip_text = "Help and glossary (F12)"
-	help_button.focus_mode = Control.FOCUS_NONE
-	help_button.pressed.connect(func() -> void: help_panel.toggle())
-	%TopBar.get_node("Row").add_child(help_button)
 	var menu_button := Button.new()
 	menu_button.name = "MenuButton"
 	menu_button.text = "Menu"
 	menu_button.tooltip_text = "Back to the main menu (Shift+Esc)"
 	menu_button.focus_mode = Control.FOCUS_NONE
 	menu_button.pressed.connect(func() -> void: menu_pressed.emit())
-	%TopBar.get_node("Row").add_child(menu_button)
+	top_strip.left.add_child(menu_button)
+	var help_button := Button.new()
+	help_button.name = "HelpButton"
+	help_button.text = "?"
+	help_button.tooltip_text = "Help and glossary (F12)"
+	help_button.focus_mode = Control.FOCUS_NONE
+	help_button.pressed.connect(func() -> void: help_panel.toggle())
+	top_strip.left.add_child(help_button)
+	_fit_top.call_deferred()
+	get_viewport().size_changed.connect(_fit_top)
 
 
-## Day/night clock, top centre (WC3), split out of the resource bar.
+func _fit_top() -> void:
+	top_strip.fit(($Root as Control).get_viewport_rect().size.x)
+
+
+## Top row (top_strip.gd): buttons left, clock and day/night dial centre,
+## resources right.
+var top_strip: TopStrip
 var clock_bar: PanelContainer
-var day_label: Label
-
-
-func _build_clock_bar() -> void:
-	clock_bar = PanelContainer.new()
-	clock_bar.name = "ClockBar"
-	clock_bar.theme_type_variation = &"TopBarPanel"
-	clock_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	clock_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	clock_bar.offset_left = -80
-	clock_bar.offset_right = 80
-	clock_bar.offset_bottom = 46
-	clock_bar.mouse_filter = Control.MOUSE_FILTER_STOP
-	$Root.add_child(clock_bar)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 8)
-	clock_bar.add_child(row)
-	var icon: Control = %TopBar.get_node("Row/ClockIcon")
-	icon.reparent(row, false)
-	clock_label.reparent(row, false)
-	day_label = Label.new()
-	day_label.name = "DayNight"
-	day_label.theme_type_variation = &"MutedLabel"
-	row.add_child(day_label)
-	var sep: Node = %TopBar.get_node_or_null("Row/Sep")
-	if sep != null:
-		sep.queue_free()
-
-
-## "Day" / "Night" when the world has a day/night cycle (duck-typed: the
-## cycle lands separately), else empty.
-func _update_day_night() -> void:
-	if world.has_method("is_night"):
-		day_label.text = "Night" if world.is_night() else "Day"
-	else:
-		day_label.text = ""
 
 
 func setup(sim_world: World, player: int, views: Node3D, camera_rig: Node3D) -> void:
@@ -267,7 +243,7 @@ func last_message() -> String:
 ## between the top bar and the bottom HUD; the camera focuses there.
 func free_view_center_y() -> float:
 	var h := ($Root as Control).get_viewport_rect().size.y
-	var top: float = %TopBar.get_global_rect().end.y
+	var top: float = top_strip.get_global_rect().end.y
 	var bottom: float = minf(%SelectionFrame.get_global_rect().position.y,
 		minf(%MinimapFrame.get_global_rect().position.y, %CardFrame.get_global_rect().position.y))
 	return clampf((top + bottom) / 2.0 / h, 0.2, 0.5) if h > 0.0 else 0.5
@@ -296,7 +272,7 @@ func _process(delta: float) -> void:
 	supply_label.add_theme_color_override("font_color", Color("e8473a") if used > cap else Color("f2dcae"))
 	var secs := world.tick / World.TICK_RATE
 	clock_label.text = "%02d:%02d" % [secs / 60, secs % 60]
-	_update_day_night()
+	top_strip.update(world, delta)
 	selection_panel.update_values()
 	_income_refresh -= delta
 	if _income_refresh <= 0.0:
@@ -319,7 +295,9 @@ func _process(delta: float) -> void:
 ## True if the screen point is over an opaque HUD panel (so world clicks there
 ## are ignored even when an event slips past GUI handling).
 func is_over_hud(screen_pos: Vector2) -> bool:
-	for n: Control in [%MinimapFrame, %SelectionFrame, %CardFrame, %TopBar, clock_bar, hero_panel, idle_button]:
+	var panels: Array = [%MinimapFrame, %SelectionFrame, %CardFrame, hero_panel, idle_button]
+	panels.append_array(top_strip.panels())
+	for n: Control in panels:
 		if n != null and n.is_visible_in_tree() and n.get_global_rect().has_point(screen_pos):
 			return true
 	return false

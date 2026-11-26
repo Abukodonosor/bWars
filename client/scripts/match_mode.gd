@@ -80,7 +80,9 @@ static func help_bbcode(rules) -> String:
 ## Adds the mode line to the HUD top bar and the Mode page to the F12 help.
 ## Contained here so the HUD (Agent I) only exposes help_panel.extra_pages.
 static func decorate_hud(hud: Node, world) -> void:
-	var row: Node = hud.get_node_or_null("%TopBar/Row")
+	# Top-left of the HUD strip (top_strip.gd), away from the resources.
+	var strip: Variant = hud.get("top_strip")
+	var row: Node = strip.left if strip != null else hud.get_node_or_null("%TopBar/Row")
 	if row != null:
 		var label := Label.new()
 		label.name = "ModeLabel"
