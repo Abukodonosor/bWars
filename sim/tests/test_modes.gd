@@ -153,12 +153,15 @@ func test_combat_sim_start() -> void:
 	check_eq(w.max_supply, 100, "supply cap")
 
 
-func test_classic_start_is_bigger() -> void:
+## Classic is the original game again (47cb823): the default start (same
+## bank and workers as plain Rules), no raids, no fog, no free hero.
+func test_classic_is_the_original_game() -> void:
 	var w := match_world(Rules.from_mode(mode("classic")))
-	check_eq(w.players[0]["food"], 500, "classic food")
-	check_eq(count(w, 0, is_worker), 8, "classic workers")
+	var base := match_world(Rules.new())
+	check_eq(w.players[0]["food"], base.players[0]["food"], "classic food = default start")
+	check_eq(count(w, 0, is_worker), count(base, 0, is_worker), "classic workers = default start")
 	check_eq(count(w, 0, func(e: Entity) -> bool: return w.heroes.is_hero(e)), 0, "no free hero")
-	check_eq(w.rules.pressure, "low", "low raids")
+	check_eq(w.rules.pressure, "off", "no raids")
 
 
 func test_neutral_density() -> void:
