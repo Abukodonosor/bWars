@@ -1426,7 +1426,9 @@ func _on_node_depleted(id: int) -> void:
 ## client starts today), not with --no-reveal (official versus).
 func _setup_fog() -> void:
 	var fs := FogSettings.load_fog()
-	var mode: String = str(opts["fog"]) if FogSettings.MODES.has(str(opts["fog"])) else fs.mode
+	# Stage 1: the match rules decide fog (Classic = off); a stale saved [fog] mode must not
+	# turn it back on. --fog still overrides for testing.
+	var mode: String = str(opts["fog"]) if FogSettings.MODES.has(str(opts["fog"])) else str(world.rules.fog)
 	var allow := not bool(opts["no-reveal"])
 	if map == null:
 		# The demo base spans -MAP_HALF..MAP_HALF: one vision cell per 2 units.

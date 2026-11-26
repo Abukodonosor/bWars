@@ -13,7 +13,7 @@ const MODE_LABELS: Array[String] = ["Normal", "Explored only", "Off"]
 const TOGGLE_KEY := KEY_F7
 const TOGGLE_KEY_NAME := "F7"
 
-var mode := "normal"
+var mode := "off"
 var reveal := false
 var vision_ring := true
 
@@ -26,14 +26,14 @@ static func load_fog(file: String = "") -> RefCounted:
 		s.reveal = bool(cfg.get_value(SECTION, "reveal", s.reveal))
 		s.vision_ring = bool(cfg.get_value(SECTION, "vision_ring", s.vision_ring))
 	if not MODES.has(s.mode):
-		s.mode = "normal"
+		s.mode = "off"
 	return s
 
 
 ## Rewrites only [fog]; every other section is kept.
 func save(file: String = "") -> Error:
 	if not MODES.has(mode):
-		mode = "normal"
+		mode = "off"
 	var f := file if not file.is_empty() else Settings.path
 	var cfg := ConfigFile.new()
 	cfg.load(f)
