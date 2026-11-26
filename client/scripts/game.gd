@@ -148,6 +148,9 @@ var _last_hover_pos := Vector2(-1, -1)
 ## Last pointer position from motion events (also right under --headless,
 ## where the viewport has no OS pointer to ask).
 var _pointer := Vector2(-1, -1)
+## Frame a mode was entered by a button: a world press in that same frame
+## is the button's own click, not a placement.
+var _mode_frame := -1
 var _last_group_key := 0
 var _last_group_time := -1.0
 var _data_source := ""
@@ -581,7 +584,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if not placing.is_empty():
-				_place_building(mb.position, mb.shift_pressed)
+				if Engine.get_process_frames() != _mode_frame:
+					_place_building(mb.position, mb.shift_pressed)
 			elif ability_input.is_active():
 				_resolve_ability(_entity_at(mb.position), camera_rig.screen_to_ground(mb.position), mb.shift_pressed)
 			elif not targeting.is_empty():
@@ -661,6 +665,10 @@ func _handle_key(k: InputEventKey) -> bool:
 			Time.get_ticks_msec() / 1000.0 - _last_group_time < GROUP_DOUBLE_TAP)
 		_last_group_key = tag
 		_last_group_time = Time.get_ticks_msec() / 1000.0
+		return true
+	# On a card sub-page (Build, Mutate) its letters win over spell keys: E is
+	# the Evolution Spire there even for a worker whose heal is on E.
+	if hud.command_card.page() != "main" and not k.ctrl_pressed and hud.command_card.handle_hotkey(k.keycode):
 		return true
 	if selection.is_commandable() and hud.ability_bar.handle_hotkey(k.keycode, k.ctrl_pressed):
 		return true
@@ -874,9 +882,7 @@ func _on_card_action(action: String, arg: String) -> void:
 			if not short.is_empty():
 				hud.show_error("%s: %s" % [def.name, short])
 				return
-			input_mode.enter(InputMode.Mode.BUILD_PLACE, arg, def.name)
-			ghost.show_for(arg, Fixed.to_float(def.radius))
-			hud.set_targeting("Place %s: left-click   (Shift keeps placing, right-click or Esc cancels)" % def.name)
+			enter_build_place(arg)
 		"move", "gather", "attack", "patrol":
 			_cancel_targeting()
 			input_mode.enter({"move": InputMode.Mode.MOVE, "gather": InputMode.Mode.GATHER_PICK,
@@ -949,15 +955,37 @@ func _place_building(screen_pos: Vector2, shift: bool) -> void:
 		_cancel_targeting()
 
 
+## Building placement, from the card button (click) or its hotkey: one
+## entry so both behave the same. The ghost shows at once at the ground
+## under the cursor; while the cursor is still on the card it is faded,
+## over the world it is green / red. The click that pressed the button is
+## not also a world click (it was the GUI's, and a same-frame world press
+## is ignored).
+func enter_build_place(building_id: String) -> void:
+	var def: GameData.BuildingDef = world.data.buildings[building_id]
+	input_mode.enter_build_place(building_id, def.name)
+	_mode_frame = Engine.get_process_frames()
+	ghost.show_for(building_id, Fixed.to_float(def.radius))
+	_sync_pointer()
+	_update_ghost(_pointer)
+	hud.set_targeting("Place %s: left-click   (Shift keeps placing, right-click or Esc cancels)" % def.name)
+
+
+## The real cursor (windowed); headless keeps the last pushed motion.
+func _sync_pointer() -> void:
+	if DisplayServer.get_name() != "headless":
+		_pointer = get_viewport().get_mouse_position()
+
+
 func _update_ghost(screen_pos: Vector2) -> void:
 	var ground: Variant = camera_rig.screen_to_ground(screen_pos)
-	if ground == null or hud.is_over_hud(screen_pos):
+	if ground == null:
 		ghost.visible = false
 		return
 	ghost.visible = true
 	var site := Placement.snap(ground)
 	site.y = EntityViews.ground_y(site.x, site.z)
-	ghost.update(site, Placement.check(world, LOCAL_PLAYER, placing, ground).is_empty())
+	ghost.update(site, Placement.check(world, LOCAL_PLAYER, placing, ground).is_empty(), hud.is_over_hud(screen_pos))
 
 
 ## The armed mode is always visible: its card button lights up, a label

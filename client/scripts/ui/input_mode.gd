@@ -64,6 +64,11 @@ func enter(m: int, a := "", display := "") -> void:
 	changed.emit(mode, arg)
 
 
+## The one way into building placement (card click and hotkey alike).
+func enter_build_place(building_id: String, display: String) -> void:
+	enter(Mode.BUILD_PLACE, building_id, display)
+
+
 func cancel() -> void:
 	if mode == Mode.NORMAL:
 		return

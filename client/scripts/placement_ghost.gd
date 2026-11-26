@@ -7,9 +7,13 @@ const Fixed = preload("res://sim/fixed.gd")
 
 const OK_COLOR := Color(0.3, 1.0, 0.4, 0.45)
 const BAD_COLOR := Color(1.0, 0.25, 0.2, 0.45)
+## Alpha while the cursor is over the HUD (the ghost waits, faded, at the
+## ground under the cursor until it moves out over the world).
+const DIM_ALPHA := 0.15
 
 var building_type := ""
 var valid := false
+var dimmed := false
 var _model: Node3D
 var _ring: MeshInstance3D
 var _mat := StandardMaterial3D.new()
@@ -52,10 +56,14 @@ func hide_ghost() -> void:
 	visible = false
 
 
-func update(at: Vector3, is_valid: bool) -> void:
+func update(at: Vector3, is_valid: bool, dim := false) -> void:
 	position = at
 	valid = is_valid
-	_mat.albedo_color = OK_COLOR if is_valid else BAD_COLOR
+	dimmed = dim
+	var c := OK_COLOR if is_valid else BAD_COLOR
+	if dim:
+		c.a = DIM_ALPHA
+	_mat.albedo_color = c
 
 
 func _apply_material(n: Node) -> void:
