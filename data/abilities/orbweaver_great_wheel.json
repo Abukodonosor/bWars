@@ -1,0 +1,40 @@
+{
+  "id": "orbweaver_great_wheel",
+  "name": "Great Wheel",
+  "description": "Ultimate (ranks at hero levels 6, 8, 10). Spins a huge orb web over the battlefield for 4 seconds: every pulse damages, slows and roots enemies inside.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "point",
+  "range": 8.0,
+  "radius": 5.0,
+  "cast_time": 0.5,
+  "channel_time": 4,
+  "channel_interval": 1,
+  "cooldown": 120,
+  "cooldown_per_level": -15,
+  "mana": 200,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 35,
+      "amount_per_level": 20,
+      "channel": true,
+      "affects": "enemy"
+    },
+    {
+      "type": "root",
+      "duration": 1.2,
+      "channel": true,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.5,
+      "duration": 6,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Locks a whole army in place."
+}

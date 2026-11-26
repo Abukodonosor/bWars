@@ -1,0 +1,25 @@
+{
+  "id": "tarantula_titan_hide",
+  "name": "Titan Hide",
+  "description": "Tarantula Titan: a hide like bark: +5 armor and +4 HP per second.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 5,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 4,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Passive: very tough."
+}

@@ -1,0 +1,26 @@
+{
+  "id": "orbweaver_web_of_fate",
+  "name": "Web of Fate",
+  "description": "Queen of the Wheel: a web of golden silk that stuns every enemy in an area.",
+  "kind": "target",
+  "target": "point",
+  "range": 8.0,
+  "radius": 3.5,
+  "cast_time": 0.4,
+  "cooldown": 40,
+  "mana": 130,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stun",
+      "duration": 1.75,
+      "affects": "enemy"
+    },
+    {
+      "type": "damage",
+      "amount": 100,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Mass stun."
+}
