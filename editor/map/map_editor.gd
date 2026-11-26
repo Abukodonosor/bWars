@@ -398,25 +398,36 @@ func _refresh_palette() -> void:
 					tip += "\nRespawns after %ds" % int(preset["respawn"])
 				add.call(preset["name"], Icons.get_icon("camp", 18, preset["color"]), {"list": "creep_camp_preset", "fields": preset}, tip)
 		"creeps":
-			# Neutral creeps by level; they join the camp you drop them in (owner is always neutral).
+			# Neutral creeps by threat class, then level; they join the camp you drop
+			# them in (owner is always neutral). Hazards are raid events, listed last.
 			var creeps: Array = []
 			for id: String in repo.ids("unit"):
 				var d: Dictionary = repo.get_data("unit", id)
 				if d.get("faction") == "neutral":
 					creeps.append(d)
+			var class_order := ["bug", "plant", "fungus", "swamp", "soil", "predator", "parasite", "hazard"]
+			var cls_of := func(d: Dictionary) -> String: return str(d.get("creep", {}).get("threat_class", "bug"))
 			creeps.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-				return [int(a.get("level", 1)), str(a["id"])] < [int(b.get("level", 1)), str(b["id"])])
+				return [class_order.find(cls_of.call(a)), int(a.get("level", 1)), str(a["id"])] \
+					< [class_order.find(cls_of.call(b)), int(b.get("level", 1)), str(b["id"])])
+			var class_colors := {"bug": ETheme.NEUTRAL_COLOR, "plant": Color("#6fcf5a"), "fungus": Color("#c9a0e0"),
+				"swamp": Color("#6f9a8a"), "soil": Color("#b08050"), "predator": Color("#e07040"), "parasite": Color("#d0d040"),
+				"hazard": Color("#ff4060")}
 			for d: Dictionary in creeps:
 				var c: Dictionary = d.get("creep", {})
 				var kinds := PackedStringArray()
 				for t in ["plant", "fungus", "swamp", "wood", "night_guard", "nature_guardian", "rooted"]:
 					if (d.get("tags", []) as Array).has(t):
 						kinds.append(t.replace("_", " "))
-				var tip := "%s%s\nLevel %s · %s · hp %s · %s%s\nBounty %s · XP %s" % [d["id"],
-					" (%s)" % ", ".join(kinds) if not kinds.is_empty() else "", d.get("level", "?"), c.get("size", "?"),
-					d.get("hp", "?"), d.get("attack", {}).get("kind", "melee"),
-					" · sleeps at %s" % d["sleeps_at"] if d.has("sleeps_at") else "", JSON.stringify(c.get("bounty", {})), d.get("xp", "?")]
-				add.call("%s (Lv %s)" % [d.get("name", d["id"]), d.get("level", "?")], Icons.get_icon("unit", 18, ETheme.NEUTRAL_COLOR),
+				var cls: String = cls_of.call(d)
+				var tip := "%s%s\n%s%s · threat %s/5\nLevel %s · %s · hp %s · %s%s\nBounty %s · XP %s\n%s\nCounter: %s" % [d["id"],
+					" (%s)" % ", ".join(kinds) if not kinds.is_empty() else "", cls.capitalize(), " · BOSS" if c.get("boss", false) else "",
+					c.get("threat_level", "?"), d.get("level", "?"), c.get("size", "?"),
+					d.get("hp", "?"), d.get("attack", {}).get("kind", "none"),
+					" · sleeps at %s" % d["sleeps_at"] if d.has("sleeps_at") else "", JSON.stringify(c.get("bounty", {})), d.get("xp", "?"),
+					c.get("tooltip", d.get("description", "")), c.get("counter", "-")]
+				add.call("[%s] %s (Lv %s)%s" % [cls, d.get("name", d["id"]), d.get("level", "?"), " ★" if c.get("boss", false) else ""],
+					Icons.get_icon("unit", 18, class_colors.get(cls, ETheme.NEUTRAL_COLOR)),
 					{"list": "units", "fields": {"unit": d["id"], "owner": -1, "facing": 270.0}}, tip)
 		"mercs":
 			for id: String in repo.ids("building"):
@@ -431,19 +442,22 @@ func _refresh_palette() -> void:
 					"%s\nHire: %s\nPlayers hire with a unit within %s" % [id, ", ".join(offers), d["mercenary"].get("hire_radius", 8.0)])
 		"structures":
 			# Obstacles first, then spawners, then caches; always neutral.
-			var groups := {"obstacle": [], "spawner": [], "cache": []}
+			var groups := {"obstacle": [], "raid_nest": [], "spawner": [], "cache": []}
 			for id: String in repo.ids("building"):
 				var d: Dictionary = repo.get_data("building", id)
 				if not d.has("destructible"):
 					continue
 				var dd: Dictionary = d["destructible"]
 				var g := "spawner" if dd.has("spawner") else ("obstacle" if dd.get("blocks_pathing", true) else "cache")
+				if (d.get("tags", []) as Array).has("raid_nest"):
+					g = "raid_nest"
 				groups[g].append(d)
-			var colors := {"obstacle": Color("#a08060"), "spawner": ETheme.ERROR, "cache": Color("#e0c050")}
-			for g: String in ["obstacle", "spawner", "cache"]:
+			var colors := {"obstacle": Color("#a08060"), "raid_nest": Color("#ff4060"), "spawner": ETheme.ERROR, "cache": Color("#e0c050")}
+			for g: String in ["raid_nest", "obstacle", "spawner", "cache"]:
 				for d: Dictionary in groups[g]:
 					var dd: Dictionary = d["destructible"]
-					var tip := "%s · %s\nhp %s · armor %s %s%s%s%s" % [d["id"], g, d.get("hp", "?"), d.get("armor", 0),
+					var tip := "%s · %s%s\nhp %s · armor %s %s%s%s%s" % [d["id"], g.replace("_", " "),
+						"\n%s\nCounter: %s" % [dd.get("tooltip", ""), dd.get("counter", "-")] if dd.has("tooltip") else "", d.get("hp", "?"), d.get("armor", 0),
 						d.get("armor_type", "structure"),
 						"\nSpawns %d %s every %ss (max %d)" % [dd["spawner"]["count"], dd["spawner"]["unit"], dd["spawner"]["interval"],
 							dd["spawner"]["max_alive"]] if dd.has("spawner") else "",
@@ -621,6 +635,14 @@ func _rebuild_inspector() -> void:
 			_number("Guard radius", sid, "guard_radius", 1, 40, 0.5)
 			_number("Leash radius", sid, "leash_radius", 1, 60, 0.5)
 			_number("Respawn", sid, "respawn", 0, 900, 10, false, " s")
+			var hunt := CheckBox.new()
+			hunt.text = "Hunts stragglers and workers"
+			hunt.button_pressed = bool(o.get("hunt", false))
+			hunt.toggled.connect(func(on: bool) -> void:
+				doc.edit("Set camp hunt", func() -> void: doc.set_field(sid, "hunt", true if on else null)))
+			_inspector.add_child(hunt)
+			if o.has("patrol"):
+				_inspector.add_child(W.dim_label("Roams a %d-waypoint patrol loop (edit in the map file or the generator)." % (o["patrol"] as Array).size()))
 			_number("Level", sid, "level", 1, 3, 1, true)
 			var members: PackedStringArray = []
 			for u in doc.map.units:
