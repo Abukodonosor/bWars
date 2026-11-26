@@ -11,6 +11,7 @@ const GAME_SCENE := "res://scenes/main.tscn"
 const EDITOR_SCENE := "res://editor/editor_main.tscn"
 const GameScript = preload("res://scripts/game.gd")
 const Settings = preload("res://scripts/settings.gd")
+const FogSettings = preload("res://scripts/fog/fog_settings.gd")
 
 ## Sides offered for each player: [label, --you/--ai value]. Species are
 ## read from data/factions/species so new ones show up without code.
@@ -30,6 +31,9 @@ var edge_check: CheckBox
 var edge_speed_slider: HSlider
 var edge_speed_label: Label
 var confine_check: CheckBox
+## Match setting "Fog of war": Normal / Explored only / Off (FogSettings.MODES).
+var fog_pick: OptionButton
+var fog_settings: RefCounted
 
 
 func _ready() -> void:
@@ -162,6 +166,7 @@ func _build() -> void:
 	ai_check.text = "AI opponent plays (off = practice against a passive base)"
 	ai_check.button_pressed = true
 	form.add_child(ai_check)
+	_build_fog_pick(form)
 
 	_build_options(form)
 
@@ -181,13 +186,38 @@ func _build() -> void:
 	help.text = ("Left-click / drag: select    Right-click: move, gather, attack, enter building    Shift: queue\n" +
 		"M move   S stop   H hold   A attack   G gather   B build   U mutate\n" +
 		"Scroll: screen edge, arrow keys, middle-drag, minimap (letters are hotkeys, never camera)\n" +
-		"Ctrl+1-9 set group, 1-9 recall    F1-F3 heroes    F12 help and glossary    Shift+Esc: back to this menu")
+		"Ctrl+1-9 set group, 1-9 recall    F1-F3 heroes    F7 fog of war on/off    F12 help and glossary    Shift+Esc: back to this menu")
 	col.add_child(help)
 	if maps.is_empty():
 		map_info.text = "No maps found in %s" % _repo_dir("maps")
 	else:
 		_update_info()
 	start_button.grab_focus.call_deferred()
+
+
+## Fog of war match setting, remembered in user://settings.cfg [fog].
+## In the match, F7 or the minimap's eye toggles the map reveal (vs AI and
+## sandbox).
+func _build_fog_pick(form: VBoxContainer) -> void:
+	fog_settings = FogSettings.load_fog()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	form.add_child(row)
+	var l := Label.new()
+	l.text = "Fog of war"
+	row.add_child(l)
+	fog_pick = OptionButton.new()
+	fog_pick.name = "FogPick"
+	for label in FogSettings.MODE_LABELS:
+		fog_pick.add_item(label)
+	fog_pick.selected = maxi(FogSettings.MODES.find(fog_settings.mode), 0)
+	fog_pick.tooltip_text = ("Normal: black until explored, grey once seen.\n" +
+		"Explored only: the whole map starts explored (no black), units still need sight.\n" +
+		"Off: no fog.\nIn the match, %s or the eye on the minimap toggles it." % FogSettings.TOGGLE_KEY_NAME)
+	fog_pick.item_selected.connect(func(i: int) -> void:
+		fog_settings.mode = FogSettings.MODES[i]
+		fog_settings.save())
+	row.add_child(fog_pick)
 
 
 ## Camera options, saved to user://settings.cfg on every change.
@@ -296,6 +326,8 @@ func match_args() -> PackedStringArray:
 		out.append("--sandbox")
 	if not ai_check.button_pressed:
 		out.append("--no-ai")
+	if fog_pick != null:
+		out.append("--fog=%s" % FogSettings.MODES[maxi(fog_pick.selected, 0)])
 	return out
 
 

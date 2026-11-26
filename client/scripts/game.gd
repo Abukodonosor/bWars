@@ -7,6 +7,8 @@
 ##   godot --path client res://scenes/main.tscn -- --map=<map.json> --you=<faction|species>
 ##         --ai=<faction|species> [--focus=x,y] [--sandbox] [--seed=N] [--no-ai] [--smartcast]
 ##         [--speed=slow|normal|fast|faster]  (default: user://settings.cfg, else faster)
+##         [--fog=normal|explored|off] (default: user://settings.cfg [fog] mode, else normal)
+##         [--no-reveal]  (official versus: the F7 / eye toggle may not reveal the map)
 ## A species id (red_ants, yellow_ants) picks its faction plus that species'
 ## buildings. Player 0 is you, player 1 the AI. The start menu
 ## (scenes/start_menu.tscn, the project's main scene) fills `launch_args`.
@@ -37,6 +39,9 @@ const ResourceInfo = preload("res://scripts/resource_info.gd")
 const HoverFeedback = preload("res://scripts/hover_feedback.gd")
 const TargetRings = preload("res://scripts/target_rings.gd")
 const IdleWorkers = preload("res://scripts/idle_workers.gd")
+const FogView = preload("res://scripts/fog/fog_view.gd")
+const FogSettings = preload("res://scripts/fog/fog_settings.gd")
+const FogButton = preload("res://scripts/fog/fog_button.gd")
 ## Seconds between "Worker idle" notices (they are a nudge, not a nag).
 const IDLE_NOTICE_GAP := 10.0
 const HoverInfo = preload("res://scripts/hover_info.gd")
@@ -86,7 +91,8 @@ var world: World
 var selection: Selection
 ## Parsed launch options; see the header.
 var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": false,
-	"seed": MATCH_SEED, "no-ai": false, "demo": false, "smartcast": false, "speed": ""}
+	"seed": MATCH_SEED, "no-ai": false, "demo": false, "smartcast": false, "speed": "",
+	"fog": "", "no-reveal": false}
 ## Game speed (GameSpeed.Speed) and the real seconds between sim ticks. The
 ## sim steps at a fixed rate from an accumulator, independent of frame rate.
 var game_speed: int = GameSpeed.DEFAULT
@@ -162,6 +168,9 @@ var order_lines: MeshInstance3D
 var combat_fx: Node3D
 ## Ability targeting, floating text and egg visuals (ability_input.gd).
 var ability_input: AbilityInput
+## Fog of war (client/scripts/fog/): mask, ghosts, vision ring, eye button.
+var fog: FogView
+var fog_button: FogButton
 ## Local player's match stats for the end screen.
 var stats := {"killed": 0, "lost": 0, "razed": 0}
 
@@ -184,6 +193,7 @@ func _ready() -> void:
 	selection.changed.connect(_on_selection_changed)
 	views.world = world
 	views.local_player = LOCAL_PLAYER
+	_setup_fog()
 	ghost = PlacementGhost.new()
 	add_child(ghost)
 	order_lines = OrderLines.new()
@@ -223,6 +233,7 @@ func _ready() -> void:
 	camera_rig.focus(start_focus)
 	if map != null:
 		hud.minimap.terrain = ImageTexture.create_from_image(MinimapTerrain.terrain_image(map))
+	_setup_fog_button()
 	hud.command_card.species = species[LOCAL_PLAYER]
 	hud.action_pressed.connect(_on_card_action)
 	hud.command_card.denied.connect(hud.show_error)
@@ -398,6 +409,9 @@ func _process(delta: float) -> void:
 		_update_drag_rect(get_viewport().get_mouse_position())
 	views.sync(_accumulator / tick_seconds, selection.ids)
 	target_rings.show_attack_targets(selection.ids)
+	fog.update_ring(selection.primary_id(), views.interpolated_position(selection.primary_id()), delta)
+	if fog_button != null:
+		fog_button.refresh(fog.button_state())
 	_idle_check -= delta
 	if _idle_check <= 0.0:
 		_idle_check = 0.25
@@ -486,6 +500,8 @@ func _step_sim() -> void:
 		ai.think()
 	world.step()
 	combat_fx.on_events(world.events)
+	for note in fog.on_events(world.events, func(at: Vector3) -> void: hud.minimap.ping(at, Color("ff4a3a"))):
+		hud.show_message(note, 3.0)
 	for note in ability_input.on_events(world.events):
 		hud.show_message(note, 4.0)
 	for ev in world.events:
@@ -657,6 +673,9 @@ func _handle_key(k: InputEventKey) -> bool:
 			Time.get_ticks_msec() / 1000.0 - _last_group_time < GROUP_DOUBLE_TAP)
 		_last_group_key = tag
 		_last_group_time = Time.get_ticks_msec() / 1000.0
+		return true
+	if code == FogSettings.TOGGLE_KEY:
+		toggle_fog()
 		return true
 	if selection.is_commandable() and hud.ability_bar.handle_hotkey(k.keycode, k.ctrl_pressed):
 		return true
@@ -1089,6 +1108,52 @@ func _on_node_depleted(id: int) -> void:
 	hud.minimap.ping(at, Color("5cb8ff") if kind == "minerals" else Color("74d64e"))
 
 
+# --- Fog of war ---
+
+## Applies the match fog settings to the sim (match setup, before tick 0)
+## and builds the client side. Mode: --fog, else the saved start-screen
+## choice. Reveal is allowed vs bot and in the sandbox (every match the
+## client starts today), not with --no-reveal (official versus).
+func _setup_fog() -> void:
+	var fs := FogSettings.load_fog()
+	var mode: String = str(opts["fog"]) if FogSettings.MODES.has(str(opts["fog"])) else fs.mode
+	var allow := not bool(opts["no-reveal"])
+	if map == null:
+		# The demo base spans -MAP_HALF..MAP_HALF: one vision cell per 2 units.
+		var cells := int(MAP_HALF)
+		world.vision.set_grid(cells, cells, 2 * Fixed.SCALE, PackedInt32Array(),
+			Vector2i(Fixed.from_float(-MAP_HALF), Fixed.from_float(-MAP_HALF)))
+	world.configure_fog({"mode": mode, "allow_reveal": allow, "reveal_map": allow and fs.reveal})
+	fog = FogView.new()
+	fog.name = "FogOfWar"
+	fog.issue = func(c: Command) -> void: world.issue(c)
+	add_child(fog)
+	fog.setup(world, LOCAL_PLAYER, allow, fs)
+	views.shows = fog.shows
+
+
+## The eye button sits in the minimap frame's button column when the HUD has
+## one (%MinimapButtons), else over the minimap's top-right corner.
+func _setup_fog_button() -> void:
+	hud.minimap.fog = fog
+	fog_button = FogButton.new()
+	fog_button.toggled_fog.connect(toggle_fog)
+	var column := hud.get_node_or_null("%MinimapButtons")
+	if column != null:
+		column.add_child(fog_button)
+	else:
+		hud.minimap.add_child(fog_button)
+		fog_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 4)
+	fog_button.refresh(fog.button_state())
+
+
+## F7 or the eye button: fog on/off in vs bot and sandbox (instant on screen,
+## the sim follows next tick via Command.set_fog), else the vision ring.
+func toggle_fog() -> void:
+	hud.show_message(fog.toggle(), 2.0)
+	fog_button.refresh(fog.button_state())
+
+
 func _back_to_menu() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hover.reset_cursor()
@@ -1190,7 +1255,7 @@ func _entity_at_world(p: Vector2, slack: float) -> Entity:
 	var best: Entity = null
 	var best_score := INF
 	for e in world.entities():
-		if e.hidden:
+		if e.hidden or views.is_fogged(e.id):
 			continue
 		var pos: Vector3 = views.interpolated_position(e.id) if views.interpolated_position(e.id) != null \
 			else EntityViews.to_3d(e.position)
