@@ -13,8 +13,8 @@
 ##       [seeds=1,2,3] [ticks=12000] [maps=twin_hollows] [factions=ants,spiders] \
 ##       [replay=1] [out=/path/report.md]
 ## Exits 1 on any hard violation, desync or replay mismatch; prints findings.
-## AI: editor/playtest/skirmish_ai.gd (gathers, mutates, attack-moves). Swap
-## in the combat bot (feat/combat-bot) behind make_ai() when it lands.
+## AI: the combat bot (sim/ai/bot.gd, docs/BOT.md) on both sides;
+## difficulty=<name> picks its level (default: the bot's own default).
 extends SceneTree
 
 const DataLoader = preload("res://sim/data_loader.gd")
@@ -27,13 +27,13 @@ const MapSetup = preload("res://sim/map_setup.gd")
 const Invariants = preload("sim_invariants.gd")
 const Paths = preload("res://editor/core/paths.gd")
 const Playtest = preload("res://editor/playtest/playtest.gd")
-const SkirmishAI = preload("res://editor/playtest/skirmish_ai.gd")
+const Bot = preload("res://sim/ai/bot.gd")
 
 const HASH_EVERY := 200
 ## A tick slower than this is reported (budget: 50 ms is one frame at 20 Hz).
 const SLOW_TICK_US := 50_000
 
-var opts := {"seeds": "1,2,3", "ticks": "12000", "maps": "", "factions": "", "replay": "1", "out": ""}
+var opts := {"seeds": "1,2,3", "ticks": "12000", "maps": "", "factions": "", "replay": "1", "out": "", "difficulty": ""}
 var data: GameData
 var faction_starts: Dictionary
 
@@ -132,7 +132,10 @@ func _setup(map: MapData, f0: String, f1: String, seed_value: int) -> World:
 
 func make_ai(w: World, map: MapData, player: int):
 	var enemy := Playtest.start_of(map, 1 - player)
-	return SkirmishAI.new(w, player, Vector2i(Fixed.from_float(enemy.x), Fixed.from_float(enemy.y)))
+	var bot_opts := {"enemy_start": Vector2i(Fixed.from_float(enemy.x), Fixed.from_float(enemy.y))}
+	if not str(opts["difficulty"]).is_empty():
+		bot_opts["difficulty"] = str(opts["difficulty"])
+	return Bot.new(w, player, bot_opts)
 
 
 ## Plays one match with both AIs; returns its hashes and command log too.
@@ -191,9 +194,11 @@ func _replay(map: MapData, f0: String, f1: String, seed_value: int, cmds: Array,
 
 static func _copy(c: Command) -> Command:
 	var n := Command.new()
-	for p in ["type", "tick", "player", "target_pos", "target_id", "mutation_id", "type_id", "ability_id", "queued", "keep_pace"]:
+	for p in ["type", "tick", "player", "target_pos", "target_id", "mutation_id", "aspect", "type_id", "ability_id",
+			"queued", "keep_pace"]:
 		n.set(p, c.get(p))
 	n.unit_ids = c.unit_ids.duplicate()
+	n.rally = c.rally.duplicate(true)
 	return n
 
 

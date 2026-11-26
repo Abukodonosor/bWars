@@ -114,6 +114,18 @@ func test_group_move_off_map_keeps_every_slot_on_the_map() -> void:
 		check(BOUNDS.has_point(w.get_entity(id).target_pos), "formation slot of %d on the map (%s)" % [id, w.get_entity(id).target_pos])
 
 
+func test_bad_and_off_map_rally_points() -> void:
+	var w := _world(1)
+	var hive := H.first_id(w, 0, "ant_hive")
+	var pts: Array[Dictionary] = [{"pos": "nowhere"}, {"pos": Vector2i(-2147483648, 2147483647)}]
+	w.issue(Command.set_rally(0, 0, [hive] as Array[int], pts))
+	w.step()
+	check(_rejections(w).has("bad rally point"), "a non-point rally is rejected: %s" % [_rejections(w)])
+	var q: Array = w.get_entity(hive).rally_queue
+	check(q.size() == 1 and BOUNDS.has_point(q[0].target_pos), "the off-map rally is clamped onto the map (%s)" % [
+		q.map(func(o) -> Vector2i: return o.target_pos)])
+
+
 # --- Seeded fuzz ---
 
 func test_fuzz_commands_keep_invariants_and_determinism() -> void:
@@ -183,7 +195,7 @@ func _random_command(w: World, rng: RandomNumberGenerator):
 	var ids := _random_ids(w, rng)
 	var shift := rng.randf() < 0.3
 	var c
-	match rng.randi_range(0, 22):
+	match rng.randi_range(0, 25):
 		0: c = Command.move(tick, player, ids, _random_pos(rng), shift, rng.randf() < 0.5)
 		1: c = Command.attack_move(tick, player, ids, _random_pos(rng), shift)
 		2: c = Command.attack(tick, player, ids, _random_id(w, rng), shift)
@@ -206,6 +218,18 @@ func _random_command(w: World, rng: RandomNumberGenerator):
 		19: c = Command.stop(tick, player, ids)
 		20: c = Command.hold(tick, player, ids, shift)
 		21: c = Command.mutate(tick, player, _random_id(w, rng), _random_id(w, rng), _pick(rng, MUTATIONS), shift)
+		22:
+			var pts: Array[Dictionary] = []
+			for i in rng.randi_range(0, 20):
+				var pt := {"kind": ["move", "gather", "follow", "attack_move", "bogus", 7][rng.randi_range(0, 5)]}
+				if rng.randf() < 0.8:
+					pt["pos"] = _random_pos(rng) if rng.randf() < 0.8 else "x"
+				if rng.randf() < 0.5:
+					pt["target_id"] = _random_id(w, rng)
+				pts.append(pt)
+			c = Command.set_rally(tick, player, ids, pts, shift)
+		23: c = Command.clear_rally(tick, player, ids)
+		24: c = Command.cancel_mutation(tick, player, ids)
 		_:
 			c = Command.stop(tick, player, ids)
 			c.set("type", rng.randi_range(-5, 60))
