@@ -1,0 +1,25 @@
+{
+  "id": "chemist_neutralizing_spray",
+  "name": "Neutralizing Spray",
+  "description": "A buffered spray that washes acid and venom off her nestmates and closes wounds.",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 3.0,
+  "cast_time": 0.3,
+  "cooldown": 25,
+  "mana": 90,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 120
+    },
+    {
+      "type": "hot",
+      "hps": 8,
+      "duration": 4
+    }
+  ],
+  "tooltip": "Allies within {radius} heal {heal} and then {effects[hot].hps} HP per second for {duration}s."
+}

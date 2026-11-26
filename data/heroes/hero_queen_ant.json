@@ -3,6 +3,10 @@
   "name": "Queen Ant",
   "description": "Queen Ant: mother and war leader of the colony. Lays eggs that hatch into fighters, heals with royal jelly and rallies the swarm.",
   "faction": "ants",
+  "affinity": {
+    "element": "earth",
+    "time": "diurnal"
+  },
   "cost": {
     "food": 150,
     "minerals": 300
@@ -134,6 +138,11 @@
     "time_per_level": 5
   },
   "unlocks": [
+    {
+      "level": 1,
+      "kind": "ability",
+      "ability": "affinity_earth"
+    },
     {
       "level": 2,
       "kind": "revive",

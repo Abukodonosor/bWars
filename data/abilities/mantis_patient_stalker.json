@@ -1,0 +1,18 @@
+{
+  "id": "mantis_patient_stalker",
+  "name": "Patient Stalker",
+  "description": "Hours of stillness make every strike count.",
+  "kind": "aura",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.12,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Passive: +{effects[stat_mod:damage].mul|pct} damage."
+}

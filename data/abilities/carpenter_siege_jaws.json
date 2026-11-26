@@ -1,0 +1,29 @@
+{
+  "id": "carpenter_siege_jaws",
+  "name": "Siege Jaws",
+  "description": "Wall-breaker: he braces and grinds, his chitin-cracking bites tearing through shells and walls alike.",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 18,
+  "mana": 60,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.2,
+      "mul_per_level": 0.08,
+      "duration": 8,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.15,
+      "mul_per_level": 0.05,
+      "duration": 8,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "For {duration}s: +{effects[stat_mod:damage].mul|pct} damage and +{effects[stat_mod:attack_speed].mul|pct} attack speed. His jaws crack buildings and armored bugs."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "symbiote_mind_spores",
+  "name": "Mind Spores",
+  "description": "Cordyceps-like spores seize the nerves of everything in an area.",
+  "kind": "target",
+  "target": "point",
+  "range": 7.0,
+  "radius": 3.0,
+  "cast_time": 0.4,
+  "cooldown": 45,
+  "mana": 140,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stun",
+      "duration": 1.5
+    }
+  ],
+  "tooltip": "Enemies within {radius} are stunned for {stun}s."
+}

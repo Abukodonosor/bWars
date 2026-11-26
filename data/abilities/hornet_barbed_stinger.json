@@ -1,0 +1,18 @@
+{
+  "id": "hornet_barbed_stinger",
+  "name": "Barbed Stinger",
+  "description": "A barbed stinger that tears on the way out.",
+  "kind": "aura",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.1,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Passive: +{effects[stat_mod:damage].mul|pct} damage."
+}

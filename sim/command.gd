@@ -3,7 +3,7 @@
 extends RefCounted
 
 enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL, ATTACK, HOLD,
-	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD, PICKUP, SET_FOG }
+	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD, PICKUP, SET_FOG, HIRE }
 
 var type: Type
 ## Tick on which the command takes effect. Lockstep schedules commands a few
@@ -169,6 +169,14 @@ static func autocast(at_tick: int, by_player: int, ids: Array[int], ability: Str
 static func revive(at_tick: int, by_player: int, altar_id: int, hero_type: String):
 	var c = _make(Type.REVIVE, at_tick, by_player, [] as Array[int], false)
 	c.target_id = altar_id
+	c.type_id = hero_type
+	return c
+
+
+## Hire mercenary `hero_type` at neutral tavern `tavern_id` (instant, pays now).
+static func hire(at_tick: int, by_player: int, tavern_id: int, hero_type: String):
+	var c = _make(Type.HIRE, at_tick, by_player, [] as Array[int], false)
+	c.target_id = tavern_id
 	c.type_id = hero_type
 	return c
 

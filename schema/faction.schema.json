@@ -37,6 +37,11 @@
       }
     },
     "heroes": { "$ref": "common.schema.json#/$defs/id_list" },
+    "hero_tiers": {
+      "description": "Tech tier needed for each hero slot: entry k is the highest finished building tier the player must own to start a (k+1)-th hero. Default [1, 2, 3].",
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/tier" }
+    },
     "max_heroes": {
       "description": "Heroes a player may own at once (alive, dead or in training). Sim default 1.",
       "$ref": "common.schema.json#/$defs/positive_int"

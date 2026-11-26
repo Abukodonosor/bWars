@@ -1,0 +1,29 @@
+{
+  "id": "chemist_acid_volley",
+  "name": "Acid Volley",
+  "description": "Arches her gaster and fires a volley of formic acid over an area.",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 2.2,
+  "cast_time": 0.4,
+  "cooldown": 9,
+  "mana": 85,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 70,
+      "amount_per_level": 40
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -1,
+      "add_per_level": -0.5,
+      "duration": 6,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Enemies within {radius} take {damage} damage and lose {effects[stat_mod:armor].add|abs} armor for {duration}s."
+}

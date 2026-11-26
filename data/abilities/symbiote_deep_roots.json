@@ -1,0 +1,24 @@
+{
+  "id": "symbiote_deep_roots",
+  "name": "Deep Roots",
+  "description": "Her mycelium anchors and feeds her.",
+  "kind": "aura",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 4,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 2,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Passive: +{effects[stat_mod:hp_regen].add} HP per second and +{effects[stat_mod:armor].add} armor."
+}

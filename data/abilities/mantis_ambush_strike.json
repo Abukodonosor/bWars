@@ -1,0 +1,31 @@
+{
+  "id": "mantis_ambush_strike",
+  "name": "Ambush Strike",
+  "description": "Leaps from cover onto the prey and pins it with both forelegs.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 6.0,
+  "cast_time": 0.1,
+  "cooldown": 12,
+  "mana": 80,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "dash"
+    },
+    {
+      "type": "damage",
+      "amount": 80,
+      "amount_per_level": 40
+    },
+    {
+      "type": "stun",
+      "duration": 0.5,
+      "duration_per_level": 0.15
+    }
+  ],
+  "tooltip": "Leaps to an enemy within {range}: {damage} damage and a {stun}s stun."
+}

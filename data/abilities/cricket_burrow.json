@@ -1,0 +1,24 @@
+{
+  "id": "cricket_burrow",
+  "name": "Burrow",
+  "description": "Shovels into the soil in a heartbeat and seals the hole.",
+  "kind": "target",
+  "target": "self",
+  "toggle": true,
+  "cooldown": 4,
+  "mana": 25,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "burrow"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 3,
+      "add_per_level": 2,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Toggle: burrows (untargetable, cannot attack) and regenerates {effects[stat_mod:hp_regen].add} HP per second underground."
+}

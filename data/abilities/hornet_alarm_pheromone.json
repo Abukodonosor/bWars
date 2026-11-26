@@ -1,0 +1,21 @@
+{
+  "id": "hornet_alarm_pheromone",
+  "name": "Alarm Pheromone",
+  "description": "It sprays alarm scent; every nearby ally turns furious.",
+  "kind": "target",
+  "target": "self",
+  "radius": 7.0,
+  "cooldown": 40,
+  "mana": 70,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.2,
+      "duration": 6,
+      "affects": "ally"
+    }
+  ],
+  "tooltip": "Allies within {radius} attack {effects[stat_mod:attack_speed].mul|pct} faster for {duration}s."
+}

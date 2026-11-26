@@ -18,7 +18,9 @@
     "speedup": 35
   },
   "produces": [
-    "hero_matriarch_spider"
+    "hero_matriarch_spider",
+    "hero_mantis_assassin",
+    "hero_mole_cricket_digger"
   ],
   "mutates": [],
   "requires": [
@@ -34,6 +36,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Matriarch Shrine: standing stones leaning in like legs around an altar web.",
-  "tooltip": "Summons the Matriarch Spider hero, and revives her when she falls. Build it early so she can level. One hero per army."
+  "description": "Summons and revives the Silk Court's heroes: the Matriarch, the allied Praying Mantis and the Mole Cricket Digger.",
+  "tooltip": "Build early so the hero can level."
 }

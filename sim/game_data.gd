@@ -148,6 +148,14 @@ class BuildingDef:
 	var sight: int = 0
 	var detection: int = 0
 
+	## Mercenary tavern: hire radius (fixed-point, 0 = not a tavern) and how
+	## many mercenaries one player may hire here per game.
+	var tavern_radius: int = 0
+	var tavern_hires: int = 1
+
+	func is_tavern() -> bool:
+		return tavern_radius > 0
+
 	func is_tunnel() -> bool:
 		return tunnel_travel_ticks > 0
 	## Solid footprint: half width/height, fixed-point. radius is the larger
@@ -296,6 +304,14 @@ class AbilityDef:
 class HeroDef:
 	var id: String
 	var faction: String
+	## Hired at a neutral tavern by any faction (data "mercenary").
+	var mercenary := false
+	## An allied bug of another kin serving the faction (data "allied", text only).
+	var allied := false
+	## Element (fire / water / earth / metal) and time (diurnal / nocturnal),
+	## from data "affinity"; "" when absent.
+	var element: String = ""
+	var time_affinity: String = ""
 	## 3 regular abilities then the ultimate.
 	var abilities: Array[String] = []
 	var aura: String = ""
@@ -407,6 +423,8 @@ class FactionDef:
 	var start_units: Array[Dictionary] = []
 	## Heroes a player of this faction may own at once (alive or dead).
 	var max_heroes: int = 1
+	## Building tier needed for each hero slot (index = heroes already owned).
+	var hero_tiers: Array[int] = [1, 2, 3]
 
 
 const ATTACK_MELEE := 0

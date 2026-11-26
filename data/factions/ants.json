@@ -23,6 +23,14 @@
     ]
   },
   "heroes": [
-    "hero_queen_ant"
+    "hero_queen_ant",
+    "hero_carpenter_warlord",
+    "hero_wood_ant_chemist"
+  ],
+  "max_heroes": 3,
+  "hero_tiers": [
+    1,
+    2,
+    3
   ]
 }

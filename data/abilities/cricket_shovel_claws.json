@@ -1,0 +1,26 @@
+{
+  "id": "cricket_shovel_claws",
+  "name": "Shovel Claws",
+  "description": "Each swipe of the digging forelegs tears and drags at the target.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 6,
+      "amount_per_level": 4,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.85,
+      "duration": 2,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Passive: hits deal {damage} extra damage and slow by {slow} for {duration}s."
+}

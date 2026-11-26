@@ -18,7 +18,9 @@
     "speedup": 35
   },
   "produces": [
-    "hero_queen_ant"
+    "hero_queen_ant",
+    "hero_carpenter_warlord",
+    "hero_wood_ant_chemist"
   ],
   "mutates": [],
   "requires": [
@@ -34,6 +36,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Royal Altar: a terrace of wax where the colony crowns its Queen.",
-  "tooltip": "Summons the Queen Ant hero, and revives her when she falls. Build it early: a hero grows stronger the longer she fights. One hero per army."
+  "description": "Summons and revives the Colony's heroes: the Queen Mother, the Carpenter Warlord and the Wood Ant Chemist.",
+  "tooltip": "Build early: a hero gains levels the longer she fights."
 }

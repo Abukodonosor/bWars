@@ -1,0 +1,20 @@
+{
+  "id": "stag_great_cleave",
+  "name": "Great Cleave",
+  "description": "His mandible sweeps hit everything around the target.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "radius": 1.6,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 10,
+      "amount_per_level": 7,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Passive: hits also deal {damage} damage to enemies within {radius} of the target."
+}

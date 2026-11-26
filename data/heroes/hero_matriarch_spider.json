@@ -3,6 +3,10 @@
   "name": "Matriarch Spider",
   "description": "Matriarch Spider: an old hunting spider who rules the Silk Court. Snares, poisons and ambushes from range.",
   "faction": "spiders",
+  "affinity": {
+    "element": "water",
+    "time": "nocturnal"
+  },
   "cost": {
     "food": 150,
     "minerals": 300
@@ -142,6 +146,11 @@
     "time_per_level": 5
   },
   "unlocks": [
+    {
+      "level": 1,
+      "kind": "ability",
+      "ability": "affinity_water"
+    },
     {
       "level": 2,
       "kind": "aura_radius",

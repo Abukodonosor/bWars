@@ -1,0 +1,28 @@
+{
+  "id": "stag_challenge",
+  "name": "Royal Challenge",
+  "description": "He marks a rival for the duel; every follower knows where to strike.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 6.0,
+  "cooldown": 30,
+  "mana": 60,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -4,
+      "duration": 8,
+      "affects": "enemy"
+    },
+    {
+      "type": "reveal",
+      "duration": 8
+    }
+  ],
+  "tooltip": "An enemy within {range} loses {effects[stat_mod:armor].add|abs} armor and is revealed for {duration}s."
+}

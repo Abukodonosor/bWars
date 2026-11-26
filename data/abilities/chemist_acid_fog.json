@@ -1,0 +1,29 @@
+{
+  "id": "chemist_acid_fog",
+  "name": "Acid Fog",
+  "description": "Mists formic acid into a choking cloud: area denial for anything that stays inside.",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 3.0,
+  "cast_time": 0.3,
+  "cooldown": 16,
+  "mana": 100,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 12,
+      "dps_per_level": 6,
+      "duration": 6
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.75,
+      "duration": 6,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Enemies within {radius} burn for {dps} damage per second and are slowed by {slow} for {duration}s."
+}

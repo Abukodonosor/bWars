@@ -1,0 +1,23 @@
+{
+  "id": "stag_ground_slam",
+  "name": "Ground Slam",
+  "description": "Drives his mandibles into the earth.",
+  "kind": "target",
+  "target": "self",
+  "radius": 4.0,
+  "cast_time": 0.3,
+  "cooldown": 40,
+  "mana": 100,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 120
+    },
+    {
+      "type": "stun",
+      "duration": 1.0
+    }
+  ],
+  "tooltip": "Enemies within {radius} take {damage} damage and are stunned for {stun}s."
+}

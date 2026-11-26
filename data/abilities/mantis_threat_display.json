@@ -1,0 +1,26 @@
+{
+  "id": "mantis_threat_display",
+  "name": "Threat Display",
+  "description": "She rears up and flashes her painted forelegs; nearby enemies falter.",
+  "kind": "target",
+  "target": "self",
+  "radius": 4.0,
+  "cast_time": 0.2,
+  "cooldown": 45,
+  "mana": 100,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stun",
+      "duration": 0.8
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 0.7,
+      "duration": 5,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Enemies within {radius} are stunned for {stun}s and deal {effects[stat_mod:damage].mul|pct} less damage for {duration}s."
+}

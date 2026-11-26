@@ -1,0 +1,23 @@
+{
+  "id": "carpenter_wood_bore",
+  "name": "Wood-Bore",
+  "description": "Bores into the ground or the nearest log and seals the gallery behind him.",
+  "kind": "target",
+  "target": "self",
+  "toggle": true,
+  "cooldown": 4,
+  "mana": 25,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "burrow"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 4,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Toggle: burrows (untargetable, cannot attack) and regenerates {effects[stat_mod:hp_regen].add} HP per second while hidden."
+}

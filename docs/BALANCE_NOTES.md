@@ -443,6 +443,31 @@ Dusk and dawn use the midpoint, so ant fighters are at 0% at twilight.
 - **Balance tooling** (`sim/balance.gd` duels and `test_balance.gd`) runs with the clock off by default,
   so the efficiency limits measure base stats. Pass `"day"` or `"night"` to compare.
 
+## Heroes: roster v1 (Agent W)
+
+Eleven heroes (3 Colony, 3 Silk Court, 2 Centipede pending their faction, 3 mercenaries). Full tables in
+docs/HEROES.md (Roster reference). Desk numbers, not yet measured: the user stopped every test and balance run
+while this branch was made, so the duel matrix (`sim/tests/hero_matrix.gd`, band 35-65%) has **not** been run.
+
+Budgets used, so every hero sits near the Queen and the Matriarch:
+- **Level 1 body**: 500-725 HP (STR heroes high, INT and AGI low), 22-29 damage, 3.6-6.3 armor. Level 10 apex:
+  1000-1750 HP, 47-70 damage, at most about 14 base armor (agility growth was cut from ~3 to ~2.2 per level and
+  the apex agility bonus to 6 so agility heroes still die to focus fire).
+- **Single-target nuke**: 50-80 damage at rank 1, +30-40 per rank (WC3 Storm Bolt scale), 7-12 s cooldown.
+  Area nukes the same per target with a 2.2-2.5 radius.
+- **Disables on heroes**: stun 0.5-1.0 s at rank 1, +0.15-0.25 per rank; channeled holds (Titan's Grip,
+  Thousand Cuts) 2.2-2.6 s but they lock the caster too.
+- **Ultimates**: 90-150 s cooldown, -10 to -15 s per rank; burst ultimates 220/330/440 (Guillotine) and
+  damage-over-time ultimates 270/390/510 (Death Sting) stay below a level 6 hero's HP, so a kill needs a follow-up.
+- **Auras**: +1 armor / +8-10% damage or attack speed / +1-1.5 HP per second at rank 1, like the Queen's.
+- **Mercenaries** cost 200 food, 350 minerals (Queen 150/300) and revive at 50% (Queen 40%), paying for instant
+  hire and for being any faction's answer.
+- **Hero count**: the second and third heroes need tier 2 and tier 3 buildings and split XP three ways, so
+  three heroes is a late-game commitment, not a rush.
+
+Watch when the matrix runs: healers (Symbiote Mother, Firefly Sage) in pure duels, the Mantis burst at level 10,
+and the Hornet, which flies low and so takes melee hits today.
+
 ## Open questions
 - Hard supply maximum (WC3 100, SC2 200) is a sim/match setting, not data. 100 is my suggestion.
 - A third resource per faction (Silk for spiders, Nectar for bees) is out of v0 scope.

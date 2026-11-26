@@ -1,0 +1,26 @@
+{
+  "id": "mantis_predator_sense",
+  "name": "Predator Sense",
+  "description": "Her huge compound eyes read the whole clearing.",
+  "kind": "target",
+  "target": "point",
+  "range": 10.0,
+  "radius": 6.0,
+  "cooldown": 40,
+  "mana": 60,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "reveal",
+      "duration": 10
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -2,
+      "duration": 8,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Reveals enemies within {radius} of the point for {effects[reveal].duration}s; they lose {effects[stat_mod:armor].add|abs} armor for {effects[stat_mod:armor].duration}s."
+}

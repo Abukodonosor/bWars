@@ -168,7 +168,9 @@
   ],
   "buildings": [
     {"id": 76, "building": "neutral_burrow_entrance", "owner": -1, "x": 44.0, "y": 104.0, "tunnel_id": 1, "linked_to": 77},
-    {"id": 77, "building": "neutral_burrow_entrance", "owner": -1, "x": 104.0, "y": 44.0, "tunnel_id": 1, "linked_to": 76}
+    {"id": 77, "building": "neutral_burrow_entrance", "owner": -1, "x": 104.0, "y": 44.0, "tunnel_id": 1, "linked_to": 76},
+    {"id": 79, "building": "neutral_tavern", "owner": -1, "x": 50.0, "y": 58.0},
+    {"id": 80, "building": "neutral_tavern", "owner": -1, "x": 76.0, "y": 68.0}
   ],
   "units": [
     {"id": 14, "unit": "spider_widow", "owner": -1, "x": 109.2, "y": 46.0, "facing": 0.0, "camp": 13},

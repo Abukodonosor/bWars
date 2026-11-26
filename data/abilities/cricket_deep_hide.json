@@ -1,0 +1,18 @@
+{
+  "id": "cricket_deep_hide",
+  "name": "Deep Hide",
+  "description": "Packed soil and a thicker pronotum.",
+  "kind": "aura",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 3,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Passive: +{effects[stat_mod:armor].add} armor."
+}

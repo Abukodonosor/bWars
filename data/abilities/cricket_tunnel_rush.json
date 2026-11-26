@@ -1,0 +1,29 @@
+{
+  "id": "cricket_tunnel_rush",
+  "name": "Tunnel Rush",
+  "description": "Dives into the soil and surfaces under the target.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy",
+    "ground"
+  ],
+  "range": 8.0,
+  "cooldown": 20,
+  "mana": 70,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dash"
+    },
+    {
+      "type": "damage",
+      "amount": 60
+    },
+    {
+      "type": "stun",
+      "duration": 0.6
+    }
+  ],
+  "tooltip": "Rushes to an enemy within {range}: {damage} damage and a {stun}s stun."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "chemist_formic_miasma",
+  "name": "Formic Miasma",
+  "description": "A sour haze of formic acid hangs around her and softens enemy shells.",
+  "kind": "aura",
+  "radius": 5.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -1,
+      "add_per_level": -0.5,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Aura: enemies within {radius} lose {effects[stat_mod:armor].add|abs} armor."
+}

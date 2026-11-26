@@ -1,0 +1,32 @@
+{
+  "id": "cricket_undermine",
+  "name": "Undermine",
+  "description": "Tunnels beneath the spot and heaves the ground up from below.",
+  "kind": "target",
+  "target": "point",
+  "range": 5.0,
+  "radius": 2.3,
+  "cast_time": 0.4,
+  "cooldown": 10,
+  "mana": 80,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 65,
+      "amount_per_level": 40
+    },
+    {
+      "type": "knockback",
+      "distance": 1.5
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.7,
+      "duration": 2,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Enemies within {radius} take {damage} damage, are thrown {knockback} and slowed by {slow} for {duration}s."
+}

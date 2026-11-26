@@ -1,0 +1,192 @@
+{
+  "id": "hero_house_centipede_bladedancer",
+  "name": "House Centipede Blade-dancer",
+  "description": "A Scutigera house centipede: fifteen pairs of long legs and the fastest strike in the Swarm. Dances in, cuts, and is gone.",
+  "faction": "centipedes",
+  "pending_faction": true,
+  "affinity": {
+    "element": "water",
+    "time": "nocturnal"
+  },
+  "cost": {
+    "food": 150,
+    "minerals": 300
+  },
+  "build_time": 55,
+  "supply": 4,
+  "max_level": 10,
+  "base_stats": {
+    "hp": 100,
+    "mana": 0,
+    "armor": 0,
+    "armor_type": "hero",
+    "speed": 3.6,
+    "sight": 9.0,
+    "attack": {
+      "kind": "melee",
+      "dmg": 1,
+      "range": 1.1,
+      "cooldown": 1.2,
+      "windup": 0.25,
+      "can_target_ground": true,
+      "can_target_air": false,
+      "damage_type": "pierce"
+    },
+    "mana_regen": 0.25,
+    "hp_regen": 0.5
+  },
+  "per_level": {
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "agi",
+    "str": {
+      "base": 16,
+      "per_level": 2.0
+    },
+    "agi": {
+      "base": 21,
+      "per_level": 2.3
+    },
+    "int": {
+      "base": 14,
+      "per_level": 1.4
+    }
+  },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_house_centipede_bladedancer_hybrid",
+      "name": "Long-legged Dancer",
+      "description": "Her legs lengthen into blades and her fangs drip venom.",
+      "speed_bonus": 0.3,
+      "attributes": {
+        "str": 2,
+        "agi": 6
+      },
+      "abilities": [
+        "bladedancer_venom_edge"
+      ]
+    },
+    {
+      "level": 10,
+      "id": "hero_house_centipede_bladedancer_apex",
+      "name": "Thousand-leg Tempest",
+      "description": "The apex Blade-dancer: a whirl of legs that throws back everything near her.",
+      "speed_bonus": 0.4,
+      "attributes": {
+        "str": 6,
+        "agi": 6,
+        "int": 2
+      },
+      "abilities": [
+        "bladedancer_tempest"
+      ]
+    }
+  ],
+  "abilities": [
+    "bladedancer_flicker_strike",
+    "bladedancer_leg_whirl",
+    "bladedancer_shed_leg",
+    "bladedancer_thousand_cuts"
+  ],
+  "aura": "bladedancer_many_legs",
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "xp": {
+    "table": [
+      200,
+      500,
+      900,
+      1400,
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
+    ],
+    "radius": 12.0,
+    "unit_base": 10,
+    "unit_per_tier": 15,
+    "hero_per_level": 100,
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
+  },
+  "revive": {
+    "cost_percent": 40,
+    "cost_per_level_percent": 10,
+    "time": 20,
+    "time_per_level": 5
+  },
+  "unlocks": [
+    {
+      "level": 1,
+      "kind": "ability",
+      "ability": "affinity_water"
+    },
+    {
+      "level": 2,
+      "kind": "revive",
+      "name": "Regrowth",
+      "description": "Revive takes {time_percent|abs}% less time.",
+      "time_percent": -25
+    },
+    {
+      "level": 3,
+      "kind": "item_slot",
+      "name": "Leg Wraps",
+      "description": "An item slot."
+    },
+    {
+      "level": 4,
+      "kind": "mutation_speed",
+      "name": "Molting Rhythm",
+      "description": "Grubs mutating in buildings within {radius} of her finish {percent}% faster.",
+      "percent": 15,
+      "radius": 10.0
+    },
+    {
+      "level": 6,
+      "kind": "revive",
+      "name": "Swift Return",
+      "description": "Revive costs {cost_percent|abs}% less.",
+      "cost_percent": -15
+    },
+    {
+      "level": 7,
+      "kind": "choice",
+      "description": "Pick one, for good: quicker cuts, or a hunting feint that keeps her moving.",
+      "options": [
+        "bladedancer_quickened",
+        "bladedancer_hunting_feint"
+      ]
+    },
+    {
+      "level": 8,
+      "kind": "ability",
+      "ability": "bladedancer_skitter"
+    },
+    {
+      "level": 9,
+      "kind": "item_slot",
+      "name": "Leg Wraps II",
+      "description": "A second item slot."
+    },
+    {
+      "level": 10,
+      "kind": "revive",
+      "name": "Endless Legs",
+      "description": "Revive takes another {time_percent|abs}% less time.",
+      "time_percent": -25
+    }
+  ],
+  "collision": {
+    "radius": 0.8,
+    "mass": 7,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Agility hero: the fastest hero; flickers onto targets, whirls through crowds and pins a hero with a thousand cuts. Good against casters and ranged lines. Weak against stuns. Needs the Centipede Swarm faction (planned)."
+}

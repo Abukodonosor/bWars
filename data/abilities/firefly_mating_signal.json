@@ -1,0 +1,28 @@
+{
+  "id": "firefly_mating_signal",
+  "name": "Mating Signal",
+  "description": "A rhythmic flash pattern that whips every nearby ally into a frenzy.",
+  "kind": "target",
+  "target": "self",
+  "radius": 8.0,
+  "cooldown": 45,
+  "mana": 80,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.15,
+      "duration": 8,
+      "affects": "ally"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.1,
+      "duration": 8,
+      "affects": "ally"
+    }
+  ],
+  "tooltip": "Allies within {radius} attack {effects[stat_mod:attack_speed].mul|pct} faster and move {effects[stat_mod:speed].mul|pct} faster for {duration}s."
+}

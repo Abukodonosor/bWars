@@ -1,0 +1,32 @@
+{
+  "id": "stag_titans_grip",
+  "name": "Titan's Grip",
+  "description": "Ultimate (ranks at hero levels 6, 8, 10). He lifts a rival high in his mandibles and crushes it.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 1.5,
+  "cast_time": 0.3,
+  "channel_time": 2.5,
+  "channel_interval": 0.5,
+  "cooldown": 110,
+  "cooldown_per_level": -10,
+  "mana": 175,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stun",
+      "duration": 2.6
+    },
+    {
+      "type": "damage",
+      "amount": 30,
+      "amount_per_level": 15,
+      "channel": true
+    }
+  ],
+  "tooltip": "Stuns an enemy for {stun}s and deals {damage} damage every pulse while he channels {channel_time}s."
+}

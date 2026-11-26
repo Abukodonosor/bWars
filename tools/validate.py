@@ -532,6 +532,11 @@ class CrossRefChecker:
             # Altars train heroes; ids are unique per type, so check both tables.
             if pid not in self.index["unit"] and pid not in self.index["hero"]:
                 self.error(ent, f"produces: unknown unit or hero id {pid!r}")
+            hero = self.index["hero"].get(pid)
+            if "tavern" in ent.obj and (hero is None or not hero.obj.get("mercenary")):
+                self.error(ent, f"produces: a tavern only offers mercenary heroes, not {pid!r}")
+        if "tavern" in ent.obj and ent.obj["faction"] != NEUTRAL_FACTION:
+            self.error(ent, f"tavern: taverns are neutral (faction {NEUTRAL_FACTION!r})")
         self.refs(ent, "requires", "building")
         for mid in ent.obj["mutates"]:
             mutation = self.ref(ent, "mutates", "mutation", mid)
@@ -560,8 +565,19 @@ class CrossRefChecker:
                 )
 
     def check_hero(self, ent: Entity) -> None:
-        self.faction(ent, allow_neutral=False)
-        self.collision(ent, "ground")
+        if ent.obj.get("mercenary"):
+            if ent.obj["faction"] != NEUTRAL_FACTION:
+                self.error(ent, f"mercenary: a tavern hero belongs to faction {NEUTRAL_FACTION!r}")
+        elif not (ent.obj.get("pending_faction") and ent.obj["faction"] not in self.index["faction"]):
+            # pending_faction: the faction pack is on an unmerged branch (docs/HEROES.md).
+            self.faction(ent, allow_neutral=False)
+        self.collision(ent, ent.obj["collision"].get("layer", "ground"))
+        affinity = ent.obj.get("affinity")
+        if affinity is not None:
+            passive = f"affinity_{affinity['element']}"
+            granted = [u.get("ability") for u in ent.obj.get("unlocks", []) if u["level"] == 1]
+            if passive not in granted:
+                self.error(ent, f"affinity: element {affinity['element']!r} needs a level 1 unlock of {passive!r}")
         self.refs(ent, "abilities", "ability")
         self.attack(ent, ent.obj["base_stats"].get("attack"), "base_stats.attack")
         self.circadian(ent, ent.obj.get("circadian"), ent.obj.get("tags", []))
@@ -608,6 +624,10 @@ class CrossRefChecker:
             if ab is None:
                 continue
             is_ult = bool(ab.obj.get("ultimate", False))
+            # Hero ranks: regular abilities 1/3/5/7, the ultimate 6/8/10 (docs/HEROES.md).
+            want = 3 if is_ult else 4
+            if ab.obj.get("max_level", 1) != want:
+                self.error(ent, f"abilities: {aid!r} needs max_level {want} ({'ultimate' if is_ult else 'regular'} hero ability)")
             if i == len(ent.obj["abilities"]) - 1 and not is_ult:
                 self.error(ent, f"abilities: the last ability {aid!r} must be the ultimate (ultimate: true)")
             elif i < len(ent.obj["abilities"]) - 1 and is_ult:

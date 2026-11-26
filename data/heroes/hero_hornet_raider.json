@@ -1,0 +1,190 @@
+{
+  "id": "hero_hornet_raider",
+  "name": "Hornet Raider",
+  "description": "A Vespa crabro hornet raider who sells its sting to any colony. Flies in low, stings, and is gone before the counterattack.",
+  "faction": "neutral",
+  "mercenary": true,
+  "affinity": {
+    "element": "metal",
+    "time": "diurnal"
+  },
+  "cost": {
+    "food": 200,
+    "minerals": 350
+  },
+  "build_time": 0,
+  "supply": 4,
+  "max_level": 10,
+  "base_stats": {
+    "hp": 100,
+    "mana": 0,
+    "armor": 0,
+    "armor_type": "hero",
+    "speed": 3.5,
+    "sight": 11.0,
+    "attack": {
+      "kind": "ranged",
+      "dmg": 2,
+      "range": 2.5,
+      "cooldown": 1.25,
+      "windup": 0.3,
+      "projectile_speed": 16.0,
+      "homing": true,
+      "can_target_ground": true,
+      "can_target_air": true,
+      "damage_type": "pierce"
+    },
+    "mana_regen": 0.25,
+    "hp_regen": 0.25
+  },
+  "per_level": {
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "agi",
+    "str": {
+      "base": 17,
+      "per_level": 2.0
+    },
+    "agi": {
+      "base": 20,
+      "per_level": 2.2
+    },
+    "int": {
+      "base": 14,
+      "per_level": 1.5
+    }
+  },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_hornet_raider_hybrid",
+      "name": "Giant Hornet",
+      "description": "It grows to the size of a giant hornet, with mandibles that rend.",
+      "speed_bonus": 0.3,
+      "attributes": {
+        "str": 3,
+        "agi": 5
+      },
+      "abilities": [
+        "hornet_mandible_rend"
+      ]
+    },
+    {
+      "level": 10,
+      "id": "hero_hornet_raider_apex",
+      "name": "Hornet Marauder",
+      "description": "The apex Raider: a marauding giant whose buzz calls every wing to the raid.",
+      "radius": 1.0,
+      "speed_bonus": 0.4,
+      "attack": {
+        "range": 3.0
+      },
+      "attributes": {
+        "str": 6,
+        "agi": 6,
+        "int": 2
+      },
+      "abilities": [
+        "hornet_raid_call"
+      ]
+    }
+  ],
+  "abilities": [
+    "hornet_venom_sting",
+    "hornet_hit_and_run",
+    "hornet_pheromone_mark",
+    "hornet_death_sting"
+  ],
+  "aura": "hornet_hunter_wings",
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "xp": {
+    "table": [
+      200,
+      500,
+      900,
+      1400,
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
+    ],
+    "radius": 12.0,
+    "unit_base": 10,
+    "unit_per_tier": 15,
+    "hero_per_level": 100,
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
+  },
+  "revive": {
+    "cost_percent": 50,
+    "cost_per_level_percent": 10,
+    "time": 25,
+    "time_per_level": 5
+  },
+  "unlocks": [
+    {
+      "level": 1,
+      "kind": "ability",
+      "ability": "affinity_metal"
+    },
+    {
+      "level": 2,
+      "kind": "revive",
+      "name": "Paper Nest",
+      "description": "Revive takes {time_percent|abs}% less time.",
+      "time_percent": -20
+    },
+    {
+      "level": 3,
+      "kind": "item_slot",
+      "name": "Venom Sac",
+      "description": "An item slot."
+    },
+    {
+      "level": 4,
+      "kind": "revive",
+      "name": "Paid in Advance",
+      "description": "Revive costs {cost_percent|abs}% less.",
+      "cost_percent": -15
+    },
+    {
+      "level": 7,
+      "kind": "choice",
+      "description": "Pick one, for good: thin wings for speed, or a barbed stinger for damage.",
+      "options": [
+        "hornet_thin_wings",
+        "hornet_barbed_stinger"
+      ]
+    },
+    {
+      "level": 8,
+      "kind": "ability",
+      "ability": "hornet_alarm_pheromone"
+    },
+    {
+      "level": 9,
+      "kind": "item_slot",
+      "name": "Venom Sac II",
+      "description": "A second item slot."
+    },
+    {
+      "level": 10,
+      "kind": "revive",
+      "name": "Swarm Memory",
+      "description": "Revive takes another {time_percent|abs}% less time.",
+      "time_percent": -25
+    }
+  ],
+  "collision": {
+    "radius": 0.8,
+    "mass": 6,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Mercenary flying skirmisher: venom stings, a mark for focus fire and a deadly sting over time; hit and run. Flies low, so ground attacks can still reach it. Good against casters. Weak against ranged focus. Hire at a tavern."
+}
