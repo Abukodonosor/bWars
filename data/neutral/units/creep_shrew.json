@@ -1,0 +1,66 @@
+{
+  "id": "creep_shrew",
+  "name": "Shrew",
+  "faction": "neutral",
+  "description": "Tiny mammal, giant to a bug, and always hungry. Fast hunter of stragglers.",
+  "tier": 2,
+  "level": 6,
+  "xp": 150,
+  "hp": 900,
+  "armor": 2,
+  "armor_type": "medium",
+  "speed": 5.0,
+  "radius": 1.0,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 32,
+    "range": 1.0,
+    "cooldown": 0.9,
+    "windup": 0.25,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite",
+    "bonus_vs": {
+      "worker": 150
+    }
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "threat_predator",
+    "nocturnal",
+    "hunts_workers",
+    "size_large",
+    "creep_large"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "large",
+    "bounty": {
+      "food": 22,
+      "minerals": 12
+    },
+    "drops": [
+      {
+        "item": "loot_meat_chunk",
+        "chance": 30
+      },
+      {
+        "item": "loot_xp_orb",
+        "chance": 10
+      }
+    ],
+    "threat_class": "predator",
+    "threat_level": 4,
+    "counter": "Do not leave units alone; towers at expansions.",
+    "tooltip": "Very fast ground hunter; picks off lone units and workers."
+  }
+}

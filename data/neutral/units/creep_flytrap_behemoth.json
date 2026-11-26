@@ -31,7 +31,9 @@
     "diurnal",
     "rooted",
     "nature_guardian",
-    "size_huge"
+    "size_huge",
+    "threat_plant",
+    "creep_huge"
   ],
   "supply": 6,
   "cost": {
@@ -55,7 +57,12 @@
         "item": "item_amber_relic",
         "chance": 30
       }
-    ]
+    ],
+    "threat_class": "plant",
+    "threat_level": 5,
+    "counter": "Stay out of reach or kill from range; rooted.",
+    "tooltip": "Boss. A flytrap the size of a hive. Drags whole squads into its jaws.",
+    "boss": true
   },
   "abilities": [
     "creep_behemoth_snap",

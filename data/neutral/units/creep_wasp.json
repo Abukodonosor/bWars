@@ -28,7 +28,9 @@
     "creep",
     "ranged",
     "diurnal",
-    "size_medium"
+    "size_medium",
+    "threat_bug",
+    "creep_medium"
   ],
   "supply": 2,
   "cost": {
@@ -48,7 +50,11 @@
         "item": "item_wasp_stinger",
         "chance": 15
       }
-    ]
+    ],
+    "threat_class": "bug",
+    "threat_level": 3,
+    "counter": "Any army; heroes farm them.",
+    "tooltip": "Paper-nest raider; venom sting from close range."
   },
   "abilities": [
     "creep_venom_sting"

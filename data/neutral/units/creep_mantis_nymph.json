@@ -27,7 +27,9 @@
     "creep",
     "melee",
     "diurnal",
-    "size_medium"
+    "size_medium",
+    "threat_predator",
+    "creep_medium"
   ],
   "supply": 2,
   "cost": {
@@ -47,6 +49,10 @@
         "item": "item_mantis_claw",
         "chance": 12
       }
-    ]
+    ],
+    "threat_class": "predator",
+    "threat_level": 3,
+    "counter": "Group up and focus.",
+    "tooltip": "Young mantis: glass body, razor forelegs."
   }
 }

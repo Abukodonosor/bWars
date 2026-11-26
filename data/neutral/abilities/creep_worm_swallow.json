@@ -1,0 +1,24 @@
+{
+  "id": "creep_worm_swallow",
+  "name": "Swallow",
+  "description": "Worm autocast: surfaces under a unit and swallows it: 120 damage and a 2 s stun.",
+  "kind": "target",
+  "target": "unit",
+  "range": 1.5,
+  "cooldown": 9,
+  "autocast": true,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 120,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 2,
+      "affects": "enemy"
+    }
+  ]
+}

@@ -29,7 +29,9 @@
     "melee",
     "fungus",
     "nocturnal",
-    "size_large"
+    "size_large",
+    "threat_fungus",
+    "creep_large"
   ],
   "supply": 3,
   "cost": {
@@ -54,6 +56,10 @@
         "chance": 15
       }
     ],
-    "death_ability": "creep_spore_burst_large"
+    "death_ability": "creep_spore_burst_large",
+    "threat_class": "fungus",
+    "threat_level": 4,
+    "counter": "Fire (acid) and spreading out vs spore clouds.",
+    "tooltip": "Lumbering fungal brute; dies in a cloud of choking spores."
   }
 }

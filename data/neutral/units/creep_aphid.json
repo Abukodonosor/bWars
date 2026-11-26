@@ -27,7 +27,9 @@
     "creep",
     "melee",
     "diurnal",
-    "size_tiny"
+    "size_tiny",
+    "threat_bug",
+    "creep_tiny"
   ],
   "supply": 1,
   "cost": {
@@ -47,6 +49,10 @@
         "item": "item_honeydew_drop",
         "chance": 10
       }
-    ]
+    ],
+    "threat_class": "bug",
+    "threat_level": 1,
+    "counter": "Any army; heroes farm them.",
+    "tooltip": "Sap-fat herd bug. Slow, soft, everywhere."
   }
 }

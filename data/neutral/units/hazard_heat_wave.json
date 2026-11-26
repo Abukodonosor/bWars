@@ -1,0 +1,51 @@
+{
+  "id": "hazard_heat_wave",
+  "name": "Heat Wave",
+  "faction": "neutral",
+  "description": "The air shimmers. Bugs dry out.",
+  "tier": 2,
+  "level": 6,
+  "xp": 60,
+  "hp": 1800,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 0.0,
+  "radius": 2.0,
+  "sight": 9.0,
+  "tags": [
+    "air",
+    "creep",
+    "threat_hazard",
+    "hazard",
+    "size_huge",
+    "creep_huge"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "movement": "air",
+  "creep": {
+    "size": "huge",
+    "bounty": {
+      "food": 22,
+      "minerals": 12
+    },
+    "drops": [
+      {
+        "item": "loot_xp_mote",
+        "chance": 50
+      }
+    ],
+    "threat_class": "hazard",
+    "threat_level": 3,
+    "counter": "Healers; move out; anti-air breaks the heat haze.",
+    "tooltip": "Event: 4 damage per second and 15% slower within 10 for 30 s.",
+    "life": 30
+  },
+  "abilities": [
+    "hazard_heat"
+  ]
+}

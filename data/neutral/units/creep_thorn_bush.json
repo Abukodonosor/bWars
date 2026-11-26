@@ -29,7 +29,9 @@
     "ranged",
     "plant",
     "rooted",
-    "size_small"
+    "size_small",
+    "threat_plant",
+    "creep_small"
   ],
   "supply": 1,
   "cost": {
@@ -48,6 +50,10 @@
         "item": "item_thorn_cluster",
         "chance": 10
       }
-    ]
+    ],
+    "threat_class": "plant",
+    "threat_level": 2,
+    "counter": "Stay out of reach or kill from range; rooted.",
+    "tooltip": "Flicks spines at anything in reach, day and night."
   }
 }

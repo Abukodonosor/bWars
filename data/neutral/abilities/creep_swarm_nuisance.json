@@ -1,0 +1,18 @@
+{
+  "id": "creep_swarm_nuisance",
+  "name": "Buzzing Swarm",
+  "description": "Fly aura: enemies within 3 attack 15% slower.",
+  "kind": "aura",
+  "radius": 3.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 0.85,
+      "affects": "enemy"
+    }
+  ]
+}

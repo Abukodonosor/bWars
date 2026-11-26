@@ -24,6 +24,9 @@
         "item": "item_royal_jelly",
         "chance": 50
       }
-    ]
+    ],
+    "threat_class": "bug",
+    "tooltip": "A cracked honey pot. Break it for a big food haul.",
+    "counter": "Break it for the bounty."
   }
 }

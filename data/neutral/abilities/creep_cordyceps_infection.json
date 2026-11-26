@@ -1,0 +1,26 @@
+{
+  "id": "creep_cordyceps_infection",
+  "name": "Cordyceps Infection",
+  "description": "Fungus passive: infected units fight at 70% damage and move at 80% for 6 s (engine need: charm, so they turn on allies).",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 0.7,
+      "duration": 6,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.8,
+      "duration": 6,
+      "affects": "enemy"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "hazard_downpour",
+  "name": "Downpour",
+  "description": "Hazard aura: units within 9 move 40% slower and attack 10% slower (engine needs: flood mud, douse fire).",
+  "kind": "aura",
+  "radius": 9.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.6,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 0.9,
+      "affects": "enemy"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "hazard_mower_blades",
+  "name": "Spinning Blades",
+  "description": "Hazard aura: 120 damage per second to everything within 2.5 of the mower.",
+  "kind": "aura",
+  "radius": 2.5,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 120,
+      "affects": "enemy"
+    }
+  ]
+}

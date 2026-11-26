@@ -1,0 +1,55 @@
+{
+  "id": "hazard_spray_can",
+  "name": "Spray Can",
+  "faction": "neutral",
+  "description": "Hiss. A poison cloud settles over your base.",
+  "tier": 3,
+  "level": 9,
+  "xp": 285,
+  "hp": 2500,
+  "armor": 6,
+  "armor_type": "armored",
+  "speed": 0.0,
+  "radius": 1.5,
+  "sight": 9.0,
+  "tags": [
+    "ground",
+    "creep",
+    "threat_hazard",
+    "hazard",
+    "size_huge",
+    "creep_huge"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "creep": {
+    "size": "huge",
+    "bounty": {
+      "food": 31,
+      "minerals": 18
+    },
+    "drops": [
+      {
+        "item": "loot_venom_sac",
+        "chance": 100
+      },
+      {
+        "item": "loot_xp_orb",
+        "chance": 50
+      }
+    ],
+    "threat_class": "hazard",
+    "threat_level": 5,
+    "counter": "Destroy the can fast; pull units out of the cloud; healers.",
+    "tooltip": "Boss event: 20 poison damage per second within 6 for 45 s unless destroyed.",
+    "boss": true,
+    "life": 45
+  },
+  "abilities": [
+    "hazard_spray_mist"
+  ]
+}

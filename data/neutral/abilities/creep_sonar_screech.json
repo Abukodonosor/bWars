@@ -1,0 +1,17 @@
+{
+  "id": "creep_sonar_screech",
+  "name": "Sonar Screech",
+  "description": "Bat passive: each bite stuns for 0.5 s.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stun",
+      "duration": 0.5,
+      "affects": "enemy"
+    }
+  ]
+}

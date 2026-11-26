@@ -27,7 +27,9 @@
     "creep",
     "melee",
     "nocturnal",
-    "size_tiny"
+    "size_tiny",
+    "threat_bug",
+    "creep_tiny"
   ],
   "supply": 1,
   "cost": {
@@ -42,6 +44,10 @@
       "food": 7,
       "minerals": 1
     },
-    "drops": []
+    "drops": [],
+    "threat_class": "bug",
+    "threat_level": 1,
+    "counter": "Any army; heroes farm them.",
+    "tooltip": "A buzzing knot of gnats. Fast, fragile, wakes at dusk."
   }
 }

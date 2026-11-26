@@ -29,7 +29,9 @@
     "plant",
     "wood",
     "rooted",
-    "size_small"
+    "size_small",
+    "threat_plant",
+    "creep_small"
   ],
   "supply": 1,
   "cost": {
@@ -48,7 +50,11 @@
         "item": "item_thorn_cluster",
         "chance": 12
       }
-    ]
+    ],
+    "threat_class": "plant",
+    "threat_level": 2,
+    "counter": "Stay out of reach or kill from range; rooted.",
+    "tooltip": "Living bramble that lashes out and holds on."
   },
   "abilities": [
     "creep_vine_grasp"

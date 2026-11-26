@@ -78,6 +78,12 @@
       "required": ["blocks_pathing"],
       "additionalProperties": false,
       "properties": {
+        "threat_class": {
+          "description": "Threat class (docs/NEUTRALS.md): what it is and what counters it.",
+          "enum": ["bug", "plant", "fungus", "swamp", "soil", "predator", "parasite", "hazard"]
+        },
+        "counter": { "description": "Player-facing counter hint (tooltips, bot hints).", "$ref": "common.schema.json#/$defs/text" },
+        "tooltip": { "description": "Short player-facing tooltip.", "$ref": "common.schema.json#/$defs/text" },
         "blocks_pathing": { "description": "Ground units steer around its footprint (logs, walls, webs); false = they walk over it (caches).", "type": "boolean" },
         "respawn": { "description": "Seconds after destruction before it regrows (0 or absent = never). Waits while a unit stands on it.", "$ref": "common.schema.json#/$defs/non_negative_number" },
         "xp": { "description": "Hero XP shared by the killer's heroes in XP range.", "$ref": "common.schema.json#/$defs/non_negative_int" },

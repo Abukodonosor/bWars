@@ -1,0 +1,62 @@
+{
+  "id": "creep_fly_swarm",
+  "name": "Fly Swarm",
+  "faction": "neutral",
+  "description": "A buzzing cloud of flies. Ruins everyone's aim.",
+  "tier": 1,
+  "level": 2,
+  "xp": 40,
+  "hp": 200,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 4.0,
+  "radius": 0.45,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 5,
+    "range": 0.6,
+    "cooldown": 1.0,
+    "windup": 0.2,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "air",
+    "creep",
+    "melee",
+    "threat_parasite",
+    "diurnal",
+    "size_small",
+    "creep_small"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "movement": "air",
+  "sleeps_at": "night",
+  "creep": {
+    "size": "small",
+    "bounty": {
+      "food": 10,
+      "minerals": 2
+    },
+    "drops": [
+      {
+        "item": "loot_meat_scrap",
+        "chance": 8
+      }
+    ],
+    "threat_class": "parasite",
+    "threat_level": 2,
+    "counter": "Anti-air and splash.",
+    "tooltip": "Aura: enemies nearby attack 15% slower."
+  },
+  "abilities": [
+    "creep_swarm_nuisance"
+  ]
+}

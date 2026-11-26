@@ -29,7 +29,9 @@
     "ranged",
     "nocturnal",
     "night_guard",
-    "size_tiny"
+    "size_tiny",
+    "threat_bug",
+    "creep_tiny"
   ],
   "supply": 1,
   "cost": {
@@ -49,6 +51,10 @@
         "item": "item_glow_cap",
         "chance": 10
       }
-    ]
+    ],
+    "threat_class": "bug",
+    "threat_level": 2,
+    "counter": "Any army; heroes farm them.",
+    "tooltip": "Night sentry. Blinks awake at dusk and stings from the dark."
   }
 }

@@ -27,7 +27,9 @@
     "creep",
     "melee",
     "nocturnal",
-    "size_small"
+    "size_small",
+    "threat_bug",
+    "creep_small"
   ],
   "supply": 2,
   "cost": {
@@ -47,6 +49,10 @@
         "item": "item_pincer_charm",
         "chance": 10
       }
-    ]
+    ],
+    "threat_class": "bug",
+    "threat_level": 2,
+    "counter": "Any army; heroes farm them.",
+    "tooltip": "Rear pincers that crack light shells."
   }
 }

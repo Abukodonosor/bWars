@@ -1,0 +1,25 @@
+{
+  "id": "creep_blood_drain",
+  "name": "Blood Drain",
+  "description": "Mite, tick and leech passive: drains 4 HP per second for 4 s and slows 15%.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 4,
+      "duration": 4,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.85,
+      "duration": 4,
+      "affects": "enemy"
+    }
+  ]
+}

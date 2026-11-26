@@ -1,0 +1,51 @@
+{
+  "id": "hazard_rain_cloud",
+  "name": "Rain Storm",
+  "faction": "neutral",
+  "description": "Heavy drops pound the ground; everything wades.",
+  "tier": 2,
+  "level": 6,
+  "xp": 60,
+  "hp": 1800,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 0.0,
+  "radius": 2.0,
+  "sight": 9.0,
+  "tags": [
+    "air",
+    "creep",
+    "threat_hazard",
+    "hazard",
+    "size_huge",
+    "creep_huge"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "movement": "air",
+  "creep": {
+    "size": "huge",
+    "bounty": {
+      "food": 22,
+      "minerals": 12
+    },
+    "drops": [
+      {
+        "item": "loot_xp_mote",
+        "chance": 50
+      }
+    ],
+    "threat_class": "hazard",
+    "threat_level": 3,
+    "counter": "Anti-air disperses it; wait it out burrowed.",
+    "tooltip": "Event: units within 9 move 40% and attack 10% slower for 30 s.",
+    "life": 30
+  },
+  "abilities": [
+    "hazard_downpour"
+  ]
+}

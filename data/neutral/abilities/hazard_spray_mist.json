@@ -1,0 +1,17 @@
+{
+  "id": "hazard_spray_mist",
+  "name": "Poison Mist",
+  "description": "Hazard aura: 20 damage per second to everything within 6.",
+  "kind": "aura",
+  "radius": 6.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 20,
+      "affects": "enemy"
+    }
+  ]
+}

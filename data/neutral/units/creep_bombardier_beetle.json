@@ -1,0 +1,58 @@
+{
+  "id": "creep_bombardier_beetle",
+  "name": "Bombardier Beetle",
+  "faction": "neutral",
+  "description": "Runs into your lines and blasts boiling spray.",
+  "tier": 1,
+  "level": 2,
+  "xp": 25,
+  "hp": 180,
+  "armor": 1,
+  "armor_type": "medium",
+  "speed": 3.8,
+  "radius": 0.45,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 8,
+    "range": 0.6,
+    "cooldown": 1.0,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "threat_bug",
+    "kamikaze",
+    "size_small",
+    "creep_small"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "creep": {
+    "size": "small",
+    "bounty": {
+      "food": 4,
+      "minerals": 2
+    },
+    "drops": [
+      {
+        "item": "loot_poison_vial",
+        "chance": 8
+      }
+    ],
+    "threat_class": "bug",
+    "threat_level": 2,
+    "counter": "Kill from range before it arrives; spread out.",
+    "tooltip": "Kamikaze: explodes next to enemies (70 damage within 2.5).",
+    "death_ability": "creep_bombardier_blast"
+  }
+}

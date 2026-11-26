@@ -27,7 +27,9 @@
     "creep",
     "melee",
     "nocturnal",
-    "size_medium"
+    "size_medium",
+    "threat_bug",
+    "creep_medium"
   ],
   "supply": 2,
   "cost": {
@@ -47,6 +49,10 @@
         "item": "item_chirp_whistle",
         "chance": 8
       }
-    ]
+    ],
+    "threat_class": "bug",
+    "threat_level": 2,
+    "counter": "Any army; heroes farm them.",
+    "tooltip": "Leaps in, chirps all night, sleeps through the day."
   }
 }

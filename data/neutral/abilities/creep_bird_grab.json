@@ -1,0 +1,29 @@
+{
+  "id": "creep_bird_grab",
+  "name": "Snatch",
+  "description": "Bird autocast: grabs a unit, carries it 8 away and drops it: 90 damage, 2 s stun.",
+  "kind": "target",
+  "target": "unit",
+  "range": 2.0,
+  "cooldown": 10,
+  "autocast": true,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 90,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 2,
+      "affects": "enemy"
+    },
+    {
+      "type": "knockback",
+      "distance": 8.0,
+      "affects": "enemy"
+    }
+  ]
+}

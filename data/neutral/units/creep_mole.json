@@ -1,0 +1,66 @@
+{
+  "id": "creep_mole",
+  "name": "Mole",
+  "faction": "neutral",
+  "description": "Tunnels under the meadow and surfaces among the bugs.",
+  "tier": 3,
+  "level": 8,
+  "xp": 235,
+  "hp": 2600,
+  "armor": 4,
+  "armor_type": "armored",
+  "speed": 2.4,
+  "radius": 1.6,
+  "sight": 9.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 55,
+    "range": 1.4,
+    "cooldown": 1.6,
+    "windup": 0.4,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin",
+    "splash_radius": 1.2
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "threat_predator",
+    "nocturnal",
+    "digger",
+    "burrow",
+    "size_huge",
+    "creep_huge"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "huge",
+    "bounty": {
+      "food": 28,
+      "minerals": 16
+    },
+    "drops": [
+      {
+        "item": "loot_meat_haunch",
+        "chance": 60
+      },
+      {
+        "item": "loot_xp_orb",
+        "chance": 30
+      }
+    ],
+    "threat_class": "predator",
+    "threat_level": 5,
+    "counter": "Spread out; ranged focus.",
+    "tooltip": "Boss-class digger with huge claws.",
+    "boss": true
+  }
+}

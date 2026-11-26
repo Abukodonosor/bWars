@@ -16,6 +16,9 @@
   "requires": [],
   "destructible": {
     "blocks_pathing": true,
-    "respawn": 180
+    "respawn": 180,
+    "threat_class": "hazard",
+    "tooltip": "Thick bramble that regrows a few minutes after it is cleared.",
+    "counter": "Attack it on purpose (never auto-attacked); acid and chitin beat fortified armor."
   }
 }

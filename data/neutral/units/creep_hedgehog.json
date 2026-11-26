@@ -1,0 +1,67 @@
+{
+  "id": "creep_hedgehog",
+  "name": "Hedgehog",
+  "faction": "neutral",
+  "description": "A ball of spines that rolls through bug squads.",
+  "tier": 3,
+  "level": 8,
+  "xp": 235,
+  "hp": 2400,
+  "armor": 8,
+  "armor_type": "armored",
+  "speed": 2.8,
+  "radius": 1.6,
+  "sight": 9.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 45,
+    "range": 1.3,
+    "cooldown": 1.5,
+    "windup": 0.4,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "threat_predator",
+    "nocturnal",
+    "size_huge",
+    "creep_huge"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "huge",
+    "bounty": {
+      "food": 28,
+      "minerals": 16
+    },
+    "drops": [
+      {
+        "item": "loot_meat_haunch",
+        "chance": 50
+      },
+      {
+        "item": "loot_xp_orb",
+        "chance": 25
+      }
+    ],
+    "threat_class": "predator",
+    "threat_level": 5,
+    "counter": "Acid and chitin; keep melee off it.",
+    "tooltip": "Rolls into units; spines poison attackers in melee range.",
+    "boss": true
+  },
+  "abilities": [
+    "creep_hedgehog_roll",
+    "creep_spines"
+  ]
+}

@@ -28,7 +28,9 @@
     "melee",
     "fungus",
     "nocturnal",
-    "size_tiny"
+    "size_tiny",
+    "threat_fungus",
+    "creep_tiny"
   ],
   "supply": 1,
   "cost": {
@@ -49,6 +51,10 @@
         "chance": 15
       }
     ],
-    "death_ability": "creep_spore_burst"
+    "death_ability": "creep_spore_burst",
+    "threat_class": "fungus",
+    "threat_level": 1,
+    "counter": "Fire (acid) and spreading out vs spore clouds.",
+    "tooltip": "Waddling fungus. Pop it and it bursts into a poison cloud."
   }
 }

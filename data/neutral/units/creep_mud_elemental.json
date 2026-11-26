@@ -28,7 +28,9 @@
     "creep",
     "melee",
     "swamp",
-    "size_large"
+    "size_large",
+    "threat_swamp",
+    "creep_large"
   ],
   "supply": 3,
   "cost": {
@@ -51,7 +53,11 @@
         "item": "item_river_pearl",
         "chance": 8
       }
-    ]
+    ],
+    "threat_class": "swamp",
+    "threat_level": 4,
+    "counter": "Ranged focus; avoid the slow.",
+    "tooltip": "The bog itself, risen. Slow, heavy fists that splash."
   },
   "abilities": [
     "creep_thick_carapace"

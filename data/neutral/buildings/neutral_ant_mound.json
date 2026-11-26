@@ -9,7 +9,9 @@
   "armor_type": "fortified",
   "radius": 2.2,
   "tags": [
-    "spawner"
+    "spawner",
+    "raid_nest",
+    "diurnal"
   ],
   "produces": [],
   "mutates": [],
@@ -26,6 +28,9 @@
       "count": 2,
       "interval": 25,
       "max_alive": 6
-    }
+    },
+    "threat_class": "bug",
+    "tooltip": "Raid nest: sends day raids at your bases until destroyed.",
+    "counter": "Destroy it to stop its raids (big bounty); towers and an army at home meanwhile."
   }
 }

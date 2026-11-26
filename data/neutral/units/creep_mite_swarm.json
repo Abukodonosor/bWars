@@ -1,0 +1,58 @@
+{
+  "id": "creep_mite_swarm",
+  "name": "Mite Swarm",
+  "faction": "neutral",
+  "description": "Specks that cling and drink.",
+  "tier": 1,
+  "level": 2,
+  "xp": 20,
+  "hp": 120,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 2.8,
+  "radius": 0.3,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 4,
+    "range": 0.5,
+    "cooldown": 1.0,
+    "windup": 0.2,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "threat_parasite",
+    "size_tiny",
+    "creep_tiny"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "creep": {
+    "size": "tiny",
+    "bounty": {
+      "food": 4
+    },
+    "drops": [
+      {
+        "item": "loot_meat_scrap",
+        "chance": 8
+      }
+    ],
+    "threat_class": "parasite",
+    "threat_level": 2,
+    "counter": "Healers and splash.",
+    "tooltip": "Drains and slows."
+  },
+  "abilities": [
+    "creep_blood_drain"
+  ]
+}

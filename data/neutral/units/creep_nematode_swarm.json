@@ -1,0 +1,57 @@
+{
+  "id": "creep_nematode_swarm",
+  "name": "Nematode Swarm",
+  "faction": "neutral",
+  "description": "A writhing knot of tiny roundworms. Poisonous, and there are always more.",
+  "tier": 1,
+  "level": 1,
+  "xp": 12,
+  "hp": 80,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 2.6,
+  "radius": 0.3,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 5,
+    "range": 0.5,
+    "cooldown": 1.0,
+    "windup": 0.2,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "poison"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "threat_soil",
+    "nocturnal",
+    "size_tiny",
+    "creep_tiny"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "tiny",
+    "bounty": {
+      "food": 3
+    },
+    "drops": [
+      {
+        "item": "loot_meat_scrap",
+        "chance": 8
+      }
+    ],
+    "threat_class": "soil",
+    "threat_level": 1,
+    "counter": "Splash and towers; any army.",
+    "tooltip": "Tiny poison swarm. Comes in numbers at night."
+  }
+}

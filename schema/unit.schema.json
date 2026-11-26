@@ -66,6 +66,15 @@
           "description": "Resources the killer's owner gets, e.g. {\"food\": 10, \"minerals\": 4}.",
           "$ref": "common.schema.json#/$defs/cost"
         },
+        "threat_class": {
+          "description": "Threat class (docs/NEUTRALS.md): what it is and what counters it.",
+          "enum": ["bug", "plant", "fungus", "swamp", "soil", "predator", "parasite", "hazard"]
+        },
+        "counter": { "description": "Player-facing counter hint (tooltips, bot hints).", "$ref": "common.schema.json#/$defs/text" },
+        "tooltip": { "description": "Short player-facing tooltip.", "$ref": "common.schema.json#/$defs/text" },
+        "threat_level": { "description": "1-5 danger rating for the UI.", "type": "integer", "minimum": 1, "maximum": 5 },
+        "boss": { "description": "Boss or event threat: UI shows a boss frame; big animals are always bosses.", "type": "boolean" },
+        "life": { "description": "Seconds until it leaves or expires (hazards, sky hunters); 0 or absent = stays.", "$ref": "common.schema.json#/$defs/non_negative_number" },
         "death_ability": {
           "description": "Ability whose effects fire at the creep's position when it dies (e.g. a puffball's spore cloud). Use a kind target / target self ability with a radius.",
           "$ref": "common.schema.json#/$defs/id"

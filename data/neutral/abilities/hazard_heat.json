@@ -1,0 +1,23 @@
+{
+  "id": "hazard_heat",
+  "name": "Scorching Heat",
+  "description": "Hazard aura: units within 10 lose 4 HP per second and move 15% slower.",
+  "kind": "aura",
+  "radius": 10.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 4,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.85,
+      "affects": "enemy"
+    }
+  ]
+}

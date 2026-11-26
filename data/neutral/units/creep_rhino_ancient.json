@@ -28,7 +28,9 @@
     "creep",
     "melee",
     "nocturnal",
-    "size_huge"
+    "size_huge",
+    "threat_bug",
+    "creep_huge"
   ],
   "supply": 6,
   "cost": {
@@ -52,7 +54,12 @@
         "item": "item_amber_relic",
         "chance": 30
       }
-    ]
+    ],
+    "threat_class": "bug",
+    "threat_level": 5,
+    "counter": "Any army; heroes farm them.",
+    "tooltip": "Camp boss. Older than the meadow; its horn throws whole squads.",
+    "boss": true
   },
   "abilities": [
     "creep_thick_carapace"

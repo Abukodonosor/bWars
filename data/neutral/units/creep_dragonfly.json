@@ -1,0 +1,59 @@
+{
+  "id": "creep_dragonfly",
+  "name": "Dragonfly",
+  "faction": "neutral",
+  "description": "Hunts in packs over the creek. Catches bugs in mid-air.",
+  "tier": 2,
+  "level": 4,
+  "xp": 85,
+  "hp": 380,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 5.5,
+  "radius": 0.65,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 16,
+    "range": 0.9,
+    "cooldown": 0.9,
+    "windup": 0.2,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "air",
+    "creep",
+    "melee",
+    "threat_predator",
+    "diurnal",
+    "size_medium",
+    "creep_medium"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "movement": "air",
+  "sleeps_at": "night",
+  "creep": {
+    "size": "medium",
+    "bounty": {
+      "food": 16,
+      "minerals": 8
+    },
+    "drops": [
+      {
+        "item": "loot_meat_scrap",
+        "chance": 15
+      }
+    ],
+    "threat_class": "predator",
+    "threat_level": 3,
+    "counter": "Anti-air; it is fragile.",
+    "tooltip": "Fast flying pack hunter."
+  }
+}

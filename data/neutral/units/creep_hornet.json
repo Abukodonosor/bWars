@@ -27,7 +27,9 @@
     "creep",
     "melee",
     "diurnal",
-    "size_medium"
+    "size_medium",
+    "threat_bug",
+    "creep_medium"
   ],
   "supply": 2,
   "cost": {
@@ -51,7 +53,11 @@
         "item": "item_royal_jelly",
         "chance": 5
       }
-    ]
+    ],
+    "threat_class": "bug",
+    "threat_level": 3,
+    "counter": "Any army; heroes farm them.",
+    "tooltip": "Big, loud and venomous."
   },
   "abilities": [
     "creep_venom_sting"

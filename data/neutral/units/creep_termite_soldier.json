@@ -27,7 +27,9 @@
     "creep",
     "melee",
     "termite",
-    "size_small"
+    "size_small",
+    "threat_bug",
+    "creep_small"
   ],
   "supply": 1,
   "cost": {
@@ -41,6 +43,10 @@
       "food": 4,
       "minerals": 3
     },
-    "drops": []
+    "drops": [],
+    "threat_class": "bug",
+    "threat_level": 2,
+    "counter": "Any army; heroes farm them.",
+    "tooltip": "Plug-headed mound guard."
   }
 }

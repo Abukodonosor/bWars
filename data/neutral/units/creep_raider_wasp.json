@@ -1,0 +1,62 @@
+{
+  "id": "creep_raider_wasp",
+  "name": "Raider Wasp",
+  "faction": "neutral",
+  "description": "Flies over walls and water straight at your base.",
+  "tier": 1,
+  "level": 3,
+  "xp": 60,
+  "hp": 260,
+  "armor": 1,
+  "armor_type": "medium",
+  "speed": 4.2,
+  "radius": 0.45,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 12,
+    "range": 0.7,
+    "cooldown": 1.1,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "poison"
+  },
+  "tags": [
+    "air",
+    "creep",
+    "melee",
+    "threat_bug",
+    "diurnal",
+    "size_small",
+    "creep_small"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "movement": "air",
+  "sleeps_at": "night",
+  "creep": {
+    "size": "small",
+    "bounty": {
+      "food": 13,
+      "minerals": 3
+    },
+    "drops": [
+      {
+        "item": "loot_meat_scrap",
+        "chance": 8
+      }
+    ],
+    "threat_class": "bug",
+    "threat_level": 2,
+    "counter": "Anti-air: spitters, weavers, spitter mounds.",
+    "tooltip": "Flying raider."
+  },
+  "abilities": [
+    "creep_venom_sting"
+  ]
+}

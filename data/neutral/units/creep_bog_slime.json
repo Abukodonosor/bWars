@@ -28,7 +28,9 @@
     "melee",
     "swamp",
     "nocturnal",
-    "size_small"
+    "size_small",
+    "threat_swamp",
+    "creep_small"
   ],
   "supply": 1,
   "cost": {
@@ -48,7 +50,11 @@
         "item": "item_bog_jelly",
         "chance": 12
       }
-    ]
+    ],
+    "threat_class": "swamp",
+    "threat_level": 2,
+    "counter": "Ranged focus; avoid the slow.",
+    "tooltip": "A quivering blob of swamp ooze. Sticky."
   },
   "abilities": [
     "creep_sticky_dew"

@@ -29,7 +29,9 @@
     "ranged",
     "diurnal",
     "nature_guardian",
-    "size_huge"
+    "size_huge",
+    "threat_bug",
+    "creep_huge"
   ],
   "supply": 6,
   "cost": {
@@ -57,7 +59,12 @@
         "item": "item_amber_relic",
         "chance": 25
       }
-    ]
+    ],
+    "threat_class": "bug",
+    "threat_level": 5,
+    "counter": "Any army; heroes farm them.",
+    "tooltip": "Boss. Mother of the hive; calls drones to her side every few seconds.",
+    "boss": true
   },
   "abilities": [
     "creep_call_drones",

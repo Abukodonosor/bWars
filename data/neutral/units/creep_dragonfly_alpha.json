@@ -28,7 +28,9 @@
     "creep",
     "ranged",
     "diurnal",
-    "size_huge"
+    "size_huge",
+    "threat_predator",
+    "creep_huge"
   ],
   "supply": 6,
   "cost": {
@@ -52,7 +54,12 @@
         "item": "item_amber_relic",
         "chance": 25
       }
-    ]
+    ],
+    "threat_class": "predator",
+    "threat_level": 5,
+    "counter": "Group up and focus.",
+    "tooltip": "Pond-edge apex hunter. Skims low over the ground and shreds from range.",
+    "boss": true
   },
   "abilities": [
     "creep_swarm_frenzy"

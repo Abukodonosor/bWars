@@ -27,7 +27,9 @@
     "creep",
     "melee",
     "spider",
-    "size_tiny"
+    "size_tiny",
+    "threat_bug",
+    "creep_tiny"
   ],
   "supply": 1,
   "cost": {
@@ -40,6 +42,10 @@
     "bounty": {
       "food": 2
     },
-    "drops": []
+    "drops": [],
+    "threat_class": "bug",
+    "threat_level": 1,
+    "counter": "Any army; heroes farm them.",
+    "tooltip": "Hatches from egg sacs by the dozen."
   }
 }

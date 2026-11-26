@@ -30,7 +30,9 @@
     "plant",
     "diurnal",
     "rooted",
-    "size_medium"
+    "size_medium",
+    "threat_plant",
+    "creep_medium"
   ],
   "supply": 2,
   "cost": {
@@ -50,7 +52,11 @@
         "item": "item_digestive_nectar",
         "chance": 15
       }
-    ]
+    ],
+    "threat_class": "plant",
+    "threat_level": 3,
+    "counter": "Stay out of reach or kill from range; rooted.",
+    "tooltip": "Sweet scent drags prey to its pitcher, where acid does the rest."
   },
   "abilities": [
     "creep_pitcher_lure"

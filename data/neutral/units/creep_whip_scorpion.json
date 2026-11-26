@@ -27,7 +27,9 @@
     "creep",
     "melee",
     "nocturnal",
-    "size_large"
+    "size_large",
+    "threat_bug",
+    "creep_large"
   ],
   "supply": 4,
   "cost": {
@@ -51,7 +53,11 @@
         "item": "item_chitin_plate",
         "chance": 15
       }
-    ]
+    ],
+    "threat_class": "bug",
+    "threat_level": 5,
+    "counter": "Any army; heroes farm them.",
+    "tooltip": "Scorpion-like vinegaroon: crushing pedipalps, acid spray."
   },
   "abilities": [
     "creep_scorpion_venom"

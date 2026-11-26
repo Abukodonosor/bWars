@@ -1,0 +1,67 @@
+{
+  "id": "creep_giant_earthworm",
+  "name": "Giant Earthworm",
+  "faction": "neutral",
+  "description": "Rises from the soil, swallows units whole and leaves its tunnels behind.",
+  "tier": 3,
+  "level": 9,
+  "xp": 285,
+  "hp": 3500,
+  "armor": 2,
+  "armor_type": "medium",
+  "speed": 1.2,
+  "radius": 1.8,
+  "sight": 9.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 60,
+    "range": 1.5,
+    "cooldown": 2.0,
+    "windup": 0.5,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "threat_soil",
+    "nocturnal",
+    "burrow",
+    "size_huge",
+    "creep_huge"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "huge",
+    "bounty": {
+      "food": 31,
+      "minerals": 18
+    },
+    "drops": [
+      {
+        "item": "loot_meat_haunch",
+        "chance": 100
+      },
+      {
+        "item": "loot_xp_core",
+        "chance": 40
+      }
+    ],
+    "threat_class": "soil",
+    "threat_level": 5,
+    "counter": "Spread out, focus fire with ranged; burrowed units are not swallowed.",
+    "tooltip": "Boss. Swallows a unit every few seconds (huge damage and stun).",
+    "boss": true
+  },
+  "abilities": [
+    "creep_worm_swallow"
+  ]
+}

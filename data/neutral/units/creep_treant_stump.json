@@ -29,7 +29,9 @@
     "melee",
     "wood",
     "nature_guardian",
-    "size_huge"
+    "size_huge",
+    "threat_plant",
+    "creep_huge"
   ],
   "supply": 5,
   "cost": {
@@ -52,7 +54,12 @@
         "item": "item_amber_relic",
         "chance": 15
       }
-    ]
+    ],
+    "threat_class": "plant",
+    "threat_level": 5,
+    "counter": "Stay out of reach or kill from range; rooted.",
+    "tooltip": "Living wood older than the meadow. Barely moves; roots anything it hits.",
+    "boss": true
   },
   "abilities": [
     "creep_thick_carapace",

@@ -24,6 +24,9 @@
       "count": 1,
       "interval": 30,
       "max_alive": 4
-    }
+    },
+    "threat_class": "bug",
+    "tooltip": "A stem crawling with aphids. Breaking it pays a lot of food; aphids keep spawning until then.",
+    "counter": "Break it for the bounty."
   }
 }

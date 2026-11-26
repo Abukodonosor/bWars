@@ -1,0 +1,18 @@
+{
+  "id": "creep_spines",
+  "name": "Spines",
+  "description": "Creep passive: spine hits fester, 5 damage per second for 3 s.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 5,
+      "duration": 3,
+      "affects": "enemy"
+    }
+  ]
+}

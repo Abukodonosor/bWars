@@ -1,0 +1,488 @@
+{
+  "id": "raids",
+  "description": "Neutral raid schedule and wave table (docs/NEUTRALS.md, Raids and pressure). Times in seconds unless named minutes.",
+  "first_raid": 210,
+  "interval_min": 120,
+  "interval_max": 180,
+  "warning": 18,
+  "level_minutes": 4,
+  "level_nests": 6,
+  "nest_level_cap": 2,
+  "max_level": 10,
+  "night_level": 1,
+  "boss_every_minutes": 10,
+  "center_threat_radius": 50,
+  "center_threat_level": 1,
+  "center_threat_interval_pct": 80,
+  "pressure": {
+    "off": {
+      "enabled": false
+    },
+    "low": {
+      "enabled": true,
+      "first_pct": 150,
+      "interval_pct": 150,
+      "size_pct": 60
+    },
+    "normal": {
+      "enabled": true,
+      "first_pct": 100,
+      "interval_pct": 100,
+      "size_pct": 100
+    },
+    "high": {
+      "enabled": true,
+      "first_pct": 85,
+      "interval_pct": 75,
+      "size_pct": 130
+    },
+    "brutal": {
+      "enabled": true,
+      "first_pct": 70,
+      "interval_pct": 55,
+      "size_pct": 170
+    }
+  },
+  "waves": [
+    {
+      "id": "wasp_raid",
+      "name": "Wasp raid",
+      "kind": "ground",
+      "time": "day",
+      "sources": [
+        "neutral_wasp_nest"
+      ],
+      "min_minute": 0,
+      "units": [
+        {
+          "unit": "creep_wasp_drone",
+          "count": 2,
+          "per_level": 1
+        },
+        {
+          "unit": "creep_wasp",
+          "count": 0,
+          "per_level": 0.5
+        }
+      ],
+      "weight": 10
+    },
+    {
+      "id": "wasp_air_raid",
+      "name": "Wasp air raid",
+      "kind": "flying",
+      "time": "day",
+      "sources": [
+        "neutral_wasp_nest",
+        "neutral_hornet_hive"
+      ],
+      "min_minute": 6,
+      "units": [
+        {
+          "unit": "creep_raider_wasp",
+          "count": 2,
+          "per_level": 0.7
+        }
+      ],
+      "weight": 6
+    },
+    {
+      "id": "hornet_raid",
+      "name": "Hornet raid",
+      "kind": "ground",
+      "time": "day",
+      "sources": [
+        "neutral_hornet_hive"
+      ],
+      "min_minute": 0,
+      "units": [
+        {
+          "unit": "creep_hornet",
+          "count": 1,
+          "per_level": 0.5
+        },
+        {
+          "unit": "creep_wasp_drone",
+          "count": 2,
+          "per_level": 1
+        }
+      ],
+      "weight": 10
+    },
+    {
+      "id": "rogue_ant_raid",
+      "name": "Rogue ant raid",
+      "kind": "ground",
+      "time": "day",
+      "sources": [
+        "neutral_ant_mound"
+      ],
+      "min_minute": 0,
+      "units": [
+        {
+          "unit": "creep_rogue_ant",
+          "count": 2,
+          "per_level": 1
+        }
+      ],
+      "weight": 10
+    },
+    {
+      "id": "beetle_siege",
+      "name": "Beetle siege",
+      "kind": "siege",
+      "time": "any",
+      "sources": [
+        "neutral_termite_mound",
+        "neutral_ant_mound"
+      ],
+      "min_minute": 8,
+      "units": [
+        {
+          "unit": "creep_siege_beetle",
+          "count": 1,
+          "per_level": 0.34
+        },
+        {
+          "unit": "creep_termite_soldier",
+          "count": 1,
+          "per_level": 0.5
+        }
+      ],
+      "weight": 6
+    },
+    {
+      "id": "termite_raid",
+      "name": "Termite raid",
+      "kind": "ground",
+      "time": "night",
+      "sources": [
+        "neutral_termite_mound"
+      ],
+      "min_minute": 0,
+      "units": [
+        {
+          "unit": "creep_termite_soldier",
+          "count": 2,
+          "per_level": 0.7
+        }
+      ],
+      "weight": 10
+    },
+    {
+      "id": "spiderling_swarm",
+      "name": "Spiderling swarm",
+      "kind": "ground",
+      "time": "night",
+      "sources": [
+        "neutral_spider_egg_sacs"
+      ],
+      "min_minute": 0,
+      "units": [
+        {
+          "unit": "creep_spiderling",
+          "count": 3,
+          "per_level": 1.5
+        }
+      ],
+      "weight": 10
+    },
+    {
+      "id": "bombardier_swarm",
+      "name": "Bombardier swarm",
+      "kind": "kamikaze",
+      "time": "any",
+      "sources": [
+        "neutral_ant_mound",
+        "neutral_termite_mound",
+        "neutral_spore_mound"
+      ],
+      "min_minute": 7,
+      "units": [
+        {
+          "unit": "creep_bombardier_beetle",
+          "count": 2,
+          "per_level": 0.7
+        }
+      ],
+      "weight": 5
+    },
+    {
+      "id": "spore_raid",
+      "name": "Spore raid",
+      "kind": "kamikaze",
+      "time": "night",
+      "sources": [
+        "neutral_spore_mound"
+      ],
+      "min_minute": 0,
+      "units": [
+        {
+          "unit": "creep_puffball",
+          "count": 3,
+          "per_level": 1
+        }
+      ],
+      "weight": 10
+    },
+    {
+      "id": "worm_raid",
+      "name": "Worm raid",
+      "kind": "ground",
+      "time": "night",
+      "sources": [
+        "neutral_worm_castings"
+      ],
+      "min_minute": 0,
+      "units": [
+        {
+          "unit": "creep_nematode_swarm",
+          "count": 3,
+          "per_level": 1.5
+        },
+        {
+          "unit": "creep_bristle_worm",
+          "count": 0,
+          "per_level": 0.5
+        }
+      ],
+      "weight": 10
+    },
+    {
+      "id": "mole_raid",
+      "name": "Mole hunt",
+      "kind": "ground",
+      "time": "night",
+      "sources": [
+        "neutral_mole_hill"
+      ],
+      "min_minute": 6,
+      "units": [
+        {
+          "unit": "creep_shrew",
+          "count": 1,
+          "per_level": 0.25
+        },
+        {
+          "unit": "creep_mole_cricket",
+          "count": 1,
+          "per_level": 0.5
+        }
+      ],
+      "weight": 8
+    },
+    {
+      "id": "bat_raid",
+      "name": "Bat raid",
+      "kind": "flying",
+      "time": "night",
+      "sources": [
+        "neutral_bat_roost"
+      ],
+      "min_minute": 5,
+      "units": [
+        {
+          "unit": "creep_bat",
+          "count": 1,
+          "per_level": 0.4
+        }
+      ],
+      "weight": 8
+    },
+    {
+      "id": "parasite_raid",
+      "name": "Parasite swarm",
+      "kind": "flying",
+      "time": "any",
+      "sources": [
+        "neutral_parasite_gall"
+      ],
+      "min_minute": 5,
+      "units": [
+        {
+          "unit": "creep_parasitoid_wasp",
+          "count": 1,
+          "per_level": 0.5
+        },
+        {
+          "unit": "creep_fly_swarm",
+          "count": 1,
+          "per_level": 0.5
+        }
+      ],
+      "weight": 8
+    },
+    {
+      "id": "hornet_warband",
+      "name": "Hornet queen's warband",
+      "kind": "boss",
+      "time": "day",
+      "sources": [
+        "neutral_hornet_hive",
+        "neutral_wasp_nest"
+      ],
+      "min_minute": 10,
+      "units": [
+        {
+          "unit": "creep_hornet_guard",
+          "count": 1,
+          "per_level": 0
+        },
+        {
+          "unit": "creep_hornet",
+          "count": 2,
+          "per_level": 0.5
+        }
+      ],
+      "weight": 10
+    },
+    {
+      "id": "earthworm_rising",
+      "name": "The giant earthworm rises",
+      "kind": "boss",
+      "time": "night",
+      "sources": [
+        "neutral_worm_castings",
+        "neutral_mole_hill"
+      ],
+      "min_minute": 10,
+      "units": [
+        {
+          "unit": "creep_giant_earthworm",
+          "count": 1,
+          "per_level": 0
+        },
+        {
+          "unit": "creep_nematode_swarm",
+          "count": 2,
+          "per_level": 1
+        }
+      ],
+      "weight": 10
+    },
+    {
+      "id": "sky_hunter",
+      "name": "A bird circles overhead",
+      "kind": "sky",
+      "spawn": "edge",
+      "time": "day",
+      "sources": [],
+      "min_minute": 12,
+      "min_level": 4,
+      "units": [
+        {
+          "unit": "creep_sky_hunter",
+          "count": 1,
+          "per_level": 0
+        }
+      ],
+      "weight": 2
+    },
+    {
+      "id": "foot_stomp",
+      "name": "A giant foot is coming down",
+      "kind": "hazard",
+      "spawn": "target",
+      "time": "day",
+      "sources": [],
+      "min_minute": 9,
+      "units": [
+        {
+          "unit": "hazard_foot_stomp",
+          "count": 1,
+          "per_level": 0
+        }
+      ],
+      "weight": 1
+    },
+    {
+      "id": "lawn_mower",
+      "name": "A lawn mower roars across the meadow",
+      "kind": "hazard",
+      "spawn": "edge",
+      "time": "day",
+      "sources": [],
+      "min_minute": 15,
+      "min_level": 5,
+      "units": [
+        {
+          "unit": "hazard_lawn_mower",
+          "count": 1,
+          "per_level": 0
+        }
+      ],
+      "weight": 1
+    },
+    {
+      "id": "spray_can",
+      "name": "Poison spray incoming",
+      "kind": "hazard",
+      "spawn": "target",
+      "time": "any",
+      "sources": [],
+      "min_minute": 12,
+      "min_level": 4,
+      "units": [
+        {
+          "unit": "hazard_spray_can",
+          "count": 1,
+          "per_level": 0
+        }
+      ],
+      "weight": 1
+    },
+    {
+      "id": "rain_storm",
+      "name": "A rain storm rolls in",
+      "kind": "hazard",
+      "spawn": "target",
+      "time": "any",
+      "sources": [],
+      "min_minute": 6,
+      "units": [
+        {
+          "unit": "hazard_rain_cloud",
+          "count": 1,
+          "per_level": 0
+        }
+      ],
+      "weight": 2
+    },
+    {
+      "id": "drought",
+      "name": "Drought and heat",
+      "kind": "hazard",
+      "spawn": "target",
+      "time": "day",
+      "sources": [],
+      "min_minute": 8,
+      "units": [
+        {
+          "unit": "hazard_heat_wave",
+          "count": 1,
+          "per_level": 0
+        }
+      ],
+      "weight": 1
+    },
+    {
+      "id": "feeder_flock",
+      "name": "Birds from the feeder",
+      "kind": "sky",
+      "spawn": "nest",
+      "time": "day",
+      "sources": [
+        "neutral_bird_feeder"
+      ],
+      "min_minute": 8,
+      "units": [
+        {
+          "unit": "creep_sky_hunter",
+          "count": 1,
+          "per_level": 0
+        }
+      ],
+      "weight": 6
+    }
+  ]
+}

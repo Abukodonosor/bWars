@@ -1,0 +1,26 @@
+{
+  "id": "creep_antlion_pit",
+  "name": "Sand Pit",
+  "description": "Ant-lion autocast: the pit slides inward, pulling every enemy within 5 by 2 and slowing it 50% for 2 s.",
+  "kind": "target",
+  "target": "self",
+  "radius": 5.0,
+  "cooldown": 4,
+  "autocast": true,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "knockback",
+      "distance": -2.0,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.5,
+      "duration": 2,
+      "affects": "enemy"
+    }
+  ]
+}

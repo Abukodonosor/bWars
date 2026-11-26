@@ -27,7 +27,9 @@
     "creep",
     "melee",
     "diurnal",
-    "size_large"
+    "size_large",
+    "threat_bug",
+    "creep_large"
   ],
   "supply": 4,
   "cost": {
@@ -51,7 +53,11 @@
         "item": "item_wasp_stinger",
         "chance": 20
       }
-    ]
+    ],
+    "threat_class": "bug",
+    "threat_level": 4,
+    "counter": "Any army; heroes farm them.",
+    "tooltip": "Elite guard of a hornet nest; rallies the swarm around it."
   },
   "abilities": [
     "creep_venom_sting",

@@ -41,6 +41,7 @@ TYPE_DIRS = {
     "species": "species",
     "combat": "damage_table",
     "camp_presets": "camp_preset",
+    "raids": "raid_rules",
 }
 # Creep size class -> allowed collision radius (world units, inclusive), see docs/NEUTRALS.md.
 CREEP_SIZE_RADIUS = {
@@ -429,6 +430,28 @@ class CrossRefChecker:
                 self.error(ent, "creep.drops: each item may appear once")
         if "sleeps_at" in ent.obj and not neutral:
             self.error(ent, "sleeps_at: only neutral creeps sleep")
+
+    def check_raid_rules(self, ent: Entity) -> None:
+        if len(self.index["raid_rules"]) > 1:
+            self.error(ent, "only one raid rules file is allowed")
+        o = ent.obj
+        if o["interval_min"] > o["interval_max"]:
+            self.error(ent, "interval_min: must not exceed interval_max")
+        ids = set()
+        for w in o["waves"]:
+            if w["id"] in ids:
+                self.error(ent, f"waves: duplicate id {w['id']!r}")
+            ids.add(w["id"])
+            for src in w["sources"]:
+                b = self.ref(ent, f"waves.{w['id']}.sources", "building", src)
+                if b and "raid_nest" not in b.obj.get("tags", []):
+                    self.error(ent, f"waves.{w['id']}.sources: {src!r} is not tagged raid_nest")
+            if not w["sources"] and w.get("spawn", "nest") == "nest":
+                self.error(ent, f"waves.{w['id']}: a nest wave needs sources (or spawn edge / target)")
+            for u in w["units"]:
+                unit = self.ref(ent, f"waves.{w['id']}.units", "unit", u["unit"])
+                if unit and unit.obj.get("faction") != NEUTRAL_FACTION:
+                    self.error(ent, f"waves.{w['id']}.units: {u['unit']!r} is not neutral")
 
     def check_camp_preset(self, ent: Entity) -> None:
         for uid in ent.obj["units"]:

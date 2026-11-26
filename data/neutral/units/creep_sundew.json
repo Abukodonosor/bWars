@@ -30,7 +30,9 @@
     "plant",
     "diurnal",
     "rooted",
-    "size_small"
+    "size_small",
+    "threat_plant",
+    "creep_small"
   ],
   "supply": 1,
   "cost": {
@@ -50,7 +52,11 @@
         "item": "item_sticky_dew",
         "chance": 12
       }
-    ]
+    ],
+    "threat_class": "plant",
+    "threat_level": 2,
+    "counter": "Stay out of reach or kill from range; rooted.",
+    "tooltip": "Glistening tendrils; every drop glues feet to the ground."
   },
   "abilities": [
     "creep_sticky_dew"

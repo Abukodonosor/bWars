@@ -29,7 +29,9 @@
     "ranged",
     "nocturnal",
     "night_guard",
-    "size_small"
+    "size_small",
+    "threat_bug",
+    "creep_small"
   ],
   "supply": 1,
   "cost": {
@@ -49,7 +51,11 @@
         "item": "item_moth_dust",
         "chance": 15
       }
-    ]
+    ],
+    "threat_class": "bug",
+    "threat_level": 2,
+    "counter": "Any army; heroes farm them.",
+    "tooltip": "Its wing dust slows whatever it settles on. Guards at night."
   },
   "abilities": [
     "creep_sticky_dew"

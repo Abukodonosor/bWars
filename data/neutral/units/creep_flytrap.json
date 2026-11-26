@@ -29,7 +29,9 @@
     "plant",
     "diurnal",
     "rooted",
-    "size_medium"
+    "size_medium",
+    "threat_plant",
+    "creep_medium"
   ],
   "supply": 2,
   "cost": {
@@ -49,7 +51,11 @@
         "item": "item_nectar_bulb",
         "chance": 12
       }
-    ]
+    ],
+    "threat_class": "plant",
+    "threat_level": 2,
+    "counter": "Stay out of reach or kill from range; rooted.",
+    "tooltip": "Rooted snapper. Its jaws clamp shut on whatever wanders in; it closes for the night."
   },
   "abilities": [
     "creep_flytrap_snap"

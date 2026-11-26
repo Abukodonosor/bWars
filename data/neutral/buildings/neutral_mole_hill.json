@@ -1,0 +1,42 @@
+{
+  "id": "neutral_mole_hill",
+  "name": "Mole Hill",
+  "description": "Fresh earth over a tunnel network.",
+  "faction": "neutral",
+  "role": "utility",
+  "hp": 2400,
+  "armor": 6,
+  "armor_type": "fortified",
+  "radius": 2.4,
+  "tags": [
+    "spawner",
+    "raid_nest",
+    "nocturnal"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "blocks_pathing": true,
+    "xp": 200,
+    "bounty": {
+      "food": 100,
+      "minerals": 80
+    },
+    "drops": [
+      {
+        "item": "loot_xp_orb",
+        "chance": 50
+      }
+    ],
+    "spawner": {
+      "unit": "creep_mole_cricket",
+      "count": 1,
+      "interval": 30,
+      "max_alive": 3
+    },
+    "threat_class": "predator",
+    "counter": "Towers at expansions.",
+    "tooltip": "Predator nest: mole and shrew hunts at night."
+  }
+}

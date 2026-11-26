@@ -28,7 +28,9 @@
     "creep",
     "melee",
     "diurnal",
-    "size_huge"
+    "size_huge",
+    "threat_predator",
+    "creep_huge"
   ],
   "supply": 6,
   "cost": {
@@ -52,7 +54,12 @@
         "item": "item_amber_relic",
         "chance": 20
       }
-    ]
+    ],
+    "threat_class": "predator",
+    "threat_level": 5,
+    "counter": "Group up and focus.",
+    "tooltip": "Camp boss. Each strike pins its prey in place.",
+    "boss": true
   },
   "abilities": [
     "creep_mantis_grip"

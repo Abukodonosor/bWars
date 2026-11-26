@@ -1,0 +1,59 @@
+{
+  "id": "creep_tick",
+  "name": "Tick",
+  "faction": "neutral",
+  "description": "Armored bloodsucker. Holds on.",
+  "tier": 1,
+  "level": 3,
+  "xp": 60,
+  "hp": 380,
+  "armor": 4,
+  "armor_type": "armored",
+  "speed": 1.8,
+  "radius": 0.45,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 8,
+    "range": 0.6,
+    "cooldown": 1.4,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "threat_parasite",
+    "size_small",
+    "creep_small"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "creep": {
+    "size": "small",
+    "bounty": {
+      "food": 13,
+      "minerals": 3
+    },
+    "drops": [
+      {
+        "item": "loot_meat_chunk",
+        "chance": 12
+      }
+    ],
+    "threat_class": "parasite",
+    "threat_level": 2,
+    "counter": "Acid and chitin; healers.",
+    "tooltip": "Armored drainer."
+  },
+  "abilities": [
+    "creep_blood_drain"
+  ]
+}

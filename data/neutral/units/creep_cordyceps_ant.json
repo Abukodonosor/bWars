@@ -1,0 +1,63 @@
+{
+  "id": "creep_cordyceps_ant",
+  "name": "Cordyceps-Infected Ant",
+  "faction": "neutral",
+  "description": "An ant walking for the fungus now. Its spores weaken whatever it touches.",
+  "tier": 1,
+  "level": 3,
+  "xp": 60,
+  "hp": 340,
+  "armor": 1,
+  "armor_type": "medium",
+  "speed": 2.4,
+  "radius": 0.45,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 12,
+    "range": 0.9,
+    "cooldown": 1.3,
+    "windup": 0.35,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "threat_parasite",
+    "fungus",
+    "nocturnal",
+    "size_small",
+    "creep_small"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "small",
+    "bounty": {
+      "food": 13,
+      "minerals": 3
+    },
+    "drops": [
+      {
+        "item": "loot_xp_mote",
+        "chance": 20
+      }
+    ],
+    "threat_class": "parasite",
+    "threat_level": 2,
+    "counter": "Fire (acid) and healers; kill from range.",
+    "tooltip": "Infects on hit: 70% damage, 80% speed for 6 s (engine need: charm turns them on allies).",
+    "death_ability": "creep_spore_burst"
+  },
+  "abilities": [
+    "creep_cordyceps_infection"
+  ]
+}

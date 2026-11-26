@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "raid_rules.schema.json",
+  "title": "Raid rules",
+  "description": "Neutral raid schedule, pressure settings and the wave table (data/neutral/raids/raids.json, exactly one). docs/NEUTRALS.md, Raids and pressure.",
+  "type": "object",
+  "required": ["id", "first_raid", "interval_min", "interval_max", "warning", "pressure", "waves"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "description": { "$ref": "common.schema.json#/$defs/text" },
+    "first_raid": { "description": "Seconds into the match of the first raid's arrival at its nest exit (Normal pressure).", "$ref": "common.schema.json#/$defs/positive_number" },
+    "interval_min": { "description": "Seconds between a player's raids, rolled per raid on the world rng between min and max.", "$ref": "common.schema.json#/$defs/positive_number" },
+    "interval_max": { "$ref": "common.schema.json#/$defs/positive_number" },
+    "warning": { "description": "Seconds of warning before a wave leaves its nest (or lands, for hazards).", "$ref": "common.schema.json#/$defs/positive_number" },
+    "level_minutes": { "description": "Wave level +1 per this many minutes of game time.", "$ref": "common.schema.json#/$defs/positive_number" },
+    "level_nests": { "description": "Wave level +1 per this many living raid nests on the map...", "$ref": "common.schema.json#/$defs/positive_int" },
+    "nest_level_cap": { "description": "...up to this bonus.", "$ref": "common.schema.json#/$defs/non_negative_int" },
+    "max_level": { "type": "integer", "minimum": 1, "maximum": 20 },
+    "night_level": { "description": "Extra wave level for raids from nocturnal nests at night.", "$ref": "common.schema.json#/$defs/non_negative_int" },
+    "boss_every_minutes": { "description": "A player's raid becomes a boss wave when one is due (every N minutes).", "$ref": "common.schema.json#/$defs/positive_number" },
+    "center_threat_radius": { "description": "World units from the map centre: raids on buildings inside are stronger and come sooner.", "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "center_threat_level": { "$ref": "common.schema.json#/$defs/non_negative_int" },
+    "center_threat_interval_pct": { "$ref": "common.schema.json#/$defs/percent" },
+    "pressure": {
+      "description": "Match setting off / low / normal / high / brutal.",
+      "type": "object",
+      "required": ["off", "low", "normal", "high", "brutal"],
+      "additionalProperties": false,
+      "properties": {
+        "off": { "$ref": "#/$defs/pressure" }, "low": { "$ref": "#/$defs/pressure" }, "normal": { "$ref": "#/$defs/pressure" },
+        "high": { "$ref": "#/$defs/pressure" }, "brutal": { "$ref": "#/$defs/pressure" }
+      }
+    },
+    "waves": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/wave" } }
+  },
+  "$defs": {
+    "pressure": {
+      "type": "object",
+      "required": ["enabled"],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "first_pct": { "$ref": "common.schema.json#/$defs/percent" },
+        "interval_pct": { "$ref": "common.schema.json#/$defs/percent" },
+        "size_pct": { "$ref": "common.schema.json#/$defs/percent" }
+      }
+    },
+    "wave": {
+      "type": "object",
+      "required": ["id", "name", "kind", "time", "sources", "units"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "name": { "$ref": "common.schema.json#/$defs/text" },
+        "kind": { "description": "For the UI and bots: what to bring.", "enum": ["ground", "flying", "siege", "kamikaze", "boss", "sky", "hazard"] },
+        "spawn": { "description": "nest (default: at the source nest), edge (map edge behind the target), target (lands on the target after the warning).", "enum": ["nest", "edge", "target"] },
+        "time": { "enum": ["day", "night", "any"] },
+        "sources": { "description": "Raid nest building ids this wave can come from; empty = needs no nest (edge / target spawns).", "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } },
+        "min_minute": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "max_minute": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "min_level": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "weight": { "$ref": "common.schema.json#/$defs/positive_int" },
+        "units": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["unit", "count"],
+            "additionalProperties": false,
+            "properties": {
+              "unit": { "$ref": "common.schema.json#/$defs/id" },
+              "count": { "description": "Units at wave level 1.", "$ref": "common.schema.json#/$defs/non_negative_int" },
+              "per_level": { "description": "Extra units per level above 1 (fractions accumulate, rounded down).", "$ref": "common.schema.json#/$defs/non_negative_number" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

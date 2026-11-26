@@ -1,0 +1,18 @@
+{
+  "id": "creep_bombardier_blast",
+  "name": "Boiling Spray",
+  "description": "On death: a scalding blast, 70 damage to enemies within 2.5.",
+  "kind": "target",
+  "target": "self",
+  "radius": 2.5,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 70,
+      "affects": "enemy"
+    }
+  ]
+}

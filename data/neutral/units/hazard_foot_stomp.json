@@ -1,0 +1,40 @@
+{
+  "id": "hazard_foot_stomp",
+  "name": "Giant Foot",
+  "faction": "neutral",
+  "description": "A shadow, then a human foot.",
+  "tier": 3,
+  "level": 10,
+  "xp": 0,
+  "hp": 99999,
+  "armor": 30,
+  "armor_type": "armored",
+  "speed": 0.0,
+  "radius": 2.0,
+  "sight": 0.5,
+  "tags": [
+    "ground",
+    "creep",
+    "threat_hazard",
+    "hazard",
+    "size_huge",
+    "creep_huge"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "creep": {
+    "size": "huge",
+    "bounty": {},
+    "drops": [],
+    "threat_class": "hazard",
+    "threat_level": 5,
+    "counter": "Move out of the shadow; burrow.",
+    "tooltip": "Lands where the shadow is: 400 damage and a stun within 5.",
+    "death_ability": "hazard_stomp_impact",
+    "life": 1.0
+  }
+}

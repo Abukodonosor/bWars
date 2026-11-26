@@ -15,6 +15,9 @@
   "mutates": [],
   "requires": [],
   "destructible": {
-    "blocks_pathing": true
+    "blocks_pathing": true,
+    "threat_class": "hazard",
+    "tooltip": "Blocks the way until chewed through. Opens a shortcut.",
+    "counter": "Attack it on purpose (never auto-attacked); acid and chitin beat fortified armor."
   }
 }

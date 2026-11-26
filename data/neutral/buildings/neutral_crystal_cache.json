@@ -24,6 +24,9 @@
         "item": "item_glow_crystal",
         "chance": 100
       }
-    ]
+    ],
+    "threat_class": "bug",
+    "tooltip": "Crystals that glow in the dark. Minerals and a crystal item.",
+    "counter": "Break it for the bounty."
   }
 }

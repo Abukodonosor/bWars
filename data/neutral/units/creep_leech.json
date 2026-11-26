@@ -1,0 +1,60 @@
+{
+  "id": "creep_leech",
+  "name": "Leech",
+  "faction": "neutral",
+  "description": "Lurks on muddy banks and drains whatever wades past.",
+  "tier": 1,
+  "level": 2,
+  "xp": 40,
+  "hp": 260,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 2.2,
+  "radius": 0.45,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 6,
+    "range": 0.6,
+    "cooldown": 1.2,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "threat_soil",
+    "swamp",
+    "size_small",
+    "creep_small"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "creep": {
+    "size": "small",
+    "bounty": {
+      "food": 10,
+      "minerals": 2
+    },
+    "drops": [
+      {
+        "item": "loot_meat_chunk",
+        "chance": 12
+      }
+    ],
+    "threat_class": "soil",
+    "threat_level": 2,
+    "counter": "Healers; kill it fast.",
+    "tooltip": "Drains HP and slows. Lives by water."
+  },
+  "abilities": [
+    "creep_blood_drain"
+  ]
+}

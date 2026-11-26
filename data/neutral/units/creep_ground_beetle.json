@@ -27,7 +27,9 @@
     "creep",
     "melee",
     "nocturnal",
-    "size_medium"
+    "size_medium",
+    "threat_bug",
+    "creep_medium"
   ],
   "supply": 2,
   "cost": {
@@ -47,6 +49,10 @@
         "item": "item_acid_gland",
         "chance": 12
       }
-    ]
+    ],
+    "threat_class": "bug",
+    "threat_level": 3,
+    "counter": "Any army; heroes farm them.",
+    "tooltip": "Night hunter with an acid bite."
   }
 }
