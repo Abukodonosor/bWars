@@ -607,6 +607,8 @@ func _apply(cmd: Command) -> void:
 			abilities.apply_command(cmd)
 		Command.Type.REVIVE:
 			heroes.apply_revive(cmd)
+		Command.Type.HIRE:
+			heroes.apply_hire(cmd)
 		_:
 			if cmd.type == Command.Type.CAST and abilities.try_toggle(cmd):
 				return
