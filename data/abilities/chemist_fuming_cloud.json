@@ -1,0 +1,25 @@
+{
+  "id": "chemist_fuming_cloud",
+  "name": "Fuming Cloud",
+  "description": "A dense formic cloud that stuns and keeps burning.",
+  "kind": "target",
+  "target": "point",
+  "range": 7.0,
+  "radius": 3.0,
+  "cast_time": 0.4,
+  "cooldown": 50,
+  "mana": 150,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stun",
+      "duration": 1.2
+    },
+    {
+      "type": "dot",
+      "dps": 25,
+      "duration": 4
+    }
+  ],
+  "tooltip": "Enemies within {radius} are stunned for {stun}s and burn for {dps} damage per second for {duration}s."
+}

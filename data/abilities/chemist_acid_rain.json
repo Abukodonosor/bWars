@@ -1,0 +1,35 @@
+{
+  "id": "chemist_acid_rain",
+  "name": "Acid Rain",
+  "description": "Ultimate (ranks at hero levels 6, 8, 10). She channels a storm of acid droplets over an area: every second everything inside is scalded and its armor dissolves.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "point",
+  "range": 8.0,
+  "radius": 4.5,
+  "cast_time": 0.5,
+  "channel_time": 5,
+  "channel_interval": 1,
+  "cooldown": 140,
+  "cooldown_per_level": -15,
+  "mana": 200,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 35,
+      "amount_per_level": 15,
+      "channel": true
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -2,
+      "add_per_level": -1,
+      "channel": true,
+      "duration": 3,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Channel up to {channel_time}s: every second enemies within {radius} take {damage} damage and lose {effects[stat_mod:armor].add|abs} armor."
+}

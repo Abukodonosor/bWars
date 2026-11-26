@@ -1,0 +1,44 @@
+{
+  "id": "carpenter_rampage",
+  "name": "Carpenter's Rampage",
+  "description": "Ultimate (ranks at hero levels 6, 8, 10). He rears up and slams the gallery floor: nearby enemies are stunned and thrown back, and his armor hardens.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "self",
+  "radius": 3.0,
+  "cast_time": 0.3,
+  "cooldown": 120,
+  "cooldown_per_level": -10,
+  "mana": 150,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stun",
+      "duration": 1.0,
+      "duration_per_level": 0.25,
+      "affects": "enemy"
+    },
+    {
+      "type": "knockback",
+      "distance": 1.5,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 5,
+      "add_per_level": 3,
+      "duration": 12,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.2,
+      "mul_per_level": 0.1,
+      "duration": 12,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Enemies within {radius} are stunned for {stun}s and knocked back {knockback}. He gains +{effects[stat_mod:armor].add} armor and +{effects[stat_mod:damage].mul|pct} damage for {duration}s."
+}

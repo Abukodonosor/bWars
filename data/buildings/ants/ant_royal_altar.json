@@ -17,7 +17,9 @@
     "speedup": 35
   },
   "produces": [
-    "hero_queen_ant"
+    "hero_queen_ant",
+    "hero_carpenter_warlord",
+    "hero_wood_ant_chemist"
   ],
   "mutates": [],
   "requires": [
@@ -33,6 +35,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Summons and revives the Queen Ant, the colony's hero.",
+  "description": "Summons and revives the Colony's heroes: the Queen Mother, the Carpenter Warlord and the Wood Ant Chemist.",
   "tooltip": "Build early: a hero gains levels the longer she fights."
 }
