@@ -7,7 +7,7 @@
   "radius": 2.0,
   "cooldown": 10,
   "mana": 90,
-  "max_level": 3,
+  "max_level": 4,
   "effects": [
     {
       "type": "damage",

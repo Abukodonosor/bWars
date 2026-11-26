@@ -1,0 +1,21 @@
+{
+  "id": "symbiote_shared_vitality",
+  "name": "Shared Vitality",
+  "description": "Her sap flows into everyone close.",
+  "kind": "aura",
+  "radius": 6.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 2,
+      "affects": "ally",
+      "description": "Regenerating: +{add|abs} HP per second.",
+      "tooltip": "Lasts while near the hero; pull the fight away from it or kill it first."
+    }
+  ],
+  "tooltip": "Aura: allies within {radius} regenerate {effects[stat_mod:hp_regen].add} more HP per second."
+}

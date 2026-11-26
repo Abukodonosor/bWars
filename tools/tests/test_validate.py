@@ -78,10 +78,10 @@ VALID_PACK = {
         "to_unit": "ant_soldier", "cost": {"minerals": 75}, "time": 20,
     },
     "abilities/queen.json": [
-        {"id": "acid_spray", "kind": "target", "target": "unit", "target_filter": ["enemy"], "max_level": 3, "effects": [{"type": "damage", "amount": 75}], "cooldown": 8, "mana": 75},
-        {"id": "brood_call", "kind": "target", "effects": [{"type": "summon", "unit": "ant_worker", "count": 2}], "cooldown": 30, "mana": 100},
-        {"id": "hardened_shell", "kind": "passive", "trigger": "on_attack", "effects": [{"type": "stat_mod", "stat": "armor", "add": 2, "duration": 3}], "cooldown": 0, "mana": 0},
-        {"id": "swarm_frenzy", "kind": "target", "ultimate": True, "effects": [{"type": "stat_mod", "stat": "attack_speed", "mul": 1.5, "duration": 10}], "cooldown": 120, "mana": 200},
+        {"id": "acid_spray", "kind": "target", "target": "unit", "target_filter": ["enemy"], "max_level": 4, "effects": [{"type": "damage", "amount": 75}], "cooldown": 8, "mana": 75},
+        {"id": "brood_call", "kind": "target", "max_level": 4, "effects": [{"type": "summon", "unit": "ant_worker", "count": 2}], "cooldown": 30, "mana": 100},
+        {"id": "hardened_shell", "kind": "passive", "trigger": "on_attack", "max_level": 4, "effects": [{"type": "stat_mod", "stat": "armor", "add": 2, "duration": 3}], "cooldown": 0, "mana": 0},
+        {"id": "swarm_frenzy", "kind": "target", "ultimate": True, "max_level": 3, "effects": [{"type": "stat_mod", "stat": "attack_speed", "mul": 1.5, "duration": 10}], "cooldown": 120, "mana": 200},
         {"id": "royal_presence", "kind": "aura", "radius": 9, "effects": [{"type": "stat_mod", "stat": "attack_speed", "mul": 1.15}], "cooldown": 0, "mana": 0},
     ],
     "heroes/queen_ant.json": {
@@ -244,6 +244,28 @@ class SchemaViolationTest(PackTestCase):
     def test_hero_needs_exactly_four_abilities(self):
         self.pack["heroes/queen_ant.json"]["abilities"].pop()
         self.assertError("needs at least 4 item(s)")
+
+    def test_hero_regular_abilities_need_four_ranks(self):
+        self.ability("acid_spray")["max_level"] = 3
+        self.assertError("'acid_spray' needs max_level 4")
+
+    def test_hero_ultimate_needs_three_ranks(self):
+        self.ability("swarm_frenzy")["max_level"] = 4
+        self.assertError("'swarm_frenzy' needs max_level 3")
+
+    def test_hero_affinity_needs_its_level_one_passive(self):
+        self.pack["heroes/queen_ant.json"]["affinity"] = {"element": "earth", "time": "diurnal"}
+        self.assertError("needs a level 1 unlock of 'affinity_earth'")
+
+    def test_mercenary_hero_is_neutral(self):
+        self.pack["heroes/queen_ant.json"]["mercenary"] = True
+        self.assertError("a tavern hero belongs to faction 'neutral'")
+
+    def test_pending_faction_hero_accepts_missing_faction(self):
+        self.pack["heroes/queen_ant.json"]["faction"] = "centipedes"
+        self.pack["heroes/queen_ant.json"]["pending_faction"] = True
+        self.pack["buildings/ant_royal_altar.json"]["produces"] = []
+        self.assertValid()
 
     def test_ability_kind_enum(self):
         self.ability("acid_spray")["kind"] = "channel"

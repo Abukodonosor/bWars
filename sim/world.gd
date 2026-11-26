@@ -966,6 +966,8 @@ func _apply(cmd: Command) -> void:
 			else:
 				vision.reveal_map = cmd.type_id == "reveal"
 				_event("fog_changed", {"player": cmd.player, "reveal": vision.reveal_map})
+		Command.Type.HIRE:
+			heroes.apply_hire(cmd)
 		_:
 			if cmd.type == Command.Type.CAST and abilities.try_toggle(cmd):
 				return

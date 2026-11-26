@@ -429,6 +429,11 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		"tags": [GameData.TAG_HERO, "ground"] + _str_list(d.get("tags", [])), "tier": 3}
 	if d.has("circadian"):
 		unit["circadian"] = d["circadian"]
+	# A flying hero (collision layer "air", e.g. the Hornet Raider) moves as a flyer.
+	var coll_v: Variant = d.get("collision", {})
+	if coll_v is Dictionary and str((coll_v as Dictionary).get("layer", "ground")) == "air":
+		unit["movement"] = "air"
+		unit["tags"] = [GameData.TAG_HERO, "air"] + _str_list(d.get("tags", []))
 	for k in ["sight", "detection", "attack", "armor_type"]:
 		if b.has(k):
 			unit[k] = b[k]
@@ -441,6 +446,12 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 	var h := GameData.HeroDef.new()
 	h.id = id
 	h.faction = str(d.get("faction", ""))
+	h.mercenary = bool(d.get("mercenary", false))
+	h.allied = bool(d.get("allied", false))
+	var aff: Variant = d.get("affinity", {})
+	if aff is Dictionary:
+		h.element = str((aff as Dictionary).get("element", ""))
+		h.time_affinity = str((aff as Dictionary).get("time", ""))
 	h.abilities = _str_list(d.get("abilities", []))
 	h.aura = str(d.get("aura", ""))
 	h.max_level = maxi(1, int(_num(d, "max_level", 10.0, path, data)))
@@ -517,8 +528,9 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		# Reached by levelling, never bought: no cost keeps forms out of
 		# production and balance tooling (revive prices use the base hero).
 		fu["cost"] = {}
-		# Keep the hero's own extra tags (e.g. diurnal), as its circadian block is kept too.
-		fu["tags"] = [GameData.TAG_HERO, "ground", GameData.TAG_HERO_FORM] + _str_list(d.get("tags", []))
+		# Keep the hero's own extra tags (e.g. diurnal), as its circadian block is kept too;
+		# a flying hero's forms fly too.
+		fu["tags"] = [GameData.TAG_HERO, unit["tags"][1], GameData.TAG_HERO_FORM] + _str_list(d.get("tags", []))
 		if f.get("attack") is Dictionary and unit.get("attack") is Dictionary:
 			var atk: Dictionary = (unit["attack"] as Dictionary).duplicate(true)
 			atk.merge(f["attack"], true)
@@ -681,6 +693,10 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 	if tunnel is Dictionary:
 		b.tunnel_travel_ticks = Fixed.seconds_to_ticks(_num(tunnel, "travel_time", 2.0, path, data))
 		b.tunnel_capacity = int(_num(tunnel, "capacity", 0.0, path, data))
+	var tavern: Variant = d.get("tavern")
+	if tavern is Dictionary:
+		b.tavern_radius = Fixed.from_float(_num(tavern, "hire_radius", 8.0, path, data))
+		b.tavern_hires = maxi(1, int(_num(tavern, "hires_per_player", 1.0, path, data)))
 	var fp := CollisionDef.footprint(d)
 	b.half_extents = Vector2i(fp.x * Fixed.SCALE / 2, fp.y * Fixed.SCALE / 2)
 	b.radius = maxi(b.half_extents.x, b.half_extents.y)
@@ -964,6 +980,11 @@ static func _add_faction(d: Dictionary, id: String, path: String, data: GameData
 	f.name = str(d.get("name", id))
 	f.worker = str(d.get("worker", ""))
 	f.max_heroes = int(_num(d, "max_heroes", 1.0, path, data))
+	var tiers: Variant = d.get("hero_tiers")
+	if tiers is Array:
+		f.hero_tiers.clear()
+		for t: Variant in tiers:
+			f.hero_tiers.append(int(t))
 	var start: Variant = d.get("start", {})
 	if start is Dictionary:
 		f.start_resources = _cost(start.get("resources", {}), path, data)

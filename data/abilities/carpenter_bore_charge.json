@@ -1,0 +1,40 @@
+{
+  "id": "carpenter_bore_charge",
+  "name": "Bore Charge",
+  "description": "Bores a straight gallery to the target and bursts out beside it, scattering everything around.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 7.0,
+  "radius": 1.8,
+  "cast_time": 0.2,
+  "cooldown": 14,
+  "mana": 70,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "dash"
+    },
+    {
+      "type": "damage",
+      "amount": 50,
+      "amount_per_level": 30
+    },
+    {
+      "type": "knockback",
+      "distance": 1.5
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.75,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Slowed: {mul|pct} slower for {duration}s.",
+      "tooltip": "Stay out of reach or wait until it wears off."
+    }
+  ],
+  "tooltip": "Dashes to a unit within {range}; enemies within {radius} take {damage} damage, are knocked back {knockback} and slowed by {slow} for {duration}s."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "bladedancer_quickened",
+  "name": "Quickened",
+  "description": "Her strikes come even faster.",
+  "kind": "aura",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.12,
+      "affects": "self",
+      "description": "Frenzied: attacks {mul|pct} faster.",
+      "tooltip": "Always on; it never wears off."
+    }
+  ],
+  "tooltip": "Passive: +{effects[stat_mod:attack_speed].mul|pct} attack speed."
+}

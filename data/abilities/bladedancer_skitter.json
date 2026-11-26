@@ -1,0 +1,22 @@
+{
+  "id": "bladedancer_skitter",
+  "name": "Skitter",
+  "description": "A burst across the floor faster than the eye.",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 30,
+  "mana": 40,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.6,
+      "duration": 3,
+      "affects": "self",
+      "description": "Swift: {mul|pct} faster for {duration}s.",
+      "tooltip": "Use the speed to chase or to escape."
+    }
+  ],
+  "tooltip": "+{effects[stat_mod:speed].mul|pct} speed for {duration}s."
+}

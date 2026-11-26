@@ -23,6 +23,19 @@
     "name": { "$ref": "common.schema.json#/$defs/text" },
     "description": { "$ref": "common.schema.json#/$defs/text" },
     "tooltip": { "$ref": "common.schema.json#/$defs/text" },
+    "affinity": {
+      "description": "Element and time of day the hero leans to. element picks the level 1 affinity passive (affinity_<element>) and, once the element matrix exists, the hero's element for it; time is the circadian bias (diurnal / nocturnal), turned into a circadian block when day and night lands (docs/HEROES.md).",
+      "type": "object",
+      "required": ["element", "time"],
+      "additionalProperties": false,
+      "properties": {
+        "element": { "enum": ["fire", "water", "earth", "metal"] },
+        "time": { "enum": ["diurnal", "nocturnal"] }
+      }
+    },
+    "allied": { "description": "An allied bug of another kin who fights for this faction (e.g. the Mantis for the Silk Court). Text and hero card only.", "type": "boolean" },
+    "mercenary": { "description": "Hired at a neutral tavern by any faction (faction must be \"neutral\"). Counts toward the hero limit; one hire per player per game.", "type": "boolean" },
+    "pending_faction": { "description": "The hero's faction pack lives on an unmerged branch: the validator accepts the missing faction file. Remove when the faction merges.", "type": "boolean" },
     "cost": { "$ref": "common.schema.json#/$defs/cost" },
     "build_time": { "$ref": "common.schema.json#/$defs/non_negative_number" },
     "supply": {

@@ -1,0 +1,44 @@
+{
+  "id": "symbiote_parasite_leech",
+  "name": "Parasite Leech",
+  "description": "Plants a parasite that feeds the Mother as it eats the host.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 5.0,
+  "cast_time": 0.2,
+  "cooldown": 12,
+  "mana": 80,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 18,
+      "dps_per_level": 8,
+      "duration": 5,
+      "description": "Burning: takes {dps} damage per second for {duration}s.",
+      "tooltip": "Heal it or pull it back until the burn ends."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.8,
+      "duration": 5,
+      "affects": "enemy",
+      "description": "Slowed: {mul|pct} slower for {duration}s.",
+      "tooltip": "Stay out of reach or wait until it wears off."
+    },
+    {
+      "type": "hot",
+      "hps": 15,
+      "hps_per_level": 6,
+      "duration": 5,
+      "affects": "self",
+      "description": "Mending: heals {hps} HP per second for {duration}s.",
+      "tooltip": "Finish it quickly before it recovers."
+    }
+  ],
+  "tooltip": "An enemy within {range} takes {dps} damage per second and is slowed by {slow} for {duration}s; she heals {effects[hot].hps} HP per second meanwhile."
+}
