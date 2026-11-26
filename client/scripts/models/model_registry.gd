@@ -92,6 +92,8 @@ static func try_build(unit_id: String, team_color: Color, species := "") -> Node
 		var node: Node3D = _script(BUILDING_DIR % unit_id).call("build", team_color, float(BUILDINGS[unit_id]))
 		_script(BUILDING_DIR % "building_kit").call("use_species", "")
 		return node
+	if _proc_has(unit_id):
+		return _script(BUILDING_DIR % "procedural_building").call("build", unit_id, team_color, species)
 	var spec := unit_spec(unit_id, species)
 	if spec.is_empty():
 		return null
@@ -123,7 +125,8 @@ static func is_air(unit_id: String) -> bool:
 
 
 static func has_model(unit_id: String) -> bool:
-	return UNIT_IDS.has(unit_id) or BUILDINGS.has(unit_id) or RESOURCES.has(unit_id) or Extra.has_model(unit_id)
+	return UNIT_IDS.has(unit_id) or BUILDINGS.has(unit_id) or RESOURCES.has(unit_id) or Extra.has_model(unit_id) \
+			or _proc_has(unit_id)
 
 
 ## Every id this registry answers for (gallery, tests).
@@ -133,7 +136,15 @@ static func all_ids() -> PackedStringArray:
 		for k: String in d:
 			out.append(k)
 	out.append_array(Extra.all_ids())
+	for k: String in (_script(BUILDING_DIR % "procedural_specs").get("SPECS") as Dictionary):
+		out.append(k)
 	return out
+
+
+## Building ids without a hand-made script get a procedural model from a
+## spec row (buildings/procedural_specs.gd) instead of the placeholder.
+static func _proc_has(id: String) -> bool:
+	return bool(_script(BUILDING_DIR % "procedural_specs").call("has", id))
 
 
 ## Builds and discards one model so its script and geometry are cached:

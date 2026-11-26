@@ -6,7 +6,7 @@
 ##   1. res://scripts/models/model_library.gd
 ##        static func create(type_id: String, team_color: Color) -> Node3D  (null = not covered)
 ##   2. res://assets/models/<type_id>.tscn, then .glb, then .gltf
-##   3. a primitive placeholder sized from data
+##   3. a primitive placeholder sized from data (buildings: procedural model)
 ## Model conventions: origin on the ground at the footprint centre, facing -Z,
 ## 1 unit = 1 m. If the root has set_team_color(Color) it is called.
 ## Flyers: `hover` is the data flight_height. The returned root stays on the
@@ -16,6 +16,7 @@ extends RefCounted
 
 const LIBRARY_PATH := "res://scripts/models/model_library.gd"
 const MODEL_DIR := "res://assets/models"
+const PROCEDURAL_BUILDING := "res://scripts/models/buildings/procedural_building.gd"
 const MODEL_EXTENSIONS: Array[String] = ["tscn", "glb", "gltf"]
 
 enum Category { UNIT, BUILDING, RESOURCE }
@@ -119,7 +120,8 @@ static func _from_scene(type_id: String) -> Node3D:
 
 
 ## Readable stand-ins: workers are small capsules, fighters taller capsules with
-## a darker team colour, buildings chunky domed boxes, resources crystals/mounds.
+## a darker team colour, resources crystals/mounds. Buildings get a procedural
+## model from their role and faction instead.
 static func _placeholder(category: Category, type_id: String, team_color: Color, radius: float,
 		is_worker: bool) -> Node3D:
 	var root := Node3D.new()
@@ -137,15 +139,11 @@ static func _placeholder(category: Category, type_id: String, team_color: Color,
 			head.height = radius * 0.9
 			_add_mesh(root, head, color.darkened(0.35), Vector3(0, cap.height * 0.75, -radius * 0.6))
 		Category.BUILDING:
-			var base := CylinderMesh.new()
-			base.top_radius = radius * 0.85
-			base.bottom_radius = radius
-			base.height = radius * 0.7
-			_add_mesh(root, base, team_color.darkened(0.45), Vector3(0, base.height / 2.0, 0))
-			var dome := SphereMesh.new()
-			dome.radius = radius * 0.75
-			dome.height = radius * 1.0
-			_add_mesh(root, dome, team_color.darkened(0.15), Vector3(0, base.height, 0))
+			# Never the generic dome: a shape inferred from the id's role
+			# keywords and faction prefix (tower = spire, forge = chimney ...).
+			root.free()
+			var proc: GDScript = load(PROCEDURAL_BUILDING)
+			return proc.call("build", type_id, team_color, "", radius / 2.0)
 		Category.RESOURCE:
 			var kind := type_id.trim_suffix("_node")
 			var color: Color = RESOURCE_COLORS.get(kind, Color.GRAY)
