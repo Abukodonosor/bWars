@@ -703,6 +703,7 @@ func deal_damage(source: Entity, t: Entity, amount: int, ability_id: String) -> 
 	world._event("ability_damage", {"id": t.id, "amount": amount, "ability": ability_id,
 		"source": source.id if source != null else -1})
 	world._wake_on_hit(t)
+	world.defense.on_hit(t, source.id if source != null else -1)
 	if t.hp <= 0:
 		world._kill(t, source.id if source != null else -1)
 

@@ -300,6 +300,7 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.abilities = _str_list(d.get("abilities", []))
 	u.xp_bounty = int(_num(d, "xp", -1.0, path, data)) if d.has("xp") else -1
 	u.energy = bool(d.get("energy", false))
+	u.worker_flees = bool(d.get("worker_flees", false))
 	_load_creep(u, d, path, data)
 	data.units[id] = u
 

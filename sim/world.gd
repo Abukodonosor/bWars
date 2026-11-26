@@ -20,6 +20,7 @@ const Abilities = preload("abilities.gd")
 const Heroes = preload("heroes.gd")
 const MicroOrders = preload("micro_orders.gd")
 const Combat = preload("combat.gd")
+const Defender = preload("defender.gd")
 const Projectile = preload("projectile.gd")
 const Construction = preload("construction.gd")
 const Evolution = preload("evolution.gd")
@@ -114,6 +115,8 @@ var players: Array[Dictionary] = []
 var events: Array[Dictionary] = []
 ## Combat rules and projectiles in flight (combat.gd).
 var combat: Combat
+## Self-defence of idle workers and healers (defender.gd).
+var defense: Defender
 ## Cooperative construction rules (construction.gd).
 var construction: Construction
 ## World clock and day/night stat bias (day_night.gd).
@@ -298,6 +301,7 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2, sandbox_
 	abilities = Abilities.new(self)
 	heroes = Heroes.new(self)
 	combat = Combat.new(self)
+	defense = Defender.new(self)
 	construction = Construction.new(self)
 	evolution = Evolution.new(self)
 	mutation_rules = MutationRules.new(self)
@@ -811,6 +815,7 @@ func state_hash() -> int:
 	abilities.hash_into(h)
 	heroes.hash_into(h)
 	combat.hash_into(h)
+	defense.hash_into(h)
 	day_night.hash_into(h)
 	loot.hash_into(h)
 	vision.hash_into(h)
@@ -938,6 +943,7 @@ func _remove_dead() -> void:
 			kept.append(e)
 		else:
 			_by_id.erase(e.id)
+			defense.forget(e.id)
 			if e.kind == Entity.Kind.BUILDING:
 				_building_count[e.owner] = _building_count.get(e.owner, 0) - 1
 			if e.kind != Entity.Kind.UNIT:
