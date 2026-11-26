@@ -67,6 +67,22 @@ func wait_until(cond: Callable, seconds: float) -> bool:
 
 # --- Coordinates ---
 
+## Steps the sim itself (game._step_sim, the game's own step) until cond()
+## or `seconds` of GAME time (20 ticks each) have run. Waiting on sim
+## outcomes by wall clock was flaky: the client caps sim work per frame, so
+## a loaded machine ran too few ticks inside the timeout. A frame is yielded
+## every half second of game time so views and the HUD keep up.
+func sim_until(cond: Callable, seconds: float) -> bool:
+	var ticks := int(seconds * Fixed.TICK_RATE)
+	for i in ticks:
+		if cond.call():
+			return true
+		game._step_sim()
+		if i % (Fixed.TICK_RATE / 2) == 0:
+			await tree.process_frame
+	return cond.call()
+
+
 ## Viewport (game/GUI) coordinates -> window pixels, as the OS reports them.
 func to_window(p: Vector2) -> Vector2:
 	# push_input (headless) takes viewport coordinates directly.

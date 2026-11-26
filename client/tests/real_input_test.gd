@@ -131,7 +131,7 @@ func _run() -> void:
 	check(workers.all(func(id: int) -> bool: return w.get_entity(id).order == Entity.Order.MOVE),
 		"right-click on ground orders a move")
 	await d.screenshot("03_move_ring")
-	var arrived := await d.wait_until(func() -> bool:
+	var arrived := await d.sim_until(func() -> bool:
 		return workers.all(func(id: int) -> bool:
 			return Vector2(d.pos3(id).x, d.pos3(id).z).distance_to(Vector2(target.x, target.z)) < 2.5), 8.0)
 	var worst := 0.0
@@ -151,9 +151,7 @@ func _run() -> void:
 	check(workers.all(func(id: int) -> bool: return w.get_entity(id).order == Entity.Order.GATHER),
 		"right-click on a resource node orders gathering (orders %s, picked %s, events %s)" % [
 			workers.map(func(id: int) -> int: return w.get_entity(id).order), _picked_at(d.screen_of(minerals.id)), _last_rejects()])
-	Engine.time_scale = 4.0
-	var earned := await d.wait_until(func() -> bool: return w.players[0]["minerals"] > minerals_before + 20, 40.0)
-	Engine.time_scale = 1.0
+	var earned := await d.sim_until(func() -> bool: return w.players[0]["minerals"] > minerals_before + 20, 40.0)
 	check(earned, "gathering raises minerals (%d -> %d)" % [minerals_before, w.players[0]["minerals"]])
 	await d.screenshot("04_gathering")
 
@@ -191,9 +189,7 @@ func _run() -> void:
 	await d.click(d.screen_of_ground(site.x, site.z))
 	check(w.get_entity(solo).order == Entity.Order.BUILD, "clicking open ground sends the worker to build")
 	var cap_before: int = w.supply_cap(0)
-	Engine.time_scale = 6.0
-	var built := await d.wait_until(func() -> bool: return w.supply_cap(0) > cap_before, 60.0)
-	Engine.time_scale = 1.0
+	var built := await d.sim_until(func() -> bool: return w.supply_cap(0) > cap_before, 60.0)
 	check(built, "the house gets built and raises supply (%d -> %d)" % [cap_before, w.supply_cap(0)])
 	await d.screenshot("06_house_built")
 
@@ -208,14 +204,12 @@ func _run() -> void:
 		mutant = g.selection.ids[0]
 	await d.click_entity(forge.id, MOUSE_BUTTON_RIGHT, Vector2(0, -25))
 	check(w.get_entity(mutant).order == Entity.Order.MUTATE, "right-click on the Chitin Forge (its body, not its foot) sends the worker in")
-	var inside := await d.wait_until(func() -> bool: return w.get_entity(mutant) != null and w.get_entity(mutant).hidden, 15.0)
+	var inside := await d.sim_until(func() -> bool: return w.get_entity(mutant) != null and w.get_entity(mutant).hidden, 15.0)
 	check(inside, "the worker walks in and disappears")
 	check(not w.mutations_in(forge.id).is_empty(), "the forge reports mutation progress (bar over it)")
 	await d.wait(2.0)
 	await d.screenshot("07_mutating_progress")
-	Engine.time_scale = 4.0
-	var soldier_out := await d.wait_until(func() -> bool: return not d.ids_of(0, "ant_soldier").is_empty(), 30.0)
-	Engine.time_scale = 1.0
+	var soldier_out := await d.sim_until(func() -> bool: return not d.ids_of(0, "ant_soldier").is_empty(), 30.0)
 	check(soldier_out, "a Soldier Ant comes out")
 	var soldiers := d.ids_of(0, "ant_soldier")
 	check(soldier_out and g.selection.ids == soldiers, "the selection follows the worker into its new form")
@@ -253,9 +247,7 @@ func _run() -> void:
 	check(w.get_entity(soldiers[0]).order == Entity.Order.ATTACK and w.get_entity(soldiers[0]).attack_target == enemy_hq.id,
 		"right-click on the enemy nest orders an attack on it")
 	var hp_before: int = enemy_hq.hp
-	Engine.time_scale = 6.0
-	var hit := await d.wait_until(func() -> bool: return enemy_hq.hp < hp_before or w.get_entity(soldiers[0]) == null, 90.0)
-	Engine.time_scale = 1.0
+	var hit := await d.sim_until(func() -> bool: return enemy_hq.hp < hp_before or w.get_entity(soldiers[0]) == null, 90.0)
 	check(hit and enemy_hq.hp < hp_before, "the soldier reaches the nest and damages it (%d -> %d hp)" % [hp_before, enemy_hq.hp])
 	await d.screenshot("09_attack")
 
