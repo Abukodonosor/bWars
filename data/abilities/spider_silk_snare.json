@@ -22,8 +22,17 @@
       "mul": 0.7,
       "duration": 3,
       "affects": "enemy"
+    },
+    {
+      "type": "ground_flyer",
+      "duration": 1.5,
+      "affects": "enemy"
     }
   ],
-  "description": "Throws a silk snare over an area: enemies are rooted for 1 second, then slowed by 30% for 3 seconds.",
-  "tooltip": "Costs one charge. Catches a charge or a retreat."
+  "description": "Throws a silk snare over an area: enemies are rooted for 1 second, then slowed by 30% for 3 seconds. Flyers caught in the snare are pulled down to the ground for 1.5 s, where melee can reach them.",
+  "tooltip": "Costs one charge. Catches a charge or a retreat.",
+  "target_filter": [
+    "ground",
+    "air"
+  ]
 }

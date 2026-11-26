@@ -1,7 +1,7 @@
 {
   "id": "bee_stinger_burst",
   "name": "Stinger Burst",
-  "description": "Bees faction (data ready, units pending): sprays stingers in all directions, damaging and slowing enemies around the bee.",
+  "description": "Sprays stingers in all directions from the air: damages and slows enemies around the bee, flyers included.",
   "kind": "target",
   "target": "self",
   "radius": 3.0,
@@ -23,5 +23,9 @@
       "affects": "enemy"
     }
   ],
-  "tooltip": "Area damage around the caster."
+  "tooltip": "Area damage and a slow around the caster, air and ground.",
+  "target_filter": [
+    "ground",
+    "air"
+  ]
 }

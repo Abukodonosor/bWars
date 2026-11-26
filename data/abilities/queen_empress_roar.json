@@ -21,5 +21,9 @@
       "affects": "enemy"
     }
   ],
-  "tooltip": "Stuns every enemy around her."
+  "tooltip": "Stuns every enemy around her.",
+  "target_filter": [
+    "ground",
+    "air"
+  ]
 }

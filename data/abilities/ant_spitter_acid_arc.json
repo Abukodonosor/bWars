@@ -24,5 +24,9 @@
       "affects": "enemy"
     }
   ],
-  "tooltip": "Strips armor before your melee hits."
+  "tooltip": "Strips armor before your melee hits.",
+  "target_filter": [
+    "ground",
+    "air"
+  ]
 }
