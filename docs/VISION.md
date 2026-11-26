@@ -25,12 +25,9 @@ before the combat feels great.
 Prove the fight: one excellent 1v1 versus a bot that fights well, with raids and neutrals,
 then widen (more factions, heroes, maps).
 
-## Default game: full Classic (user)
-The game is CLASSIC STRATEGY, the PLAY button, and it includes every system as part of itself:
-heroes with levels, evolution and the evolution tree, neutral creeps and raids (moderate: Low by
-default), day and night, fog of war, loot pickups, healers, a bot opponent, big maps. Economy,
-expansion, tech and mutation choices, army composition and positioning decide matches.
-Every system can be turned down or off in the match setup Options (Reset to classic restores the
-defaults). The combat-simulator extras (constant heavy raids, fast pace, waves, army-only fights)
-are opt-in: the Combat Sim preset and the Custom Games (Combat Sim, Sandbox Skirmish, Survival,
-Arena Duel, Gauntlet, and mods' modes).
+## Default game: the original Classic (user)
+PLAY is the game as it was before modes and mods: the normal start (faction resources and
+workers), the original pace, a match against the bot, no forced raids or pressure, no fog,
+day/night, loot or evolution gating unless the player turns them on in match setup Options.
+Modes (Combat Sim, Survival, Arena Duel, Gauntlet, Sandbox) and mods are optional: Custom Games,
+the Options presets and the Mods screen only, never the default.

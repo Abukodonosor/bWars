@@ -1,7 +1,7 @@
 ## Main menu (the project's start scene): a centred column with the title,
 ## a big PLAY button (Classic Strategy, the real game, every system on) and
-## a row of secondary buttons: Custom Games, Demo / Sandbox, Mods, Options,
-## Help, Map editor, Quit. Each opens a full screen with Back / Esc.
+## rows of secondary buttons: Custom Games, Demo / Sandbox, Watch demo, Mods,
+## Options, Help, Map editor, Quit. Modes and mods are opt-in only. Each opens a full screen with Back / Esc.
 ## START in match setup hands launch flags to the match scene (game.gd), so
 ## a menu start and a command-line or editor start run the same code.
 ##
@@ -59,7 +59,7 @@ func _build_home() -> void:
 	gap.custom_minimum_size = Vector2(0, 24)
 	col.add_child(gap)
 	play_button = Style.button("PLAY", open_play, true,
-		"Classic Strategy: the full game with heroes, evolution, creeps, raids, day and night, fog and loot")
+		"Classic Strategy: the normal game against the bot")
 	play_button.name = "Play"
 	col.add_child(play_button)
 	var sub := Style.text("Classic Strategy vs a bot. Change any option in match setup.", true, 16)
@@ -68,6 +68,8 @@ func _build_home() -> void:
 	var row1 := Style.button_row(col)
 	row1.add_child(Style.button("Custom Games", open_custom, false, "Combat Sim, Survival, Arena Duel, Gauntlet, mods"))
 	row1.add_child(Style.button("Demo / Sandbox", start_arena, false, "An arena with every unit, hero and building on tap"))
+	row1.add_child(Style.button("Watch demo", func() -> void: _launch(PackedStringArray(["--tour"])), false,
+		"A guided, hands-off tour of the game (Esc skips)"))
 	row1.add_child(Style.button("Mods", open_mods))
 	var row2 := Style.button_row(col)
 	row2.add_child(Style.button("Options", open_options))

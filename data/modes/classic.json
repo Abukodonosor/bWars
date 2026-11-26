@@ -3,39 +3,30 @@
   "name": "Classic Strategy",
   "order": 0,
   "icon": "hive",
-  "description": "The real game: a full strategy RTS with every system on. Gather and expand, choose mutations and evolve through combat, lead heroes to level 10, fight neutral creeps and moderate raids, and play around day, night and fog. Every part can be turned down or off in Options.",
-  "tooltip": "The full game, every system on at balanced defaults.",
+  "description": "The game as it was: the normal start (faction resources and workers), the original pace, and a match against the bot. Nothing is forced: no raids, no clock, no fog, no loot, no evolution gating. Turn any of them on in Options, or try the Custom Games.",
+  "tooltip": "The normal game against the bot.",
   "rules": {
     "economy": {
-      "enabled": true,
-      "gather_rate_percent": 100,
-      "income_cap": 0
-    },
-    "supply_cap": 100,
-    "fog": "normal",
-    "day_night": {
       "enabled": true
     },
+    "fog": "off",
+    "day_night": {
+      "enabled": false
+    },
     "raids": {
-      "pressure": "low"
+      "pressure": "off"
     },
     "neutrals": {
       "density_percent": 100
     },
     "heroes": {
       "allowed": true,
-      "max_level": 10,
-      "start_level": 1,
-      "max_heroes": 1,
       "start_with_hero": false
     },
     "evolution": {
-      "xp_gating": true,
-      "super_forms": true,
-      "elements": true
+      "xp_gating": false
     },
-    "loot": true,
-    "game_speed": "normal",
+    "loot": false,
     "win_conditions": [
       {
         "kind": "destroy_all_buildings"

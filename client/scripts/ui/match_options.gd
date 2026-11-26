@@ -6,6 +6,7 @@ extends RefCounted
 
 const Rules = preload("res://sim/rules.gd")
 const Settings = preload("res://scripts/settings.gd")
+const GameSpeed = preload("res://sim/game_speed.gd")
 
 const PRIMARY := "classic"
 const SECTION := "match"
@@ -78,8 +79,17 @@ static func defaults(mode: Dictionary) -> Dictionary:
 		win = "destroy_main_base"
 	return {"fog": r.fog, "day_night": r.day_night, "raids": "high" if r.pressure == "brutal" else r.pressure,
 		"creeps": r.neutral_density_pct > 0, "heroes": r.heroes_allowed, "hero_level": r.hero_max_level,
-		"xp_gating": r.evo_xp_gating, "loot": r.loot, "resources": 100, "speed": r.game_speed, "win": win,
+		"xp_gating": r.evo_xp_gating, "loot": r.loot, "resources": 100, "speed": mode_speed(mode), "win": win,
 		"survive_minutes": int(r.win("survive").get("minutes", 15)), "time_limit": int(r.time_limit_minutes)}
+
+
+## The mode's own speed, or the player's saved speed (Options) when the
+## mode leaves it alone (Classic: the original pace).
+static func mode_speed(mode: Dictionary) -> String:
+	var rules: Variant = mode.get("rules", {})
+	if rules is Dictionary and (rules as Dictionary).has("game_speed"):
+		return str(rules["game_speed"])
+	return GameSpeed.name_of(Settings.load_speed())
 
 
 ## The partial rules block for `values` over `mode`: only what differs.
@@ -135,7 +145,10 @@ static func flags(mode: Dictionary, values: Dictionary) -> PackedStringArray:
 	var out := PackedStringArray(["--mode=%s" % str(mode.get("id", PRIMARY))])
 	if not o.is_empty():
 		out.append("--rules=%s" % JSON.stringify(o, "", true))
-	out.append("--speed=%s" % Rules.from_mode(mode, o).game_speed)
+	# Speed only when the mode or the player sets one; else game.gd uses the saved speed.
+	var rules: Variant = mode.get("rules", {})
+	if o.has("game_speed") or (rules is Dictionary and (rules as Dictionary).has("game_speed")):
+		out.append("--speed=%s" % Rules.from_mode(mode, o).game_speed)
 	out.append("--fog=%s" % Rules.from_mode(mode, o).fog)
 	return out
 

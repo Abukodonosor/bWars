@@ -10,22 +10,25 @@ The combat-simulator vision (docs/VISION.md) is the `combat_sim` mode, not a
 separate game or mod: pick another card to play differently.
 
 ## The menu
-- **PLAY** = `classic` (Classic Strategy): the full game, every system on at balanced defaults
-  (raids low, faction start economy, fog, day/night, heroes, combat-gated evolution, loot).
-- **Match setup** (`ui/match_setup.gd`): map, faction, species, opponent (Bot / No opponent /
-  Two bots to watch; enemy faction or Random, species, difficulty, personality) and the Options
-  panel (`ui/match_options_panel.gd`, logic in `ui/match_options.gd`): Presets (modes with
-  `"preset": true`: Classic Strategy, Combat Sim, Sandbox), fog, day/night, raids, creeps,
-  heroes and max level, evolution gating, loot, starting resources, speed, win condition,
-  time limit, and Reset to classic. Choices are saved in `user://settings.cfg` `[match]`.
-- **Custom Games** (`ui/custom_games.gd`): every other mode, mods' modes included.
-- Main menu `ui/main_menu.gd`; Options `ui/options_panel.gd`; Mods `ui/mods_screen.gd`.
+- **PLAY** = `classic`: the game as it was before modes. Faction start resources and workers,
+  supply cap 100, faction hero limit, destroy all buildings to win, the saved game speed, and
+  nothing new forced on: no fog, no day/night, no raids, no loot, no evolution gating. A launch
+  without `--mode` (editor, command line) also plays Classic.
+- **Match setup** (`ui/match_setup.gd`): map, faction, species, opponent (Red Ants vs Spiders by
+  default) and START. The **Options** button opens the optional rules
+  (`ui/match_options_panel.gd`): presets, fog, day/night, raids, creeps, heroes, evolution gating,
+  loot, resources, speed, win condition, time limit, Reset to classic.
+- **Custom Games** (`ui/custom_games.gd`): Combat Sim, Sandbox, Survival, Arena Duel, Gauntlet,
+  mods' modes. Opt-in only.
+- **Mods**: with none enabled the loader is a no-op (`sim/base_data.gd`: data/ loaded directly,
+  no merge, empty mod set hash).
+- Plain `World.new()` without `set_rules` keeps the sim defaults other systems' tests rely on.
 
 ## Shipped modes
 
 | id | What it is |
 |---|---|
-| `classic` (PLAY) | The full strategy game described above. |
+| `classic` (PLAY) | The original game (see above). |
 | `combat_sim` | Opt-in combat focus: small economy, army and hero from the first second, high raids, Faster. |
 | `skirmish_sandbox` | No pressure: 5000/5000, every mutation building, fog off, raids off, AI passive. |
 | `survival` | No enemy base; growing waves from the opponent's start; survive 15 minutes. |

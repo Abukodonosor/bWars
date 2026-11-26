@@ -20,12 +20,21 @@ func _classic() -> Dictionary:
 	return MatchOptions.find_mode(_modes(), "classic")
 
 
-func test_classic_is_the_full_game() -> void:
-	var d := MatchOptions.defaults(_classic())
-	check_eq(d["fog"], "normal", "fog on")
-	check(d["day_night"] and d["heroes"] and d["xp_gating"] and d["loot"] and d["creeps"], "every system on: %s" % [d])
-	check(d["raids"] in ["low", "normal"], "moderate raids")
+## Classic = the game before modes: nothing new is forced on.
+func test_classic_is_the_original_game() -> void:
+	var m := _classic()
+	var d := MatchOptions.defaults(m)
+	check_eq(d["fog"], "off", "no fog")
+	check_eq(d["raids"], "off", "no raids")
+	check(not d["day_night"] and not d["xp_gating"] and not d["loot"], "no clock, gating or loot: %s" % [d])
+	check(d["heroes"] and d["creeps"], "heroes and map creeps as before")
 	check_eq(d["win"], "destroy_all_buildings", "win")
+	var r = Rules.from_mode(m)
+	check(r.start_resources.is_empty() and r.start_workers == -1, "faction start economy")
+	check_eq(r.supply_cap, 100, "supply cap")
+	check_eq(r.max_heroes, 0, "faction hero limit")
+	var f := Array(MatchOptions.flags(m, d))
+	check(not f.any(func(a: String) -> bool: return a.begins_with("--speed=")), "saved speed, no forced pace: %s" % [f])
 
 
 func test_options_to_rules() -> void:

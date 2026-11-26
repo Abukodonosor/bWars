@@ -41,27 +41,33 @@ func _run() -> void:
 	Settings.path = "user://test_menu_settings.cfg"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.path))
 	change_scene_to_file("res://scenes/start_menu.tscn")
-	await _until(func() -> bool: return current_scene != null and current_scene.has_method("start_match"), 300)
+	await _until(func() -> bool: return current_scene != null and current_scene.has_method("open_play"), 300)
 	var menu := current_scene
-	check(menu != null and menu.has_method("start_match"), "the project opens on the start menu")
-	check(menu.maps.any(func(m: Dictionary) -> bool: return m["label"] == "Twin Hollows"), "maps/*.json are listed")
-	var sides: Array = menu.sides.map(func(s: Dictionary) -> String: return s["value"])
-	check(sides.has("red_ants") and sides.has("yellow_ants") and sides.has("spiders"), "red ants, yellow ants and spiders offered")
-	check(Array(menu.match_args()).has("--you=red_ants") and Array(menu.match_args()).has("--ai=spiders"),
-		"defaults: Red Ants vs Spiders (%s)" % [menu.match_args()])
+	check(menu != null and menu.has_method("open_play"), "the project opens on the main menu")
+	check(menu.choices["maps"].any(func(m: Dictionary) -> bool: return m["label"] == "Twin Hollows"), "maps/*.json are listed")
+	var ids: Array = menu.choices["species"].map(func(s: Dictionary) -> String: return s["id"]) \
+		+ menu.choices["factions"].map(func(f: Dictionary) -> String: return f["id"])
+	check(ids.has("red_ants") and ids.has("yellow_ants") and ids.has("spiders"), "red ants, yellow ants and spiders offered")
 	# --- Options: edge scrolling on/off and speed, saved to settings.cfg ---
-	var fits: bool = menu.get_child(1).get_child(0).get_combined_minimum_size().y <= root.get_visible_rect().size.y \
-		and menu.get_child(1).get_child(0).get_combined_minimum_size().y <= 900.0
-	check(fits, "the start screen fits a 900 px tall window (%.0f px)" % menu.get_child(1).get_child(0).get_combined_minimum_size().y)
-	check(menu.edge_check.button_pressed, "edge scrolling is on by default")
-	await d.click(menu.edge_check.get_global_rect().get_center())
+	menu.open_options()
+	var opt = menu.current
+	await d.frames(2)
+	check(opt.edge_check.button_pressed, "edge scrolling is on by default")
+	await d.click(opt.edge_check.get_global_rect().get_center())
 	check(not Settings.load_settings().edge_scroll, "unticking Edge scrolling saves it")
-	await d.click(menu.edge_check.get_global_rect().get_center())
-	menu.edge_speed_slider.value = 1.75
+	await d.click(opt.edge_check.get_global_rect().get_center())
+	opt.edge_speed_slider.value = 1.75
 	check(Settings.load_settings().edge_scroll and is_equal_approx(Settings.load_settings().edge_speed, 1.75),
 		"ticking it again and moving the speed slider saves both")
 	check(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "the mouse is free in the menu")
-	await d.click(menu.start_button.get_global_rect().get_center())
+	menu.close_screen()
+	await d.frames(2)
+	await d.click(menu.play_button.get_global_rect().get_center())
+	await _until(func() -> bool: return menu.current != null, 60)
+	var setup = menu.current
+	var args := Array(setup.match_args())
+	check(args.has("--you=red_ants") and args.has("--mode=classic"), "defaults: Red Ants, Classic (%s)" % [args])
+	await d.click(setup.start_button.get_global_rect().get_center())
 	await _until(func() -> bool: return current_scene != null and current_scene.get("world") != null, 300)
 	var g := current_scene
 	check(g != null and g.get("world") != null, "clicking Start opens the match")
