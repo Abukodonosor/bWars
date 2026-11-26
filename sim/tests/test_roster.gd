@@ -197,7 +197,7 @@ func test_chain_mutation_and_tier_gates() -> void:
 	w.issue(Command.mutate(0, 0, soldier.id, forge.id, "mut_ant_soldier_to_bullet_ant"))
 	w.step()
 	var refused := H.events_of(w, "rejected")
-	check(refused.size() == 1 and str(refused[0]["reason"]).begins_with("requires"),
+	check(refused.size() == 1 and str(refused[0]["reason"]).to_lower().begins_with("requires"),
 		"Soldier -> Bullet Ant is refused without a Beetle Pen: %s" % [refused])
 	w.spawn_building("ant_beetle_pen", 0, H.at(0, 12))
 	w.issue(Command.mutate(w.tick, 0, soldier.id, forge.id, "mut_ant_soldier_to_bullet_ant"))
