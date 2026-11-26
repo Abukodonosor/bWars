@@ -44,7 +44,7 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 | Bigger map | feat/neutral-farming-bigmap | in progress |
 | Bot that fights | feat/combat-bot (Agent X) merged c743340 | merged (untested) |
 | Game modes and mods (combat simulator) | feat/game-modes (Agent V, docs/MODES.md, docs/MODDING.md) merged aae6b07 | merged (untested) |
-| Demo sandbox | feat/demo-sandbox (Agent T, docs/DEMO.md) | in branch |
+| Demo sandbox | feat/demo-sandbox (Agent T, docs/DEMO.md); needs a master merge, asked | in branch (blocked on owner) |
 | Faction: ants | master | merged |
 | Faction: spiders | master | merged |
 | Faction: centipedes | feat/centipede-faction (Agent R) | in progress |

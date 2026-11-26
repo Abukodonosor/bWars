@@ -49,3 +49,14 @@ Rows marked "skipped" below were not suite-tested.
 | 2026-11-26 | feat/combat-bot (Agent X) | fc0cb46 | c743340 | 599 | skipped | skipped | skipped | skipped | skipped | Tests skipped by user order. Owner merged master 0488e5e and fitted difficulty/personality pickers into the mode-first start menu; bot created behind rules.ai_enabled, defaults to rules.ai_difficulty. Clean merge on current master; --check-only clean on game.gd, start_menu.gd, sim/ai. |
 | 2026-11-26 | fix/qa-sweep (Agent AE) | 027feb1 | e0bcbc9 | 599 | skipped | skipped | skipped | skipped | skipped | Tests skipped by user order. Command envelope checks, command fuzz + full-match harness, test runners fail on suites that don't compile, docs/QA_REPORT.md. Resolved: real_input_test uses sim_until; editor templates take the QA build block + master's TEXT_TODO text; Command.describe keeps aspect. |
 | 2026-11-26 | feat/combat-bot (Agent X) | c7aec2e | 63efcd8 | 599 | skipped | skipped | skipped | skipped | skipped | Tests skipped by user order. Follow-up: bot perception uses world.vision when shroud is on and ignores the human's reveal_map. Clean. |
+
+## Housekeeping
+
+- 2026-11-26: removed merged, clean worktrees bug-wars-agent-h (feat/sim-pace-perf), -j (feat/ranged-melee-combat), -j2 (feat/cooperative-building), -k (feat/healers; only generated .uid files). Branches kept. bug-wars-agent-g and -i stay (agents G and I still active).
+
+## Waiting on owners (2026-11-26)
+
+- feat/demo-sandbox (Agent T): needs a master merge (game modes, bot, fog, Command fields). Asked.
+- feat/neutral-farming-bigmap (Agent M): needs a master merge. Asked.
+- feat/centipede-faction (Agent R), feat/beetle-faction (Agent AA): asked to merge master and add text.
+- feat/air-bees (Agent Z): master merged at e56cb61 but validate.py fails (118: text, 3 bee buildings without traits, no bee super form). Owner out of usage; needs a new session.
