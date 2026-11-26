@@ -11,7 +11,7 @@
 ##         [--speed=slow|normal|fast|faster]  (default: user://settings.cfg, else faster)
 ##         [--fog=normal|explored|off] (default: user://settings.cfg [fog] mode, else normal)
 ##         [--no-reveal]  (official versus: the F7 / eye toggle may not reveal the map)
-##         [--mode=<mode id>] [--rules=<json partial rules block>] [--mods=<id,id>]
+##         [--mode=<mode id>] [--rules=<json partial rules block>] [--mods=<id,id>] [--spectate]
 ## --mode picks a game mode (data/modes, docs/MODES.md); without it the
 ## match plays default Rules. Mods come from user://settings.cfg unless
 ## --mods is given (docs/MODDING.md); match_mode.gd resolves both.
@@ -129,7 +129,7 @@ var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": 
 	"seed": MATCH_SEED, "no-ai": false, "demo": false, "smartcast": false, "speed": "",
 	"fog": "", "no-reveal": false,
 	"mode": "", "rules": "", "mods": "",
-	"difficulty": "", "personality": "balanced", "arena": false, "tour": false}
+	"difficulty": "", "personality": "balanced", "arena": false, "tour": false, "spectate": false}
 ## Mods and mode of this match (match_mode.gd resolve()).
 var _match := {}
 ## Game speed (GameSpeed.Speed) and the real seconds between sim ticks. The
@@ -139,6 +139,8 @@ var tick_seconds := GameSpeed.tick_seconds(GameSpeed.DEFAULT)
 ## The loaded map, or null in demo mode.
 var map: MapData
 var ai: Bot
+## --spectate (match setup "Two bots"): a second bot plays the local side.
+var ai_self: Bot
 var terrain: Node3D
 ## What the next left click does (ui/input_mode.gd); every button and
 ## hotkey sets it, Esc / right-click cancels. The names below are read-only
@@ -454,6 +456,9 @@ func _setup_map_match(data: GameData, path: String) -> String:
 			str(factions[AI_PLAYER]), species[AI_PLAYER], int(opts["seed"]))
 		if BotLogFile.wanted(bool(opts["bot-log"])):
 			BotLogFile.start(ai)
+		if bool(opts["spectate"]):
+			ai_self = Playtest.make_bot(world, map, LOCAL_PLAYER, AI_PLAYER, difficulty, str(opts["personality"]),
+				str(factions[LOCAL_PLAYER]), species[LOCAL_PLAYER], int(opts["seed"]) + 1)
 	return ""
 
 
@@ -622,6 +627,8 @@ func _step_sim() -> void:
 	if ai != null and ai_enabled:
 		ai.think()
 		BotLogFile.flush(ai, world.tick)
+	if ai_self != null:
+		ai_self.think()
 	if tour_player != null:
 		tour_player.before_step()
 	world.step()

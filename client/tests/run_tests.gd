@@ -19,8 +19,9 @@ const SUITES := [
 	preload("test_stat_lines.gd"),
 	preload("test_input_mode.gd"),
 	preload("test_idle_workers.gd"),
+	preload("test_match_options.gd"),
+	preload("test_menu_layout.gd"),
 	preload("test_fog_client.gd"),
-	preload("test_mode_select.gd"),
 ]
 
 

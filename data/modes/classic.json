@@ -1,18 +1,13 @@
 {
   "id": "classic",
-  "name": "Classic",
-  "order": 10,
+  "name": "Classic Strategy",
+  "order": 0,
   "icon": "hive",
-  "description": "Economy first, as in WC3 and SC2: a bigger start, quiet early minutes, raids only now and then. Build up, tech, then take the fight to the enemy base.",
-  "tooltip": "Macro-first melee with a big starting economy and light raids.",
+  "description": "The real game: a full strategy RTS with every system on. Gather and expand, choose mutations and evolve through combat, lead heroes to level 10, fight neutral creeps and moderate raids, and play around day, night and fog. Every part can be turned down or off in Options.",
+  "tooltip": "The full game, every system on at balanced defaults.",
   "rules": {
     "economy": {
       "enabled": true,
-      "start_resources": {
-        "food": 500,
-        "minerals": 300
-      },
-      "start_workers": 8,
       "gather_rate_percent": 100,
       "income_cap": 0
     },
@@ -35,12 +30,12 @@
       "start_with_hero": false
     },
     "evolution": {
-      "xp_gating": false,
+      "xp_gating": true,
       "super_forms": true,
       "elements": true
     },
     "loot": true,
-    "game_speed": "fast",
+    "game_speed": "normal",
     "win_conditions": [
       {
         "kind": "destroy_all_buildings"
@@ -50,5 +45,6 @@
       "enabled": true,
       "difficulty": "normal"
     }
-  }
+  },
+  "preset": true
 }

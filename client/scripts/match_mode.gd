@@ -11,7 +11,7 @@ extends RefCounted
 const Mods = preload("res://sim/mods.gd")
 const Rules = preload("res://sim/rules.gd")
 const GameData = preload("res://sim/game_data.gd")
-const ModeSelect = preload("res://scripts/ui/mode_select.gd")
+const MatchOptions = preload("res://scripts/ui/match_options.gd")
 const ModsScreen = preload("res://scripts/ui/mods_screen.gd")
 
 
@@ -31,7 +31,7 @@ static func resolve(opts: Dictionary) -> Dictionary:
 	var data: GameData = active["data"]
 	if not data.is_valid() or data.factions.is_empty():
 		data = null
-	var mode := ModeSelect.find_mode(active["modes"], str(opts.get("mode", "")))
+	var mode := MatchOptions.find_mode(active["modes"], str(opts.get("mode", "")))
 	var overrides := {}
 	var raw := str(opts.get("rules", ""))
 	if not raw.is_empty():
