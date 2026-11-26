@@ -1,0 +1,36 @@
+{
+  "id": "hercules_horn_toss",
+  "name": "Horn Toss",
+  "description": "Hooks an enemy on its great horn and tosses it: damage, a stun and a throw.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy",
+    "ground"
+  ],
+  "range": 1.8,
+  "cast_time": 0.3,
+  "cooldown": 12,
+  "mana": 75,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 65,
+      "amount_per_level": 35,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 0.8,
+      "duration_per_level": 0.2,
+      "affects": "enemy"
+    },
+    {
+      "type": "knockback",
+      "distance": 3.0,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Displace a hero."
+}

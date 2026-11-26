@@ -1,0 +1,30 @@
+{
+  "id": "earwig_pincer_grip",
+  "name": "Pincer Grip",
+  "description": "Grips an enemy in its forceps: damage and a root.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 1.8,
+  "cast_time": 0.2,
+  "cooldown": 10,
+  "mana": 70,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 60,
+      "amount_per_level": 30,
+      "affects": "enemy"
+    },
+    {
+      "type": "root",
+      "duration": 1.2,
+      "duration_per_level": 0.3,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Hold a target."
+}

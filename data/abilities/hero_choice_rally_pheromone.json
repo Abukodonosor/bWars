@@ -1,0 +1,19 @@
+{
+  "id": "hero_choice_rally_pheromone",
+  "name": "Rally Pheromone",
+  "description": "Level 7 choice: allies within 8 of the hero move 10% faster.",
+  "kind": "aura",
+  "radius": 8.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.1,
+      "affects": "ally"
+    }
+  ],
+  "tooltip": "Pick to move the whole army quicker."
+}

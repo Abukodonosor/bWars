@@ -1,0 +1,29 @@
+{
+  "id": "earwig_riposte",
+  "name": "Riposte Stance",
+  "description": "Raises the forceps: armor and damage for 6 seconds.",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 16,
+  "mana": 60,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 3,
+      "add_per_level": 1,
+      "duration": 6,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.15,
+      "mul_per_level": 0.05,
+      "duration": 6,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Win the trade."
+}

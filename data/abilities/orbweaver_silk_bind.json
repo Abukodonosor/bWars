@@ -1,0 +1,38 @@
+{
+  "id": "orbweaver_silk_bind",
+  "name": "Silk Bind",
+  "description": "Binds one enemy in sticky silk: rooted and pulled down if it flies, and its armor drops.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 7.0,
+  "cast_time": 0.3,
+  "cooldown": 11,
+  "mana": 75,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "root",
+      "duration": 1.5,
+      "duration_per_level": 0.5,
+      "affects": "enemy"
+    },
+    {
+      "type": "ground_flyer",
+      "duration": 1.5,
+      "duration_per_level": 0.5,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -2,
+      "add_per_level": -1,
+      "duration": 4,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Holds a hero for the army to kill."
+}

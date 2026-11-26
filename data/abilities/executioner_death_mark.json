@@ -1,0 +1,40 @@
+{
+  "id": "executioner_death_mark",
+  "name": "Death Mark",
+  "description": "Ultimate (ranks at hero levels 6, 8, 10). Marks one enemy for death: its armor collapses and it burns with venom for 8 seconds.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 7.0,
+  "cast_time": 0.3,
+  "cooldown": 100,
+  "cooldown_per_level": -15,
+  "mana": 150,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -5,
+      "add_per_level": -2,
+      "duration": 8,
+      "affects": "enemy"
+    },
+    {
+      "type": "dot",
+      "dps": 25,
+      "dps_per_level": 15,
+      "duration": 8,
+      "affects": "enemy"
+    },
+    {
+      "type": "reveal",
+      "duration": 8,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Mark the enemy hero, then focus it."
+}

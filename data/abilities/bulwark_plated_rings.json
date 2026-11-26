@@ -1,0 +1,19 @@
+{
+  "id": "bulwark_plated_rings",
+  "name": "Plated Rings",
+  "description": "Armoured Millipede: thick rings: +3 armor.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 3,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Passive: tougher."
+}

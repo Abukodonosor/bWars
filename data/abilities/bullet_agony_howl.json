@@ -1,0 +1,25 @@
+{
+  "id": "bullet_agony_howl",
+  "name": "Agony Howl",
+  "description": "Agony Incarnate: a shriek of pain around her that damages and stuns every enemy close by.",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.5,
+  "cast_time": 0.3,
+  "cooldown": 30,
+  "mana": 100,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 140,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 1.2,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Answer to being surrounded."
+}

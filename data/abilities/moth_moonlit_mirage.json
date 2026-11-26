@@ -1,0 +1,43 @@
+{
+  "id": "moth_moonlit_mirage",
+  "name": "Moonlit Mirage",
+  "description": "Ultimate (ranks at hero levels 6, 8, 10). Fills an area with moonlit illusions for 5 seconds: every pulse damages and confuses (slows and weakens) enemies inside. (True mirror images are an engine need.)",
+  "kind": "target",
+  "ultimate": true,
+  "target": "point",
+  "range": 8.0,
+  "radius": 4.5,
+  "cast_time": 0.4,
+  "channel_time": 5,
+  "channel_interval": 1,
+  "cooldown": 120,
+  "cooldown_per_level": -15,
+  "mana": 200,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 40,
+      "amount_per_level": 25,
+      "channel": true,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.6,
+      "duration": 3,
+      "channel": true,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 0.75,
+      "duration": 3,
+      "channel": true,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Mass confusion."
+}

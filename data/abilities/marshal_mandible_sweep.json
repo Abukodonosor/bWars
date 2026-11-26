@@ -1,0 +1,26 @@
+{
+  "id": "marshal_mandible_sweep",
+  "name": "Mandible Sweep",
+  "description": "A wide sweep of sickle jaws: damages enemies around the Marshal and knocks them back.",
+  "kind": "target",
+  "target": "self",
+  "radius": 2.8,
+  "cast_time": 0.3,
+  "cooldown": 11,
+  "mana": 70,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 70,
+      "amount_per_level": 35,
+      "affects": "enemy"
+    },
+    {
+      "type": "knockback",
+      "distance": 1.5,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Clears broodlings and peels for your backline."
+}

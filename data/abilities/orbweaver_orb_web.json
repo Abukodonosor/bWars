@@ -1,0 +1,32 @@
+{
+  "id": "orbweaver_orb_web",
+  "name": "Orb Web",
+  "description": "Hangs a wheel web over an area: enemies inside are slowed and attack slower for 6 seconds.",
+  "kind": "target",
+  "target": "point",
+  "range": 7.0,
+  "radius": 3.0,
+  "cast_time": 0.3,
+  "cooldown": 14,
+  "mana": 80,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.65,
+      "mul_per_level": -0.05,
+      "duration": 6,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 0.85,
+      "mul_per_level": -0.03,
+      "duration": 6,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Throw it on their army as the fight starts."
+}

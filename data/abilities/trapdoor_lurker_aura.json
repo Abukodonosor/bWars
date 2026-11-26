@@ -1,0 +1,20 @@
+{
+  "id": "trapdoor_lurker_aura",
+  "name": "Lurker Aura",
+  "description": "Aura: allies near the Ambusher strike harder when the fight starts (more damage).",
+  "kind": "aura",
+  "radius": 7.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.06,
+      "mul_per_level": 0.03,
+      "affects": "ally"
+    }
+  ],
+  "tooltip": "Ambush with your whole army."
+}

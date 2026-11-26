@@ -1,0 +1,20 @@
+{
+  "id": "bombardier_scalding_shells",
+  "name": "Scalding Shells",
+  "description": "Passive: shots scald, burning the target.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 4,
+      "dps_per_level": 3,
+      "duration": 3,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "More damage in long fights."
+}

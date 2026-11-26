@@ -1,0 +1,42 @@
+{
+  "id": "hercules_titan_charge",
+  "name": "Titan's Charge",
+  "description": "Ultimate (ranks at hero levels 6, 8, 10). Charges one enemy and crashes through: heavy damage, a stun and everything near the impact thrown back.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "unit",
+  "target_filter": [
+    "enemy",
+    "ground"
+  ],
+  "range": 9.0,
+  "radius": 2.5,
+  "cast_time": 0.4,
+  "cooldown": 110,
+  "cooldown_per_level": -15,
+  "mana": 175,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "dash"
+    },
+    {
+      "type": "damage",
+      "amount": 220,
+      "amount_per_level": 110,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 1.5,
+      "duration_per_level": 0.5,
+      "affects": "enemy"
+    },
+    {
+      "type": "knockback",
+      "distance": 2.5,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Break the line."
+}

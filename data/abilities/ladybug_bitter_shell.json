@@ -1,0 +1,20 @@
+{
+  "id": "ladybug_bitter_shell",
+  "name": "Bitter Taste",
+  "description": "Seven-Spot Matron passive: hits make the target weaker (-10% damage for 3 s).",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 0.9,
+      "duration": 3,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Passive."
+}

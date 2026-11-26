@@ -1,0 +1,191 @@
+{
+  "id": "hero_giant_wasp_queen",
+  "name": "Giant Wasp Queen",
+  "description": "Queen of the wasp nest camp: a strength brawler who stings, rallies her nest and stings everything around in her wrath. Kill her and she serves you once, free.",
+  "faction": "neutral",
+  "hire": {
+    "source": "boss_camp",
+    "boss_level": 7,
+    "free_hire_on_kill": true
+  },
+  "unlock_tier": 1,
+  "requires": [],
+  "cost": {
+    "food": 175,
+    "minerals": 325
+  },
+  "build_time": 30,
+  "supply": 4,
+  "max_level": 10,
+  "base_stats": {
+    "hp": 100,
+    "mana": 30,
+    "armor": 0,
+    "armor_type": "hero",
+    "speed": 3.2,
+    "attack": {
+      "kind": "melee",
+      "dmg": 2,
+      "range": 1.0,
+      "cooldown": 1.3,
+      "windup": 0.35,
+      "can_target_ground": true,
+      "can_target_air": true,
+      "damage_type": "poison"
+    },
+    "mana_regen": 0,
+    "hp_regen": 0
+  },
+  "per_level": {
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "str",
+    "str": {
+      "base": 23,
+      "per_level": 2.8
+    },
+    "agi": {
+      "base": 13,
+      "per_level": 1.5
+    },
+    "int": {
+      "base": 16,
+      "per_level": 1.8
+    }
+  },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_giant_wasp_queen_hybrid",
+      "name": "Hornet Empress",
+      "description": "Swollen venom sac and armoured thorax.",
+      "element": "fire",
+      "radius": 1.1,
+      "speed_bonus": 0.2,
+      "attributes": {
+        "str": 6,
+        "agi": 2
+      },
+      "abilities": [
+        "waspqueen_venom_sac"
+      ]
+    },
+    {
+      "level": 10,
+      "id": "hero_giant_wasp_queen_apex",
+      "name": "Vespa Mandarinia Rex",
+      "description": "The apex Wasp Queen: a giant murder-hornet queen.",
+      "element": "fire",
+      "radius": 1.3,
+      "speed_bonus": 0.3,
+      "attack": {
+        "splash_radius": 1.0
+      },
+      "attributes": {
+        "str": 14,
+        "agi": 6,
+        "int": 2
+      },
+      "abilities": [
+        "waspqueen_empress_carapace"
+      ]
+    }
+  ],
+  "abilities": [
+    "waspqueen_brood_sting",
+    "waspqueen_nest_call",
+    "waspqueen_paper_armor",
+    "waspqueen_queens_wrath"
+  ],
+  "aura": "waspqueen_royal_pheromone",
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "xp": {
+    "table": [
+      200,
+      500,
+      900,
+      1400,
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
+    ],
+    "radius": 12.0,
+    "unit_base": 10,
+    "unit_per_tier": 15,
+    "hero_per_level": 100,
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
+  },
+  "revive": {
+    "cost_percent": 40,
+    "cost_per_level_percent": 10,
+    "time": 20,
+    "time_per_level": 5
+  },
+  "unlocks": [
+    {
+      "level": 2,
+      "kind": "revive",
+      "name": "New Nest",
+      "description": "Revive costs 20% less and takes 25% less time.",
+      "cost_percent": -20,
+      "time_percent": -25
+    },
+    {
+      "level": 3,
+      "kind": "aura_radius",
+      "name": "Wider Pheromone",
+      "description": "The hero's aura reaches 1.5 further.",
+      "radius_bonus": 1.5
+    },
+    {
+      "level": 4,
+      "kind": "item_slot",
+      "name": "Pouch",
+      "description": "A second item slot."
+    },
+    {
+      "level": 6,
+      "kind": "item_slot",
+      "name": "Trophy Pouch",
+      "description": "A third item slot."
+    },
+    {
+      "level": 7,
+      "kind": "choice",
+      "description": "Pick one, for good.",
+      "options": [
+        "hero_choice_killer_instinct",
+        "hero_choice_hardened_carapace"
+      ]
+    },
+    {
+      "level": 9,
+      "kind": "aura_radius",
+      "name": "Wider Pheromone II",
+      "description": "The hero's aura reaches another 1.5 further.",
+      "radius_bonus": 1.5
+    },
+    {
+      "level": 10,
+      "kind": "revive",
+      "name": "New Nest II",
+      "description": "Revive costs another 20% less and takes another 25% less time.",
+      "cost_percent": -20,
+      "time_percent": -25
+    }
+  ],
+  "collision": {
+    "radius": 1.1,
+    "mass": 12,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Camp boss (level 7): kill her to hire her free once."
+}

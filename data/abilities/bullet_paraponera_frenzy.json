@@ -1,0 +1,40 @@
+{
+  "id": "bullet_paraponera_frenzy",
+  "name": "Paraponera Frenzy",
+  "description": "Ultimate (ranks at hero levels 6, 8, 10). The Berserker enters a killing frenzy: attacks much faster, hits harder and shrugs off wounds for 12 seconds.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "self",
+  "cast_time": 0.2,
+  "cooldown": 110,
+  "cooldown_per_level": -15,
+  "mana": 150,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.5,
+      "mul_per_level": 0.15,
+      "duration": 12,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "add": 10,
+      "add_per_level": 8,
+      "duration": 12,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 6,
+      "add_per_level": 3,
+      "duration": 12,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Turns her into a blender; save it for the hero fight."
+}

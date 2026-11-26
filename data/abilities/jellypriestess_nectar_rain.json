@@ -1,0 +1,25 @@
+{
+  "id": "jellypriestess_nectar_rain",
+  "name": "Nectar Rain",
+  "description": "Ultimate (ranks at hero levels 6, 8, 10). Showers nectar over an area for 5 seconds: allies inside heal every second.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "point",
+  "range": 7.0,
+  "radius": 5.0,
+  "cast_time": 0.4,
+  "cooldown": 110,
+  "cooldown_per_level": -15,
+  "mana": 175,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "heal_zone",
+      "hps": 40,
+      "hps_per_level": 20,
+      "duration": 6,
+      "affects": "ally"
+    }
+  ],
+  "tooltip": "Wins the long fight."
+}

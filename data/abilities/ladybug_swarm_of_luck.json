@@ -1,0 +1,32 @@
+{
+  "id": "ladybug_swarm_of_luck",
+  "name": "Swarm of Luck",
+  "description": "Ultimate (ranks at hero levels 6, 8, 10). A cloud of ladybirds blesses the army for 12 seconds: allies heal over time and gain armor.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "self",
+  "radius": 9.0,
+  "cast_time": 0.3,
+  "cooldown": 110,
+  "cooldown_per_level": -15,
+  "mana": 200,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "hot",
+      "hps": 15,
+      "hps_per_level": 8,
+      "duration": 12,
+      "affects": "ally"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 3,
+      "add_per_level": 1,
+      "duration": 12,
+      "affects": "ally"
+    }
+  ],
+  "tooltip": "Turns a fight."
+}

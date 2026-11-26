@@ -1,0 +1,39 @@
+{
+  "id": "stoneburrower_stone_storm",
+  "name": "Stone Storm",
+  "description": "Ultimate (ranks at hero levels 6, 8, 10). Becomes a blur of legs for 10 seconds: much faster attacks and movement, and her bites slow.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "self",
+  "cast_time": 0.2,
+  "cooldown": 100,
+  "cooldown_per_level": -15,
+  "mana": 150,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.5,
+      "mul_per_level": 0.15,
+      "duration": 10,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.3,
+      "duration": 10,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "add": 8,
+      "add_per_level": 8,
+      "duration": 10,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Hunt down a hero."
+}

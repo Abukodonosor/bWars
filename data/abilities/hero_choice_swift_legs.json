@@ -1,0 +1,25 @@
+{
+  "id": "hero_choice_swift_legs",
+  "name": "Swift Legs",
+  "description": "Level 7 choice: longer, faster strides: +12% move speed and +10% attack speed for the hero.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.12,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.1,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Pick to chase, kite and escape."
+}

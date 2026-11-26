@@ -1,0 +1,30 @@
+{
+  "id": "venomlord_toxic_cloud",
+  "name": "Toxic Cloud",
+  "description": "Exhales a cloud of venom: enemies in the area are poisoned and slowed.",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 3.0,
+  "cast_time": 0.3,
+  "cooldown": 14,
+  "mana": 85,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 12,
+      "dps_per_level": 6,
+      "duration": 5,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.8,
+      "duration": 5,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Area denial: they must leave or melt."
+}

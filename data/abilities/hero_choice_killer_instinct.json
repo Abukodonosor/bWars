@@ -1,0 +1,19 @@
+{
+  "id": "hero_choice_killer_instinct",
+  "name": "Killer Instinct",
+  "description": "Level 7 choice: the hero's strikes find the joints: +15% attack damage.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.15,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Pick for raw damage."
+}

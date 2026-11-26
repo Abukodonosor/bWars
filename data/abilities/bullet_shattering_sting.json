@@ -1,0 +1,20 @@
+{
+  "id": "bullet_shattering_sting",
+  "name": "Shattering Sting",
+  "description": "Stinging Fury passive: her hits crack the target's shell (-1 armor for 3 s, refreshes).",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -1,
+      "duration": 3,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Passive: softens what she hits."
+}

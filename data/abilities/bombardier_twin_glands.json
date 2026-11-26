@@ -1,0 +1,25 @@
+{
+  "id": "bombardier_twin_glands",
+  "name": "Twin Glands",
+  "description": "Grand Bombardier: +15% damage and +15% attack speed.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.15,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.15,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Passive."
+}

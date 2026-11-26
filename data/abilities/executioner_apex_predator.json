@@ -1,0 +1,25 @@
+{
+  "id": "executioner_apex_predator",
+  "name": "Apex Predator",
+  "description": "Headsman Wasp: +20% damage, +10% attack speed.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.2,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.1,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Passive: deadlier."
+}

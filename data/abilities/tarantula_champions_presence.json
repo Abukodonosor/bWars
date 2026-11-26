@@ -1,0 +1,27 @@
+{
+  "id": "tarantula_champions_presence",
+  "name": "Champion's Presence",
+  "description": "Aura: nearby allies take heart: more HP regeneration and a little damage.",
+  "kind": "aura",
+  "radius": 7.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 1.0,
+      "add_per_level": 0.5,
+      "affects": "ally"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.03,
+      "mul_per_level": 0.02,
+      "affects": "ally"
+    }
+  ],
+  "tooltip": "Frontline aura."
+}

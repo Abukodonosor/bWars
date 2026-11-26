@@ -1,0 +1,24 @@
+{
+  "id": "trapdoor_hidden_door",
+  "name": "Hidden Door",
+  "description": "Toggle: digs under a silk trapdoor. Hidden underground; the first strike after surfacing hits much harder.",
+  "kind": "target",
+  "target": "self",
+  "toggle": true,
+  "cooldown": 6,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "burrow"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.6,
+      "mul_per_level": 0.2,
+      "trigger": "first_attack_from_stealth"
+    }
+  ],
+  "tooltip": "Wait on an enemy path, then surface on a caster."
+}

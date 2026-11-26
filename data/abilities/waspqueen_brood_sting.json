@@ -1,0 +1,30 @@
+{
+  "id": "waspqueen_brood_sting",
+  "name": "Brood Sting",
+  "description": "Stings one enemy with paralysing venom: damage and a stun.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 2.0,
+  "cast_time": 0.25,
+  "cooldown": 11,
+  "mana": 80,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 70,
+      "amount_per_level": 35,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 1.0,
+      "duration_per_level": 0.25,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Single stun."
+}
