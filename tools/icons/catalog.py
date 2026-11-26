@@ -50,11 +50,15 @@ UNITS = {
     "spider_widow": ("spider_top", {"marking": "hourglass", "legs_len": 1.1}),
     "spider_trapdoor": ("trapdoor_peek", {}),
     "spider_giant_tarantula": ("spider_face", {"fangs": "huge", "fur": True, "bands": True}),
+    "ant_nurse": ("ant_head", {"mandibles": "small", "prop": "nursedrop"}),
+    "ant_jelly_carrier": ("ant_side", {"gaster": "jelly"}),
+    "spider_silk_healer": ("spider_top", {"marking": "cross"}),
+    "spider_cocoon_tender": ("spider_face", {"size": 0.9, "prop": "cocoon"}),
 }
 
 UNIT_CREATURE = {
     "ant_rhino_beetle": "beetle", "spider_widow": "widow", "spider_giant_tarantula": "tarantula",
-    "spider_weaver": "weaver",
+    "spider_weaver": "weaver", "spider_silk_healer": "weaver",
 }
 
 BUILDINGS = {
@@ -123,6 +127,12 @@ ABILITIES = {
     "spider_neurotoxin": ("neurotoxin", {}, "poison"),
     "spider_tarantula_stomp": ("stomp", {}, "earth"),
     "spider_web_shot": ("web_shot", {}, "silk"),
+    "ant_healing_spit": ("heal_spit", {"strength": "small"}, "heal"),
+    "ant_nurse_spit": ("heal_spit", {"strength": "strong"}, "heal"),
+    "ant_jelly_pulse": ("aura", {"emblem": "jelly"}, "heal"),
+    "spider_regen_cocoon": ("cocoon_zone", {}, "heal"),
+    "spider_silk_patch": ("silk_patch", {}, "silk"),
+    "spider_silk_wrap": ("silk_wrap", {}, "heal"),
 }
 
 ABILITY_CREATURE = {"ant_beetle_charge": "beetle", "bee_stinger_burst": "bee", "spider_tarantula_stomp": "tarantula"}
@@ -253,8 +263,14 @@ def build(data: Path) -> list[Spec]:
         target = unit_spec(m["to_unit"])
         if target is None:
             continue
-        params = {"to": target.glyph, "glyph_params": repr(target.params)}
-        specs.append(Spec(m["id"], "mutations", "mutation", _p(params), target.creature, target.faction,
+        # A species route (yellow_worker_to_...) shows the species' chitin and accent.
+        species = _accent_for(m["id"].removeprefix("mut_"), target.faction)
+        params = {"to": target.glyph, "glyph_params": repr(target.params), "from_unit": m["from_unit"],
+                  "species": species}
+        creature = target.creature
+        if species in ("red_ants", "yellow_ants") and creature in ("ant", "red_ant", "yellow_ant"):
+            creature = "red_ant" if species == "red_ants" else "yellow_ant"
+        specs.append(Spec(m["id"], "mutations", "mutation", _p(params), creature, species,
                           name=f"Mutate into {target.name}"))
 
     for oid, (g, params) in ORDERS.items():

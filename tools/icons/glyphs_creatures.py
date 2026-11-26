@@ -4,7 +4,8 @@ silhouette (the generator refuses two icons with the same glyph+params)."""
 
 from __future__ import annotations
 
-from glyphs_common import crown, droplet, egg, flame, glyph, mirrored, place, rays, sparkle, speed_lines, web
+from glyphs_common import (crown, droplet, egg, flame, glyph, mirrored, place, plus, rays, sparkle, speed_lines,
+                           web)
 from svg import f, polar, smooth, sym
 
 # --- ants ---
@@ -88,6 +89,10 @@ def ant_head(p, mandibles="small", spikes=0, crest=False, prop="none", size=1.0,
             # A leaf cutting carried in the mandibles.
             p.path("M44 112 Q60 92 88 98 Q74 118 44 112 Z", "leaf", "ink", 2.4)
             p.stroke("M48 110 Q66 102 84 99", "~#2a6a10", 1.4, outline=False)
+        elif prop == "nursedrop":
+            # A drop of healing brood fluid between the mandibles, and a nurse's plus.
+            droplet(p, 64, 106, 0.8, "heal")
+            plus(p, 64, 46, 0.42, "white")
         elif prop == "eggshell":
             p.path(EGGSHELL, "egg", "ink", 2.5)
             p.stroke("M40 110 L48 104 L46 116 M84 106 L90 112", "~egg_dark", 1.4, outline=False)
@@ -97,7 +102,7 @@ def ant_head(p, mandibles="small", spikes=0, crest=False, prop="none", size=1.0,
 def ant_side(p, gaster="plain", legs="walk", palette_hint="", length=1.0):
     """Side view of a whole ant facing right (spitters, runner)."""
     run = legs == "run"
-    big = gaster in ("acid", "fire")
+    big = gaster in ("acid", "fire", "jelly")
     gx, gy, grx, gry = (38, 70, 23, 19) if big else (40, 66, 17 * length, 12)
     # Far legs (behind the body).
     legs_far = [((66, 64), (76, 84), (86, 96)), ((62, 64), (56, 84), (60, 98)), ((58, 64), (42, 82), (34, 96))]
@@ -114,6 +119,12 @@ def ant_side(p, gaster="plain", legs="walk", palette_hint="", length=1.0):
         for bx, by, br in ((30, 64, 3.2), (44, 74, 2.4), (36, 78, 1.8), (46, 62, 1.6)):
             p.circle(bx, by, br, "~#f4ffb0", None, 0, opacity=0.8)
         droplet(p, 16, 92, 0.42, "acid")
+    elif gaster == "jelly":
+        p.ellipse(gx, gy, grx, gry, "jelly", "ink", 3, rot=-12)
+        p.ellipse(gx - 4, gy - 4, grx * 0.55, gry * 0.5, "~glow", None, 0, opacity=0.6, rot=-12)
+        for a in (200, 250, 300):
+            x, y = polar(gx, gy, gry + 10, a)
+            plus(p, x, y, 0.28, "heal")
     elif gaster == "fire":
         p.ellipse(gx, gy, grx, gry, "fire", "ink", 3, rot=-12)
         p.ellipse(gx - 3, gy - 2, grx * 0.5, gry * 0.45, "~fire_core", None, 0, opacity=0.7, rot=-12)
@@ -285,6 +296,11 @@ def spider_face(p, fangs="small", fur=False, bands=False, size=1.0, eye=6.0, pro
                 ctx.__exit__(None, None, None)
         if venom:
             droplet(p, 59, 108 + flen * 0.3, 0.32, "poison", shine=False)
+        if prop == "cocoon":
+            p.circle(64, 108, 16, "~heal", None, 0, opacity=0.35)
+            p.ellipse(64, 106, 10, 14, "silk", "ink", 2.2)
+            p.stroke("M55 100 Q64 106 73 100 M55 108 Q64 114 73 108", "~#7aa8a4", 1.4, outline=False)
+            plus(p, 82, 92, 0.3, "heal")
         if prop == "silkball":
             p.circle(64, 104, 9, "silk", "ink", 2)
             p.stroke("M56 100 Q64 108 72 100 M57 108 Q64 98 71 109", "~#9ac8c4", 1.4, outline=False)
@@ -316,6 +332,10 @@ def spider_top(p, marking="hourglass", thread=False, legs_len=1.0, slim=False):
     if marking == "hourglass":
         p.poly([(56, 70), (72, 70), (64, 80)], "red", "ink", 1.6)
         p.poly([(64, 80), (72, 92), (56, 92)], "red", "ink", 1.6)
+    elif marking == "cross":
+        plus(p, 64, 80, 0.55, "heal")
+        p.stroke(f"M{64 - arx} 70 Q64 76 {64 + arx} 70 M{64 - arx} 88 Q64 94 {64 + arx} 88", "~silk_line", 2,
+                 outline=False, opacity=0.8)
     elif marking == "chevrons":
         for y in (68, 78, 88):
             p.stroke(f"M{64 - arx * 0.5} {y} L64 {y + 5} L{64 + arx * 0.5} {y}", "accent", 2.4, outline=False)

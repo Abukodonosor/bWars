@@ -262,6 +262,14 @@ def _e_burrowed(p, cx, cy, s):
     arrow(p, cx, cy - 30 * s, cx, cy - 2 * s, "gold", 6 * s, 12 * s)
 
 
+@emblem
+def _e_jelly(p, cx, cy, s):
+    droplet(p, cx, cy + 4 * s, 1.5 * s, "heal")
+    for a in (-40, 40, 140, 220):
+        x, y = polar(cx, cy, 34 * s, a)
+        plus(p, x, y, 0.3 * s, "heal")
+
+
 @glyph
 def aura(p, emblem="eye"):
     """Aura ability: glowing concentric rings around an emblem."""
@@ -460,6 +468,56 @@ def spray(p):
     p.ellipse(22, 70, 10, 14, "body_flat", "ink", 2.5)
     for x, y, s in ((50, 62, 0.45), (66, 50, 0.5), (72, 76, 0.55), (90, 44, 0.45), (94, 68, 0.6), (88, 92, 0.5)):
         droplet(p, x, y, s, "acid", shine=False)
+
+
+@glyph
+def heal_spit(p, strength="small"):
+    """Healing spit: a stream of fluid arcing onto a glowing plus."""
+    strong = strength == "strong"
+    for i in range(6):
+        t = i / 6
+        x = 24 + t * 52
+        y = 34 + 60 * t * t
+        p.circle(x, y, 2.4 + t * 2, "~heal", None, 0, opacity=0.5 + t * 0.4)
+    droplet(p, 30, 38, 0.8 if strong else 0.55, "heal")
+    rays(p, 86, 86, 18, 34 if strong else 26, 10, "~glow", 3, opacity=0.6)
+    plus(p, 86, 86, 0.95 if strong else 0.65, "heart" if strong else "heal")
+
+
+@glyph
+def cocoon_zone(p):
+    """Regen Cocoon: a silk cocoon on a glowing circle that heals all inside."""
+    p.ellipse(64, 94, 50, 15, "~heal", None, 0, opacity=0.4)
+    p.ellipse(64, 94, 50, 15, "none", "~glow", 2.5, opacity=0.8)
+    p.ellipse(64, 66, 18, 30, "silk", "ink", 3)
+    for k in range(-2, 3):
+        y = 66 + k * 10
+        p.stroke(f"M47 {y + 3} Q64 {y - 5} 81 {y + 1}", "~#7aa8a4", 1.6, outline=False)
+    for x, y in ((26, 74), (100, 70), (40, 50), (90, 44)):
+        plus(p, x, y, 0.3, "heal")
+
+
+@glyph
+def silk_patch(p):
+    """Silk Patch: a silk dressing stuck over a wound, healing slowly."""
+    with p.group("rotate(-30 64 64)"):
+        p.rect(22, 48, 84, 32, "silk", "ink", 3, rx=14)
+        p.rect(48, 52, 32, 24, "heal", "ink", 2, rx=4)
+        for x in (32, 38, 90, 96):
+            for y in (58, 70):
+                p.circle(x, y, 1.6, "~#7aa8a4", None, 0)
+    plus(p, 64, 64, 0.4, "white")
+    sparkle(p, 98, 30, 8)
+
+
+@glyph
+def silk_wrap(p):
+    """Silk Wrap: a shell bound in healing silk (heal, regen, armor)."""
+    shield(p, 64, 64, 54, 66, "dark_plate", "gold", boss=False)
+    for k in (-18, -4, 10, 24):
+        p.stroke(f"M30 {64 + k + 8} Q64 {64 + k - 8} 98 {64 + k + 2}", "silk_line", 3)
+    heart(p, 64, 60, 0.7)
+    plus(p, 96, 30, 0.45, "heal")
 
 
 @glyph
@@ -684,9 +742,11 @@ def ui_mark(p, what="lock"):
 
 
 @glyph
-def mutation(p, to="", glyph_params=""):
+def mutation(p, to="", glyph_params="", from_unit="", species=""):
     """Mutation: the unit it becomes, with a DNA badge. `to` names the
-    target unit's glyph; glyph_params is its params as a sorted repr."""
+    target unit's glyph; glyph_params is its params as a sorted repr;
+    from_unit and species keep two routes to the same unit apart (the
+    species palette and accent show the difference)."""
     import ast
     params = dict(ast.literal_eval(glyph_params)) if glyph_params else {}
     with place(p, 70, 58, 0.84):

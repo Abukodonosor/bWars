@@ -81,7 +81,7 @@ MATERIALS = {
     "blue": ("#8ac8ff", "#1a4a9a"), "violet": ("#d8a0ff", "#4a1a8a"), "white": "#ffffff", "black": "#000000",
     "cloth": ("#e04a3a", "#6a0a0a"), "parchment": ("#fff0c8", "#b89058"), "fungus": ("#f8e0c8", "#a8705a"),
     "mushroom": ("#e86a4a", "#7a1a0a"), "glow": "#fff6c8", "dark_plate": ("#6a4632", "#140804"),
-    "beetle_horn": ("#5a7e90", "#0a141a"), "body_flat": ("#9a5a34", "#2c140a"), "glass": ("#e8f8ff", "#7aa8c8"),
+    "beetle_horn": ("#5a7e90", "#0a141a"), "jelly": ("#fff6b0", "#d8901a"), "body_flat": ("#9a5a34", "#2c140a"), "glass": ("#e8f8ff", "#7aa8c8"),
     "sand": ("#ffe08a", "#c8902a"), "mutation_badge": ("#3a8a7a", "#0a2a24"), "red_hand": ("#ff6a5a", "#9a100a"),
 }
 
