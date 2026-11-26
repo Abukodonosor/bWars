@@ -19,6 +19,7 @@ const EntityViews = preload("res://scripts/entity_views.gd")
 const Burst = preload("res://scripts/fx_burst.gd")
 const Projectile = preload("res://scripts/fx_projectile.gd")
 const PerfStats = preload("res://scripts/perf_stats.gd")
+const Ballistics = preload("res://scripts/ballistics.gd")
 
 ## Client-side projectile speed (world units/s) when the sim does not fly one.
 const FALLBACK_PROJECTILE_SPEED := 16.0
@@ -35,6 +36,9 @@ var _sim_projectiles := false
 var _windups: Dictionary = {}
 ## sim projectile id -> Projectile node
 var _projectiles: Dictionary = {}
+## Landed projectiles waiting for reuse (no per-shot node creation).
+var _pool: Array = []
+const POOL_MAX := 64
 
 
 # --- events ---
@@ -87,7 +91,8 @@ func on_events(events: Array[Dictionary]) -> void:
 				if ranged:
 					var node := spawn_projectile(a, t, _style_of(_type_of(a), ""))
 					if node != null:
-						node.landed.connect(func() -> void: play_hit(t, a, 0.8, "ranged"))
+						node.landed.connect(func(_at: Vector3, _st: String) -> void: play_hit(t, a, 0.8, "ranged"),
+								CONNECT_ONE_SHOT)
 				else:
 					play_hit(t, a, 1.0, "melee")
 			"cast_started":
@@ -95,6 +100,10 @@ func on_events(events: Array[Dictionary]) -> void:
 				if caster != null and caster.has_method("play_cast"):
 					caster.call("play_cast", str(ev.get("ability", "")), "start")
 			"ability_cast":
+				if str(ev.get("ability", "")).contains("volley"):
+					var tp: Variant = ev.get("target_pos")
+					if tp is Vector2i:
+						spawn_volley(int(ev.get("id", -1)), EntityViews.to_3d(tp), 10, 1.8)
 				var caster := _rig(int(ev.get("id", -1)))
 				if caster != null and caster.has_method("play_cast"):
 					caster.call("play_cast", str(ev.get("ability", "")), "cast")
@@ -116,6 +125,7 @@ func on_events(events: Array[Dictionary]) -> void:
 func _process(delta: float) -> void:
 	if world == null or views == null:
 		return
+	_shake_tick(delta)
 	for id: int in _windups.keys():
 		var w: Dictionary = _windups[id]
 		w.t += delta
@@ -123,7 +133,7 @@ func _process(delta: float) -> void:
 		if rig == null:
 			_windups.erase(id)
 			continue
-		rig.call("set_windup", clampf(w.t / maxf(w.dur, 0.05), 0.0, 1.0), w.kind)
+		rig.call("set_windup", clampf(w.t / maxf(w.dur, 0.05), 0.0, 1.0), w.kind, w.dur)
 	if not _sim_windups:
 		_infer_windups()
 
@@ -193,6 +203,11 @@ func play_hit(target_id: int, attacker_id := -1, strength := 1.0, kind := "melee
 		rig.call("hit", from, strength)
 	var h := _height_of(target_id)
 	var p := (at as Vector3) + Vector3(0, h * 0.55, 0)
+	# Screen-space punch: a white star at the wound; heavy hitters shake the
+	# ground a little (scaled by distance to what the camera looks at).
+	add_child(Burst.star(p, 0.35 + 0.25 * clampf(strength, 0.0, 2.0)))
+	if strength >= 1.2:
+		add_shake(0.25 * (strength - 1.0), at)
 	if from != Vector3.ZERO:
 		p += Vector3(from.x, 0, from.z).normalized() * _radius_of(target_id) * 0.6
 	var e := world.get_entity(target_id)
@@ -212,28 +227,92 @@ func spawn_projectile(attacker_id: int, target_id := -1, style := "", aim: Varia
 	var a: Variant = views.interpolated_position(attacker_id)
 	if a == null:
 		return null
+	var type_id := _type_of(attacker_id)
 	if style == "":
-		style = _style_of(_type_of(attacker_id), "")
+		style = _style_of(type_id, "")
 	var start := (a as Vector3) + Vector3(0, _height_of(attacker_id) * 0.6, 0)
-	var p := Projectile.new()
-	p.style = style
-	p.speed = speed
-	p.target_fn = func() -> Variant:
-		var tp: Variant = views.interpolated_position(target_id) if homing and target_id >= 0 else null
-		if tp != null:
-			return (tp as Vector3) + Vector3(0, _height_of(target_id) * 0.5, 0)
-		if aim != null:
-			return (aim as Vector3) + Vector3(0, 0.4, 0)
-		return null
 	if aim == null:
 		var tp: Variant = views.interpolated_position(target_id)
 		if tp == null:
 			return null
 		aim = tp
-	p.fallback_target = (aim as Vector3) + Vector3(0, 0.4, 0)
-	add_child(p)
-	p.global_position = start
+	var aim_v: Vector3 = (aim as Vector3) + Vector3(0, 0.4 if not style in Projectile.SIEGE else 0.0, 0)
+	var ad := _attack_def(type_id)
+	var dist := Vector2(aim_v.x - start.x, aim_v.z - start.z).length()
+	var h := Ballistics.arc_height(str(ad.trajectory), float(ad.arc_height), dist, style)
+	var p: Projectile = _pool.pop_back() if not _pool.is_empty() else null
+	if p == null:
+		p = Projectile.new()
+		add_child(p)
+		p.landed.connect(_on_landed.bind(p))
+	var follow := func() -> Variant:
+		var tp: Variant = views.interpolated_position(target_id) if target_id >= 0 else null
+		return (tp as Vector3) + Vector3(0, _height_of(target_id) * 0.5, 0) if tp != null else null
+	p.launch(start, aim_v, style, speed, homing and not style in Projectile.SIEGE, follow, h, float(ad.splash))
+	p.set_meta("attacker", attacker_id)
 	return p
+
+
+## A shell or glob arrived: siege shells get the full impact, then the node
+## goes back to the pool.
+func _on_landed(at: Vector3, style: String, p: Projectile) -> void:
+	if style in Projectile.SIEGE:
+		play_siege_impact(at, style, p.splash, int(p.get_meta("attacker", -1)))
+	if _pool.size() < POOL_MAX:
+		_pool.append(p)
+	else:
+		p.queue_free()
+
+
+## Devastating catapult impact: a big splash, an expanding shockwave ring,
+## flying debris, a scorch mark that fades, and a camera shake that falls
+## off with distance. Units caught in it flinch (the sim's per-victim
+## "damaged" splash events play their hit reactions).
+func play_siege_impact(at: Vector3, style: String, radius: float, attacker_id := -1) -> void:
+	var color: Color = Projectile.STYLES.get(style, Projectile.STYLES.acid_shell).color
+	add_child(Burst.splash(at + Vector3(0, 0.2, 0), color, 2.2))
+	add_child(Burst.shockwave(at, radius, color))
+	add_child(Burst.dirt(at + Vector3(0, 0.3, 0), 1.8))
+	add_child(Burst.scorch(at, radius, style))
+	add_child(Burst.star(at + Vector3(0, 0.5, 0), 0.9))
+	add_shake(0.55, at)
+	# Without per-victim splash events (older sims), flinch everyone nearby.
+	if not _sim_windups:
+		for e in world.entities():
+			if e.is_unit() and EntityViews.to_3d(e.position).distance_to(at) <= radius:
+				play_hit(e.id, attacker_id, 1.1, "splash")
+
+
+## A volley: `count` barbs rising from the shooter and raining down around
+## `center` within `radius`, staggered. For volley abilities.
+func spawn_volley(attacker_id: int, center: Vector3, count := 8, radius := 1.6) -> void:
+	for i in count:
+		var ang := randf() * TAU
+		var d := sqrt(randf()) * radius
+		var aim := center + Vector3(cos(ang) * d, 0, sin(ang) * d)
+		get_tree().create_timer(i * 0.05).timeout.connect(func() -> void:
+			var p := spawn_projectile(attacker_id, -1, "barb", aim, 12.0, false)
+			if p != null:
+				p._h = maxf(p._h, 2.5))
+
+
+## The shooter's attack data as the client needs it (tolerant of sims that
+## do not parse these fields yet): trajectory, arc_height, splash.
+func _attack_def(type_id: String) -> Dictionary:
+	var out := {"trajectory": "", "arc_height": 0.0, "splash": 1.5}
+	var ud = world.data.units.get(type_id) if world != null else null
+	if ud == null:
+		return out
+	var tr: Variant = ud.get("trajectory")
+	if tr is String:
+		out.trajectory = tr
+	for k in [["arc_height", "arc_height"], ["splash_radius", "splash"]]:
+		var v: Variant = ud.get(k[0])
+		if v is float:
+			out[k[1]] = v
+		elif v is int and int(v) > 0:
+			out[k[1]] = Fixed.to_float(v)
+	return out
 
 
 ## Drop-off: the worker hops as it sets the load down and a small "+N"
@@ -292,6 +371,37 @@ func play_build_dust(site_id: int) -> void:
 		add_child(fx)
 
 
+## Camera shake: amplitude decays with distance from the camera's focus and
+## over time. Uses the camera's h/v offsets, so the RTS camera rig is
+## untouched.
+var _shake := 0.0
+
+
+func add_shake(amount: float, at: Variant = null) -> void:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		return
+	var k := 1.0
+	if at != null and cam.get_parent() is Node3D:
+		var focus := (cam.get_parent() as Node3D).global_position
+		k = clampf(1.0 - focus.distance_to(at) / 30.0, 0.0, 1.0)
+	_shake = minf(_shake + amount * k, 1.0)
+
+
+func _shake_tick(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	if _shake <= 0.0:
+		if cam.h_offset != 0.0 or cam.v_offset != 0.0:
+			cam.h_offset = 0.0
+			cam.v_offset = 0.0
+		return
+	_shake = maxf(_shake - delta * 2.5, 0.0)
+	cam.h_offset = randf_range(-1.0, 1.0) * _shake * 0.25
+	cam.v_offset = randf_range(-1.0, 1.0) * _shake * 0.25
+
+
 ## Splatter where a unit died: a heavier ichor burst.
 func play_death_splash(id: int) -> void:
 	var at: Variant = views.interpolated_position(id)
@@ -336,8 +446,16 @@ func _kind_of(type_id: String) -> String:
 
 
 static func _style_of(type_id: String, damage_type: String) -> String:
+	if type_id.contains("bombardier"):
+		return "acid_shell"
+	if type_id.contains("slinger"):
+		return "silk_ball"
+	if type_id.contains("catapult") or type_id.contains("mortar"):
+		return "boulder"
 	if type_id.begins_with("bee"):
 		return "stinger"
+	if damage_type == "pierce" or type_id.contains("sniper") or type_id.contains("alate"):
+		return "barb"
 	if type_id.begins_with("spider") or damage_type == "venom" or damage_type == "poison":
 		return "venom"
 	if type_id.begins_with("red_") or damage_type == "fire":

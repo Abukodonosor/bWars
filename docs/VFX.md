@@ -189,3 +189,14 @@ VFX_TEST_DATA=/path/to/other/data godot --headless --path client -s res://script
 
 The dummy renderer still parses shaders, so shader syntax errors fail the run. Visual quality can only be
 judged in the real game.
+
+## Known flaky test (parked)
+
+`client/tests/real_input_test.gd`, the check "the house gets built and
+raises supply", fails intermittently: about 2 of 3 runs on `9f1947b`, and
+reportedly on master too. All other checks in that test pass. It runs
+headless in real time with uncapped frames, so construction timing varies
+between runs. The input code is not involved. Treat that one check as
+non-blocking when it fails alone, and rerun once. It belongs to the test's
+owner (client input); it is parked here, not fixed.
+

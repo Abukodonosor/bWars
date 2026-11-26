@@ -46,6 +46,16 @@ var melee_style := "bite"
 var ranged_style := "spray"
 var default_kind := "melee"
 var mandible_open := 0.3
+## Siege units (catapults): deploy when attacking (body settles, sacs
+## swell), pack up a few seconds after the last shot; a payload node (the
+## loaded shot) hides on firing and reloads during recovery; steam or silk
+## puffs at the muzzle (model space) on each shot.
+var siege := false
+var payload: Node3D
+var muzzle := Vector3.ZERO
+var _deploy := 0.0
+var _since_shot := 99.0
+
 ## Front legs held up permanently (0..1): the Matriarch's threat posture.
 var front_raise := 0.0
 
@@ -93,6 +103,9 @@ var _cast := 0.0                ## channel amount for play_cast (0..1)
 var _cast_target := 0.0
 var _cast_release := -1.0       ## seconds since the cast released
 var _ap = Anims.AttackPose.new()
+var _windup_dur := 0.0          ## sim windup seconds (0 = unknown)
+var _pre_s := 0.0               ## strike progress reached during the windup
+var _trail_pts := PackedVector3Array()
 
 ## Work (play_work): gesture kind, its fade-in weight and cycle phase.
 ## work_style picks the faction's gestures ("ant", "spider", "bee").
@@ -177,17 +190,33 @@ func set_team_color(color: Color) -> void:
 	Mat.retint(self, color)
 
 
-func set_windup(amount: float, kind := "") -> void:
+## `amount` is the sim windup's progress (0..1). With `duration` (the sim's
+## windup seconds) the strike motion is placed at the end of the windup so
+## the lunge peaks exactly on the sim's hit event.
+func set_windup(amount: float, kind := "", duration := 0.0) -> void:
 	_windup_target = clampf(amount, 0.0, 1.0)
 	if amount > 0.0:
 		_windup_kind = kind if kind != "" else default_kind
+	if duration > 0.0:
+		_windup_dur = duration
+		_windup = _windup_target   # follow the sim exactly, no easing lag
+	elif amount <= 0.0:
+		_windup_dur = 0.0
 
 
 func strike(kind := "") -> void:
 	_strike_kind = kind if kind != "" else (_windup_kind if _windup > 0.2 else default_kind)
 	_strike = 1.0
-	_strike_t = 0.0
+	# The lunge already played inside a timed windup: the hit event is the
+	# peak, so go straight into recovery. Otherwise play the whole strike.
+	_strike_t = float(Anims.timing(_anim_id()).strike) if _pre_s > 0.6 else 0.0
+	_since_shot = 0.0
+	if siege:
+		_muzzle_puff()
+	_pre_s = 0.0
 	_windup_target = 0.0
+	_windup = 0.0
+	_windup_dur = 0.0
 
 
 ## Hook for the client: "windup" holds the wind-up, "strike" plays the hit
@@ -200,7 +229,9 @@ func play_attack(kind := "", phase := "strike") -> void:
 
 
 ## Hook for abilities: "start" channels (rise, forelegs up), "cast" releases.
-func play_cast(_ability := "", phase := "cast") -> void:
+## Called as play_cast(kind) by the spell VFX manager (starts the cast) and
+## as play_cast(ability, phase) by combat_fx.
+func play_cast(_ability := "", phase := "start") -> void:
 	if phase == "start":
 		_cast_target = 1.0
 	else:
@@ -278,6 +309,11 @@ static func _cargo_mat(kind: String) -> Material:
 				if kind == "minerals" else Mat.chitin(Color(0.6, 0.15, 0.2), Color.WHITE, 0.0, {"roughness": 0.3, "clearcoat": 0.8,
 				"pitting": 0.6, "pit_scale": 30.0, "translucency": 0.5})
 	return _cargo_mats[kind]
+
+
+## Cast cancelled or channel ended (spell VFX manager): drop the pose.
+func stop_cast() -> void:
+	_cast_target = 0.0
 
 
 ## How hard this unit's hits knock the victim (attack_anims impact).
@@ -541,7 +577,8 @@ func _pose_ground(delta: float) -> void:
 	pos.y += -cos(_phase * TAU * 2.0) * bob_amp * load_k * _blend
 	pos.y += sin(_time * 1.9 * _temper) * 0.004 * idle
 	pitch += clampf(_accel.z * 0.05, -0.12, 0.12)
-	roll += clampf(-_omega * Vector2(_vel.x, _vel.z).length() * 0.12, -0.12, 0.12)
+	# Lean into the turn (omega > 0 = turning left: left side down).
+	roll += clampf(_omega * Vector2(_vel.x, _vel.z).length() * 0.12, -0.12, 0.12)
 	roll += sin(_phase * TAU) * 0.025 * _blend
 	pos += clampf(_accel.z * 0.012, -0.03, 0.03) * Vector3.BACK
 	# Attack: this unit's own animation (attack_anims.gd).
@@ -552,8 +589,8 @@ func _pose_ground(delta: float) -> void:
 	# Hit: shoved away from the blow, a short damped wobble.
 	if _hit > 0.0:
 		var wob := sin((1.0 - _hit) * PI * 3.0) * _hit
-		pos += _hit_dir * 0.07 * wob
-		roll += _hit_dir.x * 0.25 * wob
+		pos += _hit_dir * 0.14 * wob
+		roll += _hit_dir.x * 0.35 * wob
 		pitch += -_hit_dir.z * 0.15 * wob
 	# Idle fidget: weight shift.
 	if _fidget == "shift":
@@ -618,7 +655,20 @@ func _update_attack(delta: float) -> void:
 		var h := 1.0 - _cast_release / 0.5 if _cast_release >= 0.0 else 0.0
 		Anims.cast_pose(_cast, h, _ap)
 	elif attacking or _work_w <= 0.0 and _drop_t < 0.0:
-		Anims.pose(_anim_id(), _windup, s, r, _ap)
+		var a := _windup
+		if _strike_t < 0.0 and _windup_dur > 0.0 and _windup > 0.0:
+			# Anticipation first, the strike motion in the windup's last part.
+			var sf := clampf(st / _windup_dur, 0.15, 0.6)
+			a = clampf(_windup / (1.0 - sf), 0.0, 1.0)
+			_pre_s = clampf((_windup - (1.0 - sf)) / sf, 0.0, 1.0)
+			s = _pre_s
+		Anims.pose(_anim_id(), a, s, r, _ap)
+		_track_trail(s, r)
+	if siege:
+		_siege_tick(delta, r)
+		# Deployed: body settles low and the sacs stay swollen.
+		_ap.body.y -= 0.07 * _deploy
+		_ap.pump += 0.1 * _deploy
 	elif _drop_t >= 0.0:
 		_drop_t += delta
 		WorkAnims.pose("drop", work_style, clampf(_drop_t / WorkAnims.period("drop"), 0.0, 1.0), 1.0, _ap)
@@ -632,6 +682,47 @@ func _update_attack(delta: float) -> void:
 		var wrapped := _work_ph < before
 		if n > 0 and _work_w > 0.6 and (wrapped or floor(before * n) != floor(_work_ph * n)):
 			_work_fx()
+
+
+## Steam (mortar) or a silk puff (sling) at the muzzle as the shot leaves.
+func _muzzle_puff() -> void:
+	if not is_inside_tree():
+		return
+	var Burst: GDScript = load("res://scripts/fx_burst.gd")
+	var at := global_transform * muzzle
+	for i in 2:
+		var fx: Node3D = Burst.call("smoke", at + Vector3(randf_range(-0.1, 0.1), 0, randf_range(-0.1, 0.1)), 0.6)
+		if fx != null:
+			add_child(fx)
+
+
+## Deploy / pack up and the payload's reload (siege units).
+func _siege_tick(delta: float, r: float) -> void:
+	_since_shot += delta
+	var engaged := _windup > 0.0 or _strike_t >= 0.0 or _since_shot < 3.0
+	_deploy = move_toward(_deploy, 1.0 if engaged else 0.0, delta * (1.5 if engaged else 0.8))
+	if payload != null:
+		var k := 1.0
+		if _strike_t >= 0.0:
+			k = 0.0 if r <= 0.0 else smoothstep(0.3, 1.0, r)   # fired, then loading
+		payload.scale = Vector3.ONE * maxf(k, 0.001)
+		payload.visible = k > 0.01
+
+
+## Records the head's path during a strike and leaves a fading swing trail
+## when the recovery starts (fast swings read at RTS distance).
+func _track_trail(s: float, r: float) -> void:
+	if s > 0.0 and r <= 0.0 and head >= 0 and is_inside_tree():
+		var tip := skeleton.global_transform * skeleton.get_bone_global_pose(head) * Vector3(0, 0, -0.25)
+		_trail_pts.append(tip)
+	elif r > 0.0 and _trail_pts.size() >= 3:
+		var Burst: GDScript = load("res://scripts/fx_burst.gd")
+		var fx: Node3D = Burst.call("trail", _trail_pts, Color(1.0, 0.95, 0.85))
+		if fx != null:
+			add_child(fx)
+		_trail_pts = PackedVector3Array()
+	elif s <= 0.0 and r <= 0.0:
+		_trail_pts.clear()
 
 
 ## Throws the current job's particles (chips, juice, dust, silk, resin)
@@ -898,7 +989,8 @@ func _pose_flight(delta: float) -> void:
 	var bob := (0.5 + 0.5 * sin(_time * 2.4 * _temper)) * hover_bob + (0.5 + 0.5 * sin(_time * 5.1)) * hover_bob * 0.2
 	var pos := bt.origin + Vector3(0, bob, 0)
 	var pitch := -0.3 * _blend + clampf(_accel.z * 0.06, -0.2, 0.2) + sin(_time * 1.7) * 0.04 * idle
-	var roll := clampf(-_omega * 0.25, -0.45, 0.45) + sin(_time * 1.1) * 0.06 * idle
+	# Bank into the turn like a flyer (turning left lowers the left wing).
+	var roll := clampf(_omega * 0.25, -0.45, 0.45) + sin(_time * 1.1) * 0.06 * idle
 	pitch += _ap.pitch
 	roll += _ap.roll
 	pos += _ap.body
