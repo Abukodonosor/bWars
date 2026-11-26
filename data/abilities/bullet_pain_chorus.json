@@ -1,0 +1,20 @@
+{
+  "id": "bullet_pain_chorus",
+  "name": "Pain Chorus",
+  "description": "Aura: the Berserker's alarm pheromone speeds the strikes of nearby allies.",
+  "kind": "aura",
+  "radius": 7.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.05,
+      "mul_per_level": 0.03,
+      "affects": "ally"
+    }
+  ],
+  "tooltip": "Agility aura: best on a melee pack."
+}

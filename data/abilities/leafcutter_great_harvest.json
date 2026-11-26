@@ -1,0 +1,42 @@
+{
+  "id": "leafcutter_great_harvest",
+  "name": "Great Harvest",
+  "description": "Ultimate (ranks at hero levels 6, 8, 10). Calls the whole caravan: for 5 seconds every nearby ally is healed each second and gains armor, while the leaf-carriers trample enemies in the area (slow).",
+  "kind": "target",
+  "ultimate": true,
+  "target": "self",
+  "radius": 8.0,
+  "cast_time": 0.3,
+  "channel_time": 5,
+  "channel_interval": 1,
+  "cooldown": 120,
+  "cooldown_per_level": -15,
+  "mana": 200,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 45,
+      "amount_per_level": 20,
+      "channel": true,
+      "affects": "ally"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 3,
+      "add_per_level": 1,
+      "duration": 8,
+      "affects": "ally"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.7,
+      "duration": 3,
+      "channel": true,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Wins the long fight; channel it safely behind the line."
+}

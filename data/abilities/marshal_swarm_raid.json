@@ -1,0 +1,42 @@
+{
+  "id": "marshal_swarm_raid",
+  "name": "Swarm Raid",
+  "description": "Ultimate (ranks at hero levels 6, 8, 10). The whole column marches as one: for 4 seconds a wave of broodlings bursts out every second, and allies nearby march and strike faster.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "self",
+  "radius": 9.0,
+  "cast_time": 0.3,
+  "channel_time": 4,
+  "channel_interval": 1,
+  "cooldown": 140,
+  "cooldown_per_level": -15,
+  "mana": 200,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "ant_broodling",
+      "count": 2,
+      "count_per_level": 1,
+      "duration": 20,
+      "channel": true
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.2,
+      "duration": 12,
+      "affects": "ally"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.2,
+      "mul_per_level": 0.1,
+      "duration": 12,
+      "affects": "ally"
+    }
+  ],
+  "tooltip": "Flood the field; the army ant way."
+}

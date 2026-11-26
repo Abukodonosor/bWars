@@ -1,0 +1,21 @@
+{
+  "id": "marshal_raid_column",
+  "name": "Raid Column",
+  "description": "Calls a raiding column: broodlings pour out around the Marshal and fight for 25 seconds.",
+  "kind": "target",
+  "target": "self",
+  "cast_time": 0.3,
+  "cooldown": 24,
+  "mana": 90,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "ant_broodling",
+      "count": 2,
+      "count_per_level": 1,
+      "duration": 25
+    }
+  ],
+  "tooltip": "Extra bodies for any fight; more at higher ranks."
+}

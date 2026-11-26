@@ -1,0 +1,22 @@
+{
+  "id": "bullet_lingering_venom",
+  "name": "Lingering Venom",
+  "description": "Passive: every hit leaves venom that stacks up to 3 times; each stack burns for a few seconds.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 3,
+      "dps_per_level": 1.5,
+      "duration": 3,
+      "stacks": true,
+      "max_stacks": 3,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Rewards staying on one target."
+}
