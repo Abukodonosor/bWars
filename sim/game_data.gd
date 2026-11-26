@@ -117,6 +117,8 @@ class UnitDef:
 	var creep_life_ticks: int = 0
 	## The mana pool is energy (workers): it only refills while the unit is idle.
 	var energy := false
+	## Idle non-fighters flee when hit instead of fighting back (defender.gd).
+	var worker_flees := false
 
 	func has_tag(tag: String) -> bool:
 		return tags.has(tag)

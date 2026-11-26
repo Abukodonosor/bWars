@@ -304,7 +304,7 @@ func test_tree_api() -> void:
 	check_eq(tree.roots("ants"), ["ant_worker"] as Array[String], "roots")
 	var kids := tree.children("ant_soldier").map(func(e: Dictionary) -> String: return e["to"])
 	kids.sort()
-	check_eq(kids, ["evo_major", "evo_stalker", "evo_titan"], "children of the soldier")
+	check_eq(kids, ["evo_major", "evo_stalker", "evo_titan", "evo_veteran"], "children of the soldier (veteran: rank ladder)")
 	check_eq(tree.parents("evo_titan").size(), 2, "two ways to the titan")
 	var pc := tree.path_cost("ant_worker", "evo_titan")
 	check_eq(pc.get("steps"), 2, "shortest chain")
@@ -336,13 +336,18 @@ func test_experience_counts_hits_damage_kills_battles() -> void:
 	check_eq(xp.battles, 1, "one battle")
 	check_eq(xp.value("time_alive", w.tick), w.tick, "alive since spawn")
 	var other := _soldier(w, 40, 20)
-	var foe2 := w.spawn_unit("ant_worker", 1, H.at(41, 20))
-	w.combat._damage(foe2.id, w.data.units["ant_worker"], other, false)
+	# A soldier (the fixture worker has no attack, so its hits deal 0), out of
+	# sight so the two do not keep fighting through the quiet spell.
+	var foe2 := w.spawn_unit("ant_soldier", 1, H.at(140, 20))
+	# Injected between ticks: count it as World.step counts its own events
+	# (step() clears w.events first, so it would never see this hit).
+	w.combat._damage(foe2.id, w.data.units["ant_soldier"], other, false)
+	w.evolution.count(w.events)
 	check(other.evo_xp.damage_taken > 0, "damage taken counted")
 	w.step()
 	w.run(6 * Fixed.TICK_RATE)
-	w.combat._damage(foe2.id, w.data.units["ant_worker"], other, false)
-	w.step()
+	w.combat._damage(foe2.id, w.data.units["ant_soldier"], other, false)
+	w.evolution.count(w.events)
 	check_eq(other.evo_xp.battles, 2, "a hit after a quiet spell is a new battle")
 
 

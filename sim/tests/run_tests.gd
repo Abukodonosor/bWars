@@ -44,6 +44,7 @@ const SUITES := [
 	preload("test_bot_micro.gd"),
 	preload("test_bot_match.gd"),
 	preload("test_command_fuzz.gd"),
+	preload("test_defender.gd"),
 	preload("test_sandbox.gd"),
 	preload("test_demo_tour.gd"),
 	preload("test_neutral.gd"),

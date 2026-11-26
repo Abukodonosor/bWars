@@ -300,6 +300,7 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.abilities = _str_list(d.get("abilities", []))
 	u.xp_bounty = int(_num(d, "xp", -1.0, path, data)) if d.has("xp") else -1
 	u.energy = bool(d.get("energy", false))
+	u.worker_flees = bool(d.get("worker_flees", false))
 	_load_creep(u, d, path, data)
 	data.units[id] = u
 
@@ -842,7 +843,10 @@ static func _exp(v: Variant, path: String, data: GameData) -> GameData.ExpReq:
 	r.damage_dealt = int(_num(v, "damage_dealt", 0.0, path, data))
 	r.damage_taken = int(_num(v, "damage_taken", 0.0, path, data))
 	r.heals_done = int(_num(v, "heals_done", 0.0, path, data))
-	r.time_alive = Fixed.seconds_to_ticks(_num(v, "time_alive", 0.0, path, data))
+	# seconds_to_ticks never returns 0 (it floors at one tick), which made
+	# every requirement also need "time alive"; 0 s means no requirement.
+	var alive_s := _num(v, "time_alive", 0.0, path, data)
+	r.time_alive = Fixed.seconds_to_ticks(alive_s) if alive_s > 0.0 else 0
 	return null if r.is_zero() else r
 
 

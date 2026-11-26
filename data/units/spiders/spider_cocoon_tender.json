@@ -8,6 +8,16 @@
   "armor": 1,
   "armor_type": "light",
   "speed": 2.5,
+  "attack": {
+    "kind": "melee",
+    "dmg": 3,
+    "range": 0.8,
+    "cooldown": 1.5,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
   "sight": 8,
   "mana": 240,
   "mana_regen": 2.5,
