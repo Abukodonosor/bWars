@@ -31,9 +31,12 @@ func test_attack_profiles_are_sane() -> void:
 		check(u.attack_windup_ticks < u.attack_cooldown_ticks, "%s windup shorter than cooldown" % id)
 		if u.is_ranged():
 			check(u.attack_range > Fixed.SCALE * 3 / 2, "%s ranged reach" % id)
-			# A shot at max range should land within a second, or it misses too much.
+			# A homing shot at max range should land within a second, or it
+			# misses too much. Ballistic siege (min range, lobbed arc) is slow on
+			# purpose so movers dodge it: up to a second and a half.
 			var flight := (u.attack_range + Fixed.SCALE) / u.projectile_speed
-			check(flight <= Fixed.TICK_RATE, "%s flight time %d ticks" % [id, flight])
+			var limit := Fixed.TICK_RATE if u.projectile_homing or u.attack_min_range == 0 else Fixed.TICK_RATE * 3 / 2
+			check(flight <= limit, "%s flight time %d ticks" % [id, flight])
 		else:
 			check(u.attack_range <= Fixed.SCALE * 3 / 2, "%s melee reach" % id)
 
@@ -47,7 +50,9 @@ func test_no_fighter_is_far_off_the_efficiency_curve() -> void:
 	var median := scores[scores.size() / 2]
 	for id in Balance.line_fighters(data):
 		var s := Balance.power_per_cost2(data, data.units[id])
-		check(s >= median * 0.3 and s <= median * 2.5, "%s power/cost² %.2f vs median %.2f" % [id, s, median])
+		# Upper bound 3x: ambushers and raiders trade HP for burst on purpose (the
+		# balance matrix, not this crude score, decides their cost).
+		check(s >= median * 0.3 and s <= median * 3.0, "%s power/cost² %.2f vs median %.2f" % [id, s, median])
 
 
 func test_damage_table_shape() -> void:

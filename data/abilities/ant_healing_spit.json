@@ -9,8 +9,8 @@
     "structure"
   ],
   "range": 4.0,
-  "cooldown": 6,
-  "mana": 15,
+  "cooldown": 3.5,
+  "mana": 12,
   "autocast": true,
   "autocast_threshold": 60,
   "hotkey": "E",
@@ -18,7 +18,7 @@
   "effects": [
     {
       "type": "heal",
-      "amount": 15
+      "amount": 25
     },
     {
       "type": "hot",

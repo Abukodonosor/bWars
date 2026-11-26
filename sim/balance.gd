@@ -97,9 +97,9 @@ static func power_per_cost2(data: GameData, u: GameData.UnitDef) -> float:
 
 ## Combat units worth comparing: they attack, cost something and aren't workers.
 ## Units whose value is not DPS x HP (a kamikaze dies on its first hit, a
-## buffer or trapper works through abilities): sim/tests/balance_matrix.gd
+## buffer, trapper or volley archer works through abilities): sim/tests/balance_matrix.gd
 ## measures them in armies instead of with power/cost².
-const NOT_LINE_TAGS: Array[String] = ["kamikaze", "support", "trapper"]
+const NOT_LINE_TAGS: Array[String] = ["kamikaze", "support", "trapper", "volley"]
 
 
 ## Line fighters only (see NOT_LINE_TAGS).

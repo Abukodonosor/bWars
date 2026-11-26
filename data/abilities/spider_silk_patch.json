@@ -10,7 +10,7 @@
     "structure"
   ],
   "range": 4.0,
-  "cooldown": 5,
+  "cooldown": 4,
   "mana": 15,
   "autocast": true,
   "autocast_threshold": 60,
