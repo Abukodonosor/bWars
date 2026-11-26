@@ -1,0 +1,28 @@
+{
+  "id": "red_burster_ember_burst",
+  "name": "Ember Burst",
+  "kind": "passive",
+  "trigger": "on_death",
+  "radius": 1.6,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 15,
+      "affects": "enemy"
+    },
+    {
+      "type": "dot",
+      "dps": 6,
+      "duration": 4,
+      "affects": "enemy",
+      "stacks": false,
+      "description": "Burning: this unit is on fire and takes {dps} damage a second.",
+      "tooltip": "Wait it out; healing helps."
+    }
+  ],
+  "description": "Ember Burst: Red Ant Bursters are full of burning venom that sets everything near them alight when they die.",
+  "tooltip": "Passive. Deals {damage} and burns {dps} a second for {duration}s to enemies within {radius}."
+}

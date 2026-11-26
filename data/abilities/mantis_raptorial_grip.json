@@ -1,0 +1,22 @@
+{
+  "id": "mantis_raptorial_grip",
+  "name": "Raptorial Grip",
+  "description": "Spined forelegs hold what they strike.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.8,
+      "duration": 1.5,
+      "affects": "enemy",
+      "description": "Slowed: {mul|pct} slower for {duration}s.",
+      "tooltip": "Stay out of reach or wait until it wears off."
+    }
+  ],
+  "tooltip": "Passive: hits slow the target by {slow} for {duration}s."
+}

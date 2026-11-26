@@ -1,0 +1,25 @@
+{
+  "id": "bladedancer_flicker_strike",
+  "name": "Flicker Strike",
+  "description": "Too fast to follow: she is simply beside the target, legs already cutting.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 6.0,
+  "cooldown": 8,
+  "mana": 60,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "dash"
+    },
+    {
+      "type": "damage",
+      "amount": 55,
+      "amount_per_level": 30
+    }
+  ],
+  "tooltip": "Flickers to an enemy within {range} and deals {damage} damage."
+}

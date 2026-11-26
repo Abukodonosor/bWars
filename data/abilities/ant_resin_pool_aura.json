@@ -1,0 +1,32 @@
+{
+  "id": "ant_resin_pool_aura",
+  "name": "Sticky",
+  "kind": "aura",
+  "radius": 2.0,
+  "target_filter": [
+    "ground"
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.5,
+      "affects": "enemy",
+      "description": "Sticky: legs glued by resin, moving {mul|pct} slower.",
+      "tooltip": "Step out of the resin."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 0.75,
+      "affects": "enemy",
+      "description": "Gummed up: attacking {mul|pct} slower in the resin.",
+      "tooltip": "Step out of the resin."
+    }
+  ],
+  "description": "Sticky: the resin glues the legs of anything that wades through it.",
+  "tooltip": "Enemies inside move {effects.0.mul|pct} slower and attack {effects.1.mul|pct} slower."
+}

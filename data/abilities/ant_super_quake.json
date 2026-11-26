@@ -1,0 +1,27 @@
+{
+  "id": "ant_super_quake",
+  "name": "Elemental Quake",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.0,
+  "cooldown": 18,
+  "autocast": true,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 80,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 1.0,
+      "affects": "enemy",
+      "description": "Stunned: cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
+    }
+  ],
+  "description": "Super Beetle: the ascended beetle heaves its whole weight onto the ground.",
+  "tooltip": "Every enemy within {radius} takes {damage} damage and is stunned {stun}s. Cooldown {cooldown}s; autocasts. The Super Beetle's signature ability: dive into clumps.",
+  "mana": 0,
+  "max_level": 1
+}

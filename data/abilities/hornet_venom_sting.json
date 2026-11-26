@@ -1,0 +1,40 @@
+{
+  "id": "hornet_venom_sting",
+  "name": "Venom Sting",
+  "description": "A diving sting that pumps venom into the target.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 4.0,
+  "cast_time": 0.2,
+  "cooldown": 9,
+  "mana": 70,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 50,
+      "amount_per_level": 30
+    },
+    {
+      "type": "dot",
+      "dps": 10,
+      "dps_per_level": 5,
+      "duration": 4,
+      "description": "Burning: takes {dps} damage per second for {duration}s.",
+      "tooltip": "Heal it or pull it back until the burn ends."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.75,
+      "duration": 4,
+      "affects": "enemy",
+      "description": "Slowed: {mul|pct} slower for {duration}s.",
+      "tooltip": "Stay out of reach or wait until it wears off."
+    }
+  ],
+  "tooltip": "Deals {damage} damage, then {dps} per second for {duration}s, and slows by {slow}."
+}

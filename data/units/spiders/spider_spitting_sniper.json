@@ -1,0 +1,62 @@
+{
+  "id": "spider_spitting_sniper",
+  "name": "Spitting Spider",
+  "faction": "spiders",
+  "tier": 3,
+  "hp": 240,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 2.8,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 70,
+    "range": 8.5,
+    "cooldown": 2.8,
+    "windup": 0.9,
+    "projectile_speed": 16.0,
+    "homing": true,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce"
+  },
+  "tags": [
+    "ground",
+    "ranged",
+    "sniper",
+    "elite",
+    "nocturnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 3,
+  "abilities": [
+    "spider_glue_spit"
+  ],
+  "acceleration": 30,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.55,
+    "mass": 2.5,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
+  "description": "A Widow mutated into a sniper: it spits glue and venom from far away, pinning its target to the ground.",
+  "tooltip": "Good against casters, healers, siege and heroes; bad against divers, swarms and armored units."
+}

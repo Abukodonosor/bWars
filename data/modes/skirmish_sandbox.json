@@ -1,0 +1,52 @@
+{
+  "id": "skirmish_sandbox",
+  "name": "Sandbox Skirmish",
+  "order": 20,
+  "icon": "flask",
+  "description": "No pressure and no clock: rich stockpiles, every mutation building from the start, no fog and no raids. Try builds, learn units and test fights at your own pace.",
+  "tooltip": "Experiment freely: no raids, no fog, plenty of resources.",
+  "rules": {
+    "economy": {
+      "enabled": true,
+      "start_resources": {
+        "food": 5000,
+        "minerals": 5000
+      },
+      "start_workers": 8
+    },
+    "supply_cap": 200,
+    "fog": "off",
+    "day_night": {
+      "enabled": false
+    },
+    "raids": {
+      "pressure": "off"
+    },
+    "neutrals": {
+      "density_percent": 50
+    },
+    "heroes": {
+      "allowed": true,
+      "max_level": 10,
+      "start_level": 1,
+      "start_with_hero": true
+    },
+    "evolution": {
+      "xp_gating": false,
+      "super_forms": true,
+      "elements": true
+    },
+    "loot": true,
+    "game_speed": "normal",
+    "win_conditions": [
+      {
+        "kind": "destroy_all_buildings"
+      }
+    ],
+    "sandbox": true,
+    "ai": {
+      "enabled": false,
+      "difficulty": "easy"
+    }
+  }
+}

@@ -8,6 +8,12 @@
 ##         --ai=<faction|species> [--focus=x,y] [--sandbox] [--seed=N] [--no-ai] [--smartcast]
 ##         [--difficulty=practice|passive|easy|medium|hard|brutal] [--personality=balanced|rusher|turtle|macro|harasser]
 ##         [--speed=slow|normal|fast|faster]  (default: user://settings.cfg, else faster)
+##         [--fog=normal|explored|off] (default: user://settings.cfg [fog] mode, else normal)
+##         [--no-reveal]  (official versus: the F7 / eye toggle may not reveal the map)
+##         [--mode=<mode id>] [--rules=<json partial rules block>] [--mods=<id,id>]
+## --mode picks a game mode (data/modes, docs/MODES.md); without it the
+## match plays default Rules. Mods come from user://settings.cfg unless
+## --mods is given (docs/MODDING.md); match_mode.gd resolves both.
 ## A species id (red_ants, yellow_ants) picks its faction plus that species'
 ## buildings. Player 0 is you, player 1 the AI. The start menu
 ## (scenes/start_menu.tscn, the project's main scene) fills `launch_args`.
@@ -28,16 +34,23 @@ const Placement = preload("res://scripts/placement.gd")
 const PlacementGhost = preload("res://scripts/placement_ghost.gd")
 const OrderLines = preload("res://scripts/order_lines.gd")
 const CombatFx = preload("res://scripts/combat_fx.gd")
+const VfxManager = preload("res://scripts/vfx/vfx_manager.gd")
+const VfxQuality = preload("res://scripts/vfx/vfx_quality.gd")
 const CollisionOverlay = preload("res://scripts/collision_overlay.gd")
 const AbilityInput = preload("res://scripts/ability_input.gd")
 const AbilityOrders = preload("res://scripts/ability_orders.gd")
 const MapData = preload("res://sim/map_data.gd")
 const MapSetup = preload("res://sim/map_setup.gd")
+const MatchMode = preload("res://scripts/match_mode.gd")
 const Settings = preload("res://scripts/settings.gd")
 const ResourceInfo = preload("res://scripts/resource_info.gd")
 const HoverFeedback = preload("res://scripts/hover_feedback.gd")
 const TargetRings = preload("res://scripts/target_rings.gd")
 const IdleWorkers = preload("res://scripts/idle_workers.gd")
+const FogView = preload("res://scripts/fog/fog_view.gd")
+const Vision = preload("res://sim/vision.gd")
+const FogSettings = preload("res://scripts/fog/fog_settings.gd")
+const FogButton = preload("res://scripts/fog/fog_button.gd")
 ## Seconds between "Worker idle" notices (they are a nudge, not a nag).
 const IDLE_NOTICE_GAP := 10.0
 const HoverInfo = preload("res://scripts/hover_info.gd")
@@ -87,7 +100,11 @@ var selection: Selection
 ## Parsed launch options; see the header.
 var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": false,
 	"seed": MATCH_SEED, "no-ai": false, "demo": false, "smartcast": false, "speed": "",
-	"difficulty": "medium", "personality": "balanced"}
+	"fog": "", "no-reveal": false,
+	"mode": "", "rules": "", "mods": "",
+	"difficulty": "", "personality": "balanced"}
+## Mods and mode of this match (match_mode.gd resolve()).
+var _match := {}
 ## Game speed (GameSpeed.Speed) and the real seconds between sim ticks. The
 ## sim steps at a fixed rate from an accumulator, independent of frame rate.
 var game_speed: int = GameSpeed.DEFAULT
@@ -161,8 +178,13 @@ var _data_source := ""
 var ghost: Node3D
 var order_lines: MeshInstance3D
 var combat_fx: Node3D
+## Spell and event effects (scripts/vfx/, docs/VFX.md).
+var vfx: VfxManager
 ## Ability targeting, floating text and egg visuals (ability_input.gd).
 var ability_input: AbilityInput
+## Fog of war (client/scripts/fog/): mask, ghosts, vision ring, eye button.
+var fog: FogView
+var fog_button: FogButton
 ## Local player's match stats for the end screen.
 var stats := {"killed": 0, "lost": 0, "razed": 0}
 
@@ -185,6 +207,7 @@ func _ready() -> void:
 	selection.changed.connect(_on_selection_changed)
 	views.world = world
 	views.local_player = LOCAL_PLAYER
+	_setup_fog()
 	ghost = PlacementGhost.new()
 	add_child(ghost)
 	order_lines = OrderLines.new()
@@ -195,6 +218,18 @@ func _ready() -> void:
 	combat_fx.world = world
 	combat_fx.views = views
 	add_child(combat_fx)
+	vfx = VfxManager.new()
+	vfx.world = world
+	vfx.views = views
+	vfx.camera = camera_rig.camera
+	vfx.tier = VfxQuality.load_tier()
+	# combat_fx owns combat projectiles, impacts and death splashes; vfx adds
+	# spells, buffs, heals and hero moments. Fog hides effects on unseen units.
+	vfx.combat_projectiles = false
+	vfx.death_puffs = false
+	vfx.shows = func(e: Entity) -> bool: return fog == null or fog.shows(e)
+	vfx.point_shown = func(p: Vector2i) -> bool: return _vfx_point_shown(p)
+	add_child(vfx)
 	# F9: sim collision shapes (debug).
 	var overlay := CollisionOverlay.new()
 	overlay.world = world
@@ -219,11 +254,13 @@ func _ready() -> void:
 	_settings = Settings.load_settings()
 	camera_rig.apply_settings(_settings)
 	hud.setup(world, LOCAL_PLAYER, views, camera_rig)
+	MatchMode.decorate_hud(hud, world)
 	# Focus lands in the middle of the ground left visible between the HUD bars.
 	camera_rig.focus_anchor = Vector2(0.5, hud.free_view_center_y())
 	camera_rig.focus(start_focus)
 	if map != null:
 		hud.minimap.terrain = ImageTexture.create_from_image(MinimapTerrain.terrain_image(map))
+	_setup_fog_button()
 	hud.command_card.species = species[LOCAL_PLAYER]
 	hud.action_pressed.connect(_on_card_action)
 	hud.command_card.denied.connect(hud.show_error)
@@ -250,7 +287,8 @@ func _ready() -> void:
 	if not map_error.is_empty():
 		hud.show_message("Map failed, playing the demo base: %s" % map_error, 8.0)
 	elif map != null:
-		hud.show_message("%s: %s vs %s%s" % [map.name, str(opts["you"]).capitalize(), str(opts["ai"]).capitalize(),
+		hud.show_message("%s%s: %s vs %s%s" % [
+			(world.rules.mode_name + " on ") if not world.rules.mode_name.is_empty() else "", map.name, str(opts["you"]).capitalize(), str(opts["ai"]).capitalize(),
 			"" if ai != null else " (no AI)"], 5.0)
 	else:
 		hud.show_message("Demo base (data: %s)" % _data_source, 4.0)
@@ -306,8 +344,11 @@ func _setup_map_match(data: GameData, path: String) -> String:
 			map = null
 			return "unknown faction '%s'" % factions[p]
 	world = World.new(data, int(opts["seed"]), maxi(map.players, 2))
+	world.set_rules(_match["rules"])
 	# populate() also installs the terrain grid (water/cliffs, diggable).
-	var res := MapSetup.populate(world, map, factions, MapSetup.read_faction_starts(DataLoader.default_data_dir()))
+	# Wave modes hand the AI slot to the waves (no base, no AI).
+	var res := MapSetup.populate(world, map, factions, MatchMode.faction_starts(data),
+		{LOCAL_PLAYER: species[LOCAL_PLAYER], AI_PLAYER: species[AI_PLAYER]}, AI_PLAYER)
 	for e: String in res["errors"]:
 		push_warning("map: %s" % e)
 	_link_map_tunnels(res["entity_ids"])
@@ -317,7 +358,7 @@ func _setup_map_match(data: GameData, path: String) -> String:
 	for u in map.units:
 		if u.has("camp") and res["entity_ids"].has(u["id"]):
 			_creep_levels[int(res["entity_ids"][u["id"]])] = camp_level.get(u["camp"], 1)
-	if bool(opts["sandbox"]):
+	if bool(opts["sandbox"]) or world.rules.sandbox:
 		Playtest.add_sandbox_buildings(world, map, factions)
 	var size := map.world_size()
 	world.map_bounds = Rect2i(0, 0, Fixed.from_float(size.x), Fixed.from_float(size.y))
@@ -336,8 +377,10 @@ func _setup_map_match(data: GameData, path: String) -> String:
 		v.position = Vector3(d["x"], map.height_at(Vector2(d["x"], d["y"])), d["y"])
 		v.rotation.y = -deg_to_rad(float(d.get("facing", 0.0)))
 		add_child(v)
-	if not bool(opts["no-ai"]):
-		ai = Playtest.make_bot(world, map, AI_PLAYER, LOCAL_PLAYER, str(opts["difficulty"]), str(opts["personality"]),
+	# --difficulty overrides the mode's rules.ai_difficulty ("normal" = Medium).
+	if not bool(opts["no-ai"]) and world.rules.ai_enabled:
+		var difficulty := str(opts["difficulty"]) if not str(opts["difficulty"]).is_empty() else str(world.rules.ai_difficulty)
+		ai = Playtest.make_bot(world, map, AI_PLAYER, LOCAL_PLAYER, difficulty, str(opts["personality"]),
 			str(factions[AI_PLAYER]), species[AI_PLAYER], int(opts["seed"]))
 	return ""
 
@@ -370,6 +413,7 @@ func _setup_demo_world(data: GameData) -> void:
 	map = null
 	EntityViews.height_at = Callable()
 	world = World.new(data, int(opts["seed"]), 2)
+	world.set_rules(_match["rules"])
 	_setup_match()
 	camera_rig.bounds = Rect2(-MAP_HALF, -MAP_HALF, MAP_HALF * 2, MAP_HALF * 2)
 	var half := Fixed.from_float(MAP_HALF)
@@ -399,6 +443,9 @@ func _process(delta: float) -> void:
 		_update_drag_rect(get_viewport().get_mouse_position())
 	views.sync(_accumulator / tick_seconds, selection.ids)
 	target_rings.show_attack_targets(selection.ids)
+	fog.update_ring(selection.primary_id(), views.interpolated_position(selection.primary_id()), delta)
+	if fog_button != null:
+		fog_button.refresh(fog.button_state())
 	_idle_check -= delta
 	if _idle_check <= 0.0:
 		_idle_check = 0.25
@@ -430,6 +477,12 @@ func set_game_speed(speed: int, persist: bool = true) -> void:
 ## Prefers the shared data/ folder; falls back to test fixtures when it is
 ## missing or invalid so the client always starts.
 func _load_data() -> GameData:
+	_match = MatchMode.resolve(opts)
+	for e: String in _match["errors"]:
+		push_warning("mods/mode: %s" % e)
+	if _match["data"] != null:
+		_data_source = "mods: " + " > ".join(_match["rules"].mods)
+		return _match["data"]
 	var dir := DataLoader.default_data_dir()
 	var data := DataLoader.load_dir(dir)
 	if data.is_valid() and not data.factions.is_empty():
@@ -487,6 +540,9 @@ func _step_sim() -> void:
 		ai.think()
 	world.step()
 	combat_fx.on_events(world.events)
+	vfx.on_events(world.events)
+	for note in fog.on_events(world.events, func(at: Vector3) -> void: hud.minimap.ping(at, Color("ff4a3a"))):
+		hud.show_message(note, 3.0)
 	for note in ability_input.on_events(world.events):
 		hud.show_message(note, 4.0)
 	for ev in world.events:
@@ -503,7 +559,7 @@ func _step_sim() -> void:
 					stats["killed" if ev["kind"] == Entity.Kind.UNIT else "razed"] += 1
 			"game_over":
 				_cancel_targeting()
-				var result := "draw" if ev["winner"] < 0 else ("victory" if ev["winner"] == LOCAL_PLAYER else "defeat")
+				var result: String = world.victory.result_for(LOCAL_PLAYER)
 				var s := stats.duplicate()
 				s["time"] = world.tick / World.TICK_RATE
 				hud.message_label.visible = false
@@ -658,6 +714,9 @@ func _handle_key(k: InputEventKey) -> bool:
 			Time.get_ticks_msec() / 1000.0 - _last_group_time < GROUP_DOUBLE_TAP)
 		_last_group_key = tag
 		_last_group_time = Time.get_ticks_msec() / 1000.0
+		return true
+	if code == FogSettings.TOGGLE_KEY:
+		toggle_fog()
 		return true
 	if selection.is_commandable() and hud.ability_bar.handle_hotkey(k.keycode, k.ctrl_pressed):
 		return true
@@ -1090,6 +1149,59 @@ func _on_node_depleted(id: int) -> void:
 	hud.minimap.ping(at, Color("5cb8ff") if kind == "minerals" else Color("74d64e"))
 
 
+# --- Fog of war ---
+
+## Applies the match fog settings to the sim (match setup, before tick 0)
+## and builds the client side. Mode: --fog, else the saved start-screen
+## choice. Reveal is allowed vs bot and in the sandbox (every match the
+## client starts today), not with --no-reveal (official versus).
+func _setup_fog() -> void:
+	var fs := FogSettings.load_fog()
+	var mode: String = str(opts["fog"]) if FogSettings.MODES.has(str(opts["fog"])) else fs.mode
+	var allow := not bool(opts["no-reveal"])
+	if map == null:
+		# The demo base spans -MAP_HALF..MAP_HALF: one vision cell per 2 units.
+		var cells := int(MAP_HALF)
+		world.vision.set_grid(cells, cells, 2 * Fixed.SCALE, PackedInt32Array(),
+			Vector2i(Fixed.from_float(-MAP_HALF), Fixed.from_float(-MAP_HALF)))
+	world.configure_fog({"mode": mode, "allow_reveal": allow, "reveal_map": allow and fs.reveal})
+	fog = FogView.new()
+	fog.name = "FogOfWar"
+	fog.issue = func(c: Command) -> void: world.issue(c)
+	add_child(fog)
+	fog.setup(world, LOCAL_PLAYER, allow, fs)
+	views.shows = fog.shows
+
+
+## Fog check for effects at a ground point (spell areas, eggs, splashes).
+func _vfx_point_shown(p: Vector2i) -> bool:
+	if fog == null or not world.fog_enabled or fog.revealed():
+		return true
+	return world.vision.visibility(LOCAL_PLAYER, fog.cell_of(p)) == Vision.VISIBLE
+
+
+## The eye button sits in the minimap frame's button column when the HUD has
+## one (%MinimapButtons), else over the minimap's top-right corner.
+func _setup_fog_button() -> void:
+	hud.minimap.fog = fog
+	fog_button = FogButton.new()
+	fog_button.toggled_fog.connect(toggle_fog)
+	var column := hud.get_node_or_null("%MinimapButtons")
+	if column != null:
+		column.add_child(fog_button)
+	else:
+		hud.minimap.add_child(fog_button)
+		fog_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 4)
+	fog_button.refresh(fog.button_state())
+
+
+## F7 or the eye button: fog on/off in vs bot and sandbox (instant on screen,
+## the sim follows next tick via Command.set_fog), else the vision ring.
+func toggle_fog() -> void:
+	hud.show_message(fog.toggle(), 2.0)
+	fog_button.refresh(fog.button_state())
+
+
 func _back_to_menu() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hover.reset_cursor()
@@ -1191,7 +1303,7 @@ func _entity_at_world(p: Vector2, slack: float) -> Entity:
 	var best: Entity = null
 	var best_score := INF
 	for e in world.entities():
-		if e.hidden:
+		if e.hidden or views.is_fogged(e.id):
 			continue
 		var pos: Vector3 = views.interpolated_position(e.id) if views.interpolated_position(e.id) != null \
 			else EntityViews.to_3d(e.position)

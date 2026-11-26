@@ -1,0 +1,54 @@
+{
+  "id": "classic",
+  "name": "Classic",
+  "order": 10,
+  "icon": "hive",
+  "description": "Economy first, as in WC3 and SC2: a bigger start, quiet early minutes, raids only now and then. Build up, tech, then take the fight to the enemy base.",
+  "tooltip": "Macro-first melee with a big starting economy and light raids.",
+  "rules": {
+    "economy": {
+      "enabled": true,
+      "start_resources": {
+        "food": 500,
+        "minerals": 300
+      },
+      "start_workers": 8,
+      "gather_rate_percent": 100,
+      "income_cap": 0
+    },
+    "supply_cap": 100,
+    "fog": "normal",
+    "day_night": {
+      "enabled": true
+    },
+    "raids": {
+      "pressure": "low"
+    },
+    "neutrals": {
+      "density_percent": 100
+    },
+    "heroes": {
+      "allowed": true,
+      "max_level": 10,
+      "start_level": 1,
+      "max_heroes": 1,
+      "start_with_hero": false
+    },
+    "evolution": {
+      "xp_gating": false,
+      "super_forms": true,
+      "elements": true
+    },
+    "loot": true,
+    "game_speed": "fast",
+    "win_conditions": [
+      {
+        "kind": "destroy_all_buildings"
+      }
+    ],
+    "ai": {
+      "enabled": true,
+      "difficulty": "normal"
+    }
+  }
+}

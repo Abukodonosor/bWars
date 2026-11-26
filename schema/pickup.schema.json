@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pickup.schema.json",
+  "title": "Pickup",
+  "description": "Loot on the ground, consumed on the spot by the unit that walks over it (docs/LOOT.md). No inventory: every pickup is an instant effect. kind decides what amount means: meat = HP healed (over duration seconds when > 0) plus food to the owner; poison = venom damage per second laid on each of the next hits attacks within duration seconds; xp = hero XP, or evolution XP for other units; nectar = mana; resin = armor for duration; spore = move speed percent for duration; crystal = minerals to the owner.",
+  "type": "object",
+  "required": ["id", "name", "description", "tooltip", "icon", "icon_color", "kind", "rarity", "amount", "weight"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/text" },
+    "description": { "$ref": "common.schema.json#/$defs/text" },
+    "tooltip": {
+      "description": "Short text; {amount}, {duration}, {food}, {hits}, {hit_duration} are filled in from this file.",
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "icon": { "description": "Icon id for the HUD and minimap (Agent O).", "$ref": "common.schema.json#/$defs/id" },
+    "icon_color": {
+      "description": "Glow and icon colour, #rrggbb.",
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "scale": {
+      "description": "Model size on the ground relative to a small pickup (Agent G). Default 1.",
+      "type": "number", "exclusiveMinimum": 0, "maximum": 4
+    },
+    "kind": { "enum": ["meat", "poison", "xp", "nectar", "resin", "spore", "crystal"] },
+    "rarity": { "enum": ["common", "uncommon", "rare", "epic"] },
+    "amount": { "description": "Main strength (see kind).", "type": "number", "exclusiveMinimum": 0 },
+    "duration": { "description": "Seconds the effect lasts (see kind).", "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "food": { "description": "meat: food given to the picker's owner.", "$ref": "common.schema.json#/$defs/non_negative_int" },
+    "hits": { "description": "poison: attacks charged with venom.", "$ref": "common.schema.json#/$defs/positive_int" },
+    "hit_duration": { "description": "poison: seconds the venom of one hit burns. Default 3.", "$ref": "common.schema.json#/$defs/positive_number" },
+    "max_hits": { "description": "poison: most charged attacks a unit can bank from several vials. Default hits.", "$ref": "common.schema.json#/$defs/positive_int" },
+    "stacks": { "description": "Buff kinds (meat over time, resin, spore): another pickup of the same id adds a copy instead of refreshing.", "type": "boolean" },
+    "max_stacks": { "$ref": "common.schema.json#/$defs/positive_int" },
+    "weight": { "description": "Default weight in loot table pools.", "$ref": "common.schema.json#/$defs/positive_int" },
+    "despawn": { "description": "Seconds on the ground before it rots away. Default 60.", "$ref": "common.schema.json#/$defs/positive_number" },
+    "magnet_radius": { "description": "A unit whose body comes this close (world units) consumes it. Default 1.", "$ref": "common.schema.json#/$defs/positive_number" },
+    "picked_by": {
+      "description": "any = every player unit that can use it (default); hero = heroes only.",
+      "enum": ["any", "hero"]
+    }
+  }
+}

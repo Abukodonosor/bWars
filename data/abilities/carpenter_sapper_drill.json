@@ -1,0 +1,24 @@
+{
+  "id": "carpenter_sapper_drill",
+  "name": "Sapper Drill",
+  "description": "Each bite drills a hole in the target's shell.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -1,
+      "stacks": true,
+      "max_stacks": 4,
+      "duration": 5,
+      "affects": "enemy",
+      "description": "Shredded: {add|abs} less armor for {duration}s.",
+      "tooltip": "Focus it now: every hit lands harder."
+    }
+  ],
+  "tooltip": "Passive: hits remove {effects[stat_mod:armor].add|abs} armor for {duration}s, stacking."
+}

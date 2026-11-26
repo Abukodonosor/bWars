@@ -1,23 +1,25 @@
 {
   "id": "spider_regen_cocoon",
   "name": "Regen Cocoon",
-  "description": "The Cocoon Tender spins a cocoon zone: allies inside regenerate every second for 8 seconds. Step out and the healing stops.",
+  "description": "The Cocoon Tender spins a soft cocoon over the ground where the wounded can rest.",
   "kind": "target",
   "target": "point",
   "range": 6.0,
-  "radius": 3.0,
-  "cooldown": 16,
+  "radius": 3.5,
+  "cooldown": 10,
   "mana": 80,
   "autocast": true,
-  "autocast_threshold": 65,
+  "autocast_threshold": 80,
   "hotkey": "R",
   "max_level": 1,
   "effects": [
     {
       "type": "heal_zone",
-      "hps": 6,
-      "duration": 8
+      "hps": 14,
+      "duration": 10,
+      "description": "Regen Cocoon: heals {hps} HP per second while inside the cocoon.",
+      "tooltip": "Leave the cocoon and the healing stops. Splash punishes units crowded inside."
     }
   ],
-  "tooltip": "Spins a cocoon zone that heals allies inside every second for 8 s (R)."
+  "tooltip": "Spins a zone of radius {radius} up to {range} away: allies inside heal {hps} HP every second for {duration}s. Step out and the healing stops. Cooldown {cooldown}s, {mana} mana. Autocasts when allies drop below {threshold}% HP."
 }

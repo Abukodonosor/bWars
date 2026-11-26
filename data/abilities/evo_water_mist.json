@@ -1,0 +1,21 @@
+{
+  "id": "evo_water_mist",
+  "name": "Healing Mist",
+  "kind": "aura",
+  "radius": 3.0,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 1.0,
+      "affects": "ally",
+      "description": "Healing Mist: +{add} HP per second near the Water fighter.",
+      "tooltip": "Lost when the unit leaves the mist."
+    }
+  ],
+  "description": "Water aspect: a fine healing mist rises from the fighter's shell.",
+  "tooltip": "Aura: allies within {radius} regenerate +{effects[stat_mod:hp_regen].add} HP per second. Lost when they leave it. Keep the Water fighter in the middle of your army.",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1
+}

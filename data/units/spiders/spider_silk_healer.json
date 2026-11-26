@@ -1,19 +1,21 @@
 {
   "id": "spider_silk_healer",
   "name": "Silk Healer",
-  "description": "Silk Court single-target healer. Wraps one ally in healing silk that also hardens its shell. It has no attack of its own.",
+  "description": "Silk Healer: a nursery-web spider that wraps the wounded in fresh silk, as a mother wraps her egg sac.",
   "faction": "spiders",
   "tier": 1,
-  "hp": 180,
+  "hp": 90,
   "armor": 0,
   "armor_type": "light",
   "speed": 2.8,
+  "sight": 8,
   "mana": 170,
   "mana_regen": 2.0,
   "tags": [
     "ground",
     "support",
-    "healer"
+    "healer",
+    "nocturnal"
   ],
   "cost": {
     "food": 0,
@@ -25,11 +27,26 @@
     "spider_silk_wrap"
   ],
   "collision": {
-    "radius": 0.4,
-    "mass": 1,
+    "radius": 0.45,
+    "mass": 1.5,
     "layer": "ground",
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Wraps one ally: heals it and adds armor while wrapped. No attack; protect it."
+  "tooltip": "Healer, no attack. Silk Wrap (E) heals one ally, then heals over time and adds armor while wrapped; it autocasts on hurt allies. Fragile ({hp} HP) and limited by mana: protect it. Mutate a Spiderling in the Cocoon Larder.",
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day"
 }

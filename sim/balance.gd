@@ -36,6 +36,18 @@ static func total_cost(data: GameData, unit_id: String, _seen: Dictionary = {}) 
 	return best
 
 
+## Clock settings frozen mid-day or mid-night (rules lengths), or {} (off).
+static func frozen_clock(data: GameData, time_of_day: String) -> Dictionary:
+	if time_of_day.is_empty() or data.day_night.is_empty():
+		return {}
+	var s := data.day_night.duplicate()
+	var day := float(s.get("day_seconds", 300.0))
+	var night := float(s.get("night_seconds", 180.0))
+	s["frozen"] = true
+	s["start_seconds"] = day / 2.0 if time_of_day == "day" else day + night / 2.0
+	return s
+
+
 static func cost_sum(c: Dictionary) -> int:
 	var n := 0
 	for k: String in c:
@@ -84,6 +96,26 @@ static func power_per_cost2(data: GameData, u: GameData.UnitDef) -> float:
 
 
 ## Combat units worth comparing: they attack, cost something and aren't workers.
+## Units whose value is not DPS x HP (a kamikaze dies on its first hit, a
+## buffer, trapper or volley archer works through abilities): sim/tests/balance_matrix.gd
+## measures them in armies instead of with power/cost².
+const NOT_LINE_TAGS: Array[String] = ["kamikaze", "support", "trapper", "volley"]
+
+
+## Line fighters only (see NOT_LINE_TAGS).
+static func line_fighters(data: GameData) -> Array[String]:
+	var out: Array[String] = []
+	for id in fighters(data):
+		var u: GameData.UnitDef = data.units[id]
+		var line := true
+		for tag in NOT_LINE_TAGS:
+			if u.has_tag(tag):
+				line = false
+		if line:
+			out.append(id)
+	return out
+
+
 static func fighters(data: GameData) -> Array[String]:
 	var out: Array[String] = []
 	for id: String in data.units:
@@ -99,8 +131,12 @@ static func fighters(data: GameData) -> Array[String]:
 ## least one), lined up 12 apart and attack-moving into each other.
 ## Returns {"winner": 0|1|-1, "a": n, "b": n, "left_a": n, "left_b": n,
 ## "hp_left": fraction of the winner's starting HP, "ticks": n}.
-static func duel(data: GameData, a: String, b: String, budget: int, max_ticks: int = 4000) -> Dictionary:
+## `time_of_day` "" fights with the clock off (base stats, no day/night bias);
+## "day" or "night" freezes the clock in the middle of that phase.
+static func duel(data: GameData, a: String, b: String, budget: int, max_ticks: int = 4000,
+		time_of_day: String = "") -> Dictionary:
 	var w := World.new(data, 7, 2)
+	w.configure_day_night(frozen_clock(data, time_of_day))
 	var counts := []
 	var start_hp := [0, 0]
 	for side in 2:

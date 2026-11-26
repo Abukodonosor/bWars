@@ -1,0 +1,25 @@
+{
+  "id": "ant_boiling_spray",
+  "name": "Boiling Spray",
+  "kind": "target",
+  "target": "self",
+  "radius": 2.2,
+  "hotkey": "Q",
+  "cooldown": 16,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 12,
+      "affects": "enemy"
+    },
+    {
+      "type": "knockback",
+      "distance": 1.5,
+      "affects": "enemy"
+    }
+  ],
+  "description": "Boiling Spray: like a real bombardier beetle, it sprays boiling fluid from its tail.",
+  "tooltip": "Deals {damage} and shoves enemies within {radius} away by {knockback}. Use it when melee gets inside the minimum range. Cooldown {cooldown}s."
+}

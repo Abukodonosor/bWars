@@ -1,0 +1,22 @@
+{
+  "id": "loot_capital",
+  "description": "Capital beasts: a feast and essence.",
+  "for": [
+    "tag:capital"
+  ],
+  "priority": 8,
+  "drops": [
+    {
+      "pickup": "loot_meat_haunch",
+      "chance": 100
+    },
+    {
+      "pickup": "loot_xp_orb",
+      "chance": 100
+    },
+    {
+      "pickup": "loot_crystal_cluster",
+      "chance": 40
+    }
+  ]
+}

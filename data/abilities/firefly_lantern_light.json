@@ -1,0 +1,31 @@
+{
+  "id": "firefly_lantern_light",
+  "name": "Lantern Light",
+  "description": "Its steady glow calms and restores nearby allies.",
+  "kind": "aura",
+  "radius": 8.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 0.75,
+      "add_per_level": 0.5,
+      "affects": "ally",
+      "description": "Regenerating: +{add|abs} HP per second.",
+      "tooltip": "Lasts while near the hero; pull the fight away from it or kill it first."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "mana_regen",
+      "add": 0.5,
+      "add_per_level": 0.25,
+      "affects": "ally",
+      "description": "Focused: +{add|abs} mana per second.",
+      "tooltip": "Lasts while near the hero; pull the fight away from it or kill it first."
+    }
+  ],
+  "tooltip": "Aura: allies within {radius} regenerate {effects[stat_mod:hp_regen].add} HP and {effects[stat_mod:mana_regen].add} mana per second."
+}

@@ -1,0 +1,31 @@
+{
+  "id": "symbiote_life_transfer",
+  "name": "Life Transfer",
+  "description": "Pumps symbiote sap into a wounded ally.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally"
+  ],
+  "range": 6.0,
+  "cast_time": 0.2,
+  "cooldown": 7,
+  "mana": 70,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 90,
+      "amount_per_level": 50
+    },
+    {
+      "type": "hot",
+      "hps": 6,
+      "hps_per_level": 3,
+      "duration": 5,
+      "description": "Mending: heals {hps} HP per second for {duration}s.",
+      "tooltip": "Finish it quickly before it recovers."
+    }
+  ],
+  "tooltip": "Heals an ally within {range} for {heal}, then {effects[hot].hps} HP per second for {duration}s."
+}
