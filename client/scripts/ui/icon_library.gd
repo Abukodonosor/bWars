@@ -103,6 +103,8 @@ static func buff_icon_id(type: String, stat: String = "", delta: int = 0, abilit
 	match type:
 		"stun":
 			return "stun"
+		"hot":
+			return "regen_up"
 		"root":
 			return "root"
 		"dot":

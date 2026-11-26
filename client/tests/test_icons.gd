@@ -9,7 +9,7 @@ const IconLibrary = preload("res://scripts/ui/icon_library.gd")
 const DataLoader = preload("res://sim/data_loader.gd")
 const Hotkeys = preload("res://scripts/ui/hotkeys.gd")
 
-const BUFF_EFFECTS: Array[String] = ["stat_mod", "dot", "stun", "root", "ground_flyer", "reveal", "stealth", "burrow"]
+const BUFF_EFFECTS: Array[String] = ["stat_mod", "dot", "hot", "stun", "root", "ground_flyer", "reveal", "stealth", "burrow"]
 
 
 func _data():
@@ -62,6 +62,7 @@ func test_every_buff_an_ability_applies_has_an_icon() -> void:
 	check_eq(IconLibrary.buff_icon_id("stat_mod", "speed", 12), "haste", "haste")
 	check_eq(IconLibrary.buff_icon_id("dot", "", 0, "red_burning_venom"), "burn", "burn dot")
 	check_eq(IconLibrary.buff_icon_id("dot", "", 0, "spider_neurotoxin"), "poison", "poison dot")
+	check_eq(IconLibrary.buff_icon_id("hot", "", 0, "ant_nurse_spit"), "regen_up", "heal over time")
 
 
 func test_every_file_loads_at_the_right_size() -> void:
