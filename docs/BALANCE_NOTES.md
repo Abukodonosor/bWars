@@ -484,15 +484,18 @@ check compares the escorts and compositions.
 | 15 | Major 400 hp, Widow 35 + 8/s, Jelly Carrier 150 total, Runner 200/15, Yellow Alate 160 hp, Spitting Spider 70 / 2.8 s, Balloon Bomber 70 hp | 4 failures |
 | 16 | capitals priced up instead of cut further (Rhino 300/420, Tarantula 320/430 total; 600 hp each) so a capital still wins its 1-vs-4 duel (test_balance) but buys less escort; Trapdoor 255 hp; Major 25 damage; Widow 33; Jelly Pulse 40 mana, 5 s | 2 failures |
 | 17-19 | Rhino 720 -> 760 total and 570 hp, Tarantula 700 total, Major 370 total; Weaver 15 damage; Fire Spitter 135 hp; Widow 32; Jelly Carrier 130 total | **balance matrix: ok** (full mode, 480 s) |
+| 20 | **Ballistic pass** (user design): catapults now lob ballistic shells (`trajectory: ballistic`, arc 4, flight time = distance / 8) for 80 acid / 85 chitin, splash 2.2 with 50% at the edge, +30% vs structures, range 10, min range 3.5, 5 s reload; 200 / 190 hp, speed 2.4 / 2.3. Archer line added (Thorn Archer, Thorn Marksman, Thorn Volleyer, Needle Spinner, Needle Storm), so the matrix now has 32 units. New counter checks: catapults lose to Runners, Wolves, Alates and Balloon Bombers (<= 30% value left on average); catapults shell holding clumps untouched; rapid archers shoot down Alates; volleys hurt clumps more than spread lines | catapults 82% / 71% inside combined arms, spider archers 27% / 18%; 6 failures |
+| 21 | catapults priced up (Bombardier 360, Slinger 380 total) instead of hitting softer; Needle Spinner 150 hp, 9 damage, range 6; Needle Storm 270 total, 200 hp, barrage 32; Thorn Marksman cheaper; Yellow's T3 mix fields a Herald (it has the Royal Altar) instead of an Alate | 2 failures |
+| 22-23 | Rhino 540 hp; Thorn Marksman 220 total, 66 per shot; Widow 31 | round 22: 1 failure (Widow 72%); Colony wins 44% of faction games; species and every counter check pass. Round 23 (Widow 31) is **not verified**: the run was stopped when all test runs were halted |
 
-**Final result** (round 19): every roster unit between 32% (ant_bullet_ant) and 68% (ant_bombardier_beetle);
+**Result before the ballistic pass** (round 19): every roster unit between 32% (ant_bullet_ant) and 68% (ant_bombardier_beetle);
 all counter checks hold; Colony wins 39% of mixed-army games vs Silk Court (35-65%); Red vs Yellow, Red vs Silk Court and Yellow vs Silk Court
 within 30-70%. The full win-rate matrix and the per-unit cost-efficiency table are in docs/UNIT_ROSTER.md
 ("Balance matrix and cost efficiency"); `balance_report.gd` prints the per-unit DPS / eHP / power/cost²
 table and the duel matrix for all units, including the new ones.
 
 **What the numbers say.**
-- The Colony wins 39% of the mixed-army games (inside the 35-65% band, but leaning Silk Court). By tier it
+- The Colony wins 44% of the mixed-army games (39% before the ballistic pass; inside the 35-65% band, leaning Silk Court). By tier it
   is lopsided: ants win T1 (cheap line) except at night, T3 is split, and **the Silk Court wins all six T2
   games** (control: snares, cocoons, Orb Web against Bursters, Resin Layers and the Jelly Carrier). The
   aggregate check passes; T2 is the next thing to tune, ideally with a per-tier band in the harness.
@@ -503,6 +506,25 @@ table and the duel matrix for all units, including the new ones.
 - Capitals win every pure 1-vs-T1 duel at 600 resources but no longer decide a mixed fight by themselves.
 - The matrix is deterministic but each cell is still one battle per budget: a single change can move a
   borderline unit a few points. Re-run the full mode after any balance change.
+
+### Ballistic siege and archers
+Catapults (Bombardier Beetle, Silk Slinger) are devastating where the shell lands and helpless
+everywhere else. One shell kills workers and spiderlings (80 acid / 85 chitin against 60-75 hp) and
+splashes a 2.2 circle (full damage in the inner half, 50% at the edge). Buildings take acid's 150% or
+chitin's 125%, then another +30%. But the shell takes about a second to arrive (distance / 8), lands on
+the ground point the target stood on (anything that keeps moving dodges it), never hits flyers, and
+cannot be fired inside 3.5. With 190-200 hp and 2.3-2.4 speed, the catapults die to anything fast that
+reaches them. The harness checks exactly that: Runners, Wolves, Alates and Balloon Bombers leave them at
+most 30% of their value on average, while a clump holding its ground (Weavers, Spitters, Majors) or a
+Spitter Mound is shelled without loss. The catapults are priced (360 / 380) so that inside a mixed army
+they stay within the 30-70% band rather than deciding every fight.
+
+Archers: rapid archers (Thorn Archer, Needle Spinner) shoot fast straight shots with double damage
+against air and are the dedicated anti-air. Heavy archers (Thorn Marksman, and the Spitting Spider on the
+spider side) fire one big slow shot at long range. Volley archers (Thorn Volleyer, Needle Storm) loose a
+barrage of 6-7 ballistic shells over a 2.5 radius. A volley takes 60% of a holding clump's value in its
+first 5 s, against 8-34% of the same army spread out. Balloon Bombers still beat clumped archers: a
+kamikaze is the answer to a clump of light units, and Spitters and Alates are the answer to Balloons.
 
 ## Open questions
 - Hard supply maximum (WC3 100, SC2 200) is a sim/match setting, not data. 100 is my suggestion.

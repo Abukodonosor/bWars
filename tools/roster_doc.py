@@ -69,8 +69,12 @@ class Roster:
             att = f"{kind} {a.get('damage_type', 'bite')} {num(a['dmg'])}/{num(a['cooldown'])}"
             for tag, mul in sorted(a.get("bonus_vs", {}).items()):
                 att += f", x{num(mul / 100)} vs {tag}"
+            if a.get("trajectory") in ("ballistic", "direct"):
+                att += f", {a['trajectory']}"
             if a.get("splash_radius"):
                 att += f", splash {num(a['splash_radius'])}"
+                if a.get("splash_falloff", 100) < 100:
+                    att += f" ({a['splash_falloff']}% at edge)"
             if "kamikaze" in u.get("tags", []):
                 att += ", self-destructs"
             rng = f"{num(a['min_range'])}-{num(a['range'])}" if a.get("min_range") else num(a["range"])
