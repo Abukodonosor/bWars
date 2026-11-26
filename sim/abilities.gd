@@ -180,6 +180,8 @@ func cast_error(e: Entity, ability_id: String, target: Entity, check_ready := tr
 			return "must target a unit"
 		if not _passes_filter(e, target, a.target_filter, _main_affects(a)):
 			return "invalid target"
+		if not world.vision.can_see(e.owner, target):
+			return "target is not visible"
 	if check_ready:
 		return ready_error(e, ability_id)
 	return ""
@@ -382,7 +384,7 @@ func update_cast(u: Entity) -> void:
 	var a := def(u.ability_id)
 	var s := u.ability_state
 	var target: Entity = world.get_entity(u.target_id) if a.needs_unit() else null
-	if a.needs_unit() and (target == null or target.hidden):
+	if a.needs_unit() and (target == null or target.hidden or not world.vision.can_see(u.owner, target)):
 		world._clear_order(u)
 		return
 	var aim: Vector2i = target.position if target != null else u.target_pos

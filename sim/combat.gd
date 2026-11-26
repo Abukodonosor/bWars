@@ -185,6 +185,9 @@ func acquire(u: Entity, ud: GameData.UnitDef) -> Entity:
 func _acquirable(u: Entity, ud: GameData.UnitDef, e: Entity) -> bool:
 	if not world.can_attack(u, e):
 		return false
+	# Fog of war: only what the owner (or a vision-sharing ally) sees.
+	if not world.vision.can_see(u.owner, e):
+		return false
 	if Fixed.dist(u.position, e.position) - e.radius > ud.acquire_range:
 		return false
 	return not _too_close(ud, gap(u, e))

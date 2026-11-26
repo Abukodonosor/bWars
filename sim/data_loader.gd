@@ -44,13 +44,17 @@ const DEFAULT_GATHER_TIME := 1.0
 const DEFAULT_FLIGHT_HEIGHT := 2.5
 ## Acquire range when a unit has no "sight" (world units).
 const DEFAULT_SIGHT := 8.0
+## Building vision when data gives no "sight" (world units); main buildings
+## (role "base") see farther.
+const DEFAULT_BUILDING_SIGHT := 7.0
+const DEFAULT_MAIN_SIGHT := 10.0
 ## Heroes are bigger than line units unless data says otherwise.
 const DEFAULT_HERO_RADIUS := 0.8
 ## WC3-like hero XP curve: total XP for levels 2..10 (each step costs 100 more).
 const DEFAULT_XP_TABLE: Array[int] = [200, 500, 900, 1400, 2000, 2700, 3500, 4400, 5400]
 const DEFAULT_XP_RADIUS := 12.0
-## Effect types the sim runs. reveal / stealth are accepted but only drive
-## client visuals until fog of war exists.
+## Effect types the sim runs. reveal marks a unit as detected and stealth
+## hides it from enemies without detection (vision.gd).
 const EFFECT_TYPES: Array[String] = ["damage", "heal", "dot", "stat_mod", "stun", "root", "summon",
 	"spawn_eggs", "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone"]
 ## Legacy attacks without "kind" longer than this are ranged (world units).
@@ -198,6 +202,7 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.armor = int(_num(d, "armor", 0.0, path, data))
 	u.supply = int(_num(d, "supply", 1.0, path, data))
 	u.acquire_range = Fixed.from_float(_num(d, "sight", DEFAULT_SIGHT, path, data))
+	u.detection = Fixed.from_float(_num(d, "detection", 0.0, path, data))
 	u.armor_type = _enum(d, "armor_type", "medium", GameData.ARMOR_TYPES, path, data)
 	var attack: Variant = d.get("attack")
 	if attack is Dictionary:
@@ -374,7 +379,7 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		"cost": d.get("cost", {}), "build_time": d.get("build_time", DEFAULT_BUILD_TIME),
 		"supply": d.get("supply", 1), "radius": d.get("radius", DEFAULT_HERO_RADIUS),
 		"tags": [GameData.TAG_HERO, "ground"], "tier": 3}
-	for k in ["sight", "attack", "armor_type"]:
+	for k in ["sight", "detection", "attack", "armor_type"]:
 		if b.has(k):
 			unit[k] = b[k]
 	# Heroes are solid like every unit: their collision block (radius, mass)
@@ -597,6 +602,12 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 	b.tags = _str_list(d.get("tags", []))
 	b.armor_type = _enum(d, "armor_type", "structure", GameData.ARMOR_TYPES, path, data)
 	b.role = _enum(d, "role", "", GameData.BUILDING_ROLES, path, data)
+	# Main buildings (role "base": hive, nest) see farther.
+	var default_sight := DEFAULT_BUILDING_SIGHT
+	if b.role == "base":
+		default_sight = DEFAULT_MAIN_SIGHT
+	b.sight = Fixed.from_float(_num(d, "sight", default_sight, path, data))
+	b.detection = Fixed.from_float(_num(d, "detection", 0.0, path, data))
 	var attack: Variant = d.get("attack")
 	if attack is Dictionary:
 		var wpn := GameData.UnitDef.new()
