@@ -15,6 +15,7 @@ extends Node
 
 const Settings := preload("res://scripts/render_settings.gd")
 const Overlay := preload("res://scripts/perf_overlay.gd")
+const DisplaySettings := preload("res://scripts/ui/display_settings.gd")
 
 ## Shadow-caster height to keep inside the first cascade (tallest building).
 const CASTER_HEIGHT := 4.0
@@ -114,8 +115,12 @@ func apply(level: String) -> void:
 	var vp := get_viewport()
 	vp.msaa_3d = p.msaa
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if p.fxaa else Viewport.SCREEN_SPACE_AA_DISABLED
-	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if p.fsr and p.render_scale < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR
-	vp.scaling_3d_scale = p.render_scale
+	# Options > Graphics > Render scale overrides the preset's (0 = preset).
+	var scale: float = DisplaySettings.render_scale_override()
+	if scale <= 0.0:
+		scale = p.render_scale
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if p.fsr and scale < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR
+	vp.scaling_3d_scale = scale
 	vp.mesh_lod_threshold = p.mesh_lod
 	if _sun != null:
 		_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if p.shadow_splits == 4 \
