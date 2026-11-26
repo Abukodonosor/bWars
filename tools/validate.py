@@ -61,6 +61,15 @@ EVOLUTION_FILES = {
     "super_forms": "super_form",
     "element_matrix": "element_matrix",
 }
+# Bot data lives under data/ai/<dir>/ (docs/BOT.md). Matched only below data/ai so the
+# generic folder names never claim game data elsewhere.
+AI_TYPE_DIRS = {
+    "personalities": "ai_personality",
+    "difficulties": "ai_difficulty",
+    "plans": "ai_plan",
+}
+# Roles the bot sorts units into (sim/ai/ai_data.gd role_of), so plan role names stay real.
+AI_ROLES = {"melee", "ranged", "healer", "siege", "trap", "support", "anti_air", "kamikaze"}
 # Directories we know about but do not validate yet (no schema in v0).
 UNVALIDATED_DIRS = {"maps"}
 # Plural key used by species overlays (add/remove/override) -> data type.
@@ -359,6 +368,10 @@ class Report:
 
 def _data_type_for(rel: Path) -> str | None:
     """Nearest ancestor dir in TYPE_DIRS wins; None means 'not validated'."""
+    if len(rel.parts) >= 3 and rel.parts[0] == "ai":
+        if rel.parts[1] in AI_TYPE_DIRS:
+            return AI_TYPE_DIRS[rel.parts[1]]
+        raise LookupError
     if len(rel.parts) == 1 and rel.name in ROOT_FILES:
         return ROOT_FILES[rel.name]
     for part in reversed(rel.parts[:-1]):
@@ -420,7 +433,7 @@ class CrossRefChecker:
         # Index every entity with a usable id, even schema-invalid ones, so one bad file
         # does not cascade into "unknown id" errors everywhere that references it.
         self.index: dict[str, dict[str, Entity]] = {
-            t: {} for t in [*TYPE_DIRS.values(), *ROOT_FILES.values(), *EVOLUTION_FILES.values()]
+            t: {} for t in [*TYPE_DIRS.values(), *ROOT_FILES.values(), *EVOLUTION_FILES.values(), *AI_TYPE_DIRS.values()]
         }
         for ent in entities:
             if not isinstance(ent.id, str):
@@ -870,6 +883,73 @@ class CrossRefChecker:
                 ):
                     self.error(ent, err)
 
+
+    # --- bot data (data/ai, docs/BOT.md) ---
+
+    def check_ai_personality(self, ent: Entity) -> None:
+        obj = ent.obj
+        if obj["min_gatherers"] > obj["max_workers"]:
+            self.error(ent, "min_gatherers must not exceed max_workers")
+        if obj["workers_per_base"] > obj["max_workers"]:
+            self.error(ent, "workers_per_base must not exceed max_workers")
+
+    def check_ai_difficulty(self, ent: Entity) -> None:
+        obj = ent.obj
+        if obj["plays"] and obj["commands_per_tick"] <= 0:
+            self.error(ent, "a difficulty that plays needs commands_per_tick > 0")
+        if obj["reveal_map"] and obj["order"] < max(
+            (e.obj.get("order", 0) for e in self.index["ai_difficulty"].values()), default=0
+        ):
+            self.error(ent, "reveal_map is a cheat reserved for the hardest difficulty")
+
+    def check_ai_plan(self, ent: Entity) -> None:
+        obj = ent.obj
+        faction = obj["faction"]
+        if not self.ref(ent, "faction", "faction", faction):
+            return
+        if "balanced" not in obj["personalities"]:
+            self.error(ent, "personalities: needs a 'balanced' entry (the fallback for every other personality)")
+        known = set(self.index["ai_personality"])
+        heroes = [h for h in self.index["hero"].values() if h.obj.get("faction") == faction]
+        hero_abilities = set()
+        for h in heroes:
+            hero_abilities.update(h.obj.get("abilities", []))
+        for ab in obj.get("hero_skills", []):
+            if ab not in hero_abilities:
+                self.error(ent, f"hero_skills: {ab!r} is not an ability of a {faction} hero")
+        for ab in obj.get("hero_choices", []):
+            self.ref(ent, "hero_choices", "ability", ab)
+        for pid, plan in obj["personalities"].items():
+            where = f"personalities.{pid}"
+            if known and pid not in known:
+                self.error(ent, f"{where}: unknown personality {pid!r} (data/ai/personalities)")
+            for i, step in enumerate(plan.get("build_order", [])):
+                kinds = [k for k in ("build", "hero", "expand") if k in step]
+                if len(kinds) != 1:
+                    self.error(ent, f"{where}.build_order[{i}]: needs exactly one of build / hero / expand")
+                    continue
+                if "build" in step:
+                    bld = self.ref(ent, f"{where}.build_order[{i}].build", "building", step["build"])
+                    if bld and bld.obj.get("faction") != faction:
+                        self.error(ent, f"{where}.build_order[{i}]: {step['build']!r} is not a {faction} building")
+                    if bld and step.get("crew", 1) > bld.obj.get("build", {}).get("workers_max", 1):
+                        self.error(ent, f"{where}.build_order[{i}].crew: more than {step['build']!r} has build slots")
+                elif "count" in step or "crew" in step:
+                    self.error(ent, f"{where}.build_order[{i}]: count / crew only apply to build steps")
+            army = plan.get("army", {})
+            if army and sum(army.values()) <= 0:
+                self.error(ent, f"{where}.army: weights must not all be zero")
+            for role, ids in plan.get("prefer", {}).items():
+                for uid in ids:
+                    unit = self.ref(ent, f"{where}.prefer.{role}", "unit", uid)
+                    if unit and unit.obj.get("faction") != faction:
+                        self.error(ent, f"{where}.prefer.{role}: {uid!r} is not a {faction} unit")
+            for mid in plan.get("evolve", {}):
+                mut = self.ref(ent, f"{where}.evolve", "mutation", mid)
+                if mut:
+                    src = self.index["unit"].get(mut.obj["from_unit"])
+                    if src and "worker" in src.obj.get("tags", []):
+                        self.error(ent, f"{where}.evolve: {mid!r} mutates a worker; evolve is for fighters")
 
     # --- evolution (data/evolution, docs/EVOLUTION_TREES.md) ---------------------------
 

@@ -1,8 +1,9 @@
 ## Test match launched by the editor's "Play from here": the real sim on the
-## edited map, you as player 1 against the skirmish AI as player 2.
+## edited map, you as player 1 against the combat bot (sim/ai) as player 2.
 ##
 ##   godot --path client res://editor/playtest/playtest.tscn -- --map=<file> [--you=ants] [--ai=spiders]
 ##        [--focus=x,y] [--sandbox] [--seed=N] [--autoplay=SECONDS --shot=<png>]
+##        [--difficulty=medium] [--personality=balanced]
 ##
 ## Like the client, this scene only reads sim state and issues Commands.
 ## Once the game client accepts --map, the editor can launch it instead with
@@ -21,7 +22,7 @@ const TerrainRenderer = preload("res://editor/map/terrain_renderer.gd")
 const Visuals = preload("res://editor/map/object_visuals.gd")
 const EditorCamera = preload("res://editor/map/editor_camera.gd")
 const Minimap = preload("res://editor/map/minimap.gd")
-const SkirmishAI = preload("skirmish_ai.gd")
+const Bot = preload("res://sim/ai/bot.gd")
 const ETheme = preload("res://editor/ui/editor_theme.gd")
 const Icons = preload("res://editor/ui/icons.gd")
 
@@ -32,10 +33,11 @@ const DRAG_THRESHOLD := 6.0
 
 var world: World
 var map: MapData
-var ai: SkirmishAI
+var ai: Bot
 ## --spectate: an AI plays your side too (smoke tests, screenshots).
-var _local_ai: SkirmishAI
-var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": false, "seed": 1, "autoplay": 0.0, "shot": "", "spectate": false}
+var _local_ai: Bot
+var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": false, "seed": 1, "autoplay": 0.0, "shot": "", "spectate": false,
+	"difficulty": "medium", "personality": "balanced"}
 
 var _terrain: TerrainRenderer
 var _rig: EditorCamera
@@ -109,10 +111,11 @@ func _start_match() -> String:
 		v.rotation.y = -deg_to_rad(float(d.get("facing", 0.0)))
 		add_child(v)
 	var mine := _start_of(LOCAL)
-	ai = SkirmishAI.new(world, AI_PLAYER, Vector2i(Fixed.from_float(mine.x), Fixed.from_float(mine.y)))
+	ai = make_bot(world, map, AI_PLAYER, LOCAL, str(opts["difficulty"]), str(opts["personality"]), str(opts["ai"]), "",
+		int(opts["seed"]))
 	if bool(opts["spectate"]):
-		var theirs := _start_of(AI_PLAYER)
-		_local_ai = SkirmishAI.new(world, LOCAL, Vector2i(Fixed.from_float(theirs.x), Fixed.from_float(theirs.y)))
+		_local_ai = make_bot(world, map, LOCAL, AI_PLAYER, str(opts["difficulty"]), str(opts["personality"]),
+			str(opts["you"]), "", int(opts["seed"]))
 	var focus := mine
 	if not str(opts["focus"]).is_empty():
 		var parts := str(opts["focus"]).split(",")
@@ -127,6 +130,17 @@ func _start_match() -> String:
 
 func _start_of(player: int) -> Vector2:
 	return start_of(map, player)
+
+
+## The combat bot for `player` (sim/ai/bot.gd), aimed at `enemy`'s start,
+## with the map's heights for high ground. Shared with the game client.
+static func make_bot(w: World, m: MapData, player: int, enemy: int, difficulty: String, personality: String,
+		faction: String, species_id: String, seed_value: int) -> Bot:
+	var theirs := start_of(m, enemy)
+	return Bot.new(w, player, {"difficulty": difficulty, "personality": personality, "faction": faction,
+		"species": species_id, "seed": seed_value,
+		"enemy_start": Vector2i(Fixed.from_float(theirs.x), Fixed.from_float(theirs.y)),
+		"height_at": func(v: Vector2) -> float: return m.height_at(v)})
 
 
 static func start_of(m: MapData, player: int) -> Vector2:

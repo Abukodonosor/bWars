@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ai_personality.schema.json",
+  "title": "Bot personality",
+  "description": "How a bot plays (data/ai/personalities): when it attacks, how greedy its economy is, how many towers it wants. See docs/BOT.md.",
+  "type": "object",
+  "required": ["id", "name", "description", "attack_ratio", "retreat_ratio", "min_attack_supply", "workers_per_base",
+    "max_workers", "min_gatherers", "towers", "expand_supply", "scout_supply", "harass", "creep", "patience_seconds"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "name": { "$ref": "common.schema.json#/$defs/text" },
+    "description": { "$ref": "common.schema.json#/$defs/text" },
+    "attack_ratio": {
+      "description": "Attack once own army power is this many times the enemy army it has seen.",
+      "type": "number", "minimum": 0.3, "maximum": 5
+    },
+    "retreat_ratio": {
+      "description": "Pull back from a fight when local power falls below this share of the enemy's.",
+      "type": "number", "minimum": 0, "maximum": 2
+    },
+    "min_attack_supply": { "description": "Army supply needed before the first attack.", "$ref": "common.schema.json#/$defs/non_negative_int" },
+    "workers_per_base": { "$ref": "common.schema.json#/$defs/positive_int" },
+    "max_workers": { "$ref": "common.schema.json#/$defs/positive_int" },
+    "min_gatherers": { "description": "Workers never mutated into fighters below this many gatherers.", "$ref": "common.schema.json#/$defs/non_negative_int" },
+    "towers": { "description": "Defense buildings wanted per base.", "$ref": "common.schema.json#/$defs/non_negative_int" },
+    "expand_supply": { "description": "Supply at which it takes its first expansion.", "$ref": "common.schema.json#/$defs/positive_int" },
+    "scout_supply": { "description": "Supply at which the first worker scouts.", "$ref": "common.schema.json#/$defs/positive_int" },
+    "harass": { "description": "Runs a raiding squad against enemy workers.", "type": "boolean" },
+    "creep": { "description": "Clears weak neutral camps for hero XP and expansions.", "type": "boolean" },
+    "patience_seconds": {
+      "description": "After this much game time the attack threshold eases off, so turtles still end games.",
+      "$ref": "common.schema.json#/$defs/positive_int"
+    }
+  }
+}

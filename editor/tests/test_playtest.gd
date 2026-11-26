@@ -6,7 +6,7 @@ const MapData = preload("res://sim/map_data.gd")
 const MapSetup = preload("res://sim/map_setup.gd")
 const Fixed = preload("res://sim/fixed.gd")
 const Playtest = preload("res://editor/playtest/playtest.gd")
-const SkirmishAI = preload("res://editor/playtest/skirmish_ai.gd")
+const Bot = preload("res://sim/ai/bot.gd")
 const Paths = preload("res://editor/core/paths.gd")
 
 
@@ -17,25 +17,25 @@ func _match(seed_value: int) -> Array:
 	var factions := {0: "ants", 1: "spiders"}
 	MapSetup.populate(world, map, factions, MapSetup.read_faction_starts(Paths.data_dir()))
 	Playtest.add_sandbox_buildings(world, map, factions)
-	var p0 := Playtest.start_of(map, 0)
-	var ai := SkirmishAI.new(world, 1, Vector2i(Fixed.from_float(p0.x), Fixed.from_float(p0.y)))
+	var ai := Playtest.make_bot(world, map, 1, 0, "hard", "balanced", "spiders", "", seed_value)
 	return [world, ai]
 
 
-## What "Play from here" runs: the AI must actually play the mutation economy.
+## What "Play from here" runs: the bot must actually play the mutation economy.
+## (It keeps a worker floor before mutating, so this allows two and a half minutes.)
 func test_ai_gathers_and_mutates_on_the_shipped_map() -> void:
 	var m := _match(3)
 	var world: World = m[0]
-	var ai: SkirmishAI = m[1]
+	var ai: Bot = m[1]
 	var mutated := false
-	for i in 60 * Fixed.TICK_RATE:
+	for i in 150 * Fixed.TICK_RATE:
 		ai.think()
 		world.step()
 		for ev in world.events:
 			if ev["type"] == "mutated" and world.get_entity(ev["to_id"]) != null and world.get_entity(ev["to_id"]).owner == 1:
 				mutated = true
 	check(world.players[1]["food"] + world.players[1]["minerals"] > 0 or mutated, "AI banked resources")
-	check(mutated, "AI mutated a worker within a minute (last: %s)" % ai.last_action)
+	check(mutated, "AI mutated a worker in time (last: %s)" % ai.last_action)
 
 
 func test_test_match_is_deterministic() -> void:

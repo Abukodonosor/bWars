@@ -38,6 +38,8 @@ const SUITES := [
 	preload("test_fog.gd"),
 	preload("test_modes.gd"),
 	preload("test_mods.gd"),
+	preload("test_bot_micro.gd"),
+	preload("test_bot_match.gd"),
 ]
 
 
