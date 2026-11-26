@@ -6,8 +6,7 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 
 ## Gaps (read first)
 
-- **Not on master yet, branch ready or nearly:** spell VFX (feat/spell-vfx, 100+ commits behind
-  master), catapult/archer ballistics (feat/unit-roster sim + feat/visual-polish client), shift rally
+- **Not on master yet, branch ready or nearly:** catapult/archer ballistics (feat/unit-roster sim + feat/visual-polish client), shift rally
   routes and instant build ghost (fix/playable), orientation and attack-animation fixes
   (feat/visual-polish), demo sandbox.
 - **Blocked on player text (game-text validator):** heroes-roster (Agent W fixing), heroes-extra.
@@ -54,6 +53,6 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 | Faction: bees (air) | feat/air-bees (Agent Z) | in progress |
 | Faction: beetles | feat/beetle-faction (Agent AA) | in progress |
 | Unit roster (archers, siege, balance) | feat/unit-roster (Agent Q) | in branch |
-| Spell VFX | feat/spell-vfx (Agent L) | in branch (needs master merge) |
+| Spell VFX | feat/spell-vfx (Agent L, docs/VFX.md) merged cc43d8b | merged (untested) |
 | Loot as pickups (meat, poison, XP) | feat/loot (Agent P, docs/LOOT.md) | merged |
 | Performance | master 199ecc4 and earlier; feat/perf-core (Agent Y) | merged (partial) / in progress |
