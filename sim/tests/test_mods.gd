@@ -153,7 +153,7 @@ func test_shipped_base_loads_like_the_data_folder() -> void:
 	check_eq(data.buildings.keys(), direct.buildings.keys(), "same buildings")
 	check_eq(data.abilities.size(), direct.abilities.size(), "same abilities")
 	var ids: Array = active["modes"].map(func(d: Dictionary) -> String: return d["id"])
-	check_eq(ids[0], "combat_sim", "combat sim first")
+	check_eq(ids[0], "classic", "classic (the original game) first")
 	for id in ["classic", "skirmish_sandbox", "survival", "arena_duel", "gauntlet"]:
 		check(ids.has(id), "mode %s" % id)
 	check(not (active["maps"] as Array).is_empty(), "base maps listed")
