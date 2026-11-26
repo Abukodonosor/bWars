@@ -73,7 +73,7 @@
   },
   {
     "id": "medium",
-    "name": "Medium",
+    "name": "Normal",
     "description": "A sound economy, focus fire, retreats wounded units and casts its main spells.",
     "order": 3,
     "plays": true,

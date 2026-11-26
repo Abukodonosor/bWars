@@ -54,10 +54,3 @@ static func species_of(species: Array, faction_id: String) -> Array:
 ## The --you / --ai value for a faction and species pick.
 static func side_value(faction_id: String, species_id: String) -> String:
 	return species_id if not species_id.is_empty() else faction_id
-
-
-## A random faction id other than nothing (menu only, not sim state).
-static func random_faction(factions: Array, rng: RandomNumberGenerator) -> String:
-	if factions.is_empty():
-		return ""
-	return str(factions[rng.randi_range(0, factions.size() - 1)]["id"])

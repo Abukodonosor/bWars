@@ -1,7 +1,8 @@
 ## Match setup (PLAY or a custom game): a centred two-column panel. Left:
 ## map, your faction and species, and the opponent (bot, practice or two
 ## bots to watch; enemy faction or Random, species, difficulty,
-## personality). Right: the Options panel (match_options_panel.gd). START
+## personality from opponent_setup.gd; Random is resolved by game.gd from
+## the match seed). Right: the Options panel (match_options_panel.gd). START
 ## stays visible at the bottom (the columns scroll); Back or Esc returns.
 extends Control
 
@@ -9,7 +10,7 @@ const Style = preload("res://scripts/ui/menu_style.gd")
 const Choices = preload("res://scripts/ui/menu_choices.gd")
 const MatchOptions = preload("res://scripts/ui/match_options.gd")
 const OptionsPanel = preload("res://scripts/ui/match_options_panel.gd")
-const AiData = preload("res://sim/ai/ai_data.gd")
+const OpponentSetup = preload("res://scripts/ui/opponent_setup.gd")
 const Rules = preload("res://sim/rules.gd")
 const FogSettings = preload("res://scripts/fog/fog_settings.gd")
 
@@ -18,7 +19,6 @@ signal back_requested
 
 const OPPONENTS: Array[String] = ["bot", "none", "two_bots"]
 const OPPONENT_LABELS: Array[String] = ["Bot", "No opponent (practice)", "Two bots (watch)"]
-const RANDOM := "random"
 
 var choices: Dictionary = {}
 var shown_maps: Array = []
@@ -28,15 +28,12 @@ var species_pick: OptionButton
 var opponent_pick: OptionButton
 var enemy_pick: OptionButton
 var enemy_species_pick: OptionButton
-var difficulty_pick: OptionButton
-var personality_pick: OptionButton
+## Bot difficulty and personality pickers (Agent X's ui/opponent_setup.gd).
+var opponent := OpponentSetup.new()
 var map_info: Label
 var options: OptionsPanel
 var start_button: Button
-var _difficulties: Array[String] = []
-var _personalities: Array[String] = []
 var _species := {}
-var rng := RandomNumberGenerator.new()
 
 
 func setup(menu_choices: Dictionary, mode_id: String = MatchOptions.PRIMARY) -> void:
@@ -110,15 +107,8 @@ func _build_left(box: VBoxContainer) -> void:
 	enemy_pick.item_selected.connect(func(_i: int) -> void:
 		_fill_species(enemy_species_pick, _enemy_faction())
 		_enable_enemy())
-	var ai = AiData.load_dir()
-	_difficulties = ai.difficulty_ids()
-	difficulty_pick = Style.row(o, "Difficulty", Style.options(_difficulties,
-		_difficulties.map(func(id: String) -> String: return str(ai.difficulty(id).get("name", id))))) as OptionButton
-	difficulty_pick.select(maxi(0, _difficulties.find(AiData.DEFAULT_DIFFICULTY)))
-	_personalities = ai.personality_ids()
-	personality_pick = Style.row(o, "Personality", Style.options(_personalities,
-		_personalities.map(func(id: String) -> String: return str(ai.personality(id).get("name", id))))) as OptionButton
-	personality_pick.select(maxi(0, _personalities.find(AiData.DEFAULT_PERSONALITY)))
+	opponent.add_pickers(func(label: String) -> OptionButton:
+		return Style.row(o, label.trim_prefix("AI ").capitalize(), OptionButton.new()) as OptionButton)
 	var fi := factions.map(func(f: Dictionary) -> String: return f["id"]).find("ants")
 	faction_pick.select(maxi(fi, 0))
 	_fill_species(species_pick, _faction(faction_pick), "red_ants")
@@ -150,8 +140,8 @@ func _enable_enemy() -> void:
 	var bot := opponent_pick.selected != 1
 	enemy_pick.disabled = false
 	enemy_species_pick.disabled = enemy_pick.selected <= 0
-	difficulty_pick.disabled = not bot
-	personality_pick.disabled = not bot
+	opponent.difficulty_pick.disabled = not bot
+	opponent.personality_pick.disabled = not bot
 
 
 ## Maps the current rules allow.
@@ -185,13 +175,12 @@ func _picked_species(pick: OptionButton) -> String:
 func match_args() -> PackedStringArray:
 	var enemy := _enemy_faction()
 	if enemy.is_empty():
-		enemy = Choices.random_faction(choices["factions"], rng)
+		enemy = OpponentSetup.RANDOM
 	var out := PackedStringArray([
 		"--map=%s" % (shown_maps[map_pick.selected]["path"] if map_pick.selected >= 0 else ""),
 		"--you=%s" % Choices.side_value(_faction(faction_pick), _picked_species(species_pick)),
-		"--ai=%s" % Choices.side_value(enemy, _picked_species(enemy_species_pick) if enemy_pick.selected > 0 else ""),
-		"--difficulty=%s" % _difficulties[maxi(0, difficulty_pick.selected)],
-		"--personality=%s" % _personalities[maxi(0, personality_pick.selected)]])
+		"--ai=%s" % Choices.side_value(enemy, _picked_species(enemy_species_pick) if enemy_pick.selected > 0 else "")])
+	out.append_array(opponent.args())
 	out.append_array(options.flags())
 	match OPPONENTS[maxi(0, opponent_pick.selected)]:
 		"none":
