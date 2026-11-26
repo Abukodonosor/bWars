@@ -28,6 +28,7 @@ const SUITES := [
 	preload("test_micro.gd"),
 	preload("test_healing.gd"),
 	preload("test_sandbox.gd"),
+	preload("test_demo_tour.gd"),
 ]
 
 

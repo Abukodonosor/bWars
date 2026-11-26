@@ -1,0 +1,100 @@
+{
+ "about": "Demo tour script (Watch demo). Edit to add showcase steps; reference: docs/DEMO.md. time = game seconds from the start; steps whose ids are missing from data/ are skipped with a note.",
+ "map": "demo_arena",
+ "you": "red_ants",
+ "ai": "spiders",
+ "seed": 7,
+ "end": 112,
+ "steps": [
+  {"time": 0, "caption": "Welcome to Bug Wars. Every soldier was a worker once: let's see how a colony grows.",
+   "camera": {"at": [22, 40]},
+   "do": [
+    {"cheat": "resources", "amount": 3000},
+    {"cheat": "passive", "target": 1},
+    {"spawn": "ant_worker", "at": [24, 36], "count": 2, "as": "food_crew"},
+    {"spawn": "ant_worker", "at": [24, 44], "count": 2, "as": "mineral_crew"}
+   ]},
+  {"time": 1, "caption": "Workers gather food and minerals and carry them home to the hive.",
+   "camera": {"follow": "food_crew"},
+   "do": [
+    {"units": "food_crew", "gather": "food"},
+    {"units": "mineral_crew", "gather": "minerals"}
+   ]},
+  {"time": 9, "caption": "Several workers build a house together: more builders, faster construction. Houses raise the supply cap.",
+   "camera": {"at": [27, 50]},
+   "do": [
+    {"spawn": "ant_worker", "at": [24, 48], "count": 2, "as": "builders"}
+   ]},
+  {"time": 9.5, "do": [
+    {"units": "builders", "build": "ant_house", "at": [28, 52], "as": "house"}
+   ]},
+  {"time": 30, "caption": "Mutation: a worker walks into the Chitin Forge and comes out a soldier. The building decides what it becomes.",
+   "camera": {"at": [30, 28]},
+   "do": [
+    {"spawn": "ant_chitin_forge", "at": [30, 26], "as": "forge"},
+    {"spawn": "ant_worker", "at": [26, 32], "as": "recruit"}
+   ]},
+  {"time": 30.5, "do": [
+    {"units": "recruit", "mutate": "mut_ant_worker_to_soldier"}
+   ]},
+  {"time": 54, "caption": "The army: soldiers fight up close, spitters shoot from behind. The spiders answer with widows (ranged) and trapdoors (melee).",
+   "camera": {"follow": "army"},
+   "do": [
+    {"cheat": "passive", "target": 1, "on": false},
+    {"spawn": "ant_soldier", "at": [36, 38], "count": 4, "as": "army"},
+    {"spawn": "ant_spitter", "at": [33, 40], "count": 3, "as": "army"},
+    {"spawn": "spider_widow", "owner": 1, "at": [50, 40], "count": 2, "as": "spiders"},
+    {"spawn": "spider_trapdoor", "owner": 1, "at": [48, 38], "count": 2, "as": "spiders"}
+   ]},
+  {"time": 54.5, "do": [
+    {"units": "army", "attack_move": [50, 40]}
+   ]},
+  {"time": 68, "caption": "Heroes level up and learn abilities. The Queen Ant, now level 6, sprays formic acid on a spider pack.",
+   "camera": {"follow": "queen"},
+   "do": [
+    {"spawn": "hero_queen_ant", "at": [36, 60], "as": "queen"},
+    {"spawn": "spider_spiderling", "owner": 1, "at": [42, 61], "count": 4, "as": "pack"}
+   ]},
+  {"time": 68.5, "do": [
+    {"units": "queen", "hero_level": 6}
+   ]},
+  {"time": 69, "do": [
+    {"units": "queen", "learn": "queen_formic_spray"},
+    {"units": "queen", "learn": "queen_formic_spray"},
+    {"units": "queen", "learn": "queen_formic_spray"}
+   ]},
+  {"time": 69.5, "do": [
+    {"units": "queen", "cast": "queen_formic_spray", "target": "pack"}
+   ]},
+  {"time": 73, "do": [
+    {"units": "queen", "attack_move": [44, 61]}
+   ]},
+  {"time": 80, "caption": "Healers: nurses spit healing on wounded allies on their own (autocast).",
+   "camera": {"at": [40, 44]},
+   "do": [
+    {"spawn": "ant_soldier", "at": [40, 44], "count": 3, "as": "wounded"},
+    {"spawn": "ant_nurse", "at": [37, 46], "count": 2, "as": "nurses"}
+   ]},
+  {"time": 80.5, "do": [
+    {"units": "wounded", "set_hp": 30}
+   ]},
+  {"time": 92, "caption": "Siege: a catapult shells a tower from range.",
+   "needs": ["ant_catapult"],
+   "camera": {"at": [44, 24]},
+   "do": [
+    {"spawn": "ant_catapult", "at": [36, 24], "as": "catapult"},
+    {"spawn": "ant_spitter_mound", "owner": 1, "at": [48, 24], "as": "tower"}
+   ]},
+  {"time": 92, "caption": "Siege: a Rhino Beetle, the ants' siege capital, smashes a spider web trap (a defensive structure).",
+   "camera": {"at": [44, 24]},
+   "do": [
+    {"spawn": "spider_web_trap", "owner": 1, "at": [48, 24], "as": "trap"},
+    {"spawn": "ant_rhino_beetle", "at": [38, 24], "as": "siege"}
+   ]},
+  {"time": 92.5, "do": [
+    {"units": "siege", "attack": "trap"}
+   ]},
+  {"time": 104, "caption": "That's the tour. Start Demo / Sandbox and press Ctrl+Shift+D (or the Sandbox button) to try all of it yourself.",
+   "camera": {"at": [44, 40]}}
+ ]
+}
