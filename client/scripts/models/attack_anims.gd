@@ -72,6 +72,9 @@ const ANIMS := {
 	"bee_fighter_dive_sting": {"strike": 0.2, "recover": 0.4, "impact": 1.0},
 	"bee_queen_sting": {"strike": 0.24, "recover": 0.45, "impact": 1.2},
 	"leech_latch": {"strike": 0.26, "recover": 0.5, "impact": 0.9},
+	# Siege: a slow, heavy firing cycle with a long reload.
+	"bombardier_mortar": {"strike": 0.2, "recover": 0.9, "impact": 0.6},
+	"slinger_sling": {"strike": 0.24, "recover": 0.85, "impact": 0.6},
 	# Healers (Agent K): they never attack; these are their heal gestures.
 	"nurse_fluid_spit": {"strike": 0.18, "recover": 0.3, "impact": 0.0},
 	"jelly_sac_squeeze": {"strike": 0.3, "recover": 0.45, "impact": 0.0},
@@ -419,6 +422,31 @@ static func _bee_queen_sting(w: float, s: float, r: float, h: float, p: AttackPo
 	p.curl = w * 1.3 + h * 0.3
 	p.pitch = -w * 0.1 - h * 0.25
 	p.roll = sin(s * PI) * 0.1 if s > 0.0 else 0.0
+
+
+# --- siege ---
+
+## Bombardier: crouches and plants, the acid sac swells and the mortar tip
+## rises; on firing the whole body kicks back and the sac empties.
+static func _bombardier_mortar(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+	p.body.y = -w * 0.04 + h * 0.03
+	p.pitch = -w * 0.1 + h * 0.18
+	p.curl = -w * 0.6 - h * 0.25
+	p.pump = w * 0.3 - h * 0.35
+	p.body.z = h * 0.12
+	p.head_pitch = w * 0.1
+
+
+## Silk slinger: rears back on its anchored hind legs, forelegs drawing the
+## sling up and back; then whips everything forward and releases.
+static func _slinger_sling(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+	p.pitch = w * 0.4 - h * 0.35
+	p.body.z = w * 0.07 - h * 0.12
+	p.body.y = w * 0.04
+	p.raise_front = maxf(w, h * 0.6)
+	p.reach = -w * 0.14 + h * 0.2
+	p.slam = h * 0.4
+	p.jaw = w * 0.5
 
 
 ## Leech: front end lifts and latches on with the sucker.

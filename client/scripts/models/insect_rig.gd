@@ -46,6 +46,16 @@ var melee_style := "bite"
 var ranged_style := "spray"
 var default_kind := "melee"
 var mandible_open := 0.3
+## Siege units (catapults): deploy when attacking (body settles, sacs
+## swell), pack up a few seconds after the last shot; a payload node (the
+## loaded shot) hides on firing and reloads during recovery; steam or silk
+## puffs at the muzzle (model space) on each shot.
+var siege := false
+var payload: Node3D
+var muzzle := Vector3.ZERO
+var _deploy := 0.0
+var _since_shot := 99.0
+
 ## Front legs held up permanently (0..1): the Matriarch's threat posture.
 var front_raise := 0.0
 
@@ -200,6 +210,9 @@ func strike(kind := "") -> void:
 	# The lunge already played inside a timed windup: the hit event is the
 	# peak, so go straight into recovery. Otherwise play the whole strike.
 	_strike_t = float(Anims.timing(_anim_id()).strike) if _pre_s > 0.6 else 0.0
+	_since_shot = 0.0
+	if siege:
+		_muzzle_puff()
 	_pre_s = 0.0
 	_windup_target = 0.0
 	_windup = 0.0
@@ -216,7 +229,9 @@ func play_attack(kind := "", phase := "strike") -> void:
 
 
 ## Hook for abilities: "start" channels (rise, forelegs up), "cast" releases.
-func play_cast(_ability := "", phase := "cast") -> void:
+## Called as play_cast(kind) by the spell VFX manager (starts the cast) and
+## as play_cast(ability, phase) by combat_fx.
+func play_cast(_ability := "", phase := "start") -> void:
 	if phase == "start":
 		_cast_target = 1.0
 	else:
@@ -294,6 +309,11 @@ static func _cargo_mat(kind: String) -> Material:
 				if kind == "minerals" else Mat.chitin(Color(0.6, 0.15, 0.2), Color.WHITE, 0.0, {"roughness": 0.3, "clearcoat": 0.8,
 				"pitting": 0.6, "pit_scale": 30.0, "translucency": 0.5})
 	return _cargo_mats[kind]
+
+
+## Cast cancelled or channel ended (spell VFX manager): drop the pose.
+func stop_cast() -> void:
+	_cast_target = 0.0
 
 
 ## How hard this unit's hits knock the victim (attack_anims impact).
@@ -644,6 +664,11 @@ func _update_attack(delta: float) -> void:
 			s = _pre_s
 		Anims.pose(_anim_id(), a, s, r, _ap)
 		_track_trail(s, r)
+	if siege:
+		_siege_tick(delta, r)
+		# Deployed: body settles low and the sacs stay swollen.
+		_ap.body.y -= 0.07 * _deploy
+		_ap.pump += 0.1 * _deploy
 	elif _drop_t >= 0.0:
 		_drop_t += delta
 		WorkAnims.pose("drop", work_style, clampf(_drop_t / WorkAnims.period("drop"), 0.0, 1.0), 1.0, _ap)
@@ -657,6 +682,31 @@ func _update_attack(delta: float) -> void:
 		var wrapped := _work_ph < before
 		if n > 0 and _work_w > 0.6 and (wrapped or floor(before * n) != floor(_work_ph * n)):
 			_work_fx()
+
+
+## Steam (mortar) or a silk puff (sling) at the muzzle as the shot leaves.
+func _muzzle_puff() -> void:
+	if not is_inside_tree():
+		return
+	var Burst: GDScript = load("res://scripts/fx_burst.gd")
+	var at := global_transform * muzzle
+	for i in 2:
+		var fx: Node3D = Burst.call("smoke", at + Vector3(randf_range(-0.1, 0.1), 0, randf_range(-0.1, 0.1)), 0.6)
+		if fx != null:
+			add_child(fx)
+
+
+## Deploy / pack up and the payload's reload (siege units).
+func _siege_tick(delta: float, r: float) -> void:
+	_since_shot += delta
+	var engaged := _windup > 0.0 or _strike_t >= 0.0 or _since_shot < 3.0
+	_deploy = move_toward(_deploy, 1.0 if engaged else 0.0, delta * (1.5 if engaged else 0.8))
+	if payload != null:
+		var k := 1.0
+		if _strike_t >= 0.0:
+			k = 0.0 if r <= 0.0 else smoothstep(0.3, 1.0, r)   # fired, then loading
+		payload.scale = Vector3.ONE * maxf(k, 0.001)
+		payload.visible = k > 0.01
 
 
 ## Records the head's path during a strike and leaves a fading swing trail

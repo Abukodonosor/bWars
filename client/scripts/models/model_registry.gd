@@ -19,6 +19,9 @@ const BUILDING_DIR := "res://scripts/models/buildings/%s.gd"
 const UNIT_IDS: Array[String] = [
 	"ant_worker", "ant_broodling", "ant_soldier", "ant_major", "ant_spitter", "red_fire_spitter", "yellow_runner",
 	"ant_rhino_beetle", "hero_queen_ant",
+	# Siege catapults (Agent Q's roster, feat/unit-roster): model ids ahead of
+	# the data merge.
+	"ant_bombardier_beetle", "spider_silk_slinger",
 	"spider_spiderling", "spider_hatchling", "spider_weaver", "spider_widow", "spider_trapdoor",
 	"spider_giant_tarantula", "hero_matriarch_spider",
 	# Healers (Agent K): single-target and area healers of both factions.
