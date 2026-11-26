@@ -70,8 +70,11 @@ func _draw() -> void:
 	if not mode_label.is_empty():
 		var font := get_theme_default_font()
 		var at := hover_pos + Vector2(22, -6)
-		draw_string_outline(font, at, mode_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color.BLACK)
-		draw_string(font, at, mode_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("ffd34a"))
+		var mode_lines := mode_label.split("\n")
+		for i in mode_lines.size():
+			var col := Color("ffd34a") if i == 0 else Color("f2dcae")
+			draw_string_outline(font, at + Vector2(0, 16 * i), mode_lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color.BLACK)
+			draw_string(font, at + Vector2(0, 16 * i), mode_lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col)
 	for e in world.entities():
 		if e.kind == Entity.Kind.RESOURCE:
 			if not e.hidden and (show_all or selected.has(e.id) or hovered == e.id):

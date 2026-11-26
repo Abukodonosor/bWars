@@ -1,10 +1,11 @@
 ## Centre of the bottom HUD: a live 3D portrait of the primary selection, then
 ## an info column with either its details (WC3: name, level, HP and mana
 ## with numbers, attributes, damage/armor/speed, status, progress, and for
-## heroes the 2x3 item inventory and buff icons) or, for a group, a grid of
+## heroes buff icons; no item inventory) or, for a group, a grid of
 ## unit tiles (click = select only that, shift+click = drop).
 extends HBoxContainer
 
+const FusionLogic = preload("fusion_logic.gd")
 const World = preload("res://sim/world.gd")
 const EvolutionText = preload("evolution_logic.gd")
 const Entity = preload("res://sim/entity.gd")
@@ -70,7 +71,7 @@ var _chips: HFlowContainer
 var _chip_labels := {}
 var _mana_bar: ProgressBar
 var _mana_text: Label
-## Hero inventory (2 rows x 3) and buff icons, under the stats.
+## Buff icons under the stats (no item inventory: loot is not carried).
 var _extras: HBoxContainer
 ## Evolutions (mutations) the selected units can take: one button each
 ## with cost and time, locked ones greyed with the reason.
@@ -270,7 +271,7 @@ func _show_building(e: Entity) -> void:
 		var crew: Dictionary = preload("health_bars.gd").crew_text(world, e)
 		_status.text = "Under construction  %d%%  ·  %s" % [pct, crew["text"]]
 		if crew["short"]:
-			_status.text = "%s: right-click it with more workers" % crew["text"]
+			_status.text = "Under construction  %d%%  ·  %s: right-click it with more workers" % [pct, crew["text"]]
 		_set_progress_rows([{"label": "Constructing", "elapsed": e.build_progress, "total": e.build_total}])
 		return
 	var rows: Array[Dictionary] = []
@@ -324,7 +325,7 @@ func _set_mana(e: Entity) -> void:
 ## The evolutions (mutations) the active subgroup can take, as buttons with
 ## cost and time; locked ones greyed with their reason in the tooltip.
 ## Rebuilt only when the options or their state change.
-var _evo_key := ""
+var _evos_key := ""
 
 
 func _set_evolutions() -> void:
@@ -334,9 +335,9 @@ func _set_evolutions() -> void:
 	var key := ""
 	for o in opts:
 		key += "%s%d%d|" % [o["mutation"].id, int(o["available"]), int(o["affordable"])]
-	if key == _evo_key:
+	if key == _evos_key:
 		return
-	_evo_key = key
+	_evos_key = key
 	_evolutions.visible = not opts.is_empty()
 	for b in _evo_buttons:
 		b.queue_free()
@@ -361,7 +362,7 @@ func _set_evolutions() -> void:
 		b.cost = m.cost
 		b.tip = {"title": "Evolve into %s" % to_d.name, "cost": m.cost, "supply": to_d.supply - from_d.supply,
 			"time": UnitInfo.secs(m.ticks), "why": why, "lines": [
-			"%s → %s in the %s" % [from_d.name, to_d.name, bname], UnitInfo.description(to_d),
+			FusionLogic.needs_label(world.data, m), "%s → %s in the %s" % [from_d.name, to_d.name, bname], UnitInfo.description(to_d),
 			"Change: " + UnitInfo.diff_line(from_d, to_d)].filter(func(l: String) -> bool: return not l.is_empty())}
 		b.tooltip_text = b.plain_tip()
 		b.disabled = not why.is_empty()

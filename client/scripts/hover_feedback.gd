@@ -4,7 +4,9 @@
 ##   * a highlight ring in the hover colour (friendly green, enemy red,
 ##     creeps by difficulty, resources by kind) and a name plate;
 ##   * the context cursor (hover_info.cursor_for, art from cursor_art.gd);
-##   * with Shift: the detail card, the hovered friendly unit's order lines,
+##   * the detail card after resting DWELL seconds on a thing (at once with
+##     Shift);
+##   * with Shift: the hovered friendly unit's order lines,
 ##     and range rings: attack reach and sight of enemies and own towers,
 ##     heal reach of own healers.
 extends Node3D
@@ -16,6 +18,8 @@ const CursorArt = preload("cursor_art.gd")
 const EntityViews = preload("entity_views.gd")
 
 const REFRESH := 0.2
+## Seconds the cursor rests on a thing before its tooltip card shows.
+const DWELL := 0.45
 
 var world: World
 var views: Node3D
@@ -35,6 +39,7 @@ var _reach: MeshInstance3D
 var _sight: MeshInstance3D
 var _heal: MeshInstance3D
 var _age := 0.0
+var _dwell := 0.0
 var _applied_cursor := -1
 var _headless := DisplayServer.get_name() == "headless"
 
@@ -50,6 +55,7 @@ func update(e: Entity, shift_held: bool, units: bool, workers: bool, can_attack:
 		ability: bool, placing: bool, delta: float) -> void:
 	_age += delta
 	var id := e.id if e != null else -1
+	_dwell = _dwell + delta if id == hovered_id else 0.0
 	var changed := id != hovered_id or shift_held != shift or _age >= REFRESH
 	hovered_id = id
 	shift = shift_held
@@ -57,7 +63,7 @@ func update(e: Entity, shift_held: bool, units: bool, workers: bool, can_attack:
 		_age = 0.0
 		kind = HoverInfo.classify(e, local_player)
 		color = HoverInfo.color_for(kind, e, creep_levels.get(id, 0))
-		details = HoverInfo.detail_lines(world, e, local_player, creep_levels.get(id, 0)) if shift and e != null \
+		details = HoverInfo.detail_lines(world, e, local_player, creep_levels.get(id, 0)) if (shift or _dwell >= DWELL) and e != null \
 			else PackedStringArray()
 	var own_site := e != null and kind == HoverInfo.Kind.FRIENDLY and e.kind == Entity.Kind.BUILDING and e.constructing
 	cursor = HoverInfo.cursor_for(kind, units, workers, can_attack, own_site, targeting, ability, placing)

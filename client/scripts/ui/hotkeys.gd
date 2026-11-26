@@ -12,7 +12,8 @@
 ## Building cards: what it trains, then the mutations it offers, on
 ## W E R T Y (first unit W: the Hive trains workers on W).
 ## Sub-pages (Build, Mutate) use the letters below, unique per page; Esc backs
-## out. Keys are letters by name: a key is free to reuse on another card.
+## out; Tab switches the Build page between Basic and Advanced (build_menu.gd).
+## Keys are letters by name: a key is free to reuse on another card.
 extends RefCounted
 
 ## action -> [slot, key] on a unit's main card.
@@ -56,6 +57,10 @@ const BUILD := {
 	"spider_venom_den": "V", "spider_ambush_burrow": "A", "spider_brood_throne": "B",
 	"spider_shrine": "R", "spider_upgrade_spire": "E", "spider_silk_tunnel": "T",
 	"spider_web_trap": "W",
+	# Bees
+	"bee_hive": "V", "bee_honeycomb": "H", "bee_nectar_feeder": "F", "bee_royal_cell": "R",
+	"bee_royal_jelly_lab": "J", "bee_stinger_barracks": "B", "bee_upgrade_spire": "E",
+	"bee_watch_tower": "W", "bee_wax_forge": "K",
 }
 
 ## Back / cancel on sub-pages.
