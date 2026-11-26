@@ -10,6 +10,9 @@ const FIXTURES := "res://sim/tests/fixtures"
 const INVALID_FIXTURES := "res://sim/tests/fixtures_invalid"
 ## Evolution fixtures (traits, aspects, super form), layered on top of FIXTURES.
 const EVOLUTION_FIXTURES := "res://sim/tests/fixtures_evolution"
+## Fusion buildings, layered on the evolution fixtures (test_fusion only, so
+## the evolution tree tests keep their own fixed tree).
+const FUSION_FIXTURES := "res://sim/tests/fixtures_fusion"
 ## Hero / ability fixtures, layered on top of FIXTURES.
 const HERO_FIXTURES := "res://sim/tests/fixtures_heroes"
 
@@ -26,16 +29,19 @@ static func hero_data() -> GameData:
 	return data
 
 
-static func evolution_data() -> GameData:
-	var data := DataLoader.load_dirs([ProjectSettings.globalize_path(FIXTURES), ProjectSettings.globalize_path(EVOLUTION_FIXTURES)])
+static func evolution_data(fusion := false) -> GameData:
+	var dirs := [ProjectSettings.globalize_path(FIXTURES), ProjectSettings.globalize_path(EVOLUTION_FIXTURES)]
+	if fusion:
+		dirs.append(ProjectSettings.globalize_path(FUSION_FIXTURES))
+	var data := DataLoader.load_dirs(dirs)
 	assert(data.is_valid(), "evolution fixtures invalid: %s" % [data.errors])
 	return data
 
 
 ## The make_world layout on evolution data, plus a Venom Nest, a Caste
 ## Chamber (1 slot) and a Spire for player 0, and plenty of resources.
-static func evolution_world(seed_value: int = 1) -> World:
-	var w := World.new(evolution_data(), seed_value, 2)
+static func evolution_world(seed_value: int = 1, fusion := false) -> World:
+	var w := World.new(evolution_data(fusion), seed_value, 2)
 	for p in 2:
 		var ox := 0.0 if p == 0 else 60.0
 		w.spawn_building("ant_hive", p, at(ox, 0))

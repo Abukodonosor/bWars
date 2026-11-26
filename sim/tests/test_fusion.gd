@@ -1,5 +1,5 @@
 ## Fusion buildings: a worker and a warrior go in, one unit comes out
-## (sim/mutation_fusion.gd). Fixture: evo_fusion_pit, evo_fuse_worker_warrior.
+## (sim/mutation_fusion.gd). Fixture: fixtures_fusion (evo_fusion_pit, evo_fuse_worker_warrior).
 extends "test_case.gd"
 
 const H = preload("helpers.gd")
@@ -12,7 +12,7 @@ const FUSE := "evo_fuse_worker_warrior"
 
 
 static func _world() -> Array:
-	var w := H.evolution_world()
+	var w := H.evolution_world(1, true)
 	var pit := w.spawn_building("evo_fusion_pit", 0, H.at(-10, 10))
 	return [w, pit]
 
@@ -25,7 +25,7 @@ static func _ev(w, type: String) -> Dictionary:
 
 
 func test_needs_text_and_assign() -> void:
-	var w := H.evolution_world()
+	var w := H.evolution_world(1, true)
 	var m = w.data.mutations[FUSE]
 	check(m.is_fusion(), "two inputs")
 	check_eq(Inputs.needs_text(w.data, m), "Needs: 1 Worker + 1 Warrior", "needs text")
