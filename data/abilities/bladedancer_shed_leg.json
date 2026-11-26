@@ -1,0 +1,34 @@
+{
+  "id": "bladedancer_shed_leg",
+  "name": "Shed Leg",
+  "description": "Drops a twitching leg as a decoy and sprints away while it regrows.",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 18,
+  "cooldown_per_level": -2,
+  "mana": 50,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.35,
+      "mul_per_level": 0.05,
+      "duration": 4,
+      "affects": "self"
+    },
+    {
+      "type": "hot",
+      "hps": 10,
+      "hps_per_level": 5,
+      "duration": 4,
+      "affects": "self"
+    },
+    {
+      "type": "stealth",
+      "duration": 2,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "For {effects[stat_mod:speed].duration}s: +{effects[stat_mod:speed].mul|pct} speed and {effects[hot].hps} HP per second; stealth for {effects[stealth].duration}s (planned: hidden in fog)."
+}

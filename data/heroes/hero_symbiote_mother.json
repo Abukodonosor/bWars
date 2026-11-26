@@ -1,0 +1,194 @@
+{
+  "id": "hero_symbiote_mother",
+  "name": "Symbiote Mother",
+  "description": "A broodmother grown into a fungus symbiote: her body is half mycelium, her sap heals the Swarm and her spores feed on enemies.",
+  "faction": "centipedes",
+  "pending_faction": true,
+  "affinity": {
+    "element": "earth",
+    "time": "nocturnal"
+  },
+  "cost": {
+    "food": 150,
+    "minerals": 300
+  },
+  "build_time": 55,
+  "supply": 4,
+  "max_level": 10,
+  "base_stats": {
+    "hp": 100,
+    "mana": 0,
+    "armor": 0,
+    "armor_type": "hero",
+    "speed": 2.95,
+    "sight": 9.0,
+    "attack": {
+      "kind": "ranged",
+      "dmg": 3,
+      "range": 4.5,
+      "cooldown": 1.6,
+      "windup": 0.4,
+      "projectile_speed": 10.0,
+      "homing": true,
+      "can_target_ground": true,
+      "can_target_air": true,
+      "damage_type": "poison"
+    },
+    "mana_regen": 0.5,
+    "hp_regen": 0.25
+  },
+  "per_level": {
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "int",
+    "str": {
+      "base": 18,
+      "per_level": 2.0
+    },
+    "agi": {
+      "base": 12,
+      "per_level": 1.2
+    },
+    "int": {
+      "base": 24,
+      "per_level": 3.2
+    }
+  },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_symbiote_mother_hybrid",
+      "name": "Mycelial Mother",
+      "description": "Fruiting bodies sprout along her segments; she breathes out spores.",
+      "attributes": {
+        "str": 2,
+        "int": 6
+      },
+      "abilities": [
+        "symbiote_spore_cloud"
+      ]
+    },
+    {
+      "level": 10,
+      "id": "hero_symbiote_mother_apex",
+      "name": "Hive Symbiont",
+      "description": "The apex Mother: a walking colony of fungus whose spores take over the minds of bugs.",
+      "radius": 1.2,
+      "speed_bonus": 0.2,
+      "attributes": {
+        "str": 6,
+        "agi": 2,
+        "int": 12
+      },
+      "abilities": [
+        "symbiote_mind_spores"
+      ]
+    }
+  ],
+  "abilities": [
+    "symbiote_life_transfer",
+    "symbiote_spore_bloom",
+    "symbiote_parasite_leech",
+    "symbiote_mothers_embrace"
+  ],
+  "aura": "symbiote_symbiosis",
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "xp": {
+    "table": [
+      200,
+      500,
+      900,
+      1400,
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
+    ],
+    "radius": 12.0,
+    "unit_base": 10,
+    "unit_per_tier": 15,
+    "hero_per_level": 100,
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
+  },
+  "revive": {
+    "cost_percent": 40,
+    "cost_per_level_percent": 10,
+    "time": 20,
+    "time_per_level": 5
+  },
+  "unlocks": [
+    {
+      "level": 1,
+      "kind": "ability",
+      "ability": "affinity_earth"
+    },
+    {
+      "level": 2,
+      "kind": "aura_radius",
+      "name": "Wider Mycelium",
+      "description": "Symbiosis reaches {radius_bonus} further.",
+      "radius_bonus": 1.5
+    },
+    {
+      "level": 3,
+      "kind": "mutation_speed",
+      "name": "Symbiotic Molting",
+      "description": "Grubs mutating in buildings within {radius} of her finish {percent}% faster.",
+      "percent": 25,
+      "radius": 10.0
+    },
+    {
+      "level": 4,
+      "kind": "item_slot",
+      "name": "Spore Sac",
+      "description": "An item slot."
+    },
+    {
+      "level": 6,
+      "kind": "revive",
+      "name": "Regrown Body",
+      "description": "Revive costs {cost_percent|abs}% less.",
+      "cost_percent": -20
+    },
+    {
+      "level": 7,
+      "kind": "choice",
+      "description": "Pick one, for good: deep roots for herself, or shared vitality for the army.",
+      "options": [
+        "symbiote_deep_roots",
+        "symbiote_shared_vitality"
+      ]
+    },
+    {
+      "level": 8,
+      "kind": "ability",
+      "ability": "symbiote_graft"
+    },
+    {
+      "level": 9,
+      "kind": "item_slot",
+      "name": "Spore Sac II",
+      "description": "A second item slot."
+    },
+    {
+      "level": 10,
+      "kind": "aura_radius",
+      "name": "Mycelial Web",
+      "description": "Symbiosis reaches another {radius_bonus} further.",
+      "radius_bonus": 2.0
+    }
+  ],
+  "collision": {
+    "radius": 1.0,
+    "mass": 10,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Healer hero: transfers life, blooms healing spores and drains enemies; her ultimate saves a losing fight. Good in long fights. Weak against burst and divers. Needs the Centipede Swarm faction (planned)."
+}

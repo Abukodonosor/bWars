@@ -1,0 +1,27 @@
+{
+  "id": "symbiote_symbiosis",
+  "name": "Symbiosis",
+  "description": "Fungal threads link her to every nearby ally.",
+  "kind": "aura",
+  "radius": 8.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 1.5,
+      "add_per_level": 0.75,
+      "affects": "ally"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "mana_regen",
+      "add": 0.5,
+      "add_per_level": 0.25,
+      "affects": "ally"
+    }
+  ],
+  "tooltip": "Aura: allies within {radius} regenerate {effects[stat_mod:hp_regen].add} HP and {effects[stat_mod:mana_regen].add} mana per second."
+}

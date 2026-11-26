@@ -1,0 +1,23 @@
+{
+  "id": "bladedancer_tempest",
+  "name": "Tempest",
+  "description": "A full-speed spin that hurls bugs away.",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.5,
+  "cast_time": 0.1,
+  "cooldown": 35,
+  "mana": 100,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 150
+    },
+    {
+      "type": "knockback",
+      "distance": 2.0
+    }
+  ],
+  "tooltip": "Enemies within {radius} take {damage} damage and are thrown back {knockback}."
+}

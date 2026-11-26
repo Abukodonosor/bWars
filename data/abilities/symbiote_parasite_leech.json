@@ -1,0 +1,38 @@
+{
+  "id": "symbiote_parasite_leech",
+  "name": "Parasite Leech",
+  "description": "Plants a parasite that feeds the Mother as it eats the host.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 5.0,
+  "cast_time": 0.2,
+  "cooldown": 12,
+  "mana": 80,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 18,
+      "dps_per_level": 8,
+      "duration": 5
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.8,
+      "duration": 5,
+      "affects": "enemy"
+    },
+    {
+      "type": "hot",
+      "hps": 15,
+      "hps_per_level": 6,
+      "duration": 5,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "An enemy within {range} takes {dps} damage per second and is slowed by {slow} for {duration}s; she heals {effects[hot].hps} HP per second meanwhile."
+}

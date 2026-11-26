@@ -1,0 +1,22 @@
+{
+  "id": "symbiote_spore_bloom",
+  "name": "Spore Bloom",
+  "description": "A patch of healing fungus bursts from the ground.",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 3.5,
+  "cast_time": 0.3,
+  "cooldown": 18,
+  "mana": 110,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "heal_zone",
+      "hps": 12,
+      "hps_per_level": 6,
+      "duration": 6
+    }
+  ],
+  "tooltip": "Allies within {radius} heal {effects[heal_zone].hps} HP per second for {duration}s."
+}

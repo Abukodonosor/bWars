@@ -1,0 +1,32 @@
+{
+  "id": "bladedancer_thousand_cuts",
+  "name": "Thousand Cuts",
+  "description": "Ultimate (ranks at hero levels 6, 8, 10). She wraps the target in legs and cuts without pause.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 1.5,
+  "cast_time": 0.2,
+  "channel_time": 2,
+  "channel_interval": 0.25,
+  "cooldown": 100,
+  "cooldown_per_level": -10,
+  "mana": 150,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "root",
+      "duration": 2.2
+    },
+    {
+      "type": "damage",
+      "amount": 20,
+      "amount_per_level": 10,
+      "channel": true
+    }
+  ],
+  "tooltip": "Roots an enemy within {range} for {root}s and deals {damage} damage every pulse while she channels {channel_time}s."
+}
