@@ -13,6 +13,9 @@
     "max_rank": 2,
     "stats": {
       "armor": 1
+    },
+    "experience": {
+      "hits": 5
     }
   },
   {
@@ -31,7 +34,10 @@
     },
     "abilities": [
       "evo_venom_bite"
-    ]
+    ],
+    "experience": {
+      "hits": 5
+    }
   },
   {
     "id": "trait_ember_glands",
@@ -46,6 +52,9 @@
     "time": 12,
     "stats": {
       "damage": 3
+    },
+    "experience": {
+      "hits": 5
     }
   },
   {
@@ -63,6 +72,9 @@
     "stats": {
       "hp": 40,
       "scale_pct": 10
+    },
+    "experience": {
+      "hits": 5
     }
   },
   {
@@ -81,7 +93,10 @@
     },
     "abilities": [
       "ant_beetle_charge"
-    ]
+    ],
+    "experience": {
+      "hits": 5
+    }
   },
   {
     "id": "trait_spire_resonance",
@@ -97,6 +112,9 @@
     "stats": {
       "attack_speed_pct": 10,
       "hp_regen": 0.5
+    },
+    "experience": {
+      "hits": 5
     }
   },
   {
@@ -115,7 +133,10 @@
     },
     "tags": [
       "burrow"
-    ]
+    ],
+    "experience": {
+      "hits": 5
+    }
   },
   {
     "id": "trait_ambush_instinct",
@@ -131,6 +152,9 @@
     "stats": {
       "damage": 2,
       "speed": 0.2
+    },
+    "experience": {
+      "hits": 5
     }
   },
   {
@@ -146,7 +170,10 @@
     "time": 12,
     "abilities": [
       "spider_web_shot"
-    ]
+    ],
+    "experience": {
+      "hits": 5
+    }
   },
   {
     "id": "trait_venom_sacs",
@@ -164,7 +191,10 @@
     },
     "abilities": [
       "evo_venom_bite"
-    ]
+    ],
+    "experience": {
+      "hits": 5
+    }
   },
   {
     "id": "trait_brood_mass",
@@ -181,6 +211,9 @@
     "stats": {
       "hp": 50,
       "scale_pct": 10
+    },
+    "experience": {
+      "hits": 5
     }
   },
   {
@@ -197,6 +230,9 @@
     "stats": {
       "attack_speed_pct": 10,
       "hp_regen": 0.5
+    },
+    "experience": {
+      "hits": 5
     }
   }
 ]

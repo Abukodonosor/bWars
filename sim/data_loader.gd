@@ -684,7 +684,25 @@ static func _add_mutation(d: Dictionary, id: String, path: String, data: GameDat
 		data.errors.append("%s: time_of_day must be day or night" % path)
 	m.keep_hp_pct = bool(d.get("keep_hp_pct", true))
 	m.traits = _str_list(d.get("traits", []))
+	m.experience = _exp(d.get("experience", null), path, data)
+	m.consume_pct = clampi(int(_num(d, "consume_pct", 100.0, path, data)), 0, 100)
+	m.rank = int(_num(d, "rank", 0.0, path, data))
 	data.mutations[id] = m
+
+
+## {"hits": 10, "kills": 1, "time_alive": 60 (s), ...} -> ExpReq, or null.
+static func _exp(v: Variant, path: String, data: GameData) -> GameData.ExpReq:
+	if not v is Dictionary:
+		return null
+	var r := GameData.ExpReq.new()
+	r.hits = int(_num(v, "hits", 0.0, path, data))
+	r.kills = int(_num(v, "kills", 0.0, path, data))
+	r.battles = int(_num(v, "battles", 0.0, path, data))
+	r.damage_dealt = int(_num(v, "damage_dealt", 0.0, path, data))
+	r.damage_taken = int(_num(v, "damage_taken", 0.0, path, data))
+	r.heals_done = int(_num(v, "heals_done", 0.0, path, data))
+	r.time_alive = Fixed.seconds_to_ticks(_num(v, "time_alive", 0.0, path, data))
+	return null if r.is_zero() else r
 
 
 ## Flat stats in data units (hp, armor, damage, attack_speed percent, speed
@@ -734,6 +752,7 @@ static func _add_evolution(category: String, d: Dictionary, id: String, path: St
 			t.stats = _stats(d.get("stats", {}), path, data)
 			t.abilities = _str_list(d.get("abilities", []))
 			t.tags = _str_list(d.get("tags", []))
+			t.experience = _exp(d.get("experience", null), path, data)
 			data.traits[id] = t
 		"aspect":
 			var a := GameData.AspectDef.new()
@@ -791,6 +810,7 @@ static func _add_evolution(category: String, d: Dictionary, id: String, path: St
 			f.ticks = Fixed.seconds_to_ticks(_num(d, "time", 30.0, path, data))
 			f.cap = maxi(1, int(_num(d, "cap", 1.0, path, data)))
 			f.unit = str(d.get("unit", ""))
+			f.experience = _exp(d.get("experience", null), path, data)
 			var req: Variant = d.get("requires", {})
 			if req is Dictionary:
 				f.all_buildings = bool(req.get("all_buildings", true))
@@ -870,6 +890,7 @@ static func _synthesise_steps(data: GameData) -> void:
 		m.ticks = f.ticks
 		m.kind = GameData.MUTATION_ASCEND
 		m.super_form = f.id
+		m.experience = f.experience
 		m.tier = 4
 		data.evo_steps[m.id] = m
 	for table: Dictionary in [data.aspects, data.combos, data.set_bonuses]:

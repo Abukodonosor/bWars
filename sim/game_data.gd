@@ -209,6 +209,12 @@ class MutationDef:
 	var kind: int = MUTATION_TYPE
 	## Ascensions: the SuperFormDef id.
 	var super_form: String = ""
+	## Combat experience the unit must have earned (null = none), and the
+	## percent of its experience the step uses up.
+	var experience: ExpReq = null
+	var consume_pct: int = 100
+	## Rung on a same-building ladder (Soldier I -> II -> III), display only (0 = none).
+	var rank: int = 0
 
 	func is_any_source() -> bool:
 		return from_unit == ANY_UNIT
@@ -216,6 +222,25 @@ class MutationDef:
 	## The unit a `from_type` comes out as ("" infusion = itself).
 	func result_for(from_type: String) -> String:
 		return from_type if to_unit.is_empty() else to_unit
+
+
+## Combat experience an evolution step asks of the unit (0 = no need).
+## time_alive in ticks; the rest are counts or HP.
+class ExpReq:
+	var hits: int = 0
+	var kills: int = 0
+	var battles: int = 0
+	var damage_dealt: int = 0
+	var damage_taken: int = 0
+	var heals_done: int = 0
+	var time_alive: int = 0
+
+	func need(stat: String) -> int:
+		return int(get(stat))
+
+	func is_zero() -> bool:
+		return hits == 0 and kills == 0 and battles == 0 and damage_dealt == 0 and damage_taken == 0 \
+			and heals_done == 0 and time_alive == 0
 
 
 ## Flat stats an evolution trait, aspect, set bonus or combo adds (per rank or
@@ -263,6 +288,8 @@ class TraitDef:
 	var stats := StatBlock.new()
 	var abilities: Array[String] = []
 	var tags: Array[String] = []
+	## Experience for rank 1; rank r asks r times this.
+	var experience: ExpReq = null
 
 
 ## An element (data/evolution/aspects.json). A building offers one or two
@@ -357,6 +384,7 @@ class SuperFormDef:
 	var variants: Array[Dictionary] = []
 	var all_buildings := true
 	var aspects: Array[String] = []
+	var experience: ExpReq = null
 
 	func units() -> Array[String]:
 		var out: Array[String] = [unit]

@@ -271,6 +271,9 @@ func spawn_unit(type_id: String, owner: int, pos: Vector2i) -> Entity:
 	e.pushable = def.can_be_pushed
 	e.blocks_pathing = def.blocks_pathing
 	e.sleeping = day_night.should_sleep(e)
+	if owner >= 0:
+		e.evo_xp = Entity.EvoExperience.new()
+		e.evo_xp.alive_since = tick
 	abilities.on_spawn(e)
 	return e
 
@@ -582,6 +585,7 @@ func step() -> void:
 		elif e.kind == Entity.Kind.BUILDING:
 			construction.update_site(e)
 	abilities.tick()
+	evolution.count(events)
 	_resolve_collisions()
 	_update_unit_nav_blocks()
 	_remove_dead()

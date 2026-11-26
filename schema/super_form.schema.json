@@ -85,6 +85,9 @@
           }
         }
       }
+    },
+    "experience": {
+      "$ref": "common.schema.json#/$defs/experience"
     }
   }
 }

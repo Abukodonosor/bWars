@@ -7,6 +7,7 @@ extends RefCounted
 const StateHash = preload("state_hash.gd")
 const AbilityState = preload("ability_state.gd")
 const EvoRecord = preload("evo_record.gd")
+const EvoExperience = preload("evo_experience.gd")
 
 enum Kind { UNIT, BUILDING, RESOURCE }
 enum Order { IDLE, MOVE, GATHER, MUTATE, ATTACK_MOVE, BUILD, ENTER_TUNNEL, ATTACK, HOLD, CAST, PATROL }
@@ -201,6 +202,10 @@ var mutation_aspect: String = ""
 var mutation_waiting_door := false
 ## What the evolution so far gave this unit (null = never evolved).
 var evolution: EvoRecord = null
+## Combat experience toward the next evolution (player units; null until spawned as one).
+var evo_xp: EvoExperience = null
+## What the mutation in progress cost (refunded exactly on cancel).
+var mutation_paid: Dictionary = {}
 ## On mutation buildings: unit ids waiting for a free slot, first come first served.
 var mutation_waiting: Array[int] = []
 
@@ -249,6 +254,13 @@ func hash_into(h: StateHash) -> void:
 		h.add_int(w)
 	if evolution != null:
 		evolution.hash_into(h)
+	if evo_xp != null:
+		evo_xp.hash_into(h)
+	var paid := mutation_paid.keys()
+	paid.sort()
+	for k: String in paid:
+		h.add_str(k)
+		h.add_int(mutation_paid[k])
 	h.add_str(resource_kind)
 	h.add_int(resource_amount)
 	h.add_int(resource_max)

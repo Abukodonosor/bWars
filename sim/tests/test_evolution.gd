@@ -321,6 +321,77 @@ func test_tree_api() -> void:
 	check_eq(g["aspects"], {"metal": 1, "water": 1}, "gains by path")
 
 
+func test_experience_counts_hits_damage_kills_battles() -> void:
+	var w := H.evolution_world()
+	var s := _soldier(w, 20, 20)
+	var foe := w.spawn_unit("ant_worker", 1, H.at(21, 20))
+	foe.hp = 20
+	w.issue(Command.attack(0, 0, [s.id] as Array[int], foe.id))
+	w.run(200)
+	check(foe.alive == false or w.get_entity(foe.id) == null, "worker killed")
+	var xp = s.evo_xp
+	check(xp.hits >= 2, "hits counted")
+	check(xp.damage_dealt >= 20, "damage dealt counted")
+	check_eq(xp.kills, 1, "kill counted")
+	check_eq(xp.battles, 1, "one battle")
+	check_eq(xp.value("time_alive", w.tick), w.tick, "alive since spawn")
+	var other := _soldier(w, 40, 20)
+	var foe2 := w.spawn_unit("ant_worker", 1, H.at(41, 20))
+	w.combat._damage(foe2.id, w.data.units["ant_worker"], other, false)
+	check(other.evo_xp.damage_taken > 0, "damage taken counted")
+	w.step()
+	w.run(6 * Fixed.TICK_RATE)
+	w.combat._damage(foe2.id, w.data.units["ant_worker"], other, false)
+	w.step()
+	check_eq(other.evo_xp.battles, 2, "a hit after a quiet spell is a new battle")
+
+
+func test_experience_gates_and_is_partly_consumed() -> void:
+	var w := H.evolution_world()
+	var s := _soldier(w)
+	var forge := H.first_id(w, 0, "chitin_forge")
+	w.issue(Command.mutate(0, 0, s.id, forge, "evo_soldier_to_veteran"))
+	w.step()
+	check_eq(String(_ev(w, "rejected").get("reason", "")), "Needs experience: Hits 0/3, Kills 0/1", "locked by experience")
+	var rows: Array = w.evolution.experience_progress(s, w.data.mutations["evo_soldier_to_veteran"])
+	check_eq(rows.size(), 2, "two progress rows")
+	check(not w.evolution.ready_steps(s).has("evo_soldier_to_veteran"), "not ready yet")
+	s.evo_xp.hits = 4
+	s.evo_xp.kills = 1
+	check(w.evolution.ready_steps(s).has("evo_soldier_to_veteran"), "ready to evolve")
+	var vet := _evolve(w, s.id, "chitin_forge", "evo_soldier_to_veteran")
+	check(vet != null and vet.type_id == "evo_veteran", "veteran")
+	if vet != null:
+		check_eq(vet.evo_xp.hits, 2, "consume_pct 50 leaves half the hits")
+		check_eq(vet.evo_xp.kills, 0, "half a kill rounds down")
+
+
+func test_same_building_rank_ladder() -> void:
+	var w := H.evolution_world()
+	var rookie := _soldier(w)
+	rookie.evo_xp.hits = 3
+	rookie.evo_xp.kills = 1
+	var vet := _evolve(w, rookie.id, "chitin_forge", "evo_soldier_to_veteran")
+	var forge := H.first_id(w, 0, "chitin_forge")
+	w.issue(Command.mutate(0, 0, vet.id, forge, "evo_veteran_to_elite"))
+	w.step()
+	check_eq(String(_ev(w, "rejected").get("reason", "")), "Needs experience: Hits 1/6", "rank II needs fresh experience")
+	vet.evo_xp.hits = 6
+	var elite := _evolve(w, vet.id, "chitin_forge", "evo_veteran_to_elite")
+	check(elite != null and elite.type_id == "evo_elite", "rank II in the same building")
+	if elite != null:
+		check_eq(elite.evolution.visited, ["chitin_forge"] as Array[String], "one building, two visits")
+		check_eq(elite.evolution.rank_of("t_plating"), 2, "the revisit ranked the forge trait up")
+	# Infusion ranks cost more each time: plating rank 2 costs twice rank 1.
+	var s := _soldier(w, 2, 4)
+	var food: int = w.players[0]["food"]
+	_evolve(w, s.id, "chitin_forge", "infuse_chitin_forge")
+	var first: int = food - w.players[0]["food"]
+	food = w.players[0]["food"]
+	_evolve(w, s.id, "chitin_forge", "infuse_chitin_forge")
+	check_eq(food - w.players[0]["food"], first * 2, "rank 2 costs double")
+
+
 func test_determinism_hash() -> void:
 	var a := _scripted_game()
 	var b := _scripted_game()

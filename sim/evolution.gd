@@ -15,9 +15,15 @@
 ## fire). Everything is integer math over sorted ids: deterministic.
 extends RefCounted
 
+const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
 const Entity = preload("entity.gd")
 const EvoRecord = preload("evo_record.gd")
+const EvoExperience = preload("evo_experience.gd")
+
+## Display labels for experience stats ("Hits 6/10").
+const EXP_LABELS := {"hits": "Hits", "kills": "Kills", "battles": "Battles", "damage_dealt": "Damage dealt",
+	"damage_taken": "Damage taken", "heals_done": "Healing", "time_alive": "Time alive"}
 
 ## Untyped: world.gd preloads this file. Weak, like the other World modules.
 var _world_ref: WeakRef
@@ -228,6 +234,105 @@ func attach(e: Entity, rec: EvoRecord) -> void:
 			if a != null and a.autocast and not s.autocast.has(ab):
 				s.autocast.append(ab)
 	world.abilities.on_abilities_changed(e)
+
+
+# --- Experience (combat earns the right to evolve) ---
+
+## Counts this tick's events into the units' experience: landed hits and
+## damage (attacker and target), kills, healing done; a hit after a quiet
+## spell starts a new battle. World.step calls this once per tick.
+func count(events: Array[Dictionary]) -> void:
+	var w = world
+	for ev: Dictionary in events:
+		match ev["type"]:
+			"damaged":
+				var amount: int = ev["amount"]
+				var a: Entity = w._by_id.get(ev["attacker"])
+				if a != null and a.evo_xp != null:
+					if not ev["splash"]:
+						a.evo_xp.hits += 1
+					a.evo_xp.damage_dealt += amount
+					a.evo_xp.touch_combat(w.tick)
+				var t: Entity = w._by_id.get(ev["id"])
+				if t != null and t.evo_xp != null:
+					t.evo_xp.damage_taken += amount
+					t.evo_xp.touch_combat(w.tick)
+			"died":
+				var k: Entity = w._by_id.get(ev["killer"])
+				if k != null and k.evo_xp != null and ev["kind"] == Entity.Kind.UNIT:
+					k.evo_xp.kills += 1
+			"healed":
+				var src: Entity = w._by_id.get(ev.get("source", -1))
+				if src != null and src.evo_xp != null:
+					src.evo_xp.heals_done += int(ev["amount"])
+
+
+## Experience `m` asks of `u` (stat -> amount; empty = none). Infusions ask
+## each trait's block times the rank it would reach.
+func experience_need(u: Entity, m: GameData.MutationDef) -> Dictionary:
+	var need := {}
+	if m.kind == GameData.MUTATION_INFUSE:
+		for t in world.data.traits_of_building(m.building):
+			if t.experience == null:
+				continue
+			var next := (u.evolution.rank_of(t.id) if u.evolution != null else 0) + 1
+			if next > t.max_rank:
+				continue
+			for s in EvoExperience.STATS:
+				var n: int = t.experience.need(s) * next
+				if n > int(need.get(s, 0)):
+					need[s] = n
+	elif m.experience != null:
+		for s in EvoExperience.STATS:
+			if m.experience.need(s) > 0:
+				need[s] = m.experience.need(s)
+	return need
+
+
+## Progress rows for the centre panel and tree view:
+## [{"stat", "label", "have", "need", "done"}] in EvoExperience.STATS order.
+## time_alive is in seconds here.
+func experience_progress(u: Entity, m: GameData.MutationDef) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var need := experience_need(u, m)
+	for s in EvoExperience.STATS:
+		if not need.has(s):
+			continue
+		var have: int = u.evo_xp.value(s, world.tick) if u.evo_xp != null else 0
+		var n: int = need[s]
+		if s == "time_alive":
+			have /= Fixed.TICK_RATE
+			n /= Fixed.TICK_RATE
+		out.append({"stat": s, "label": EXP_LABELS[s], "have": mini(have, n), "need": n, "done": have >= n})
+	return out
+
+
+## "" when `u` has earned `m`, else "Hits 6/10, Kills 1/2".
+func experience_error(u: Entity, m: GameData.MutationDef) -> String:
+	var missing: Array[String] = []
+	for row in experience_progress(u, m):
+		if not row["done"]:
+			missing.append("%s %d/%d" % [row["label"], row["have"], row["need"]])
+	return ", ".join(missing)
+
+
+## Steps `u` could take right now in buildings its owner has (for the
+## "Ready to evolve" glow): mutation ids with every requirement met.
+func ready_steps(u: Entity) -> Array[String]:
+	var out: Array[String] = []
+	if u == null or not u.is_unit() or u.mutating:
+		return out
+	var rules = world.mutation_rules
+	var seen := {}
+	for b: Entity in world.entities():
+		if b.kind != Entity.Kind.BUILDING or b.owner != u.owner or b.constructing or seen.has(b.type_id):
+			continue
+		seen[b.type_id] = true
+		for m in rules.steps_at(u, b):
+			if rules.order_error(u, b, m).is_empty() and not out.has(m.id):
+				out.append(m.id)
+	out.sort()
+	return out
 
 
 # --- Combat hooks ---

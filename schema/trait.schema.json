@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "trait.schema.json",
   "title": "Evolution trait",
-  "description": "Something a mutation building gives every unit that comes out of it, for good (docs/EVOLUTION_TREES.md). Revisiting the building ranks it up to max_rank. cost/time: the infusion price for this trait (a building's infusion sums its traits' costs and takes the longest time).",
+  "description": "Something a mutation building gives every unit that comes out of it, for good (docs/EVOLUTION_TREES.md). Revisiting the building ranks it up to max_rank. cost/time: the infusion price for this trait (a building's infusion sums its traits' costs and takes the longest time). experience: what rank 1 asks of the unit; rank r asks r times as much, and costs r times the cost.",
   "type": "object",
   "required": [
     "id",
@@ -74,6 +74,9 @@
     },
     "tags": {
       "$ref": "common.schema.json#/$defs/id_list"
+    },
+    "experience": {
+      "$ref": "common.schema.json#/$defs/experience"
     }
   }
 }

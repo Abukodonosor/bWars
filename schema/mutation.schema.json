@@ -30,6 +30,15 @@
       "description": "The new unit keeps the old one's HP ratio (default true; false = full HP).",
       "type": "boolean"
     },
-    "traits": { "$ref": "common.schema.json#/$defs/id_list" }
+    "traits": { "$ref": "common.schema.json#/$defs/id_list" },
+    "experience": { "$ref": "common.schema.json#/$defs/experience" },
+    "consume_pct": {
+      "description": "Percent of the unit's experience this step uses up (default 100); the rest carries over.",
+      "type": "integer", "minimum": 0, "maximum": 100
+    },
+    "rank": {
+      "description": "Rung on a same-building ladder (Soldier -> Veteran -> Elite in one building), for display.",
+      "type": "integer", "minimum": 1, "maximum": 5
+    }
   }
 }

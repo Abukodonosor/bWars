@@ -71,10 +71,11 @@ func requirement_error(player: int, m: GameData.MutationDef) -> String:
 func default_for(u: Entity, building: Entity) -> GameData.MutationDef:
 	if u == null or building == null:
 		return null
-	# A type mutation the player can take now wins; a locked one only when
-	# the building offers this unit nothing else (so the reason is shown).
+	# A type mutation the unit can take now (requirements and experience)
+	# wins; a locked one only when the building offers it nothing else (so
+	# the reason is shown).
 	var m: GameData.MutationDef = world.data.find_mutation(u.type_id, building.type_id)
-	if m != null and requirement_error(u.owner, m).is_empty():
+	if m != null and requirement_error(u.owner, m).is_empty() and world.evolution.experience_error(u, m).is_empty():
 		return m
 	if not _can_evolve_freely(u, building):
 		return m
@@ -112,6 +113,9 @@ func order_error(u: Entity, building: Entity, m: GameData.MutationDef, aspect :=
 	var why := requirement_error(u.owner, m)
 	if not why.is_empty():
 		return why
+	why = world.evolution.experience_error(u, m)
+	if not why.is_empty():
+		return "Needs experience: " + why
 	match m.kind:
 		GameData.MUTATION_INFUSE:
 			var g: Dictionary = world.evolution.gain_preview(u, building.type_id, [] as Array[String], aspect)
@@ -125,6 +129,37 @@ func order_error(u: Entity, building: Entity, m: GameData.MutationDef, aspect :=
 			if world.evolution.super_count(u.owner, f) >= f.cap:
 				return "%s limit reached (%d)" % [f.name, f.cap]
 	return ""
+
+
+## What `m` costs `u`: an infusion's trait ranks cost more each rank (rank
+## r of a trait costs r times its base); other steps cost their data price.
+func cost_for(u: Entity, m: GameData.MutationDef) -> Dictionary:
+	if m.kind != GameData.MUTATION_INFUSE:
+		return m.cost
+	var out := {}
+	for t in world.data.traits_of_building(m.building):
+		var next := (u.evolution.rank_of(t.id) if u.evolution != null else 0) + 1
+		if next > t.max_rank:
+			continue
+		for r: String in t.cost:
+			out[r] = int(out.get(r, 0)) + t.cost[r] * next
+	return out if not out.is_empty() else m.cost
+
+
+## Every step `u` could take in `b`: its type mutations, the ascension and the
+## infusion (whether or not their requirements are met yet).
+func steps_at(u: Entity, b: Entity) -> Array[GameData.MutationDef]:
+	var out: Array[GameData.MutationDef] = []
+	for m in world.data.mutations_for_building(b.type_id):
+		if m.from_unit == u.type_id and world.data.available_to_species(m.id, world.species_of(u.owner)):
+			out.append(m)
+	if _can_evolve_freely(u, b):
+		for f in _super_forms_at(b.type_id):
+			out.append(world.data.evo_steps[GameData.ASCEND_PREFIX + f.id])
+		var inf: GameData.MutationDef = world.data.infusion_at(b.type_id)
+		if inf != null:
+			out.append(inf)
+	return out
 
 
 ## The unit type `u` comes out as from `m`.
@@ -202,8 +237,9 @@ func apply_cancel(cmd: Command) -> void:
 		var m: GameData.MutationDef = world.data.any_mutation(u.mutation_id)
 		var refund := {}
 		if u.mutating:
-			refund = m.cost.duplicate()
+			refund = u.mutation_paid.duplicate()
 			world.add_resources(u.owner, refund)
+			u.mutation_paid = {}
 			u.mutating = false
 			u.hidden = false
 			if building != null:
@@ -251,7 +287,8 @@ func _enter(u: Entity, building: Entity, m: GameData.MutationDef) -> void:
 		world._reject_unit(u, why)
 		world._clear_order(u)
 		return
-	if not world._can_afford(u.owner, m.cost):
+	var cost := cost_for(u, m)
+	if not world._can_afford(u.owner, cost):
 		world._reject_unit(u, "not enough resources")
 		world._clear_order(u)
 		return
@@ -261,7 +298,8 @@ func _enter(u: Entity, building: Entity, m: GameData.MutationDef) -> void:
 		world._reject_unit(u, "not enough supply")
 		world._clear_order(u)
 		return
-	world._pay(u.owner, m.cost)
+	world._pay(u.owner, cost)
+	u.mutation_paid = cost.duplicate()
 	u.queue.clear()
 	u.mutation_to = to_type
 	u.mutating = true
@@ -288,6 +326,7 @@ func _progress(u: Entity, building: Entity, m: GameData.MutationDef) -> void:
 ## same entity (same id), so groups and selection need no re-binding.
 func _finish(u: Entity, building: Entity, m: GameData.MutationDef) -> void:
 	var rec = world.evolution.next_record(u.evolution, m, building.type_id, u.mutation_aspect)
+	var xp = u.evo_xp.consumed(m.consume_pct, world.tick) if u.evo_xp != null else null
 	var old_max: int = maxi(1, world.max_hp(u))
 	var old_hp: int = u.hp
 	var to_type := u.mutation_to
@@ -306,6 +345,9 @@ func _finish(u: Entity, building: Entity, m: GameData.MutationDef) -> void:
 		out = world.spawn_unit(to_type, u.owner, exit)
 		u.alive = false
 	world.evolution.attach(out, rec)
+	if xp != null:
+		out.evo_xp = xp
+	out.mutation_paid = {}
 	var new_max: int = maxi(1, world.max_hp(out))
 	if m.keep_hp_pct:
 		out.hp = clampi(new_max * old_hp / old_max, 1, new_max)
