@@ -55,6 +55,7 @@ const Rules = preload("res://sim/rules.gd")
 const MatchRulesView = preload("res://scripts/match_rules_view.gd")
 const Launcher = preload("res://scripts/match_launcher.gd")
 const MatchReport = preload("res://scripts/match_report.gd")
+const PauseMenu = preload("res://scripts/ui/pause_menu.gd")
 const Settings = preload("res://scripts/settings.gd")
 const ResourceInfo = preload("res://scripts/resource_info.gd")
 const HoverFeedback = preload("res://scripts/hover_feedback.gd")
@@ -231,7 +232,9 @@ var ability_input: AbilityInput
 var fog: FogView
 var fog_button: FogButton
 ## Local player's match stats for the end screen.
-var stats := {"killed": 0, "lost": 0, "razed": 0}
+var stats := {"killed": 0, "lost": 0, "razed": 0, "built": 0, "gathered": 0}
+## Esc menu (ui/pause_menu.gd).
+var pause_menu: Control
 
 
 func _ready() -> void:
@@ -319,6 +322,11 @@ func _ready() -> void:
 	hud.end_screen.main_menu.connect(_back_to_menu)
 	hud.menu_pressed.connect(_back_to_menu)
 	hud.end_screen.keep_watching.connect(_update_mouse_mode)
+	hud.end_screen.play_again.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/main.tscn"))
+	pause_menu = PauseMenu.new()
+	hud.get_node("Root").add_child(pause_menu)
+	pause_menu.toggled.connect(func(_open: bool) -> void: _update_mouse_mode())
+	pause_menu.help_requested.connect(func() -> void: hud.help_panel.open_panel())
 	_update_mouse_mode()
 	hud.tile_clicked.connect(_on_tile_clicked)
 	hud.minimap_ground_clicked.connect(_on_minimap_clicked)
@@ -675,6 +683,7 @@ func _step_sim() -> void:
 			"deposited":
 				if ev["player"] == LOCAL_PLAYER:
 					hud.income.record(world.tick, ev["resource"], ev["amount"])
+					stats["gathered"] += int(ev["amount"])
 			"depleted":
 				_on_node_depleted(ev["id"])
 			"died":
@@ -708,6 +717,7 @@ func _step_sim() -> void:
 						world.data.buildings[site.type_id].name, ev["active"], ev["required"]])
 			"construction_finished":
 				if ev["player"] == LOCAL_PLAYER:
+					stats["built"] += 1
 					hud.show_message(BuildingNotes.completion_text(world, ev["building"]), 5.0)
 			"trained":
 				if ev["player"] == LOCAL_PLAYER:
@@ -925,6 +935,10 @@ func _handle_key(k: InputEventKey) -> bool:
 	# T when the card does not use it: the Evolution Tree (T, T from units).
 	if code == KEY_T:
 		_toggle_evolution_tree()
+		return true
+	# Esc with nothing left to cancel: the pause menu (not over the end screen).
+	if code == KEY_ESCAPE and pause_menu != null and not hud.end_screen.visible:
+		pause_menu.open()
 		return true
 	return false
 
