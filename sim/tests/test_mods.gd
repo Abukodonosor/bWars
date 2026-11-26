@@ -144,7 +144,7 @@ func test_hash_matches_tools_modkit() -> void:
 
 func test_shipped_base_loads_like_the_data_folder() -> void:
 	var active := Mods.load_active([])
-	check_eq(active["order"], ["base"] as Array[String], "base only")
+	check_eq(active["order"], [] as Array[String], "no mods: the loader is a no-op")
 	check_eq(active["errors"], [], "no errors")
 	var direct := DataLoader.load_dir(DataLoader.default_data_dir())
 	var data = active["data"]
@@ -157,7 +157,7 @@ func test_shipped_base_loads_like_the_data_folder() -> void:
 	for id in ["classic", "skirmish_sandbox", "survival", "arena_duel", "gauntlet"]:
 		check(ids.has(id), "mode %s" % id)
 	check(not (active["maps"] as Array).is_empty(), "base maps listed")
-	check_eq(str(active["hash"]).length(), 16, "hash")
+	check_eq(str(active["hash"]), "", "no mod set hash without mods")
 
 
 func test_example_mod() -> void:

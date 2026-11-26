@@ -12,7 +12,6 @@ const MatchOptions = preload("res://scripts/ui/match_options.gd")
 const OptionsPanel = preload("res://scripts/ui/match_options_panel.gd")
 const OpponentSetup = preload("res://scripts/ui/opponent_setup.gd")
 const Rules = preload("res://sim/rules.gd")
-const FogSettings = preload("res://scripts/fog/fog_settings.gd")
 
 signal start_requested(args: PackedStringArray)
 signal back_requested
@@ -32,6 +31,8 @@ var enemy_species_pick: OptionButton
 var opponent := OpponentSetup.new()
 var map_info: Label
 var options: OptionsPanel
+## The Options column (hidden for PLAY until the Options button opens it).
+var options_box: Control
 var start_button: Button
 var _species := {}
 
@@ -65,16 +66,21 @@ func setup(menu_choices: Dictionary, mode_id: String = MatchOptions.PRIMARY) -> 
 	center.add_child(cols)
 	_build_left(Style.panel(cols, 470.0))
 	var right := Style.panel(cols, 470.0)
+	# Options stay folded away: PLAY is map, side, opponent and START.
+	right.get_parent().visible = mode_id != MatchOptions.PRIMARY
+	options_box = right.get_parent()
 	options = OptionsPanel.new()
 	right.add_child(options)
 	var saved := MatchOptions.load_saved()
 	var initial: Dictionary = saved["values"] if saved["mode"] == mode_id else {}
-	if not initial.has("fog") and mode_id == MatchOptions.PRIMARY:
-		initial["fog"] = FogSettings.load_fog().mode
 	options.setup(choices["modes"], mode_id, initial)
 	options.changed.connect(_refilter)
 	var buttons := Style.button_row(col)
 	buttons.add_child(Style.button("Back", func() -> void: back_requested.emit()))
+	var more := Style.button("Options", func() -> void: options_box.visible = not options_box.visible, false,
+		"Optional rules: fog, day and night, raids, loot, evolution, win condition and more")
+	more.name = "ToggleOptions"
+	buttons.add_child(more)
 	start_button = Style.button("START", start, true)
 	start_button.name = "Start"
 	buttons.add_child(start_button)
@@ -112,7 +118,9 @@ func _build_left(box: VBoxContainer) -> void:
 	var fi := factions.map(func(f: Dictionary) -> String: return f["id"]).find("ants")
 	faction_pick.select(maxi(fi, 0))
 	_fill_species(species_pick, _faction(faction_pick), "red_ants")
-	_fill_species(enemy_species_pick, "")
+	# As before modes: Red Ants vs Spiders (Random stays one click away).
+	enemy_pick.select(maxi(0, factions.map(func(f: Dictionary) -> String: return f["id"]).find("spiders") + 1))
+	_fill_species(enemy_species_pick, _enemy_faction())
 	_enable_enemy()
 
 

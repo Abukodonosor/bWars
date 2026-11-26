@@ -1,5 +1,5 @@
 ## Main menu Options: graphics quality, default game speed, edge scrolling
-## and its speed, mouse confinement, default fog of war and language. Every
+## and its speed, mouse confinement and language. Every
 ## change is saved to user://settings.cfg at once (each owner rewrites only
 ## its own section).
 extends Control
@@ -8,7 +8,6 @@ const Style = preload("res://scripts/ui/menu_style.gd")
 const Settings = preload("res://scripts/settings.gd")
 const RenderSettings = preload("res://scripts/render_settings.gd")
 const GameSpeed = preload("res://sim/game_speed.gd")
-const FogSettings = preload("res://scripts/fog/fog_settings.gd")
 
 signal back_requested
 
@@ -22,7 +21,6 @@ var edge_speed_slider: HSlider
 var confine_check: CheckButton
 var quality_pick: OptionButton
 var speed_pick: OptionButton
-var fog_pick: OptionButton
 var language_pick: OptionButton
 
 
@@ -87,14 +85,6 @@ func setup() -> void:
 	confine_check.toggled.connect(func(on: bool) -> void:
 		settings.confine_mouse = on
 		settings.save())
-	var fog := FogSettings.load_fog()
-	fog_pick = Style.row(g, "Default fog of war", Style.options(FogSettings.MODES, FogSettings.MODE_LABELS),
-		"Starting value of the Fog of war option in match setup") as OptionButton
-	fog_pick.select(maxi(0, FogSettings.MODES.find(fog.mode)))
-	fog_pick.item_selected.connect(func(i: int) -> void:
-		var f := FogSettings.load_fog()
-		f.mode = FogSettings.MODES[i]
-		f.save())
 	language_pick = Style.row(g, "Language", Style.options(LANGUAGES, LANGUAGE_NAMES)) as OptionButton
 	language_pick.select(maxi(0, LANGUAGES.find(load_language())))
 	language_pick.item_selected.connect(func(i: int) -> void: save_language(LANGUAGES[i]))

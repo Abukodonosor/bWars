@@ -4,8 +4,9 @@
 ## stamped with the mod set, and adds the mode line to the HUD top bar and a
 ## "Mode" tab to the F12 help.
 ##
-## A launch without --mode (editor "Play from here", command line) gets the
-## default Rules, so it plays exactly as before modes existed.
+## A launch without --mode (editor "Play from here", command line) plays
+## Classic, the original game. With no mod enabled the mod loader is a
+## no-op and game.gd loads data/ itself.
 extends RefCounted
 
 const Mods = preload("res://sim/mods.gd")
@@ -29,9 +30,12 @@ static func resolve(opts: Dictionary) -> Dictionary:
 	var errors: Array[String] = []
 	errors.assign(active["errors"])
 	var data: GameData = active["data"]
-	if not data.is_valid() or data.factions.is_empty():
+	# No mods: game.gd's own loader (data/, as before mods existed).
+	if (active["order"] as Array).is_empty() or not data.is_valid() or data.factions.is_empty():
 		data = null
-	var mode := MatchOptions.find_mode(active["modes"], str(opts.get("mode", "")))
+	# No --mode (editor Play, command line) plays Classic: the original game.
+	var mode_id := str(opts.get("mode", ""))
+	var mode := MatchOptions.find_mode(active["modes"], mode_id if not mode_id.is_empty() else MatchOptions.PRIMARY)
 	var overrides := {}
 	var raw := str(opts.get("rules", ""))
 	if not raw.is_empty():
