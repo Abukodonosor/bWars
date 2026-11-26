@@ -123,9 +123,9 @@ func setup(dir: String = "") -> void:
 func _build() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var bg := ColorRect.new()
-	bg.color = Color(0.05, 0.035, 0.02, 0.96)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	theme = preload("res://scripts/ui/menu_style.gd").menu_theme()
+	var bg := preload("res://scripts/ui/menu_background.gd").new()
+	bg.fireflies = 18
 	add_child(bg)
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -137,7 +137,9 @@ func _build() -> void:
 	margin.add_child(col)
 	var title := Label.new()
 	title.text = "Mods"
-	title.add_theme_font_size_override("font_size", 32)
+	title.add_theme_font_size_override("font_size", 48)
+	title.add_theme_color_override("font_color", Color("ffcf5a"))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(title)
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
