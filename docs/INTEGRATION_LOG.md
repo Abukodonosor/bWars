@@ -21,3 +21,4 @@ Godot sim, client, editor and model tests.
 | Date | Branch | Branch tip | Merge | validate | pytests | sim | client | editor | models | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-26 | feat/day-night (Agent J) | 18b5b60 | 882a8cf | 107 | 121 ok | 261/261 | 72/72 | 19/19 | ok | Clean merge. |
+| 2026-11-26 | feat/loot (Agent P) | 478faa5 | cf9b435 | 138 | 130 ok | 277/277 | 72/72 | 19/19 | ok | Keep-both conflicts with day-night in sim/world.gd, sim/data_loader.gd, tools/validate.py (module hooks, state hash, type dirs). |
