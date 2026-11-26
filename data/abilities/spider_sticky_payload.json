@@ -13,9 +13,11 @@
       "stat": "speed",
       "mul": 0.85,
       "duration": 2,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Gummed: moving {mul|pct} slower in sticky silk.",
+      "tooltip": "Spread out and keep moving."
     }
   ],
-  "description": "Passive. Each silk ball gums up the enemies it lands on: 15% slower for 2 seconds.",
-  "tooltip": "Slowed enemies stay in the next shot."
+  "description": "Sticky Payload: each silk-wrapped stone leaves sticky strands where it lands.",
+  "tooltip": "Passive. Enemies within {radius} of a hit are slowed {slow} for {duration}s, so they stay in the next shot."
 }

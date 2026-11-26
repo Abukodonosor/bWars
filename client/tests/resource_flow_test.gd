@@ -52,6 +52,7 @@ func _run() -> void:
 	check(panel._name.text == "Mineral Crystal" and panel._name_icon.visible, "panel: name with a crystal icon")
 	check(panel._hp_text.text == "%d / %d" % [node.resource_amount, node.resource_max], "panel: remaining / max (%s)" % panel._hp_text.text)
 	check(panel._stats.text.begins_with("Nobody gathering"), "panel: nobody gathering yet")
+	g.views.hovered = -1   # the pointer is over the node: count only the selection ring
 	g.views.sync(0.0, g.selection.ids)
 	var rings := 0
 	for k in g.views._ring_used:

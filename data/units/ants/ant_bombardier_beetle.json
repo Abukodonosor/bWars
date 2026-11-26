@@ -65,6 +65,6 @@
     }
   },
   "sleeps_at": "night",
-  "description": "The acid catapult beetle: it lobs a shell of boiling acid in a high arc onto a spot on the ground. Devastating where it lands (one hit kills a worker, and buildings take extra damage), but slow to reload, blind to flyers, and helpless against anything inside its minimum range.",
-  "tooltip": "Good against buildings, towers and slow or holding clumps; bad against fast flankers, air and anything that moves off the spot. Needs an escort."
+  "description": "Bombardier Beetle: the acid catapult beetle. Like the real bombardier, it fires boiling chemicals, lobbed in a high arc.",
+  "tooltip": "Ballistic shell: {damage} acid in a {splash} splash, range {range}, no shots inside {attack.min_range}; extra damage to buildings. Misses movers, never hits air. Good against towers, buildings, holding clumps. Weak against fast flankers and air. Mutate a Worker Ant in the Beetle Pen."
 }

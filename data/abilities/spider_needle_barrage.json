@@ -19,6 +19,6 @@
       "speed": 9
     }
   ],
-  "description": "Lobs 6 venom needles over an area (radius 2.5): each deals 32 pierce damage where it lands, in a small splash. They land where the enemy stood when the volley was loosed.",
-  "tooltip": "Fire it at a clump or a unit held by a web."
+  "description": "Needle Barrage: the Needle Storm lobs a spray of venom needles.",
+  "tooltip": "Lobs {effects[barrage].count} needles over an area of radius {radius} at range {range}; each deals {effects[barrage].amount} pierce where it lands. Moving units dodge them. Cooldown {cooldown}s."
 }

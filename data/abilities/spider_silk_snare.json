@@ -14,16 +14,20 @@
     {
       "type": "root",
       "duration": 1.0,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Snared: wrapped in silk and cannot move.",
+      "tooltip": "It wears off in a moment."
     },
     {
       "type": "stat_mod",
       "stat": "speed",
       "mul": 0.7,
       "duration": 3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Tangled: moving {mul|pct} slower.",
+      "tooltip": "It fades soon."
     }
   ],
-  "description": "Throws a silk snare over an area: enemies are rooted for 1 second, then slowed by 30% for 3 seconds.",
-  "tooltip": "Costs one charge. Catches a charge or a retreat."
+  "description": "Silk Snare: the Snare Weaver throws a net of silk over an area.",
+  "tooltip": "Enemies within {radius} at range {range} are rooted for {root}s, then slowed {slow} for a while. Costs {mana} mana. Cooldown {cooldown}s."
 }

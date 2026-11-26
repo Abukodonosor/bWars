@@ -7,5 +7,7 @@
     "food": 50,
     "minerals": 70
   },
-  "time": 24
+  "time": 24,
+  "description": "Spiderling to Trapdoor Spider: the spiderling digs in and grows into an ambusher.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Ambush Burrow. The Spiderling stops gathering for good."
 }

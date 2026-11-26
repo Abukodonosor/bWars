@@ -1,0 +1,36 @@
+{
+  "id": "loot_camp_easy",
+  "description": "Bonus when a easy camp is cleared (world.drop_loot at the camp centre).",
+  "for": [
+    "camp:easy"
+  ],
+  "pool": {
+    "rolls": 1,
+    "pickups": [
+      {
+        "pickup": "loot_meat_chunk"
+      },
+      {
+        "pickup": "loot_xp_orb"
+      },
+      {
+        "pickup": "loot_poison_vial"
+      },
+      {
+        "pickup": "loot_venom_sac"
+      },
+      {
+        "pickup": "loot_nectar_comb"
+      },
+      {
+        "pickup": "loot_resin_glob"
+      },
+      {
+        "pickup": "loot_spore_puff"
+      },
+      {
+        "pickup": "loot_crystal_cluster"
+      }
+    ]
+  }
+}

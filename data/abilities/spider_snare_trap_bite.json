@@ -11,7 +11,9 @@
     {
       "type": "root",
       "duration": 2.5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Snared: stuck in a web and cannot move.",
+      "tooltip": "It wears off; ranged units can still shoot."
     },
     {
       "type": "damage",
@@ -19,6 +21,6 @@
       "affects": "self"
     }
   ],
-  "description": "Passive. When the web springs, enemies near it are rooted for 2.5 seconds and the web is spent.",
-  "tooltip": "Roots everyone within {radius}."
+  "description": "Spring: the web snaps shut on whoever steps on it.",
+  "tooltip": "Passive. Roots enemies within {radius} for {root}s, then the web is spent."
 }

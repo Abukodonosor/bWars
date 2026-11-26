@@ -4,7 +4,7 @@
   "title": "Building",
   "description": "A structure. produces = unit or hero ids trained here (an altar trains its hero); mutates = mutation ids a worker can enter here for; requires = building ids that must exist first.",
   "type": "object",
-  "required": ["id", "faction", "hp", "produces", "mutates", "requires", "collision"],
+  "required": ["id", "faction", "hp", "produces", "mutates", "requires", "collision", "description", "tooltip"],
   "additionalProperties": false,
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },
@@ -20,6 +20,14 @@
     "hp": { "$ref": "common.schema.json#/$defs/positive_int" },
     "armor": { "$ref": "common.schema.json#/$defs/non_negative_number" },
     "armor_type": { "$ref": "common.schema.json#/$defs/armor_type" },
+    "sight": {
+      "description": "Vision radius in world units (fog of war). Sim default 7, 10 for role base. Towers also see as far as they shoot.",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
+    "detection": {
+      "description": "Detector: radius in world units in which it reveals stealthed and burrowed enemies once finished. Default 0.",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
     "cost": { "$ref": "common.schema.json#/$defs/cost" },
     "build_time": {
       "description": "Legacy: seconds to build with one worker. Prefer build.time; do not set both.",

@@ -92,6 +92,7 @@ static func build(spec: Dictionary, team: Color) -> Node3D:
 	rig.ranged_style = "spray"
 	rig.default_kind = "ranged" if glow != null else "melee"
 	rig.mandible_open = 0.3 + 0.12 * float(sp.get("mandible", 1.0))
+	rig.attack_anim = str(sp.get("attack_anim", ""))
 	I.add_body_wings(rig, tmpl, mats.wing)
 	rig.finalize()
 	return root

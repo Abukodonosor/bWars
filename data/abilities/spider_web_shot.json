@@ -13,9 +13,11 @@
       "mul": 0.75,
       "duration": 3,
       "affects": "enemy",
-      "stacks": false
+      "stacks": false,
+      "description": "Webbed: {mul|pct} slower for {duration}s.",
+      "tooltip": "Another shot refreshes it. Close the distance or use Charge to reach the Weaver."
     }
   ],
-  "description": "Passive: Silk Weaver shots slow their target.",
-  "tooltip": "Lets ranged units kite melee."
+  "description": "Silk Weaver darts trail sticky threads that tangle legs.",
+  "tooltip": "Passive. Each hit makes the target {slow} slower for {duration}s; a new hit refreshes it. Lets your ranged units kite melee."
 }

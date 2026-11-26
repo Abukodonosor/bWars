@@ -11,5 +11,7 @@
   "time": 26,
   "requires": [
     "spider_brood_throne"
-  ]
+  ],
+  "description": "Widow to Spitting Spider: the Widow is reshaped inside the Venom Den.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Venom Den. The Widow is gone for good. Requires the Brood Throne. Select it and right-click the building, or press T and pick it."
 }

@@ -35,7 +35,7 @@ func test_edit_save_reload_touches_only_that_file() -> void:
 	var text: String = after["units/ants/ant_soldier.json"]
 	check(text.contains('  "hp": 400,\n'), "int stays int")
 	check(text.contains('    "dmg": 14.5,\n'), "float written")
-	var again := T.DataRepo.open(repo.data_dir, T.schemas())
+	var again: T.DataRepo = T.DataRepo.open(repo.data_dir, T.schemas())
 	check_eq(again.get_data("unit", "ant_soldier"), d, "reload equals edit")
 	var sim := DataLoader.load_dir(repo.data_dir)
 	check(sim.is_valid(), "the game's loader accepts the saved data: %s" % [sim.errors])
@@ -58,7 +58,7 @@ func test_add_duplicate_delete() -> void:
 	check(FileAccess.file_exists(repo.data_dir.path_join("units/ants/ant_soldier_2.json")), "duplicate written to faction folder")
 	check(FileAccess.file_exists(repo.data_dir.path_join("buildings/ants/ant_test_den.json")), "new building")
 	check(not FileAccess.file_exists(repo.data_dir.path_join("units/ants/yellow_runner.json")), "deleted file removed")
-	var again := T.DataRepo.open(repo.data_dir, T.schemas())
+	var again: T.DataRepo = T.DataRepo.open(repo.data_dir, T.schemas())
 	check(again.has("unit", "ant_soldier_2") and not again.has("unit", "yellow_runner"), "reload agrees")
 
 
@@ -86,7 +86,7 @@ func test_references_and_validation() -> void:
 
 
 func test_balance_matches_notes() -> void:
-	var repo := T.DataRepo.open(T.Paths.data_dir(), T.schemas())
+	var repo: T.DataRepo = T.DataRepo.open(T.Paths.data_dir(), T.schemas())
 	var m := Balance.unit_metrics(repo, "ant_soldier")
 	# docs/BALANCE_NOTES.md: Soldier = worker 50f + mutation 40f/50m.
 	check_eq(m["cost"], {"food": 90, "minerals": 50}, "real cost through mutation")

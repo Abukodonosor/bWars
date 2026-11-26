@@ -14,6 +14,7 @@ extends RefCounted
 const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
 const CollisionDef = preload("collision_def.gd")
+const LootDefs = preload("loot_defs.gd")
 
 ## Folder name -> category. "" marks data that is valid but not simulated yet.
 const _CATEGORY_BY_DIR := {
@@ -23,11 +24,14 @@ const _CATEGORY_BY_DIR := {
 	"heroes": "hero",
 	"abilities": "ability",
 	"healing": "healing_rules",
+	"loot": "pickup",
+	"loot_tables": "loot_table",
 	"factions": "faction",
 	"species": "species",
 	"combat": "damage_table",
 	"rules": "rules",
 	"maps": "",
+	"modes": "",
 }
 
 ## Defaults for optional fields, in data units (seconds, world units).
@@ -45,13 +49,17 @@ const DEFAULT_GATHER_TIME := 1.0
 const DEFAULT_FLIGHT_HEIGHT := 2.5
 ## Acquire range when a unit has no "sight" (world units).
 const DEFAULT_SIGHT := 8.0
+## Building vision when data gives no "sight" (world units); main buildings
+## (role "base") see farther.
+const DEFAULT_BUILDING_SIGHT := 7.0
+const DEFAULT_MAIN_SIGHT := 10.0
 ## Heroes are bigger than line units unless data says otherwise.
 const DEFAULT_HERO_RADIUS := 0.8
 ## WC3-like hero XP curve: total XP for levels 2..10 (each step costs 100 more).
 const DEFAULT_XP_TABLE: Array[int] = [200, 500, 900, 1400, 2000, 2700, 3500, 4400, 5400]
 const DEFAULT_XP_RADIUS := 12.0
-## Effect types the sim runs. reveal / stealth are accepted but only drive
-## client visuals until fog of war exists.
+## Effect types the sim runs. reveal marks a unit as detected and stealth
+## hides it from enemies without detection (vision.gd).
 const EFFECT_TYPES: Array[String] = ["damage", "heal", "dot", "stat_mod", "stun", "root", "summon",
 	"spawn_eggs", "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone", "barrage"]
 ## Legacy attacks without "kind" longer than this are ranged (world units).
@@ -89,6 +97,23 @@ static func load_dirs(dir_paths: Array) -> GameData:
 		files.sort()
 		for f in files:
 			_load_file(f, data)
+	_validate_refs(data)
+	return data
+
+
+## Already-parsed definitions (sim/mods.gd merges mod overlays into these):
+## [{"path": file path (its folders give the type), "data": object}, ...].
+## Same checks and order rules as load_dirs.
+static func load_entries(entries: Array) -> GameData:
+	var data := GameData.new()
+	for e: Dictionary in entries:
+		var path := str(e["path"])
+		var category := _category_from_path(path)
+		if category == "":
+			if not data.skipped.has(path):
+				data.skipped.append(path)
+			continue
+		_load_def(e["data"], category, path, data)
 	_validate_refs(data)
 	return data
 
@@ -160,6 +185,14 @@ static func _load_def(item: Variant, category: String, path: String, data: GameD
 			_add_hero(d, id, path, data)
 		"damage_table":
 			_add_damage_table(d, path, data)
+		"rules":
+			var dn: Variant = d.get("day_night", {})
+			if dn is Dictionary:
+				data.day_night = (dn as Dictionary).duplicate()
+		"pickup":
+			LootDefs.add_pickup(d, id, path, data)
+		"loot_table":
+			LootDefs.add_table(d, id, path, data)
 		"healing_rules":
 			var hr := data.healing
 			hr.fatigue_per_100hp_milli = int(roundf(_num(d, "fatigue_per_100_hp", 15.0, path, data) * 1000.0))
@@ -167,10 +200,6 @@ static func _load_def(item: Variant, category: String, path: String, data: GameD
 			hr.fatigue_decay_milli_per_tick = _per_tick_milli(_num(d, "fatigue_decay_per_second", 10.0, path, data))
 			hr.recent_damage_ticks = _ticks(_num(d, "recent_damage_seconds", 2.0, path, data))
 			hr.recent_damage_pct = mini(100, int(_num(d, "recent_damage_heal_percent", 70.0, path, data)))
-		"rules":
-			var dn: Variant = d.get("day_night", {})
-			if dn is Dictionary:
-				data.day_night = (dn as Dictionary).duplicate()
 		"species":
 			# Only the add lists matter to the sim for now (species-only
 			# content); overrides apply when species are picked in matches.
@@ -205,6 +234,7 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.armor = int(_num(d, "armor", 0.0, path, data))
 	u.supply = int(_num(d, "supply", 1.0, path, data))
 	u.acquire_range = Fixed.from_float(_num(d, "sight", DEFAULT_SIGHT, path, data))
+	u.detection = Fixed.from_float(_num(d, "detection", 0.0, path, data))
 	u.armor_type = _enum(d, "armor_type", "medium", GameData.ARMOR_TYPES, path, data)
 	var attack: Variant = d.get("attack")
 	if attack is Dictionary:
@@ -389,7 +419,7 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		"tags": [GameData.TAG_HERO, "ground"] + _str_list(d.get("tags", [])), "tier": 3}
 	if d.has("circadian"):
 		unit["circadian"] = d["circadian"]
-	for k in ["sight", "attack", "armor_type"]:
+	for k in ["sight", "detection", "attack", "armor_type"]:
 		if b.has(k):
 			unit[k] = b[k]
 	# Heroes are solid like every unit: their collision block (radius, mass)
@@ -647,6 +677,12 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 	b.tags = _str_list(d.get("tags", []))
 	b.armor_type = _enum(d, "armor_type", "structure", GameData.ARMOR_TYPES, path, data)
 	b.role = _enum(d, "role", "", GameData.BUILDING_ROLES, path, data)
+	# Main buildings (role "base": hive, nest) see farther.
+	var default_sight := DEFAULT_BUILDING_SIGHT
+	if b.role == "base":
+		default_sight = DEFAULT_MAIN_SIGHT
+	b.sight = Fixed.from_float(_num(d, "sight", default_sight, path, data))
+	b.detection = Fixed.from_float(_num(d, "detection", 0.0, path, data))
 	var attack: Variant = d.get("attack")
 	if attack is Dictionary:
 		var wpn := GameData.UnitDef.new()
@@ -706,6 +742,7 @@ static func _add_faction(d: Dictionary, id: String, path: String, data: GameData
 
 ## Cross-file checks, run once everything is loaded.
 static func _validate_refs(data: GameData) -> void:
+	LootDefs.validate_refs(data)
 	for m: GameData.MutationDef in data.mutations.values():
 		if not data.units.has(m.from_unit):
 			data.errors.append("mutation '%s': unknown from_unit '%s'" % [m.id, m.from_unit])

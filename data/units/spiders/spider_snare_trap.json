@@ -40,6 +40,6 @@
     "can_be_pushed": false,
     "blocks_pathing": false
   },
-  "description": "A hidden web on the ground. The first enemy to step on it is bitten, and everyone near it is stuck.",
-  "tooltip": "Ground effect: cannot be attacked; it is spent when it springs."
+  "description": "Web Trap: a hidden web on the ground, like the trip-lines of a trapdoor spider.",
+  "tooltip": "Ground effect: the first enemy to step on it is bitten and everyone near is stuck. It cannot be attacked and is spent when it springs."
 }

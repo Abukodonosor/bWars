@@ -315,12 +315,17 @@ counterplay is to focus them, out-trade their mana, or burst targets through the
 I found no halved HP in the data, so these numbers are against the current HP (worker 120, soldier 360,
 spitter 240, major 780).
 
+Workers heal at 40-60% of their faction's single-target healer (the pattern and the test that enforces
+it: docs/HEALING.md). Per resource a worker looks efficient because it is cheap, but its healing only
+refills while it is not mining, so every heal is income not made.
+
 HPS = healing per second. Burst = back to back on cooldown (mana permitting); sustained = mana or energy
 regen bound. Per 100 resources uses the full cost (worker + mutation).
 
 | healer | kind | total cost | heal per cast | cooldown | burst HPS | sustained HPS | burst / 100 res | sustained / 100 res |
 |---|---|---|---|---|---|---|---|---|
-| Worker Ant (Healing Spit) | single, energy | 50f | 15 + 3/s x 5 s = 30 | 6 s | 5 | 2 (idle only) | 10.0 | 4.0 |
+| Worker Ant (Healing Spit) | single, energy | 50f | 20 + 5/s x 5 s = 45 | 5 s | 9.0 (48% of Nurse) | 3.0 (idle only, 50%) | 18.0 | 6.0 |
+| Spiderling (Silk Patch) | single HoT, energy | 60f | 5/s x 8 s = 40 | 5 s | 8.0 (53% of Silk Healer) | 2.7 (idle only, 53%) | 13.3 | 4.4 |
 | Nurse Ant (Nurse Spit) | single | 90f / 60m | 45 + 6/s x 5 s = 75 | 4 s | 18.8 | 6.0 | 12.5 | 4.0 |
 | Silk Healer (Silk Wrap) | single, +1 armor | 110f / 70m | 35 + 8/s x 5 s = 75 | 5 s | 15.0 | 5.0 | 8.3 | 2.8 |
 | Jelly Carrier (Jelly Pulse) | area r4 | 120f / 110m | 20 + 4/s x 5 s = 40 each | 10 s | 4.0 each, 20 on 5 | 1.7 each, 8.3 on 5 | 1.7 each, 8.7 on 5 | 0.7 each, 3.6 on 5 |

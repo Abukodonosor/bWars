@@ -23,6 +23,11 @@ const Combat = preload("combat.gd")
 const Projectile = preload("projectile.gd")
 const Construction = preload("construction.gd")
 const DayNight = preload("day_night.gd")
+const Loot = preload("loot.gd")
+const Vision = preload("vision.gd")
+const Rules = preload("rules.gd")
+const WinConditions = preload("win_conditions.gd")
+const Waves = preload("waves.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -106,8 +111,15 @@ var combat: Combat
 var construction: Construction
 ## World clock and day/night stat bias (day_night.gd).
 var day_night: DayNight
-## Match result: game_over turns true once at most one player still has
-## buildings; winner is that player, or -1 for a draw.
+## Match rules of the game mode (sim/rules.gd), fixed at creation by
+## set_rules; the defaults play as before modes existed.
+var rules: Rules
+## Win conditions of the rules (win_conditions.gd) and mode waves (waves.gd).
+var victory: WinConditions
+var waves: Waves
+## Match result: game_over turns true once the rules' win conditions are met
+## (default: at most one player still has buildings); winner is that player,
+## or -1 for a draw. victory.winners lists every winner (co-op survival).
 var game_over := false
 var winner: int = -1
 ## Players knocked out (had buildings, now have none).
@@ -115,6 +127,27 @@ var defeated: Array[int] = []
 ## Ability and hero systems (sim/abilities.gd, sim/heroes.gd).
 var abilities: Abilities
 var heroes: Heroes
+## Drops and pickups on the ground (sim/loot.gd).
+var loot: Loot
+## Fog of war and vision (vision.gd). Off in a bare World; match setup turns
+## it on with configure_fog().
+var vision: Vision
+## Team per player (player -> team id) for shared vision. Empty = every
+## player on their own team.
+var teams: Array = []
+
+## Shroud on/off (match setting). Setting it re-applies the fog settings.
+var fog_enabled: bool:
+	get:
+		return vision.enabled
+	set(v):
+		configure_fog({"mode": "normal" if v else "off"})
+## Everything visible (sandbox and vs-bot reveal). Stealth still needs detection.
+var reveal_map: bool:
+	get:
+		return vision.reveal_map
+	set(v):
+		vision.reveal_map = v
 
 ## Ascending by id; ids are never reused, so append keeps it sorted.
 var _entities: Array[Entity] = []
@@ -122,6 +155,9 @@ var _by_id: Dictionary = {}
 var _next_id := 1
 ## Players that ever owned a building: only they can be "defeated".
 var _had_building: Dictionary = {}
+## Owner -> buildings in _entities (alive or dying this tick), kept up by
+## spawn_building and _remove_dead so victory checks need no scan.
+var _building_count: Dictionary = {}
 
 # Terrain grid (static map data, set once). Empty = open ground everywhere,
 # which is what tests and the demo base use.
@@ -227,11 +263,16 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
 	construction = Construction.new(self)
 	day_night = DayNight.new(self)
 	day_night.configure(data.day_night)
+	loot = Loot.new(self)
+	rules = Rules.new()
+	victory = WinConditions.new(self)
+	waves = Waves.new(self)
 	for i in player_count:
 		var res := {}
 		for r in RESOURCES:
 			res[r] = 0
 		players.append(res)
+	vision = Vision.new(self)
 
 
 # --- Setup ---
@@ -242,6 +283,7 @@ func spawn_unit(type_id: String, owner: int, pos: Vector2i) -> Entity:
 	var e := _new_entity(Entity.Kind.UNIT, type_id, owner, pos)
 	e.def = def
 	e.hp = def.hp
+	# Time-of-day speed bias from birth (day_night.gd).
 	e.speed = DayNight.scaled(def.speed, day_night.stat_pct(e, "speed"))
 	e.accel = def.acceleration
 	e.turn_rate = def.turn_rate
@@ -263,6 +305,7 @@ func spawn_building(type_id: String, owner: int, pos: Vector2i, constructing: bo
 	assert(def != null, "unknown building '%s'" % type_id)
 	var e := _new_entity(Entity.Kind.BUILDING, type_id, owner, pos)
 	_had_building[owner] = true
+	_building_count[owner] = _building_count.get(owner, 0) + 1
 	e.def = def
 	e.radius = def.radius
 	e.half_extents = def.half_extents
@@ -289,9 +332,37 @@ func spawn_resource(resource_kind: String, amount: int, pos: Vector2i, radius: i
 	return e
 
 
+## Puts one pickup (data/loot id) on the ground at `pos` (map items,
+## triggers). Returns its id in loot.pickups(), or -1 for an unknown id.
+func spawn_pickup(pickup_id: String, pos: Vector2i, source: String = "map") -> int:
+	return loot.spawn(pickup_id, pos, source)
+
+
+## Rolls a loot table at `pos`: a table id or a matcher such as "camp:hard"
+## (cleared creep camps) or "cache:small" (map caches). Returns pickup ids.
+func drop_loot(table_or_matcher: String, pos: Vector2i, source: String = "") -> Array[int]:
+	return loot.drop(table_or_matcher, pos, source)
+
+
 func add_resources(player: int, amounts: Dictionary) -> void:
 	for k: String in amounts:
-		players[player][k] = players[player].get(k, 0) + int(amounts[k])
+		var have: int = players[player].get(k, 0)
+		players[player][k] = have + rules.capped_gain(have, int(amounts[k]))
+
+
+## Installs the match rules (sim/rules.gd). Call once, right after creation
+## and before spawning anything: start content, supply and every system's
+## switches read them. Systems from other branches are configured when they
+## exist (day/night clock, fog of war); docs/MODES.md lists the hooks.
+func set_rules(r: Rules) -> void:
+	rules = r
+	max_supply = r.supply_cap
+	if has_method("configure_day_night"):
+		var base: Variant = data.get("day_night")
+		call("configure_day_night", r.day_night_settings(base if base is Dictionary else {}))
+	var vision: Variant = get("vision")
+	if vision != null and vision.has_method("configure"):
+		vision.configure(r.fog_settings())
 
 
 ## Spawns a faction's start block around `origin`: buildings in a row east of
@@ -340,6 +411,7 @@ func set_terrain(width: int, height: int, cell_size: int, passable: PackedByteAr
 	_diggable = diggable
 	# Footprints placed before the grid existed are re-applied on top of it.
 	nav.setup_terrain(width, height, cell_size, passable)
+	vision.set_grid(width, height, cell_size, PackedInt32Array())
 	for e in _entities:
 		if e.alive and (e.kind != Entity.Kind.UNIT and e.blocks_pathing or e.nav_blocked):
 			nav.block_shape(e.position, e.radius, e.half_extents, 1)
@@ -507,6 +579,8 @@ func step() -> void:
 		_apply(cmd)
 	combat.update_projectiles()
 	_rebuild_indices()
+	# Sight from the positions every unit acts on this tick.
+	vision.update()
 	# Snapshot: entities spawned this tick start acting next tick.
 	for e in _entities.duplicate():
 		if not e.alive:
@@ -524,6 +598,7 @@ func step() -> void:
 		elif e.kind == Entity.Kind.BUILDING:
 			construction.update_site(e)
 	abilities.tick()
+	loot.tick()
 	_resolve_collisions()
 	_update_unit_nav_blocks()
 	_remove_dead()
@@ -554,6 +629,11 @@ func state_hash() -> int:
 	heroes.hash_into(h)
 	combat.hash_into(h)
 	day_night.hash_into(h)
+	loot.hash_into(h)
+	vision.hash_into(h)
+	rules.hash_into(h)
+	victory.hash_into(h)
+	waves.hash_into(h)
 	return h.value
 
 
@@ -567,6 +647,13 @@ func day_phase() -> String:
 ## 0..1 through the day/night cycle, 0 = sunrise (display only).
 func day_progress() -> float:
 	return day_night.progress()
+
+
+## HUD clock / lighting snapshot: {enabled, frozen, phase, icon ("sun",
+## "sunset", "moon", "sunrise"), is_night, progress, phase_progress,
+## daylight 0..1, seconds_to_next_phase, next_phase}. Display only.
+func day_night_indicator() -> Dictionary:
+	return day_night.indicator()
 
 
 ## Sight radius (fixed-point) of `e` right now; shorter at night for day
@@ -614,13 +701,59 @@ func _wake_on_hit(t: Entity) -> void:
 			_event("creep_awake", {"id": e.id, "woken_by": t.id})
 
 
+# --- Fog of war (vision.gd, docs/FOG.md) ---
+
+## Match fog settings: {"mode": "normal"|"explored"|"off", "allow_reveal",
+## "shared_vision", "reveal_map"}. Match setup, sandbox and editor only;
+## during a match the reveal changes through Command.set_fog.
+func configure_fog(settings: Dictionary) -> void:
+	var s := {"allow_reveal": vision.allow_reveal, "shared_vision": vision.shared_vision,
+		"reveal_map": vision.reveal_map}
+	s.merge(settings, true)
+	vision.configure(s)
+
+
+## Whether `player` sees the ground at fixed-point `pos`.
+func is_visible(player: int, pos: Vector2i) -> bool:
+	return vision.is_visible(player, pos)
+
+
+## Vision.UNEXPLORED, EXPLORED or VISIBLE for a vision cell.
+func visibility(player: int, cell: Vector2i) -> int:
+	return vision.visibility(player, cell)
+
+
+## Whether `player` sees entity `e` (and so may target it).
+func can_see(player: int, e: Entity) -> bool:
+	return vision.can_see(player, e)
+
+
+## This tick's unit_spotted / unit_lost events.
+func vision_events() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for ev in events:
+		if ev["type"] == "unit_spotted" or ev["type"] == "unit_lost":
+			out.append(ev)
+	return out
+
+
 func _remove_dead() -> void:
+	# Most ticks nobody died: a read-only scan instead of rebuilding the array.
+	var any_dead := false
+	for e in _entities:
+		if not e.alive:
+			any_dead = true
+			break
+	if not any_dead:
+		return
 	var kept: Array[Entity] = []
 	for e in _entities:
 		if e.alive:
 			kept.append(e)
 		else:
 			_by_id.erase(e.id)
+			if e.kind == Entity.Kind.BUILDING:
+				_building_count[e.owner] = _building_count.get(e.owner, 0) - 1
 			if e.kind != Entity.Kind.UNIT:
 				if e.blocks_pathing:
 					nav.block_shape(e.position, e.radius, e.half_extents, -1)
@@ -673,6 +806,14 @@ func _apply(cmd: Command) -> void:
 			abilities.apply_command(cmd)
 		Command.Type.REVIVE:
 			heroes.apply_revive(cmd)
+		Command.Type.PICKUP:
+			loot.apply_command(cmd)
+		Command.Type.SET_FOG:
+			if not vision.allow_reveal:
+				_reject(cmd, "map reveal is not allowed in this match")
+			else:
+				vision.reveal_map = cmd.type_id == "reveal"
+				_event("fog_changed", {"player": cmd.player, "reveal": vision.reveal_map})
 		_:
 			if cmd.type == Command.Type.CAST and abilities.try_toggle(cmd):
 				return
@@ -757,8 +898,11 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 			q.order = Entity.Order.HOLD
 		Command.Type.ATTACK:
 			q.order = Entity.Order.ATTACK
-			if not can_attack(u, get_entity(cmd.target_id)):
+			var t := get_entity(cmd.target_id)
+			if not can_attack(u, t):
 				reason = "cannot attack that"
+			elif not vision.can_see(cmd.player, t):
+				reason = "target is not visible"
 		Command.Type.ENTER_TUNNEL:
 			q.order = Entity.Order.ENTER_TUNNEL
 			reason = _tunnel_error(u, get_entity(cmd.target_id))
@@ -822,7 +966,8 @@ func _start_order(u: Entity, q: Entity.QueuedOrder) -> bool:
 			u.target_id = b.id
 			u.mutation_id = q.mutation_id
 		Entity.Order.ATTACK:
-			if not can_attack(u, get_entity(q.target_id)):
+			var t := get_entity(q.target_id)
+			if not can_attack(u, t) or not vision.can_see(u.owner, t):
 				return false
 			u.order = Entity.Order.ATTACK
 			u.attack_target = q.target_id
@@ -848,6 +993,8 @@ func _gather_error(u: Entity, node: Entity) -> String:
 		return "target is not a resource node"
 	if not (data.units[u.type_id] as GameData.UnitDef).can_gather(node.resource_kind):
 		return "this unit cannot gather %s" % node.resource_kind
+	if rules.gather_amount(1) <= 0:
+		return "gathering is off in this mode"
 	return ""
 
 
@@ -939,10 +1086,11 @@ func _update_unit(u: Entity) -> void:
 	if u.attack_cooldown > 0:
 		u.attack_cooldown -= 1
 	# Stunned units (or rooted ones trying to walk) do nothing this tick.
-	if abilities.blocks_update(u):
+	# (Guards skip the calls when they cannot apply: stun and root are buffs.)
+	if u.ability_state != null and not u.ability_state.buffs.is_empty() and abilities.blocks_update(u):
 		return
 	# Mid-swing units finish (or lose) the attack before doing anything else.
-	if combat.update_windup(u):
+	if u.windup_timer > 0 and combat.update_windup(u):
 		return
 	match u.order:
 		Entity.Order.IDLE:
@@ -953,6 +1101,12 @@ func _update_unit(u: Entity) -> void:
 			var t := get_entity(u.attack_target)
 			if t == null or not can_attack(u, t):
 				_clear_order(u)
+			elif not vision.can_see(u.owner, t):
+				# Lost in the fog: attack-move to where it was last seen.
+				var last := t.position
+				_clear_order(u)
+				u.order = Entity.Order.ATTACK_MOVE
+				u.target_pos = last
 			else:
 				_fight(u, t)
 		Entity.Order.ATTACK_MOVE:
@@ -1019,15 +1173,9 @@ func _chase(u: Entity, t: Entity, gap: int) -> void:
 ## superset of what a full entity scan would accept; empty fast when no
 ## hostile owner is anywhere near.
 func target_candidates(u: Entity, r: int, out: Array) -> void:
+	if not _enemy_near(u, r):
+		return
 	var p := u.position
-	var o := u.owner + 1
-	if o < 0 or o >= _enemy_has.size() or not _enemy_has[o]:
-		return
-	var reach := r + _max_target_radius + INDEX_PAD
-	var lo := _enemy_lo[o]
-	var hi := _enemy_hi[o]
-	if p.x + reach < lo.x or p.x - reach > hi.x or p.y + reach < lo.y or p.y - reach > hi.y:
-		return
 	_ensure_target_index()
 	for q in range(-1, players.size()):
 		if q == u.owner:
@@ -1044,6 +1192,19 @@ func units_near(p: Vector2i, r: int, out: Array, owner: int = -999) -> void:
 	for q in range(-1, players.size()):
 		if owner == -999 or q == owner:
 			_target_idx.query(p, r + _max_unit_radius + INDEX_PAD, q + 2, out)
+
+
+## Is anything hostile to u (any other owner) within about `r` of it? One
+## bounding-box test per owner set, from the start of the tick.
+func _enemy_near(u: Entity, r: int) -> bool:
+	var o := u.owner + 1
+	if o < 0 or o >= _enemy_has.size() or not _enemy_has[o]:
+		return false
+	var reach := r + _max_target_radius + INDEX_PAD
+	var p := u.position
+	var lo := _enemy_lo[o]
+	var hi := _enemy_hi[o]
+	return not (p.x + reach < lo.x or p.x - reach > hi.x or p.y + reach < lo.y or p.y - reach > hi.y)
 
 
 func _finish_move(u: Entity) -> void:
@@ -2207,7 +2368,7 @@ func _update_gather(u: Entity) -> void:
 			u.timer -= 1
 			if u.timer > 0:
 				return
-			var amount := mini(def.gather_amount, node.resource_amount)
+			var amount := mini(rules.gather_amount(def.gather_amount), node.resource_amount)
 			node.resource_amount -= amount
 			if node.resource_amount <= 0:
 				node.alive = false
@@ -2358,6 +2519,12 @@ func can_attack(attacker: Entity, target: Entity) -> bool:
 
 ## Rules live in combat.gd; these keep the unit-update call sites short.
 func _engage(u: Entity) -> bool:
+	# Exact shortcut: with no current target and no hostile owner within
+	# reach, combat.engage can only return false without side effects. Idle
+	# armies call this every tick, so skip the call chain.
+	var ud: GameData.UnitDef = u.def if u.def != null and u.def.id == u.type_id else data.units[u.type_id]
+	if u.attack_target < 0 and not _enemy_near(u, ud.acquire_range):
+		return false
 	return combat.engage(u)
 
 
@@ -2417,33 +2584,18 @@ func _kill(t: Entity, killer_id: int) -> void:
 		if partner != null:
 			partner.linked_to = -1
 			partner.tunnel_id = -1
+	var killer := get_entity(killer_id)
+	var killer_owner := killer.owner if killer != null else -1
+	victory.on_died(t, killer_owner)
 	_event("died", {"id": t.id, "type_id": t.type_id, "kind": t.kind, "owner": t.owner,
-		"killer": killer_id, "pos": t.position})
+		"killer": killer_id, "killer_owner": killer_owner, "pos": t.position})
 
 
+## Mode waves spawn after the tick's fights (they act next tick), then the
+## rules' win conditions are checked (win_conditions.gd).
 func _check_victory() -> void:
-	if game_over:
-		return
-	var alive_players: Array[int] = []
-	for p in players.size():
-		if defeated.has(p):
-			continue
-		var has_building := false
-		for e in _entities:
-			if e.alive and e.kind == Entity.Kind.BUILDING and e.owner == p:
-				has_building = true
-				break
-		if has_building:
-			alive_players.append(p)
-		elif _ever_had_building(p):
-			defeated.append(p)
-			_event("player_defeated", {"player": p})
-	# A match only ends once someone has actually been knocked out, so worlds
-	# set up without buildings (tests, sandboxes) never end by themselves.
-	if not defeated.is_empty() and alive_players.size() <= 1:
-		game_over = true
-		winner = alive_players[0] if alive_players.size() == 1 else -1
-		_event("game_over", {"winner": winner})
+	waves.tick()
+	victory.check()
 
 
 func _ever_had_building(p: int) -> bool:

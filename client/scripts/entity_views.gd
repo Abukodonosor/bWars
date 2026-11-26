@@ -36,6 +36,11 @@ static var height_at: Callable = Callable()
 
 var world: World
 var local_player := 0
+## Fog of war (FogView.shows): entities it rejects are hidden, unpickable
+## and get no rings or bars. Unset = everything shows.
+var shows: Callable = Callable()
+## Ids hidden by fog this frame.
+var _fogged: Dictionary = {}
 
 ## Turn rate for the facing interpolation (rad/s) and how fast it eases in.
 ## SC2 units snap round quickly but never pop: a capped, eased turn.
@@ -102,6 +107,7 @@ func sync(alpha: float, selected: Array[int]) -> void:
 	_last_sync_usec = now
 	_live.clear()
 	_selected.clear()
+	_fogged.clear()
 	for id in selected:
 		_selected[id] = true
 	for key in _ring_used:
@@ -126,9 +132,17 @@ func sync(alpha: float, selected: Array[int]) -> void:
 		if e.is_unit():
 			units += 1
 			_turn(e, v, root, from, target, dt)
-		root.visible = not e.hidden
-		if _selected.has(e.id) and not e.hidden:
+			_sync_work(e, v)
+		var fogged: bool = shows.is_valid() and not e.hidden and not shows.call(e)
+		if fogged:
+			_fogged[e.id] = true
+		root.visible = not e.hidden and not fogged
+		if _selected.has(e.id) and root.visible:
 			_ring(v, root.position)
+		if e.id == hovered and root.visible:
+			_ring(v, root.position, hover_color)
+		elif not highlight_ids.is_empty() and root.visible and highlight_ids.has(e.id):
+			_ring(v, root.position, highlight_color)
 		if e.kind == Entity.Kind.RESOURCE:
 			_show_depletion(e, v)
 		elif e.kind == Entity.Kind.BUILDING:
@@ -223,7 +237,7 @@ func _draw_statues() -> void:
 	for key in _statue_used:
 		_statue_used[key] = 0
 	for rig in _statue_rigs:
-		if not is_instance_valid(rig) or rig.get("lod") != RenderSettings.Lod.STATUE:
+		if not is_instance_valid(rig) or rig.get("lod") != RenderSettings.Lod.STATUE or not rig.is_visible_in_tree():
 			continue
 		var mesh: ArrayMesh = rig.call("statue_for_team")
 		var mmi: MultiMeshInstance3D = _statues.get(mesh)
@@ -251,8 +265,17 @@ func _draw_statues() -> void:
 
 # --- selection rings (batched) ---
 
-func _ring(v: Dictionary, at: Vector3) -> void:
-	var color: Color = v["ring_color"]
+## Hovered entity (game.gd) and its highlight colour: drawn as one more
+## batched ring, green / red / creep-difficulty / resource colour.
+var hovered := -1
+var hover_color := Color.WHITE
+## Entities to ring as valid targets of the armed mode (e.g. mutation
+## buildings while picking where a worker should mutate).
+var highlight_ids: Array[int] = []
+var highlight_color := Color.WHITE
+
+
+func _ring(v: Dictionary, at: Vector3, color: Color = v["ring_color"]) -> void:
 	var mmi: MultiMeshInstance3D = _rings.get(color)
 	if mmi == null:
 		mmi = _make_ring_batch(color)
@@ -312,6 +335,30 @@ func _make_ring_batch(color: Color) -> MultiMeshInstance3D:
 	return mmi
 
 
+## Work gestures and cargo from the worker's sim state (only on change):
+## harvesting at a node -> gather_minerals / gather_food, standing in a
+## build slot at a site under construction -> build; carry -> set_cargo.
+func _sync_work(e: Entity, v: Dictionary) -> void:
+	var rig: Node3D = v.get("rig")
+	if rig == null or not rig.has_method("play_work"):
+		return
+	var kind := ""
+	if e.order == Entity.Order.GATHER and e.gather_phase == Entity.GatherPhase.HARVEST:
+		var node := world.get_entity(e.target_id)
+		kind = "gather_minerals" if node != null and node.resource_kind == "minerals" else "gather_food"
+	elif e.order == Entity.Order.BUILD and int(e.get("build_slot")) >= 0:
+		var site := world.get_entity(e.target_id)
+		if site != null and site.constructing:
+			kind = "build"
+	if v.get("work", "") != kind:
+		v["work"] = kind
+		rig.call("play_work", kind)
+	var cargo_key := "%s:%d" % [e.carry_resource, e.carry_amount]
+	if v.get("cargo", "") != cargo_key:
+		v["cargo"] = cargo_key
+		rig.call("set_cargo", e.carry_resource, e.carry_amount)
+
+
 ## Construction stage and damage state from the sim. Models without the
 ## stage API just rise out of the ground.
 func _sync_building(e: Entity, model: Node3D) -> void:
@@ -320,6 +367,11 @@ func _sync_building(e: Entity, model: Node3D) -> void:
 		model.scale = Vector3(1.0, 0.2 + 0.8 * p, 1.0)
 		return
 	model.call("set_construction", p)
+	if model.has_method("set_working"):
+		var busy: bool = not e.production.is_empty()
+		if not busy and world.has_method("mutations_in"):
+			busy = not world.mutations_in(e.id).is_empty()
+		model.call("set_working", busy)
 	var bd = world.data.buildings.get(e.type_id)
 	if bd != null and bd.hp > 0 and not e.constructing:
 		model.call("set_damage", 1.0 - clampf(float(e.hp) / bd.hp, 0.0, 1.0))
@@ -444,7 +496,7 @@ func _show_depletion(e: Entity, v: Dictionary) -> void:
 ## World-space point above the entity for health bars, or null if unknown.
 func bar_anchor(id: int) -> Variant:
 	var v: Dictionary = _views.get(id, {})
-	if v.is_empty():
+	if v.is_empty() or _fogged.has(id):
 		return null
 	return (v["root"] as Node3D).position + Vector3(0, v["height"] + 0.35, 0)
 
@@ -454,9 +506,15 @@ func model_of(id: int) -> Node3D:
 	return v.get("model") if not v.is_empty() else null
 
 
+## Null for entities hidden by fog, so picking and overlays skip them.
 func interpolated_position(id: int) -> Variant:
 	var v: Dictionary = _views.get(id, {})
-	return (v["root"] as Node3D).position if not v.is_empty() else null
+	return (v["root"] as Node3D).position if not v.is_empty() and not _fogged.has(id) else null
+
+
+## Hidden by fog of war this frame.
+func is_fogged(id: int) -> bool:
+	return _fogged.has(id)
 
 
 func _create(e: Entity) -> Dictionary:

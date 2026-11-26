@@ -59,6 +59,6 @@
     }
   },
   "sleeps_at": "night",
-  "description": "A worker turned archer: it flicks plant thorns from its mandibles in quick straight shots, fast enough to track flyers (double damage against air).",
-  "tooltip": "Good against air, light units and Bursters; bad against armored units and splash."
+  "description": "Thorn Archer: a worker that flicks plant thorns from its mandibles in quick straight shots.",
+  "tooltip": "Rapid fire: {damage} pierce every {cooldown}s at range {range}, {attack.bonus_vs.air}% against air. Good against air, light units and Bursters. Weak against armored units, splash and Balloon Bombers. Mutate a Worker Ant in the Evolution Spire."
 }

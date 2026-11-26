@@ -18,9 +18,11 @@
       "dps": 6,
       "duration": 4,
       "affects": "enemy",
-      "stacks": false
+      "stacks": false,
+      "description": "Burning: this unit is on fire and takes {dps} damage a second.",
+      "tooltip": "Wait it out; healing helps."
     }
   ],
-  "description": "Passive (Red Ants). The Burster's gaster is full of burning venom: when it dies, enemies close by catch fire.",
-  "tooltip": "Burns everyone around it for {dps} damage a second."
+  "description": "Ember Burst: Red Ant Bursters are full of burning venom that sets everything near them alight when they die.",
+  "tooltip": "Passive. Deals {damage} and burns {dps} a second for {duration}s to enemies within {radius}."
 }

@@ -1,0 +1,18 @@
+{
+  "id": "loot_worker",
+  "description": "Workers drop a scrap now and then.",
+  "for": [
+    "tag:worker"
+  ],
+  "priority": 5,
+  "drops": [
+    {
+      "pickup": "loot_meat_scrap",
+      "chance": 20
+    },
+    {
+      "pickup": "loot_crystal_shard",
+      "chance": 5
+    }
+  ]
+}

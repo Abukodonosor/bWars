@@ -14,6 +14,6 @@
       "affects": "enemy"
     }
   ],
-  "description": "Passive. When the Burster dies, by its own blast or shot down, its gaster bursts and hurts enemies close by.",
-  "tooltip": "Shooting it down near your own units still hurts them."
+  "description": "Death Burst: the swollen gaster bursts when the Burster dies, by its own blast or shot down.",
+  "tooltip": "Passive. Deals {damage} to enemies within {radius}. Do not shoot it down next to your own line."
 }

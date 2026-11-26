@@ -11,5 +11,7 @@
   "time": 26,
   "requires": [
     "spider_brood_throne"
-  ]
+  ],
+  "description": "Spiderling to Orb Weaver: the Spiderling is reshaped inside the Matriarch Shrine.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Matriarch Shrine. The Spiderling is gone for good. Requires the Brood Throne. Select it and right-click the building, or press T and pick it."
 }

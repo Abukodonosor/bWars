@@ -250,3 +250,75 @@ func test_every_species_has_both_healer_kinds() -> void:
 			for ab: String in u.abilities:
 				kinds["area" if data.abilities[ab].radius > 0 else "single"] = true
 		check(kinds.has("single") and kinds.has("area"), "%s %s has single and area healers (%s)" % [sp[0], sp[1], kinds.keys()])
+
+
+## Total healing one cast plans (instant + over time), in whole HP.
+func _cast_total(a) -> int:
+	var total := 0
+	for f in a.effects:
+		if f.type == "heal":
+			total += f.amount
+		elif f.type == "hot":
+			total += f.dps_milli_per_tick * f.duration_ticks / 1000
+	return total
+
+
+## [burst, sustained] in milli-HP per tick: on cooldown, and mana/energy bound.
+func _hps(a, u) -> Array[int]:
+	var total := _cast_total(a) * 1000
+	return [total / maxi(a.cooldown_ticks, 1), total * u.mana_regen_milli / maxi(a.mana * 1000, 1)]
+
+
+## The worker-heal pattern (docs/HEALING.md), checked for every faction in
+## data so new packs (centipedes) inherit the rule: the worker heals with
+## energy and autocast, can repair, and heals 40-60% of what its faction's
+## single-target healer does, on cooldown and on mana.
+func test_every_worker_heals_weaker_than_its_healer() -> void:
+	var DL = load("res://sim/data_loader.gd")
+	var data = DL.load_dir(DL.default_data_dir())
+	for f in data.factions.values():
+		var worker = data.units[f.worker]
+		var heal = null
+		for ab: String in worker.abilities:
+			var a = data.abilities[ab]
+			if a.effects.any(func(e) -> bool: return e.type == "heal" or e.type == "hot"):
+				heal = a
+		check(heal != null, "%s workers can heal" % f.id)
+		if heal == null:
+			continue
+		check(worker.energy and worker.mana > 0, "%s worker heal runs on energy" % f.id)
+		check(heal.autocast and heal.needs_unit() and heal.target_filter.has("structure"),
+			"%s worker heal: single target, autocast, can repair" % f.id)
+		var nurse = null
+		for u in data.units.values():
+			if u.faction == f.id and u.has_tag("healer"):
+				for ab: String in u.abilities:
+					if data.abilities[ab].needs_unit():
+						nurse = [u, data.abilities[ab]]
+		check(nurse != null, "%s has a single-target healer to compare with" % f.id)
+		if nurse == null:
+			continue
+		var w_hps := _hps(heal, worker)
+		var n_hps := _hps(nurse[1], nurse[0])
+		for i in 2:
+			var pct: int = w_hps[i] * 100 / maxi(n_hps[i], 1)
+			check(pct >= 40 and pct <= 60, "%s worker %s HPS is %d%% of %s (want 40-60%%)" % [
+				f.id, ["burst", "sustained"][i], pct, nurse[0].id])
+
+
+func test_spiderlings_patch_idle_not_while_gathering() -> void:
+	var DL = load("res://sim/data_loader.gd")
+	var w := World.new(DL.load_dir(DL.default_data_dir()), 1, 2)
+	w.spawn_building("spider_nest", 0, H.at(-8, 0))
+	var node := w.spawn_resource("food", 500, H.at(6, 0))
+	var gatherer := w.spawn_unit("spider_spiderling", 0, H.at(0, 3))
+	var fighter := w.spawn_unit("spider_weaver", 0, H.at(1, 2))
+	fighter.hp = 60
+	w.issue(Command.gather(0, 0, _ids(gatherer), node.id))
+	w.run(40)
+	check(H.events_of(w, "heal_spit").is_empty() and fighter.hp == 60, "a gathering spiderling keeps gathering")
+	var idle := w.spawn_unit("spider_spiderling", 0, H.at(2, 2))
+	var ev := H.step_until(w, "heal_spit", 10)
+	check_eq([ev.get("source"), ev.get("target")], [idle.id, fighter.id], "an idle spiderling silk-patches the fighter")
+	w.run(160)
+	check(fighter.hp >= 95, "40 HP over 8 s (%d)" % fighter.hp)

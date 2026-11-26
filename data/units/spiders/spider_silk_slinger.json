@@ -65,6 +65,6 @@
     }
   },
   "sleeps_at": "day",
-  "description": "The silk-sling catapult: it slings a silk-wrapped stone in a high arc onto a spot on the ground. Devastating where it lands, and everything near the impact is gummed up and slowed; slow to reload, blind to flyers, helpless up close.",
-  "tooltip": "Good against buildings, towers and slow or holding clumps; bad against fast flankers, air and anything that moves off the spot. Needs an escort."
+  "description": "Silk Slinger: the silk-sling catapult, flinging silk-wrapped stones in a high arc from a taut sling.",
+  "tooltip": "Ballistic shell: {damage} chitin in a {splash} splash, range {range}, no shots inside {attack.min_range}; slows where it lands, extra damage to buildings. Misses movers, never hits air. Weak against fast flankers and air. Mutate a Spiderling in the Brood Throne."
 }

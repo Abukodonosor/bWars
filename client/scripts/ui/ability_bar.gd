@@ -12,6 +12,7 @@ const World = preload("res://sim/world.gd")
 const Entity = preload("res://sim/entity.gd")
 const GameData = preload("res://sim/game_data.gd")
 const AbilityOrders = preload("res://scripts/ability_orders.gd")
+const IconLibrary = preload("res://scripts/ui/icon_library.gd")
 
 signal cast_pressed(ability_id: String)
 signal learn_pressed(ability_id: String)
@@ -92,6 +93,11 @@ class AbilitySlot extends Button:
 		draw_polyline(pts + PackedVector2Array([pts[0]]), Color(0, 0, 0, 0.6), 1.5, true)
 		draw_string(font, c + Vector2(-18, 6), glyph, HORIZONTAL_ALIGNMENT_CENTER, 36, 15,
 			Color(0.08, 0.05, 0.02) if learned else DIM)
+		# Generated icon art covers the gem when the set has this ability (icon_library.gd).
+		if IconLibrary.has_icon(ability_id):
+			var side := minf(size.x, size.y) - 4.0
+			draw_texture_rect(IconLibrary.icon_sized(ability_id, "abilities", "normal" if learned else "disabled",
+				int(side)), Rect2((size - Vector2(side, side)) / 2.0, Vector2(side, side)), false)
 		if passive:
 			draw_arc(c, 23.0, 0, TAU, 32, Color(INK, 0.35), 1.0, true)
 		# Cooldown sweep: a dark wedge shrinking clockwise from 12 o'clock.
@@ -199,27 +205,34 @@ func _ready() -> void:
 	visible = false
 
 
-## Docked into the centre info panel (the HUD's "spell book" row): one row
-## of all slots, a little smaller, no own title (the panel above shows the
-## name and level) and no frame of its own. The skill-point badge stays.
-func dock(slot_size := Vector2(52, 52)) -> void:
+## Docked into the centre info panel beside the stats (WC3/SC2 style):
+## a compact grid (`columns` wide), no own title (the panel shows name and
+## level) and no frame; each "+" learn button becomes a badge on its slot's
+## corner so learning costs no extra row. The skill-point line stays.
+func dock(columns := 4, slot_size := Vector2(46, 46)) -> void:
 	_docked = true
 	theme_type_variation = &""
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	_grid.columns = MAX_SLOTS
+	_grid.columns = columns
 	_title.visible = false
 	_points.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_points.add_theme_font_size_override("font_size", 12)
 	var plus_style := StyleBoxFlat.new()
-	plus_style.bg_color = Color(0.45, 0.3, 0.0, 0.85)
-	plus_style.set_corner_radius_all(3)
+	plus_style.bg_color = Color(0.55, 0.38, 0.0, 0.95)
+	plus_style.set_corner_radius_all(9)
+	plus_style.set_content_margin_all(0)
 	for i in MAX_SLOTS:
 		_slots[i].custom_minimum_size = slot_size
-		# Theme buttons are 30 px tall; a slim flat "+" keeps the row short.
 		var plus := _learn[i]
-		plus.custom_minimum_size = Vector2(slot_size.x, 16)
+		plus.reparent(_slots[i], false)
+		plus.custom_minimum_size = Vector2(18, 18)
 		for st in ["normal", "hover", "pressed", "disabled"]:
 			plus.add_theme_stylebox_override(st, plus_style)
-		plus.add_theme_font_size_override("font_size", 12)
+		plus.add_theme_font_size_override("font_size", 13)
+		# Size after the styles: the theme's padding would otherwise have
+		# grown it already.
+		plus.size = Vector2(18, 18)
+		plus.position = Vector2(slot_size.x - 19, 1)
 
 
 ## True when the bar owns the Q W E R T keys (a caster is in the active subgroup).

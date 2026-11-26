@@ -106,6 +106,33 @@ static func smoke(at: Vector3, strength := 1.0) -> Node3D:
 	return b
 
 
+## Small particles of a worker's job: "chips" (crystal shards), "juice"
+## (food drops), "dust" (packed soil), "silk" (spider threads), "resin".
+## Null for unknown kinds. Scaled by the quality preset's particle budget.
+static func work(kind: String, at: Vector3) -> Node3D:
+	var spec := {
+		"chips": [Color(0.4, 0.8, 1.0), 1.2, "shard", 5, 2.2, 0.025],
+		"juice": [Color(0.75, 0.2, 0.25), 0.2, "sphere", 4, 1.4, 0.022],
+		"dust": [Color(0.45, 0.35, 0.25), 0.0, "sphere", 6, 1.0, 0.04],
+		"silk": [Color(0.92, 0.92, 0.95), 0.4, "shard", 4, 0.8, 0.015],
+		"resin": [Color(1.0, 0.65, 0.2), 0.8, "sphere", 3, 1.2, 0.03],
+	}
+	if not spec.has(kind):
+		return null
+	var k: Array = spec[kind]
+	var b := new()
+	var n := RenderSettings.particles(int(k[3]))
+	b._setup(at, n, _material("work_" + kind, k[0], k[1]), _shape(k[2]), 0.5, 6.0 if kind != "silk" else 1.5, 1.5)
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for i in n:
+		var d := Vector3(rng.randf_range(-1, 1), rng.randf_range(0.4, 1.3), rng.randf_range(-1, 1)).normalized()
+		b._vel[i] = d * rng.randf_range(0.6, 1.0) * float(k[4])
+		b._size[i] = float(k[5]) * rng.randf_range(0.7, 1.3)
+		b._life[i] = rng.randf_range(0.25, 0.5)
+	return b
+
+
 func _setup(at: Vector3, n: int, mat: Material, mesh: Mesh, life: float, gravity: float, drag: float) -> void:
 	name = "Burst"
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

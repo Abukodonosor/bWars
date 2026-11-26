@@ -60,6 +60,6 @@
   "sleeps_at": "night",
   "mana": 100,
   "mana_regen": 0.6,
-  "description": "Carries resin and acid sacs and pours them on the ground: Sticky Resin slows everything that wades through it, Acid Pool burns it. Each pour uses a charge (mana) that refills slowly.",
-  "tooltip": "Pour resin in front of a melee rush or on a choke; enemies who chase through it are slowed and burned."
+  "description": "Resin Layer: an ant hauling sacs of tree resin and formic acid that it pours on the ground in sticky or burning pools.",
+  "tooltip": "Pours Sticky Resin (slows) and Acid Pool (burns); each pour spends mana that refills slowly. Good against chasers, melee rushes and chokes. Weak against ranged units that never walk in, and air. Mutate a Worker Ant in the Evolution Spire."
 }

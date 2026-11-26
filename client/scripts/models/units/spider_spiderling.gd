@@ -5,7 +5,7 @@ extends RefCounted
 
 const Anatomy := preload("res://scripts/models/spider_anatomy.gd")
 
-const SPEC := {"kind": "spider", "key": "spider_spiderling", "scale": 1.0, "tier": 1}
+const SPEC := {"kind": "spider", "key": "spider_spiderling", "attack_anim": "spiderling_fang", "scale": 1.0, "tier": 1}
 
 
 static func build(spec: Dictionary, team: Color) -> Node3D:

@@ -5,7 +5,7 @@ extends RefCounted
 
 const Anatomy := preload("res://scripts/models/flyer_builder.gd")
 
-const SPEC := {"kind": "bee", "key": "bee_worker", "scale": 1.0, "air": true}
+const SPEC := {"kind": "bee", "key": "bee_worker", "attack_anim": "bee_sting", "scale": 1.0, "air": true}
 
 
 static func build(spec: Dictionary, team: Color) -> Node3D:

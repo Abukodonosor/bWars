@@ -13,6 +13,6 @@
       "affects": "self"
     }
   ],
-  "description": "Passive. The Burster's bite is the blast: it splashes acid around the target and the Burster dies.",
-  "tooltip": "Explodes on contact for {damage} acid damage in a small area."
+  "description": "Detonate: the Burster's bite is the blast; it splashes acid around the target and the Burster dies.",
+  "tooltip": "Passive. It is spent on the first hit, on a unit or a building."
 }

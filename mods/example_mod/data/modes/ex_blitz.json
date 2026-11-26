@@ -1,0 +1,41 @@
+{
+  "id": "ex_blitz",
+  "name": "Blitz",
+  "order": 5,
+  "icon": "lightning",
+  "description": "Example mod mode: Combat Sim turned up. Workers gather twice as fast, raids come brutal, and the round ends after 20 minutes.",
+  "tooltip": "Combat Sim with double gathering and brutal raids.",
+  "rules": {
+    "economy": {
+      "gather_rate_percent": 200,
+      "start_resources": {
+        "food": 150,
+        "minerals": 100
+      },
+      "start_workers": 4
+    },
+    "raids": {
+      "pressure": "brutal"
+    },
+    "evolution": {
+      "xp_gating": true
+    },
+    "game_speed": "faster",
+    "heroes": {
+      "start_with_hero": true
+    },
+    "army": {
+      "budget": 400
+    },
+    "win_conditions": [
+      {
+        "kind": "destroy_all_buildings"
+      },
+      {
+        "kind": "kill_units",
+        "count": 150
+      }
+    ],
+    "time_limit_minutes": 20
+  }
+}

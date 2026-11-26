@@ -51,6 +51,7 @@ class UnitDef:
 	## One of ARMOR_TYPES.
 	var armor_type: String = "medium"
 	## Fixed-point distance at which idle / attack-moving units notice enemies.
+	## Also the unit's vision radius for fog of war (data "sight").
 	var acquire_range: int = 0
 	## Day/night bias: {"day": {stat: pct}, "night": {stat: pct}} with stats
 	## damage, armor, speed, regen (percent deltas). Empty = no bias.
@@ -60,6 +61,9 @@ class UnitDef:
 	var vision_night: int = -1
 	## Neutral creeps: "day" / "night" phase they sleep through, or "".
 	var sleeps_at: String = ""
+	## Fixed-point radius in which it detects stealthed and burrowed enemies
+	## (data "detection"; 0 = not a detector).
+	var detection: int = 0
 	## Layers the attack can hit ("ground", "air"); data default is ground only.
 	var attack_targets: Array[String] = ["ground"]
 	## True for flying units ("movement": "air").
@@ -148,6 +152,10 @@ class BuildingDef:
 	## Tunnel entrance settings, or travel_ticks 0 when not a tunnel.
 	var tunnel_travel_ticks: int = 0
 	var tunnel_capacity: int = 0
+	## Fog of war: vision radius and detection radius, fixed-point (data
+	## "sight" and "detection"; towers also see as far as they shoot).
+	var sight: int = 0
+	var detection: int = 0
 
 	func is_tunnel() -> bool:
 		return tunnel_travel_ticks > 0
@@ -455,6 +463,8 @@ var mutations: Dictionary = {}   # id -> MutationDef
 var factions: Dictionary = {}    # id -> FactionDef
 var abilities: Dictionary = {}   # id -> AbilityDef
 var heroes: Dictionary = {}      # id -> HeroDef (each also in units)
+var pickups: Dictionary = {}     # id -> LootDefs.PickupDef (sim/loot_defs.gd)
+var loot_tables: Dictionary = {} # id -> LootDefs.LootTableDef
 var healing := HealingRules.new()
 ## Content id -> Array of species ids whose "add" list holds it. Anything in
 ## here is excluded from the base faction (schema rule).

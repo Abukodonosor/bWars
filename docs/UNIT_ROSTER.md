@@ -154,7 +154,7 @@ Summoned ground effects (no cost or supply, `invulnerable`, `ground_effect`, tim
 <!-- roster:spiders:start -->
 | id | role | tier | building | source | cost | supply | time | hp | armor | attack | range | speed | abilities | good against | bad against |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| spider_spiderling | worker | 1 | spider_nest | - | 60/0 | 1 | 13 | 75 | 0 (light) | melee bite 6/1.1 | 0.9 | 2.85 | - | - | everything |
+| spider_spiderling | worker | 1 | spider_nest | - | 60/0 | 1 | 13 | 75 | 0 (light) | melee bite 6/1.1 | 0.9 | 2.85 | spider_silk_patch | - | everything |
 | spider_trapdoor | ambusher | 1 | spider_ambush_burrow | spider_spiderling | 110/70 | 2 | 24 | 255 | 2 (medium) | melee bite 24/1.3, x1.25 vs ranged | 0.9 | 3.15 | spider_burrow | ranged backlines, chasers | armored, detection, splash |
 | spider_weaver | ranged, slow | 1 | spider_silk_loom | spider_spiderling | 100/50 | 2 | 22 | 165 | 1 (light) | ranged pierce 15/1.35 | 5 | 2.95 | spider_web_shot | melee (kites with the slow), air | armored, divers |
 | spider_widow | ranged poison | 2 | spider_venom_den | spider_spiderling | 140/140 | 3 | 32 | 280 | 1 (medium) | ranged poison 31/1.45 | 4 | 3 | spider_neurotoxin | light swarms, workers | armored, buildings |

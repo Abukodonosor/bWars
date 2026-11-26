@@ -11,5 +11,7 @@
   "time": 22,
   "requires": [
     "spider_brood_throne"
-  ]
+  ],
+  "description": "Needle Spinner to Needle Storm: the Needle Spinner is reshaped inside the Silk Loom.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Silk Loom. The Needle Spinner is gone for good. Requires the Brood Throne. Select it and right-click the building, or press T and pick it."
 }

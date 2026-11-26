@@ -1,5 +1,6 @@
-## Start screen: Skirmish vs AI setup (map, side for each player, sandbox,
-## AI on/off), the map editor, and Quit. Start hands the choices to the match
+## Start screen: first the game mode picker (ui/mode_select.gd, with Mods
+## from ui/mods_screen.gd), then Skirmish setup (map, side for each player,
+## sandbox, AI on/off) filtered by the mode, the map editor, and Quit. Start hands the choices to the match
 ## scene as launch flags (game.gd documents them), so a menu start and a
 ## command-line or editor "Play from here" start run the exact same code.
 ##
@@ -11,12 +12,26 @@ const GAME_SCENE := "res://scenes/main.tscn"
 const EDITOR_SCENE := "res://editor/editor_main.tscn"
 const GameScript = preload("res://scripts/game.gd")
 const Settings = preload("res://scripts/settings.gd")
+const FogSettings = preload("res://scripts/fog/fog_settings.gd")
+const Mods = preload("res://sim/mods.gd")
+const Rules = preload("res://sim/rules.gd")
+const ModeSelect = preload("res://scripts/ui/mode_select.gd")
+const ModsScreen = preload("res://scripts/ui/mods_screen.gd")
 
 ## Sides offered for each player: [label, --you/--ai value]. Species are
 ## read from data/factions/species so new ones show up without code.
 var sides: Array = []
 ## [label, absolute path] per map in maps/*.json.
 var maps: Array = []
+## Modes of the active mods, and the sides / maps the picked mode allows.
+var modes: Array = []
+var shown_sides: Array = []
+var shown_maps: Array = []
+var mode_id := ""
+var mode_overrides := {}
+var mode_select: Control
+var skirmish_root: Control
+var mode_label: Label
 
 var map_pick: OptionButton
 var you_pick: OptionButton
@@ -30,6 +45,9 @@ var edge_check: CheckBox
 var edge_speed_slider: HSlider
 var edge_speed_label: Label
 var confine_check: CheckBox
+## Match setting "Fog of war": Normal / Explored only / Off (FogSettings.MODES).
+var fog_pick: OptionButton
+var fog_settings: RefCounted
 
 
 func _ready() -> void:
@@ -49,42 +67,49 @@ func _repo_dir(sub: String) -> String:
 	return ProjectSettings.globalize_path("res://").path_join("..").path_join(sub).simplify_path()
 
 
+## Maps, sides and modes come from the active mods (base = data/ and maps/).
 func _load_choices() -> void:
-	var dir := _repo_dir("maps")
-	var files := DirAccess.get_files_at(dir) if DirAccess.dir_exists_absolute(dir) else PackedStringArray()
-	files.sort()
-	for f in files:
-		if f.get_extension() != "json":
+	maps.clear()
+	sides.clear()
+	var active := Mods.load_active(ModsScreen.load_enabled())
+	for e: String in active["errors"]:
+		push_warning("mods: %s" % e)
+	modes = active["modes"]
+	var map_files: Array = active["maps"]
+	if map_files.is_empty():
+		var dir := _repo_dir("maps")
+		if DirAccess.dir_exists_absolute(dir):
+			for f in DirAccess.get_files_at(dir):
+				map_files.append(dir.path_join(f))
+	map_files.sort_custom(func(a: String, b: String) -> bool: return a.get_file() < b.get_file())
+	for path: String in map_files:
+		if path.get_extension() != "json":
 			continue
-		var path := dir.path_join(f)
 		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if j is Dictionary:
-			maps.append({"label": str(j.get("name", f.get_basename())), "path": path,
+			maps.append({"label": str(j.get("name", path.get_file().get_basename())), "path": path,
+				"id": str(j.get("id", path.get_file().get_basename())), "players": int(j.get("players", 2)),
 				"info": "%s\n%d players, %dx%d" % [str(j.get("description", "")), int(j.get("players", 2)),
 					int(j.get("width", 0)), int(j.get("height", 0))]})
-	var factions_dir := _repo_dir("data/factions")
 	var faction_names := {}
-	for f in DirAccess.get_files_at(factions_dir):
-		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(factions_dir.path_join(f)))
-		if j is Dictionary and j.has("id"):
-			faction_names[str(j["id"])] = str(j.get("name", j["id"]))
-	var species_dir := factions_dir.path_join("species")
-	var species_files := DirAccess.get_files_at(species_dir) if DirAccess.dir_exists_absolute(species_dir) \
-		else PackedStringArray()
-	species_files.sort()
+	var species_defs: Array = []
+	for e: Dictionary in active["merged"]["entries"]:
+		if e["folder"] == "factions" and e["data"] is Dictionary:
+			faction_names[str(e["id"])] = str(e["data"].get("name", e["id"]))
+		elif e["folder"] == "species" and e["data"] is Dictionary:
+			species_defs.append(e["data"])
+	species_defs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a["id"]) < str(b["id"]))
 	var factions_with_species := {}
-	for f in species_files:
-		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(species_dir.path_join(f)))
-		if j is Dictionary and j.has("id"):
-			sides.append({"label": str(j.get("name", j["id"])), "value": str(j["id"]),
-				"info": str(j.get("description", ""))})
-			factions_with_species[str(j.get("faction", ""))] = true
+	for j: Dictionary in species_defs:
+		sides.append({"label": str(j.get("name", j["id"])), "value": str(j["id"]),
+			"info": str(j.get("description", "")), "faction": str(j.get("faction", "")), "species": true})
+		factions_with_species[str(j.get("faction", ""))] = true
 	var ids := faction_names.keys()
 	ids.sort()
 	for id: String in ids:
 		# Plain faction too, for factions without species and as a neutral pick.
 		sides.append({"label": faction_names[id] + (" (base)" if factions_with_species.has(id) else ""),
-			"value": id, "info": ""})
+			"value": id, "info": "", "faction": id, "species": false})
 
 
 func _build() -> void:
@@ -97,6 +122,7 @@ func _build() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
+	skirmish_root = center
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
 	center.add_child(col)
@@ -131,6 +157,19 @@ func _build() -> void:
 	heading.text = "Skirmish vs AI"
 	heading.add_theme_font_size_override("font_size", 24)
 	form.add_child(heading)
+	var mode_row := HBoxContainer.new()
+	mode_row.add_theme_constant_override("separation", 12)
+	form.add_child(mode_row)
+	mode_label = Label.new()
+	mode_label.name = "ModeLabel"
+	mode_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mode_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mode_row.add_child(mode_label)
+	var change := Button.new()
+	change.name = "ChangeMode"
+	change.text = "  Change mode  "
+	change.pressed.connect(show_mode_select)
+	mode_row.add_child(change)
 
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -138,15 +177,9 @@ func _build() -> void:
 	grid.add_theme_constant_override("v_separation", 10)
 	form.add_child(grid)
 	map_pick = _row(grid, "Map")
-	for m in maps:
-		map_pick.add_item(m["label"])
 	you_pick = _row(grid, "You")
 	ai_pick = _row(grid, "AI opponent")
-	for s in sides:
-		you_pick.add_item(s["label"])
-		ai_pick.add_item(s["label"])
-	you_pick.select(_side_index("red_ants", 0))
-	ai_pick.select(_side_index("spiders", mini(1, sides.size() - 1)))
+	_fill_pickers()
 	map_info = Label.new()
 	map_info.theme_type_variation = &"MutedLabel"
 	map_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -162,6 +195,7 @@ func _build() -> void:
 	ai_check.text = "AI opponent plays (off = practice against a passive base)"
 	ai_check.button_pressed = true
 	form.add_child(ai_check)
+	_build_fog_pick(form)
 
 	_build_options(form)
 
@@ -180,14 +214,107 @@ func _build() -> void:
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help.text = ("Left-click / drag: select    Right-click: move, gather, attack, enter building    Shift: queue\n" +
 		"M move   S stop   H hold   A attack   G gather   B build   U mutate\n" +
-		"Scroll: screen edge, arrows, middle-drag, or WASD when no units are selected\n" +
-		"Ctrl+1-9 set group, 1-9 recall    F1-F3 heroes    F12 help and glossary    Shift+Esc: back to this menu")
+		"Scroll: screen edge, arrow keys, middle-drag, minimap (letters are hotkeys, never camera)\n" +
+		"Ctrl+1-9 set group, 1-9 recall    F1-F3 heroes    F7 fog of war on/off    F12 help and glossary    Shift+Esc: back to this menu")
 	col.add_child(help)
 	if maps.is_empty():
 		map_info.text = "No maps found in %s" % _repo_dir("maps")
 	else:
 		_update_info()
 	start_button.grab_focus.call_deferred()
+	show_mode_select()
+
+
+# --- Mode step (ui/mode_select.gd) ---
+
+## The picker comes first; Next shows the skirmish form for that mode.
+func show_mode_select() -> void:
+	skirmish_root.visible = false
+	if mode_select != null:
+		mode_select.queue_free()
+	mode_select = ModeSelect.new()
+	mode_select.name = "ModeSelect"
+	add_child(mode_select)
+	mode_select.setup(modes)
+	mode_select.chosen.connect(_on_mode_chosen)
+	mode_select.mods_requested.connect(_show_mods)
+	mode_select.add_footer_button("Demo base", func() -> void:
+		GameScript.launch_args = PackedStringArray(["--demo"])
+		get_tree().change_scene_to_file(GAME_SCENE), "The built-in demo base, no map")
+	mode_select.add_footer_button("Map editor", func() -> void: get_tree().change_scene_to_file(EDITOR_SCENE))
+	mode_select.add_footer_button("Quit", func() -> void: get_tree().quit())
+
+
+func _on_mode_chosen(id: String, custom: Dictionary) -> void:
+	mode_id = id
+	mode_overrides = custom
+	mode_select.queue_free()
+	mode_select = null
+	_fill_pickers()
+	var m := ModeSelect.find_mode(modes, id)
+	var t := ModeSelect.card_text(m, custom)
+	mode_label.text = "Mode: %s%s. Win: %s" % [t["title"], " (customized)" if t["customized"] else "",
+		"; or ".join(t["win"])]
+	sandbox_check.button_pressed = Rules.from_mode(m, custom).sandbox
+	skirmish_root.visible = true
+	_update_info()
+	start_button.disabled = shown_maps.is_empty()
+	start_button.grab_focus.call_deferred()
+
+
+func _show_mods() -> void:
+	var screen := ModsScreen.new()
+	screen.name = "ModsScreen"
+	add_child(screen)
+	screen.setup()
+	screen.closed.connect(func(changed: bool) -> void:
+		if changed:
+			_load_choices()
+			show_mode_select())
+
+
+## Fills the map and side pickers with what the current mode allows.
+func _fill_pickers() -> void:
+	var m := ModeSelect.find_mode(modes, mode_id)
+	var rules = Rules.from_mode(m, mode_overrides) if not m.is_empty() else Rules.new()
+	shown_maps = ModeSelect.filter_maps(maps, rules)
+	shown_sides = ModeSelect.filter_sides(sides, rules)
+	map_pick.clear()
+	for mp in shown_maps:
+		map_pick.add_item(mp["label"])
+	you_pick.clear()
+	ai_pick.clear()
+	for sd in shown_sides:
+		you_pick.add_item(sd["label"])
+		ai_pick.add_item(sd["label"])
+	you_pick.select(_side_index("red_ants", 0))
+	ai_pick.select(_side_index("spiders", mini(1, shown_sides.size() - 1)))
+	ai_pick.disabled = not rules.ai_enabled and not rules.waves_enabled
+
+
+## Fog of war match setting, remembered in user://settings.cfg [fog].
+## In the match, F7 or the minimap's eye toggles the map reveal (vs AI and
+## sandbox).
+func _build_fog_pick(form: VBoxContainer) -> void:
+	fog_settings = FogSettings.load_fog()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	form.add_child(row)
+	var l := Label.new()
+	l.text = "Fog of war"
+	row.add_child(l)
+	fog_pick = OptionButton.new()
+	fog_pick.name = "FogPick"
+	for label in FogSettings.MODE_LABELS:
+		fog_pick.add_item(label)
+	fog_pick.selected = maxi(FogSettings.MODES.find(fog_settings.mode), 0)
+	fog_pick.tooltip_text = ("Normal: black until explored, grey once seen.\n" +
+		"Explored only: the whole map starts explored (no black), units still need sight.\n" +
+		"Off: no fog.\nIn the match, %s or the eye on the minimap toggles it." % FogSettings.TOGGLE_KEY_NAME)
+	fog_pick.item_selected.connect(func(i: int) -> void:
+		fog_settings.mode = FogSettings.MODES[i]
+		fog_settings.save())
+	row.add_child(fog_pick)
 
 
 ## Camera options, saved to user://settings.cfg on every change.
@@ -270,37 +397,42 @@ func _button(parent: Control, text: String, on_press: Callable) -> Button:
 
 
 func _side_index(value: String, fallback: int) -> int:
-	for i in sides.size():
-		if sides[i]["value"] == value:
+	for i in shown_sides.size():
+		if shown_sides[i]["value"] == value:
 			return i
 	return fallback
 
 
 func _update_info() -> void:
-	var text: String = maps[map_pick.selected]["info"] if map_pick.selected >= 0 else ""
-	var side_info: String = sides[you_pick.selected]["info"] if you_pick.selected >= 0 else ""
+	var text: String = shown_maps[map_pick.selected]["info"] if map_pick.selected >= 0 else ""
+	var side_info: String = shown_sides[you_pick.selected]["info"] if you_pick.selected >= 0 else ""
 	map_info.text = text + ("\n\nYou: " + side_info if not side_info.is_empty() else "")
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
+	if event is InputEventKey and event.pressed and not event.echo and skirmish_root.visible:
 		if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
 			start_match()
 
 
 ## The flags a Start with the current choices passes to the match.
 func match_args() -> PackedStringArray:
-	var out := PackedStringArray(["--map=%s" % maps[map_pick.selected]["path"],
-		"--you=%s" % sides[you_pick.selected]["value"], "--ai=%s" % sides[ai_pick.selected]["value"]])
+	var out := PackedStringArray(["--map=%s" % shown_maps[map_pick.selected]["path"],
+		"--you=%s" % shown_sides[you_pick.selected]["value"], "--ai=%s" % shown_sides[ai_pick.selected]["value"]])
+	var m := ModeSelect.find_mode(modes, mode_id)
+	if not m.is_empty():
+		out.append_array(ModeSelect.match_flags(m, mode_overrides))
 	if sandbox_check.button_pressed:
 		out.append("--sandbox")
 	if not ai_check.button_pressed:
 		out.append("--no-ai")
+	if fog_pick != null:
+		out.append("--fog=%s" % FogSettings.MODES[maxi(fog_pick.selected, 0)])
 	return out
 
 
 func start_match() -> void:
-	if maps.is_empty():
+	if shown_maps.is_empty() or shown_sides.is_empty():
 		return
 	GameScript.launch_args = match_args()
 	get_tree().change_scene_to_file(GAME_SCENE)

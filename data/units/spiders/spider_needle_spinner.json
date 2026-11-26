@@ -59,6 +59,6 @@
     }
   },
   "sleeps_at": "day",
-  "description": "A spider that spins hardened silk needles and fires them in quick straight bursts, fast enough to track flyers (double damage against air).",
-  "tooltip": "Good against air, light units and raiders; bad against armored units and splash."
+  "description": "Needle Spinner: a spider that spins hardened silk needles and fires them in quick bursts.",
+  "tooltip": "Rapid fire: {damage} pierce every {cooldown}s at range {range}, {attack.bonus_vs.air}% against air. Good against air, light units and raiders. Weak against armored units and splash. Mutate a Spiderling in the Silk Loom; requires the Evolution Spire."
 }

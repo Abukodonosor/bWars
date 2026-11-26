@@ -55,6 +55,6 @@
     }
   },
   "sleeps_at": "day",
-  "description": "A hunting spider that does not build webs: it runs prey down and pounces from several body lengths away, stunning what it lands on.",
-  "tooltip": "Good against ranged units, siege and casters; bad against armored tanks and webs."
+  "description": "Wolf Spider: a hunting spider that builds no web; it runs prey down and pounces on it.",
+  "tooltip": "Pounce leaps onto an enemy and stuns it. Bites for {damage}. Good against ranged units, catapults and casters. Weak against armored tanks and webs. Mutate a Spiderling in the Ambush Burrow; requires the Evolution Spire."
 }

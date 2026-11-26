@@ -8,5 +8,7 @@
     "food": 40,
     "minerals": 50
   },
-  "time": 18
+  "time": 18,
+  "description": "Worker Ant to Thorn Archer: the Worker Ant is reshaped inside the Evolution Spire.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Evolution Spire. The Worker Ant is gone for good. Select it and right-click the building, or press T and pick it."
 }

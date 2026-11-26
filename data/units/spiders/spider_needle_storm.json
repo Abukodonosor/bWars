@@ -58,6 +58,6 @@
     }
   },
   "sleeps_at": "day",
-  "description": "A Needle Spinner mutated to spin needles by the hundred: Needle Barrage lobs a cluster of venom needles over an area.",
-  "tooltip": "Good against clumps and slow groups; the barrage misses units that keep moving."
+  "description": "Needle Storm: a Needle Spinner that spins needles by the hundred and lobs them in a spray.",
+  "tooltip": "Needle Barrage lobs a cluster of needles over an area; its plain shots deal {damage} pierce. Good against clumps and units that hold still. Weak against units that keep moving, and divers. Mutate a Needle Spinner in the Silk Loom; requires the Brood Throne."
 }

@@ -56,6 +56,6 @@
     }
   },
   "sleeps_at": "night",
-  "description": "A Soldier mutated a second time into a berserker with the most painful sting in the colony. Every sting speeds the next, and when it is badly hurt it hits much harder. No armor at all.",
-  "tooltip": "Good against light and medium units and healers; bad against armored units, slows and kiting."
+  "description": "Bullet Ant: a Soldier mutated again into a berserker carrying the most painful sting of any insect.",
+  "tooltip": "Every sting speeds up the next (Frenzy) and it hits harder below half health (Last Stand). Good against light and medium units and healers. Weak against armored units, slows and kiting. Mutate a Soldier Ant in the Chitin Forge; requires the Beetle Pen."
 }

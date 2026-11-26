@@ -11,7 +11,7 @@ func _messages(errs: Array[Dictionary]) -> String:
 
 
 func test_all_shipped_data_is_valid() -> void:
-	var repo := T.DataRepo.open(T.Paths.data_dir(), T.schemas())
+	var repo: T.DataRepo = T.DataRepo.open(T.Paths.data_dir(), T.schemas())
 	check(repo.load_errors.is_empty(), "loads: %s" % [repo.load_errors])
 	for t: String in T.DataRepo.EDITABLE:
 		var bad := repo.invalid_ids(t)
@@ -45,7 +45,7 @@ func test_field_schema_lookup() -> void:
 
 
 func test_cross_references() -> void:
-	var repo := T.DataRepo.open(T.Paths.data_dir(), T.schemas())
+	var repo: T.DataRepo = T.DataRepo.open(T.Paths.data_dir(), T.schemas())
 	var m := repo.get_data("mutation", "mut_ant_worker_to_soldier").duplicate(true)
 	m["to_unit"] = "giant_squid"
 	var text := _messages(repo.validate_record("mutation", m))

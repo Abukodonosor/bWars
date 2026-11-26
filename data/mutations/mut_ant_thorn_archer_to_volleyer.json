@@ -11,5 +11,7 @@
   "time": 22,
   "requires": [
     "ant_beetle_pen"
-  ]
+  ],
+  "description": "Thorn Archer to Thorn Volleyer: the Thorn Archer is reshaped inside the Evolution Spire.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Evolution Spire. The Thorn Archer is gone for good. Requires the Beetle Pen. Select it and right-click the building, or press T and pick it."
 }

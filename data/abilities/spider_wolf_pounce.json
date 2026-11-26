@@ -25,9 +25,11 @@
     {
       "type": "stun",
       "duration": 0.6,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Pounced: pinned down and stunned.",
+      "tooltip": "It wears off in a moment."
     }
   ],
-  "description": "Leaps onto an enemy: 20 damage and a short stun.",
-  "tooltip": "Autocasts on its target; jumps over a melee line to the backline."
+  "description": "Pounce: the Wolf Spider leaps onto its prey like a real hunting spider.",
+  "tooltip": "Leaps onto an enemy within {range}: {damage} damage and a {stun}s stun. Autocasts on its target. Cooldown {cooldown}s."
 }
