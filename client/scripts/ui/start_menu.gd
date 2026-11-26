@@ -1,5 +1,6 @@
 ## Start screen: Skirmish vs AI setup (map, side for each player, sandbox,
-## AI on/off), the map editor, and Quit. Start hands the choices to the match
+## AI on/off), Demo / Sandbox (the debug arena, docs/DEMO.md), Watch demo
+## (the scripted tour), the map editor, and Quit. Start hands the choices to the match
 ## scene as launch flags (game.gd documents them), so a menu start and a
 ## command-line or editor "Play from here" start run the exact same code.
 ##
@@ -37,7 +38,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	settings = Settings.load_settings()
 	var args := OS.get_cmdline_user_args()
-	if Array(args).any(func(a: String) -> bool: return a.begins_with("--map") or a == "--demo"):
+	if Array(args).any(func(a: String) -> bool: return a.begins_with("--map") or a in ["--demo", "--arena", "--tour"]):
 		GameScript.launch_args = args
 		get_tree().change_scene_to_file.call_deferred(GAME_SCENE)
 		return
@@ -172,6 +173,9 @@ func _build() -> void:
 	start_button = _button(buttons, "Start", start_match)
 	start_button.disabled = maps.is_empty()
 	start_button.custom_minimum_size = Vector2(180, 48)
+	_button(buttons, "Demo / Sandbox", start_arena).tooltip_text = \
+		"A small arena with every unit, hero and building on tap (Ctrl+Shift+D in game)"
+	_button(buttons, "Watch demo", start_tour).tooltip_text = "A guided, hands-off tour of the game (Esc skips)"
 	_button(buttons, "Map editor", func() -> void: get_tree().change_scene_to_file(EDITOR_SCENE))
 	_button(buttons, "Quit", func() -> void: get_tree().quit())
 
@@ -297,6 +301,22 @@ func match_args() -> PackedStringArray:
 	if not ai_check.button_pressed:
 		out.append("--no-ai")
 	return out
+
+
+## Demo / Sandbox flags: the demo arena with the sides picked above.
+func arena_args() -> PackedStringArray:
+	return PackedStringArray(["--arena", "--you=%s" % sides[you_pick.selected]["value"],
+		"--ai=%s" % sides[ai_pick.selected]["value"]])
+
+
+func start_arena() -> void:
+	GameScript.launch_args = arena_args()
+	get_tree().change_scene_to_file(GAME_SCENE)
+
+
+func start_tour() -> void:
+	GameScript.launch_args = PackedStringArray(["--tour"])
+	get_tree().change_scene_to_file(GAME_SCENE)
 
 
 func start_match() -> void:
