@@ -72,3 +72,22 @@ Not headless-reproducible: real screen pixels and window/OS cursor grabbing (scr
 - Run everything: sim/client/editor suites, the 4 exit-134 tests, real_input_test, then sim_matches.gd; fix what they show.
 - Add a driven fog-toggle flow test.
 - Re-run the bug (b) and orientation regressions together with this branch.
+
+## Stabilization hunt (static, vs liked build 7a4de27)
+Read every player-facing merge since 7a4de27: game.gd input/key routing, HUD scene and `%` names,
+command card and hotkey table, input modes, placement ghost, selection, minimap, fog hooks.
+- No merge damage found: no duplicate handlers or double-connected signals; every `%Name` used by the
+  HUD resolves; hotkey table intact; key order is sub-page letters > spells > card.
+- Behaviour changes that look like breakage but are by design:
+  - Fogged units can't be clicked, and enemies that walk into fog drop out of the selection (fog merge aba01f3).
+  - Rally is now a sim route: Shift adds waypoints and Ctrl+click removes one. On the building card,
+    A is attack-rally and C clears the route (rally merge in c743340 / combat-bot).
+  - The build ghost shows faded while the cursor is on the HUD (fix/playable 8ee79e9).
+- Needs a run to confirm (can't be judged statically): the fog default (normal) on the demo base, and
+  the F7 / eye toggle.
+
+## All units can attack (user rule)
+- Six healers had no attack: they now get a weak melee attack (f90e867). Hazards and ground pools are effects and are exempt.
+- Idle workers and healers only fight back, for 3 s, within a short leash; the unit flag `worker_flees`
+  makes them run instead (a6d5e23, sim/defender.gd). Gathering workers keep gathering, as in WC3 and SC2.
+- The Attack button and the A key were already driven by data, so all units show them now.
