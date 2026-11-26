@@ -333,6 +333,31 @@ class CrossReferenceTest(PackTestCase):
         hero["xp"]["table"] = []
         self.assertError("xp.table")
 
+    def test_hero_pending_faction_needs_depends_on(self):
+        hero = self.pack["heroes/queen_ant.json"]
+        hero["faction"] = "bees"
+        hero["requires"] = ["bee_hive"]
+        self.assertError("unknown faction id 'bees'")
+        hero["depends_on"] = ["bees"]
+        self.assertValid()
+
+    def test_hero_requires_known_buildings(self):
+        self.pack["heroes/queen_ant.json"]["requires"] = ["no_such_spire"]
+        self.assertError("no_such_spire")
+
+    def test_neutral_hero_needs_hire(self):
+        hero = self.pack["heroes/queen_ant.json"]
+        hero["faction"] = "neutral"
+        self.assertError("needs a 'hire' block")
+        hero["hire"] = {"source": "boss_camp"}
+        self.assertError("needs 'boss_level'")
+        hero["hire"] = {"source": "boss_camp", "boss_level": 6, "free_hire_on_kill": True}
+        self.assertValid()
+
+    def test_faction_hero_cannot_be_hired(self):
+        self.pack["heroes/queen_ant.json"]["hire"] = {"source": "tavern"}
+        self.assertError("only neutral heroes")
+
     def test_hero_xp_table_covers_max_level(self):
         hero = self.pack["heroes/queen_ant.json"]
         hero["max_level"] = 10

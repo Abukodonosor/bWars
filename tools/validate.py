@@ -475,7 +475,25 @@ class CrossRefChecker:
                 )
 
     def check_hero(self, ent: Entity) -> None:
-        self.faction(ent, allow_neutral=False)
+        fid = ent.obj["faction"]
+        hire = ent.obj.get("hire")
+        # A hero for a faction still on another branch: its faction and building refs
+        # resolve after that merge, so skip them now rather than block the design.
+        pending = fid in ent.obj.get("depends_on", []) and fid not in self.index["faction"]
+        if fid == NEUTRAL_FACTION:
+            if hire is None:
+                self.error(ent, "a neutral hero needs a 'hire' block (tavern or boss_camp)")
+        elif not pending:
+            self.faction(ent, allow_neutral=False)
+        if hire is not None:
+            if fid != NEUTRAL_FACTION:
+                self.error(ent, "hire: only neutral heroes are hired at a tavern or won from a camp")
+            if hire["source"] == "boss_camp" and "boss_level" not in hire:
+                self.error(ent, "hire: a boss_camp hero needs 'boss_level'")
+            if hire.get("boss_level", 1) > ent.obj.get("max_level", 10):
+                self.error(ent, f"hire.boss_level {hire['boss_level']} is above max_level")
+        if not pending:
+            self.refs(ent, "requires", "building")
         self.collision(ent, "ground")
         self.refs(ent, "abilities", "ability")
         self.attack(ent, ent.obj["base_stats"].get("attack"), "base_stats.attack")
