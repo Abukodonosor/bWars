@@ -1322,12 +1322,14 @@ func _apply_train(cmd: Command) -> void:
 		_reject(cmd, "%s cannot train %s" % [bd.name, cmd.type_id])
 	elif b.production.size() >= MAX_PRODUCTION:
 		_reject(cmd, "production queue is full")
+	# Hero rules first: "requires a tier 3 building" is the real blocker, not
+	# the supply or the bank that may also be short.
+	elif not heroes.train_error(cmd.player, ud.id).is_empty():
+		_reject(cmd, heroes.train_error(cmd.player, ud.id))
 	elif not _can_afford(cmd.player, ud.cost):
 		_reject(cmd, "not enough resources")
 	elif not has_supply_for(cmd.player, ud.supply):
 		_reject(cmd, "not enough supply")
-	elif not heroes.train_error(cmd.player, ud.id).is_empty():
-		_reject(cmd, heroes.train_error(cmd.player, ud.id))
 	else:
 		_pay(cmd.player, ud.cost)
 		b.production.append(ud.id)
