@@ -462,9 +462,21 @@ class CrossRefChecker:
         self.refs(ent, "abilities", "ability")
         self.attack(ent, ent.obj.get("attack"), "attack")
         self.circadian(ent, ent.obj.get("circadian"), ent.obj.get("tags", []))
-        if "flight_height" in ent.obj and ent.obj.get("movement") != "air":
-            self.error(ent, "flight_height: only allowed with movement 'air'")
-        self.collision(ent, ent.obj.get("movement", "ground"))
+        movement = ent.obj.get("movement", "ground")
+        tags = ent.obj.get("tags", [])
+        # Hover units fly low on the ground layer: the height is only drawn.
+        if "flight_height" in ent.obj and movement != "air" and "hover" not in tags:
+            self.error(ent, "flight_height: only allowed with movement 'air' or the 'hover' tag")
+        if "hover" in tags and movement == "air":
+            self.error(ent, "tags: 'hover' is a ground-layer low flyer, not movement 'air'")
+        attack = ent.obj.get("attack")
+        if movement != "air" and isinstance(attack, dict) and attack.get("can_target_air"):
+            kind = attack.get("kind") or ("ranged" if attack["range"] > LEGACY_MELEE_MAX_RANGE else "melee")
+            if kind == "melee":
+                self.error(ent, "attack.can_target_air: ground melee cannot reach flyers")
+        if movement == "air" and ent.obj["collision"].get("blocks_pathing"):
+            self.error(ent, "collision.blocks_pathing: flying units block nothing")
+        self.collision(ent, movement)
 
     def collision(self, ent: Entity, movement: str) -> None:
         # The sim resolves overlaps per layer, so the layer must match how
@@ -515,7 +527,7 @@ class CrossRefChecker:
 
     def check_hero(self, ent: Entity) -> None:
         self.faction(ent, allow_neutral=False)
-        self.collision(ent, "ground")
+        self.collision(ent, ent.obj.get("movement", "ground"))
         self.refs(ent, "abilities", "ability")
         self.attack(ent, ent.obj["base_stats"].get("attack"), "base_stats.attack")
         self.circadian(ent, ent.obj.get("circadian"), ent.obj.get("tags", []))

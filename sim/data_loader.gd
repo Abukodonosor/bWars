@@ -215,6 +215,14 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.air = movement == "air"
 	if u.air:
 		u.flight_height = Fixed.from_float(_num(d, "flight_height", DEFAULT_FLIGHT_HEIGHT, path, data))
+	elif d.has("flight_height"):
+		# Hover: a low flyer that stays on the ground layer (ground melee
+		# reaches it, it walks around walls); the height is for the client.
+		u.flight_height = Fixed.from_float(_num(d, "flight_height", 0.0, path, data))
+	if u.air and CollisionDef.blocks_pathing(d, false):
+		data.errors.append("%s: flying units cannot block pathing" % path)
+	if not u.air and u.attack_damage > 0 and not u.is_ranged() and u.attack_targets.has("air"):
+		data.errors.append("%s: a ground melee attack cannot hit air (set can_target_air false)" % path)
 	u.speed = Fixed.speed_per_tick(_num(d, "speed", DEFAULT_SPEED, path, data))
 	u.acceleration = Fixed.accel_per_tick(_num(d, "acceleration", DEFAULT_ACCELERATION, path, data))
 	u.turn_rate = Fixed.turn_rate_per_tick(_num(d, "turn_rate", DEFAULT_TURN_RATE, path, data))
@@ -386,7 +394,8 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		"mana": b.get("mana", 0), "mana_regen": b.get("mana_regen", 0.0), "hp_regen": b.get("hp_regen", 0.0),
 		"cost": d.get("cost", {}), "build_time": d.get("build_time", DEFAULT_BUILD_TIME),
 		"supply": d.get("supply", 1), "radius": d.get("radius", DEFAULT_HERO_RADIUS),
-		"tags": [GameData.TAG_HERO, "ground"] + _str_list(d.get("tags", [])), "tier": 3}
+		"tags": [GameData.TAG_HERO, "air" if str(d.get("movement", "ground")) == "air" else "ground"] \
+			+ _str_list(d.get("tags", [])), "tier": 3}
 	if d.has("circadian"):
 		unit["circadian"] = d["circadian"]
 	for k in ["sight", "attack", "armor_type"]:
@@ -394,7 +403,8 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 			unit[k] = b[k]
 	# Heroes are solid like every unit: their collision block (radius, mass)
 	# comes from the hero file's top level.
-	for k in ["collision", "acceleration", "turn_rate"]:
+	# Flying heroes (Queen Bee, Hornet Warlord) use the unit air fields.
+	for k in ["collision", "acceleration", "turn_rate", "movement", "flight_height"]:
 		if d.has(k):
 			unit[k] = d[k]
 	_add_unit(unit, id, path, data)

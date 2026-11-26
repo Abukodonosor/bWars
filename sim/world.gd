@@ -883,7 +883,10 @@ func _can_build(u: Entity, building_type: String) -> bool:
 	var bd: GameData.BuildingDef = data.buildings.get(building_type)
 	if bd == null or bd.faction != ud.faction or bd.build_ticks <= 0:
 		return false
-	return ud.has_tag(GameData.TAG_DIGGER) if bd.is_tunnel() else ud.has_tag(GameData.TAG_BUILDER)
+	# Flyers build only when tagged builder (worker bees), and never dig.
+	if bd.is_tunnel():
+		return ud.has_tag(GameData.TAG_DIGGER) and not ud.air
+	return ud.has_tag(GameData.TAG_BUILDER)
 
 
 ## Checked when the order is given and again when the worker arrives, since

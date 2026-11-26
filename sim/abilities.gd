@@ -519,7 +519,8 @@ func _targets(caster: Entity, a: GameData.AbilityDef, f: GameData.EffectDef, tar
 	var center: Vector2i = aim if a.needs_point() else (target.position if target != null else caster.position)
 	for e: Entity in world.entities():
 		if e.alive and e.is_unit() and Fixed.dist(e.position, center) <= a.radius + e.radius \
-				and _passes_filter(caster, e, a.target_filter, f.affects):
+				and _passes_filter(caster, e, a.target_filter, f.affects) \
+				and _area_reaches(caster, e, a.target_filter):
 			out.append(e)
 	return out
 
@@ -552,6 +553,14 @@ func _passes_filter(caster: Entity, t: Entity, filter: Array[String], affects: S
 		if filter.has(tag) and not (world.data.units[t.type_id] as GameData.UnitDef).has_tag(tag):
 			return false
 	return true
+
+
+## Area effects (radius, auras, bursts, ground effects) reach enemy flyers
+## only when the ability's filter names "air": a pool, a stomp or a burst on
+## the ground does not touch a bee overhead. Allies (heals, buffs) are always
+## reached, and single-target spells follow the filter alone.
+static func _area_reaches(caster: Entity, t: Entity, filter: Array[String]) -> bool:
+	return not t.air or t.owner == caster.owner or filter.has("air")
 
 
 ## The side an ability's unit target must be on, from its first effect.
@@ -1056,7 +1065,8 @@ func _auras() -> void:
 				w.units_near(e.position, radius, _near, e.owner if f.affects == "ally" else World_ANY_OWNER)
 				for t: Entity in _near:
 					if t.alive and t.is_unit() and Fixed.dist(t.position, e.position) <= radius \
-							and _passes_filter(e, t, a.target_filter, f.affects):
+							and _passes_filter(e, t, a.target_filter, f.affects) \
+							and _area_reaches(e, t, a.target_filter):
 						_apply_one(e, a, i, f, lvl, t, e.position)
 
 

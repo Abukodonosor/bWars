@@ -33,6 +33,8 @@
     "ultimate_level": { "description": "Hero level needed for the ultimate. Sim default 6.", "type": "integer", "minimum": 1, "maximum": 100 },
     "ability_level_step": { "description": "Hero levels between ability ranks. Sim default 2.", "type": "integer", "minimum": 1, "maximum": 10 },
     "radius": { "description": "Footprint radius in world units. Sim default 0.8.", "$ref": "common.schema.json#/$defs/positive_number" },
+    "movement": { "description": "air for flying heroes (default ground); see docs/AIR.md.", "enum": ["ground", "air"] },
+    "flight_height": { "description": "Flying heroes: drawn height in world units (client). Sim default 2.5.", "$ref": "common.schema.json#/$defs/positive_number" },
     "collision": { "$ref": "common.schema.json#/$defs/unit_collision" },
     "tags": {
       "description": "Extra unit tags for the hero (e.g. diurnal, nocturnal); hero and ground are always added.",

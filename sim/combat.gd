@@ -76,7 +76,11 @@ func can_damage(owner: int, ad: GameData.UnitDef, target: Entity) -> bool:
 	# Ground effects (pools, webs, traps) are summoned units nobody can hit.
 	if target.kind == Entity.Kind.UNIT and world.data.is_invulnerable_unit(target.type_id):
 		return false
-	return ad.can_target_air() if target.air else ad.can_target_ground()
+	if target.air:
+		# A ground body cannot reach up to strike a flyer, whatever the data
+		# says (towers and traps included); flyers fight flyers in melee.
+		return ad.can_target_air() and (ad.air or ad.is_ranged())
+	return ad.can_target_ground()
 
 
 ## Damage one attack of `ad` does to `target` after the damage table, bonus_vs
