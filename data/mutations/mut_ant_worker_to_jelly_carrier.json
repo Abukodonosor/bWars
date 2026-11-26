@@ -4,8 +4,8 @@
   "building": "ant_caste_chamber",
   "to_unit": "ant_jelly_carrier",
   "cost": {
-    "food": 70,
-    "minerals": 110
+    "food": 30,
+    "minerals": 50
   },
   "time": 24,
   "description": "Worker Ant to Jelly Carrier: the worker swells into a living jar of royal jelly.",

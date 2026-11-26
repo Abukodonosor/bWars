@@ -4,8 +4,8 @@
   "building": "spider_upgrade_spire",
   "to_unit": "spider_cocoon_tender",
   "cost": {
-    "food": 80,
-    "minerals": 120
+    "food": 50,
+    "minerals": 70
   },
   "time": 26,
   "description": "Spiderling to Cocoon Tender: the spiderling learns to spin healing cocoons.",

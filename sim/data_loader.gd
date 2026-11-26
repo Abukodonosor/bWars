@@ -67,9 +67,11 @@ const DEFAULT_XP_RADIUS := 12.0
 ## Effect types the sim runs. reveal marks a unit as detected and stealth
 ## hides it from enemies without detection (vision.gd).
 const EFFECT_TYPES: Array[String] = ["damage", "heal", "dot", "stat_mod", "stun", "root", "summon",
-	"spawn_eggs", "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone"]
+	"spawn_eggs", "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone", "barrage"]
 ## Legacy attacks without "kind" longer than this are ranged (world units).
 const LEGACY_MELEE_MAX_RANGE := 1.5
+## Peak height of a ballistic arc when the data gives none (world units).
+const DEFAULT_ARC_HEIGHT := 3.0
 ## World units per second when a ranged attack has no projectile_speed.
 const DEFAULT_PROJECTILE_SPEED := 12.0
 ## Hero attribute keys (Strength, Agility, Intelligence).
@@ -390,6 +392,9 @@ static func _effect(e: Dictionary, a: GameData.AbilityDef, default_duration: flo
 	f.max_stacks = maxi(1, int(_num(e, "max_stacks", 5.0 if f.stacks else 1.0, path, data)))
 	f.min_level = maxi(1, int(_num(e, "min_level", 1.0, path, data)))
 	f.channel = bool(e.get("channel", false))
+	f.below_hp_pct = clampi(int(_num(e, "below_hp_pct", 0.0, path, data)), 0, 100)
+	f.splash = Fixed.from_float(_num(e, "splash", 0.0, path, data))
+	f.speed = maxi(1, Fixed.speed_per_tick(_num(e, "speed", 9.0, path, data)))
 	var duration := _num(e, "duration", default_duration, path, data)
 	var duration_step := _snum(e, "duration_per_level", 0.0, path, data)
 	if f.type in ["heal", "hot", "heal_zone"]:
@@ -571,7 +576,14 @@ static func _load_attack(u: GameData.UnitDef, attack: Dictionary, path: String, 
 	if u.is_ranged():
 		u.projectile_speed = maxi(1, Fixed.speed_per_tick(_num(attack, "projectile_speed", DEFAULT_PROJECTILE_SPEED, path, data)))
 		u.projectile_homing = bool(attack.get("homing", true))
+		u.trajectory = "homing" if u.projectile_homing else "direct"
+		if attack.has("trajectory"):
+			u.trajectory = _enum(attack, "trajectory", u.trajectory, ["homing", "direct", "ballistic"], path, data)
+			u.projectile_homing = u.trajectory == "homing"
+		if u.trajectory == "ballistic":
+			u.arc_height = Fixed.from_float(_num(attack, "arc_height", DEFAULT_ARC_HEIGHT, path, data))
 	u.splash_radius = Fixed.from_float(_num(attack, "splash_radius", 0.0, path, data))
+	u.splash_edge_pct = clampi(int(_num(attack, "splash_falloff", 100.0, path, data)), 0, 100)
 	u.damage_type = _enum(attack, "damage_type", "pierce" if u.is_ranged() else "bite", GameData.DAMAGE_TYPES, path, data)
 	var bonus: Variant = attack.get("bonus_vs", {})
 	if bonus is Dictionary:

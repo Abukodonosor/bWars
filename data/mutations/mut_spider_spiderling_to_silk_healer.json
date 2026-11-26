@@ -4,8 +4,8 @@
   "building": "spider_house",
   "to_unit": "spider_silk_healer",
   "cost": {
-    "food": 50,
-    "minerals": 70
+    "food": 40,
+    "minerals": 50
   },
   "time": 20,
   "description": "Spiderling to Silk Healer: the spiderling learns to bind wounds in silk.",

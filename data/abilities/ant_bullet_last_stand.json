@@ -1,0 +1,22 @@
+{
+  "id": "ant_bullet_last_stand",
+  "name": "Last Stand",
+  "kind": "aura",
+  "radius": 0.5,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.4,
+      "affects": "self",
+      "below_hp_pct": 50,
+      "description": "Last Stand: dealing {mul|pct} more damage while badly hurt.",
+      "tooltip": "Burst it down before it trades back."
+    }
+  ],
+  "description": "Last Stand: a wounded Bullet Ant stings harder than ever.",
+  "tooltip": "Passive. Below {effects.0.below_hp_pct}% health it deals {effects.0.mul|pct} more damage. Finish it quickly."
+}

@@ -4,8 +4,8 @@
   "building": "spider_silk_loom",
   "to_unit": "spider_weaver",
   "cost": {
-    "food": 50,
-    "minerals": 70
+    "food": 40,
+    "minerals": 50
   },
   "time": 22,
   "description": "Spiderling to Silk Weaver: the spiderling learns to spin and shoot silk darts.",

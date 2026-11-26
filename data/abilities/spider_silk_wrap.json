@@ -8,7 +8,7 @@
     "ally"
   ],
   "range": 5.0,
-  "cooldown": 5,
+  "cooldown": 4,
   "mana": 30,
   "autocast": true,
   "autocast_threshold": 70,
@@ -17,7 +17,7 @@
   "effects": [
     {
       "type": "heal",
-      "amount": 35
+      "amount": 55
     },
     {
       "type": "hot",

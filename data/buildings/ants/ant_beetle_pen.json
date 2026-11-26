@@ -19,7 +19,8 @@
   },
   "produces": [],
   "mutates": [
-    "mut_ant_worker_to_rhino_beetle"
+    "mut_ant_worker_to_rhino_beetle",
+    "mut_ant_worker_to_bombardier_beetle"
   ],
   "requires": [
     "ant_caste_chamber"

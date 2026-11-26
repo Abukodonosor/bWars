@@ -4,8 +4,8 @@
   "building": "spider_brood_throne",
   "to_unit": "spider_giant_tarantula",
   "cost": {
-    "food": 220,
-    "minerals": 380
+    "food": 240,
+    "minerals": 400
   },
   "time": 75,
   "description": "Spiderling to Giant Tarantula: a long moult turns a spiderling into a beetle-crushing giant.",

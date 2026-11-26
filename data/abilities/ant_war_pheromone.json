@@ -1,0 +1,29 @@
+{
+  "id": "ant_war_pheromone",
+  "name": "War Pheromone",
+  "kind": "aura",
+  "radius": 5.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.15,
+      "affects": "ally",
+      "description": "War Pheromone: attacking {mul|pct} faster.",
+      "tooltip": "Stay near the Herald."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.1,
+      "affects": "ally",
+      "description": "War Pheromone: moving {mul|pct} faster.",
+      "tooltip": "Stay near the Herald."
+    }
+  ],
+  "description": "War Pheromone: the Herald's banner of pheromone drives nearby ants to fight faster.",
+  "tooltip": "Aura: allies within {radius} attack {effects.0.mul|pct} and move {effects.1.mul|pct} faster."
+}

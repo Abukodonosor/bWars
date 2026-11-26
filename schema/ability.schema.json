@@ -28,7 +28,7 @@
       "$ref": "common.schema.json#/$defs/id_list"
     },
     "trigger": {
-      "description": "Only for kind passive: event that fires it, e.g. on_attack.",
+      "description": "Only for kind passive: on_attack (rides on landed hits, also on buildings) or on_death (fires where the unit fell, e.g. a kamikaze burst).",
       "$ref": "common.schema.json#/$defs/id"
     },
     "toggle": {

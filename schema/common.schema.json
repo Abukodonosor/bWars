@@ -131,9 +131,21 @@
           "description": "Ranged only. true (default): follows the target and misses only if it dies or vanishes. false: ballistic, flies to where the target stood at launch and misses if it has moved off that spot.",
           "type": "boolean"
         },
-        "splash_radius": {
-          "description": "World units around the impact point; every enemy this attack may target inside it takes full damage. No friendly fire.",
+        "trajectory": {
+          "description": "Ranged only. homing: follows the target. direct: a straight shot at where the target stood at launch. ballistic: a lobbed shell that lands on the ground point it was aimed at after a flight time set by distance / projectile_speed, drawn as an arc (arc_height); it misses targets that moved off the point and never hits flyers. Default: from homing.",
+          "enum": ["homing", "direct", "ballistic"]
+        },
+        "arc_height": {
+          "description": "Ballistic only: peak height of the arc in world units (client visual). Sim default 3.",
           "$ref": "#/$defs/positive_number"
+        },
+        "splash_radius": {
+          "description": "World units around the impact point; every enemy this attack may target inside it is hit. No friendly fire.",
+          "$ref": "#/$defs/positive_number"
+        },
+        "splash_falloff": {
+          "description": "Splash damage in percent at the edge of splash_radius: full damage while the body is within half the radius, then falling linearly to this at the edge. Default 100 (no falloff).",
+          "type": "integer", "minimum": 0, "maximum": 100
         },
         "min_range": {
           "description": "Ranged only: cannot fire at targets closer than this (edge to edge). Units do not back off by themselves.",

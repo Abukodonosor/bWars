@@ -20,7 +20,9 @@
   "produces": [
     "hero_matriarch_spider"
   ],
-  "mutates": [],
+  "mutates": [
+    "mut_spider_spiderling_to_orb_weaver"
+  ],
   "requires": [
     "spider_nest"
   ],

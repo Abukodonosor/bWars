@@ -1,0 +1,21 @@
+{
+  "id": "spider_lay_web_trap",
+  "name": "Web Trap",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "hotkey": "Q",
+  "cooldown": 1,
+  "mana": 30,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "spider_snare_trap",
+      "count": 1,
+      "duration": 40
+    }
+  ],
+  "description": "Web Trap: the Snare Weaver lays a hidden web on the ground.",
+  "tooltip": "Lays a Web Trap at range {range} that lasts {life}s and roots the first enemies to step on it. Costs {mana} mana. Lay them where the enemy will chase."
+}

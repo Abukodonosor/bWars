@@ -1,0 +1,29 @@
+{
+  "id": "spider_orb_web",
+  "name": "Orb Web",
+  "kind": "aura",
+  "radius": 5.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.15,
+      "affects": "ally",
+      "description": "Orb Web: dealing {mul|pct} more damage.",
+      "tooltip": "Stay near the Orb Weaver."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 0.85,
+      "affects": "enemy",
+      "description": "Tangled threads: attacking {mul|pct} slower.",
+      "tooltip": "Kill the Orb Weaver or leave its web."
+    }
+  ],
+  "description": "Orb Web: the Orb Weaver feels every tremor in its web and passes it on.",
+  "tooltip": "Aura: allies within {radius} deal {effects.0.mul|pct} more damage; enemies within it attack {effects.1.mul|pct} slower."
+}

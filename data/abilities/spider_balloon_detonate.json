@@ -1,0 +1,18 @@
+{
+  "id": "spider_balloon_detonate",
+  "name": "Drop",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 9999,
+      "affects": "self"
+    }
+  ],
+  "description": "Drop: the Balloon Bomber drops onto its target and bursts.",
+  "tooltip": "Passive. It is spent on the first hit."
+}

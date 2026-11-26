@@ -84,12 +84,14 @@ NEUTRAL_FACTION = "neutral"
 # Ability effect types the sim runs (keep in sync with sim/data_loader.gd EFFECT_TYPES).
 EFFECT_TYPES = {
     "damage", "heal", "dot", "stat_mod", "stun", "root", "summon", "spawn_eggs",
-    "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone",
+    "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone", "barrage",
 }
 # Command-card keys that are not ability cells (Agent I's card, client/scripts/ui/hotkeys.gd):
 # M move, S stop (X alias), H hold, A attack, P patrol, G gather, B build, T mutate, D burrow,
 # K spell book, L learn; U and V were mutate and burrow before. Unit ability hotkeys must avoid them.
 ORDER_HOTKEYS = set("MSXHAPGBTDKLUV")
+# Passive triggers the sim fires: on a landed hit, and where the unit dies (kamikaze bursts).
+PASSIVE_TRIGGERS = {"on_attack", "on_death"}
 STAT_MOD_STATS = {"damage", "armor", "speed", "attack_speed", "hp_regen", "mana_regen"}
 # Pickup fields that only poison uses, and the tooltip placeholders pickups may use.
 POISON_ONLY_FIELDS = ("hits", "hit_duration", "max_hits")
@@ -131,7 +133,7 @@ def day_night_errors(block: dict | None, where: str, base: dict | None = None) -
 
 
 # Attack fields that only make sense on a projectile.
-RANGED_ONLY_ATTACK_FIELDS = ("projectile_speed", "homing", "min_range")
+RANGED_ONLY_ATTACK_FIELDS = ("projectile_speed", "homing", "min_range", "trajectory", "arc_height")
 
 ANNOTATION_KEYWORDS = {"$schema", "$id", "$defs", "title", "description", "$comment"}
 SUPPORTED_KEYWORDS = ANNOTATION_KEYWORDS | {
@@ -513,6 +515,15 @@ class CrossRefChecker:
             self.error(ent, f"{where}.projectile_speed: required for ranged attacks")
         if attack.get("windup", 0) > attack["cooldown"]:
             self.error(ent, f"{where}.windup: must not exceed cooldown ({attack['cooldown']})")
+        traj = attack.get("trajectory")
+        if traj is not None and "homing" in attack and (traj == "homing") != attack["homing"]:
+            self.error(ent, f"{where}.trajectory: {traj!r} contradicts homing: {attack['homing']}")
+        if "arc_height" in attack and traj != "ballistic":
+            self.error(ent, f"{where}.arc_height: only for trajectory 'ballistic'")
+        if traj == "ballistic" and attack.get("can_target_air"):
+            self.error(ent, f"{where}: a ballistic shell lands on the ground and cannot hit air")
+        if "splash_falloff" in attack and "splash_radius" not in attack:
+            self.error(ent, f"{where}.splash_falloff: needs splash_radius")
         if "min_range" in attack and attack["min_range"] >= attack["range"]:
             self.error(ent, f"{where}.min_range: must be less than range ({attack['range']})")
         if "targets" in attack and ("can_target_air" in attack or "can_target_ground" in attack):
@@ -637,6 +648,8 @@ class CrossRefChecker:
             self.error(ent, f"target: only allowed for kind 'target', not {kind!r}")
         if "trigger" in ent.obj and kind != "passive":
             self.error(ent, f"trigger: only allowed for kind 'passive', not {kind!r}")
+        if kind == "passive" and ent.obj.get("trigger", "on_attack") not in PASSIVE_TRIGGERS:
+            self.error(ent, f"trigger: {ent.obj['trigger']!r} is not one of {sorted(PASSIVE_TRIGGERS)}")
         if ent.obj.get("hotkey", "") in ORDER_HOTKEYS:
             self.error(ent, f"hotkey: {ent.obj['hotkey']!r} is an order key ({''.join(sorted(ORDER_HOTKEYS))})")
         if ent.obj.get("autocast") and ent.obj.get("cast_time", 0) > 0:
@@ -647,6 +660,8 @@ class CrossRefChecker:
                 self.error(ent, f"effects[{i}]: unknown effect type {etype!r}")
             if etype == "stat_mod" and eff.get("stat") not in STAT_MOD_STATS:
                 self.error(ent, f"effects[{i}]: stat_mod stat {eff.get('stat')!r} is not supported")
+            if "below_hp_pct" in eff and (kind != "aura" or eff.get("affects") != "self"):
+                self.error(ent, f"effects[{i}]: below_hp_pct only works on self effects of an aura")
             if etype in ("summon", "spawn_eggs"):
                 self.ref(ent, f"effects[{i}].unit", "unit", eff.get("unit"))
 

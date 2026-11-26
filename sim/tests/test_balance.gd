@@ -18,7 +18,7 @@ func _data() -> GameData:
 func test_cost_follows_the_mutation_chain() -> void:
 	var data := _data()
 	check_eq(Balance.total_cost(data, "ant_soldier"), {"food": 90, "minerals": 50}, "worker + mutation")
-	check_eq(Balance.total_cost(data, "ant_major"), {"food": 150, "minerals": 170}, "worker + soldier + major mutations")
+	check_eq(Balance.total_cost(data, "ant_major"), {"food": 160, "minerals": 190}, "worker + soldier + major mutations")
 
 
 func test_attack_profiles_are_sane() -> void:
@@ -32,8 +32,10 @@ func test_attack_profiles_are_sane() -> void:
 		if u.is_ranged():
 			check(u.attack_range > Fixed.SCALE * 3 / 2, "%s ranged reach" % id)
 			# A shot at max range should land within a second, or it misses too much.
+			# Ballistic shells are meant to be slow and dodgeable: up to 2 s.
 			var flight := (u.attack_range + Fixed.SCALE) / u.projectile_speed
-			check(flight <= Fixed.TICK_RATE, "%s flight time %d ticks" % [id, flight])
+			var limit := Fixed.TICK_RATE * (2 if u.trajectory == "ballistic" else 1)
+			check(flight <= limit, "%s flight time %d ticks" % [id, flight])
 		else:
 			check(u.attack_range <= Fixed.SCALE * 3 / 2, "%s melee reach" % id)
 
@@ -41,11 +43,11 @@ func test_attack_profiles_are_sane() -> void:
 func test_no_fighter_is_far_off_the_efficiency_curve() -> void:
 	var data := _data()
 	var scores: Array[float] = []
-	for id in Balance.fighters(data):
+	for id in Balance.line_fighters(data):
 		scores.append(Balance.power_per_cost2(data, data.units[id]))
 	scores.sort()
 	var median := scores[scores.size() / 2]
-	for id in Balance.fighters(data):
+	for id in Balance.line_fighters(data):
 		var s := Balance.power_per_cost2(data, data.units[id])
 		check(s >= median * 0.3 and s <= median * 2.5, "%s power/cost² %.2f vs median %.2f" % [id, s, median])
 

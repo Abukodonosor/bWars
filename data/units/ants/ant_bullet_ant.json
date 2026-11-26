@@ -1,0 +1,61 @@
+{
+  "id": "ant_bullet_ant",
+  "name": "Bullet Ant",
+  "faction": "ants",
+  "tier": 3,
+  "hp": 240,
+  "armor": 1,
+  "armor_type": "medium",
+  "speed": 3.4,
+  "attack": {
+    "kind": "melee",
+    "dmg": 21,
+    "range": 0.9,
+    "cooldown": 1.0,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "poison"
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "berserker",
+    "elite",
+    "diurnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 2,
+  "abilities": [
+    "ant_bullet_frenzy",
+    "ant_bullet_last_stand"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.55,
+    "mass": 2.5,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
+  "description": "Bullet Ant: a Soldier mutated again into a berserker carrying the most painful sting of any insect.",
+  "tooltip": "Every sting speeds up the next (Frenzy) and it hits harder below half health (Last Stand). Good against light and medium units and healers. Weak against armored units, slows and kiting. Mutate a Soldier Ant in the Chitin Forge; requires the Beetle Pen."
+}
