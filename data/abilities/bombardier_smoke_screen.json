@@ -1,0 +1,30 @@
+{
+  "id": "bombardier_smoke_screen",
+  "name": "Smoke Screen",
+  "description": "Releases a hot smoke burst: enemies around are knocked back and slowed.",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.0,
+  "cast_time": 0.1,
+  "cooldown": 14,
+  "mana": 60,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "knockback",
+      "distance": 2.0,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.6,
+      "duration": 2.5,
+      "duration_per_level": 0.5,
+      "affects": "enemy",
+      "description": "Smoke Screen: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
+    }
+  ],
+  "tooltip": "Escape tool."
+}

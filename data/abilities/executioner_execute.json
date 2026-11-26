@@ -1,0 +1,24 @@
+{
+  "id": "executioner_execute",
+  "name": "Execution Sting",
+  "description": "A precise sting into a weak spot: big spell damage on one enemy.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 2.0,
+  "cast_time": 0.2,
+  "cooldown": 9,
+  "mana": 75,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 90,
+      "amount_per_level": 45,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Finisher."
+}

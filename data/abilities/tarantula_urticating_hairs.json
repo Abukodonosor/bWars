@@ -1,0 +1,35 @@
+{
+  "id": "tarantula_urticating_hairs",
+  "name": "Urticating Hairs",
+  "description": "Kicks a cloud of stinging hairs: enemies in the area deal less damage and take damage over time.",
+  "kind": "target",
+  "target": "point",
+  "range": 4.0,
+  "radius": 3.0,
+  "cast_time": 0.3,
+  "cooldown": 14,
+  "mana": 70,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 0.85,
+      "mul_per_level": -0.04,
+      "duration": 6,
+      "affects": "enemy",
+      "description": "Urticating Hairs: deals {mul|pct} less damage for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
+    },
+    {
+      "type": "dot",
+      "dps": 8,
+      "dps_per_level": 4,
+      "duration": 6,
+      "affects": "enemy",
+      "description": "Urticating Hairs: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Heal the target to outlast it. A new hit refreshes it."
+    }
+  ],
+  "tooltip": "Weakens their front line."
+}

@@ -1,0 +1,46 @@
+{
+  "id": "stoneburrower_ambush_bite",
+  "name": "Ambush Bite",
+  "description": "Darts onto an enemy and bites with its forcipules: damage, poison and a slow.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy",
+    "ground"
+  ],
+  "range": 6.0,
+  "cast_time": 0.1,
+  "cooldown": 10,
+  "mana": 65,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "dash"
+    },
+    {
+      "type": "damage",
+      "amount": 55,
+      "amount_per_level": 30,
+      "affects": "enemy"
+    },
+    {
+      "type": "dot",
+      "dps": 8,
+      "dps_per_level": 4,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Ambush Bite: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Heal the target to outlast it. A new hit refreshes it."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.6,
+      "duration": 2,
+      "affects": "enemy",
+      "description": "Ambush Bite: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
+    }
+  ],
+  "tooltip": "Gap closer."
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "set_elite",
+    "name": "Elite",
+    "faction": "ants",
+    "distinct_buildings": 2,
+    "form": "Elite",
+    "stats": {
+      "hp": 10
+    },
+    "description": "d",
+    "icon": "i"
+  },
+  {
+    "id": "set_apex",
+    "name": "Apex",
+    "faction": "ants",
+    "distinct_buildings": 3,
+    "form": "Apex",
+    "stats": {
+      "armor": 1
+    },
+    "description": "d",
+    "icon": "i"
+  }
+]

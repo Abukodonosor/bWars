@@ -1,0 +1,25 @@
+{
+  "id": "leafcutter_fungus_garden",
+  "name": "Fungus Garden",
+  "description": "Plants a patch of fungus garden: allies standing in it heal every second.",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 3.0,
+  "cast_time": 0.3,
+  "cooldown": 16,
+  "mana": 90,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "heal_zone",
+      "hps": 14,
+      "hps_per_level": 8,
+      "duration": 8,
+      "affects": "ally",
+      "description": "Fungus Garden: heals {hps} HP per second while inside for {duration}s.",
+      "tooltip": "Leave the zone and the healing stops. Splash punishes units crowded inside."
+    }
+  ],
+  "tooltip": "Area of radius {radius} up to {range} away: heals {effects.0.hps} HP per second while inside for {effects.0.duration}s. Cooldown {cooldown}s, {mana} mana. Drop it behind your front line before the clash."
+}

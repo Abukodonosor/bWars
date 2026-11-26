@@ -1,0 +1,14 @@
+{
+  "id": "loot_spore_puff",
+  "name": "Spore Puff",
+  "description": "A puffball that bursts with quickening spores: +{amount}% move speed for {duration} s.",
+  "tooltip": "+{amount}% speed for {duration} s.",
+  "icon": "icon_loot_spore_puff",
+  "icon_color": "#c3e86b",
+  "scale": 0.6,
+  "kind": "spore",
+  "rarity": "uncommon",
+  "amount": 25,
+  "duration": 10,
+  "weight": 10
+}

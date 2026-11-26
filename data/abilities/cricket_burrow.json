@@ -1,0 +1,28 @@
+{
+  "id": "cricket_burrow",
+  "name": "Burrow",
+  "description": "Shovels into the soil in a heartbeat and seals the hole.",
+  "kind": "target",
+  "target": "self",
+  "toggle": true,
+  "cooldown": 4,
+  "mana": 25,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "burrow",
+      "description": "Burrowed: hidden underground, cannot attack or be attacked.",
+      "tooltip": "Wait above the hole; it must surface to fight."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 3,
+      "add_per_level": 2,
+      "affects": "self",
+      "description": "Regenerating: +{add|abs} HP per second.",
+      "tooltip": "Burst it down; slow damage loses to the regrowth."
+    }
+  ],
+  "tooltip": "Toggle: burrows (untargetable, cannot attack) and regenerates {effects[stat_mod:hp_regen].add} HP per second underground."
+}

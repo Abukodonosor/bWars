@@ -1,0 +1,22 @@
+{
+  "id": "bulwark_segment_wall",
+  "name": "Segment Wall",
+  "description": "Aura: allies sheltering by the Bulwark gain armor.",
+  "kind": "aura",
+  "radius": 7.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 1,
+      "add_per_level": 0.5,
+      "affects": "ally",
+      "description": "Segment Wall: +{add} armor.",
+      "tooltip": "Lost when the unit leaves the aura."
+    }
+  ],
+  "tooltip": "Defensive aura."
+}

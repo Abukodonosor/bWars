@@ -1,0 +1,46 @@
+{
+  "id": "bullet_paraponera_frenzy",
+  "name": "Paraponera Frenzy",
+  "description": "Ultimate. The Berserker enters a killing frenzy: attacks much faster, hits harder and shrugs off wounds.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "self",
+  "cast_time": 0.2,
+  "cooldown": 110,
+  "cooldown_per_level": -15,
+  "mana": 150,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.5,
+      "mul_per_level": 0.15,
+      "duration": 12,
+      "affects": "self",
+      "description": "Paraponera Frenzy: attacks {mul|pct} faster for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "add": 10,
+      "add_per_level": 8,
+      "duration": 12,
+      "affects": "self",
+      "description": "Paraponera Frenzy: +{add} attack damage for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 6,
+      "add_per_level": 3,
+      "duration": 12,
+      "affects": "self",
+      "description": "Paraponera Frenzy: +{add} HP per second for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    }
+  ],
+  "tooltip": "Ultimate. On the caster: attacks {effects.0.mul|pct} faster for {effects.0.duration}s, +{effects.1.add} attack damage for {effects.1.duration}s, +{effects.2.add} HP per second for {effects.2.duration}s. Cooldown {cooldown}s, {mana} mana. Turns her into a blender; save it for the hero fight."
+}

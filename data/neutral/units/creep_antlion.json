@@ -1,0 +1,62 @@
+{
+  "id": "creep_antlion",
+  "name": "Ant-lion",
+  "faction": "neutral",
+  "description": "Waits at the bottom of a sand pit. Everything near the rim slides in.",
+  "tooltip": "Predator. {hp} HP, {damage} damage per hit.",
+  "tier": 2,
+  "level": 5,
+  "xp": 115,
+  "hp": 700,
+  "armor": 4,
+  "armor_type": "armored",
+  "speed": 0.0,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 34,
+    "range": 1.5,
+    "cooldown": 1.6,
+    "windup": 0.4,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "threat_predator",
+    "rooted",
+    "diurnal",
+    "size_medium",
+    "creep_medium"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "night",
+  "creep": {
+    "size": "medium",
+    "bounty": {
+      "food": 19,
+      "minerals": 10
+    },
+    "threat_class": "predator",
+    "threat_level": 3,
+    "counter": "Any army."
+  },
+  "abilities": [
+    "creep_antlion_pit"
+  ],
+  "collision": {
+    "radius": 0.65,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  }
+}

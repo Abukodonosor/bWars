@@ -1,0 +1,29 @@
+{
+  "id": "hero_choice_swift_legs",
+  "name": "Swift Legs",
+  "description": "Choice: longer, faster strides for the hero, in the march and in the fight.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.12,
+      "affects": "self",
+      "description": "Swift Legs: moves {mul|pct} faster.",
+      "tooltip": "Permanent while the hero lives."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.1,
+      "affects": "self",
+      "description": "Swift Legs: attacks {mul|pct} faster.",
+      "tooltip": "Permanent while the hero lives."
+    }
+  ],
+  "tooltip": "Permanent, for the hero: moves {effects.0.mul|pct} faster, attacks {effects.1.mul|pct} faster. Pick to chase, kite and escape."
+}

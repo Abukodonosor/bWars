@@ -1,0 +1,53 @@
+{
+  "id": "bee_watch_tower",
+  "name": "Watch Tower",
+  "faction": "bees",
+  "role": "defense",
+  "tier": 1,
+  "description": "A tall comb pillar with guard bees on top that flick stingers at anything in range, air and ground.",
+  "hp": 520,
+  "armor": 2,
+  "cost": {
+    "food": 40,
+    "minerals": 140
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 35,
+    "speedup": 40
+  },
+  "supply": 0,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 15,
+    "range": 6.5,
+    "cooldown": 1.5,
+    "windup": 0.3,
+    "projectile_speed": 14.0,
+    "homing": true,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce",
+    "bonus_vs": {
+      "air": 125
+    }
+  },
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "bee_wax_forge"
+  ],
+  "tags": [
+    "defense",
+    "anti_air"
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "tooltip": "Covers the flower fields against raids from the air and the ground."
+}

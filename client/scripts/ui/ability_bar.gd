@@ -12,6 +12,7 @@ const World = preload("res://sim/world.gd")
 const Entity = preload("res://sim/entity.gd")
 const GameData = preload("res://sim/game_data.gd")
 const AbilityOrders = preload("res://scripts/ability_orders.gd")
+const IconLibrary = preload("res://scripts/ui/icon_library.gd")
 
 signal cast_pressed(ability_id: String)
 signal learn_pressed(ability_id: String)
@@ -92,6 +93,11 @@ class AbilitySlot extends Button:
 		draw_polyline(pts + PackedVector2Array([pts[0]]), Color(0, 0, 0, 0.6), 1.5, true)
 		draw_string(font, c + Vector2(-18, 6), glyph, HORIZONTAL_ALIGNMENT_CENTER, 36, 15,
 			Color(0.08, 0.05, 0.02) if learned else DIM)
+		# Generated icon art covers the gem when the set has this ability (icon_library.gd).
+		if IconLibrary.has_icon(ability_id):
+			var side := minf(size.x, size.y) - 4.0
+			draw_texture_rect(IconLibrary.icon_sized(ability_id, "abilities", "normal" if learned else "disabled",
+				int(side)), Rect2((size - Vector2(side, side)) / 2.0, Vector2(side, side)), false)
 		if passive:
 			draw_arc(c, 23.0, 0, TAU, 32, Color(INK, 0.35), 1.0, true)
 		# Cooldown sweep: a dark wedge shrinking clockwise from 12 o'clock.

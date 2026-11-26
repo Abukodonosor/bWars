@@ -1,0 +1,22 @@
+{
+  "id": "skyhunter_raptor_grip",
+  "name": "Raptor Grip",
+  "description": "Emperor Darter passive: hits slow.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.8,
+      "duration": 1.5,
+      "affects": "enemy",
+      "description": "Raptor Grip: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Another hit refreshes it."
+    }
+  ],
+  "tooltip": "Passive: hits slow."
+}

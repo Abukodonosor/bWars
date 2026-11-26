@@ -1,0 +1,23 @@
+{
+  "id": "firefly_cold_fire",
+  "name": "Cold Fire",
+  "description": "A pool of cold green fire that heals allies standing in it.",
+  "kind": "target",
+  "target": "point",
+  "range": 7.0,
+  "radius": 4.0,
+  "cast_time": 0.3,
+  "cooldown": 40,
+  "mana": 125,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal_zone",
+      "hps": 25,
+      "duration": 6,
+      "description": "Healing ground: allies inside heal {hps} HP per second for {duration}s.",
+      "tooltip": "Stand inside to heal; pull enemies out of it."
+    }
+  ],
+  "tooltip": "Allies within {radius} heal {effects[heal_zone].hps} HP per second for {duration}s."
+}

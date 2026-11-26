@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rules.schema.json",
+  "title": "Game rules",
+  "description": "Global match rules (data/rules/rules.json, exactly one). Maps may override parts of it.",
+  "type": "object",
+  "required": ["id"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "description": { "$ref": "common.schema.json#/$defs/text" },
+    "day_night": { "$ref": "common.schema.json#/$defs/day_night" }
+  }
+}

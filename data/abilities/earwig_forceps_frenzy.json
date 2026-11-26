@@ -1,0 +1,34 @@
+{
+  "id": "earwig_forceps_frenzy",
+  "name": "Forceps Frenzy",
+  "description": "Ultimate. Snaps in all directions: every pulse damages enemies around and roots them.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "self",
+  "radius": 3.0,
+  "cast_time": 0.2,
+  "channel_time": 4,
+  "channel_interval": 1,
+  "cooldown": 110,
+  "cooldown_per_level": -15,
+  "mana": 175,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 50,
+      "amount_per_level": 30,
+      "channel": true,
+      "affects": "enemy"
+    },
+    {
+      "type": "root",
+      "duration": 1.0,
+      "channel": true,
+      "affects": "enemy",
+      "description": "Forceps Frenzy: rooted in place, but can still attack for {duration}s.",
+      "tooltip": "Ranged units keep shooting while rooted; melee units can only hit what is next to them."
+    }
+  ],
+  "tooltip": "Ultimate. Around the caster within {radius}: channelled for {channel_time}s, pulsing every {channel_interval}s: {effects.0.amount} damage, a root for {effects.1.duration}s. Cooldown {cooldown}s, {mana} mana. Close-range carnage."
+}

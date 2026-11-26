@@ -1,7 +1,7 @@
 {
   "id": "matriarch_widow_sac",
   "name": "Widow Sac",
-  "description": "Unlocked at level 8: a heavy egg sac that hatches a Black Widow.",
+  "description": "A heavy egg sac that hatches a black widow.",
   "kind": "target",
   "target": "point",
   "range": 4.0,
@@ -21,5 +21,5 @@
       "delay": 12
     }
   ],
-  "tooltip": "A free Widow."
+  "tooltip": "Places a sac up to {range} away: a Widow hatches after {hatch}s and stays. Costs {cost} and {mana} mana; cooldown {cooldown}s. A poison shooter without spending a Spiderling."
 }

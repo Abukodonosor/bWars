@@ -1,0 +1,60 @@
+{
+  "id": "creep_mud_elemental",
+  "name": "Mud Elemental",
+  "faction": "neutral",
+  "description": "The bog itself, risen. Slow, heavy fists that splash.",
+  "tooltip": "Swamp creature. {hp} HP, {damage} damage per hit. Counter: ranged focus; avoid the slow.",
+  "tier": 2,
+  "level": 6,
+  "xp": 150,
+  "hp": 1300,
+  "armor": 4,
+  "armor_type": "armored",
+  "speed": 1.8,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 30,
+    "range": 1.2,
+    "cooldown": 1.8,
+    "windup": 0.5,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin",
+    "splash_radius": 1.2
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "swamp",
+    "size_large",
+    "threat_swamp",
+    "creep_large"
+  ],
+  "supply": 3,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "creep": {
+    "size": "large",
+    "bounty": {
+      "food": 22,
+      "minerals": 12
+    },
+    "threat_class": "swamp",
+    "threat_level": 4,
+    "counter": "Ranged focus; avoid the slow."
+  },
+  "abilities": [
+    "creep_thick_carapace"
+  ],
+  "collision": {
+    "radius": 0.95,
+    "mass": 4,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
+}

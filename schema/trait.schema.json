@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "trait.schema.json",
+  "title": "Evolution trait",
+  "description": "Something a mutation building gives every unit that comes out of it, for good (docs/EVOLUTION_TREES.md). Revisiting the building ranks it up to max_rank. cost/time: the infusion price for this trait (a building's infusion sums its traits' costs and takes the longest time). experience: what rank 1 asks of the unit; rank r asks r times as much, and costs r times the cost.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "building",
+    "description",
+    "icon",
+    "cost",
+    "time"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "icon": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "building": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "max_rank": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "cost": {
+      "$ref": "common.schema.json#/$defs/cost"
+    },
+    "time": {
+      "$ref": "common.schema.json#/$defs/positive_number"
+    },
+    "stats": {
+      "description": "Flat stats added per rank (traits) or point (aspects): hp, armor, damage, attack_speed_pct (percent), speed (world units/s, may be negative), hp_regen (HP/s), scale_pct (model size, visual only).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hp": {
+          "type": "number"
+        },
+        "armor": {
+          "type": "number"
+        },
+        "damage": {
+          "type": "number"
+        },
+        "attack_speed_pct": {
+          "type": "number"
+        },
+        "speed": {
+          "type": "number"
+        },
+        "hp_regen": {
+          "type": "number"
+        },
+        "scale_pct": {
+          "type": "number"
+        }
+      }
+    },
+    "abilities": {
+      "$ref": "common.schema.json#/$defs/id_list"
+    },
+    "tags": {
+      "$ref": "common.schema.json#/$defs/id_list"
+    },
+    "experience": {
+      "$ref": "common.schema.json#/$defs/experience"
+    }
+  }
+}

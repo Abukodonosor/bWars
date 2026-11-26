@@ -1,0 +1,18 @@
+{
+  "id": "loot_hero",
+  "description": "A fallen hero spills its essence.",
+  "for": [
+    "tag:hero"
+  ],
+  "priority": 10,
+  "drops": [
+    {
+      "pickup": "loot_xp_core",
+      "chance": 100
+    },
+    {
+      "pickup": "loot_meat_haunch",
+      "chance": 60
+    }
+  ]
+}

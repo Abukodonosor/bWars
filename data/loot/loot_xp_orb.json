@@ -1,0 +1,13 @@
+{
+  "id": "loot_xp_orb",
+  "name": "Essence Orb",
+  "description": "A glowing orb of essence. {amount} experience: hero XP for a hero, evolution XP for any other unit. Heroes nearby are served first.",
+  "tooltip": "+{amount} experience.",
+  "icon": "icon_loot_xp_orb",
+  "icon_color": "#5fb8ff",
+  "scale": 0.75,
+  "kind": "xp",
+  "rarity": "uncommon",
+  "amount": 75,
+  "weight": 12
+}

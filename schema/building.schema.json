@@ -4,7 +4,7 @@
   "title": "Building",
   "description": "A structure. produces = unit or hero ids trained here (an altar trains its hero); mutates = mutation ids a worker can enter here for; requires = building ids that must exist first.",
   "type": "object",
-  "required": ["id", "faction", "hp", "produces", "mutates", "requires", "collision"],
+  "required": ["id", "faction", "hp", "produces", "mutates", "requires", "collision", "description", "tooltip"],
   "additionalProperties": false,
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },
@@ -20,6 +20,14 @@
     "hp": { "$ref": "common.schema.json#/$defs/positive_int" },
     "armor": { "$ref": "common.schema.json#/$defs/non_negative_number" },
     "armor_type": { "$ref": "common.schema.json#/$defs/armor_type" },
+    "sight": {
+      "description": "Vision radius in world units (fog of war). Sim default 7, 10 for role base. Towers also see as far as they shoot.",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
+    "detection": {
+      "description": "Detector: radius in world units in which it reveals stealthed and burrowed enemies once finished. Default 0.",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
     "cost": { "$ref": "common.schema.json#/$defs/cost" },
     "build_time": {
       "description": "Legacy: seconds to build with one worker. Prefer build.time; do not set both.",
@@ -73,6 +81,69 @@
         }
       }
     },
+    "destructible": {
+      "description": "Neutral obstacle, cache or spawner structure (docs/NEUTRALS.md). collision.blocks_pathing false = units walk over it (caches). Player units only attack it on an explicit order unless it is tagged spawner. Its death pays bounty and xp to the killer's owner and heroes, rolls drops, and may respawn.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "loot": { "description": "Loot table or matcher rolled where it falls (docs/LOOT.md), e.g. cache:small, camp:hard.", "type": "string", "minLength": 1 },
+        "threat_class": {
+          "description": "Threat class (docs/NEUTRALS.md): what it is and what counters it.",
+          "enum": ["bug", "plant", "fungus", "swamp", "soil", "predator", "parasite", "hazard"]
+        },
+        "counter": { "description": "Player-facing counter hint (tooltips, bot hints).", "$ref": "common.schema.json#/$defs/text" },
+        "respawn": { "description": "Seconds after destruction before it regrows (0 or absent = never). Waits while a unit stands on it.", "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "xp": { "description": "Hero XP shared by the killer's heroes in XP range.", "$ref": "common.schema.json#/$defs/non_negative_int" },
+        "bounty": { "$ref": "common.schema.json#/$defs/cost" },
+        "spawner": {
+          "description": "Spawns count units every interval seconds while fewer than max_alive of its spawns live; they join the structure's camp. Stops when destroyed.",
+          "type": "object",
+          "required": ["unit", "count", "interval", "max_alive"],
+          "additionalProperties": false,
+          "properties": {
+            "unit": { "$ref": "common.schema.json#/$defs/id" },
+            "count": { "type": "integer", "minimum": 1, "maximum": 10 },
+            "interval": { "$ref": "common.schema.json#/$defs/positive_number" },
+            "max_alive": { "type": "integer", "minimum": 1, "maximum": 30 }
+          }
+        }
+      }
+    },
+    "mercenary": {
+      "description": "Neutral mercenary camp: any player with a unit within hire_radius may hire from offers (TRAIN command on this building). Each offer has a stock that refills one unit every restock seconds.",
+      "type": "object",
+      "required": ["offers"],
+      "additionalProperties": false,
+      "properties": {
+        "hire_radius": { "description": "World units, edge of the camp to the hiring player's nearest unit. Default 8.", "$ref": "common.schema.json#/$defs/positive_number" },
+        "offers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": ["unit", "cost", "stock", "restock"],
+            "additionalProperties": false,
+            "properties": {
+              "unit": { "$ref": "common.schema.json#/$defs/id" },
+              "cost": { "$ref": "common.schema.json#/$defs/cost" },
+              "stock": { "description": "Max units in stock (camp starts full).", "type": "integer", "minimum": 1, "maximum": 10 },
+              "restock": { "description": "Seconds to refill one unit of stock.", "$ref": "common.schema.json#/$defs/positive_number" }
+            }
+          }
+        }
+      }
+    },
+    "tavern": {
+      "description": "Present = a neutral mercenary tavern: any player with a unit within hire_radius may hire one of the produced mercenary heroes, instantly, hires_per_player times per game.",
+      "type": "object",
+      "required": ["hire_radius"],
+      "additionalProperties": false,
+      "properties": {
+        "hire_radius": { "$ref": "common.schema.json#/$defs/positive_number" },
+        "hires_per_player": { "$ref": "common.schema.json#/$defs/positive_int" }
+      }
+    },
     "income": {
       "description": "Resources granted every 60 seconds while the building is complete, e.g. {\"food\": 30}. Same keys as cost.",
       "$ref": "common.schema.json#/$defs/cost"
@@ -88,6 +159,10 @@
     },
     "produces": { "$ref": "common.schema.json#/$defs/id_list" },
     "mutates": { "$ref": "common.schema.json#/$defs/id_list" },
+    "mutation_slots": {
+      "description": "Units that can mutate inside at once (0 or absent = no limit); the rest queue at the door.",
+      "type": "integer", "minimum": 0, "maximum": 16
+    },
     "requires": { "$ref": "common.schema.json#/$defs/id_list" }
   }
 }

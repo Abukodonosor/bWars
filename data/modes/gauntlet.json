@@ -1,0 +1,68 @@
+{
+  "id": "gauntlet",
+  "name": "Gauntlet",
+  "order": 50,
+  "icon": "skull",
+  "description": "Your army is all you get: no workers, no reinforcements. Ten escalating waves come for it. Keep your hero and as many fighters as you can alive to the end.",
+  "tooltip": "A fixed army against ten escalating waves.",
+  "rules": {
+    "economy": {
+      "enabled": false,
+      "start_resources": {
+        "food": 0,
+        "minerals": 0
+      },
+      "start_workers": 0,
+      "start_buildings": false
+    },
+    "supply_cap": 200,
+    "fog": "explored",
+    "day_night": {
+      "enabled": true,
+      "cycle_seconds": 240
+    },
+    "raids": {
+      "pressure": "off"
+    },
+    "neutrals": {
+      "density_percent": 0
+    },
+    "heroes": {
+      "allowed": true,
+      "max_level": 10,
+      "start_level": 3,
+      "start_with_hero": true
+    },
+    "evolution": {
+      "xp_gating": true,
+      "super_forms": true,
+      "elements": true
+    },
+    "loot": false,
+    "game_speed": "faster",
+    "win_conditions": [
+      {
+        "kind": "survive",
+        "minutes": 7.5
+      },
+      {
+        "kind": "eliminate_all"
+      }
+    ],
+    "army": {
+      "budget": 2000
+    },
+    "waves": {
+      "enabled": true,
+      "first_seconds": 20,
+      "interval_seconds": 40,
+      "count": 5,
+      "growth_percent": 30,
+      "max_waves": 10
+    },
+    "ai": {
+      "enabled": false,
+      "difficulty": "normal"
+    }
+  }
+}

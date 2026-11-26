@@ -27,7 +27,7 @@ const DEFAULT_PALETTE := {"body": Color(0.16, 0.11, 0.09), "abdomen": Color(0.2,
 	"leg": Color(0.15, 0.1, 0.085), "band": Color(0.55, 0.45, 0.36), "fang": Color(0.04, 0.03, 0.03)}
 const GOLD := Color(0.85, 0.63, 0.22)
 const SHAPE_KEYS := ["pro", "abd", "abd_shape", "humps", "pattern", "legs", "leg_thick", "knee", "hair", "fang", "rake",
-	"eyes", "spinnerets", "silk_trail", "tier", "veil", "crown", "stance"]
+	"eyes", "spinnerets", "silk_trail", "tier", "veil", "crown", "stance", "sling"]
 
 
 static func build(spec: Dictionary, team: Color) -> Node3D:
@@ -80,8 +80,44 @@ static func build(spec: Dictionary, team: Color) -> Node3D:
 	rig.work_style = "spider"
 	if spec.get("veil", false):
 		I.add_veil(rig, tmpl)
+	if spec.get("sling", false):
+		# Siege: anchored and slow; the loaded silk ball rides the head.
+		rig.siege = true
+		rig.stride = 0.42
+		rig.step_height = 0.07
+		rig.bob_amp = 0.02
+		rig.payload = _add_sling(rig, team)
+		rig.muzzle = Vector3(0, 0.7, -0.35)
 	rig.finalize()
 	return root
+
+
+## The sling: two taut teal silk bands from the palps up to a glowing silk
+## ball held above the fangs. Returned as the rig's payload (hidden when
+## fired, reloaded during recovery).
+static func _add_sling(rig: Rig, team: Color) -> Node3D:
+	var mount := BoneAttachment3D.new()
+	mount.name = "SlingMount"
+	rig.skeleton.add_child(mount)
+	mount.bone_name = "Head"
+	var teal := Color("4fe3d0")
+	var band := MeshInstance3D.new()
+	band.mesh = I._cached("sling_bands", func() -> Mesh:
+		var parts := []
+		for sx in [-1.0, 1.0]:
+			parts.append([Kit.tube(PackedVector3Array([Vector3(sx * 0.08, -0.02, -0.08), Vector3(sx * 0.05, 0.12, -0.14),
+				Vector3(0, 0.22, -0.12)]), PackedFloat32Array([0.012, 0.01, 0.012]), 4, 0.95, false, false)])
+		return Kit.merge(parts))
+	band.material_override = Mat.glow(teal, 1.2, {"base_color": teal.darkened(0.3)})
+	mount.add_child(band)
+	var ball := MeshInstance3D.new()
+	ball.name = "Payload"
+	ball.mesh = I._cached("sling_ball", func() -> Mesh: return Kit.ellipsoid(Vector3.ONE * 0.09, Callable(), 0.9, 10, 12))
+	ball.material_override = Mat.glow(teal, 1.6, {"base_color": Color(0.85, 0.95, 0.95), "fuzz": 0.4, "fuzz_color": Color(1, 1, 1),
+		"translucency": 0.8})
+	ball.position = Vector3(0, 0.24, -0.12)
+	mount.add_child(ball)
+	return ball
 
 
 static func _leg_factors(spec: Dictionary) -> Array:

@@ -1,0 +1,22 @@
+{
+  "id": "creep_sticky_dew",
+  "name": "Sticky",
+  "description": "Sticky drops that glue feet to the ground.",
+  "tooltip": "Each hit slows the target by {slow} for {duration} seconds.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.5,
+      "duration": 2,
+      "affects": "enemy",
+      "description": "Slowed.",
+      "tooltip": "Moves {mul|pct} slower for {duration} seconds."
+    }
+  ]
+}

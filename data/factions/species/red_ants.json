@@ -13,6 +13,9 @@
     ],
     "mutations": [
       "mut_red_worker_to_fire_spitter"
+    ],
+    "abilities": [
+      "red_burster_ember_burst"
     ]
   },
   "remove": {
@@ -31,6 +34,17 @@
       "ant_soldier": {
         "attack": {
           "dmg": 15
+        }
+      },
+      "ant_burster": {
+        "abilities": [
+          "ant_burster_detonate",
+          "red_burster_ember_burst"
+        ]
+      },
+      "ant_bullet_ant": {
+        "attack": {
+          "dmg": 26
         }
       }
     }

@@ -1,0 +1,21 @@
+{
+  "id": "antlion_sickle_jaws",
+  "name": "Hollow Jaws",
+  "description": "Pit Tyrant passive: sucking jaws drain (bleed).",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 8,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Hollow Jaws: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Heal the target to outlast it. A new hit refreshes it."
+    }
+  ],
+  "tooltip": "Passive."
+}

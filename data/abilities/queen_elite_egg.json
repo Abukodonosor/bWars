@@ -1,7 +1,7 @@
 {
   "id": "queen_elite_egg",
   "name": "Elite Egg",
-  "description": "Unlocked at level 8: a great royal egg that hatches into a Major Ant.",
+  "description": "A great royal egg that hatches into a major, the colony's heavy caste.",
   "kind": "target",
   "target": "point",
   "range": 4.0,
@@ -21,5 +21,5 @@
       "delay": 12
     }
   ],
-  "tooltip": "A free Major Ant."
+  "tooltip": "Places an egg up to {range} away: a Major Ant hatches after {hatch}s and stays. Costs {cost} and {mana} mana; cooldown {cooldown}s. A heavy fighter without spending a worker."
 }

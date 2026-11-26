@@ -1,0 +1,21 @@
+{
+  "id": "scarab_sun_scorch",
+  "name": "Sun Scorch",
+  "description": "Gilded Scarab passive: her bolts burn.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 8,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Sun Scorch: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Heal the target to outlast it. A new hit refreshes it."
+    }
+  ],
+  "tooltip": "Passive: hits burn."
+}

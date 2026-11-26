@@ -1,0 +1,20 @@
+{
+  "id": "hornet_thin_wings",
+  "name": "Thin Wings",
+  "description": "Lighter, faster wings.",
+  "kind": "aura",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.1,
+      "affects": "self",
+      "description": "Swift: {mul|pct} faster.",
+      "tooltip": "Always on; it never wears off."
+    }
+  ],
+  "tooltip": "Passive: +{effects[stat_mod:speed].mul|pct} speed."
+}

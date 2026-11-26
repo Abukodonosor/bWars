@@ -302,9 +302,9 @@ func move_object(sel_id: int, p: Vector2) -> void:
 	var delta := Vector2(_round_pos(clamped.x), _round_pos(clamped.y)) - Vector2(o["x"], o["y"])
 	o["x"] = _round_pos(clamped.x)
 	o["y"] = _round_pos(clamped.y)
-	# A creep camp drags its creeps along, like WC3 groups.
+	# A creep camp drags its creeps and structures along, like WC3 groups.
 	if kind_of(sel_id) == "creep_camps":
-		for u in map.units:
+		for u in map.units + map.buildings:
 			if u.get("camp") == sel_id and not selection.has(int(u["id"])):
 				u["x"] = _round_pos(clampf(float(u["x"]) + delta.x, 0.0, map.world_size().x))
 				u["y"] = _round_pos(clampf(float(u["y"]) + delta.y, 0.0, map.world_size().y))
@@ -323,13 +323,13 @@ func set_field(sel_id: int, key: String, value: Variant) -> void:
 
 
 ## Deletes objects and keeps references consistent: a deleted camp takes its
-## creeps with it (WC3 behaviour), and deleting one tunnel end unlinks the other.
+## creeps and structures with it (WC3 behaviour), and deleting one tunnel end unlinks the other.
 func delete_objects(sel_ids: Array) -> void:
 	var doomed := {}
 	for sid in sel_ids:
 		doomed[sid] = true
 		if kind_of(sid) == "creep_camps":
-			for u in map.units:
+			for u in map.units + map.buildings:
 				if u.get("camp") == sid:
 					doomed[int(u["id"])] = true
 	for b in map.buildings:

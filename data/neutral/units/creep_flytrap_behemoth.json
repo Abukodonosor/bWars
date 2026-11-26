@@ -1,0 +1,67 @@
+{
+  "id": "creep_flytrap_behemoth",
+  "name": "Venus Flytrap Behemoth",
+  "faction": "neutral",
+  "description": "Boss. A flytrap the size of a hive. Drags whole squads into its jaws.",
+  "tooltip": "Boss: carnivorous plant. {hp} HP, {damage} damage per hit. Counter: stay out of reach or kill from range; rooted.",
+  "tier": 3,
+  "level": 10,
+  "xp": 340,
+  "hp": 4000,
+  "armor": 6,
+  "armor_type": "armored",
+  "speed": 0.0,
+  "sight": 8.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 90,
+    "range": 1.5,
+    "cooldown": 2.4,
+    "windup": 0.6,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite",
+    "splash_radius": 1.5
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "plant",
+    "diurnal",
+    "rooted",
+    "nature_guardian",
+    "size_huge",
+    "threat_plant",
+    "creep_huge"
+  ],
+  "supply": 6,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "night",
+  "creep": {
+    "size": "huge",
+    "bounty": {
+      "food": 34,
+      "minerals": 20
+    },
+    "threat_class": "plant",
+    "threat_level": 5,
+    "counter": "Stay out of reach or kill from range; rooted.",
+    "boss": true
+  },
+  "abilities": [
+    "creep_behemoth_snap",
+    "creep_behemoth_lure"
+  ],
+  "collision": {
+    "radius": 1.5,
+    "mass": 8,
+    "layer": "ground",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  }
+}

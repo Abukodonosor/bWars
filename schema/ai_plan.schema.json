@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ai_plan.schema.json",
+  "title": "Bot faction plan",
+  "description": "Per-faction bot data (data/ai/plans): build orders, army composition by role, evolutions and hero skill order, per personality. Personalities left out fall back to 'balanced'; fields left out of a personality fall back to its 'balanced' entry. See docs/BOT.md.",
+  "type": "object",
+  "required": ["id", "faction", "description", "personalities"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "faction": { "$ref": "common.schema.json#/$defs/id" },
+    "description": { "$ref": "common.schema.json#/$defs/text" },
+    "hero_skills": {
+      "description": "Abilities to learn, in order, one per skill point. Missing or unlearnable picks fall back to ultimate first, then the hero's ability order.",
+      "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" }, "maxItems": 20
+    },
+    "hero_choices": {
+      "description": "Preferred options for the hero's choice unlocks.",
+      "$ref": "common.schema.json#/$defs/id_list"
+    },
+    "personalities": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/plan" }
+    }
+  },
+  "$defs": {
+    "role": { "enum": ["melee", "ranged", "healer", "siege", "trap", "support", "anti_air", "kamikaze"] },
+    "step": {
+      "description": "One build order step. Exactly one of build / hero / expand. A step waits for its supply, then blocks later steps until it is placed.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "build": { "$ref": "common.schema.json#/$defs/id" },
+        "hero": { "const": true },
+        "expand": { "const": true },
+        "supply": { "description": "Start once this much supply is in use.", "$ref": "common.schema.json#/$defs/non_negative_int" },
+        "count": { "description": "Own this many of the building (default: how often it appears up to this step).", "$ref": "common.schema.json#/$defs/positive_int" },
+        "crew": { "description": "Workers sent to build it together (clamped to the building's crew limits).", "$ref": "common.schema.json#/$defs/positive_int" }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "build_order": { "type": "array", "items": { "$ref": "#/$defs/step" }, "maxItems": 40 },
+        "army": {
+          "description": "Army share by role, in percent weights.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/role" },
+          "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "minProperties": 1
+        },
+        "prefer": {
+          "description": "Per role, units to make first when available (species without them fall back to any unit of that role).",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/role" },
+          "additionalProperties": { "$ref": "common.schema.json#/$defs/id_list" }
+        },
+        "evolve": {
+          "description": "Mutation id of a fighter evolution -> percent of eligible fighters to evolve.",
+          "type": "object",
+          "propertyNames": { "$ref": "common.schema.json#/$defs/id" },
+          "additionalProperties": { "type": "integer", "minimum": 0, "maximum": 100 }
+        }
+      }
+    }
+  }
+}

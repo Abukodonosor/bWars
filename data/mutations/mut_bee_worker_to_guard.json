@@ -1,0 +1,13 @@
+{
+  "id": "mut_bee_worker_to_guard",
+  "from_unit": "bee_worker",
+  "building": "bee_wax_forge",
+  "to_unit": "bee_guard",
+  "cost": {
+    "food": 40,
+    "minerals": 50
+  },
+  "time": 20,
+  "description": "A Worker Bee flies into the Wax Forge and comes out as a Guard Bee.",
+  "tooltip": "Costs {cost} and takes {time}s. The Worker Bee leaves the economy for good."
+}

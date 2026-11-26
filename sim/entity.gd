@@ -6,6 +6,8 @@ extends RefCounted
 
 const StateHash = preload("state_hash.gd")
 const AbilityState = preload("ability_state.gd")
+const EvoRecord = preload("evo_record.gd")
+const EvoExperience = preload("evo_experience.gd")
 
 enum Kind { UNIT, BUILDING, RESOURCE }
 enum Order { IDLE, MOVE, GATHER, MUTATE, ATTACK_MOVE, BUILD, ENTER_TUNNEL, ATTACK, HOLD, CAST, PATROL }
@@ -49,6 +51,9 @@ var hidden := false
 var air := false
 ## Underground (burrow tag units): cannot move, attack, or be attacked.
 var burrowed := false
+## Neutral creep asleep (day/night sleeps_at): does not acquire targets
+## until hit, or a camp-mate is hit.
+var sleeping := false
 
 # Movement (see World "Movement"). Read-only for the client.
 ## Current velocity, fixed-point units per tick (zero when standing).
@@ -88,6 +93,12 @@ var cur_layer: int = 0
 ## Tick on which the unit last steered (not hashed: only meaningful within
 ## the tick it was set).
 var moved_tick: int = -1
+## Fog of war bookkeeping (vision.gd): this source's stamp record, the
+## position it was last checked at, and which players saw it at the last
+## event pass (bit per player). Derived state; vision.gd hashes the stamps.
+var vision_rec := PackedInt32Array()
+var vision_pos := Vector2i(-1, -1)
+var vision_seen := 0
 
 # Combat
 ## Enemy currently being fought (explicit ATTACK target or auto-acquired).
@@ -115,6 +126,7 @@ class QueuedOrder:
 	var target_pos := Vector2i.ZERO
 	var target_id: int = -1
 	var mutation_id: String = ""
+	var mutation_aspect: String = ""
 	var build_type: String = ""
 	## Group move fields (see Entity.speed_cap / move_group / group_size).
 	var speed_cap: int = 0
@@ -127,6 +139,7 @@ class QueuedOrder:
 		h.add_vec(target_pos)
 		h.add_int(target_id)
 		h.add_str(mutation_id)
+		h.add_str(mutation_aspect)
 		h.add_str(build_type)
 		h.add_int(speed_cap)
 		h.add_int(group)
@@ -191,6 +204,21 @@ var income_acc: Dictionary = {}
 var mutation_id: String = ""
 ## True once the worker is inside the building and the cost is paid.
 var mutating := false
+## The unit type this mutation produces (resolved when the order is taken:
+## infusions keep the type, ascensions pick the super form variant).
+var mutation_to: String = ""
+## Aspect picked at a fork building ("" = the building's first aspect).
+var mutation_aspect: String = ""
+## True while standing at a full building's door (in its mutation_waiting).
+var mutation_waiting_door := false
+## What the evolution so far gave this unit (null = never evolved).
+var evolution: EvoRecord = null
+## Combat experience toward the next evolution (player units; null until spawned as one).
+var evo_xp: EvoExperience = null
+## What the mutation in progress cost (refunded exactly on cancel).
+var mutation_paid: Dictionary = {}
+## On mutation buildings: unit ids waiting for a free slot, first come first served.
+var mutation_waiting: Array[int] = []
 
 # Resource node
 var resource_kind: String = ""
@@ -229,6 +257,21 @@ func hash_into(h: StateHash) -> void:
 	h.add_int(carry_amount)
 	h.add_str(mutation_id)
 	h.add_int(1 if mutating else 0)
+	h.add_str(mutation_to)
+	h.add_str(mutation_aspect)
+	h.add_int(1 if mutation_waiting_door else 0)
+	h.add_int(mutation_waiting.size())
+	for w in mutation_waiting:
+		h.add_int(w)
+	if evolution != null:
+		evolution.hash_into(h)
+	if evo_xp != null:
+		evo_xp.hash_into(h)
+	var paid := mutation_paid.keys()
+	paid.sort()
+	for k: String in paid:
+		h.add_str(k)
+		h.add_int(mutation_paid[k])
 	h.add_str(resource_kind)
 	h.add_int(resource_amount)
 	h.add_int(resource_max)
@@ -260,6 +303,7 @@ func hash_into(h: StateHash) -> void:
 	h.add_int(windup_target)
 	h.add_int(1 if air else 0)
 	h.add_int(1 if burrowed else 0)
+	h.add_int(1 if sleeping else 0)
 	h.add_int(tunnel_id)
 	h.add_int(linked_to)
 	h.add_int(1 if in_tunnel else 0)

@@ -1,0 +1,42 @@
+{
+  "id": "neutral_worm_castings",
+  "name": "Worm Castings",
+  "faction": "neutral",
+  "description": "Coiled soil where worms surface by the hundred.",
+  "tooltip": "Raid nest. {hp} HP, {armor_type} armor. Soil nest: worm raids at night; the giant earthworm may rise from it. Counter: towers and splash.",
+  "role": "utility",
+  "hp": 1600,
+  "armor": 4,
+  "armor_type": "fortified",
+  "tags": [
+    "spawner",
+    "raid_nest",
+    "nocturnal"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "xp": 150,
+    "bounty": {
+      "food": 80,
+      "minerals": 40
+    },
+    "spawner": {
+      "unit": "creep_nematode_swarm",
+      "count": 3,
+      "interval": 20,
+      "max_alive": 9
+    },
+    "threat_class": "soil",
+    "counter": "Towers and splash.",
+    "loot": "cache:small"
+  },
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  }
+}

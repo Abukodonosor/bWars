@@ -1,7 +1,7 @@
 {
   "id": "ant_healing_spit",
   "name": "Healing Spit",
-  "description": "Workers spit a little healing fluid on an ally, a hero or a building (repair), or on themselves. Costs energy, which refills only while the worker rests. About half a Nurse Ant's healing. Autocast heals allies below 60% while idle; it never interrupts gathering.",
+  "description": "The worker shares a drop of food-fluid with a hurt nestmate, the way ants feed each other mouth to mouth.",
   "kind": "target",
   "target": "unit",
   "target_filter": [
@@ -9,8 +9,8 @@
     "structure"
   ],
   "range": 4.0,
-  "cooldown": 5,
-  "mana": 15,
+  "cooldown": 3.5,
+  "mana": 12,
   "autocast": true,
   "autocast_threshold": 60,
   "hotkey": "E",
@@ -18,13 +18,15 @@
   "effects": [
     {
       "type": "heal",
-      "amount": 20
+      "amount": 25
     },
     {
       "type": "hot",
-      "hps": 5,
-      "duration": 5
+      "hps": 3,
+      "duration": 5,
+      "description": "Healing Spit: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks. Units hit a moment ago heal less, and heavy healing on one unit fades for a while."
     }
   ],
-  "tooltip": "Heals an ally or repairs a building (E). Uses energy, which refills only while the worker rests."
+  "tooltip": "Heals an ally, a hero or one of your buildings up to {range} away: {heal} HP now, then {hps} per second for {duration}s. Costs {mana} energy, which refills only while the worker rests. Autocasts on allies below {threshold}% HP; never interrupts gathering."
 }

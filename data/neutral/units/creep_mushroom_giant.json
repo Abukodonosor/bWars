@@ -1,0 +1,60 @@
+{
+  "id": "creep_mushroom_giant",
+  "name": "Mushroom Giant",
+  "faction": "neutral",
+  "description": "Lumbering fungal brute; dies in a cloud of choking spores.",
+  "tooltip": "Fungus. {hp} HP, {damage} damage per hit. Counter: fire (acid) and spreading out vs spore clouds.",
+  "tier": 2,
+  "level": 6,
+  "xp": 150,
+  "hp": 1200,
+  "armor": 3,
+  "armor_type": "medium",
+  "speed": 1.8,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 32,
+    "range": 1.2,
+    "cooldown": 1.8,
+    "windup": 0.5,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite",
+    "splash_radius": 1.0
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "fungus",
+    "nocturnal",
+    "size_large",
+    "threat_fungus",
+    "creep_large"
+  ],
+  "supply": 3,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "large",
+    "bounty": {
+      "food": 22,
+      "minerals": 12
+    },
+    "death_ability": "creep_spore_burst_large",
+    "threat_class": "fungus",
+    "threat_level": 4,
+    "counter": "Fire (acid) and spreading out vs spore clouds."
+  },
+  "collision": {
+    "radius": 0.95,
+    "mass": 4,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "stoneburrower_gravel_fangs",
+  "name": "Gravel Fangs",
+  "description": "Stone Lithobius passive: her bites slow.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.8,
+      "duration": 1.5,
+      "affects": "enemy",
+      "description": "Gravel Fangs: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Another hit refreshes it."
+    }
+  ],
+  "tooltip": "Passive: her hits slow."
+}

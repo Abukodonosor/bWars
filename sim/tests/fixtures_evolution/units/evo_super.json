@@ -1,0 +1,30 @@
+{
+  "id": "evo_super",
+  "name": "Super",
+  "faction": "ants",
+  "tier": 4,
+  "hp": 800,
+  "armor": 1,
+  "speed": 2.5,
+  "supply": 4,
+  "cost": {
+    "food": 0
+  },
+  "build_time": 5,
+  "attack": {
+    "dmg": 30,
+    "range": 0.5,
+    "cooldown": 1.2
+  },
+  "tags": [
+    "melee",
+    "super"
+  ],
+  "collision": {
+    "radius": 0.5,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  }
+}

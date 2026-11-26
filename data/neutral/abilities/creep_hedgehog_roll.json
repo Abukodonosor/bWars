@@ -1,0 +1,31 @@
+{
+  "id": "creep_hedgehog_roll",
+  "name": "Spiny Roll",
+  "description": "The hedgehog curls up and rolls through the squad.",
+  "tooltip": "Rolls into a unit up to {range} away for {damage} damage and a {stun} second stun.",
+  "kind": "target",
+  "target": "unit",
+  "range": 6.0,
+  "cooldown": 10,
+  "autocast": true,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dash",
+      "affects": "self"
+    },
+    {
+      "type": "damage",
+      "amount": 60,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 0.5,
+      "affects": "enemy",
+      "description": "Stunned.",
+      "tooltip": "Cannot act for {duration} seconds."
+    }
+  ]
+}

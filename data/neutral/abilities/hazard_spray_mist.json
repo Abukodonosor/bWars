@@ -1,0 +1,20 @@
+{
+  "id": "hazard_spray_mist",
+  "name": "Poison Mist",
+  "description": "A poison mist settles over the base.",
+  "tooltip": "Deals {dps} damage per second to everything within {radius}.",
+  "kind": "aura",
+  "radius": 6.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 20,
+      "affects": "enemy",
+      "description": "Burning.",
+      "tooltip": "Takes {dps} damage per second while nearby."
+    }
+  ]
+}

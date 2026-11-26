@@ -1,0 +1,31 @@
+{
+  "id": "creep_cordyceps_infection",
+  "name": "Cordyceps Infection",
+  "description": "Spores that take over the body of whatever they touch.",
+  "tooltip": "Each hit weakens the target's damage and slows it for {duration} seconds.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 0.7,
+      "duration": 6,
+      "affects": "enemy",
+      "description": "Infected.",
+      "tooltip": "Deals {mul|pct} less damage for {duration} seconds."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.8,
+      "duration": 6,
+      "affects": "enemy",
+      "description": "Slowed.",
+      "tooltip": "Moves {mul|pct} slower for {duration} seconds."
+    }
+  ]
+}

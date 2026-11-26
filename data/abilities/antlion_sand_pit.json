@@ -1,0 +1,38 @@
+{
+  "id": "antlion_sand_pit",
+  "name": "Sand Pit",
+  "description": "Digs a funnel of loose sand under an area: enemies inside are rooted and pulled down if flying.",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 2.5,
+  "cast_time": 0.4,
+  "cooldown": 14,
+  "mana": 85,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "root",
+      "duration": 1.5,
+      "duration_per_level": 0.3,
+      "affects": "enemy",
+      "description": "Sand Pit: rooted in place, but can still attack for {duration}s.",
+      "tooltip": "Ranged units keep shooting while rooted; melee units can only hit what is next to them."
+    },
+    {
+      "type": "ground_flyer",
+      "duration": 1.5,
+      "duration_per_level": 0.3,
+      "affects": "enemy",
+      "description": "Sand Pit: pulled out of the air; ground attacks can hit it for {duration}s.",
+      "tooltip": "A grounded flyer is open to melee until it ends."
+    },
+    {
+      "type": "damage",
+      "amount": 30,
+      "amount_per_level": 20,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Area hold."
+}

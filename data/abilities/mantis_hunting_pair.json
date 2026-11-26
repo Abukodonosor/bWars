@@ -1,0 +1,21 @@
+{
+  "id": "mantis_hunting_pair",
+  "name": "Hunting Pair",
+  "description": "She teaches the Court's hunters her timing.",
+  "kind": "aura",
+  "radius": 6.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.1,
+      "affects": "ally",
+      "description": "Frenzied: attacks {mul|pct} faster.",
+      "tooltip": "Lasts while near the hero; pull the fight away from it or kill it first."
+    }
+  ],
+  "tooltip": "Aura: allies within {radius} attack {effects[stat_mod:attack_speed].mul|pct} faster."
+}

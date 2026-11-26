@@ -1,0 +1,30 @@
+{
+  "id": "hercules_titan_stomp",
+  "name": "Titan Stomp",
+  "description": "Stomps the ground: damage and a slow around.",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.0,
+  "cast_time": 0.3,
+  "cooldown": 13,
+  "mana": 70,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 50,
+      "amount_per_level": 30,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.6,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Titan Stomp: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
+    }
+  ],
+  "tooltip": "Area slow."
+}

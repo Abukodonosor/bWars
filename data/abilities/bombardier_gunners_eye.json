@@ -1,0 +1,22 @@
+{
+  "id": "bombardier_gunners_eye",
+  "name": "Gunner's Eye",
+  "description": "Aura: ranged allies nearby attack faster.",
+  "kind": "aura",
+  "radius": 7.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.05,
+      "mul_per_level": 0.03,
+      "affects": "ally",
+      "description": "Gunner's Eye: attacks {mul|pct} faster.",
+      "tooltip": "Lost when the unit leaves the aura."
+    }
+  ],
+  "tooltip": "Ranged aura."
+}

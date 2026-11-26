@@ -1,7 +1,7 @@
 {
   "id": "queen_colony_aura",
   "name": "Brood Aura",
-  "description": "Nearby brood fight harder and mend faster: allies attack faster and regenerate HP.",
+  "description": "The Queen's pheromones rally her brood: they bite faster and heal quicker.",
   "kind": "aura",
   "radius": 8.0,
   "cooldown": 0,
@@ -13,15 +13,19 @@
       "stat": "attack_speed",
       "mul": 1.1,
       "mul_per_level": 0.05,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Brood Aura: attacks {mul|pct} faster near the Queen.",
+      "tooltip": "Lost when the unit leaves her aura."
     },
     {
       "type": "stat_mod",
       "stat": "hp_regen",
       "add": 1.0,
       "add_per_level": 0.5,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Brood Aura: +{add} HP per second near the Queen.",
+      "tooltip": "Lost when the unit leaves her aura."
     }
   ],
-  "tooltip": "Keep your brood close to the Queen."
+  "tooltip": "Aura: allies within {radius} attack {effects[stat_mod:attack_speed].mul|pct} faster and regenerate +{effects[stat_mod:hp_regen].add} HP per second. Ranks up as she levels. Keep your brood close."
 }

@@ -1,0 +1,17 @@
+{
+  "id": "mut_spider_spiderling_to_wolf",
+  "from_unit": "spider_spiderling",
+  "building": "spider_ambush_burrow",
+  "to_unit": "spider_wolf",
+  "tier": 2,
+  "cost": {
+    "food": 70,
+    "minerals": 100
+  },
+  "time": 22,
+  "requires": [
+    "spider_upgrade_spire"
+  ],
+  "description": "Spiderling to Wolf Spider: the Spiderling is reshaped inside the Ambush Burrow.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Ambush Burrow. The Spiderling is gone for good. Requires the Evolution Spire. Select it and right-click the building, or press T and pick it."
+}

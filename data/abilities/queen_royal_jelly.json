@@ -9,15 +9,15 @@
   "range": 5.0,
   "cooldown": 12,
   "mana": 70,
-  "max_level": 3,
+  "max_level": 4,
   "effects": [
     {
       "type": "heal",
       "amount": 200,
-      "amount_per_level": 120
+      "amount_per_level": 100
     }
   ],
   "autocast": true,
-  "description": "Heals an allied unit.",
-  "tooltip": "Saves a wounded Major or Beetle."
+  "description": "Royal jelly from the Queen's glands, the food that turns a larva into a queen, closes wounds at once.",
+  "tooltip": "Heals an ally up to {range} away for {heal} HP. Cooldown {cooldown}s, {mana} mana. Can autocast. Saves a Major or a Rhino Beetle about to fall."
 }

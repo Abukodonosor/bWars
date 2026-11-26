@@ -1,0 +1,30 @@
+{
+  "id": "stoneburrower_rockslide",
+  "name": "Rockslide",
+  "description": "Brings down loose stone on an area: damage and a short stun.",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 2.5,
+  "cast_time": 0.4,
+  "cooldown": 14,
+  "mana": 85,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 60,
+      "amount_per_level": 35,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 0.7,
+      "duration_per_level": 0.1,
+      "affects": "enemy",
+      "description": "Rockslide: stunned, cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
+    }
+  ],
+  "tooltip": "Area burst."
+}

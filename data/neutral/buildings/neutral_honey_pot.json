@@ -1,0 +1,32 @@
+{
+  "id": "neutral_honey_pot",
+  "name": "Honey Pot Cache",
+  "faction": "neutral",
+  "description": "A cracked honey pot. Break it for a big food haul.",
+  "tooltip": "Cache. {hp} HP, {armor_type} armor. A cracked honey pot. Break it for a big food haul. Counter: break it for the bounty.",
+  "role": "utility",
+  "hp": 500,
+  "armor": 2,
+  "armor_type": "fortified",
+  "tags": [
+    "destructible"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "bounty": {
+      "food": 300
+    },
+    "threat_class": "bug",
+    "counter": "Break it for the bounty.",
+    "loot": "cache:large"
+  },
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": false
+  }
+}

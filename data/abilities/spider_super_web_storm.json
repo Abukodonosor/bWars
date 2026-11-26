@@ -1,0 +1,30 @@
+{
+  "id": "spider_super_web_storm",
+  "name": "Web Storm",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.0,
+  "cooldown": 18,
+  "autocast": true,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 60,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.5,
+      "duration": 3,
+      "affects": "enemy",
+      "stacks": false,
+      "description": "Storm-webbed: {mul|pct} slower for {duration}s.",
+      "tooltip": "Spread out so one storm cannot catch your whole army."
+    }
+  ],
+  "description": "Super Tarantula: the ascended spider whirls out a storm of silk.",
+  "tooltip": "Every enemy within {radius} takes {damage} damage and is {slow} slower for {duration}s. Cooldown {cooldown}s; autocasts. The Super Tarantula's signature ability: catch clumps, then crush them.",
+  "mana": 0,
+  "max_level": 1
+}

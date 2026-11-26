@@ -310,4 +310,4 @@ func test_real_data_loads_with_abilities() -> void:
 	var w := World.new(data, 1, 2)
 	var q := w.spawn_unit("hero_queen_ant", 0, Vector2i.ZERO)
 	check_eq(w.abilities.abilities_of(q), ["queen_lay_eggs", "queen_formic_spray", "queen_royal_jelly",
-		"queen_swarm_call", "queen_colony_aura"] as Array[String], "queen bar")
+		"queen_swarm_call", "affinity_earth", "queen_colony_aura"] as Array[String], "queen bar (level 1 grants the earth affinity)")

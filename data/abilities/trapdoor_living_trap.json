@@ -1,0 +1,29 @@
+{
+  "id": "trapdoor_living_trap",
+  "name": "Living Trap",
+  "description": "Abyssal Ambusher: her armoured back is a trapdoor of stone, and she strikes from it fast.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 4,
+      "affects": "self",
+      "description": "Living Trap: +{add} armor.",
+      "tooltip": "Permanent while the hero lives."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.15,
+      "affects": "self",
+      "description": "Living Trap: attacks {mul|pct} faster.",
+      "tooltip": "Permanent while the hero lives."
+    }
+  ],
+  "tooltip": "Permanent, for the hero: +{effects.0.add} armor, attacks {effects.1.mul|pct} faster. Passive: tougher and quicker."
+}

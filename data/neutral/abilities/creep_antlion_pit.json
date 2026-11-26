@@ -1,0 +1,29 @@
+{
+  "id": "creep_antlion_pit",
+  "name": "Sand Pit",
+  "description": "The sand pit slides inward and everything near the rim slips toward the jaws.",
+  "tooltip": "Pulls enemies within {radius} toward the ant-lion and slows them by {slow} for {duration} seconds.",
+  "kind": "target",
+  "target": "self",
+  "radius": 5.0,
+  "cooldown": 4,
+  "autocast": true,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "knockback",
+      "distance": -2.0,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.5,
+      "duration": 2,
+      "affects": "enemy",
+      "description": "Slowed.",
+      "tooltip": "Moves {mul|pct} slower for {duration} seconds."
+    }
+  ]
+}

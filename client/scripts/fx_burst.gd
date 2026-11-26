@@ -16,6 +16,8 @@ var _max_life := 0.5
 var _gravity := 9.0
 var _drag := 1.5
 var _stretch := 0.0
+var _star := 0.0
+var _trail := PackedVector3Array()
 var _grow := 0.0
 var _t := 0.0
 
@@ -133,6 +135,67 @@ static func work(kind: String, at: Vector3) -> Node3D:
 	return b
 
 
+## Expanding shockwave ring on the ground (catapult impacts).
+static func shockwave(at: Vector3, radius: float, color: Color) -> Node3D:
+	var ring := MeshInstance3D.new()
+	ring.name = "Shockwave"
+	var t := TorusMesh.new()
+	t.inner_radius = 0.9
+	t.outer_radius = 1.0
+	t.rings = 40
+	ring.mesh = t
+	ring.material_override = _material("shock_%s" % color.to_html(), Color(color.lightened(0.4), 0.7), 3.0)
+	(ring.material_override as StandardMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	(ring.material_override as StandardMaterial3D).shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.top_level = true
+	ring.ready.connect(func() -> void:
+		ring.global_position = at + Vector3(0, 0.08, 0)
+		ring.scale = Vector3(0.2, 1.0, 0.2)
+		var tw := ring.create_tween().set_parallel(true)
+		var r := radius * 1.35
+		tw.tween_property(ring, "scale", Vector3(r, 1.0, r), 0.35).set_ease(Tween.EASE_OUT)
+		tw.tween_property(ring, "transparency", 1.0, 0.35)
+		tw.chain().tween_callback(ring.queue_free))
+	return ring
+
+
+## Scorch / acid burn left on the ground by a siege shell; fades slowly.
+static func scorch(at: Vector3, radius: float, style: String) -> Node3D:
+	var b := new()
+	b._setup(at, 0, _material("scorch", Color.BLACK, 0.0), _shape("sphere"), 0.0, 0.0, 0.0)
+	var c := Color(0.08, 0.1, 0.03) if style == "acid_shell" else (Color(0.75, 0.78, 0.8) if style == "silk_ball" else Color(0.1, 0.08, 0.06))
+	b._add_splat(at, c, radius * 0.9)
+	b._t = -4.0   # keep the (empty) burst alive while the scorch fades
+	return b
+
+
+## White impact star: a bright cross flash that pops and fades in 0.15 s,
+## readable at RTS distance. Always faces the camera.
+static func star(at: Vector3, size := 0.5) -> Node3D:
+	var b := new()
+	b._setup(at, 2, _material("star", Color(1, 1, 0.92), 8.0), _shape("shard"), 0.15, 0.0, 0.0)
+	b._star = size
+	for i in 2:
+		b._life[i] = 0.15
+		b._size[i] = size
+	return b
+
+
+## Swing trail: a fading ribbon of stretched shards along `points` (world).
+static func trail(points: PackedVector3Array, color: Color) -> Node3D:
+	if points.size() < 2 or RenderSettings.particles(10) < 5:
+		return null   # skipped on the low preset
+	var b := new()
+	var n := points.size() - 1
+	b._setup(points[0], n, _material("trail_%s" % color.to_html(), color, 2.5), _shape("shard"), 0.2, 0.0, 0.0)
+	b._trail = points
+	for i in n:
+		b._life[i] = 0.12 + 0.1 * float(i) / n
+		b._size[i] = 0.025
+	return b
+
+
 func _setup(at: Vector3, n: int, mat: Material, mesh: Mesh, life: float, gravity: float, drag: float) -> void:
 	name = "Burst"
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -198,6 +261,9 @@ func _add_splat(at: Vector3, color: Color, radius: float) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _star > 0.0 or not _trail.is_empty():
+		_process_shape(delta)
+		return
 	var alive := false
 	var g := Vector3(0, -_gravity, 0)
 	var damp := 1.0 / (1.0 + _drag * delta)
@@ -220,6 +286,37 @@ func _process(delta: float) -> void:
 			var side := fwd.cross(Vector3.UP if absf(fwd.y) < 0.95 else Vector3.RIGHT).normalized()
 			basis = Basis(side * s, fwd.cross(side) * s, fwd * (s + v.length() * _stretch))
 		multimesh.set_instance_transform(i, Transform3D(basis, _pos[i]))
+	if not alive:
+		queue_free()
+
+
+## Stars and trails: fixed shapes that only fade (no physics).
+func _process_shape(delta: float) -> void:
+	var alive := false
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	for i in _life.size():
+		_life[i] -= delta
+		if _life[i] <= 0.0:
+			multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), position))
+			continue
+		alive = true
+		if _star > 0.0:
+			# Two crossed bars facing the camera, swelling then shrinking.
+			var k := sin(clampf(1.0 - _life[i] / 0.15, 0.0, 1.0) * PI)
+			var face := cam.global_basis if cam != null else Basis.IDENTITY
+			var bar := face * Basis(Vector3.BACK, PI * 0.25 + i * PI * 0.5)
+			multimesh.set_instance_transform(i, Transform3D(bar * Basis.from_scale(Vector3(_star * 1.4, 0.05, 0.05) * k), Vector3.ZERO))
+		else:
+			var a: Vector3 = _trail[i] - position
+			var b: Vector3 = _trail[i + 1] - position
+			var mid := (a + b) * 0.5
+			var dir := b - a
+			if dir.length() < 1e-4:
+				continue
+			var fwd := dir.normalized()
+			var side := fwd.cross(Vector3.UP if absf(fwd.y) < 0.95 else Vector3.RIGHT).normalized()
+			var w := _size[i] * clampf(_life[i] / 0.2, 0.0, 1.0)
+			multimesh.set_instance_transform(i, Transform3D(Basis(side * w, fwd.cross(side) * w * 3.0, dir * 0.5), mid))
 	if not alive:
 		queue_free()
 

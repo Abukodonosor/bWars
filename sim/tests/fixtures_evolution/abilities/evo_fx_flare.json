@@ -1,0 +1,19 @@
+{
+  "id": "evo_fx_flare",
+  "name": "Flare",
+  "kind": "target",
+  "target": "self",
+  "radius": 2.0,
+  "cooldown": 5,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 5,
+      "affects": "enemy"
+    }
+  ],
+  "description": "d",
+  "tooltip": "t"
+}

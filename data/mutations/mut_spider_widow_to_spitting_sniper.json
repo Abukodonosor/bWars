@@ -1,0 +1,17 @@
+{
+  "id": "mut_spider_widow_to_spitting_sniper",
+  "from_unit": "spider_widow",
+  "building": "spider_venom_den",
+  "to_unit": "spider_spitting_sniper",
+  "tier": 3,
+  "cost": {
+    "food": 20,
+    "minerals": 40
+  },
+  "time": 26,
+  "requires": [
+    "spider_brood_throne"
+  ],
+  "description": "Widow to Spitting Spider: the Widow is reshaped inside the Venom Den.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Venom Den. The Widow is gone for good. Requires the Brood Throne. Select it and right-click the building, or press T and pick it."
+}

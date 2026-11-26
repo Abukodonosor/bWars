@@ -4,8 +4,10 @@
   "building": "ant_beetle_pen",
   "to_unit": "ant_rhino_beetle",
   "cost": {
-    "food": 200,
-    "minerals": 350
+    "food": 270,
+    "minerals": 440
   },
-  "time": 70
+  "time": 70,
+  "description": "Worker Ant to Rhino Beetle: the colony's longest mutation turns a worker into a horned siege beast.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Beetle Pen. The worker stops gathering for good. Your most expensive unit: protect it."
 }

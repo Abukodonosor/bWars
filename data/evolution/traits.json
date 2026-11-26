@@ -1,0 +1,314 @@
+[
+  {
+    "id": "trait_chitin_plating",
+    "name": "Chitin Plating",
+    "building": "ant_chitin_forge",
+    "description": "Hardened plates bolted on at the Forge: +1 armor per rank (a second visit adds a second layer).",
+    "icon": "trait_chitin_plating",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "armor": 1
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_venom_glands",
+    "name": "Venom Glands",
+    "building": "ant_venom_nest",
+    "description": "Venom sacs in the jaws: +2 damage and every bite poisons for 3 damage a second over 3 s.",
+    "icon": "trait_venom_glands",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "damage": 2
+    },
+    "abilities": [
+      "evo_venom_bite"
+    ],
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_ember_glands",
+    "name": "Ember Glands",
+    "building": "red_ember_nest",
+    "description": "Burning glands from the Ember Nest: +3 damage.",
+    "icon": "trait_ember_glands",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "damage": 3
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_caste_bulk",
+    "name": "Caste Bulk",
+    "building": "ant_caste_chamber",
+    "description": "Royal jelly feeding: +40 HP and a bigger body per rank.",
+    "icon": "trait_caste_bulk",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "hp": 40,
+      "scale_pct": 10
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_horn_charge",
+    "name": "Horn Charge",
+    "building": "ant_beetle_pen",
+    "description": "Beetle horn grafts: +2 damage and the Beetle Charge.",
+    "icon": "trait_horn_charge",
+    "cost": {
+      "food": 60,
+      "minerals": 60
+    },
+    "time": 16,
+    "stats": {
+      "damage": 2
+    },
+    "abilities": [
+      "ant_beetle_charge"
+    ],
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_spire_resonance",
+    "name": "Spire Resonance",
+    "building": "ant_upgrade_spire",
+    "description": "Tuned at the Evolution Spire: +10% attack speed and 0.5 HP a second; the last step before the super form.",
+    "icon": "trait_spire_resonance",
+    "cost": {
+      "food": 50,
+      "minerals": 70
+    },
+    "time": 14,
+    "stats": {
+      "attack_speed_pct": 10,
+      "hp_regen": 0.5
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_tunnel_digger",
+    "name": "Tunnel Digger",
+    "building": "yellow_tunnel_network",
+    "description": "Digging claws from the Tunnel Network: can burrow, +0.2 speed.",
+    "icon": "trait_tunnel_digger",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "speed": 0.2
+    },
+    "tags": [
+      "burrow"
+    ],
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_ambush_instinct",
+    "name": "Ambush Instinct",
+    "building": "spider_ambush_burrow",
+    "description": "Ambush training: +2 damage and +0.2 speed.",
+    "icon": "trait_ambush_instinct",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "damage": 2,
+      "speed": 0.2
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_web_spinner",
+    "name": "Web Spinner",
+    "building": "spider_silk_loom",
+    "description": "Spinnerets from the Silk Loom: attacks slow the target.",
+    "icon": "trait_web_spinner",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "abilities": [
+      "spider_web_shot"
+    ],
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_venom_sacs",
+    "name": "Venom Sacs",
+    "building": "spider_venom_den",
+    "description": "Venom from the Den: +2 damage and a poison bite (3 damage a second for 3 s).",
+    "icon": "trait_venom_sacs",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "damage": 2
+    },
+    "abilities": [
+      "evo_venom_bite"
+    ],
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_brood_mass",
+    "name": "Brood Mass",
+    "building": "spider_brood_throne",
+    "description": "Fed at the Brood Throne: +50 HP and a bigger body per rank.",
+    "icon": "trait_brood_mass",
+    "cost": {
+      "food": 60,
+      "minerals": 60
+    },
+    "time": 16,
+    "max_rank": 2,
+    "stats": {
+      "hp": 50,
+      "scale_pct": 10
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_spider_resonance",
+    "name": "Spire Resonance",
+    "building": "spider_upgrade_spire",
+    "description": "Tuned at the Evolution Spire: +10% attack speed and 0.5 HP a second; the last step before the super form.",
+    "icon": "trait_spider_resonance",
+    "cost": {
+      "food": 50,
+      "minerals": 70
+    },
+    "time": 14,
+    "stats": {
+      "attack_speed_pct": 10,
+      "hp_regen": 0.5
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_wax_armor",
+    "name": "Wax Armor",
+    "building": "bee_wax_forge",
+    "description": "Wax plates pressed on at the Forge: more armor per rank.",
+    "icon": "trait_wax_armor",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "armor": 1
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_barbed_stinger",
+    "name": "Barbed Stinger",
+    "building": "bee_stinger_barracks",
+    "description": "A sharper, barbed stinger from the Barracks: more damage.",
+    "icon": "trait_barbed_stinger",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "damage": 2
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_royal_growth",
+    "name": "Royal Growth",
+    "building": "bee_royal_jelly_lab",
+    "description": "Royal jelly feeding: more HP and a bigger body per rank.",
+    "icon": "trait_royal_growth",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "hp": 40,
+      "scale_pct": 10
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_hive_resonance",
+    "name": "Hive Resonance",
+    "building": "bee_upgrade_spire",
+    "description": "The Spire's hum quickens the bee: faster attacks and some regeneration.",
+    "icon": "trait_hive_resonance",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "attack_speed_pct": 10,
+      "hp_regen": 0.5
+    },
+    "experience": {
+      "hits": 5
+    }
+  }
+]

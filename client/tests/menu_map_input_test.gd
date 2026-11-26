@@ -148,7 +148,9 @@ func _done() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.path))
 	check(_errors.count == 0, "no script errors (%s)" % _errors.last)
 	print("\n%d checks, %d failed" % [checks, failures.size()])
+	OS.remove_logger(_errors)
 	if current_scene != null:
 		current_scene.queue_free()
+	await process_frame
 	await process_frame
 	quit(0 if failures.is_empty() else 1)

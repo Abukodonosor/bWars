@@ -1,0 +1,61 @@
+{
+  "id": "creep_rove_beetle",
+  "name": "Rove Beetle",
+  "faction": "neutral",
+  "description": "A grub and larva eater: hunts workers and young broods.",
+  "tooltip": "Soil dweller. {hp} HP, {damage} damage per hit. Fast larva eater. Goes for workers. Counter: keep a few fighters near the workers.",
+  "tier": 1,
+  "level": 3,
+  "xp": 60,
+  "hp": 300,
+  "armor": 1,
+  "armor_type": "medium",
+  "speed": 3.6,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 14,
+    "range": 0.8,
+    "cooldown": 1.1,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite",
+    "bonus_vs": {
+      "worker": 150
+    }
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "threat_soil",
+    "nocturnal",
+    "hunts_workers",
+    "size_small",
+    "creep_small"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "small",
+    "bounty": {
+      "food": 13,
+      "minerals": 3
+    },
+    "threat_class": "soil",
+    "threat_level": 2,
+    "counter": "Keep a few fighters near the workers."
+  },
+  "collision": {
+    "radius": 0.45,
+    "mass": 1,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "hazard_heat",
+  "name": "Scorching Heat",
+  "description": "The air shimmers and bugs dry out.",
+  "tooltip": "Units within {radius} lose {dps} HP per second and move slower.",
+  "kind": "aura",
+  "radius": 10.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 4,
+      "affects": "enemy",
+      "description": "Burning.",
+      "tooltip": "Takes {dps} damage per second while nearby."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.85,
+      "affects": "enemy",
+      "description": "Slowed.",
+      "tooltip": "Moves {mul|pct} slower while nearby."
+    }
+  ]
+}

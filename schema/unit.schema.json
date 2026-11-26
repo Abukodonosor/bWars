@@ -4,7 +4,7 @@
   "title": "Unit",
   "description": "A trainable or mutated unit. Neutral creeps and mercenaries use this same schema with faction \"neutral\".",
   "type": "object",
-  "required": ["id", "faction", "hp", "armor", "speed", "cost", "build_time", "collision"],
+  "required": ["id", "faction", "hp", "armor", "speed", "cost", "build_time", "collision", "description", "tooltip"],
   "additionalProperties": false,
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },
@@ -43,7 +43,14 @@
       "description": "Degrees per second the unit can turn; it slows down while facing away from where it is going. Sim default 720.",
       "$ref": "common.schema.json#/$defs/positive_number"
     },
-    "sight": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "sight": {
+      "description": "Vision radius in world units (fog of war) and the range at which it notices enemies. Sim default 8. Day/night may change it (circadian vision).",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
+    "detection": {
+      "description": "Detector: radius in world units in which it reveals stealthed and burrowed enemies (they must also be in vision). Default 0 = not a detector.",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
     "movement": {
       "description": "Movement layer. Default ground. Burrowing and digging are tags (\"burrow\", \"digger\"), not layers.",
       "enum": ["ground", "air"]
@@ -58,6 +65,39 @@
     },
     "collision": { "$ref": "common.schema.json#/$defs/unit_collision" },
     "attack": { "$ref": "common.schema.json#/$defs/attack" },
+    "circadian": { "$ref": "common.schema.json#/$defs/circadian" },
+    "sleeps_at": {
+      "description": "When this unit is a neutral creep (owner -1 in a map camp) it sleeps (does not acquire targets) during this phase until it or a camp-mate is hit. No effect on player-owned units.",
+      "enum": ["day", "night"]
+    },
+    "creep": {
+      "description": "Neutral creep extras (docs/NEUTRALS.md): body size class, bounty paid to the killer's owner, threat class and counter. Level and XP use the top-level level and xp fields; player text is the top-level description and tooltip; loot comes from the creep_<size> loot tables (docs/LOOT.md).",
+      "type": "object",
+      "required": ["size", "bounty"],
+      "additionalProperties": false,
+      "properties": {
+        "size": {
+          "description": "Body size class; tools/validate.py checks radius against it (tiny 0.2-0.35, small 0.35-0.55, medium 0.55-0.8, large 0.8-1.2, huge 1.2-2.0).",
+          "enum": ["tiny", "small", "medium", "large", "huge"]
+        },
+        "bounty": {
+          "description": "Resources the killer's owner gets, e.g. {\"food\": 10, \"minerals\": 4}.",
+          "$ref": "common.schema.json#/$defs/cost"
+        },
+        "threat_class": {
+          "description": "Threat class (docs/NEUTRALS.md): what it is and what counters it.",
+          "enum": ["bug", "plant", "fungus", "swamp", "soil", "predator", "parasite", "hazard"]
+        },
+        "counter": { "description": "Player-facing counter hint (tooltips, bot hints).", "$ref": "common.schema.json#/$defs/text" },
+        "threat_level": { "description": "1-5 danger rating for the UI.", "type": "integer", "minimum": 1, "maximum": 5 },
+        "boss": { "description": "Boss or event threat: UI shows a boss frame; big animals are always bosses.", "type": "boolean" },
+        "life": { "description": "Seconds until it leaves or expires (hazards, sky hunters); 0 or absent = stays.", "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "death_ability": {
+          "description": "Ability whose effects fire at the creep's position when it dies (e.g. a puffball's spore cloud). Use a kind target / target self ability with a radius.",
+          "$ref": "common.schema.json#/$defs/id"
+        }
+      }
+    },
     "gather": {
       "description": "Harvesting for workers: amount carried per trip, time in seconds to harvest it, resources it can gather (default: all of its faction's). Sim default for units tagged worker: 5 per 1.0s.",
       "type": "object",

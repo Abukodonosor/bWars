@@ -1,8 +1,8 @@
 {
   "id": "spider_silk_patch",
   "name": "Silk Patch",
-  "description": "Spiderlings dab fresh silk on a wound: a short heal over time on an ally, a hero or a building (repair), or on themselves. Costs energy, which refills only while the spiderling rests. About half a Silk Healer's healing. Autocast patches allies below 60% while idle; it never interrupts gathering.",
-  "tooltip": "Patches an ally or repairs a building over 8 s (E). Uses energy, which refills only while the spiderling rests.",
+  "description": "The spiderling dabs fresh silk over a wound to close it.",
+  "tooltip": "Patches an ally, a hero or one of your buildings up to {range} away: {hps} HP per second for {duration}s. Costs {mana} energy, which refills only while the spiderling rests. Autocasts on allies below {threshold}% HP; never interrupts gathering.",
   "kind": "target",
   "target": "unit",
   "target_filter": [
@@ -10,7 +10,7 @@
     "structure"
   ],
   "range": 4.0,
-  "cooldown": 5,
+  "cooldown": 4,
   "mana": 15,
   "autocast": true,
   "autocast_threshold": 60,
@@ -20,7 +20,9 @@
     {
       "type": "hot",
       "hps": 5,
-      "duration": 8
+      "duration": 8,
+      "description": "Silk Patch: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks. Units hit a moment ago heal less, and heavy healing on one unit fades for a while."
     }
   ]
 }

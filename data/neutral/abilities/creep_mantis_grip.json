@@ -1,0 +1,22 @@
+{
+  "id": "creep_mantis_grip",
+  "name": "Mantis Grip",
+  "description": "The forelegs pin the prey in place.",
+  "tooltip": "Each hit slows the target by {slow} for {duration} seconds.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.6,
+      "duration": 2,
+      "affects": "enemy",
+      "description": "Slowed.",
+      "tooltip": "Moves {mul|pct} slower for {duration} seconds."
+    }
+  ]
+}

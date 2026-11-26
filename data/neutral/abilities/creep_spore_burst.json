@@ -1,0 +1,22 @@
+{
+  "id": "creep_spore_burst",
+  "name": "Spore Burst",
+  "description": "A puff of poison spores when it bursts.",
+  "tooltip": "On death poisons enemies within {radius} for {dps} damage per second for {duration} seconds.",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 8,
+      "duration": 4,
+      "affects": "enemy",
+      "description": "Burning.",
+      "tooltip": "Takes {dps} damage per second for {duration} seconds."
+    }
+  ]
+}

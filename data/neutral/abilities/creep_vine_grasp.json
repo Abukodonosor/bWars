@@ -1,0 +1,20 @@
+{
+  "id": "creep_vine_grasp",
+  "name": "Vine Grasp",
+  "description": "Living vines wrap around whatever they hit.",
+  "tooltip": "Each hit roots the target for {root} seconds.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "root",
+      "duration": 1.0,
+      "affects": "enemy",
+      "description": "Rooted.",
+      "tooltip": "Cannot move for {duration} seconds."
+    }
+  ]
+}

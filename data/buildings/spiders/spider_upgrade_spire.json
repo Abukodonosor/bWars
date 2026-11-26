@@ -5,6 +5,7 @@
   "role": "upgrade",
   "tier": 2,
   "hp": 800,
+  "sight": 7,
   "armor": 2,
   "cost": {
     "food": 50,
@@ -34,6 +35,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Evolution Spire: researches upgrades and unlocks the tier-2 buildings.",
-  "tooltip": "Needed before the Venom Den."
+  "description": "Evolution Spire: a silk-wrapped needle where new spider breeds are spun.",
+  "tooltip": "Tier {tier} gate: unlocks the Venom Den, then the Brood Throne. Mutates a Spiderling into a Cocoon Tender, your area healer. Researching upgrades here is planned. Needs {workers} workers to build."
 }

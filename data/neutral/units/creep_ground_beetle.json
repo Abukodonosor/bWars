@@ -1,0 +1,57 @@
+{
+  "id": "creep_ground_beetle",
+  "name": "Ground Beetle",
+  "faction": "neutral",
+  "description": "Night hunter with an acid bite.",
+  "tooltip": "Neutral bug. {hp} HP, {damage} damage per hit. Counter: any army; heroes farm them.",
+  "tier": 2,
+  "level": 4,
+  "xp": 85,
+  "hp": 600,
+  "armor": 4,
+  "armor_type": "armored",
+  "speed": 2.2,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 16,
+    "range": 0.9,
+    "cooldown": 1.5,
+    "windup": 0.4,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "acid"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "nocturnal",
+    "size_medium",
+    "threat_bug",
+    "creep_medium"
+  ],
+  "supply": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "medium",
+    "bounty": {
+      "food": 16,
+      "minerals": 8
+    },
+    "threat_class": "bug",
+    "threat_level": 3,
+    "counter": "Any army; heroes farm them."
+  },
+  "collision": {
+    "radius": 0.65,
+    "mass": 2,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
+}

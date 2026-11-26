@@ -16,28 +16,40 @@
       "mul": 0.4,
       "duration": 12,
       "affects": "enemy",
-      "duration_per_level": 2
+      "duration_per_level": 2,
+      "description": "Webbed: {mul|pct} slower for {duration}s.",
+      "tooltip": "Spread your army out so one web cannot catch it all."
     },
     {
       "type": "root",
       "duration": 2,
       "affects": "enemy",
-      "duration_per_level": 0.5
+      "duration_per_level": 0.5,
+      "description": "Rooted: stuck in place for {duration}s, but can still attack.",
+      "tooltip": "Ranged units keep shooting while rooted; melee units can only hit what is next to them."
     },
     {
       "type": "reveal",
       "duration": 12,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Revealed by the web for {duration}s.",
+      "tooltip": "Planned: does nothing until fog of war exists."
     },
     {
       "type": "stealth",
       "duration": 12,
       "affects": "ally",
-      "condition": "idle"
+      "condition": "idle",
+      "description": "Hidden in the web for {duration}s while standing still.",
+      "tooltip": "Planned: does nothing until fog of war exists."
     }
   ],
   "cast_time": 0.6,
   "cooldown_per_level": -15,
-  "description": "Ultimate (ranks at hero levels 6, 8, 10). A great web over an area: enemies are rooted, then slowed for a long time while allies lie in ambush. Higher ranks hold longer.",
-  "tooltip": "Catches a whole army; follow up with damage."
+  "description": "The Matriarch flings a vast web over the field; prey sticks fast and her hunters lie hidden in it.",
+  "tooltip": "Ultimate. Area of radius {radius} up to {range} away: enemies are rooted {root}s and {slow} slower for {duration}s. Cooldown {cooldown}s, {mana} mana. Catches a whole army; follow up with damage.",
+  "target_filter": [
+    "ground",
+    "air"
+  ]
 }

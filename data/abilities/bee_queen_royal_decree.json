@@ -1,0 +1,32 @@
+{
+  "id": "bee_queen_royal_decree",
+  "name": "Royal Decree",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally"
+  ],
+  "range": 6.0,
+  "hotkey": "Q",
+  "cooldown": 10,
+  "mana": 60,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 60,
+      "amount_per_level": 25
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.2,
+      "duration": 6,
+      "affects": "ally",
+      "description": "Royal Decree: attacking {mul|pct} faster.",
+      "tooltip": "Make the most of it while it lasts."
+    }
+  ],
+  "description": "The Queen commands one ally to fight on, as a queen's scent rules the whole hive.",
+  "tooltip": "Heals one ally up to {range} away for {heal} HP and makes it attack {effects[stat_mod:attack_speed].mul|pct} faster for {duration}s. Costs {mana} mana. Cooldown {cooldown}s."
+}

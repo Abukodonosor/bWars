@@ -1,0 +1,28 @@
+{
+  "id": "neutral_fallen_log",
+  "name": "Fallen Log",
+  "faction": "neutral",
+  "description": "Blocks the way until chewed through. Opens a shortcut.",
+  "tooltip": "Obstacle. {hp} HP, {armor_type} armor. Blocks the way until chewed through. Opens a shortcut. Counter: attack it on purpose (never auto-attacked); acid and chitin beat fortified armor.",
+  "role": "utility",
+  "hp": 600,
+  "armor": 2,
+  "armor_type": "fortified",
+  "tags": [
+    "destructible"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "threat_class": "hazard",
+    "counter": "Attack it on purpose (never auto-attacked); acid and chitin beat fortified armor."
+  },
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  }
+}

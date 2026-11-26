@@ -1,0 +1,44 @@
+{
+  "id": "orbweaver_silk_bind",
+  "name": "Silk Bind",
+  "description": "Binds one enemy in sticky silk: rooted and pulled down if it flies, and its armor drops.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 7.0,
+  "cast_time": 0.3,
+  "cooldown": 11,
+  "mana": 75,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "root",
+      "duration": 1.5,
+      "duration_per_level": 0.5,
+      "affects": "enemy",
+      "description": "Silk Bind: rooted in place, but can still attack for {duration}s.",
+      "tooltip": "Ranged units keep shooting while rooted; melee units can only hit what is next to them."
+    },
+    {
+      "type": "ground_flyer",
+      "duration": 1.5,
+      "duration_per_level": 0.5,
+      "affects": "enemy",
+      "description": "Silk Bind: pulled out of the air; ground attacks can hit it for {duration}s.",
+      "tooltip": "A grounded flyer is open to melee until it ends."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -2,
+      "add_per_level": -1,
+      "duration": 4,
+      "affects": "enemy",
+      "description": "Silk Bind: {add|abs} less armor for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
+    }
+  ],
+  "tooltip": "Holds a hero for the army to kill."
+}

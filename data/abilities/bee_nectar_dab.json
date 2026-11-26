@@ -1,0 +1,32 @@
+{
+  "id": "bee_nectar_dab",
+  "name": "Nectar Dab",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally",
+    "structure"
+  ],
+  "range": 4.0,
+  "autocast": true,
+  "autocast_threshold": 60,
+  "hotkey": "E",
+  "cooldown": 3.5,
+  "mana": 12,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 22
+    },
+    {
+      "type": "hot",
+      "hps": 3,
+      "duration": 5,
+      "description": "Nectar Dab: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks."
+    }
+  ],
+  "description": "Worker Bees share a drop of nectar with a hurt nestmate, the way bees feed each other mouth to mouth.",
+  "tooltip": "Heals an ally, a hero or one of your buildings up to {range} away: {heal} HP now, then {hps} per second for {duration}s. Costs {mana} energy, which refills only while the bee rests. Autocasts on allies below {threshold}% HP; never interrupts gathering."
+}

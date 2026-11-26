@@ -5,6 +5,7 @@
   "role": "utility",
   "tier": 2,
   "hp": 400,
+  "sight": 5,
   "armor": 1,
   "cost": {
     "food": 0,
@@ -34,6 +35,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "A cheap extra exit for the Yellow tunnel network.",
-  "tooltip": "Place at expansions and attack routes for quick reinforcements."
+  "description": "Tunnel Mouth: a wax-collared shaft that opens onto the Yellow network.",
+  "tooltip": "Yellow Ants only. A cheap extra entrance ({travel_time}s, {capacity} at a time). Place them at expansions and on attack routes for quick reinforcements."
 }

@@ -23,6 +23,10 @@
       "description": "World units per height step. Default 0.1.",
       "$ref": "common.schema.json#/$defs/positive_number"
     },
+    "day_night": {
+      "description": "Per-map clock settings; each field overrides data/rules/rules.json.",
+      "$ref": "common.schema.json#/$defs/day_night"
+    },
     "terrain_types": {
       "type": "array",
       "minItems": 1,
@@ -95,6 +99,7 @@
           "y": { "$ref": "#/$defs/coord" },
           "facing": { "$ref": "#/$defs/facing" },
           "tunnel_id": { "$ref": "common.schema.json#/$defs/positive_int" },
+          "camp": { "description": "Neutral structures (nests, mounds, caches) can belong to a creep camp: a hit on them alerts the camp and spawners feed it.", "$ref": "#/$defs/object_id" },
           "linked_to": { "$ref": "#/$defs/object_id" }
         }
       }
@@ -122,6 +127,7 @@
       "items": {
         "type": "object",
         "required": ["id", "x", "y", "guard_radius"],
+        "description": "A creep camp. guard_radius is the aggro radius: a player unit inside it wakes the whole camp (group aggro). Creeps list their camp in units[].camp.",
         "additionalProperties": false,
         "properties": {
           "id": { "$ref": "#/$defs/object_id" },
@@ -134,7 +140,39 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 3
-          }
+          },
+          "difficulty": {
+            "description": "Camp class (docs/NEUTRALS.md). Sets defaults for leash_radius; boss camps show a crown in the UI.",
+            "enum": ["easy", "medium", "hard", "boss"]
+          },
+          "hero_level": {
+            "description": "Recommended hero level, shown in the UI.",
+            "type": "integer", "minimum": 1, "maximum": 10
+          },
+          "preset": {
+            "description": "Camp preset id (data/neutral/camp_presets) it was placed from; informational.",
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "leash_radius": {
+            "description": "World units from the camp centre. A creep chasing further gives up, walks home and heals. Default by difficulty (easy 14, medium 16, hard 18, boss 20); at least guard_radius.",
+            "$ref": "common.schema.json#/$defs/positive_number"
+          },
+          "respawn": {
+            "description": "Seconds after the last creep dies before the whole camp respawns. 0 or absent = never.",
+            "$ref": "common.schema.json#/$defs/non_negative_number"
+          },
+          "patrol": {
+            "description": "Roaming camp: waypoints walked in a loop (starting from the camp centre) while calm; leash and return follow the pack.",
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "required": ["x", "y"],
+              "additionalProperties": false,
+              "properties": { "x": { "$ref": "#/$defs/coord" }, "y": { "$ref": "#/$defs/coord" } }
+            }
+          },
+          "hunt": { "description": "Roaming hunters only aggro on stragglers (no friend within 6) and workers away from their base.", "type": "boolean" }
         }
       }
     },

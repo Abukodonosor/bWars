@@ -23,6 +23,12 @@ static func run(suites: Array) -> int:
 	var failed := 0
 	for suite: GDScript in suites:
 		var suite_name := suite.resource_path.get_file().get_basename()
+		# A suite that failed to compile loads as an empty script and would
+		# silently run zero tests, so count it as a failure.
+		if not suite.can_instantiate():
+			failed += 1
+			print("  FAIL  %s: script does not compile (see the parse errors above)" % suite_name)
+			continue
 		for m in suite.get_script_method_list():
 			var method: String = m["name"]
 			if not method.begins_with("test_"):

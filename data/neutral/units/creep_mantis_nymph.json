@@ -1,0 +1,57 @@
+{
+  "id": "creep_mantis_nymph",
+  "name": "Mantis Nymph",
+  "faction": "neutral",
+  "description": "Young mantis: glass body, razor forelegs.",
+  "tooltip": "Predator. {hp} HP, {damage} damage per hit. Counter: group up and focus.",
+  "tier": 2,
+  "level": 5,
+  "xp": 115,
+  "hp": 450,
+  "armor": 1,
+  "armor_type": "medium",
+  "speed": 3.0,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 26,
+    "range": 1.0,
+    "cooldown": 1.6,
+    "windup": 0.45,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "diurnal",
+    "size_medium",
+    "threat_predator",
+    "creep_medium"
+  ],
+  "supply": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "night",
+  "creep": {
+    "size": "medium",
+    "bounty": {
+      "food": 19,
+      "minerals": 10
+    },
+    "threat_class": "predator",
+    "threat_level": 3,
+    "counter": "Group up and focus."
+  },
+  "collision": {
+    "radius": 0.65,
+    "mass": 2,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
+}

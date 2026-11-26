@@ -1,0 +1,22 @@
+{
+  "id": "orbweaver_sticky_bolts",
+  "name": "Sticky Bolts",
+  "description": "Golden Weaver passive: her silk bolts stick and slow.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.8,
+      "duration": 1.5,
+      "affects": "enemy",
+      "description": "Sticky Bolts: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Another hit refreshes it."
+    }
+  ],
+  "tooltip": "Passive: her shots slow."
+}

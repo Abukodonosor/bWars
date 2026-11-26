@@ -1,0 +1,26 @@
+{
+  "id": "carpenter_gallery_collapse",
+  "name": "Gallery Collapse",
+  "description": "He caves in the tunnels under an area: the ground drops and everything on it is stunned.",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 3.5,
+  "cast_time": 0.5,
+  "cooldown": 60,
+  "mana": 125,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 150
+    },
+    {
+      "type": "stun",
+      "duration": 1.5,
+      "description": "Stunned: cannot move, attack or cast for {duration}s.",
+      "tooltip": "Spread out so one stun cannot catch everyone."
+    }
+  ],
+  "tooltip": "Enemies within {radius} of the point take {damage} damage and are stunned for {stun}s."
+}
