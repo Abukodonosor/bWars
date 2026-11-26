@@ -209,6 +209,18 @@ var _near2: Array = []
 var _wp_final := false
 var _wp_short := false
 
+## Per-system CPU time in microseconds, accumulated while prof_on (stress
+## and bench tools only; play never turns it on). Indexed by PROF_*.
+## Nested systems are exclusive: combat excludes the chasing it triggers
+## (movement), movement excludes path planning.
+enum { PROF_COMMANDS, PROF_PROJECTILES, PROF_INDEX, PROF_COMBAT, PROF_MOVEMENT, PROF_PATHING,
+	PROF_ECONOMY, PROF_BUILDINGS, PROF_ABILITIES, PROF_SEPARATION, PROF_CLEANUP, PROF_COUNT }
+const PROF_NAMES: Array[String] = ["commands", "projectiles", "index", "combat", "movement", "pathing",
+	"economy", "buildings", "abilities", "separation", "cleanup"]
+var prof_on := false
+var prof := PackedInt64Array()
+var _prof_in_move := false
+
 
 func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
 	data = game_data
@@ -483,6 +495,9 @@ func issue(cmd: Command) -> void:
 
 
 func step() -> void:
+	if prof_on:
+		_step_profiled()
+		return
 	events.clear()
 	nav.begin_tick()
 	for cmd in queue.pop_due(tick):
@@ -511,6 +526,67 @@ func step() -> void:
 	_remove_dead()
 	_check_victory()
 	tick += 1
+
+
+## step() with per-system timers (prof_on). Must do exactly what step() does.
+func _step_profiled() -> void:
+	if prof.size() != PROF_COUNT:
+		prof.resize(PROF_COUNT)
+		prof.fill(0)
+	var t := Time.get_ticks_usec()
+	events.clear()
+	nav.begin_tick()
+	for cmd in queue.pop_due(tick):
+		_apply(cmd)
+	t = _prof_lap(PROF_COMMANDS, t)
+	combat.update_projectiles()
+	t = _prof_lap(PROF_PROJECTILES, t)
+	_rebuild_indices()
+	t = _prof_lap(PROF_INDEX, t)
+	for e in _entities.duplicate():
+		if not e.alive:
+			continue
+		if e.kind == Entity.Kind.UNIT:
+			var m0 := prof[PROF_MOVEMENT] + prof[PROF_PATHING]
+			if e.order == Entity.Order.IDLE and not e.queue.is_empty():
+				_start_next_queued(e)
+			_update_unit(e)
+			if e.moved_tick != tick:
+				e.velocity = Vector2i.ZERO
+			var cat := PROF_COMBAT
+			match e.order:
+				Entity.Order.CAST:
+					cat = PROF_ABILITIES
+				Entity.Order.GATHER, Entity.Order.MUTATE, Entity.Order.BUILD, Entity.Order.ENTER_TUNNEL:
+					cat = PROF_ECONOMY
+				Entity.Order.MOVE:
+					cat = PROF_MOVEMENT
+			var now := Time.get_ticks_usec()
+			prof[cat] += now - t - (prof[PROF_MOVEMENT] + prof[PROF_PATHING] - m0)
+			t = now
+		else:
+			if e.kind == Entity.Kind.BUILDING and not e.constructing:
+				_update_production(e)
+				_update_income(e)
+				combat.update_building(e)
+			elif e.kind == Entity.Kind.BUILDING:
+				construction.update_site(e)
+			t = _prof_lap(PROF_BUILDINGS, t)
+	abilities.tick()
+	t = _prof_lap(PROF_ABILITIES, t)
+	_resolve_collisions()
+	t = _prof_lap(PROF_SEPARATION, t)
+	_update_unit_nav_blocks()
+	_remove_dead()
+	_check_victory()
+	tick += 1
+	_prof_lap(PROF_CLEANUP, t)
+
+
+func _prof_lap(slot: int, since: int) -> int:
+	var now := Time.get_ticks_usec()
+	prof[slot] += now - since
+	return now
 
 
 func run(ticks: int) -> void:
@@ -1219,6 +1295,14 @@ func _turn_toward(u: Entity, heading: int) -> int:
 ## it. Returns MOVING, ARRIVED, or BLOCKED (no progress for STALL_GIVE_UP
 ## ticks, or a dead-end short of an unreachable goal).
 func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, foot: Entity = null) -> int:
+	if prof_on and not _prof_in_move:
+		_prof_in_move = true
+		var p0 := prof[PROF_PATHING]
+		var t0 := Time.get_ticks_usec()
+		var r := _move_toward(u, goal, stop_dist, foot)
+		prof[PROF_MOVEMENT] += Time.get_ticks_usec() - t0 - (prof[PROF_PATHING] - p0)
+		_prof_in_move = false
+		return r
 	u.moved_tick = tick
 	var pos := u.position
 	var max_s := u.speed
@@ -1356,7 +1440,10 @@ func _waypoint(u: Entity, goal: Vector2i, foot: Entity) -> Vector2i:
 		if foot != null:
 			# Plan to just outside the footprint's near side, not into it.
 			plan_goal = _approach_point(foot, u.position, u.radius + nav.cell)
+		var tp := Time.get_ticks_usec() if prof_on else 0
 		var res: Variant = nav.plan(u.position, plan_goal)
+		if prof_on:
+			prof[PROF_PATHING] += Time.get_ticks_usec() - tp
 		if res == null:
 			# Over this tick's planning budget: head straight for now.
 			_wp_final = true
