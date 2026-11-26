@@ -3,7 +3,7 @@
   "name": "Rhino Beetle",
   "faction": "ants",
   "tier": 3,
-  "hp": 570,
+  "hp": 540,
   "armor": 5,
   "armor_type": "armored",
   "speed": 2.5,

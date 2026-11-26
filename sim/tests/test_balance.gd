@@ -32,8 +32,10 @@ func test_attack_profiles_are_sane() -> void:
 		if u.is_ranged():
 			check(u.attack_range > Fixed.SCALE * 3 / 2, "%s ranged reach" % id)
 			# A shot at max range should land within a second, or it misses too much.
+			# Ballistic shells are meant to be slow and dodgeable: up to 2 s.
 			var flight := (u.attack_range + Fixed.SCALE) / u.projectile_speed
-			check(flight <= Fixed.TICK_RATE, "%s flight time %d ticks" % [id, flight])
+			var limit := Fixed.TICK_RATE * (2 if u.trajectory == "ballistic" else 1)
+			check(flight <= limit, "%s flight time %d ticks" % [id, flight])
 		else:
 			check(u.attack_range <= Fixed.SCALE * 3 / 2, "%s melee reach" % id)
 

@@ -5,8 +5,8 @@
   "to_unit": "spider_needle_storm",
   "tier": 3,
   "cost": {
-    "food": 60,
-    "minerals": 90
+    "food": 40,
+    "minerals": 60
   },
   "time": 22,
   "requires": [

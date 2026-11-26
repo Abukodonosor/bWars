@@ -11,11 +11,11 @@
     {
       "type": "stat_mod",
       "stat": "speed",
-      "mul": 0.7,
-      "duration": 3,
+      "mul": 0.85,
+      "duration": 2,
       "affects": "enemy"
     }
   ],
-  "description": "Passive. Each silk ball gums up the enemies it lands on: 30% slower for 3 seconds.",
+  "description": "Passive. Each silk ball gums up the enemies it lands on: 15% slower for 2 seconds.",
   "tooltip": "Slowed enemies stay in the next shot."
 }

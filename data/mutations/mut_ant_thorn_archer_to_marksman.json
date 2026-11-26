@@ -5,8 +5,8 @@
   "to_unit": "ant_thorn_marksman",
   "tier": 3,
   "cost": {
-    "food": 60,
-    "minerals": 90
+    "food": 30,
+    "minerals": 50
   },
   "time": 22,
   "requires": [

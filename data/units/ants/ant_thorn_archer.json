@@ -3,14 +3,14 @@
   "name": "Thorn Archer",
   "faction": "ants",
   "tier": 2,
-  "hp": 110,
+  "hp": 130,
   "armor": 0,
   "armor_type": "light",
   "speed": 3.1,
   "attack": {
     "kind": "ranged",
     "dmg": 7,
-    "range": 5.0,
+    "range": 6.5,
     "cooldown": 0.55,
     "windup": 0.25,
     "projectile_speed": 18.0,
@@ -20,7 +20,7 @@
     "damage_type": "pierce",
     "trajectory": "direct",
     "bonus_vs": {
-      "air": 160
+      "air": 200
     }
   },
   "tags": [
@@ -59,6 +59,6 @@
     }
   },
   "sleeps_at": "night",
-  "description": "A worker turned archer: it flicks plant thorns from its mandibles in quick straight shots, fast enough to track flyers (+60% against air).",
+  "description": "A worker turned archer: it flicks plant thorns from its mandibles in quick straight shots, fast enough to track flyers (double damage against air).",
   "tooltip": "Good against air, light units and Bursters; bad against armored units and splash."
 }

@@ -3,7 +3,7 @@
   "name": "Needle Storm",
   "faction": "spiders",
   "tier": 3,
-  "hp": 180,
+  "hp": 200,
   "armor": 1,
   "armor_type": "medium",
   "speed": 2.8,

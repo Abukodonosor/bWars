@@ -5,8 +5,8 @@
   "to_unit": "spider_silk_slinger",
   "tier": 3,
   "cost": {
-    "food": 110,
-    "minerals": 170
+    "food": 130,
+    "minerals": 190
   },
   "time": 32
 }
