@@ -7,5 +7,7 @@
     "food": 100,
     "minerals": 125
   },
-  "time": 30
+  "time": 30,
+  "description": "Worker Ant to Stag Beetle (example mod): the worker grows antler jaws and heavy plates.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Chitin Forge. The worker stops gathering for good."
 }
