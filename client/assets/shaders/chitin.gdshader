@@ -58,6 +58,9 @@ uniform float team_plate_mix : hint_range(0.0, 1.0) = 0.0;
 uniform bool skinned = false;
 
 instance uniform float hit_flash = 0.0;
+// 0 by day, 1 at full night (daynight/sky_cycle.gd): eyes, sacs and
+// bioluminescent accents glow brighter after dark.
+global uniform float night_glow;
 instance uniform float dissolve = 0.0;
 // Buildings: 0..1 battle damage (cracks, soot, embers in the cracks).
 instance uniform float damage = 0.0;
@@ -194,7 +197,7 @@ void fragment() {
 
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
 	col *= 1.0 - outline * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * 0.7;
-	vec3 emit = emission_color.rgb * (emission_energy + fres * fresnel_glow);
+	vec3 emit = emission_color.rgb * (emission_energy + fres * fresnel_glow) * (1.0 + 1.4 * night_glow);
 	if (fuzz > 0.0) {
 		// Velvet: hair scatters light at grazing angles and never looks wet.
 		float v = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.6);

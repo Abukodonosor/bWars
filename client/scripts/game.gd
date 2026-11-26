@@ -42,6 +42,7 @@ const OrderLines = preload("res://scripts/order_lines.gd")
 const CombatFx = preload("res://scripts/combat_fx.gd")
 const VfxManager = preload("res://scripts/vfx/vfx_manager.gd")
 const VfxQuality = preload("res://scripts/vfx/vfx_quality.gd")
+const SkyCycle = preload("res://scripts/daynight/sky_cycle.gd")
 const CollisionOverlay = preload("res://scripts/collision_overlay.gd")
 const AbilityInput = preload("res://scripts/ability_input.gd")
 const AbilityOrders = preload("res://scripts/ability_orders.gd")
@@ -215,6 +216,8 @@ var order_lines: MeshInstance3D
 var combat_fx: Node3D
 ## Spell and event effects (scripts/vfx/, docs/VFX.md).
 var vfx: VfxManager
+## Sun/moon, sky, ambient, fog and night glow from the sim clock (every frame).
+var sky_cycle: SkyCycle
 ## Ability targeting, floating text and egg visuals (ability_input.gd).
 var ability_input: AbilityInput
 ## Fog of war (client/scripts/fog/): mask, ghosts, vision ring, eye button.
@@ -253,6 +256,10 @@ func _ready() -> void:
 	combat_fx.world = world
 	combat_fx.views = views
 	add_child(combat_fx)
+	sky_cycle = SkyCycle.new()
+	sky_cycle.name = "SkyCycle"
+	add_child(sky_cycle)
+	sky_cycle.setup(self, camera_rig)
 	vfx = VfxManager.new()
 	vfx.world = world
 	vfx.views = views
@@ -530,6 +537,7 @@ func _process(delta: float) -> void:
 		# The camera can scroll under a held box; keep its start corner pinned.
 		_update_drag_rect(get_viewport().get_mouse_position())
 	views.sync(_accumulator / per_tick, selection.ids)
+	sky_cycle.update(world, delta)
 	target_rings.show_attack_targets(selection.ids)
 	fog.update_ring(selection.primary_id(), views.interpolated_position(selection.primary_id()), delta)
 	if fog_button != null:
