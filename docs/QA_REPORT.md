@@ -18,12 +18,13 @@ was written and reviewed by reading only; each changed GDScript file passed
 | 8 | Duplicate unit ids give one unit several orders / crew slots; huge id lists flood one rejection per id | fixed, unverified (cap `MAX_COMMAND_UNITS` = 512) | 0d65dfa |
 | 9 | Move / attack-move / patrol / point-cast targets never clamped to the map (int32 overflow risk); formation slots used the raw target | fixed, unverified | a2536d1 |
 | 10 | Air units hit by dash/knockback skip the terrain step and can leave the map | fixed, unverified | a2536d1 |
+| 12 | SET_RALLY (new on master) puts an untyped Dictionary `pos` into a Vector2i: a non-point raises mid-tick; off-map rally points are not clamped | fixed, unverified | 8944bdb |
 | 11 | ui_flow_test and playthrough failing for cooperative building | not reproduced: both passed on master 77f3cc2 (75/75, all milestones) | — |
 
 ## New test tooling (written, not run)
 - `sim/tests/test_command_fuzz.gd` (in run_tests): regressions for #6-#10 plus a seeded fuzz (seeds 11, 23, 37, 41, 59; 360 ticks) with invariants and a two-run hash check.
 - `sim/tests/sim_invariants.gd`: per-tick checks (resources >= 0, 0 < hp <= max, supply not growing past cap, velocity, map bounds, dangling attack targets; findings for stuck units and long >50% overlaps).
-- `sim/tests/sim_matches.gd` (opt-in, heavy): AI-vs-AI on every map x faction pair x seed, determinism, command-log replay, slow ticks, results as markdown. Uses skirmish_ai; swap `make_ai()` to the combat bot when feat/combat-bot ships one (only its data has landed so far). The sim has no save/load, so only replay is round-tripped.
+- `sim/tests/sim_matches.gd` (opt-in, heavy): AI-vs-AI on every map x faction pair x seed, determinism, command-log replay, slow ticks, results as markdown. Plays the combat bot (sim/ai/bot.gd, merged on master) on both sides; `difficulty=` picks its level. The fuzz also covers SET_RALLY, CLEAR_RALLY and CANCEL_MUTATE. The sim has no save/load, so only replay is round-tripped.
 
 ## Branch conflict scan (git merge-tree against master 77f3cc2)
 Clean: feat/beetle-faction, feat/evolution-tree. Conflicts:
@@ -35,9 +36,39 @@ Clean: feat/beetle-faction, feat/evolution-tree. Conflicts:
 - feat/neutral-farming-bigmap: game.gd, start_menu.gd, BALANCE_NOTES, building/unit schemas, data_loader, game_data, map_setup, run_tests, world.gd, validate.py
 - fix/playable: game.gd, sim/command.gd, sim/world.gd
 sim/tests/run_tests.gd (suite list) is the most common clash; this branch also touches it, command.gd and world.gd.
-Not yet sent to integrator Agent AB.
+Sent to integrator Agent AB (relay session claude_bug-wars-22). Since then master merged fix/playable,
+visual-polish, heroes-extra and combat-bot; fix/qa-sweep has master merged in (994cd86) and now merges into
+master cleanly.
+
+## Known user-reported bugs
+- (a) Models walk askew: Agent G's fix is merged with `client/tests/orientation_test.gd`; no extra test added.
+- (b) Clicking a building in the build menu showed no ghost: fixed on fix/playable (merged), with
+  `client/tests/click_hotkey_equivalence_test.gd` (every card button vs its hotkey). Not re-run here.
+- (c) Workers needed for cooperative building: ui_flow_test box-selects a crew, places a Chitin Forge,
+  checks the crew goes to build and a lone worker waits; playthrough selects a crew of 2. Both passed on 77f3cc2.
+
+## Client flows (headless driver coverage, by reading)
+| Scenario | Covered by |
+|---|---|
+| Start screen to match | menu_map_input_test, real_input_test, playthrough |
+| Box select | ui_flow_test, real_input_test, menu_map_input_test |
+| Right-click move | ui_flow_test, real_input_test, target_rings_test |
+| Attack-move (A) | ui_flow_test, real_input_test, input_mode_flow_test, hover_flow_test |
+| Stop (S), hold (H) | ui_flow_test, real_input_test |
+| Build (B) with 1-3 workers | ui_flow_test (crew + lone worker), real_input_test (1), playthrough (crew of 2) |
+| Click vs hotkey on every card | click_hotkey_equivalence_test |
+| Mutate | ui_flow_test, real_input_test, playthrough |
+| Hero ability | ability_flow_test |
+| Shift-queue | ui_flow_test, ability_flow_test |
+| Control groups | ui_flow_test, real_input_test, ability_flow_test |
+| Idle worker button | idle_workers_flow_test |
+| Edge scrolling | real_input_test, menu_map_input_test |
+| Minimap click | real_input_test, playthrough, resource_flow_test |
+| Rally routes | rally_route_flow_test |
+| Fog toggle | **gap**: only the logic suite test_fog_client.gd; no driven toggle flow yet |
+Not headless-reproducible: real screen pixels and window/OS cursor grabbing (screenshots are skipped headless).
 
 ## Still to do
 - Run everything: sim/client/editor suites, the 4 exit-134 tests, real_input_test, then sim_matches.gd; fix what they show.
-- Client flow audit per scenario (box select, A, S, B with 1-3 workers, shift-queue, control groups, idle worker, edge scroll, minimap, fog); verify bug (b) once fix/playable merges.
-- Report the conflict list to Agent AB.
+- Add a driven fog-toggle flow test.
+- Re-run the bug (b) and orientation regressions together with this branch.
