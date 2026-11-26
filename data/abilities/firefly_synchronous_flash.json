@@ -1,0 +1,40 @@
+{
+  "id": "firefly_synchronous_flash",
+  "name": "Synchronous Flash",
+  "description": "Every firefly in the meadow flashes at once: enemies are stunned and blinded, allies are healed.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "self",
+  "radius": 7.0,
+  "cast_time": 0.4,
+  "cooldown": 130,
+  "cooldown_per_level": -15,
+  "mana": 200,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stun",
+      "duration": 1.0,
+      "duration_per_level": 0.25,
+      "affects": "enemy",
+      "description": "Stunned: cannot move, attack or cast for {duration}s.",
+      "tooltip": "Spread out so one stun cannot catch everyone."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 0.5,
+      "duration": 5,
+      "affects": "enemy",
+      "description": "Weakened: deals {mul|pct} less damage for {duration}s.",
+      "tooltip": "Push in while its strikes are weak."
+    },
+    {
+      "type": "heal",
+      "amount": 150,
+      "amount_per_level": 75,
+      "affects": "ally"
+    }
+  ],
+  "tooltip": "Enemies within {radius} are stunned for {stun}s and deal {effects[stat_mod:damage].mul|pct} less damage for {duration}s; allies heal {heal}."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "waspqueen_venom_sac",
+  "name": "Venom Sac",
+  "description": "Hornet Empress passive: stings burn with venom.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 8,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Venom Sac: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Heal the target to outlast it. A new hit refreshes it."
+    }
+  ],
+  "tooltip": "Passive."
+}

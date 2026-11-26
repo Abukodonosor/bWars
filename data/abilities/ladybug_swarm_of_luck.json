@@ -1,0 +1,36 @@
+{
+  "id": "ladybug_swarm_of_luck",
+  "name": "Swarm of Luck",
+  "description": "Ultimate. A cloud of ladybirds blesses the army: allies heal over time and gain armor.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "self",
+  "radius": 9.0,
+  "cast_time": 0.3,
+  "cooldown": 110,
+  "cooldown_per_level": -15,
+  "mana": 200,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "hot",
+      "hps": 15,
+      "hps_per_level": 8,
+      "duration": 12,
+      "affects": "ally",
+      "description": "Swarm of Luck: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks. Units hit a moment ago heal less, and heavy healing on one unit fades for a while."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 3,
+      "add_per_level": 1,
+      "duration": 12,
+      "affects": "ally",
+      "description": "Swarm of Luck: +{add} armor for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    }
+  ],
+  "tooltip": "Ultimate. Around the caster within {radius}: heals {effects.0.hps} HP per second for {effects.0.duration}s, +{effects.1.add} armor for {effects.1.duration}s. Cooldown {cooldown}s, {mana} mana. Turns a fight."
+}

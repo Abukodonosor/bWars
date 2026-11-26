@@ -21,6 +21,9 @@ const CONCEPTS := [
 ]
 
 var world: World
+## Extra [title, bbcode] pages after Controls and Glossary (the game mode
+## page comes from client/scripts/match_mode.gd).
+var extra_pages: Array = []
 var _tabs: TabContainer
 var _was_paused := false
 
@@ -103,6 +106,8 @@ func _rebuild() -> void:
 		_tabs.remove_child(c)
 	_page("Controls", controls_bbcode())
 	_page("Glossary", glossary_bbcode(world))
+	for p: Array in extra_pages:
+		_page(p[0], p[1])
 
 
 func _page(name: String, bbcode: String) -> void:
@@ -133,11 +138,13 @@ static func controls_bbcode() -> String:
 	lines.append("[color=#ffd34a]Q W E R[/color]  spells of the selected hero or caster (centre panel, beside the stats)   [color=#ffd34a]T D F[/color]  more spells")
 	lines.append("[color=#ffd34a]Ctrl[/color] + spell key, or the [color=#ffd34a]+[/color] badge on a spell: learn it (heroes with skill points)")
 	lines.append("[color=#ffd34a]%s[/color]  on a building: train / mutate options in order" % " ".join(Hotkeys.PRODUCTION_KEYS.slice(0, 4)))
+	lines.append("[color=#ffd34a]Y[/color]  rally on a building (right-click works too); [color=#ffd34a]Shift[/color]+click adds waypoints; [color=#ffd34a]A[/color] attack-move rally; [color=#ffd34a]C[/color] or [color=#ffd34a]Ctrl+Y[/color] clear")
+	lines.append("[color=#ffd34a]Ctrl[/color]+click a numbered waypoint marker (units or rally routes) to remove it")
 	lines.append("[color=#ffd34a]Esc[/color]  back / cancel targeting")
 	lines.append("")
 	lines.append("[b]Selection and camera[/b]")
 	lines.append("[color=#ffd34a]Ctrl+1-9[/color] set group   [color=#ffd34a]1-9[/color] recall (twice: centre)   [color=#ffd34a]Tab[/color] next type in a mixed selection")
-	lines.append("[color=#ffd34a]F1 F2 F3[/color] select hero 1-3 (twice: centre)   [color=#ffd34a]F8[/color] next idle worker (Shift or twice: all)   [color=#ffd34a]F12[/color] this help   [color=#ffd34a]F10[/color] FPS overlay   [color=#ffd34a]F9[/color] collision overlay (debug)   [color=#ffd34a]Shift+Esc[/color] main menu")
+	lines.append("[color=#ffd34a]F1 F2 F3[/color] select hero 1-3 (twice: centre)   [color=#ffd34a]F8[/color] next idle worker (Shift or twice: all)   [color=#ffd34a]F7[/color] fog of war on/off (eye on the minimap)   [color=#ffd34a]F12[/color] this help   [color=#ffd34a]F10[/color] FPS overlay   [color=#ffd34a]F9[/color] collision overlay (debug)   [color=#ffd34a]Shift+Esc[/color] main menu")
 	return "\n".join(lines)
 
 

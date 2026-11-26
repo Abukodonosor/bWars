@@ -1,0 +1,22 @@
+{
+  "id": "antlion_pit_dread",
+  "name": "Pit Dread",
+  "description": "Aura: enemies near the Antlion move slower.",
+  "kind": "aura",
+  "radius": 6.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.94,
+      "mul_per_level": -0.02,
+      "affects": "enemy",
+      "description": "Pit Dread: moves {mul|pct} slower.",
+      "tooltip": "Lasts while the source is near."
+    }
+  ],
+  "tooltip": "Enemy slow aura."
+}

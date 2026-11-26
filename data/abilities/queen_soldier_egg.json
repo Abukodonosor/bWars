@@ -1,7 +1,7 @@
 {
   "id": "queen_soldier_egg",
   "name": "Soldier Egg",
-  "description": "Unlocked at level 3: the Mother lays a soldier egg that hatches into a Soldier Ant, no worker or mutation needed.",
+  "description": "A soldier egg: the brood hatches already armored.",
   "kind": "target",
   "target": "point",
   "range": 4.0,
@@ -21,5 +21,5 @@
       "delay": 8
     }
   ],
-  "tooltip": "A free Soldier Ant without using a worker."
+  "tooltip": "Places an egg up to {range} away: a Soldier Ant hatches after {hatch}s and stays. Costs {cost} and {mana} mana; cooldown {cooldown}s. A fighter without spending a worker."
 }

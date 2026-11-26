@@ -167,6 +167,104 @@ func test_options_panel_is_one_compact_row() -> void:
 	panel.free()
 
 
+## Regression: the sim's facing is in 1/Fixed.ANGLE_FULL turns, not
+## fixed-point radians; reading it as radians turned every unit askew.
+## Facing 0 / quarter / half / three quarters must point a -Z-forward model
+## at sim +x / +y / -x / -y = client +X / +Z / -X / -Z.
+func test_sim_facing_points_the_model_the_right_way() -> void:
+	var Views: GDScript = load("res://scripts/entity_views.gd")
+	var Ent: GDScript = load("res://sim/entity.gd")
+	var Fx: GDScript = load("res://sim/fixed.gd")
+	var full: int = Fx.get("ANGLE_FULL")
+	var expect := [Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(-1, 0, 0), Vector3(0, 0, -1)]
+	for i in 4:
+		var e = Ent.new()
+		e.facing = full * i / 4
+		var yaw: float = Views.call("sim_facing", e)
+		var fwd := Basis(Vector3.UP, yaw) * Vector3.FORWARD
+		check(fwd.distance_to(expect[i]) < 0.01, "facing %d points %s, want %s" % [e.facing, fwd, expect[i]])
+	# The screenshot case: heading sim (+X, -Y) is facing 3584 (-45 deg);
+	# the model must face client (+X, -Z), not 110 degrees away.
+	var e2 = Ent.new()
+	e2.facing = full - full / 8
+	var fwd2 := Basis(Vector3.UP, Views.call("sim_facing", e2)) * Vector3.FORWARD
+	check(fwd2.distance_to(Vector3(1, 0, -1).normalized()) < 0.01, "facing %d points %s, want (+X, -Z)" % [e2.facing, fwd2])
+	# Movement direction in sim (x, y) -> client (x, z) the same way.
+	for d in [Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0), Vector2(0, -1), Vector2(1, 1).normalized()]:
+		var fwd := Basis(Vector3.UP, Views.call("dir_to_yaw", d)) * Vector3.FORWARD
+		check(fwd.distance_to(Vector3(d.x, 0, d.y)) < 0.01, "direction %s -> forward %s" % [d, fwd])
+
+
+## Catapult arcs: rise monotonically to the apex, fall monotonically after,
+## the apex is exactly arc_height above the line, and the shot lands exactly
+## on the target at t = 1 (when the sim's flight time is up).
+func test_ballistic_arc_math() -> void:
+	var B: GDScript = load("res://scripts/ballistics.gd")
+	for case in [[Vector3(0, 0, 0), Vector3(9, 0, 0), 4.0], [Vector3(2, 1, -3), Vector3(-4, 0.5, 5), 4.0],
+			[Vector3(0, 0, 0), Vector3(0, 0, 3.5), 2.5]]:
+		var a: Vector3 = case[0]
+		var b: Vector3 = case[1]
+		var h: float = case[2]
+		var prev_y := -INF
+		var peak := -INF
+		var peak_t := 0.0
+		var rising := true
+		var ok := true
+		for k in 101:
+			var t := k / 100.0
+			var p: Vector3 = B.call("arc_point", a, b, h, t)
+			var line_y := lerpf(a.y, b.y, t)
+			var rel := p.y - line_y
+			if rel > peak:
+				peak = rel
+				peak_t = t
+			if k > 0:
+				if t <= 0.5 and p.y - lerpf(a.y, b.y, t) < prev_y - 1e-6:
+					ok = false
+				if t > 0.5:
+					rising = false
+			prev_y = rel
+		check(ok, "rises monotonically to the apex (%s -> %s)" % [a, b])
+		# Relative height falls after the apex.
+		var falling := true
+		for k in range(51, 101):
+			var r1 := B.call("arc_point", a, b, h, k / 100.0).y - lerpf(a.y, b.y, k / 100.0) as float
+			var r0 := B.call("arc_point", a, b, h, (k - 1) / 100.0).y - lerpf(a.y, b.y, (k - 1) / 100.0) as float
+			if r1 > r0 + 1e-6:
+				falling = false
+		check(falling, "falls monotonically after the apex")
+		check(absf(peak - h) < 1e-4 and absf(peak_t - 0.5) < 0.011, "apex %.3f at t %.2f, want %.1f at 0.5" % [peak, peak_t, h])
+		check((B.call("arc_point", a, b, h, 1.0) as Vector3).distance_to(b) < 1e-5, "lands exactly on the target")
+		check((B.call("arc_point", a, b, h, 0.0) as Vector3).distance_to(a) < 1e-5, "leaves from the launcher")
+		var tan0: Vector3 = B.call("arc_tangent", a, b, h, 0.0)
+		var tan1: Vector3 = B.call("arc_tangent", a, b, h, 1.0)
+		check(tan0.y > 0.0 and tan1.y < 0.0, "fired upward, lands downward")
+	# Flight time matches the sim's straight-line flight at its speed.
+	check(absf(float(B.call("flight_time", Vector3.ZERO, Vector3(8, 3, 6), 10.0)) - 1.0) < 1e-5, "flight time = ground distance / speed")
+	check(float(B.call("arc_height", "ballistic", 4.0, 9.0, "acid_shell")) == 4.0, "data arc height wins")
+	check(float(B.call("arc_height", "", 0.0, 9.0, "barb")) < 1.0, "barbs fly a shallow arc")
+
+
+## Yellow ants must read against the ground: their head and legs differ in
+## luminance from every land terrain colour of the shipped map by a clear
+## margin (the screenshot showed yellow ants melting into sand).
+func test_yellow_ants_contrast_with_the_ground() -> void:
+	var Ant: GDScript = load("res://scripts/models/ant_anatomy.gd")
+	var pal: Dictionary = (Ant.get("PALETTES") as Dictionary)["yellow_ants"]
+	var map: Variant = JSON.parse_string(FileAccess.get_file_as_string(
+			ProjectSettings.globalize_path("res://").path_join("../maps/twin_hollows.json").simplify_path()))
+	var lands := 0
+	for t: Dictionary in (map as Dictionary).get("terrain_types", []):
+		if not (t.get("pathing", ["ground"]) as Array).has("ground"):
+			continue
+		lands += 1
+		var g := Color(str(t.color)).get_luminance()
+		for part in ["head", "leg"]:
+			var l: float = (pal[part] as Color).get_luminance()
+			check(absf(l - g) >= 0.15, "yellow %s (lum %.2f) too close to %s ground (lum %.2f)" % [part, l, t.id, g])
+	check(lands >= 3, "map terrain types read")
+
+
 static func _frames(ms: float, n: int) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
 	out.resize(n)

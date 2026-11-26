@@ -1,0 +1,15 @@
+{
+  "id": "loot_meat_haunch",
+  "name": "Meat Haunch",
+  "description": "A whole haunch from a giant: {amount} HP over {duration} s, {food} food home.",
+  "tooltip": "Heals {amount} over {duration} s, +{food} food.",
+  "icon": "icon_loot_meat_haunch",
+  "icon_color": "#8e2a1f",
+  "scale": 1.2,
+  "kind": "meat",
+  "rarity": "rare",
+  "amount": 300,
+  "duration": 8,
+  "food": 20,
+  "weight": 8
+}

@@ -1,0 +1,20 @@
+{
+  "id": "spider_glue_spit",
+  "name": "Glue Spit",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "root",
+      "duration": 1.0,
+      "affects": "enemy",
+      "description": "Glued: pinned to the ground and cannot move.",
+      "tooltip": "It wears off in a moment."
+    }
+  ],
+  "description": "Glue Spit: like the real spitting spider, it pins prey with a spray of glue.",
+  "tooltip": "Passive. Every shot roots the target for {root}s. Pins divers and fleeing casters."
+}

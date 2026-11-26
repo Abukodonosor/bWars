@@ -1,0 +1,27 @@
+{
+  "id": "skyhunter_aerial_massacre",
+  "name": "Aerial Massacre",
+  "description": "Ultimate. Strafes an area: every pulse hits every enemy inside.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "point",
+  "range": 8.0,
+  "radius": 4.0,
+  "cast_time": 0.3,
+  "channel_time": 4,
+  "channel_interval": 1,
+  "cooldown": 110,
+  "cooldown_per_level": -15,
+  "mana": 175,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 50,
+      "amount_per_level": 30,
+      "channel": true,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Ultimate. Area of radius {radius} up to {range} away: channelled for {channel_time}s, pulsing every {channel_interval}s: {effects.0.amount} damage. Cooldown {cooldown}s, {mana} mana. Shreds clumps."
+}

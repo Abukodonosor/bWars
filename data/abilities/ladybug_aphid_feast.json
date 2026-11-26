@@ -1,0 +1,33 @@
+{
+  "id": "ladybug_aphid_feast",
+  "name": "Aphid Feast",
+  "description": "Feeds an ally on aphid honeydew: heal and healing over time.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally"
+  ],
+  "range": 6.0,
+  "cooldown": 10,
+  "mana": 70,
+  "max_level": 4,
+  "autocast": true,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 80,
+      "amount_per_level": 45,
+      "affects": "ally"
+    },
+    {
+      "type": "hot",
+      "hps": 6,
+      "hps_per_level": 3,
+      "duration": 5,
+      "affects": "ally",
+      "description": "Aphid Feast: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks. Units hit a moment ago heal less, and heavy healing on one unit fades for a while."
+    }
+  ],
+  "tooltip": "Single heal."
+}

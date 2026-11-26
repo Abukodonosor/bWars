@@ -1,0 +1,23 @@
+{
+  "id": "ant_nuptial_flight",
+  "name": "Nuptial Flight",
+  "kind": "target",
+  "target": "self",
+  "hotkey": "Q",
+  "cooldown": 20,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.6,
+      "duration": 4,
+      "affects": "self",
+      "description": "Nuptial Flight: flying {mul|pct} faster.",
+      "tooltip": "Short burst; it fades soon."
+    }
+  ],
+  "description": "Nuptial Flight: the Alate beats its wings as hard as on its mating flight.",
+  "tooltip": "Moves {effects.0.mul|pct} faster for {duration}s. Dive onto a target or escape anti-air. Cooldown {cooldown}s."
+}

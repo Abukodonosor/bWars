@@ -165,7 +165,8 @@ func prune() -> void:
 	var kept: Array[int] = []
 	for id in ids:
 		var e: Entity = world.get_entity(id)
-		if e != null and not e.hidden:
+		# Enemies that slip into the fog drop out of the selection (WC3).
+		if e != null and not e.hidden and world.can_see(local_player, e):
 			kept.append(id)
 	for n: int in groups:
 		var g: Array[int] = []

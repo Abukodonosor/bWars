@@ -3,13 +3,14 @@
   "name": "Major Ant",
   "faction": "ants",
   "tier": 2,
-  "hp": 390,
+  "hp": 400,
   "armor": 4,
   "armor_type": "armored",
   "speed": 2.9,
+  "sight": 8,
   "attack": {
     "kind": "melee",
-    "dmg": 28,
+    "dmg": 25,
     "range": 1.0,
     "cooldown": 1.2,
     "windup": 0.5,
@@ -17,10 +18,24 @@
     "can_target_air": false,
     "damage_type": "chitin"
   },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
   "tags": [
     "ground",
     "melee",
-    "armored"
+    "armored",
+    "diurnal"
   ],
   "cost": {
     "food": 0,
@@ -40,6 +55,6 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "description": "Heavy caste mutated from a Soldier. Lots of HP and armor; Shield Wall trades speed for even more armor.",
-  "tooltip": "Good at holding a line and against armored units; weak to Widow poison and focus fire from range."
+  "description": "Major Ant: the big-headed soldier caste. A Soldier grown huge and plated in armor to anchor the line.",
+  "tooltip": "Melee, {damage} chitin damage, {armor} armor ({armor_type}). Shield Wall trades speed for even more armor. Good at holding chokes and against armored units and buildings. Weak to slows, kiting from range and Giant Tarantulas. Mutate a Soldier Ant in the Caste Chamber."
 }

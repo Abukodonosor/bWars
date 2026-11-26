@@ -19,6 +19,9 @@ const BUILDING_DIR := "res://scripts/models/buildings/%s.gd"
 const UNIT_IDS: Array[String] = [
 	"ant_worker", "ant_broodling", "ant_soldier", "ant_major", "ant_spitter", "red_fire_spitter", "yellow_runner",
 	"ant_rhino_beetle", "hero_queen_ant",
+	# Siege catapults (Agent Q's roster, feat/unit-roster): model ids ahead of
+	# the data merge.
+	"ant_bombardier_beetle", "spider_silk_slinger",
 	"spider_spiderling", "spider_hatchling", "spider_weaver", "spider_widow", "spider_trapdoor",
 	"spider_giant_tarantula", "hero_matriarch_spider",
 	# Healers (Agent K): single-target and area healers of both factions.
@@ -57,6 +60,10 @@ const RESOURCES := {"food": "food_node", "food_node": "food_node", "minerals": "
 ## Species implied by an id prefix.
 const PREFIX_SPECIES := {"red_": "red_ants", "yellow_": "yellow_ants"}
 
+## Ids modelled by the second modeler (Agent AD) live in their own list so
+## both modelers append without touching each other's entries.
+const Extra := preload("res://scripts/models/model_registry_extra.gd")
+
 static var _scripts: Dictionary = {}
 
 
@@ -75,6 +82,8 @@ static func build(unit_id: String, team_color: Color, species := "") -> Node3D:
 static func try_build(unit_id: String, team_color: Color, species := "") -> Node3D:
 	if RESOURCES.has(unit_id):
 		return _script(BUILDING_DIR % RESOURCES[unit_id]).call("build", Color.WHITE, 1.0)
+	if Extra.is_static(unit_id):
+		return Extra.build_static(unit_id, team_color, species)
 	if BUILDINGS.has(unit_id):
 		# Species material language (red: scorched clay and embers, yellow:
 		# ochre and sulphur) comes from the id prefix or the owner's species.
@@ -91,7 +100,7 @@ static func try_build(unit_id: String, team_color: Color, species := "") -> Node
 
 ## Resolved spec for a unit id ({} when unknown). Public for tests/gallery.
 static func unit_spec(unit_id: String, species := "") -> Dictionary:
-	if not UNIT_IDS.has(unit_id):
+	if not UNIT_IDS.has(unit_id) and not Extra.UNIT_IDS.has(unit_id):
 		return {}
 	var spec: Dictionary = (_script(UNIT_DIR % unit_id).get("SPEC") as Dictionary).duplicate()
 	if species == "":
@@ -114,7 +123,7 @@ static func is_air(unit_id: String) -> bool:
 
 
 static func has_model(unit_id: String) -> bool:
-	return UNIT_IDS.has(unit_id) or BUILDINGS.has(unit_id) or RESOURCES.has(unit_id)
+	return UNIT_IDS.has(unit_id) or BUILDINGS.has(unit_id) or RESOURCES.has(unit_id) or Extra.has_model(unit_id)
 
 
 ## Every id this registry answers for (gallery, tests).
@@ -123,6 +132,7 @@ static func all_ids() -> PackedStringArray:
 	for d in [BUILDINGS, RESOURCES]:
 		for k: String in d:
 			out.append(k)
+	out.append_array(Extra.all_ids())
 	return out
 
 

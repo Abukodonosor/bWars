@@ -1,0 +1,25 @@
+{
+  "id": "evo_earth_tremor",
+  "name": "Tremor Stomp",
+  "kind": "target",
+  "target": "self",
+  "radius": 2.0,
+  "cooldown": 14,
+  "autocast": true,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 20,
+      "affects": "enemy"
+    },
+    {
+      "type": "knockback",
+      "distance": 1.2,
+      "affects": "enemy"
+    }
+  ],
+  "description": "Earth aspect: the fighter stamps the soil hard enough to throw back whatever crowds it.",
+  "tooltip": "Every enemy within {radius} takes {damage} damage and is shoved {knockback} back. Cooldown {cooldown}s; autocasts when enemies come close. Keeps melee off your line.",
+  "mana": 0,
+  "max_level": 1
+}

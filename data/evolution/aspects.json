@@ -1,0 +1,102 @@
+[
+  {
+    "id": "fire",
+    "name": "Fire",
+    "adjective": "Fire",
+    "color": "#ff5a1f",
+    "icon": "element_fire",
+    "material": "mat_fire_embers",
+    "vfx": "vfx_fire_embers",
+    "description": "Aggression: burns what it bites (2 damage a second, refreshed by every hit) and attacks 5% faster. Strong against Metal (melts plating), weak to Water (extinguished).",
+    "buildings": [
+      "ant_venom_nest",
+      "red_ember_nest",
+      "ant_upgrade_spire",
+      "spider_venom_den",
+      "spider_brood_throne"
+    ],
+    "stats": {
+      "attack_speed_pct": 12
+    },
+    "abilities": [
+      "evo_fire_burn"
+    ]
+  },
+  {
+    "id": "water",
+    "name": "Water",
+    "adjective": "Water",
+    "color": "#1f6fff",
+    "icon": "element_water",
+    "material": "mat_water_droplets",
+    "vfx": "vfx_water_droplets",
+    "description": "Control and sustain: +20 HP, chilling hits slow, a healing mist mends nearby allies, and its hits put out fire. Strong against Fire, weak to Earth (dammed).",
+    "buildings": [
+      "ant_venom_nest",
+      "ant_upgrade_spire",
+      "yellow_tunnel_network",
+      "spider_venom_den",
+      "spider_upgrade_spire"
+    ],
+    "stats": {
+      "hp": 35
+    },
+    "abilities": [
+      "evo_water_chill",
+      "evo_water_mist"
+    ]
+  },
+  {
+    "id": "earth",
+    "name": "Earth",
+    "adjective": "Earth",
+    "color": "#c8962c",
+    "icon": "element_earth",
+    "material": "mat_earth_rock",
+    "vfx": "vfx_earth_dust",
+    "description": "Bulk: +40 HP and a bigger body, a rock shell that takes 40% less damage over time, and a tremor stomp that shoves enemies back. Strong against Water, weak to Metal (shattered).",
+    "buildings": [
+      "ant_caste_chamber",
+      "ant_beetle_pen",
+      "yellow_tunnel_network",
+      "spider_ambush_burrow",
+      "spider_brood_throne"
+    ],
+    "stats": {
+      "hp": 35,
+      "scale_pct": 10
+    },
+    "abilities": [
+      "evo_earth_tremor"
+    ],
+    "resist": {
+      "dot": 60
+    }
+  },
+  {
+    "id": "metal",
+    "name": "Metal",
+    "adjective": "Metal",
+    "color": "#9aa4ae",
+    "icon": "element_metal",
+    "material": "mat_metal_steel",
+    "vfx": "vfx_metal_glint",
+    "description": "Armour: +2 armor, steel mandibles that cut armored targets, takes 20% less pierce; heavier and slower. Strong against Earth, weak to Fire (melted).",
+    "buildings": [
+      "ant_chitin_forge",
+      "ant_beetle_pen",
+      "spider_silk_loom",
+      "spider_upgrade_spire"
+    ],
+    "stats": {
+      "armor": 1,
+      "speed": -0.15
+    },
+    "abilities": [
+      "evo_metal_mandibles"
+    ],
+    "resist": {
+      "pierce": 80
+    }
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "id": "executioner_predator_aura",
+  "name": "Predator's Aura",
+  "description": "Aura: allies near the Executioner deal more damage.",
+  "kind": "aura",
+  "radius": 7.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.05,
+      "mul_per_level": 0.03,
+      "affects": "ally",
+      "description": "Predator's Aura: deals {mul|pct} more damage.",
+      "tooltip": "Lost when the unit leaves the aura."
+    }
+  ],
+  "tooltip": "Damage aura."
+}

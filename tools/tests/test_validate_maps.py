@@ -96,6 +96,13 @@ class MapCheckTest(unittest.TestCase):
         doc["units"][0]["owner"] = 0
         self.assertError(doc, "creeps in a camp must be neutral")
 
+    def test_map_day_night_override(self):
+        doc = small_map()
+        doc["day_night"] = {"day_seconds": 120, "night_seconds": 120, "start_seconds": 150}
+        self.assertEqual(self.errors(doc), [])
+        doc["day_night"] = {"night_seconds": 25}
+        self.assertError(doc, "day_night.twilight_seconds: must be shorter than night_seconds (25)")
+
     def test_ground_object_on_water(self):
         doc = small_map()
         doc["units"][0]["y"] = 7.0  # row 3 is water

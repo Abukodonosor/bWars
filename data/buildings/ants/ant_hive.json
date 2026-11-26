@@ -5,6 +5,7 @@
   "role": "base",
   "tier": 1,
   "hp": 1500,
+  "sight": 10,
   "armor": 5,
   "cost": {
     "food": 0,
@@ -33,6 +34,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "The colony's heart: trains Worker Ants, takes in gathered food and minerals, and provides supply. Lose every Hive and the colony falls.",
-  "tooltip": "Build more near new resource fields to shorten worker trips."
+  "description": "Hive: the colony's mound and heart. Trains Worker Ants, takes in food and minerals and houses the brood.",
+  "tooltip": "Trains Worker Ants and is the main drop-off. Gives {supply} supply. Needs {workers} to {workers_max} workers to build; more workers build faster. Build more near new resource fields. If all your buildings fall, you lose."
 }

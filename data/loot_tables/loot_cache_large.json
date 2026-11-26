@@ -1,0 +1,34 @@
+{
+  "id": "loot_cache_large",
+  "description": "A big buried cache.",
+  "for": [
+    "cache:large"
+  ],
+  "drops": [
+    {
+      "pickup": "loot_crystal_cluster",
+      "chance": 100
+    },
+    {
+      "pickup": "loot_meat_chunk",
+      "chance": 100
+    }
+  ],
+  "pool": {
+    "rolls": 2,
+    "pickups": [
+      {
+        "pickup": "loot_poison_vial"
+      },
+      {
+        "pickup": "loot_resin_glob"
+      },
+      {
+        "pickup": "loot_spore_puff"
+      },
+      {
+        "pickup": "loot_xp_orb"
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "ant_alarm_pheromone",
+  "name": "Alarm Pheromone",
+  "kind": "target",
+  "target": "self",
+  "radius": 6.0,
+  "autocast": true,
+  "autocast_threshold": 95,
+  "hotkey": "Q",
+  "cooldown": 25,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.15,
+      "duration": 6,
+      "affects": "ally",
+      "description": "Alarmed: dealing {mul|pct} more damage.",
+      "tooltip": "Short burst; it fades soon."
+    },
+    {
+      "type": "reveal",
+      "duration": 6,
+      "affects": "enemy",
+      "description": "Revealed: seen by the enemy (planned: no fog of war in the sim yet).",
+      "tooltip": "Move out of the area."
+    }
+  ],
+  "description": "Alarm Pheromone: the Herald releases the colony's alarm scent.",
+  "tooltip": "Allies within {radius} deal {effects.0.mul|pct} more damage for {duration}s and the area is revealed. Autocasts when allies are hurt. Cooldown {cooldown}s."
+}

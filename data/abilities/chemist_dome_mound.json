@@ -1,0 +1,21 @@
+{
+  "id": "chemist_dome_mound",
+  "name": "Dome Mound",
+  "description": "She thatches a needle dome over the troops around her, like a wood ant mound.",
+  "kind": "aura",
+  "radius": 6.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 1.5,
+      "affects": "ally",
+      "description": "Hardened: +{add|abs} armor.",
+      "tooltip": "Lasts while near the hero; pull the fight away from it or kill it first."
+    }
+  ],
+  "tooltip": "Aura: allies within {radius} gain +{effects[stat_mod:armor].add} armor."
+}

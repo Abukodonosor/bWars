@@ -1,0 +1,26 @@
+{
+  "id": "spider_snare_trap_bite",
+  "name": "Spring",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "radius": 1.6,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "root",
+      "duration": 2.5,
+      "affects": "enemy",
+      "description": "Snared: stuck in a web and cannot move.",
+      "tooltip": "It wears off; ranged units can still shoot."
+    },
+    {
+      "type": "damage",
+      "amount": 9999,
+      "affects": "self"
+    }
+  ],
+  "description": "Spring: the web snaps shut on whoever steps on it.",
+  "tooltip": "Passive. Roots enemies within {radius} for {root}s, then the web is spent."
+}

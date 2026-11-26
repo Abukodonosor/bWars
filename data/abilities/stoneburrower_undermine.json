@@ -1,0 +1,28 @@
+{
+  "id": "stoneburrower_undermine",
+  "name": "Undermine",
+  "description": "Toggle: slips under the stones. Hidden underground; the first strike after surfacing hits much harder.",
+  "kind": "target",
+  "target": "self",
+  "toggle": true,
+  "cooldown": 6,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "burrow",
+      "description": "Undermine: hidden underground; cannot move, attack or be attacked.",
+      "tooltip": "Unburrow to fight again."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.6,
+      "mul_per_level": 0.2,
+      "trigger": "first_attack_from_stealth",
+      "description": "Undermine: deals {mul|pct} more damage.",
+      "tooltip": "Lasts while the source is near."
+    }
+  ],
+  "tooltip": "Hide on a path, then strike."
+}

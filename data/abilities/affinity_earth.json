@@ -1,0 +1,20 @@
+{
+  "id": "affinity_earth",
+  "name": "Loam Hide",
+  "description": "Earth affinity: packed soil in the shell makes the hero harder to hurt.",
+  "kind": "aura",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 1.5,
+      "affects": "self",
+      "description": "Hardened: +{add|abs} armor.",
+      "tooltip": "Always on; it never wears off."
+    }
+  ],
+  "tooltip": "Passive: +{effects[stat_mod:armor].add} armor. Planned: earth side of the element ring."
+}

@@ -1,0 +1,48 @@
+{
+  "id": "loot_creep_huge",
+  "description": "Neutral huge creeps (Agent M's creep size).",
+  "for": [
+    "tag:creep_huge"
+  ],
+  "priority": 20,
+  "drops": [
+    {
+      "pickup": "loot_meat_haunch",
+      "chance": 100
+    },
+    {
+      "pickup": "loot_xp_core",
+      "chance": 50
+    }
+  ],
+  "pool": {
+    "rolls": 3,
+    "nothing_weight": 30,
+    "pickups": [
+      {
+        "pickup": "loot_poison_vial"
+      },
+      {
+        "pickup": "loot_venom_sac"
+      },
+      {
+        "pickup": "loot_nectar_drop"
+      },
+      {
+        "pickup": "loot_nectar_comb"
+      },
+      {
+        "pickup": "loot_resin_glob"
+      },
+      {
+        "pickup": "loot_spore_puff"
+      },
+      {
+        "pickup": "loot_crystal_shard"
+      },
+      {
+        "pickup": "loot_crystal_cluster"
+      }
+    ]
+  }
+}

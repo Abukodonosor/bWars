@@ -1,0 +1,36 @@
+{
+  "id": "scarab_rebirth",
+  "name": "Rebirth of the Sun",
+  "description": "Ultimate. Calls the sun's return: every ally nearby heals each pulse and gains armor. True resurrection of fallen units is planned.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "self",
+  "radius": 8.0,
+  "cast_time": 0.4,
+  "channel_time": 5,
+  "channel_interval": 1,
+  "cooldown": 130,
+  "cooldown_per_level": -15,
+  "mana": 200,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 60,
+      "amount_per_level": 30,
+      "channel": true,
+      "affects": "ally"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 3,
+      "add_per_level": 1,
+      "duration": 8,
+      "affects": "ally",
+      "description": "Rebirth of the Sun: +{add} armor for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    }
+  ],
+  "tooltip": "Ultimate. Around the caster within {radius}: channelled for {channel_time}s, pulsing every {channel_interval}s: heals {effects.0.amount} HP, +{effects.1.add} armor for {effects.1.duration}s. Cooldown {cooldown}s, {mana} mana. Undo the enemy's burst."
+}

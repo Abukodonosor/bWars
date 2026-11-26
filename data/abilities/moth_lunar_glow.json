@@ -1,0 +1,22 @@
+{
+  "id": "moth_lunar_glow",
+  "name": "Lunar Glow",
+  "description": "Aura: allies nearby regenerate mana.",
+  "kind": "aura",
+  "radius": 8.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "mana_regen",
+      "add": 0.5,
+      "add_per_level": 0.25,
+      "affects": "ally",
+      "description": "Lunar Glow: +{add} mana per second.",
+      "tooltip": "Lost when the unit leaves the aura."
+    }
+  ],
+  "tooltip": "Caster aura."
+}

@@ -1,0 +1,33 @@
+{
+  "id": "skyhunter_wing_blur",
+  "name": "Wing Blur",
+  "description": "Four wings blur: much faster movement and attacks.",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 16,
+  "mana": 55,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.25,
+      "mul_per_level": 0.05,
+      "duration": 6,
+      "affects": "self",
+      "description": "Wing Blur: moves {mul|pct} faster for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.15,
+      "mul_per_level": 0.05,
+      "duration": 6,
+      "affects": "self",
+      "description": "Wing Blur: attacks {mul|pct} faster for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    }
+  ],
+  "tooltip": "On the caster: moves {effects.0.mul|pct} faster for {effects.0.duration}s, attacks {effects.1.mul|pct} faster for {effects.1.duration}s. Cooldown {cooldown}s, {mana} mana. Kite or escape."
+}

@@ -28,6 +28,25 @@ var homing := true
 var target_air := false
 ## Ticks left before it fizzles (a homing shot chasing something faster).
 var ticks_left: int = 0
+## "homing", "direct" or "ballistic" (see GameData.UnitDef.trajectory).
+var trajectory: String = "homing"
+## Where it was launched from (fixed-point), for drawing the arc.
+var launch_pos := Vector2i.ZERO
+## Ticks a straight flight from launch_pos to aim takes, and ticks flown.
+var flight_ticks: int = 1
+var elapsed: int = 0
+## Fixed-point peak height of a ballistic arc (0 for flat shots).
+var arc_height: int = 0
+## Ability shells (barrages): damage and splash radius instead of the
+## attacker's attack; -1 = use the attack.
+var damage_override: int = -1
+var splash_override: int = -1
+
+
+## Flight progress 0..1000 (milli): the client draws a ballistic shell at
+## height 4 * arc_height * p * (1 - p) above the ground line launch_pos -> aim.
+func progress_milli() -> int:
+	return mini(1000, elapsed * 1000 / maxi(1, flight_ticks))
 
 
 func hash_into(h: StateHash) -> void:
@@ -43,3 +62,10 @@ func hash_into(h: StateHash) -> void:
 	h.add_int(1 if homing else 0)
 	h.add_int(1 if target_air else 0)
 	h.add_int(ticks_left)
+	h.add_str(trajectory)
+	h.add_vec(launch_pos)
+	h.add_int(flight_ticks)
+	h.add_int(elapsed)
+	h.add_int(arc_height)
+	h.add_int(damage_override)
+	h.add_int(splash_override)

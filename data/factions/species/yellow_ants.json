@@ -38,6 +38,14 @@
         "gather": {
           "amount": 6
         }
+      },
+      "ant_alate": {
+        "speed": 4.0,
+        "hp": 160
+      },
+      "ant_resin_layer": {
+        "speed": 3.3,
+        "mana": 130
       }
     },
     "buildings": {

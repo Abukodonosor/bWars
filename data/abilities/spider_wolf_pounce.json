@@ -1,0 +1,35 @@
+{
+  "id": "spider_wolf_pounce",
+  "name": "Pounce",
+  "kind": "target",
+  "target": "unit",
+  "range": 5.0,
+  "target_filter": [
+    "enemy",
+    "ground"
+  ],
+  "autocast": true,
+  "hotkey": "Q",
+  "cooldown": 10,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dash"
+    },
+    {
+      "type": "damage",
+      "amount": 20,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 0.6,
+      "affects": "enemy",
+      "description": "Pounced: pinned down and stunned.",
+      "tooltip": "It wears off in a moment."
+    }
+  ],
+  "description": "Pounce: the Wolf Spider leaps onto its prey like a real hunting spider.",
+  "tooltip": "Leaps onto an enemy within {range}: {damage} damage and a {stun}s stun. Autocasts on its target. Cooldown {cooldown}s."
+}

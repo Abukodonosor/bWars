@@ -64,6 +64,11 @@ var records: Array[HeroRecord] = []
 var _mutation_acc: Dictionary = {}
 ## Set while revive spawns the entity, so attach() reuses the record.
 var _reviving: HeroRecord = null
+## Player -> mercenaries hired so far this game (tavern limit).
+var hires: Dictionary = {}
+
+## Client hotkeys for the hero avatar column, by summon order.
+const HERO_HOTKEYS: Array[String] = ["F1", "F2", "F3"]
 
 
 func _init(sim_world) -> void:
@@ -103,10 +108,15 @@ func def_of(r: HeroRecord) -> GameData.HeroDef:
 	return world.data.heroes[r.type_id]
 
 
+## Highest level a hero can reach: its data, capped by the mode (World.rules).
+func level_cap(h: GameData.HeroDef) -> int:
+	return mini(h.max_level, world.rules.hero_max_level)
+
+
 ## XP needed for the next level, or -1 at max level.
 func xp_to_next(r: HeroRecord) -> int:
 	var h := def_of(r)
-	return -1 if r.level >= h.max_level else h.xp_for_level(r.level + 1)
+	return -1 if r.level >= level_cap(h) else h.xp_for_level(r.level + 1)
 
 
 ## Everything a hero's level and attributes add, in one place. Integer
@@ -141,8 +151,13 @@ func stats(e: Entity) -> HeroStats:
 	var ud: GameData.UnitDef = world.data.units[e.type_id]
 	st.max_hp = ud.hp
 	st.max_mana = ud.mana
+	# Evolution traits, aspects and set bonuses (sim/evolution.gd) add on
+	# top for heroes and line units alike.
+	var eb = world.evolution.bonus_of(e)
 	var r := record_of(e)
 	if r == null:
+		if eb != null:
+			_add_evolution(st, eb.stats)
 		return st
 	var h := def_of(r)
 	# The UnitDef already holds level 1 (loader); add only what came since,
@@ -163,7 +178,18 @@ func stats(e: Entity) -> HeroStats:
 	st.hp_regen_milli = now["hp_regen_milli"] / Fixed.TICK_RATE
 	st.mana_regen_milli = now["mana_regen_milli"] / Fixed.TICK_RATE
 	st.speed_bonus = h.speed_per_level * (r.level - 1)
+	if eb != null:
+		_add_evolution(st, eb.stats)
 	return st
+
+
+static func _add_evolution(st: HeroStats, b: GameData.StatBlock) -> void:
+	st.max_hp += b.hp
+	st.damage_bonus += b.damage
+	st.armor_bonus += b.armor
+	st.attack_speed_pct += b.attack_speed_pct
+	st.hp_regen_milli += b.hp_regen_milli
+	st.speed_bonus += b.speed
 
 
 # --- Hybrid forms ---
@@ -413,28 +439,180 @@ func aura_level(e: Entity) -> int:
 	return mini(lvl, a.max_level) if a != null else lvl
 
 
-# --- Training limit ---
+# --- Training limit, tier gating, one of each ---
 
+## The player's faction: that of their oldest non-neutral building, else of
+## their oldest unit ("" if none). Mercenaries ask this, not their own faction.
+func player_faction(player: int) -> String:
+	var unit_faction := ""
+	for e: Entity in world.entities():
+		if not e.alive or e.owner != player:
+			continue
+		if e.kind == Entity.Kind.BUILDING:
+			var bf: String = (world.data.buildings[e.type_id] as GameData.BuildingDef).faction
+			if bf != "neutral" and world.data.factions.has(bf):
+				return bf
+		elif e.kind == Entity.Kind.UNIT and unit_faction.is_empty():
+			var uf: String = (world.data.units[e.type_id] as GameData.UnitDef).faction
+			if world.data.factions.has(uf):
+				unit_faction = uf
+	return unit_faction
+
+
+func _faction_def(player: int, hero_type: String) -> GameData.FactionDef:
+	var f: GameData.FactionDef = world.data.factions.get(player_faction(player))
+	if f == null:
+		var h: GameData.HeroDef = world.data.heroes.get(hero_type)
+		if h != null:
+			f = world.data.factions.get(h.faction)
+	return f
+
+
+## Hero limit for `player`: the faction's max_heroes (1 without a faction),
+## unless the mode (World.rules) bans heroes or sets one.
 func max_heroes(player: int, hero_type: String) -> int:
-	var h: GameData.HeroDef = world.data.heroes[hero_type]
-	var f: GameData.FactionDef = world.data.factions.get(h.faction)
+	if not world.rules.heroes_allowed:
+		return 0
+	if world.rules.max_heroes > 0:
+		return world.rules.max_heroes
+	var f := _faction_def(player, hero_type)
 	return f.max_heroes if f != null else 1
 
 
-## Why `player` may not queue `unit_type`, or "" (non-heroes always pass).
-## Counts living, dead and queued heroes, as WC3 does.
-func train_error(player: int, unit_type: String) -> String:
-	if not world.data.heroes.has(unit_type):
-		return ""
-	var n := heroes_of(player).size()
+## Highest tier among the player's finished buildings (0 = none).
+func player_tier(player: int) -> int:
+	var best := 0
+	for e: Entity in world.entities():
+		if e.alive and e.owner == player and e.kind == Entity.Kind.BUILDING and not e.constructing:
+			best = maxi(best, (world.data.buildings[e.type_id] as GameData.BuildingDef).tier)
+	return best
+
+
+## Tier needed to start the player's next hero (slot = heroes already owned).
+func tier_for_slot(player: int, hero_type: String, slot: int) -> int:
+	var f := _faction_def(player, hero_type)
+	var tiers: Array[int] = f.hero_tiers if f != null else ([1, 2, 3] as Array[int])
+	if tiers.is_empty():
+		return 1
+	return tiers[mini(slot, tiers.size() - 1)]
+
+
+## Hero ids the player owns (alive, dead, reviving) or has queued anywhere.
+func owned_types(player: int) -> Array[String]:
+	var out: Array[String] = []
+	for r in heroes_of(player):
+		out.append(r.type_id)
 	for e: Entity in world.entities():
 		if e.alive and e.owner == player and e.kind == Entity.Kind.BUILDING:
 			for u in e.production:
 				if world.data.heroes.has(u):
-					n += 1
-	if n >= max_heroes(player, unit_type):
+					out.append(u)
+	return out
+
+
+## Why `player` may not start `unit_type`, or "" (non-heroes always pass).
+## Counts living, dead and queued heroes, as WC3 does; one of each hero;
+## the k-th hero needs a finished building of the faction's hero_tiers[k-1].
+func train_error(player: int, unit_type: String) -> String:
+	if not world.data.heroes.has(unit_type):
+		return ""
+	var owned := owned_types(player)
+	if owned.size() >= max_heroes(player, unit_type):
 		return "hero limit reached"
+	if owned.has(unit_type):
+		return "you already have this hero"
+	var need := tier_for_slot(player, unit_type, owned.size())
+	# Tier 1 is any start: a player always may own a first hero.
+	if need > 1 and player_tier(player) < need:
+		return "requires a tier %d building" % need
 	return ""
+
+
+# --- Provider functions for the hero avatar column (Agent I) ---
+
+## The player's heroes in summon order, one dictionary each: {"hero" type id,
+## "name", "entity_id" (-1 while dead), "level", "xp", "xp_next" (-1 at max),
+## "points", "dead", "reviving", "revive_left" (ticks), "revive_cost",
+## "form" (unit type id of the current form), "hotkey" ("F1".. or ""),
+## "mercenary", "allied"}. Read-only snapshot; rebuild it after each step.
+func hero_list(player: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var rs := heroes_of(player)
+	for i in rs.size():
+		var r := rs[i]
+		var h := def_of(r)
+		out.append({"hero": r.type_id, "name": (world.data.units[r.type_id] as GameData.UnitDef).name,
+			"entity_id": r.entity_id, "level": r.level, "xp": r.xp, "xp_next": xp_to_next(r),
+			"points": r.points, "dead": r.dead, "reviving": r.altar_id >= 0, "revive_left": r.revive_left,
+			"revive_cost": revive_cost(r), "form": form_type(r),
+			"hotkey": HERO_HOTKEYS[i] if i < HERO_HOTKEYS.size() else "",
+			"mercenary": h.mercenary, "allied": h.allied})
+	return out
+
+
+## What an altar or tavern offers `player` (default: the building's owner):
+## one dictionary per hero in data order: {"hero", "name", "cost",
+## "build_time" (ticks; 0 = instant hire), "available", "reason" (why not, or
+## ""), "tier" (tier the next hero slot needs), "mercenary"}.
+func hero_choices(building: Entity, player: int = -2) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if building == null or building.kind != Entity.Kind.BUILDING:
+		return out
+	var who := building.owner if player == -2 else player
+	var bd: GameData.BuildingDef = world.data.buildings[building.type_id]
+	var slot := owned_types(who).size()
+	for hid in bd.produces:
+		if not world.data.heroes.has(hid):
+			continue
+		var ud: GameData.UnitDef = world.data.units[hid]
+		var reason := hire_error(who, building, hid) if bd.is_tavern() else train_error(who, hid)
+		if reason.is_empty() and not world._can_afford(who, ud.cost):
+			reason = "not enough resources"
+		out.append({"hero": hid, "name": ud.name, "cost": ud.cost,
+			"build_time": 0 if bd.is_tavern() else ud.build_ticks, "available": reason.is_empty(),
+			"reason": reason, "tier": tier_for_slot(who, hid, slot),
+			"mercenary": (world.data.heroes[hid] as GameData.HeroDef).mercenary})
+	return out
+
+
+# --- Mercenary tavern ---
+
+## Why `player` may not hire `hero_type` at `tavern`, or "" (cost aside).
+func hire_error(player: int, tavern: Entity, hero_type: String) -> String:
+	if tavern == null or tavern.kind != Entity.Kind.BUILDING:
+		return "not a tavern"
+	var bd: GameData.BuildingDef = world.data.buildings[tavern.type_id]
+	if not bd.is_tavern():
+		return "not a tavern"
+	if not bd.produces.has(hero_type) or not world.data.heroes.has(hero_type):
+		return "this tavern does not offer that hero"
+	if int(hires.get(player, 0)) >= bd.tavern_hires:
+		return "mercenary already hired"
+	var near := false
+	for e: Entity in world.entities():
+		if e.alive and e.owner == player and e.kind == Entity.Kind.UNIT and not e.hidden \
+				and Fixed.dist(e.position, tavern.position) <= bd.tavern_radius + tavern.radius:
+			near = true
+			break
+	if not near:
+		return "a unit of yours must stand near the tavern"
+	return train_error(player, hero_type)
+
+
+## Hires a mercenary: pays and spawns it at the tavern at once.
+func apply_hire(cmd) -> void:
+	var tavern: Entity = world.get_entity(cmd.target_id)
+	var reason := hire_error(cmd.player, tavern, cmd.type_id)
+	if reason.is_empty() and not world._can_afford(cmd.player, world.data.units[cmd.type_id].cost):
+		reason = "not enough resources"
+	if not reason.is_empty():
+		world._reject(cmd, reason)
+		return
+	var ud: GameData.UnitDef = world.data.units[cmd.type_id]
+	world._pay(cmd.player, ud.cost)
+	hires[cmd.player] = int(hires.get(cmd.player, 0)) + 1
+	var e: Entity = world.spawn_unit(cmd.type_id, cmd.player, world._exit_point(tavern, ud.radius, ud.air))
+	world._event("hero_hired", {"id": e.id, "player": cmd.player, "hero": cmd.type_id, "tavern": tavern.id})
 
 
 # --- Lifecycle ---
@@ -449,6 +627,8 @@ func attach(e: Entity) -> HeroRecord:
 		records.append(r)
 	r.entity_id = e.id
 	r.dead = false
+	# Level 1 unlocks (element affinity) are owned from the start.
+	_sync_grants(e, r)
 	e.hp = max_hp(e)
 	return r
 
@@ -472,11 +652,11 @@ func add_xp(e: Entity, amount: int) -> void:
 	if r == null or amount <= 0:
 		return
 	var h := def_of(r)
-	if r.level >= h.max_level:
+	if r.level >= level_cap(h):
 		return
 	r.xp += amount
 	world._event("hero_xp", {"id": e.id, "player": e.owner, "amount": amount, "xp": r.xp})
-	while r.level < h.max_level and r.xp >= h.xp_for_level(r.level + 1):
+	while r.level < level_cap(h) and r.xp >= h.xp_for_level(r.level + 1):
 		var old_hp := max_hp(e)
 		var old_mana := max_mana(e)
 		r.level += 1
@@ -580,7 +760,8 @@ func apply_revive(cmd) -> void:
 		world._reject(cmd, "revive at your finished altar")
 	elif r == null:
 		world._reject(cmd, "no dead hero to revive")
-	elif not world.data.buildings[altar.type_id].produces.has(r.type_id):
+	elif not world.data.buildings[altar.type_id].produces.has(r.type_id) and not def_of(r).mercenary:
+		# Mercenaries revive at any own altar (WC3); faction heroes at theirs.
 		world._reject(cmd, "this altar cannot revive that hero")
 	elif not world._can_afford(cmd.player, revive_cost(r)):
 		world._reject(cmd, "not enough resources")
@@ -653,6 +834,11 @@ func hash_into(h) -> void:
 	h.add_int(records.size())
 	for r in records:
 		r.hash_into(h)
+	var hk := hires.keys()
+	hk.sort()
+	for k: int in hk:
+		h.add_int(k)
+		h.add_int(hires[k])
 	var keys := _mutation_acc.keys()
 	keys.sort()
 	for k: int in keys:

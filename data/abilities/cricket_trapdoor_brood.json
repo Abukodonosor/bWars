@@ -1,0 +1,22 @@
+{
+  "id": "cricket_trapdoor_brood",
+  "name": "Trapdoor Brood",
+  "description": "He digs a den and a trapdoor spider moves in.",
+  "kind": "target",
+  "target": "point",
+  "range": 4.0,
+  "cast_time": 0.4,
+  "cooldown": 60,
+  "mana": 90,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "spawn_eggs",
+      "unit": "spider_trapdoor",
+      "count": 1,
+      "delay": 5,
+      "duration": 60
+    }
+  ],
+  "tooltip": "A Trapdoor Spider hatches after {hatch}s and fights for {life}s."
+}

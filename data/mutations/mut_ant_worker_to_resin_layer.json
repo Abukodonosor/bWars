@@ -1,0 +1,14 @@
+{
+  "id": "mut_ant_worker_to_resin_layer",
+  "from_unit": "ant_worker",
+  "building": "ant_upgrade_spire",
+  "to_unit": "ant_resin_layer",
+  "tier": 2,
+  "cost": {
+    "food": 40,
+    "minerals": 60
+  },
+  "time": 20,
+  "description": "Worker Ant to Resin Layer: the Worker Ant is reshaped inside the Evolution Spire.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Evolution Spire. The Worker Ant is gone for good. Select it and right-click the building, or press T and pick it."
+}

@@ -1,0 +1,197 @@
+{
+  "id": "hero_orb_weaver_enchantress",
+  "name": "Orb Weaver Enchantress",
+  "description": "An orb weaver: the Silk Court's enchantress. Slows armies with wheel webs, binds heroes and burns them through a dew-drop lens.",
+  "faction": "spiders",
+  "unlock_tier": 2,
+  "requires": [
+    "spider_upgrade_spire"
+  ],
+  "cost": {
+    "food": 150,
+    "minerals": 300
+  },
+  "build_time": 55,
+  "supply": 4,
+  "max_level": 10,
+  "base_stats": {
+    "hp": 100,
+    "mana": 0,
+    "armor": 0,
+    "armor_type": "hero",
+    "speed": 3.0,
+    "attack": {
+      "kind": "ranged",
+      "dmg": 4,
+      "range": 5.0,
+      "cooldown": 1.45,
+      "windup": 0.45,
+      "projectile_speed": 12.0,
+      "homing": true,
+      "can_target_ground": true,
+      "can_target_air": true,
+      "damage_type": "poison"
+    },
+    "mana_regen": 0,
+    "hp_regen": 0
+  },
+  "per_level": {
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "int",
+    "str": {
+      "base": 18,
+      "per_level": 2.0
+    },
+    "agi": {
+      "base": 14,
+      "per_level": 1.5
+    },
+    "int": {
+      "base": 22,
+      "per_level": 3.0
+    }
+  },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_orb_weaver_enchantress_hybrid",
+      "name": "Golden Weaver",
+      "description": "Spins golden silk: longer reach, sticky shots.",
+      "element": "water",
+      "speed_bonus": 0.2,
+      "attack": {
+        "range": 6.0
+      },
+      "attributes": {
+        "agi": 2,
+        "int": 8
+      },
+      "abilities": [
+        "orbweaver_sticky_bolts"
+      ],
+      "tooltip": "+{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed, attack range {range}. Gains Sticky Bolts, for good, without a skill point."
+    },
+    {
+      "level": 10,
+      "id": "hero_orb_weaver_enchantress_apex",
+      "name": "Queen of the Wheel",
+      "description": "The apex Enchantress: a giant golden orb weaver whose wheel webs freeze armies.",
+      "element": "water",
+      "radius": 1.2,
+      "speed_bonus": 0.2,
+      "attack": {
+        "range": 6.0,
+        "splash_radius": 0.8
+      },
+      "attributes": {
+        "str": 8,
+        "agi": 4,
+        "int": 14
+      },
+      "abilities": [
+        "orbweaver_web_of_fate"
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed, attack range {range}, splash radius {splash}, a bigger body. Gains Web of Fate, for good, without a skill point."
+    }
+  ],
+  "abilities": [
+    "orbweaver_orb_web",
+    "orbweaver_silk_bind",
+    "orbweaver_dew_drop",
+    "orbweaver_great_wheel"
+  ],
+  "aura": "orbweaver_silk_sense",
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "xp": {
+    "table": [
+      200,
+      500,
+      900,
+      1400,
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
+    ],
+    "radius": 12.0,
+    "unit_base": 10,
+    "unit_per_tier": 15,
+    "hero_per_level": 100,
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
+  },
+  "revive": {
+    "cost_percent": 40,
+    "cost_per_level_percent": 10,
+    "time": 20,
+    "time_per_level": 5
+  },
+  "unlocks": [
+    {
+      "level": 2,
+      "kind": "revive",
+      "name": "Respun",
+      "description": "Revive costs {cost_percent|abs}% less and takes {time_percent|abs}% less time.",
+      "cost_percent": -20,
+      "time_percent": -25
+    },
+    {
+      "level": 3,
+      "kind": "aura_radius",
+      "name": "Wider Silk",
+      "description": "The hero's aura reaches {radius_bonus} further.",
+      "radius_bonus": 1.5
+    },
+    {
+      "level": 4,
+      "kind": "item_slot",
+      "name": "Pouch",
+      "description": "A second item slot."
+    },
+    {
+      "level": 6,
+      "kind": "mutation_speed",
+      "name": "Field Nursery",
+      "description": "Mutations in your buildings within {radius} of the hero finish {percent}% faster.",
+      "percent": 20,
+      "radius": 10.0
+    },
+    {
+      "level": 7,
+      "kind": "choice",
+      "description": "Pick one, for good.",
+      "options": [
+        "hero_choice_deep_reserves",
+        "hero_choice_hardened_carapace"
+      ]
+    },
+    {
+      "level": 9,
+      "kind": "aura_radius",
+      "name": "Wider Silk II",
+      "description": "The hero's aura reaches another {radius_bonus} further.",
+      "radius_bonus": 1.5
+    },
+    {
+      "level": 10,
+      "kind": "revive",
+      "name": "Respun II",
+      "description": "Revive costs another {cost_percent|abs}% less and takes another {time_percent|abs}% less time.",
+      "cost_percent": -20,
+      "time_percent": -25
+    }
+  ],
+  "collision": {
+    "radius": 1.0,
+    "mass": 10,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Controller: decides fights from range; fragile when caught."
+}

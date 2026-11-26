@@ -1,0 +1,25 @@
+{
+  "id": "cricket_seismic_chirp",
+  "name": "Seismic Chirp",
+  "description": "One booming chirp through the soil knocks nearby bugs off their feet.",
+  "kind": "target",
+  "target": "self",
+  "radius": 4.0,
+  "cast_time": 0.2,
+  "cooldown": 40,
+  "mana": 100,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 100
+    },
+    {
+      "type": "stun",
+      "duration": 1.2,
+      "description": "Stunned: cannot move, attack or cast for {duration}s.",
+      "tooltip": "Spread out so one stun cannot catch everyone."
+    }
+  ],
+  "tooltip": "Enemies within {radius} take {damage} damage and are stunned for {stun}s."
+}

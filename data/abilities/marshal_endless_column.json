@@ -1,0 +1,20 @@
+{
+  "id": "marshal_endless_column",
+  "name": "Endless Column",
+  "description": "Lord of the Endless March: calls a big wave of broodlings at once.",
+  "kind": "target",
+  "target": "self",
+  "cast_time": 0.3,
+  "cooldown": 45,
+  "mana": 120,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "ant_broodling",
+      "count": 6,
+      "duration": 30
+    }
+  ],
+  "tooltip": "A second army in one cast."
+}

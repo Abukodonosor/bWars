@@ -36,6 +36,11 @@ static var height_at: Callable = Callable()
 
 var world: World
 var local_player := 0
+## Fog of war (FogView.shows): entities it rejects are hidden, unpickable
+## and get no rings or bars. Unset = everything shows.
+var shows: Callable = Callable()
+## Ids hidden by fog this frame.
+var _fogged: Dictionary = {}
 
 ## Turn rate for the facing interpolation (rad/s) and how fast it eases in.
 ## SC2 units snap round quickly but never pop: a capped, eased turn.
@@ -71,6 +76,11 @@ var _statue_rigs: Array[Node3D] = []
 ## Statue mesh -> MultiMeshInstance3D, and instances used this frame.
 var _statues: Dictionary = {}
 var _statue_used: Dictionary = {}
+## Team colour -> MultiMeshInstance3D of ground discs under units.
+var _discs: Dictionary = {}
+var _disc_used: Dictionary = {}
+static var _disc_mesh: QuadMesh
+const DiscShader := preload("res://assets/shaders/unit_disc.gdshader")
 
 
 static func player_color(owner: int) -> Color:
@@ -102,10 +112,13 @@ func sync(alpha: float, selected: Array[int]) -> void:
 	_last_sync_usec = now
 	_live.clear()
 	_selected.clear()
+	_fogged.clear()
 	for id in selected:
 		_selected[id] = true
 	for key in _ring_used:
 		_ring_used[key] = 0
+	for key in _disc_used:
+		_disc_used[key] = 0
 	var units := 0
 	for e in world.entities():
 		_live[e.id] = true
@@ -127,12 +140,18 @@ func sync(alpha: float, selected: Array[int]) -> void:
 			units += 1
 			_turn(e, v, root, from, target, dt)
 			_sync_work(e, v)
-		root.visible = not e.hidden
-		if _selected.has(e.id) and not e.hidden:
+		var fogged: bool = shows.is_valid() and not e.hidden and not shows.call(e)
+		if fogged:
+			_fogged[e.id] = true
+		root.visible = not e.hidden and not fogged
+		if _selected.has(e.id) and root.visible:
 			_ring(v, root.position)
-		if e.id == hovered and not e.hidden:
+		# root.visible already folds in hidden and fog, so the disc never reveals a fogged unit.
+		if e.is_unit() and root.visible and not v.get("air", false):
+			_disc(v, root.position, player_color(e.owner))
+		if e.id == hovered and root.visible:
 			_ring(v, root.position, hover_color)
-		elif not highlight_ids.is_empty() and highlight_ids.has(e.id):
+		elif not highlight_ids.is_empty() and root.visible and highlight_ids.has(e.id):
 			_ring(v, root.position, highlight_color)
 		if e.kind == Entity.Kind.RESOURCE:
 			_show_depletion(e, v)
@@ -146,6 +165,8 @@ func sync(alpha: float, selected: Array[int]) -> void:
 		_update_lod()
 	_draw_statues()
 	_finish_rings()
+	for c in _discs:
+		(_discs[c] as MultiMeshInstance3D).multimesh.visible_instance_count = _disc_used[c]
 	PerfStats.units = units
 	_warm_next()
 
@@ -228,7 +249,7 @@ func _draw_statues() -> void:
 	for key in _statue_used:
 		_statue_used[key] = 0
 	for rig in _statue_rigs:
-		if not is_instance_valid(rig) or rig.get("lod") != RenderSettings.Lod.STATUE:
+		if not is_instance_valid(rig) or rig.get("lod") != RenderSettings.Lod.STATUE or not rig.is_visible_in_tree():
 			continue
 		var mesh: ArrayMesh = rig.call("statue_for_team")
 		var mmi: MultiMeshInstance3D = _statues.get(mesh)
@@ -293,6 +314,37 @@ static func _ensure_capacity(mm: MultiMesh, needed: int) -> void:
 	for i in old.size():
 		grown[i] = old[i]
 	mm.buffer = grown
+
+
+## Contact disc under a ground unit: dark core plus a team-colour ring.
+func _disc(v: Dictionary, at: Vector3, team: Color) -> void:
+	var mmi: MultiMeshInstance3D = _discs.get(team)
+	if mmi == null:
+		if _disc_mesh == null:
+			_disc_mesh = QuadMesh.new()
+			_disc_mesh.orientation = PlaneMesh.FACE_Y
+			_disc_mesh.size = Vector2.ONE
+		mmi = MultiMeshInstance3D.new()
+		mmi.name = "UnitDiscs"
+		mmi.set_meta("discs", true)
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.multimesh = MultiMesh.new()
+		mmi.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		mmi.multimesh.mesh = _disc_mesh
+		mmi.multimesh.instance_count = 32
+		mmi.multimesh.visible_instance_count = 0
+		var mat := ShaderMaterial.new()
+		mat.shader = DiscShader
+		mat.set_shader_parameter("team", team)
+		mmi.material_override = mat
+		add_child(mmi)
+		_discs[team] = mmi
+		_disc_used[team] = 0
+	var n: int = _disc_used[team]
+	_ensure_capacity(mmi.multimesh, n + 1)
+	var d: float = maxf(v["radius"], 0.35) * 2.3
+	mmi.multimesh.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(d, 1.0, d)), at + Vector3(0, 0.025, 0)))
+	_disc_used[team] = n + 1
 
 
 func _finish_rings() -> void:
@@ -373,16 +425,7 @@ func _sync_building(e: Entity, model: Node3D) -> void:
 ## model turns toward it at a capped rate, so path corners and retargets
 ## read as turns, not pops.
 func _turn(e: Entity, v: Dictionary, root: Node3D, from: Vector3, target: Vector3, dt: float) -> void:
-	var want: Variant = sim_facing(e)
-	if want == null and from.distance_squared_to(target) > 0.000025:
-		want = atan2(-(target.x - from.x), -(target.z - from.z))
-	if want == null:
-		var t: Entity = world.get_entity(e.attack_target) if e.attack_target >= 0 else null
-		if t != null:
-			var tp := to_3d(t.position)
-			var p := root.position
-			if Vector2(tp.x - p.x, tp.z - p.z).length_squared() > 0.0001:
-				want = atan2(-(tp.x - p.x), -(tp.z - p.z))
+	var want: Variant = desired_yaw(e, from, target, root.position)
 	var yaw: float = v.get("yaw", root.rotation.y)
 	if want != null:
 		if dt <= 0.0:
@@ -395,26 +438,53 @@ func _turn(e: Entity, v: Dictionary, root: Node3D, from: Vector3, target: Vector
 	root.rotation.y = yaw
 
 
+## The yaw a unit should face (models face -Z), or null to hold the last one:
+## 1. moving: the direction it moves (sim velocity, else this tick's step),
+##    so the body always walks head first, never crabwise;
+## 2. attacking or casting: toward the target;
+## 3. otherwise the sim's facing (it keeps turning a standing unit).
+func desired_yaw(e: Entity, from: Vector3, target: Vector3, at: Vector3) -> Variant:
+	var vel: Variant = e.get("velocity")
+	if vel is Vector2i and (vel as Vector2i) != Vector2i.ZERO:
+		return dir_to_yaw(Vector2(vel))
+	if from.distance_squared_to(target) > 0.000025:
+		return dir_to_yaw(Vector2(target.x - from.x, target.z - from.z))
+	var tid := e.attack_target if e.attack_target >= 0 else (e.target_id if e.order == Entity.Order.CAST else -1)
+	var t: Entity = world.get_entity(tid) if tid >= 0 else null
+	if t != null:
+		var tp := to_3d(t.position)
+		if Vector2(tp.x - at.x, tp.z - at.z).length_squared() > 0.0001:
+			return dir_to_yaw(Vector2(tp.x - at.x, tp.z - at.z))
+	elif e.order == Entity.Order.CAST and e.target_id < 0:
+		var gp := to_3d(e.target_pos)
+		if Vector2(gp.x - at.x, gp.z - at.z).length_squared() > 0.0001:
+			return dir_to_yaw(Vector2(gp.x - at.x, gp.z - at.z))
+	return sim_facing(e)
+
+
+## Model yaw (rotation.y) that points a -Z-forward model along the sim
+## direction `d` (sim x -> 3D x, sim y -> 3D z).
+static func dir_to_yaw(d: Vector2) -> float:
+	return atan2(-d.x, -d.y)
+
+
 ## The sim's facing for `e` as a model yaw, or null when the sim has none.
-## Accepts a `facing` angle (float radians or Fixed int, measured from +x
-## toward +y in sim space) or a direction vector, and a `velocity` vector.
+## The sim stores facing in 1/Fixed.ANGLE_FULL turns, 0 = +x, a quarter turn
+## = +y (client +z). (A float facing is read as radians, a vector as a
+## direction.)
 static func sim_facing(e: Entity) -> Variant:
 	var f: Variant = e.get("facing")
 	var dir := Vector2.ZERO
 	if f is float:
 		dir = Vector2(cos(f), sin(f))
 	elif f is int:
-		var a := Fixed.to_float(f)
+		var a: float = Fixed.angle_to_radians(f)
 		dir = Vector2(cos(a), sin(a))
 	elif f is Vector2 or f is Vector2i:
 		dir = Vector2(f)
-	if dir == Vector2.ZERO:
-		var vel: Variant = e.get("velocity")
-		if vel is Vector2 or vel is Vector2i:
-			dir = Vector2(vel)
 	if dir.length_squared() < 1e-6:
 		return null
-	return atan2(-dir.x, -dir.y)
+	return dir_to_yaw(dir)
 
 
 ## Marks a mutation this step (call before the next sync()): from_id's model
@@ -487,7 +557,7 @@ func _show_depletion(e: Entity, v: Dictionary) -> void:
 ## World-space point above the entity for health bars, or null if unknown.
 func bar_anchor(id: int) -> Variant:
 	var v: Dictionary = _views.get(id, {})
-	if v.is_empty():
+	if v.is_empty() or _fogged.has(id):
 		return null
 	return (v["root"] as Node3D).position + Vector3(0, v["height"] + 0.35, 0)
 
@@ -497,9 +567,15 @@ func model_of(id: int) -> Node3D:
 	return v.get("model") if not v.is_empty() else null
 
 
+## Null for entities hidden by fog, so picking and overlays skip them.
 func interpolated_position(id: int) -> Variant:
 	var v: Dictionary = _views.get(id, {})
-	return (v["root"] as Node3D).position if not v.is_empty() else null
+	return (v["root"] as Node3D).position if not v.is_empty() and not _fogged.has(id) else null
+
+
+## Hidden by fog of war this frame.
+func is_fogged(id: int) -> bool:
+	return _fogged.has(id)
 
 
 func _create(e: Entity) -> Dictionary:

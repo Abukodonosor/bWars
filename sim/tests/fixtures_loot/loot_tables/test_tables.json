@@ -1,0 +1,64 @@
+[
+  {
+    "id": "tlt_soldier",
+    "for": [
+      "ant_soldier"
+    ],
+    "drops": [
+      {
+        "pickup": "tl_meat",
+        "chance": 100
+      },
+      {
+        "pickup": "tl_crystal",
+        "chance": 100,
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "tlt_hero",
+    "for": [
+      "tag:hero"
+    ],
+    "priority": 5,
+    "drops": [
+      {
+        "pickup": "tl_core",
+        "chance": 100
+      }
+    ]
+  },
+  {
+    "id": "tlt_melee",
+    "for": [
+      "tag:melee"
+    ],
+    "priority": 1,
+    "drops": [
+      {
+        "pickup": "tl_xp",
+        "chance": 100
+      }
+    ]
+  },
+  {
+    "id": "tlt_camp",
+    "for": [
+      "camp:test"
+    ],
+    "pool": {
+      "rolls": 20,
+      "nothing_weight": 10,
+      "pickups": [
+        {
+          "pickup": "tl_meat"
+        },
+        {
+          "pickup": "tl_spore",
+          "weight": 30
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "id": "stoneburrower_earthquake",
+  "name": "Earthquake",
+  "description": "Bedrock Burrower: shakes the ground around her: damage and stun.",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.5,
+  "cast_time": 0.3,
+  "cooldown": 35,
+  "mana": 110,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 140,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 1.5,
+      "affects": "enemy",
+      "description": "Earthquake: stunned, cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
+    }
+  ],
+  "tooltip": "Area stun."
+}

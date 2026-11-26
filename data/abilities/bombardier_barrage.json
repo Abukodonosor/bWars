@@ -1,0 +1,36 @@
+{
+  "id": "bombardier_barrage",
+  "name": "Chemical Barrage",
+  "description": "Ultimate. Fires a long chemical barrage: every pulse damages enemies in a big area.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "point",
+  "range": 10.0,
+  "radius": 4.0,
+  "cast_time": 0.4,
+  "channel_time": 4,
+  "channel_interval": 1,
+  "cooldown": 110,
+  "cooldown_per_level": -15,
+  "mana": 200,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 55,
+      "amount_per_level": 30,
+      "channel": true,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -2,
+      "duration": 6,
+      "affects": "enemy",
+      "description": "Chemical Barrage: {add|abs} less armor for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
+    }
+  ],
+  "tooltip": "Ultimate. Area of radius {radius} up to {range} away: channelled for {channel_time}s, pulsing every {channel_interval}s: {effects.0.amount} damage, {effects.1.add|abs} less armor for {effects.1.duration}s. Cooldown {cooldown}s, {mana} mana. Siege and area denial."
+}
