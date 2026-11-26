@@ -1,0 +1,33 @@
+{
+  "id": "antlion_death_funnel",
+  "name": "Death Funnel",
+  "description": "Ultimate (ranks at hero levels 6, 8, 10). Collapses a great sand funnel for 4 seconds: every pulse damages and roots enemies inside.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "point",
+  "range": 7.0,
+  "radius": 4.0,
+  "cast_time": 0.4,
+  "channel_time": 4,
+  "channel_interval": 1,
+  "cooldown": 120,
+  "cooldown_per_level": -15,
+  "mana": 200,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 45,
+      "amount_per_level": 25,
+      "channel": true,
+      "affects": "enemy"
+    },
+    {
+      "type": "root",
+      "duration": 1.2,
+      "channel": true,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Lock and kill an army."
+}

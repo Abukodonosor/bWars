@@ -1,0 +1,29 @@
+{
+  "id": "skyhunter_compound_eyes",
+  "name": "Compound Eyes",
+  "description": "Sees everything: reveals an area and grants nearby allies more damage for 8 seconds.",
+  "kind": "target",
+  "target": "point",
+  "range": 9.0,
+  "radius": 5.0,
+  "cast_time": 0.2,
+  "cooldown": 18,
+  "mana": 60,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "reveal",
+      "duration": 8,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.08,
+      "mul_per_level": 0.04,
+      "duration": 8,
+      "affects": "ally"
+    }
+  ],
+  "tooltip": "Scout and focus."
+}

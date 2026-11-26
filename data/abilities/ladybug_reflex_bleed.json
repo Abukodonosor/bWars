@@ -1,0 +1,29 @@
+{
+  "id": "ladybug_reflex_bleed",
+  "name": "Reflex Bleed",
+  "description": "Bleeds bitter alkaloids from her knees: enemies around take damage over time and are slowed.",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.0,
+  "cast_time": 0.1,
+  "cooldown": 14,
+  "mana": 70,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 10,
+      "dps_per_level": 6,
+      "duration": 4,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.75,
+      "duration": 4,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Punish divers."
+}

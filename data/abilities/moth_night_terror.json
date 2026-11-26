@@ -1,0 +1,26 @@
+{
+  "id": "moth_night_terror",
+  "name": "Night Terror",
+  "description": "Atlas Specter: a giant wing-flash that stuns and damages an area.",
+  "kind": "target",
+  "target": "point",
+  "range": 8.0,
+  "radius": 3.5,
+  "cast_time": 0.4,
+  "cooldown": 40,
+  "mana": 130,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stun",
+      "duration": 1.75,
+      "affects": "enemy"
+    },
+    {
+      "type": "damage",
+      "amount": 120,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Area stun."
+}

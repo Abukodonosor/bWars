@@ -1,0 +1,25 @@
+{
+  "id": "skyhunter_sky_sovereign",
+  "name": "Sky Sovereign",
+  "description": "Meganeura: +20% damage, +10% speed.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.2,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.1,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Passive."
+}

@@ -1,0 +1,32 @@
+{
+  "id": "moth_dust_veil",
+  "name": "Dust Veil",
+  "description": "Vanishes in a puff of dust: stealth and faster movement for a few seconds.",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 18,
+  "mana": 40,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stealth",
+      "duration": 4,
+      "duration_per_level": 1,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.3,
+      "duration": 4,
+      "affects": "self"
+    },
+    {
+      "type": "mana",
+      "amount": 20,
+      "amount_per_level": 10,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Reposition or escape."
+}

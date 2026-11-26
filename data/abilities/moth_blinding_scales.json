@@ -1,0 +1,31 @@
+{
+  "id": "moth_blinding_scales",
+  "name": "Blinding Scales",
+  "description": "Shakes a cloud of wing scales over an area: enemies inside deal much less damage.",
+  "kind": "target",
+  "target": "point",
+  "range": 7.0,
+  "radius": 3.0,
+  "cast_time": 0.3,
+  "cooldown": 15,
+  "mana": 85,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 0.7,
+      "mul_per_level": -0.05,
+      "duration": 5,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 0.85,
+      "duration": 5,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Disarm an army."
+}

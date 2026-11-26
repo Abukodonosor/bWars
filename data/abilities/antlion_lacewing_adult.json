@@ -1,0 +1,25 @@
+{
+  "id": "antlion_lacewing_adult",
+  "name": "Winged Adult",
+  "description": "Antlion Imago: the adult form: +15% speed, +3 armor.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.15,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 3,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Passive."
+}

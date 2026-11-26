@@ -1,0 +1,31 @@
+{
+  "id": "antlion_sand_flick",
+  "name": "Sand Flick",
+  "description": "Flicks sand at one enemy: damage and a slow.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 6.0,
+  "cast_time": 0.2,
+  "cooldown": 8,
+  "mana": 60,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 60,
+      "amount_per_level": 35,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.6,
+      "duration": 2.5,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Poke."
+}

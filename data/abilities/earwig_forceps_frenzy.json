@@ -1,0 +1,32 @@
+{
+  "id": "earwig_forceps_frenzy",
+  "name": "Forceps Frenzy",
+  "description": "Ultimate (ranks at hero levels 6, 8, 10). Snaps in all directions for 4 seconds: every pulse damages enemies around and roots them.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "self",
+  "radius": 3.0,
+  "cast_time": 0.2,
+  "channel_time": 4,
+  "channel_interval": 1,
+  "cooldown": 110,
+  "cooldown_per_level": -15,
+  "mana": 175,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 50,
+      "amount_per_level": 30,
+      "channel": true,
+      "affects": "enemy"
+    },
+    {
+      "type": "root",
+      "duration": 1.0,
+      "channel": true,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Close-range carnage."
+}

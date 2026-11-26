@@ -1,0 +1,34 @@
+{
+  "id": "waspqueen_queens_wrath",
+  "name": "Queen's Wrath",
+  "description": "Ultimate (ranks at hero levels 6, 8, 10). Unleashes the nest's fury for 4 seconds: every pulse stings every enemy around her and saps their armor.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "self",
+  "radius": 4.0,
+  "cast_time": 0.3,
+  "channel_time": 4,
+  "channel_interval": 1,
+  "cooldown": 120,
+  "cooldown_per_level": -15,
+  "mana": 200,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 55,
+      "amount_per_level": 30,
+      "channel": true,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -2,
+      "add_per_level": -1,
+      "duration": 6,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Close-range devastation."
+}

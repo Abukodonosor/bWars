@@ -1,0 +1,29 @@
+{
+  "id": "waspqueen_paper_armor",
+  "name": "Paper Armor",
+  "description": "Wraps herself in chewed-paper comb: armor and regeneration for 8 seconds.",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 18,
+  "mana": 60,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 4,
+      "add_per_level": 1.5,
+      "duration": 8,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 4,
+      "add_per_level": 2,
+      "duration": 8,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Soak."
+}

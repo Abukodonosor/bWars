@@ -1,0 +1,20 @@
+{
+  "id": "moth_drowsy_dust",
+  "name": "Drowsy Dust",
+  "description": "Luna Phantom passive: her bolts make the target sluggish.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 0.85,
+      "duration": 2,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Passive."
+}
