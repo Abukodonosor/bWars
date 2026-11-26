@@ -10,7 +10,7 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
   routes and instant build ghost (fix/playable), orientation and attack-animation fixes
   (feat/visual-polish), demo sandbox.
 - **Blocked on player text (game-text validator):** heroes-roster (Agent W fixing), heroes-extra.
-- **Blocked on owner merging master:** unit-roster (Agent Q); bees, beetles, centipedes follow it.
+- **Next up (owners should merge master):** bees, beetles, centipedes (unit-roster is now on master).
 - **In progress:** combat bot, perf core, neutrals/bigger map.
 - **Gaps with no owner:** none known. Loot pickups and glossary terms may still show stand-in
   icons until Agent O maps them. Hero item-slot unlocks (Queen L9, Matriarch L4/L9) do nothing
@@ -24,7 +24,7 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 | Distinct models per unit and building | master (Agent G, one model per building 6f648de) | merged |
 | Models walk straight (orientation/facing) | master 512c077 (sim facing); feat/visual-polish 58940bd, 574ac85 (facing tests) | merged (sim) / in branch (client fix) |
 | Good attack animations | master 1a221ae; feat/visual-polish b1ae917 (exaggerated, land on hit event) | merged / in branch |
-| Catapult and archer ballistics | feat/unit-roster 148f0e1, a107445; feat/visual-polish 9e22145, d3adc89, 8c58f54 | in branch |
+| Catapult and archer ballistics | sim: feat/unit-roster 148f0e1, a107445 merged 2a5ef19; client arcs/models: feat/visual-polish 9e22145, d3adc89, 8c58f54 | merged (sim) / in branch (client) |
 | WC3-style compact HUD (avatar, stats, spells, mutations, no inventory) | master 50a367d, 7f802c2; fix/playable 305397d (three frames, no inventory) | merged / in branch |
 | Hotkeys A S B W, WASD not camera | master 1d6b091, 3774d8a | merged |
 | Idle worker button | master 7ff9201 (F8) | merged |
@@ -52,7 +52,7 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 | Faction: centipedes | feat/centipede-faction (Agent R) | in progress |
 | Faction: bees (air) | feat/air-bees (Agent Z) | in progress |
 | Faction: beetles | feat/beetle-faction (Agent AA) | in progress |
-| Unit roster (archers, siege, balance) | feat/unit-roster (Agent Q) | in branch |
+| Unit roster (archers, siege, balance) | feat/unit-roster (Agent Q) merged 2a5ef19 | merged (untested) |
 | Spell VFX | feat/spell-vfx (Agent L, docs/VFX.md) merged cc43d8b | merged (untested) |
 | Loot as pickups (meat, poison, XP) | feat/loot (Agent P, docs/LOOT.md) | merged |
 | Performance | master 199ecc4 and earlier; feat/perf-core (Agent Y) | merged (partial) / in progress |
