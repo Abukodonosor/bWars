@@ -62,6 +62,7 @@ hero:     id, faction, base_stats, per_level, abilities[4], aura
 ability:  id, kind(target|aura|passive), effects[], cooldown, mana
 pickup:   id, kind(meat|poison|xp|nectar|resin|spore|crystal), amount, duration, weight; loot tables (docs/LOOT.md)
 pickup:   id, kind(meat|poison|xp|nectar|resin|spore|crystal), amount, duration, weight; loot tables (docs/LOOT.md)
+          (spell visuals are client data in client/assets/vfx/vfx_table.json: docs/VFX.md)
 map:      size, tiles, resource_nodes, start_locations, triggers[], doodads
 
 ## Movement and collision (sim)

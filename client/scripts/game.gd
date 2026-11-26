@@ -33,6 +33,8 @@ const Placement = preload("res://scripts/placement.gd")
 const PlacementGhost = preload("res://scripts/placement_ghost.gd")
 const OrderLines = preload("res://scripts/order_lines.gd")
 const CombatFx = preload("res://scripts/combat_fx.gd")
+const VfxManager = preload("res://scripts/vfx/vfx_manager.gd")
+const VfxQuality = preload("res://scripts/vfx/vfx_quality.gd")
 const CollisionOverlay = preload("res://scripts/collision_overlay.gd")
 const AbilityInput = preload("res://scripts/ability_input.gd")
 const AbilityOrders = preload("res://scripts/ability_orders.gd")
@@ -45,6 +47,7 @@ const HoverFeedback = preload("res://scripts/hover_feedback.gd")
 const TargetRings = preload("res://scripts/target_rings.gd")
 const IdleWorkers = preload("res://scripts/idle_workers.gd")
 const FogView = preload("res://scripts/fog/fog_view.gd")
+const Vision = preload("res://sim/vision.gd")
 const FogSettings = preload("res://scripts/fog/fog_settings.gd")
 const FogButton = preload("res://scripts/fog/fog_button.gd")
 ## Seconds between "Worker idle" notices (they are a nudge, not a nag).
@@ -174,6 +177,8 @@ var _data_source := ""
 var ghost: Node3D
 var order_lines: MeshInstance3D
 var combat_fx: Node3D
+## Spell and event effects (scripts/vfx/, docs/VFX.md).
+var vfx: VfxManager
 ## Ability targeting, floating text and egg visuals (ability_input.gd).
 var ability_input: AbilityInput
 ## Fog of war (client/scripts/fog/): mask, ghosts, vision ring, eye button.
@@ -212,6 +217,18 @@ func _ready() -> void:
 	combat_fx.world = world
 	combat_fx.views = views
 	add_child(combat_fx)
+	vfx = VfxManager.new()
+	vfx.world = world
+	vfx.views = views
+	vfx.camera = camera_rig.camera
+	vfx.tier = VfxQuality.load_tier()
+	# combat_fx owns combat projectiles, impacts and death splashes; vfx adds
+	# spells, buffs, heals and hero moments. Fog hides effects on unseen units.
+	vfx.combat_projectiles = false
+	vfx.death_puffs = false
+	vfx.shows = func(e: Entity) -> bool: return fog == null or fog.shows(e)
+	vfx.point_shown = func(p: Vector2i) -> bool: return _vfx_point_shown(p)
+	add_child(vfx)
 	# F9: sim collision shapes (debug).
 	var overlay := CollisionOverlay.new()
 	overlay.world = world
@@ -521,6 +538,7 @@ func _step_sim() -> void:
 		ai.think()
 	world.step()
 	combat_fx.on_events(world.events)
+	vfx.on_events(world.events)
 	for note in fog.on_events(world.events, func(at: Vector3) -> void: hud.minimap.ping(at, Color("ff4a3a"))):
 		hud.show_message(note, 3.0)
 	for note in ability_input.on_events(world.events):
@@ -1151,6 +1169,13 @@ func _setup_fog() -> void:
 	add_child(fog)
 	fog.setup(world, LOCAL_PLAYER, allow, fs)
 	views.shows = fog.shows
+
+
+## Fog check for effects at a ground point (spell areas, eggs, splashes).
+func _vfx_point_shown(p: Vector2i) -> bool:
+	if fog == null or not world.fog_enabled or fog.revealed():
+		return true
+	return world.vision.visibility(LOCAL_PLAYER, fog.cell_of(p)) == Vision.VISIBLE
 
 
 ## The eye button sits in the minimap frame's button column when the HUD has
