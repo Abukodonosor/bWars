@@ -20,10 +20,12 @@ Skip the menu (scripts, the editor's Play from here):
   and centres; **F1 F2 F3** select (twice: centre); a fallen hero's avatar revives it. Below them the
   idle-worker button: count of idle workers, click for the next one, Shift/double-click for all
   (**F8**; twice quickly: all); it hides when nobody is idle.
-- Bottom: minimap left; selection in the centre (portrait, name, level, HP/mana, attributes, stats,
-  2x3 hero inventory, buffs; a grid of icons for a group) with the spells right beside the stats
-  (Q W E R..., "+" badges to learn, locked unlocks greyed); the 4x3 command card right holds only
-  orders and production.
+- Bottom, WC3 style, three separate frames: the minimap in the bottom-left corner (with a column for map
+  buttons such as the fog-of-war eye), the command card in the bottom-right corner (orders and
+  production only), and between them a centre panel about 60% of the screen wide: portrait, name,
+  level, HP/mana, attributes and stat chips, the spells beside the stats (Q W E R..., "+" badges to
+  learn, locked unlocks greyed), and an Evolve row with the mutations the selection can take (cost,
+  time, building; locked ones say why). There is no item inventory: loot is picked up, not carried.
 - Every button, ability, portrait and resource has a tooltip: name, hotkey in gold, cost, time,
   what it does, what it is good against, and in red what is missing.
 - **F12** (or the **?** in the top bar): help with all controls and a glossary of every unit, building,

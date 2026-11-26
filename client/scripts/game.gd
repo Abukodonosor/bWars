@@ -222,6 +222,7 @@ func _ready() -> void:
 	if map != null:
 		hud.minimap.terrain = ImageTexture.create_from_image(MinimapTerrain.terrain_image(map))
 	hud.command_card.species = species[LOCAL_PLAYER]
+	hud.selection_panel.species = species[LOCAL_PLAYER]
 	hud.action_pressed.connect(_on_card_action)
 	hud.command_card.denied.connect(hud.show_error)
 	hud.end_screen.main_menu.connect(_back_to_menu)

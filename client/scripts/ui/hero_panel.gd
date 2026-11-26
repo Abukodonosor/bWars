@@ -124,9 +124,6 @@ class HeroCard extends Control:
 			draw_string(font, Vector2(ax, 81), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12,
 				Color("ffd34a") if attr[2] else Color("d8c8a0"))
 			ax += font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 14.0
-		# Item slots (empty frames until the item system lands).
-		for k in info["item_slots"]:
-			draw_rect(Rect2(size.x - 22 - k * 16, 71, 12, 12), Color("8a5c21"), false, 1.5)
 		if not str(info["next"]).is_empty():
 			draw_string(font, Vector2(8, 95), info["next"], HORIZONTAL_ALIGNMENT_LEFT, size.x - 16, 11, Color("8fe0ff"))
 
