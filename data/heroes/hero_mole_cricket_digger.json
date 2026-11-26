@@ -1,0 +1,191 @@
+{
+  "id": "hero_mole_cricket_digger",
+  "name": "Mole Cricket Digger",
+  "description": "A Gryllotalpa mole cricket with shovel forelegs, sworn to the Silk Court's burrows. Sings underground, erupts under armies.",
+  "faction": "spiders",
+  "affinity": {
+    "element": "earth",
+    "time": "nocturnal"
+  },
+  "cost": {
+    "food": 150,
+    "minerals": 300
+  },
+  "build_time": 55,
+  "supply": 4,
+  "max_level": 10,
+  "base_stats": {
+    "hp": 100,
+    "mana": 0,
+    "armor": 0,
+    "armor_type": "hero",
+    "speed": 3.0,
+    "sight": 8.0,
+    "attack": {
+      "kind": "melee",
+      "dmg": 3,
+      "range": 1.0,
+      "cooldown": 1.4,
+      "windup": 0.4,
+      "can_target_ground": true,
+      "can_target_air": false,
+      "damage_type": "bite"
+    },
+    "mana_regen": 0.25,
+    "hp_regen": 0.25
+  },
+  "per_level": {
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "str",
+    "str": {
+      "base": 22,
+      "per_level": 2.6
+    },
+    "agi": {
+      "base": 17,
+      "per_level": 2.2
+    },
+    "int": {
+      "base": 13,
+      "per_level": 1.4
+    }
+  },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_mole_cricket_digger_hybrid",
+      "name": "Tunnel Cricket",
+      "description": "Broader shovels and a hardened pronotum: he rushes through the soil to his prey.",
+      "speed_bonus": 0.2,
+      "attributes": {
+        "str": 4,
+        "agi": 4
+      },
+      "abilities": [
+        "cricket_tunnel_rush"
+      ]
+    },
+    {
+      "level": 10,
+      "id": "hero_mole_cricket_digger_apex",
+      "name": "Earthshaker",
+      "description": "The apex Digger: a cricket the size of a beetle whose chirp shakes the ground itself.",
+      "radius": 1.2,
+      "speed_bonus": 0.3,
+      "attributes": {
+        "str": 12,
+        "agi": 8
+      },
+      "abilities": [
+        "cricket_seismic_chirp"
+      ]
+    }
+  ],
+  "abilities": [
+    "cricket_undermine",
+    "cricket_burrow",
+    "cricket_shovel_claws",
+    "cricket_earthquake"
+  ],
+  "aura": "cricket_burrow_chorus",
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "xp": {
+    "table": [
+      200,
+      500,
+      900,
+      1400,
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
+    ],
+    "radius": 12.0,
+    "unit_base": 10,
+    "unit_per_tier": 15,
+    "hero_per_level": 100,
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
+  },
+  "revive": {
+    "cost_percent": 40,
+    "cost_per_level_percent": 10,
+    "time": 20,
+    "time_per_level": 5
+  },
+  "unlocks": [
+    {
+      "level": 1,
+      "kind": "ability",
+      "ability": "affinity_earth"
+    },
+    {
+      "level": 2,
+      "kind": "revive",
+      "name": "Deep Den",
+      "description": "Revive takes {time_percent|abs}% less time.",
+      "time_percent": -25
+    },
+    {
+      "level": 3,
+      "kind": "aura_radius",
+      "name": "Louder Chorus",
+      "description": "Burrow Chorus reaches {radius_bonus} further.",
+      "radius_bonus": 1.5
+    },
+    {
+      "level": 4,
+      "kind": "item_slot",
+      "name": "Soil Pouch",
+      "description": "An item slot."
+    },
+    {
+      "level": 6,
+      "kind": "mutation_speed",
+      "name": "Deep Galleries",
+      "description": "Workers mutating in buildings within {radius} of him finish {percent}% faster.",
+      "percent": 20,
+      "radius": 10.0
+    },
+    {
+      "level": 7,
+      "kind": "choice",
+      "description": "Pick one, for good: a deep hide for himself, or loose soil that slows enemies near him.",
+      "options": [
+        "cricket_deep_hide",
+        "cricket_loose_soil"
+      ]
+    },
+    {
+      "level": 8,
+      "kind": "ability",
+      "ability": "cricket_trapdoor_brood"
+    },
+    {
+      "level": 9,
+      "kind": "item_slot",
+      "name": "Soil Pouch II",
+      "description": "A second item slot."
+    },
+    {
+      "level": 10,
+      "kind": "revive",
+      "name": "Endless Burrows",
+      "description": "Revive costs {cost_percent|abs}% less.",
+      "cost_percent": -20
+    }
+  ],
+  "collision": {
+    "radius": 1.0,
+    "mass": 11,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Burrow hero: hides underground, erupts under enemies and shakes the ground in a long earthquake. Good against slow armies and siege. Weak against air. Summon at the Matriarch Shrine."
+}

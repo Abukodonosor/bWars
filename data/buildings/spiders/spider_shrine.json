@@ -17,7 +17,9 @@
     "speedup": 35
   },
   "produces": [
-    "hero_matriarch_spider"
+    "hero_matriarch_spider",
+    "hero_mantis_assassin",
+    "hero_mole_cricket_digger"
   ],
   "mutates": [],
   "requires": [
@@ -33,6 +35,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Summons and revives the Matriarch Spider, the spiders' hero.",
+  "description": "Summons and revives the Silk Court's heroes: the Matriarch, the allied Praying Mantis and the Mole Cricket Digger.",
   "tooltip": "Build early so the hero can level."
 }

@@ -1,0 +1,27 @@
+{
+  "id": "cricket_burrow_chorus",
+  "name": "Burrow Chorus",
+  "description": "His deep underground chirp, amplified by his burrow, steadies nearby allies.",
+  "kind": "aura",
+  "radius": 7.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 1.0,
+      "add_per_level": 0.5,
+      "affects": "ally"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.06,
+      "mul_per_level": 0.03,
+      "affects": "ally"
+    }
+  ],
+  "tooltip": "Aura: allies within {radius} regenerate {effects[stat_mod:hp_regen].add} HP per second and move {effects[stat_mod:speed].mul|pct} faster."
+}

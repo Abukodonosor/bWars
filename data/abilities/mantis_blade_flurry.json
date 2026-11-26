@@ -1,0 +1,22 @@
+{
+  "id": "mantis_blade_flurry",
+  "name": "Blade Flurry",
+  "description": "A storm of raptorial strikes in every direction.",
+  "kind": "target",
+  "target": "self",
+  "radius": 2.2,
+  "channel_time": 1.2,
+  "channel_interval": 0.3,
+  "cooldown": 14,
+  "mana": 90,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 25,
+      "amount_per_level": 12,
+      "channel": true
+    }
+  ],
+  "tooltip": "Channel {channel_time}s: enemies within {radius} take {damage} damage every pulse."
+}

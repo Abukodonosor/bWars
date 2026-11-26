@@ -1,0 +1,19 @@
+{
+  "id": "mantis_raptorial_reflexes",
+  "name": "Raptorial Reflexes",
+  "description": "The fastest strike in the garden: her forelegs snap shut in a blink.",
+  "kind": "aura",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.1,
+      "mul_per_level": 0.05,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Passive: +{effects[stat_mod:attack_speed].mul|pct} attack speed."
+}
