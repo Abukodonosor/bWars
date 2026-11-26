@@ -43,6 +43,7 @@ TYPE_DIRS = {
     "factions": "faction",
     "species": "species",
     "combat": "damage_table",
+    "upgrades": "upgrade",
     "rules": "rules",
     "healing": "healing_rules",
     "loot": "pickup",
@@ -626,6 +627,15 @@ class CrossRefChecker:
 
     def check_building(self, ent: Entity) -> None:
         self.faction(ent)
+        self.refs(ent, "researches", "upgrade")
+        for uid in ent.obj.get("researches", []):
+            up = self.index["upgrade"].get(uid)
+            if up and up.obj.get("researched_at") != ent.id:
+                self.error(ent, f"researches: upgrade {uid!r} is researched at {up.obj.get('researched_at')!r}")
+        if "aura" in ent.obj:
+            aura = self.ref(ent, "aura", "ability", ent.obj["aura"])
+            if aura and aura.obj.get("kind") != "aura":
+                self.error(ent, f"aura: ability {aura.id!r} has kind {aura.obj.get('kind')!r}, expected 'aura'")
         dest = ent.obj.get("destructible")
         if dest is not None:
             if ent.obj["faction"] != NEUTRAL_FACTION:
@@ -872,6 +882,15 @@ class CrossRefChecker:
                 self.error(ent, f"glossary {ent.id!r} {name}: placeholders need a data object; glossary text has none")
         for other in ent.obj.get("see_also", []):
             self.ref(ent, "see_also", "glossary", other)
+
+    def check_upgrade(self, ent: Entity) -> None:
+        self.faction(ent, allow_neutral=False)
+        bld = self.ref(ent, "researched_at", "building", ent.obj["researched_at"])
+        if bld and ent.id not in bld.obj.get("researches", []):
+            self.error(ent, f"researched_at: {bld.id!r} does not list this upgrade in researches")
+        for i, level in enumerate(ent.obj["levels"]):
+            for bid in level.get("requires", []):
+                self.ref(ent, f"levels[{i}].requires", "building", bid)
 
     def check_damage_table(self, ent: Entity) -> None:
         pass  # Completeness (every damage type x armor type) is enforced by the schema.

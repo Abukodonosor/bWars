@@ -65,6 +65,38 @@
       "description": "Defensive buildings (towers, traps): fights in place once finished, never moves. Same fields and rules as a unit attack; sight equals range.",
       "$ref": "common.schema.json#/$defs/attack"
     },
+    "aura": {
+      "description": "Ability id (kind aura) the finished building radiates, e.g. a healing or pheromone aura. Sim support pending (docs/buildings/ants.md).",
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "researches": {
+      "description": "Upgrade ids (data/upgrades) researched here, one level at a time. Sim support pending.",
+      "$ref": "common.schema.json#/$defs/id_list"
+    },
+    "garrison": {
+      "description": "Own ground units can shelter inside: hidden, untargetable, healing. Sim support pending.",
+      "type": "object",
+      "required": ["capacity"],
+      "additionalProperties": false,
+      "properties": {
+        "capacity": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "heal_per_second": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+      }
+    },
+    "wall": {
+      "description": "A wall segment: blocks every unit. gate true = the owner's (and allies') units pass, enemies do not. Sim support pending.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "gate": { "type": "boolean" } }
+    },
+    "deposit_bonus_pct": {
+      "description": "Extra percent of every load dropped off here (drop-off buildings). Sim support pending.",
+      "type": "integer", "minimum": 0, "maximum": 50
+    },
+    "train_speed_pct": {
+      "description": "Units this building produces train this much faster (100 = normal, 150 = 1.5x). Sim support pending.",
+      "type": "integer", "minimum": 100, "maximum": 300
+    },
     "tunnel": {
       "description": "Present = this building is a tunnel entrance. Linking (tunnel_id, linked_to) is runtime/map state, not data.",
       "type": "object",
