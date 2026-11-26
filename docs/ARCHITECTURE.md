@@ -87,6 +87,8 @@ map:      size, tiles, resource_nodes, start_locations, triggers[], doodads
   game time briefly instead of the frame rate.
 - Performance: collisions run over packed arrays bucketed by one sort per tick; units that have not
   moved or been pushed sleep; target scans search nearest-first and skip owners out of reach.
+- Fog of war: per-player ref-counted vision grids in `sim/vision.gd`; enemies in fog cannot be
+  targeted. Rules, API, data fields and the F7 / eye toggle: docs/FOG.md.
 - Benchmarks (headless): `godot --headless --path client -s res://sim/tests/bench_sim.gd -- units=400`
   (scenes move, battle, economy, idle; wall and CPU ms per tick) and `bench_movement.gd`.
 
