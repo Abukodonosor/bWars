@@ -1,5 +1,5 @@
 ## Line data for drawing a unit's current order and shift-queue (SC2
-## waypoints). Pure so it can be tested headless; the renderer only turns
+## waypoints), and a building's rally route (same look, numbered). Pure so it can be tested headless; the renderer only turns
 ## these points into meshes.
 extends RefCounted
 
@@ -25,6 +25,7 @@ const COLORS := {
 	"build": Color("4aa8ff"),
 	"mutate": Color("d27bff"),
 	"tunnel": Color("3ee0d0"),
+	"follow": Color("8fe0ff"),
 }
 
 
@@ -33,6 +34,8 @@ const COLORS := {
 ## Empty when the unit has nothing to show.
 static func waypoints(world: World, u: Entity) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	if u != null and u.kind == Entity.Kind.BUILDING:
+		return rally_points(world, u)
 	if u == null or u.hidden or u.order == Entity.Order.IDLE:
 		return out
 	out.append({"pos": u.position, "kind": "start"})
@@ -48,6 +51,27 @@ static func waypoints(world: World, u: Entity) -> Array[Dictionary]:
 	return out
 
 
+## A building's rally route: the building (kind "start"), then each
+## waypoint ("move", "attack", "gather", "follow"). Empty without a route.
+static func rally_points(world: World, b: Entity) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if b == null or b.rally_queue.is_empty():
+		return out
+	out.append({"pos": b.position, "kind": "start"})
+	for q in b.rally_queue:
+		var kind := "attack" if q.order == Entity.Order.ATTACK_MOVE else "move"
+		var pos := q.target_pos
+		if q.order == Entity.Order.GATHER:
+			kind = "gather"
+		elif q.target_id >= 0:
+			kind = "follow"
+			var t := world.get_entity(q.target_id)
+			if t != null:
+				pos = t.position
+		out.append({"pos": pos, "kind": kind, "target_id": q.target_id})
+	return out
+
+
 static func _point(world: World, order: int, target_pos: Vector2i, target_id: int) -> Dictionary:
 	var kind: String = KIND_BY_ORDER.get(order, "")
 	if kind.is_empty():
@@ -58,4 +82,4 @@ static func _point(world: World, order: int, target_pos: Vector2i, target_id: in
 		if t == null:
 			return {}
 		pos = t.position
-	return {"pos": pos, "kind": kind}
+	return {"pos": pos, "kind": kind, "order": order, "target_id": target_id}

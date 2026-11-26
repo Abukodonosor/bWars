@@ -138,6 +138,8 @@ static func controls_bbcode() -> String:
 	lines.append("[color=#ffd34a]Q W E R[/color]  spells of the selected hero or caster (centre panel, beside the stats)   [color=#ffd34a]T D F[/color]  more spells")
 	lines.append("[color=#ffd34a]Ctrl[/color] + spell key, or the [color=#ffd34a]+[/color] badge on a spell: learn it (heroes with skill points)")
 	lines.append("[color=#ffd34a]%s[/color]  on a building: train / mutate options in order" % " ".join(Hotkeys.PRODUCTION_KEYS.slice(0, 4)))
+	lines.append("[color=#ffd34a]Y[/color]  rally on a building (right-click works too); [color=#ffd34a]Shift[/color]+click adds waypoints; [color=#ffd34a]A[/color] attack-move rally; [color=#ffd34a]C[/color] or [color=#ffd34a]Ctrl+Y[/color] clear")
+	lines.append("[color=#ffd34a]Ctrl[/color]+click a numbered waypoint marker (units or rally routes) to remove it")
 	lines.append("[color=#ffd34a]Esc[/color]  back / cancel targeting")
 	lines.append("")
 	lines.append("[b]Selection and camera[/b]")

@@ -359,6 +359,8 @@ func _finish(u: Entity, building: Entity, m: GameData.MutationDef) -> void:
 		out.hp = new_max
 	if out.ability_state != null:
 		out.ability_state.mana_milli = world.abilities.max_mana(out) * 1000
+	# Rally routes (fix/playable): the new unit walks the building's route.
+	world._send_along_rally(out, building)
 	world._event("mutated", {"from_id": u.id, "to_id": out.id, "mutation": m.id})
 	world._event("mutation_finished", {"old_id": u.id, "new_id": out.id, "player": out.owner, "mutation": m.id,
 		"building": building.id, "unit": to_type, "aspect": rec.dominant()})

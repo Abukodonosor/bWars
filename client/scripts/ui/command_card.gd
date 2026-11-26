@@ -229,8 +229,18 @@ func _fill_building_page() -> void:
 		break
 	if i > 0:
 		_slot(Hotkeys.RALLY[0], CommandButton.Icon.MOVE, "Rally", "rally", "", Hotkeys.RALLY[1],
-			{"title": "Set Rally Point", "lines": ["Then click where new units should go.",
-			"On a resource node, new workers start gathering.", "Right-click with the building selected does the same."]}, true)
+			{"title": "Set Rally Point", "lines": ["Then click where new units should go; Shift+click adds more waypoints.",
+			"On a resource node new workers gather there; on one of your units they follow it.",
+			"Right-click with the building selected does the same."]}, true)
+		_slot(Hotkeys.RALLY_ATTACK[0], CommandButton.Icon.ATTACK, "Rally Atk", "rally_attack", "", Hotkeys.RALLY_ATTACK[1],
+			{"title": "Rally (attack-move)", "lines": ["New units attack-move along the route: they fight what they meet."]}, true)
+		var has_route := false
+		for id in active:
+			var b := world.get_entity(id)
+			has_route = has_route or (b != null and b.kind == Entity.Kind.BUILDING and not b.rally_queue.is_empty())
+		if has_route:
+			_slot(Hotkeys.CLEAR_RALLY[0], CommandButton.Icon.STOP, "Clear", "clear_rally", "", Hotkeys.CLEAR_RALLY[1],
+				{"title": "Clear Rally Route", "lines": ["New units stay at the building. (Ctrl+Y does the same.)"]}, true)
 
 
 func _mutation_slot(cell: int, m: GameData.MutationDef, action: String, key: String, why: String) -> void:

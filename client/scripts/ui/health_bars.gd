@@ -31,6 +31,8 @@ var hover_color := Color.WHITE
 var hover_details := PackedStringArray()
 ## Armed mode's label (input_mode.gd), drawn by the cursor; "" in NORMAL.
 var mode_label := ""
+## Numbered route waypoints: [{"at": Vector3, "n": int, "color": Color}].
+var route_marks: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -52,6 +54,14 @@ func _draw() -> void:
 			_draw_plate(he)
 	if not hover_details.is_empty():
 		_draw_card(hover_details)
+	for m: Dictionary in route_marks:
+		var at: Vector3 = m["at"]
+		if camera.is_position_behind(at):
+			continue
+		var sp := camera.unproject_position(at)
+		draw_circle(sp, 8.0, Color(0.05, 0.04, 0.02, 0.85))
+		draw_arc(sp, 8.0, 0, TAU, 20, m["color"], 1.5, true)
+		draw_string(get_theme_default_font(), sp + Vector2(-8, 4), str(m["n"]), HORIZONTAL_ALIGNMENT_CENTER, 16, 11, m["color"])
 	if not mode_label.is_empty():
 		var font := get_theme_default_font()
 		var at := hover_pos + Vector2(22, -6)

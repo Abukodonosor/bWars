@@ -3,7 +3,7 @@
 extends RefCounted
 
 enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL, ATTACK, HOLD,
-	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD, PICKUP, SET_FOG, CANCEL_MUTATE, HIRE }
+	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD, PICKUP, SET_FOG, CANCEL_MUTATE, HIRE, SET_RALLY, CLEAR_RALLY }
 
 var type: Type
 ## Tick on which the command takes effect. Lockstep schedules commands a few
@@ -23,6 +23,9 @@ var type_id: String = ""
 var ability_id: String = ""
 ## Shift-click: append to each unit's order queue instead of replacing it.
 var queued := false
+## SET_RALLY waypoints: [{"pos": Vector2i, "kind": "move" | "attack" |
+## "gather" | "follow", "target_id": int}] (unit_ids are the buildings).
+var rally: Array[Dictionary] = []
 ## MOVE / ATTACK_MOVE with several units: everyone moves at the slowest
 ## unit's speed so the group arrives together (WC3-style formation move).
 var keep_pace := false
@@ -206,6 +209,18 @@ static func set_fog(at_tick: int, by_player: int, reveal: Variant):
 	var c = _make(Type.SET_FOG, at_tick, by_player, [] as Array[int], false)
 	c.type_id = "reveal" if (reveal is bool and reveal) or str(reveal) == "reveal" else "normal"
 	return c
+
+
+## Rally route for buildings: new units walk the waypoints in order. With
+## `append` the points go after the existing route (Shift), else replace it.
+static func set_rally(at_tick: int, by_player: int, building_ids: Array[int], points: Array[Dictionary], append := false):
+	var c = _make(Type.SET_RALLY, at_tick, by_player, building_ids, append)
+	c.rally.assign(points)
+	return c
+
+
+static func clear_rally(at_tick: int, by_player: int, building_ids: Array[int]):
+	return _make(Type.CLEAR_RALLY, at_tick, by_player, building_ids, false)
 
 
 static func _make(t: Type, at_tick: int, by_player: int, ids: Array[int], shift: bool):

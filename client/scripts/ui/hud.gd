@@ -55,7 +55,29 @@ const MESSAGE_COLOR := Color(1, 0.82, 0.48)
 const ERROR_COLOR := Color("ff5a48")
 
 
+## WC3 bottom HUD: three framed panels, not a bar across the screen. The
+## centre frame (portrait, stats, spells, evolutions) takes this share of
+## the screen width, never less than its content and never under the
+## minimap or the command card in the corners.
+const CENTRE_SHARE := 0.6
+const FRAME_GAP := 12.0
+
+
+func layout_bottom() -> void:
+	var vp := ($Root as Control).get_viewport_rect().size
+	var frame: Control = %SelectionFrame
+	# Centred on the screen: the narrower side gap decides the room.
+	var half := minf(vp.x / 2.0 - %MinimapFrame.get_global_rect().end.x, %CardFrame.get_global_rect().position.x - vp.x / 2.0)
+	var room: float = (half - FRAME_GAP) * 2.0
+	var want := vp.x * CENTRE_SHARE
+	var w := maxf(frame.get_combined_minimum_size().x, minf(want, room))
+	frame.offset_left = -w / 2.0
+	frame.offset_right = w / 2.0
+
+
 func _ready() -> void:
+	get_viewport().size_changed.connect(layout_bottom)
+	layout_bottom.call_deferred()
 	# Spell out each resource next to its icon and number: new players should
 	# never have to guess which counter is minerals.
 	for pair in [["FoodValue", "Food"], ["MineralsValue", "Minerals"], ["SupplyValue", "Supply"]]:
@@ -156,6 +178,8 @@ func setup(sim_world: World, player: int, views: Node3D, camera_rig: Node3D) -> 
 	command_card.local_player = player
 	command_card.action_pressed.connect(func(a: String, arg: String) -> void: action_pressed.emit(a, arg))
 	selection_panel.tile_clicked.connect(func(id: int, shift: bool) -> void: tile_clicked.emit(id, shift))
+	selection_panel.evolution_pressed.connect(func(mid: String) -> void: action_pressed.emit("mutate", mid))
+	selection_panel.evolution_denied.connect(show_error)
 	minimap.ground_clicked.connect(func(p: Vector3, b: int) -> void: minimap_ground_clicked.emit(p, b))
 	minimap.camera_focus_requested.connect(func(p: Vector3) -> void: minimap_focus_requested.emit(p))
 	_add_hero_widgets()
@@ -235,7 +259,8 @@ func last_message() -> String:
 func free_view_center_y() -> float:
 	var h := ($Root as Control).get_viewport_rect().size.y
 	var top: float = %TopBar.get_global_rect().end.y
-	var bottom: float = %BottomBar.get_global_rect().position.y
+	var bottom: float = minf(%SelectionFrame.get_global_rect().position.y,
+		minf(%MinimapFrame.get_global_rect().position.y, %CardFrame.get_global_rect().position.y))
 	return clampf((top + bottom) / 2.0 / h, 0.2, 0.5) if h > 0.0 else 0.5
 
 
@@ -285,7 +310,7 @@ func _process(delta: float) -> void:
 ## True if the screen point is over an opaque HUD panel (so world clicks there
 ## are ignored even when an event slips past GUI handling).
 func is_over_hud(screen_pos: Vector2) -> bool:
-	for n: Control in [%BottomBar, %TopBar, clock_bar, hero_panel, idle_button]:
+	for n: Control in [%MinimapFrame, %SelectionFrame, %CardFrame, %TopBar, clock_bar, hero_panel, idle_button]:
 		if n != null and n.is_visible_in_tree() and n.get_global_rect().has_point(screen_pos):
 			return true
 	return false

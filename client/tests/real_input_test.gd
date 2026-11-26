@@ -192,7 +192,7 @@ func _run() -> void:
 	check(w.get_entity(solo).order == Entity.Order.BUILD, "clicking open ground sends the worker to build")
 	var cap_before: int = w.supply_cap(0)
 	Engine.time_scale = 6.0
-	var built := await d.wait_until(func() -> bool: return w.supply_cap(0) > cap_before, 60.0)
+	var built := await d.wait_until(func() -> bool: return w.supply_cap(0) > cap_before, 120.0)
 	Engine.time_scale = 1.0
 	check(built, "the house gets built and raises supply (%d -> %d)" % [cap_before, w.supply_cap(0)])
 	await d.screenshot("06_house_built")

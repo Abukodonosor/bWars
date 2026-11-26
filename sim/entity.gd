@@ -150,6 +150,11 @@ class QueuedOrder:
 ## Upper bound on queued orders per unit (commands are external input).
 const MAX_QUEUE := 16
 
+## Buildings: the rally route new units walk (set_rally). Each entry is an
+## order the unit gets in turn: MOVE (target_id >= 0: follow that unit),
+## ATTACK_MOVE, GATHER (target_id = node). At most MAX_QUEUE.
+var rally_queue: Array[QueuedOrder] = []
+
 # --- Order state ---
 var order: Order = Order.IDLE
 var target_pos := Vector2i.ZERO
@@ -308,6 +313,9 @@ func hash_into(h: StateHash) -> void:
 		h.add_int(w)
 	h.add_int(queue.size())
 	for q in queue:
+		q.hash_into(h)
+	h.add_int(rally_queue.size())
+	for q in rally_queue:
 		q.hash_into(h)
 	h.add_str(build_type)
 	h.add_int(1 if constructing else 0)

@@ -930,6 +930,8 @@ func _reject_unit(u: Entity, reason: String) -> void:
 
 func _apply(cmd: Command) -> void:
 	match cmd.type:
+		Command.Type.SET_RALLY, Command.Type.CLEAR_RALLY:
+			_apply_rally(cmd)
 		Command.Type.STOP:
 			for u in _commandable_units(cmd):
 				u.queue.clear()
@@ -1066,6 +1068,62 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 		_reject(cmd, reason)
 		return null
 	return q
+
+
+const RALLY_KINDS := {"move": Entity.Order.MOVE, "follow": Entity.Order.MOVE,
+	"attack": Entity.Order.ATTACK_MOVE, "gather": Entity.Order.GATHER}
+
+
+func _apply_rally(cmd: Command) -> void:
+	for id in cmd.unit_ids:
+		var b := get_entity(id)
+		if b == null or b.kind != Entity.Kind.BUILDING or b.owner != cmd.player:
+			_reject(cmd, "rally needs your own building")
+			continue
+		if cmd.type == Command.Type.CLEAR_RALLY or not cmd.queued:
+			b.rally_queue.clear()
+		if cmd.type == Command.Type.CLEAR_RALLY:
+			continue
+		for p: Dictionary in cmd.rally:
+			if b.rally_queue.size() >= Entity.MAX_QUEUE:
+				_reject(cmd, "rally route full")
+				break
+			var kind := str(p.get("kind", "move"))
+			if not RALLY_KINDS.has(kind):
+				_reject(cmd, "unknown rally kind %s" % kind)
+				continue
+			var q := Entity.QueuedOrder.new()
+			q.order = RALLY_KINDS[kind]
+			q.target_pos = p.get("pos", b.position)
+			q.target_id = int(p.get("target_id", -1)) if kind == "gather" or kind == "follow" else -1
+			b.rally_queue.append(q)
+
+
+## A unit that just came out of `b` (trained or mutated) takes the rally
+## route as its orders: the first now, the rest queued. Follow points aim at
+## the followed unit's current spot; gather points become moves for units
+## that cannot gather there.
+func _send_along_rally(u: Entity, b: Entity) -> void:
+	if b == null or b.rally_queue.is_empty():
+		return
+	var started := false
+	for rq in b.rally_queue:
+		var q := Entity.QueuedOrder.new()
+		q.order = rq.order
+		q.target_pos = rq.target_pos
+		q.target_id = rq.target_id
+		if q.order == Entity.Order.MOVE and q.target_id >= 0:
+			var t := get_entity(q.target_id)
+			if t != null:
+				q.target_pos = t.position
+			q.target_id = -1
+		elif q.order == Entity.Order.GATHER and not _gather_error(u, get_entity(q.target_id)).is_empty():
+			q.order = Entity.Order.MOVE
+			q.target_id = -1
+		if not started:
+			started = _start_order(u, q)
+		elif u.queue.size() < Entity.MAX_QUEUE:
+			u.queue.append(q)
 
 
 func _start_next_queued(u: Entity) -> void:
@@ -2583,6 +2641,7 @@ func _update_production(b: Entity) -> void:
 	var out := spawn_unit(ud.id, b.owner, _exit_point(b, ud.radius, ud.air))
 	out.facing = Fixed.ANGLE_QUARTER
 	_event("trained", {"id": out.id, "unit": ud.id, "building": b.id, "player": b.owner})
+	_send_along_rally(out, b)
 
 
 ## Per-minute income, accumulated per tick so it is exact over time and

@@ -28,6 +28,8 @@ const Command = preload("res://sim/command.gd")
 const Fixed = preload("res://sim/fixed.gd")
 const Selection = preload("res://scripts/selection.gd")
 const Orders = preload("res://scripts/orders.gd")
+const OrderPaths = preload("res://scripts/order_paths.gd")
+const RouteEdit = preload("res://scripts/route_edit.gd")
 const EntityViews = preload("res://scripts/entity_views.gd")
 const Placement = preload("res://scripts/placement.gd")
 const PlacementGhost = preload("res://scripts/placement_ghost.gd")
@@ -126,10 +128,6 @@ var targeting: String:
 var targeting_arg: String:
 	get:
 		return input_mode.arg
-## Rally points: own building id -> {"at": Vector3, "target": entity id or -1}.
-## Kept in the client and sent as ordinary Commands when a unit appears: a
-## rally on a resource node puts new workers straight to work (SC2).
-var rally := {}
 ## Units that were selected when they walked into a building to mutate; the
 ## unit that comes out is selected again unless the player moved on.
 var _reselect_on_exit := {}
@@ -167,6 +165,9 @@ var _last_hover_pos := Vector2(-1, -1)
 ## Last pointer position from motion events (also right under --headless,
 ## where the viewport has no OS pointer to ask).
 var _pointer := Vector2(-1, -1)
+## Frame a mode was entered by a button: a world press in that same frame
+## is the button's own click, not a placement.
+var _mode_frame := -1
 var _last_group_key := 0
 var _last_group_time := -1.0
 var _data_source := ""
@@ -261,6 +262,7 @@ func _ready() -> void:
 		hud.minimap.terrain = ImageTexture.create_from_image(MinimapTerrain.terrain_image(map))
 	_setup_fog_button()
 	hud.command_card.species = species[LOCAL_PLAYER]
+	hud.selection_panel.species = species[LOCAL_PLAYER]
 	hud.action_pressed.connect(_on_card_action)
 	hud.command_card.denied.connect(hud.show_error)
 	hud.end_screen.main_menu.connect(_back_to_menu)
@@ -449,14 +451,18 @@ func _process(delta: float) -> void:
 		_idle_check = 0.25
 		_update_idle_workers()
 	_update_hover()
-	# Shift over an own unit shows its orders as if it were selected.
-	if hover.shift and hover.kind == HoverInfo.Kind.FRIENDLY and _hovered != null and _hovered.is_unit() \
-			and not selection.ids.has(_hovered.id):
-		var with_hovered: Array[int] = selection.ids.duplicate()
-		with_hovered.append(_hovered.id)
-		order_lines.selected = with_hovered
-	else:
-		order_lines.selected = selection.ids
+	# Routes shown: the selection's; with Shift also the hovered own unit
+	# and every own building's rally route.
+	var shown: Array[int] = selection.ids
+	if hover.shift:
+		shown = selection.ids.duplicate()
+		if hover.kind == HoverInfo.Kind.FRIENDLY and _hovered != null and _hovered.is_unit() and not shown.has(_hovered.id):
+			shown.append(_hovered.id)
+		for e in world.entities():
+			if e.kind == Entity.Kind.BUILDING and e.owner == LOCAL_PLAYER and not e.rally_queue.is_empty() and not shown.has(e.id):
+				shown.append(e.id)
+	order_lines.selected = shown
+	_update_route_marks(shown)
 	if not placing.is_empty():
 		_update_ghost(_pointer)
 
@@ -577,8 +583,6 @@ func _step_sim() -> void:
 			"trained":
 				if ev["player"] == LOCAL_PLAYER:
 					hud.show_message("%s ready" % world.data.units[ev["unit"]].name, 2.0)
-					if rally.has(ev["building"]):
-						_send_to_rally(ev["id"], rally[ev["building"]])
 			"mutation_started":
 				if selection.has(ev["id"]):
 					_reselect_on_exit[ev["id"]] = true
@@ -630,9 +634,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		if hud.is_over_hud(mb.position):
 			return
+		if mb.button_index == MOUSE_BUTTON_LEFT and mb.ctrl_pressed and _remove_route_mark(mb.position):
+			get_viewport().set_input_as_handled()
+			return
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if not placing.is_empty():
-				_place_building(mb.position, mb.shift_pressed)
+				if Engine.get_process_frames() != _mode_frame:
+					_place_building(mb.position, mb.shift_pressed)
 			elif ability_input.is_active():
 				_resolve_ability(_entity_at(mb.position), camera_rig.screen_to_ground(mb.position), mb.shift_pressed)
 			elif not targeting.is_empty():
@@ -716,10 +724,17 @@ func _handle_key(k: InputEventKey) -> bool:
 	if code == FogSettings.TOGGLE_KEY:
 		toggle_fog()
 		return true
+	# On a card sub-page (Build, Mutate) its letters win over spell keys: E is
+	# the Evolution Spire there even for a worker whose heal is on E.
+	if hud.command_card.page() != "main" and not k.ctrl_pressed and hud.command_card.handle_hotkey(k.keycode):
+		return true
 	if selection.is_commandable() and hud.ability_bar.handle_hotkey(k.keycode, k.ctrl_pressed):
 		return true
 	if code == KEY_TAB:
 		selection.cycle_subgroup(k.shift_pressed)
+		return true
+	if code == KEY_Y and k.ctrl_pressed:
+		_clear_rally()
 		return true
 	if code == KEY_F8:
 		# A second press soon after (or Shift) takes all idle workers.
@@ -783,7 +798,7 @@ func _smart_command(target: Entity, ground: Variant, shift := false) -> void:
 	if ground == null:
 		return
 	if not selection.is_commandable():
-		_set_rally(ground, target)
+		_set_rally(ground, target, shift)
 		return
 	_issue(Orders.smart(world, LOCAL_PLAYER, selection.ids, target, _fp3(ground), shift), ground, target)
 
@@ -823,28 +838,66 @@ func _mutate_from_building(mutation_id: String) -> void:
 	hud.show_message("%s walks into the %s" % [world.data.units[m.from_unit].name, world.data.buildings[m.building].name], 2.0)
 
 
-## Right-click with only own buildings selected: new units go there.
-func _set_rally(at: Vector3, target: Entity = null) -> void:
-	var set_any := false
-	for id in selection.ids:
-		var e := world.get_entity(id)
-		if e != null and e.kind == Entity.Kind.BUILDING and e.owner == LOCAL_PLAYER:
-			rally[id] = {"at": at, "target": target.id if target != null else -1}
-			set_any = true
-	if set_any:
-		target_rings.on_ground(at, Color("ffcf5a"))
-		var on_node := target != null and target.kind == Entity.Kind.RESOURCE
-		hud.show_message("Rally point set%s" % (": new workers gather there" if on_node else ""), 1.5)
-
-
-func _send_to_rally(unit_id: int, r: Dictionary) -> void:
-	var ids: Array[int] = [unit_id]
-	var node := world.get_entity(int(r["target"]))
-	var cmds := Orders.gather(world, LOCAL_PLAYER, ids, node) if node != null else [] as Array[Command]
+## Rally for the selected own buildings (right-click, or Rally then
+## click): Shift appends a waypoint to the route, otherwise it replaces it.
+## `kind` "" picks from the target: resource -> gather, own unit -> follow,
+## else move; "attack" makes an attack-move point.
+func _set_rally(at: Vector3, target: Entity = null, shift := false, kind := "") -> void:
+	var cmds := Orders.rally(world, LOCAL_PLAYER, selection.ids, target, _fp3(at), shift, kind)
 	if cmds.is_empty():
-		cmds = Orders.move(world, LOCAL_PLAYER, ids, _fp3(r["at"]))
+		return
 	for c in cmds:
 		world.issue(c)
+	var k: String = cmds[0].rally[0]["kind"]
+	var col: Color = OrderPaths.COLORS.get(k, Color("ffcf5a"))
+	if target != null and k != "move" and k != "attack":
+		target_rings.on_target(target, col)
+	else:
+		target_rings.on_ground(at, col)
+	hud.show_message("Rally %s%s" % ["waypoint added" if shift else "point set",
+		": new workers gather there" if k == "gather" else ""], 1.5)
+
+
+## Numbered waypoint markers for every shown route (units and buildings,
+## same code: route_edit.gd); drawn by the HUD overlay.
+func _update_route_marks(ids: Array[int]) -> void:
+	var marks: Array[Dictionary] = []
+	for id in ids:
+		var e := world.get_entity(id)
+		if e == null or e.owner != LOCAL_PLAYER:
+			continue
+		for p in RouteEdit.numbered(world, e):
+			marks.append({"at": EntityViews.to_3d(p["pos"]), "n": p["n"], "id": id,
+				"color": OrderPaths.COLORS.get(p["kind"], Color.WHITE)})
+	hud.health_bars.route_marks = marks
+
+
+## Ctrl+click on a waypoint marker removes that waypoint. True if one was hit.
+func _remove_route_mark(screen_pos: Vector2) -> bool:
+	var cam: Camera3D = camera_rig.camera
+	for m: Dictionary in hud.health_bars.route_marks:
+		var at: Vector3 = m["at"]
+		if cam.is_position_behind(at) or cam.unproject_position(at).distance_to(screen_pos) > 14.0:
+			continue
+		var e := world.get_entity(m["id"])
+		var cmds := RouteEdit.without(world, LOCAL_PLAYER, e, m["n"])
+		if cmds.is_empty():
+			hud.show_error("That step cannot be removed")
+		else:
+			for c in cmds:
+				world.issue(c)
+			hud.show_message("Waypoint %d removed" % m["n"], 1.5)
+		return true
+	return false
+
+
+## Ctrl+Y / Clear rally: drops the selected buildings' routes.
+func _clear_rally() -> void:
+	var ids := Orders.own_buildings(world, LOCAL_PLAYER, selection.ids)
+	if ids.is_empty():
+		return
+	world.issue(Command.clear_rally(world.tick, LOCAL_PLAYER, ids))
+	hud.show_message("Rally cleared", 1.5)
 
 
 func _ground_under(e: Entity) -> Vector3:
@@ -868,10 +921,13 @@ func _on_card_action(action: String, arg: String) -> void:
 			input_mode.enter(InputMode.Mode.MUTATE_PICK, arg, world.data.units[m.to_unit].name)
 			hud.set_targeting("Mutate into %s: left-click your %s   (right-click or Esc cancels)" % [
 				world.data.units[m.to_unit].name, world.data.buildings[m.building].name])
-		"rally":
+		"rally", "rally_attack":
 			_cancel_targeting()
-			input_mode.enter(InputMode.Mode.RALLY_SET)
-			hud.set_targeting("Rally: left-click where new units should go   (right-click or Esc cancels)")
+			input_mode.enter(InputMode.Mode.RALLY_SET, "attack" if action == "rally_attack" else "")
+			hud.set_targeting("Rally%s: left-click where new units should go   (Shift adds waypoints, Esc cancels)" % [
+				" (attack-move)" if action == "rally_attack" else ""])
+		"clear_rally":
+			_clear_rally()
 		"train":
 			_issue(Orders.train(world, LOCAL_PLAYER, selection.active_ids(), arg))
 		"burrow", "unburrow":
@@ -884,9 +940,7 @@ func _on_card_action(action: String, arg: String) -> void:
 			if not short.is_empty():
 				hud.show_error("%s: %s" % [def.name, short])
 				return
-			input_mode.enter(InputMode.Mode.BUILD_PLACE, arg, def.name)
-			ghost.show_for(arg, Fixed.to_float(def.radius))
-			hud.set_targeting("Place %s: left-click   (Shift keeps placing, right-click or Esc cancels)" % def.name)
+			enter_build_place(arg)
 		"move", "gather", "attack", "patrol":
 			_cancel_targeting()
 			input_mode.enter({"move": InputMode.Mode.MOVE, "gather": InputMode.Mode.GATHER_PICK,
@@ -911,7 +965,7 @@ func _resolve_target(target: Entity, ground: Variant, shift := false) -> void:
 		"patrol":
 			_issue(Orders.patrol(world, LOCAL_PLAYER, selection.ids, _fp3(ground), shift), ground)
 		"rally":
-			_set_rally(_ground_under(target) if target != null else ground, target)
+			_set_rally(_ground_under(target) if target != null else ground, target, shift, input_mode.arg)
 		"gather":
 			var cmds := Orders.gather(world, LOCAL_PLAYER, selection.ids, target, shift)
 			if cmds.is_empty():
@@ -959,15 +1013,37 @@ func _place_building(screen_pos: Vector2, shift: bool) -> void:
 		_cancel_targeting()
 
 
+## Building placement, from the card button (click) or its hotkey: one
+## entry so both behave the same. The ghost shows at once at the ground
+## under the cursor; while the cursor is still on the card it is faded,
+## over the world it is green / red. The click that pressed the button is
+## not also a world click (it was the GUI's, and a same-frame world press
+## is ignored).
+func enter_build_place(building_id: String) -> void:
+	var def: GameData.BuildingDef = world.data.buildings[building_id]
+	input_mode.enter_build_place(building_id, def.name)
+	_mode_frame = Engine.get_process_frames()
+	ghost.show_for(building_id, Fixed.to_float(def.radius))
+	_sync_pointer()
+	_update_ghost(_pointer)
+	hud.set_targeting("Place %s: left-click   (Shift keeps placing, right-click or Esc cancels)" % def.name)
+
+
+## The real cursor (windowed); headless keeps the last pushed motion.
+func _sync_pointer() -> void:
+	if DisplayServer.get_name() != "headless":
+		_pointer = get_viewport().get_mouse_position()
+
+
 func _update_ghost(screen_pos: Vector2) -> void:
 	var ground: Variant = camera_rig.screen_to_ground(screen_pos)
-	if ground == null or hud.is_over_hud(screen_pos):
+	if ground == null:
 		ghost.visible = false
 		return
 	ghost.visible = true
 	var site := Placement.snap(ground)
 	site.y = EntityViews.ground_y(site.x, site.z)
-	ghost.update(site, Placement.check(world, LOCAL_PLAYER, placing, ground).is_empty())
+	ghost.update(site, Placement.check(world, LOCAL_PLAYER, placing, ground).is_empty(), hud.is_over_hud(screen_pos))
 
 
 ## The armed mode is always visible: its card button lights up, a label
