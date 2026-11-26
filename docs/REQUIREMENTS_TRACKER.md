@@ -6,9 +6,7 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 
 ## Gaps (read first)
 
-- **Not on master yet, branch ready or nearly:** catapult/archer ballistics (feat/unit-roster sim + feat/visual-polish client), shift rally
-  routes and instant build ghost (fix/playable), orientation and attack-animation fixes
-  (feat/visual-polish), demo sandbox.
+- **Not on master yet:** demo sandbox (needs a master merge), heroes-extra (text done by Agent N at 7762607, merge next).
 - **Blocked on player text (game-text validator):** heroes-extra (Agent N asked).
 - **Next up (owners should merge master):** bees, beetles, centipedes (unit-roster is now on master).
 - **In progress:** combat bot, perf core, neutrals/bigger map.
@@ -25,13 +23,13 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 | Models walk straight (orientation/facing) | master 512c077 (sim facing); feat/visual-polish c336714, 1938806, 9f1947b, 58940bd, 574ac85 merged fb34551 | merged (untested) |
 | Good attack animations | master 1a221ae; feat/visual-polish b1ae917 (exaggerated, land on hit event) merged fb34551 | merged (untested) |
 | Catapult and archer ballistics | sim: feat/unit-roster 148f0e1, a107445 merged 2a5ef19; client arcs/models: feat/visual-polish 9e22145, d3adc89, 8c58f54 merged fb34551 | merged (untested) |
-| WC3-style compact HUD (avatar, stats, spells, mutations, no inventory) | master 50a367d, 7f802c2; fix/playable 305397d (three frames, no inventory) | merged / in branch |
+| WC3-style compact HUD (avatar, stats, spells, mutations, no inventory) | master 50a367d, 7f802c2; fix/playable 305397d (three frames, no inventory) (fix/playable merged 8ee79e9) | merged (untested) |
 | Hotkeys A S B W, WASD not camera | master 1d6b091, 3774d8a | merged |
 | Idle worker button | master 7ff9201 (F8) | merged |
 | Edge scroll | master c33ed09 | merged |
-| Shift-queued routes and building rally routes | master 457af38 (queued orders); fix/playable 54d24c9, 3830ebf, 56b57d7 | merged / in branch |
+| Shift-queued routes and building rally routes | master 457af38 (queued orders); fix/playable 54d24c9, 3830ebf, 56b57d7 (fix/playable merged 8ee79e9) | merged (untested) |
 | Click puts the right mode | master 3774d8a (input-mode state machine) | merged |
-| Build ghost on click | master 457af38, 231651c; fix/playable 25bde97 (shows at once) | merged / in branch |
+| Build ghost on click | master 457af38, 231651c; fix/playable 25bde97 (shows at once) (fix/playable merged 8ee79e9) | merged (untested) |
 | Tooltips and descriptions | master 652fb49, 27ac454..5596075; feat/game-text (placeholders, glossary, guide) | merged |
 | Icons | feat/icons (Agent O) | merged |
 | Group collision, 50% overlap limit | master ce20ec1 | merged |
