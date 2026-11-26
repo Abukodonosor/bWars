@@ -6,6 +6,7 @@
   "tier": 2,
   "description": "A silk-lined burrow pair for ambush redeployment: medium speed, room for four.",
   "hp": 500,
+  "sight": 5,
   "armor": 2,
   "cost": {
     "food": 0,

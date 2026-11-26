@@ -6,6 +6,8 @@
   "tier": 1,
   "description": "Defensive tower: a mound of spitter ants that lob homing acid at anything in range, air included.",
   "hp": 600,
+  "sight": 9,
+  "detection": 8,
   "armor": 3,
   "cost": {
     "food": 40,

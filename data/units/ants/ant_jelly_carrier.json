@@ -8,6 +8,7 @@
   "armor": 1,
   "armor_type": "light",
   "speed": 2.6,
+  "sight": 8,
   "mana": 220,
   "mana_regen": 2.5,
   "tags": [
