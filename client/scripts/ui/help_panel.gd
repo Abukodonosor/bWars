@@ -21,6 +21,9 @@ const CONCEPTS := [
 ]
 
 var world: World
+## Extra [title, bbcode] pages after Controls and Glossary (the game mode
+## page comes from client/scripts/match_mode.gd).
+var extra_pages: Array = []
 var _tabs: TabContainer
 var _was_paused := false
 
@@ -103,6 +106,8 @@ func _rebuild() -> void:
 		_tabs.remove_child(c)
 	_page("Controls", controls_bbcode())
 	_page("Glossary", glossary_bbcode(world))
+	for p: Array in extra_pages:
+		_page(p[0], p[1])
 
 
 func _page(name: String, bbcode: String) -> void:

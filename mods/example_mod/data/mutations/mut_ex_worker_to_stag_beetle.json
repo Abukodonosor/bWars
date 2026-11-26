@@ -1,0 +1,11 @@
+{
+  "id": "mut_ex_worker_to_stag_beetle",
+  "from_unit": "ant_worker",
+  "building": "ant_chitin_forge",
+  "to_unit": "ex_stag_beetle",
+  "cost": {
+    "food": 100,
+    "minerals": 125
+  },
+  "time": 30
+}

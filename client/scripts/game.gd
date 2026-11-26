@@ -9,6 +9,10 @@
 ##         [--speed=slow|normal|fast|faster]  (default: user://settings.cfg, else faster)
 ##         [--fog=normal|explored|off] (default: user://settings.cfg [fog] mode, else normal)
 ##         [--no-reveal]  (official versus: the F7 / eye toggle may not reveal the map)
+##         [--mode=<mode id>] [--rules=<json partial rules block>] [--mods=<id,id>]
+## --mode picks a game mode (data/modes, docs/MODES.md); without it the
+## match plays default Rules. Mods come from user://settings.cfg unless
+## --mods is given (docs/MODDING.md); match_mode.gd resolves both.
 ## A species id (red_ants, yellow_ants) picks its faction plus that species'
 ## buildings. Player 0 is you, player 1 the AI. The start menu
 ## (scenes/start_menu.tscn, the project's main scene) fills `launch_args`.
@@ -34,6 +38,7 @@ const AbilityInput = preload("res://scripts/ability_input.gd")
 const AbilityOrders = preload("res://scripts/ability_orders.gd")
 const MapData = preload("res://sim/map_data.gd")
 const MapSetup = preload("res://sim/map_setup.gd")
+const MatchMode = preload("res://scripts/match_mode.gd")
 const Settings = preload("res://scripts/settings.gd")
 const ResourceInfo = preload("res://scripts/resource_info.gd")
 const HoverFeedback = preload("res://scripts/hover_feedback.gd")
@@ -92,7 +97,10 @@ var selection: Selection
 ## Parsed launch options; see the header.
 var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": false,
 	"seed": MATCH_SEED, "no-ai": false, "demo": false, "smartcast": false, "speed": "",
-	"fog": "", "no-reveal": false}
+	"fog": "", "no-reveal": false,
+	"mode": "", "rules": "", "mods": ""}
+## Mods and mode of this match (match_mode.gd resolve()).
+var _match := {}
 ## Game speed (GameSpeed.Speed) and the real seconds between sim ticks. The
 ## sim steps at a fixed rate from an accumulator, independent of frame rate.
 var game_speed: int = GameSpeed.DEFAULT
@@ -228,6 +236,7 @@ func _ready() -> void:
 	_settings = Settings.load_settings()
 	camera_rig.apply_settings(_settings)
 	hud.setup(world, LOCAL_PLAYER, views, camera_rig)
+	MatchMode.decorate_hud(hud, world)
 	# Focus lands in the middle of the ground left visible between the HUD bars.
 	camera_rig.focus_anchor = Vector2(0.5, hud.free_view_center_y())
 	camera_rig.focus(start_focus)
@@ -260,7 +269,8 @@ func _ready() -> void:
 	if not map_error.is_empty():
 		hud.show_message("Map failed, playing the demo base: %s" % map_error, 8.0)
 	elif map != null:
-		hud.show_message("%s: %s vs %s%s" % [map.name, str(opts["you"]).capitalize(), str(opts["ai"]).capitalize(),
+		hud.show_message("%s%s: %s vs %s%s" % [
+			(world.rules.mode_name + " on ") if not world.rules.mode_name.is_empty() else "", map.name, str(opts["you"]).capitalize(), str(opts["ai"]).capitalize(),
 			"" if ai != null else " (no AI)"], 5.0)
 	else:
 		hud.show_message("Demo base (data: %s)" % _data_source, 4.0)
@@ -316,8 +326,11 @@ func _setup_map_match(data: GameData, path: String) -> String:
 			map = null
 			return "unknown faction '%s'" % factions[p]
 	world = World.new(data, int(opts["seed"]), maxi(map.players, 2))
+	world.set_rules(_match["rules"])
 	# populate() also installs the terrain grid (water/cliffs, diggable).
-	var res := MapSetup.populate(world, map, factions, MapSetup.read_faction_starts(DataLoader.default_data_dir()))
+	# Wave modes hand the AI slot to the waves (no base, no AI).
+	var res := MapSetup.populate(world, map, factions, MatchMode.faction_starts(data),
+		{LOCAL_PLAYER: species[LOCAL_PLAYER], AI_PLAYER: species[AI_PLAYER]}, AI_PLAYER)
 	for e: String in res["errors"]:
 		push_warning("map: %s" % e)
 	_link_map_tunnels(res["entity_ids"])
@@ -327,7 +340,7 @@ func _setup_map_match(data: GameData, path: String) -> String:
 	for u in map.units:
 		if u.has("camp") and res["entity_ids"].has(u["id"]):
 			_creep_levels[int(res["entity_ids"][u["id"]])] = camp_level.get(u["camp"], 1)
-	if bool(opts["sandbox"]):
+	if bool(opts["sandbox"]) or world.rules.sandbox:
 		Playtest.add_sandbox_buildings(world, map, factions)
 	var size := map.world_size()
 	world.map_bounds = Rect2i(0, 0, Fixed.from_float(size.x), Fixed.from_float(size.y))
@@ -346,7 +359,8 @@ func _setup_map_match(data: GameData, path: String) -> String:
 		v.position = Vector3(d["x"], map.height_at(Vector2(d["x"], d["y"])), d["y"])
 		v.rotation.y = -deg_to_rad(float(d.get("facing", 0.0)))
 		add_child(v)
-	if not bool(opts["no-ai"]):
+	# Integration point: SkirmishAI has no difficulty yet; world.rules.ai_difficulty is for it.
+	if not bool(opts["no-ai"]) and world.rules.ai_enabled:
 		var target := Playtest.start_of(map, LOCAL_PLAYER)
 		ai = SkirmishAI.new(world, AI_PLAYER, Vector2i(Fixed.from_float(target.x), Fixed.from_float(target.y)))
 	return ""
@@ -380,6 +394,7 @@ func _setup_demo_world(data: GameData) -> void:
 	map = null
 	EntityViews.height_at = Callable()
 	world = World.new(data, int(opts["seed"]), 2)
+	world.set_rules(_match["rules"])
 	_setup_match()
 	camera_rig.bounds = Rect2(-MAP_HALF, -MAP_HALF, MAP_HALF * 2, MAP_HALF * 2)
 	var half := Fixed.from_float(MAP_HALF)
@@ -443,6 +458,12 @@ func set_game_speed(speed: int, persist: bool = true) -> void:
 ## Prefers the shared data/ folder; falls back to test fixtures when it is
 ## missing or invalid so the client always starts.
 func _load_data() -> GameData:
+	_match = MatchMode.resolve(opts)
+	for e: String in _match["errors"]:
+		push_warning("mods/mode: %s" % e)
+	if _match["data"] != null:
+		_data_source = "mods: " + " > ".join(_match["rules"].mods)
+		return _match["data"]
 	var dir := DataLoader.default_data_dir()
 	var data := DataLoader.load_dir(dir)
 	if data.is_valid() and not data.factions.is_empty():
@@ -518,7 +539,7 @@ func _step_sim() -> void:
 					stats["killed" if ev["kind"] == Entity.Kind.UNIT else "razed"] += 1
 			"game_over":
 				_cancel_targeting()
-				var result := "draw" if ev["winner"] < 0 else ("victory" if ev["winner"] == LOCAL_PLAYER else "defeat")
+				var result: String = world.victory.result_for(LOCAL_PLAYER)
 				var s := stats.duplicate()
 				s["time"] = world.tick / World.TICK_RATE
 				hud.message_label.visible = false

@@ -31,6 +31,7 @@ const _CATEGORY_BY_DIR := {
 	"combat": "damage_table",
 	"rules": "rules",
 	"maps": "",
+	"modes": "",
 }
 
 ## Defaults for optional fields, in data units (seconds, world units).
@@ -94,6 +95,23 @@ static func load_dirs(dir_paths: Array) -> GameData:
 		files.sort()
 		for f in files:
 			_load_file(f, data)
+	_validate_refs(data)
+	return data
+
+
+## Already-parsed definitions (sim/mods.gd merges mod overlays into these):
+## [{"path": file path (its folders give the type), "data": object}, ...].
+## Same checks and order rules as load_dirs.
+static func load_entries(entries: Array) -> GameData:
+	var data := GameData.new()
+	for e: Dictionary in entries:
+		var path := str(e["path"])
+		var category := _category_from_path(path)
+		if category == "":
+			if not data.skipped.has(path):
+				data.skipped.append(path)
+			continue
+		_load_def(e["data"], category, path, data)
 	_validate_refs(data)
 	return data
 

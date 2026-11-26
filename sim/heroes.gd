@@ -103,10 +103,15 @@ func def_of(r: HeroRecord) -> GameData.HeroDef:
 	return world.data.heroes[r.type_id]
 
 
+## Highest level a hero can reach: its data, capped by the mode (World.rules).
+func level_cap(h: GameData.HeroDef) -> int:
+	return mini(h.max_level, world.rules.hero_max_level)
+
+
 ## XP needed for the next level, or -1 at max level.
 func xp_to_next(r: HeroRecord) -> int:
 	var h := def_of(r)
-	return -1 if r.level >= h.max_level else h.xp_for_level(r.level + 1)
+	return -1 if r.level >= level_cap(h) else h.xp_for_level(r.level + 1)
 
 
 ## Everything a hero's level and attributes add, in one place. Integer
@@ -415,7 +420,12 @@ func aura_level(e: Entity) -> int:
 
 # --- Training limit ---
 
+## The faction's limit, unless the mode (World.rules) bans heroes or sets one.
 func max_heroes(player: int, hero_type: String) -> int:
+	if not world.rules.heroes_allowed:
+		return 0
+	if world.rules.max_heroes > 0:
+		return world.rules.max_heroes
 	var h: GameData.HeroDef = world.data.heroes[hero_type]
 	var f: GameData.FactionDef = world.data.factions.get(h.faction)
 	return f.max_heroes if f != null else 1
@@ -472,11 +482,11 @@ func add_xp(e: Entity, amount: int) -> void:
 	if r == null or amount <= 0:
 		return
 	var h := def_of(r)
-	if r.level >= h.max_level:
+	if r.level >= level_cap(h):
 		return
 	r.xp += amount
 	world._event("hero_xp", {"id": e.id, "player": e.owner, "amount": amount, "xp": r.xp})
-	while r.level < h.max_level and r.xp >= h.xp_for_level(r.level + 1):
+	while r.level < level_cap(h) and r.xp >= h.xp_for_level(r.level + 1):
 		var old_hp := max_hp(e)
 		var old_mana := max_mana(e)
 		r.level += 1
