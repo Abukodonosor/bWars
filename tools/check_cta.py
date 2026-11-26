@@ -104,8 +104,15 @@ def check_key_handlers(errors: list[str]) -> None:
             errors.append(f"game._handle_key: '{fn}' is keyboard-only (no button calls it)")
 
 
+# Start-menu screens: never shown during a match, and keyboard navigation
+# (arrow keys, Enter) needs focusable buttons there. HUD files stay checked.
+MENU_SCREENS = {"main_menu.gd", "menu_style.gd", "side_picker.gd"}
+
+
 def check_buttons(errors: list[str]) -> None:
     for p in sorted((SCRIPTS / "ui").glob("*.gd")) + [SCRIPTS / "game.gd"]:
+        if p.name in MENU_SCREENS:
+            continue
         src = read(p)
         rel = p.relative_to(ROOT)
         if "button_down" in src:
