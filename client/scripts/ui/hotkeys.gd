@@ -27,6 +27,8 @@ const ALIASES := {"X": "S"}
 
 ## Building card: trained units, then offered mutations, in this order.
 const PRODUCTION_KEYS := ["W", "E", "R", "T", "U", "I"]
+## Evolution Tree screen: T when the card does not use T (or T on the Evolve page).
+const EVOLUTION_TREE := "T"
 ## Select the next idle worker (Shift or a quick second press: all idle).
 ## Function keys: F1-F3 heroes, F8 idle workers, F9 collision overlay
 ## (debug), F10 FPS overlay, F12 help.

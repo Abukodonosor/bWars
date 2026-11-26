@@ -38,7 +38,7 @@ const LABELS := {
 	Mode.PATROL: "Patrol: click the far point",
 	Mode.GATHER_PICK: "Gather: click a resource node",
 	Mode.BUILD_PLACE: "Place %s",
-	Mode.MUTATE_PICK: "Mutate into %s: click a highlighted building",
+	Mode.MUTATE_PICK: "%s: click a highlighted building",
 	Mode.ABILITY_TARGET: "%s: click a target",
 	Mode.HEAL_TARGET: "%s: click a friendly unit",
 	Mode.RALLY_SET: "Rally: click where new units should go",

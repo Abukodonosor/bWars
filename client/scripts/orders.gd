@@ -8,6 +8,7 @@ const Entity = preload("res://sim/entity.gd")
 const Command = preload("res://sim/command.gd")
 const GameData = preload("res://sim/game_data.gd")
 const Fixed = preload("res://sim/fixed.gd")
+const EvolutionLogic = preload("res://scripts/ui/evolution_logic.gd")
 
 
 ## Right-click, decided per unit: attack an enemy it can hit; gather from a
@@ -23,6 +24,9 @@ static func smart(world: World, player: int, ids: Array[int], target: Entity, gr
 	var tunnellers: Array[int] = []
 	var own_building := target != null and target.kind == Entity.Kind.BUILDING and target.owner == player
 	var attackers: Array[int] = []
+	# Units with an evolution step in this own building (workers and fighters
+	# alike) walk in as one group (evolution_logic.gd); the rest decide below.
+	var evolvers := EvolutionLogic.evolvers_at(world, player, ids, target) if own_building else ([] as Array[int])
 	for id in own_units(world, player, ids):
 		var u := world.get_entity(id)
 		var def: GameData.UnitDef = world.data.units[u.type_id]
@@ -34,10 +38,12 @@ static func smart(world: World, player: int, ids: Array[int], target: Entity, gr
 			out.append(Command.build_resume(world.tick, player, id, target.id, shift))
 		elif own_building and _is_linked_entrance(world, target) and not u.air:
 			tunnellers.append(id)
-		elif own_building and not target.constructing and world.data.find_mutation(u.type_id, target.type_id) != null:
-			out.append(Command.mutate(world.tick, player, id, target.id, "", shift))
+		elif evolvers.has(id):
+			pass
 		else:
 			movers.append(id)
+	if not evolvers.is_empty():
+		out.append(Command.mutate(world.tick, player, evolvers, target.id, "", shift))
 	if not gatherers.is_empty():
 		out.append(Command.gather(world.tick, player, gatherers, target.id, shift))
 	if not attackers.is_empty():
@@ -191,37 +197,24 @@ static func gather(world: World, player: int, ids: Array[int], node: Entity, shi
 	return [Command.gather(world.tick, player, gatherers, node.id, shift)]
 
 
-## Command-card mutation: every selected unit that is the mutation's source
-## walks to the nearest own building of the right type.
+## Command-card mutation: every selected unit that can take the step walks to
+## the nearest own building of the right type (the sim spreads a group over
+## free slots).
 static func mutate(world: World, player: int, ids: Array[int], mutation_id: String, shift := false) -> Array[Command]:
-	var m: GameData.MutationDef = world.data.mutations.get(mutation_id)
-	var out: Array[Command] = []
-	if m == null:
-		return out
-	for id in own_units(world, player, ids):
-		var u := world.get_entity(id)
-		if u.type_id != m.from_unit:
-			continue
-		var b := nearest_building(world, player, m.building, u.position)
-		if b != null:
-			out.append(Command.mutate(world.tick, player, id, b.id, m.id, shift))
-	return out
+	return EvolutionLogic.commands(world, player, ids, mutation_id, null, shift)
 
 
-## Mutate in a clicked building: every selected unit that is the mutation's
-## source enters `building`. [] unless it is the player's finished building
+## Mutate in a clicked building: every selected unit that can take the step
+## (its source type, or any fighter for infusions and ascensions) enters
+## `building` as one group. [] unless it is the player's finished building
 ## of the mutation's type.
 static func mutate_at(world: World, player: int, ids: Array[int], mutation_id: String, building: Entity,
-		shift := false) -> Array[Command]:
-	var m: GameData.MutationDef = world.data.mutations.get(mutation_id)
-	var out: Array[Command] = []
+		shift := false, aspect := "") -> Array[Command]:
+	var m: GameData.MutationDef = world.data.any_mutation(mutation_id)
 	if m == null or building == null or building.kind != Entity.Kind.BUILDING or building.owner != player \
 			or building.constructing or building.type_id != m.building:
-		return out
-	for id in own_units(world, player, ids):
-		if world.get_entity(id).type_id == m.from_unit:
-			out.append(Command.mutate(world.tick, player, id, building.id, m.id, shift))
-	return out
+		return []
+	return EvolutionLogic.commands(world, player, ids, mutation_id, building, shift, aspect)
 
 
 ## Mutations the selection could start, for the command card:

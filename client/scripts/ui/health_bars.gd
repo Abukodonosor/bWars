@@ -14,6 +14,9 @@ const BG := Color(0.05, 0.035, 0.02, 0.85)
 const PROGRESS := Color("e8a33a")
 const CARRY_COLORS := {"food": Color("74d64e"), "minerals": Color("5cb8ff")}
 const ResourceInfo = preload("res://scripts/resource_info.gd")
+const EvolutionLogic = preload("evolution_logic.gd")
+## "Ready to evolve" marker colour.
+const READY := Color("ffcf5a")
 
 var world: World
 var views: Node3D
@@ -31,6 +34,8 @@ var hover_color := Color.WHITE
 var hover_details := PackedStringArray()
 ## Armed mode's label (input_mode.gd), drawn by the cursor; "" in NORMAL.
 var mode_label := ""
+## Own units that could evolve right now (game.gd refreshes it): a gold marker.
+var ready_ids: Array[int] = []
 
 
 func _ready() -> void:
@@ -69,7 +74,10 @@ func _draw() -> void:
 		var show := show_all or selected.has(e.id) or e.hp < max_hp or not mutations.is_empty() \
 			or e.constructing or not e.production.is_empty()
 		var carrying := e.carry_amount > 0
-		if not show and not carrying:
+		# Evolved units (any owner: scouting) carry their element's chip.
+		var scout: Dictionary = EvolutionLogic.scout_aspect(world, e.id) if e.evolution != null else {}
+		var ready := ready_ids.has(e.id)
+		if not show and not carrying and scout.is_empty() and not ready:
 			continue
 		var anchor: Variant = views.bar_anchor(e.id)
 		if anchor == null or camera.is_position_behind(anchor):
@@ -77,9 +85,16 @@ func _draw() -> void:
 		var p := camera.unproject_position(anchor)
 		if carrying:
 			draw_circle(p + Vector2(0, -9 if show else 0), 4.0, CARRY_COLORS.get(e.carry_resource, Color.WHITE))
+		var w := BUILDING_WIDTH if e.kind == Entity.Kind.BUILDING else UNIT_WIDTH
+		if not scout.is_empty():
+			var c := p + Vector2(-w / 2.0 - 7.0, HEIGHT / 2.0)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -5), c + Vector2(5, 0), c + Vector2(0, 5), c + Vector2(-5, 0)]),
+				scout["color"])
+		if ready:
+			var t := p + Vector2(0, -12)
+			draw_colored_polygon(PackedVector2Array([t + Vector2(0, -6), t + Vector2(5, 2), t + Vector2(-5, 2)]), READY)
 		if not show:
 			continue
-		var w := BUILDING_WIDTH if e.kind == Entity.Kind.BUILDING else UNIT_WIDTH
 		_bar(p, w, float(e.hp) / max_hp, _hp_color(float(e.hp) / max_hp))
 		var progress := -1.0
 		if e.constructing:
