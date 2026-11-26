@@ -51,6 +51,16 @@ TYPE_DIRS = {
 }
 # Files directly in the data root -> data type.
 ROOT_FILES = {"glossary.json": "glossary"}
+# data/evolution/<stem>.json -> data type: one folder, one file per kind (docs/EVOLUTION_TREES.md).
+EVOLUTION_DIR = "evolution"
+EVOLUTION_FILES = {
+    "traits": "trait",
+    "aspects": "aspect",
+    "combos": "combo",
+    "set_bonuses": "set_bonus",
+    "super_forms": "super_form",
+    "element_matrix": "element_matrix",
+}
 # Directories we know about but do not validate yet (no schema in v0).
 UNVALIDATED_DIRS = {"maps"}
 # Plural key used by species overlays (add/remove/override) -> data type.
@@ -350,6 +360,10 @@ def _data_type_for(rel: Path) -> str | None:
     if len(rel.parts) == 1 and rel.name in ROOT_FILES:
         return ROOT_FILES[rel.name]
     for part in reversed(rel.parts[:-1]):
+        if part == EVOLUTION_DIR:
+            if rel.stem in EVOLUTION_FILES:
+                return EVOLUTION_FILES[rel.stem]
+            raise LookupError
         if part in TYPE_DIRS:
             return TYPE_DIRS[part]
         if part in UNVALIDATED_DIRS:
@@ -403,7 +417,9 @@ class CrossRefChecker:
         self.report = report
         # Index every entity with a usable id, even schema-invalid ones, so one bad file
         # does not cascade into "unknown id" errors everywhere that references it.
-        self.index: dict[str, dict[str, Entity]] = {t: {} for t in [*TYPE_DIRS.values(), *ROOT_FILES.values()]}
+        self.index: dict[str, dict[str, Entity]] = {
+            t: {} for t in [*TYPE_DIRS.values(), *ROOT_FILES.values(), *EVOLUTION_FILES.values()]
+        }
         for ent in entities:
             if not isinstance(ent.id, str):
                 continue
@@ -474,6 +490,7 @@ class CrossRefChecker:
                 getattr(self, f"check_{ent.data_type}")(ent)
                 if ent.data_type in DESCRIBED_TYPES:
                     self.described(ent)
+        self.check_evolution_trees()
         rules = self.index["rules"]
         if len(rules) > 1:
             for ent in list(rules.values())[1:]:
@@ -799,6 +816,88 @@ class CrossRefChecker:
                     patch, patch_schema, self.schemas, base, f"$.{where}", partial=True
                 ):
                     self.error(ent, err)
+
+
+    # --- evolution (data/evolution, docs/EVOLUTION_TREES.md) ---------------------------
+
+    def check_trait(self, ent: Entity) -> None:
+        bld = self.ref(ent, "building", "building", ent.obj["building"])
+        if bld and bld.obj.get("role") not in ("mutation", "upgrade"):
+            self.error(ent, f"building: {ent.obj['building']!r} is not a mutation or upgrade building")
+        self.refs(ent, "abilities", "ability")
+
+    def check_aspect(self, ent: Entity) -> None:
+        self.refs(ent, "buildings", "building")
+        self.refs(ent, "abilities", "ability")
+
+    def check_combo(self, ent: Entity) -> None:
+        self.refs(ent, "aspects", "aspect")
+        self.refs(ent, "abilities", "ability")
+        pair = sorted(ent.obj["aspects"])
+        for other in self.index["combo"].values():
+            if other is not ent and other.valid and sorted(other.obj["aspects"]) == pair and other.id < ent.id:
+                self.error(ent, f"aspects: {pair} already make combo {other.id!r}")
+        for key in ("takes", "deals"):
+            for aid in ent.obj.get(key, {}):
+                self.ref(ent, key, "aspect", aid)
+
+    def check_set_bonus(self, ent: Entity) -> None:
+        self.ref(ent, "faction", "faction", ent.obj["faction"])
+        self.refs(ent, "species", "species")
+        self.refs(ent, "abilities", "ability")
+
+    def check_super_form(self, ent: Entity) -> None:
+        obj = ent.obj
+        self.ref(ent, "faction", "faction", obj["faction"])
+        self.refs(ent, "species", "species")
+        self.ref(ent, "building", "building", obj["building"])
+        for aid in obj.get("requires", {}).get("aspects", []):
+            self.ref(ent, "requires.aspects", "aspect", aid)
+        for i, unit_id in enumerate([obj["unit"]] + [v["unit"] for v in obj.get("variants", [])]):
+            unit = self.ref(ent, "unit" if i == 0 else f"variants[{i - 1}].unit", "unit", unit_id)
+            if unit and "super" not in unit.obj.get("tags", []):
+                self.error(ent, f"unit {unit_id!r} needs the 'super' tag")
+            if unit and unit.obj.get("faction") != obj["faction"]:
+                self.error(ent, f"unit {unit_id!r} is not of faction {obj['faction']!r}")
+        for i, v in enumerate(obj.get("variants", [])):
+            if "aspect" in v:
+                self.ref(ent, f"variants[{i}].aspect", "aspect", v["aspect"])
+            for bid in v.get("last_building", []):
+                self.ref(ent, f"variants[{i}].last_building", "building", bid)
+
+    def check_element_matrix(self, ent: Entity) -> None:
+        deals = ent.obj["deals"]
+        elements = sorted(deals)
+        for att in elements:
+            self.ref(ent, "deals", "aspect", att)
+            if sorted(deals[att]) != elements:
+                self.error(ent, f"deals.{att}: needs one entry per element {elements} (a square table)")
+        for i, hook in enumerate(ent.obj.get("hooks", [])):
+            for key in ("attacker", "target"):
+                if hook[key] not in deals:
+                    self.error(ent, f"hooks[{i}].{key}: {hook[key]!r} is not an element of the matrix")
+            for key in ("cleanse", "lock"):
+                for aid in hook.get(key, []):
+                    self.ref(ent, f"hooks[{i}].{key}", "aspect", aid)
+            if "apply_ability" in hook:
+                self.ref(ent, f"hooks[{i}].apply_ability", "ability", hook["apply_ability"])
+        if len(self.index["element_matrix"]) > 1:
+            self.error(ent, "only one element matrix is allowed")
+
+    def check_evolution_trees(self) -> None:
+        """Tree rules per faction and species (tools/evolution_tree.py): no cycles, every
+        unit reachable from a worker, no orphans, depth limit, every mutation building
+        grants a trait, the super form reachable."""
+        import evolution_tree
+
+        data = evolution_tree.Data.from_index(self.index)
+        problems: list[str] = []
+        for tree in evolution_tree.faction_trees(data):
+            for p in tree.problems():
+                if p not in problems:
+                    problems.append(p)
+        for p in problems:
+            self.report.errors.append(f"evolution tree: {p}")
 
 
 def plain_text_problems(text: str) -> list[str]:

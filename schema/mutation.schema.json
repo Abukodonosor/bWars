@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "mutation.schema.json",
   "title": "Mutation",
-  "description": "Rule: from_unit entering building, paying cost over time seconds, becomes to_unit. requires lists building ids (e.g. upgrades) that unlock this tier.",
+  "description": "Rule: from_unit (a worker, or any fighter for chains) entering building, paying cost over time seconds, becomes to_unit. requires lists building ids (e.g. upgrades) that unlock this tier; requires_research, requires_hero_level and time_of_day gate it further. The unit also gains the building's evolution traits and aspect (data/evolution) plus any listed traits.",
   "type": "object",
   "required": ["id", "from_unit", "building", "to_unit", "cost", "time", "description", "tooltip"],
   "additionalProperties": false,
@@ -20,6 +20,26 @@
       "description": "Seconds.",
       "$ref": "common.schema.json#/$defs/positive_number"
     },
-    "requires": { "$ref": "common.schema.json#/$defs/id_list" }
+    "requires": { "$ref": "common.schema.json#/$defs/id_list" },
+    "requires_research": { "$ref": "common.schema.json#/$defs/id_list" },
+    "requires_hero_level": {
+      "description": "Highest level among the player's heroes must reach this.",
+      "type": "integer", "minimum": 0, "maximum": 10
+    },
+    "time_of_day": { "description": "Only accepted by day or by night.", "enum": ["day", "night"] },
+    "keep_hp_pct": {
+      "description": "The new unit keeps the old one's HP ratio (default true; false = full HP).",
+      "type": "boolean"
+    },
+    "traits": { "$ref": "common.schema.json#/$defs/id_list" },
+    "experience": { "$ref": "common.schema.json#/$defs/experience" },
+    "consume_pct": {
+      "description": "Percent of the unit's experience this step uses up (default 100); the rest carries over.",
+      "type": "integer", "minimum": 0, "maximum": 100
+    },
+    "rank": {
+      "description": "Rung on a same-building ladder (Soldier -> Veteran -> Elite in one building), for display.",
+      "type": "integer", "minimum": 1, "maximum": 5
+    }
   }
 }

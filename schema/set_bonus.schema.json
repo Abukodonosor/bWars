@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "set_bonus.schema.json",
+  "title": "Evolution set bonus",
+  "description": "Reached by a unit that has visited distinct_buildings different mutation buildings. Bonuses are cumulative.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "description",
+    "icon",
+    "faction",
+    "distinct_buildings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "icon": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "faction": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "species": {
+      "$ref": "common.schema.json#/$defs/id_list"
+    },
+    "distinct_buildings": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "form": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "stats": {
+      "description": "Flat stats added per rank (traits) or point (aspects): hp, armor, damage, attack_speed_pct (percent), speed (world units/s, may be negative), hp_regen (HP/s), scale_pct (model size, visual only).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hp": {
+          "type": "number"
+        },
+        "armor": {
+          "type": "number"
+        },
+        "damage": {
+          "type": "number"
+        },
+        "attack_speed_pct": {
+          "type": "number"
+        },
+        "speed": {
+          "type": "number"
+        },
+        "hp_regen": {
+          "type": "number"
+        },
+        "scale_pct": {
+          "type": "number"
+        }
+      }
+    },
+    "abilities": {
+      "$ref": "common.schema.json#/$defs/id_list"
+    }
+  }
+}

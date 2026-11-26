@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "combo.schema.json",
+  "title": "Element combo (hybrid)",
+  "description": "Two aspects as dominant + secondary: a hybrid name (Steam, Lava...), small stats and softened element matchups.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "description",
+    "icon",
+    "aspects"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "icon": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "vfx": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "aspects": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true
+    },
+    "stats": {
+      "description": "Flat stats added per rank (traits) or point (aspects): hp, armor, damage, attack_speed_pct (percent), speed (world units/s, may be negative), hp_regen (HP/s), scale_pct (model size, visual only).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hp": {
+          "type": "number"
+        },
+        "armor": {
+          "type": "number"
+        },
+        "damage": {
+          "type": "number"
+        },
+        "attack_speed_pct": {
+          "type": "number"
+        },
+        "speed": {
+          "type": "number"
+        },
+        "hp_regen": {
+          "type": "number"
+        },
+        "scale_pct": {
+          "type": "number"
+        }
+      }
+    },
+    "abilities": {
+      "$ref": "common.schema.json#/$defs/id_list"
+    },
+    "takes": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/percent"
+      },
+      "description": "Attacker element -> percent this hybrid takes (overrides the matrix)."
+    },
+    "deals": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/percent"
+      },
+      "description": "Target element -> percent this hybrid deals (overrides the matrix)."
+    }
+  }
+}

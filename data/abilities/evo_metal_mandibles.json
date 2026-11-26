@@ -1,0 +1,22 @@
+{
+  "id": "evo_metal_mandibles",
+  "name": "Steel Mandibles",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "target_filter": [
+    "enemy",
+    "armored"
+  ],
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 8,
+      "affects": "enemy"
+    }
+  ],
+  "description": "Metal aspect: mandibles hardened to steel bite through heavy shells.",
+  "tooltip": "Passive. Hits on armored enemies deal {damage} extra damage. Good against Majors, beetles and Tarantulas; no bonus against light or medium units.",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1
+}

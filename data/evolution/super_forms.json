@@ -1,0 +1,70 @@
+[
+  {
+    "id": "super_ants",
+    "name": "Elemental Apex",
+    "faction": "ants",
+    "building": "ant_upgrade_spire",
+    "cost": {
+      "food": 300,
+      "minerals": 300
+    },
+    "time": 40,
+    "cap": 1,
+    "unit": "ant_super_beetle",
+    "icon": "super_ants",
+    "description": "A Colony fighter that has been through every mutation building and holds all four elements ascends at the Evolution Spire into the Super Beetle.",
+    "requires": {
+      "all_buildings": true,
+      "aspects": [
+        "fire",
+        "water",
+        "earth",
+        "metal"
+      ]
+    },
+    "variants": [
+      {
+        "unit": "ant_super_magma_beetle",
+        "aspect": "fire"
+      }
+    ],
+    "experience": {
+      "kills": 3,
+      "battles": 2
+    }
+  },
+  {
+    "id": "super_spiders",
+    "name": "Elemental Apex",
+    "faction": "spiders",
+    "building": "spider_upgrade_spire",
+    "cost": {
+      "food": 300,
+      "minerals": 300
+    },
+    "time": 40,
+    "cap": 1,
+    "unit": "spider_super_tarantula",
+    "icon": "super_spiders",
+    "description": "A Silk Court fighter that has been through every mutation building and holds all four elements ascends at the Evolution Spire into the Super Tarantula.",
+    "requires": {
+      "all_buildings": true,
+      "aspects": [
+        "fire",
+        "water",
+        "earth",
+        "metal"
+      ]
+    },
+    "variants": [
+      {
+        "unit": "spider_super_tide_widow",
+        "aspect": "water"
+      }
+    ],
+    "experience": {
+      "kills": 3,
+      "battles": 2
+    }
+  }
+]

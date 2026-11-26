@@ -22,6 +22,8 @@ const MicroOrders = preload("micro_orders.gd")
 const Combat = preload("combat.gd")
 const Projectile = preload("projectile.gd")
 const Construction = preload("construction.gd")
+const Evolution = preload("evolution.gd")
+const MutationRules = preload("mutation_rules.gd")
 const DayNight = preload("day_night.gd")
 const Loot = preload("loot.gd")
 const Vision = preload("vision.gd")
@@ -148,6 +150,15 @@ var reveal_map: bool:
 		return vision.reveal_map
 	set(v):
 		vision.reveal_map = v
+## Evolution records, traits, aspects, elements (sim/evolution.gd).
+var evolution: Evolution
+## Mutation orders, slots, queues, cancel (sim/mutation_rules.gd).
+var mutation_rules: MutationRules
+## Species per player ("" = base faction): picks species-only content for
+## evolution (set bonuses, the super form, the buildings a unit must visit).
+var species: Array[String] = []
+## Research ids each player has completed (mutation requires_research).
+var research: Array[Array] = []
 
 ## Ascending by id; ids are never reused, so append keeps it sorted.
 var _entities: Array[Entity] = []
@@ -261,6 +272,8 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
 	heroes = Heroes.new(self)
 	combat = Combat.new(self)
 	construction = Construction.new(self)
+	evolution = Evolution.new(self)
+	mutation_rules = MutationRules.new(self)
 	day_night = DayNight.new(self)
 	day_night.configure(data.day_night)
 	loot = Loot.new(self)
@@ -268,6 +281,8 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
 	victory = WinConditions.new(self)
 	waves = Waves.new(self)
 	for i in player_count:
+		species.append("")
+		research.append([])
 		var res := {}
 		for r in RESOURCES:
 			res[r] = 0
@@ -294,6 +309,9 @@ func spawn_unit(type_id: String, owner: int, pos: Vector2i) -> Entity:
 	e.pushable = def.can_be_pushed
 	e.blocks_pathing = def.blocks_pathing
 	e.sleeping = day_night.should_sleep(e)
+	if owner >= 0:
+		e.evo_xp = Entity.EvoExperience.new()
+		e.evo_xp.alive_since = tick
 	abilities.on_spawn(e)
 	return e
 
@@ -472,7 +490,7 @@ func supply_used(player: int) -> int:
 			continue
 		if e.kind == Entity.Kind.UNIT:
 			if e.mutating:
-				total += data.units[data.mutations[e.mutation_id].to_unit].supply
+				total += data.units[e.mutation_to].supply
 			else:
 				total += data.units[e.type_id].supply
 		elif e.kind == Entity.Kind.BUILDING:
@@ -500,10 +518,58 @@ func mutations_in(building_id: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for e in _entities:
 		if e.alive and e.mutating and e.target_id == building_id:
-			var m: GameData.MutationDef = data.mutations[e.mutation_id]
-			out.append({"unit_id": e.id, "mutation_id": m.id, "to_unit": m.to_unit,
+			var m: GameData.MutationDef = data.any_mutation(e.mutation_id)
+			out.append({"unit_id": e.id, "mutation_id": m.id, "to_unit": e.mutation_to,
 				"elapsed": m.ticks - e.timer, "total": m.ticks})
 	return out
+
+
+## Units queued at a building's door for a free mutation slot, first first.
+func mutation_queue(building_id: int) -> Array[int]:
+	var b := get_entity(building_id)
+	return b.mutation_waiting.duplicate() if b != null else ([] as Array[int])
+
+
+## A mutating unit's progress 0..1 (for its bar), or -1 when not inside.
+func mutation_progress(unit_id: int) -> float:
+	var u := get_entity(unit_id)
+	if u == null or not u.mutating:
+		return -1.0
+	var m: GameData.MutationDef = data.any_mutation(u.mutation_id)
+	return float(m.ticks - u.timer) / float(maxi(1, m.ticks))
+
+
+func species_of(player: int) -> String:
+	return species[player] if player >= 0 and player < species.size() else ""
+
+
+func set_species(player: int, species_id: String) -> void:
+	if player >= 0 and player < species.size():
+		species[player] = species_id
+
+
+func research_of(player: int) -> Array:
+	return research[player] if player >= 0 and player < research.size() else []
+
+
+## Marks a research done (a research system calls this; tests too).
+func complete_research(player: int, research_id: String) -> void:
+	if player >= 0 and player < research.size() and not research[player].has(research_id):
+		research[player].append(research_id)
+		research[player].sort()
+
+
+## "night" in the clock's full-dark phase, else "day" (dusk and dawn count
+## as day): what a mutation's time_of_day compares against.
+func time_of_day() -> String:
+	return "night" if day_night.is_night() else "day"
+
+
+## Data tags plus tags granted by evolution traits (Tunnel Network: burrow).
+func unit_has_tag(e: Entity, tag: String) -> bool:
+	if (data.units[e.type_id] as GameData.UnitDef).has_tag(tag):
+		return true
+	return e.evolution != null and evolution.bonus_of(e).tags.has(tag)
 
 
 ## Why `type_id` cannot be placed at `pos`, or "" if it can. Units do not
@@ -589,6 +655,7 @@ func step() -> void:
 			construction.update_site(e)
 	abilities.tick()
 	loot.tick()
+	evolution.count(events)
 	_resolve_collisions()
 	_update_unit_nav_blocks()
 	_remove_dead()
@@ -615,6 +682,11 @@ func state_hash() -> int:
 			h.add_int(p[k])
 	for e in _entities:
 		e.hash_into(h)
+	for i in species.size():
+		h.add_str(species[i])
+		h.add_int(research[i].size())
+		for r: String in research[i]:
+			h.add_str(r)
 	abilities.hash_into(h)
 	heroes.hash_into(h)
 	combat.hash_into(h)
@@ -782,6 +854,10 @@ func _apply(cmd: Command) -> void:
 			_apply_burrow(cmd)
 		Command.Type.LINK_TUNNEL:
 			_apply_link(cmd)
+		Command.Type.MUTATE:
+			mutation_rules.apply_command(cmd)
+		Command.Type.CANCEL_MUTATE:
+			mutation_rules.apply_cancel(cmd)
 		Command.Type.CANCEL_BUILD:
 			var reason := construction.cancel(cmd.player, get_entity(cmd.target_id))
 			if not reason.is_empty():
@@ -818,17 +894,20 @@ func _apply(cmd: Command) -> void:
 			if cmd.type == Command.Type.MOVE or cmd.type == Command.Type.ATTACK_MOVE:
 				_plan_formation(cmd, orders)
 			for pair: Array in orders:
-				var u: Entity = pair[0]
-				var q: Entity.QueuedOrder = pair[1]
-				var busy := u.order != Entity.Order.IDLE or not u.queue.is_empty()
-				if cmd.queued and busy:
-					if u.queue.size() >= Entity.MAX_QUEUE:
-						_reject(cmd, "order queue full")
-					else:
-						u.queue.append(q)
-				else:
-					u.queue.clear()
-					_start_order(u, q)
+				_give_order(cmd, pair[0], pair[1])
+
+
+## Shift appends to a busy unit's queue; otherwise the order replaces it.
+func _give_order(cmd: Command, u: Entity, q: Entity.QueuedOrder) -> void:
+	var busy := u.order != Entity.Order.IDLE or not u.queue.is_empty()
+	if cmd.queued and busy:
+		if u.queue.size() >= Entity.MAX_QUEUE:
+			_reject(cmd, "order queue full")
+		else:
+			u.queue.append(q)
+	else:
+		u.queue.clear()
+		_start_order(u, q)
 
 
 ## Units in the command that the issuing player may control right now.
@@ -870,18 +949,6 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 		Command.Type.GATHER:
 			q.order = Entity.Order.GATHER
 			reason = _gather_error(u, get_entity(cmd.target_id))
-		Command.Type.MUTATE:
-			q.order = Entity.Order.MUTATE
-			var building := get_entity(cmd.target_id)
-			var m := _resolve_mutation(u, building, cmd.mutation_id)
-			if building == null or building.kind != Entity.Kind.BUILDING or building.owner != cmd.player:
-				reason = "target is not your building"
-			elif building.constructing:
-				reason = "building is not finished"
-			elif m == null:
-				reason = "no mutation for %s in %s" % [u.type_id, building.type_id]
-			else:
-				q.mutation_id = m.id
 		Command.Type.HOLD:
 			q.order = Entity.Order.HOLD
 		Command.Type.ATTACK:
@@ -948,11 +1015,14 @@ func _start_order(u: Entity, q: Entity.QueuedOrder) -> bool:
 			u.gather_phase = Entity.GatherPhase.TO_DROPOFF if u.carry_amount > 0 else Entity.GatherPhase.TO_NODE
 		Entity.Order.MUTATE:
 			var b := get_entity(q.target_id)
-			if b == null or b.constructing:
+			var m := data.any_mutation(q.mutation_id)
+			if b == null or b.constructing or m == null:
 				return false
 			u.order = Entity.Order.MUTATE
 			u.target_id = b.id
 			u.mutation_id = q.mutation_id
+			u.mutation_aspect = q.mutation_aspect
+			u.mutation_to = mutation_rules.result_type(u, m)
 		Entity.Order.ATTACK:
 			var t := get_entity(q.target_id)
 			if not can_attack(u, t) or not vision.can_see(u.owner, t):
@@ -984,19 +1054,6 @@ func _gather_error(u: Entity, node: Entity) -> String:
 	if rules.gather_amount(1) <= 0:
 		return "gathering is off in this mode"
 	return ""
-
-
-func _resolve_mutation(u: Entity, building: Entity, mutation_id: String) -> GameData.MutationDef:
-	if building == null:
-		return null
-	var m: GameData.MutationDef
-	if mutation_id.is_empty():
-		m = data.find_mutation(u.type_id, building.type_id)
-	else:
-		m = data.mutations.get(mutation_id)
-	if m == null or m.from_unit != u.type_id or m.building != building.type_id:
-		return null
-	return m
 
 
 func _can_build(u: Entity, building_type: String) -> bool:
@@ -1049,6 +1106,8 @@ func _clear_order(u: Entity) -> void:
 		construction.release(u, "reassigned")
 	if u.order == Entity.Order.CAST:
 		abilities.on_cast_cleared(u)
+	if u.order == Entity.Order.MUTATE:
+		mutation_rules.on_order_cleared(u)
 	u.patrol.clear()
 	combat.cancel_windup(u)
 	u.order = Entity.Order.IDLE
@@ -2402,50 +2461,9 @@ func _nearest_dropoff(u: Entity) -> Entity:
 	return best
 
 
-## Worker walks to the building, pays on entry, waits `ticks` inside, then is
-## replaced by the target unit. Paying on entry (not on order) means the
-## player can still cancel the walk for free. Supply is checked on entry for
-## the difference between the two units.
+## Walk in, wait for a slot, pay, evolve: rules in mutation_rules.gd.
 func _update_mutate(u: Entity) -> void:
-	var building := get_entity(u.target_id)
-	var m: GameData.MutationDef = data.mutations[u.mutation_id]
-	if building == null:
-		# Building gone: a worker inside dies with it, one outside just stops.
-		if u.mutating:
-			u.alive = false
-			_event("mutation_lost", {"id": u.id, "mutation": m.id})
-		else:
-			_clear_order(u)
-		return
-
-	if not u.mutating:
-		if not _approach(u, building):
-			return
-		if not _can_afford(u.owner, m.cost):
-			_reject_unit(u, "not enough resources")
-			_clear_order(u)
-			return
-		var extra: int = data.units[m.to_unit].supply - data.units[m.from_unit].supply
-		if not has_supply_for(u.owner, extra):
-			_reject_unit(u, "not enough supply")
-			_clear_order(u)
-			return
-		_pay(u.owner, m.cost)
-		u.queue.clear()
-		u.mutating = true
-		u.hidden = true
-		u.position = building.position
-		u.timer = m.ticks
-		_event("mutation_started", {"id": u.id, "mutation": m.id})
-		return
-
-	u.timer -= 1
-	if u.timer > 0:
-		return
-	var to_def: GameData.UnitDef = data.units[m.to_unit]
-	var out := spawn_unit(m.to_unit, u.owner, _exit_point(building, to_def.radius, to_def.air))
-	u.alive = false
-	_event("mutated", {"from_id": u.id, "to_id": out.id, "mutation": m.id})
+	mutation_rules.update(u)
 
 
 ## Walk to the site, lay the foundation or join it, then build in a slot.
@@ -2595,7 +2613,7 @@ func _ever_had_building(p: int) -> bool:
 func _apply_burrow(cmd: Command) -> void:
 	var down := cmd.target_id == 1
 	for u in _commandable_units(cmd):
-		if u.air or not (data.units[u.type_id] as GameData.UnitDef).has_tag(GameData.TAG_BURROW):
+		if u.air or not unit_has_tag(u, GameData.TAG_BURROW):
 			_reject(cmd, "this unit cannot burrow")
 			continue
 		if u.burrowed == down:

@@ -146,8 +146,13 @@ func stats(e: Entity) -> HeroStats:
 	var ud: GameData.UnitDef = world.data.units[e.type_id]
 	st.max_hp = ud.hp
 	st.max_mana = ud.mana
+	# Evolution traits, aspects and set bonuses (sim/evolution.gd) add on
+	# top for heroes and line units alike.
+	var eb = world.evolution.bonus_of(e)
 	var r := record_of(e)
 	if r == null:
+		if eb != null:
+			_add_evolution(st, eb.stats)
 		return st
 	var h := def_of(r)
 	# The UnitDef already holds level 1 (loader); add only what came since,
@@ -168,7 +173,18 @@ func stats(e: Entity) -> HeroStats:
 	st.hp_regen_milli = now["hp_regen_milli"] / Fixed.TICK_RATE
 	st.mana_regen_milli = now["mana_regen_milli"] / Fixed.TICK_RATE
 	st.speed_bonus = h.speed_per_level * (r.level - 1)
+	if eb != null:
+		_add_evolution(st, eb.stats)
 	return st
+
+
+static func _add_evolution(st: HeroStats, b: GameData.StatBlock) -> void:
+	st.max_hp += b.hp
+	st.damage_bonus += b.damage
+	st.armor_bonus += b.armor
+	st.attack_speed_pct += b.attack_speed_pct
+	st.hp_regen_milli += b.hp_regen_milli
+	st.speed_bonus += b.speed
 
 
 # --- Hybrid forms ---
