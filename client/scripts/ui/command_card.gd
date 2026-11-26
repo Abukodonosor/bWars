@@ -20,6 +20,7 @@ const Hotkeys = preload("hotkeys.gd")
 const UnitInfo = preload("unit_info.gd")
 const EvolutionLogic = preload("evolution_logic.gd")
 const FusionLogic = preload("fusion_logic.gd")
+const BuildMenu = preload("build_menu.gd")
 
 ## action: move | stop | hold | attack | patrol | gather | mutate(arg=mutation id) |
 ## build(arg=building type) | train(arg=unit type) | burrow | unburrow |
@@ -40,6 +41,8 @@ var selected: Array[int] = []
 var active: Array[int] = []
 
 var _page := "main"
+## Build page role tab (build_menu.gd): 0 Basic, 1 Advanced.
+var _build_tab := 0
 ## Action of the button whose mode is armed (input_mode.gd): drawn lit.
 var active_action := ""
 var _buttons: Array[CommandButton] = []
@@ -173,27 +176,7 @@ func _fill_unit_page(units: Array[int]) -> void:
 
 
 func _fill_build_page() -> void:
-	var used: Array = ["Esc"]
-	var i := 0
-	for b in _buildable():
-		if i >= SLOTS - 1:
-			break
-		var key := Hotkeys.pick(Hotkeys.BUILD, b.id, b.name, used)
-		used.append(key)
-		var missing := world.missing_requirements(local_player, b.id)
-		var why := ""
-		if not missing.is_empty():
-			why = "Requires %s" % ", ".join(missing.map(func(m: String) -> String: return world.data.buildings[m].name))
-		elif not _affordable(b.cost):
-			why = shortfall_text(b.cost)
-		var lines: Array = [UnitInfo.description(b), _role_text(b)]
-		if b.workers_required > 1:
-			lines.append("Needs %d workers to build (up to %d speed it up)." % [b.workers_required, b.workers_max])
-		_slot(i, CommandButton.Icon.STRUCTURE, _short(b.name), "build", b.id, key,
-			{"title": b.name, "cost": b.cost, "time": UnitInfo.secs(b.build_ticks), "lines": lines, "why": why},
-			why.is_empty(), _initials(b.name), why, b.cost)
-		i += 1
-	_back()
+	BuildMenu.fill(self, _build_tab)
 
 
 func _fill_mutate_page() -> void:
@@ -396,6 +379,10 @@ func _on_slot_pressed(b: CommandButton) -> void:
 			refresh()
 		"build_page":
 			_page = "build"
+			_build_tab = 0
+			refresh()
+		"build_tab":
+			_build_tab = int(b.arg)
 			refresh()
 		"back":
 			show_main_page()
