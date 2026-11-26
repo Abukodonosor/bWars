@@ -314,7 +314,10 @@ func _build_bonus(rec: EvoRecord, type_id: String, owner: int) -> Bonus:
 		if a == null:
 			continue
 		b.stats.add(a.stats, rec.aspects[aid])
-		_add_all(b.abilities, a.abilities)
+		# Only the dominant element's abilities: a hybrid trades a second
+		# toolkit for softer matchups (combo "takes"), not both at once.
+		if aid == rec.dominant():
+			_add_all(b.abilities, a.abilities)
 		for k: String in a.resist:
 			b.resist[k] = int(b.resist.get(k, 100)) * int(a.resist[k]) / 100
 	b.element = rec.dominant()

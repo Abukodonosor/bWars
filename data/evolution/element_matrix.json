@@ -7,7 +7,7 @@
       "fire": 100,
       "water": 70,
       "earth": 100,
-      "metal": 125
+      "metal": 145
     },
     "water": {
       "fire": 140,
@@ -17,14 +17,14 @@
     },
     "earth": {
       "fire": 100,
-      "water": 125,
+      "water": 120,
       "earth": 100,
-      "metal": 80
+      "metal": 90
     },
     "metal": {
       "fire": 80,
       "water": 100,
-      "earth": 125,
+      "earth": 110,
       "metal": 100
     }
   },
@@ -49,15 +49,14 @@
       "target": "metal",
       "apply_ability": "evo_melt",
       "vfx": "vfx_melt",
-      "description": "Fire melts Metal plating: -2 armor for 3 s."
+      "description": "Fire melts Metal plating: -3 armor for 3 s."
     },
     {
       "id": "shatter",
       "attacker": "metal",
       "target": "earth",
-      "apply_ability": "evo_shatter",
       "vfx": "vfx_shatter",
-      "description": "Metal shatters Earth's rock shell: -1 armor for 3 s."
+      "description": "Metal cuts into Earth's rock shell (cracking VFX; the +25% is in the table)."
     },
     {
       "id": "dam",

@@ -13,9 +13,6 @@
     "takes": {
       "fire": 100,
       "water": 100
-    },
-    "stats": {
-      "attack_speed_pct": 5
     }
   },
   {
@@ -32,9 +29,6 @@
     "takes": {
       "water": 100,
       "metal": 100
-    },
-    "stats": {
-      "hp": 20
     }
   },
   {
@@ -51,9 +45,6 @@
     "takes": {
       "earth": 100,
       "metal": 100
-    },
-    "stats": {
-      "hp_regen": 0.5
     }
   },
   {
@@ -70,9 +61,6 @@
     "takes": {
       "fire": 100,
       "water": 100
-    },
-    "stats": {
-      "damage": 2
     }
   },
   {
@@ -89,9 +77,6 @@
     "takes": {
       "fire": 100,
       "earth": 100
-    },
-    "stats": {
-      "armor": 1
     }
   },
   {
@@ -108,10 +93,6 @@
     "takes": {
       "fire": 100,
       "metal": 100
-    },
-    "stats": {
-      "hp": 40,
-      "scale_pct": 10
     }
   }
 ]

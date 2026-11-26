@@ -162,33 +162,33 @@ Percent of a basic attack's damage, attacker element (row) against target elemen
 
 | attacker \ target | Fire | Water | Earth | Metal |
 |---|---|---|---|---|
-| Fire | 100 | 70 | 100 | 125 |
+| Fire | 100 | 70 | 100 | 145 |
 | Water | 140 | 100 | 80 | 100 |
-| Earth | 100 | 125 | 100 | 80 |
-| Metal | 80 | 100 | 125 | 100 |
+| Earth | 100 | 120 | 100 | 90 |
+| Metal | 80 | 100 | 110 | 100 |
 
 Element hooks:
 
 - `steam_burst` (Water hits Fire): Water extinguishes Fire: the target's burns are put out at once and its fire abilities are locked for 3 s. VFX `vfx_steam_burst`.
-- `melt` (Fire hits Metal): Fire melts Metal plating: -2 armor for 3 s. VFX `vfx_melt`.
-- `shatter` (Metal hits Earth): Metal shatters Earth's rock shell: -1 armor for 3 s. VFX `vfx_shatter`.
+- `melt` (Fire hits Metal): Fire melts Metal plating: -3 armor for 3 s. VFX `vfx_melt`.
+- `shatter` (Metal hits Earth): Metal cuts into Earth's rock shell (cracking VFX; the +25% is in the table). VFX `vfx_shatter`.
 - `dam` (Earth hits Water): Earth dams Water: -20% speed for 2 s. VFX `vfx_dam`.
 
 | aspect | colour | icon | material | vfx | stats per point | abilities | resists |
 |---|---|---|---|---|---|---|---|
-| Fire `fire` | `#ff5a1f` | `element_fire` | `mat_fire_embers` | `vfx_fire_embers` | attack_speed_pct +8, damage +2 | evo_fire_burn | - |
-| Water `water` | `#1f6fff` | `element_water` | `mat_water_droplets` | `vfx_water_droplets` | hp +20, hp_regen +0.5 | evo_water_chill, evo_water_mist | - |
-| Earth `earth` | `#c8962c` | `element_earth` | `mat_earth_rock` | `vfx_earth_dust` | hp +50, scale_pct +10 | evo_earth_tremor | dot 60% |
-| Metal `metal` | `#9aa4ae` | `element_metal` | `mat_metal_steel` | `vfx_metal_glint` | armor +2, speed -0.15 | evo_metal_mandibles | bite 85%, pierce 80% |
+| Fire `fire` | `#ff5a1f` | `element_fire` | `mat_fire_embers` | `vfx_fire_embers` | attack_speed_pct +12 | evo_fire_burn | - |
+| Water `water` | `#1f6fff` | `element_water` | `mat_water_droplets` | `vfx_water_droplets` | hp +35 | evo_water_chill, evo_water_mist | - |
+| Earth `earth` | `#c8962c` | `element_earth` | `mat_earth_rock` | `vfx_earth_dust` | hp +35, scale_pct +10 | evo_earth_tremor | dot 60% |
+| Metal `metal` | `#9aa4ae` | `element_metal` | `mat_metal_steel` | `vfx_metal_glint` | armor +1, speed -0.15 | evo_metal_mandibles | pierce 80% |
 
 | hybrid | aspects | colour | icon | vfx | takes | stats |
 |---|---|---|---|---|---|---|
-| Iron Colossus `combo_iron_colossus` | earth + metal | `#6d7680` | `combo_iron_colossus` | `vfx_iron_colossus` | Fire 100%, Metal 100% | hp +40, scale_pct +10 |
-| Lava `combo_lava` | earth + fire | `#ff7a2a` | `combo_lava` | `vfx_lava` | Metal 100%, Water 100% | hp +20 |
-| Molten `combo_molten` | fire + metal | `#ff9b3a` | `combo_molten` | `vfx_molten` | Fire 100%, Water 100% | damage +2 |
-| Mud `combo_mud` | earth + water | `#7a5a32` | `combo_mud` | `vfx_mud` | Earth 100%, Metal 100% | hp_regen +0.5 |
-| Rust `combo_rust` | metal + water | `#a8552a` | `combo_rust` | `vfx_rust` | Earth 100%, Fire 100% | armor +1 |
-| Steam `combo_steam` | fire + water | `#d8e4ee` | `combo_steam` | `vfx_steam` | Fire 100%, Water 100% | attack_speed_pct +5 |
+| Iron Colossus `combo_iron_colossus` | earth + metal | `#6d7680` | `combo_iron_colossus` | `vfx_iron_colossus` | Fire 100%, Metal 100% | - |
+| Lava `combo_lava` | earth + fire | `#ff7a2a` | `combo_lava` | `vfx_lava` | Metal 100%, Water 100% | - |
+| Molten `combo_molten` | fire + metal | `#ff9b3a` | `combo_molten` | `vfx_molten` | Fire 100%, Water 100% | - |
+| Mud `combo_mud` | earth + water | `#7a5a32` | `combo_mud` | `vfx_mud` | Earth 100%, Metal 100% | - |
+| Rust `combo_rust` | metal + water | `#a8552a` | `combo_rust` | `vfx_rust` | Earth 100%, Fire 100% | - |
+| Steam `combo_steam` | fire + water | `#d8e4ee` | `combo_steam` | `vfx_steam` | Fire 100%, Water 100% | - |
 
 ## Ids for Agents G (models, materials), L (VFX) and O (icons) (generated)
 
@@ -196,7 +196,7 @@ Element hooks:
 - Element materials (G: a material per element on chitin/silk plates): `mat_earth_rock`, `mat_fire_embers`, `mat_metal_steel`, `mat_water_droplets`.
 - Element and hybrid VFX (L): `vfx_earth_dust`, `vfx_fire_embers`, `vfx_metal_glint`, `vfx_water_droplets`, `vfx_iron_colossus`, `vfx_lava`, `vfx_molten`, `vfx_mud`, `vfx_rust`, `vfx_steam`; hook VFX: `vfx_steam_burst`, `vfx_melt`, `vfx_shatter`, `vfx_dam`.
 - Icons (O): traits `trait_ambush_instinct`, `trait_brood_mass`, `trait_caste_bulk`, `trait_chitin_plating`, `trait_ember_glands`, `trait_horn_charge`, `trait_spider_resonance`, `trait_spire_resonance`, `trait_tunnel_digger`, `trait_venom_glands`, `trait_venom_sacs`, `trait_web_spinner`; elements `element_earth`, `element_fire`, `element_metal`, `element_water`; hybrids `combo_iron_colossus`, `combo_lava`, `combo_molten`, `combo_mud`, `combo_rust`, `combo_steam`; set bonuses `set_apex`, `set_elite`; super forms `super_ants`, `super_spiders`.
-- New abilities (O: ability icon each): `ant_beetle_charge`, `ant_super_quake`, `evo_dam`, `evo_earth_tremor`, `evo_fire_burn`, `evo_melt`, `evo_metal_mandibles`, `evo_shatter`, `evo_venom_bite`, `evo_water_chill`, `evo_water_mist`, `spider_super_web_storm`, `spider_tarantula_stomp`, `spider_web_shot`.
+- New abilities (O: ability icon each): `ant_beetle_charge`, `ant_super_quake`, `evo_dam`, `evo_earth_tremor`, `evo_fire_burn`, `evo_melt`, `evo_metal_mandibles`, `evo_venom_bite`, `evo_water_chill`, `evo_water_mist`, `spider_super_web_storm`, `spider_tarantula_stomp`, `spider_web_shot`.
 - Trait ids: `trait_ambush_instinct`, `trait_brood_mass`, `trait_caste_bulk`, `trait_chitin_plating`, `trait_ember_glands`, `trait_horn_charge`, `trait_spider_resonance`, `trait_spire_resonance`, `trait_tunnel_digger`, `trait_venom_glands`, `trait_venom_sacs`, `trait_web_spinner`.
 - Aspect ids: `earth`, `fire`, `metal`, `water`; hybrid names: Iron Colossus `combo_iron_colossus`, Lava `combo_lava`, Molten `combo_molten`, Mud `combo_mud`, Rust `combo_rust`, Steam `combo_steam`.
 
