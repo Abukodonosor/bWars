@@ -156,7 +156,19 @@
           "respawn": {
             "description": "Seconds after the last creep dies before the whole camp respawns. 0 or absent = never.",
             "$ref": "common.schema.json#/$defs/non_negative_number"
-          }
+          },
+          "patrol": {
+            "description": "Roaming camp: waypoints walked in a loop (starting from the camp centre) while calm; leash and return follow the pack.",
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "required": ["x", "y"],
+              "additionalProperties": false,
+              "properties": { "x": { "$ref": "#/$defs/coord" }, "y": { "$ref": "#/$defs/coord" } }
+            }
+          },
+          "hunt": { "description": "Roaming hunters only aggro on stragglers (no friend within 6) and workers away from their base.", "type": "boolean" }
         }
       }
     },

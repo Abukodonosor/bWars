@@ -18,6 +18,7 @@
       "maxItems": 8,
       "items": { "$ref": "common.schema.json#/$defs/id" }
     },
+    "hunt": { "description": "Roaming hunters: they only go for stragglers and workers away from base. Give the camp a patrol route in the map.", "type": "boolean" },
     "structures": {
       "description": "Neutral buildings with a destructible block placed in the camp (nests, mounds, caches). Spawners send their spawns into this camp.",
       "type": "array",

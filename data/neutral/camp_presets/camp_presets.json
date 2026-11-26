@@ -365,5 +365,166 @@
       "creep_sundew"
     ],
     "respawn": 600
+  },
+  {
+    "id": "medium_worm_castings",
+    "name": "Worm castings",
+    "difficulty": "medium",
+    "hero_level": 3,
+    "units": [
+      "creep_nematode_swarm",
+      "creep_nematode_swarm",
+      "creep_bristle_worm"
+    ],
+    "structures": [
+      "neutral_worm_castings"
+    ]
+  },
+  {
+    "id": "medium_spore_mound",
+    "name": "Spore mound",
+    "difficulty": "medium",
+    "hero_level": 4,
+    "units": [
+      "creep_puffball",
+      "creep_puffball",
+      "creep_cordyceps_ant"
+    ],
+    "structures": [
+      "neutral_spore_mound"
+    ]
+  },
+  {
+    "id": "medium_parasite_gall",
+    "name": "Parasite gall",
+    "difficulty": "medium",
+    "hero_level": 4,
+    "units": [
+      "creep_parasitoid_wasp",
+      "creep_fly_swarm",
+      "creep_mite_swarm"
+    ],
+    "structures": [
+      "neutral_parasite_gall"
+    ]
+  },
+  {
+    "id": "hard_toad_pond",
+    "name": "Toad pond",
+    "difficulty": "hard",
+    "hero_level": 6,
+    "units": [
+      "creep_toad",
+      "creep_leech",
+      "creep_leech"
+    ]
+  },
+  {
+    "id": "hard_mole_hill",
+    "name": "Mole hill",
+    "difficulty": "hard",
+    "hero_level": 6,
+    "units": [
+      "creep_mole_cricket",
+      "creep_shrew"
+    ],
+    "structures": [
+      "neutral_mole_hill"
+    ]
+  },
+  {
+    "id": "hard_bat_roost",
+    "name": "Bat roost",
+    "difficulty": "hard",
+    "hero_level": 6,
+    "units": [
+      "creep_bat",
+      "creep_tick",
+      "creep_tick"
+    ],
+    "structures": [
+      "neutral_bat_roost"
+    ]
+  },
+  {
+    "id": "hard_antlion_pit",
+    "name": "Ant-lion pit",
+    "difficulty": "hard",
+    "hero_level": 5,
+    "units": [
+      "creep_antlion",
+      "creep_rove_beetle",
+      "creep_rove_beetle"
+    ]
+  },
+  {
+    "id": "boss_bird_feeder",
+    "name": "Bird feeder",
+    "difficulty": "boss",
+    "hero_level": 8,
+    "units": [
+      "creep_dragonfly",
+      "creep_dragonfly",
+      "creep_fly_swarm"
+    ],
+    "structures": [
+      "neutral_bird_feeder"
+    ],
+    "respawn": 600
+  },
+  {
+    "id": "boss_hedgehog",
+    "name": "Hedgehog's hollow",
+    "difficulty": "boss",
+    "hero_level": 8,
+    "units": [
+      "creep_hedgehog",
+      "creep_tick"
+    ],
+    "respawn": 600
+  },
+  {
+    "id": "boss_mole",
+    "name": "Mole's run",
+    "difficulty": "boss",
+    "hero_level": 8,
+    "units": [
+      "creep_mole",
+      "creep_mole_cricket",
+      "creep_mole_cricket"
+    ],
+    "respawn": 600
+  },
+  {
+    "id": "roam_mantis_pack",
+    "name": "Hunting mantises",
+    "difficulty": "medium",
+    "hero_level": 4,
+    "units": [
+      "creep_mantis_nymph",
+      "creep_mantis_nymph"
+    ],
+    "hunt": true
+  },
+  {
+    "id": "roam_hornet_scouts",
+    "name": "Hornet scouts",
+    "difficulty": "medium",
+    "hero_level": 4,
+    "units": [
+      "creep_hornet",
+      "creep_wasp"
+    ],
+    "hunt": true
+  },
+  {
+    "id": "roam_shrew",
+    "name": "Prowling shrew",
+    "difficulty": "hard",
+    "hero_level": 6,
+    "units": [
+      "creep_shrew"
+    ],
+    "hunt": true
   }
 ]

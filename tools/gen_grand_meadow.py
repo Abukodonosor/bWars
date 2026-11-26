@@ -91,6 +91,21 @@ CAMPS = [
     ("hard_bog", 176.0, 62.0, None),                # east bridge approach, in the mud
     ("medium_honey_cache", 14.0, 152.0, None),      # out-of-the-way food cache
     ("hard_crystal_cache", 108.0, 124.0, None),     # mineral cache near the centre
+    # Raid nests (constant pressure: destroy them to stop their raids) and predators.
+    ("medium_worm_castings", 42.0, 64.0, None),     # close to the main: early night raids
+    ("medium_spore_mound", 110.0, 80.0, None),
+    ("medium_parasite_gall", 200.0, 12.0, None),
+    ("hard_toad_pond", 52.0, 150.0, None),          # by the pond
+    ("hard_mole_hill", 24.0, 190.0, None),
+    ("hard_bat_roost", 48.0, 118.0, None),
+    ("boss_bird_feeder", 12.0, 12.0, None),         # behind the main: birds until it is torn down
+]
+
+# Roaming hunters: (preset, x, y, patrol waypoints). They loop the route while calm.
+ROAMERS = [
+    ("roam_mantis_pack", 70.0, 40.0, [(100.0, 72.0), (72.0, 96.0)]),
+    ("roam_hornet_scouts", 120.0, 58.0, [(128.0, 30.0), (100.0, 84.0)]),
+    ("roam_shrew", 30.0, 110.0, [(30.0, 168.0), (62.0, 136.0)]),
 ]
 
 # A stream from the pond to the creek: its only ford is blocked by a fallen log, so breaking the log
@@ -374,7 +389,7 @@ class Gen:
                 self.add("buildings", {"building": bid, "owner": -1, "x": p[0], "y": p[1]})
         for side in (0, 1):
             f = (lambda p: p) if side == 0 else mirror
-            for preset_id, x, y, respawn in CAMPS:
+            for preset_id, x, y, respawn, route in [c + (None,) for c in CAMPS] + [(r, x, y, None, wp) for r, x, y, wp in ROAMERS]:
                 preset = self.presets[preset_id]
                 diff = preset["difficulty"]
                 c = f((x, y))
@@ -383,6 +398,10 @@ class Gen:
                         "level": DIFF_LEVEL[diff], "difficulty": diff, "hero_level": preset["hero_level"],
                         "preset": preset_id, "leash_radius": preset.get("leash_radius", DIFF_LEASH[diff])}
                 respawn = respawn if respawn is not None else preset.get("respawn")
+                if route:
+                    camp["patrol"] = [{"x": q[0], "y": q[1]} for q in (f(p) for p in route)]
+                if preset.get("hunt"):
+                    camp["hunt"] = True
                 if respawn:
                     camp["respawn"] = float(respawn)
                 camp_id = self.add("creep_camps", camp)
@@ -470,6 +489,10 @@ class Gen:
                 for s in (spot, mirror(spot)):
                     if dist(pa, s) < CAMP_FROM_SPOT:
                         errors.append(f"camp {a['id']} sits on an expansion spot")
+        for c in doc["creep_camps"]:
+            for wp in c.get("patrol", []):
+                if not self.ground((wp["x"], wp["y"])):
+                    errors.append(f"camp {c['id']} patrol waypoint ({wp['x']}, {wp['y']}) is not walkable")
         for k in ("resources", "buildings", "units", "creep_camps"):
             for o in doc[k]:
                 if not self.ground((o["x"], o["y"])):
