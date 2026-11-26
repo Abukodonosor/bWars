@@ -8,6 +8,8 @@ signal changed(data_type: String, id: String)
 
 const JsonIO = preload("json_io.gd")
 const JsonSchema = preload("json_schema.gd")
+## Typed self-reference so `var repo := DataRepo.open(...)` infers its type.
+const DataRepo = preload("data_repo.gd")
 
 ## Folder name -> data type (same rule as tools/validate.py: nearest wins).
 const TYPE_DIRS := {
@@ -39,8 +41,8 @@ var _deleted_files: Dictionary = {}
 var _dirty_files: Dictionary = {}
 
 
-static func open(dir: String, schemas: JsonSchema):
-	var r = new()
+static func open(dir: String, schemas: JsonSchema) -> DataRepo:
+	var r: DataRepo = new()
 	r.data_dir = dir
 	r.schema = schemas
 	r.reload()
@@ -193,10 +195,12 @@ func template(data_type: String, id: String, faction: String) -> Dictionary:
 		"unit":
 			return {"id": id, "name": id.capitalize(), "faction": faction, "tier": 1, "hp": 100, "armor": 0,
 				"speed": 2.7, "attack": {"dmg": 8, "range": 0.9, "cooldown": 1.5}, "tags": ["ground"],
-				"cost": {"food": 50, "minerals": 0}, "build_time": 20}
+				"cost": {"food": 50, "minerals": 0}, "build_time": 20,
+				"collision": {"radius": 0.4, "mass": 1}}
 		"building":
 			return {"id": id, "name": id.capitalize(), "faction": faction, "tier": 1, "hp": 600, "armor": 3,
-				"cost": {"food": 0, "minerals": 150}, "build_time": 40, "produces": [], "mutates": [], "requires": []}
+				"cost": {"food": 0, "minerals": 150}, "build": {"workers_required": 1, "time": 40},
+				"produces": [], "mutates": [], "requires": [], "collision": {"footprint": [3, 3]}}
 		"mutation":
 			return {"id": id, "from_unit": "", "building": "", "to_unit": "", "cost": {"food": 25, "minerals": 25}, "time": 15}
 		"hero":
