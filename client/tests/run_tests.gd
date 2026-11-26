@@ -14,6 +14,7 @@ const SUITES := [
 	preload("test_camera_settings.gd"),
 	preload("test_resource_info.gd"),
 	preload("test_text_format.gd"),
+	preload("test_icons.gd"),
 	preload("test_hover_info.gd"),
 	preload("test_stat_lines.gd"),
 	preload("test_input_mode.gd"),
