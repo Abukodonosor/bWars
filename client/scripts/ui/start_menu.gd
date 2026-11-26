@@ -13,7 +13,7 @@ const GAME_SCENE := "res://scenes/main.tscn"
 const EDITOR_SCENE := "res://editor/editor_main.tscn"
 const GameScript = preload("res://scripts/game.gd")
 const Settings = preload("res://scripts/settings.gd")
-const AiData = preload("res://sim/ai/ai_data.gd")
+const OpponentSetup = preload("res://scripts/ui/opponent_setup.gd")
 const FogSettings = preload("res://scripts/fog/fog_settings.gd")
 const Mods = preload("res://sim/mods.gd")
 const Rules = preload("res://sim/rules.gd")
@@ -38,11 +38,10 @@ var mode_label: Label
 var map_pick: OptionButton
 var you_pick: OptionButton
 var ai_pick: OptionButton
-var difficulty_pick: OptionButton
-var personality_pick: OptionButton
-## Bot difficulty / personality ids in menu order.
-var difficulty_ids: Array[String] = []
-var personality_ids: Array[String] = []
+## Enemy bot difficulty / personality pickers (ui/opponent_setup.gd).
+var opponent := OpponentSetup.new()
+## AI opponent picker entries: the mode's sides plus Random.
+var shown_ai_sides: Array = []
 var sandbox_check: CheckBox
 var ai_check: CheckBox
 
@@ -188,22 +187,7 @@ func _build() -> void:
 	you_pick = _row(grid, "You")
 	ai_pick = _row(grid, "AI opponent")
 	_fill_pickers()
-	var ai_data = AiData.load_dir()
-	difficulty_pick = _row(grid, "AI difficulty")
-	# First entry: the mode's own rules.ai_difficulty (no flag sent).
-	difficulty_ids = [""] as Array[String]
-	difficulty_pick.add_item("Mode default")
-	for id in ai_data.difficulty_ids():
-		difficulty_ids.append(id)
-		difficulty_pick.add_item(str(ai_data.difficulty(id).get("name", id)))
-		difficulty_pick.set_item_tooltip(difficulty_pick.item_count - 1, str(ai_data.difficulty(id).get("description", "")))
-	difficulty_pick.select(0)
-	personality_pick = _row(grid, "AI personality")
-	personality_ids = ai_data.personality_ids()
-	for id in personality_ids:
-		personality_pick.add_item(str(ai_data.personality(id).get("name", id)))
-		personality_pick.set_item_tooltip(personality_pick.item_count - 1, str(ai_data.personality(id).get("description", "")))
-	personality_pick.select(maxi(0, personality_ids.find(AiData.DEFAULT_PERSONALITY)))
+	opponent.add_pickers(func(label: String) -> OptionButton: return _row(grid, label))
 	map_info = Label.new()
 	map_info.theme_type_variation = &"MutedLabel"
 	map_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -314,6 +298,10 @@ func _fill_pickers() -> void:
 	for sd in shown_sides:
 		you_pick.add_item(sd["label"])
 		ai_pick.add_item(sd["label"])
+	# Random enemy side (ui/opponent_setup.gd), resolved at match start.
+	shown_ai_sides = shown_sides.duplicate()
+	shown_ai_sides.append(OpponentSetup.random_side())
+	ai_pick.add_item("Random")
 	you_pick.select(_side_index("red_ants", 0))
 	ai_pick.select(_side_index("spiders", mini(1, shown_sides.size() - 1)))
 	ai_pick.disabled = not rules.ai_enabled and not rules.waves_enabled
@@ -445,14 +433,11 @@ func _unhandled_input(event: InputEvent) -> void:
 ## The flags a Start with the current choices passes to the match.
 func match_args() -> PackedStringArray:
 	var out := PackedStringArray(["--map=%s" % shown_maps[map_pick.selected]["path"],
-		"--you=%s" % shown_sides[you_pick.selected]["value"], "--ai=%s" % shown_sides[ai_pick.selected]["value"]])
+		"--you=%s" % shown_sides[you_pick.selected]["value"], "--ai=%s" % shown_ai_sides[ai_pick.selected]["value"]])
 	var m := ModeSelect.find_mode(modes, mode_id)
 	if not m.is_empty():
 		out.append_array(ModeSelect.match_flags(m, mode_overrides))
-	if difficulty_pick != null and difficulty_pick.selected > 0:
-		out.append("--difficulty=%s" % difficulty_ids[difficulty_pick.selected])
-	if personality_pick != null and personality_pick.selected >= 0:
-		out.append("--personality=%s" % personality_ids[personality_pick.selected])
+	out.append_array(opponent.args())
 	if sandbox_check.button_pressed:
 		out.append("--sandbox")
 	if not ai_check.button_pressed:

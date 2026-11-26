@@ -73,6 +73,7 @@ const DemoTourPlayer = preload("res://scripts/demo_tour_player.gd")
 const ARENA_MAP := "../maps/demo_arena.json"
 const Bot = preload("res://sim/ai/bot.gd")
 const BotLogFile = preload("res://scripts/bot_log_file.gd")
+const OpponentSetup = preload("res://scripts/ui/opponent_setup.gd")
 
 const FIXTURE_DIR := "res://sim/tests/fixtures"
 const DEFAULT_MAP := "../maps/twin_hollows.json"
@@ -388,6 +389,13 @@ func _setup_map_match(data: GameData, path: String) -> String:
 		var err: String = map.errors[0] if not map.errors.is_empty() else "invalid map"
 		map = null
 		return err
+	var enemy_sides: Array[String] = []
+	for id: String in data.factions:
+		enemy_sides.append(id)
+	for id: String in data.species:
+		enemy_sides.append(id)
+	enemy_sides.sort()
+	OpponentSetup.resolve_random(opts, enemy_sides, int(opts["seed"]))
 	var factions := {LOCAL_PLAYER: str(opts["you"]), AI_PLAYER: str(opts["ai"])}
 	for p: int in factions:
 		# A species pick (red_ants) plays its faction with the species' buildings.
