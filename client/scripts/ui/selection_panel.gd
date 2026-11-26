@@ -270,7 +270,7 @@ func _show_building(e: Entity) -> void:
 		var crew: Dictionary = preload("health_bars.gd").crew_text(world, e)
 		_status.text = "Under construction  %d%%  ·  %s" % [pct, crew["text"]]
 		if crew["short"]:
-			_status.text = "%s: right-click it with more workers" % crew["text"]
+			_status.text = "Under construction  %d%%  ·  %s: right-click it with more workers" % [pct, crew["text"]]
 		_set_progress_rows([{"label": "Constructing", "elapsed": e.build_progress, "total": e.build_total}])
 		return
 	var rows: Array[Dictionary] = []
@@ -324,7 +324,7 @@ func _set_mana(e: Entity) -> void:
 ## The evolutions (mutations) the active subgroup can take, as buttons with
 ## cost and time; locked ones greyed with their reason in the tooltip.
 ## Rebuilt only when the options or their state change.
-var _evo_key := ""
+var _evos_key := ""
 
 
 func _set_evolutions() -> void:
@@ -334,9 +334,9 @@ func _set_evolutions() -> void:
 	var key := ""
 	for o in opts:
 		key += "%s%d%d|" % [o["mutation"].id, int(o["available"]), int(o["affordable"])]
-	if key == _evo_key:
+	if key == _evos_key:
 		return
-	_evo_key = key
+	_evos_key = key
 	_evolutions.visible = not opts.is_empty()
 	for b in _evo_buttons:
 		b.queue_free()
