@@ -39,7 +39,7 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 | Healers single target and AoE; workers heal | master 7a4de27, 24a3395 (docs/HEALING.md) | merged |
 | Heroes level 10, attributes, hybrid forms, unlocks | master (docs/HEROES.md) | merged |
 | 3 heroes per faction | feat/heroes-roster (Agent W), feat/heroes-extra | in progress |
-| Evolution tree: traits, aspects, elements, XP gating, super forms | feat/evolution-tree (Agent S) | in progress |
+| Evolution tree: traits, aspects, elements, XP gating, super forms | feat/evolution-tree (Agent S); merge parked on integration/evolution-tree waiting for player text (Agent N) | in branch (blocked on text) |
 | Day and night | feat/day-night (docs/DAYNIGHT.md) | merged |
 | Fog of war with in-game toggle | feat/fog-of-war (Agent U, docs/FOG.md) merged aba01f3 | merged (untested) |
 | Neutral creeps, raids, natural enemies | feat/neutral-farming-bigmap (Agent M) | in progress |
