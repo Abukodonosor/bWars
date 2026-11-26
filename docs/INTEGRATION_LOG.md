@@ -16,9 +16,18 @@ Godot sim, client, editor and model tests.
 |---|---|---|---|---|---|---|---|---|
 | 2026-11-26 | 77f3cc2 | 106 entities | 1 | 110 ok | 242/242 | 72/72 | 19/19 | ok |
 
+## Test policy (2026-11-26, user order)
+
+The user ordered rapid development: no Godot suites or test runs by the integrator (they overload
+the machine). From the game-text merge on, a merge needs only: `python3 tools/validate.py`,
+python syntax checks, and `godot --headless --check-only` on GDScript files touched while
+resolving conflicts. Tests were skipped by the user's order; a final QA pass comes at the end.
+Rows marked "skipped" below were not suite-tested.
+
 ## Merges
 
 | Date | Branch | Branch tip | Merge | validate | pytests | sim | client | editor | models | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-26 | feat/day-night (Agent J) | 18b5b60 | 882a8cf | 107 | 121 ok | 261/261 | 72/72 | 19/19 | ok | Clean merge. |
 | 2026-11-26 | feat/loot (Agent P) | 478faa5 | cf9b435 | 138 | 130 ok | 277/277 | 72/72 | 19/19 | ok | Keep-both conflicts with day-night in sim/world.gd, sim/data_loader.gd, tools/validate.py (module hooks, state hash, type dirs). |
+| 2026-11-26 | feat/game-text (Agent N) | cb43d02 | f495f84 | 199 | 165 ok | 277/277 | 82/82 | 28/29 | ok | Last suite run before the order. Keep-both in tools/validate.py (DESCRIBED_TYPES now includes mutation and pickup) and tools/tests/test_validate.py. Editor suite now compiles (Agent N fixed it) and exposes the pre-existing stale test_balance_matches_notes (expects old Soldier stats); not caused by this branch. |
