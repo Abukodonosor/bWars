@@ -9,18 +9,28 @@ picked mode, plus any Customize overrides, becomes the match's `Rules`.
 The combat-simulator vision (docs/VISION.md) is the `combat_sim` mode, not a
 separate game or mod: pick another card to play differently.
 
+## The menu
+- **PLAY** = `classic` (Classic Strategy): the full game, every system on at balanced defaults
+  (raids low, faction start economy, fog, day/night, heroes, combat-gated evolution, loot).
+- **Match setup** (`ui/match_setup.gd`): map, faction, species, opponent (Bot / No opponent /
+  Two bots to watch; enemy faction or Random, species, difficulty, personality) and the Options
+  panel (`ui/match_options_panel.gd`, logic in `ui/match_options.gd`): Presets (modes with
+  `"preset": true`: Classic Strategy, Combat Sim, Sandbox), fog, day/night, raids, creeps,
+  heroes and max level, evolution gating, loot, starting resources, speed, win condition,
+  time limit, and Reset to classic. Choices are saved in `user://settings.cfg` `[match]`.
+- **Custom Games** (`ui/custom_games.gd`): every other mode, mods' modes included.
+- Main menu `ui/main_menu.gd`; Options `ui/options_panel.gd`; Mods `ui/mods_screen.gd`.
+
 ## Shipped modes
 
 | id | What it is |
 |---|---|
-| `combat_sim` (default) | The vision: 4 workers and 150/100, a 400-point army and a hero from the first second, raid pressure high, fog and day/night (6 min cycle) on, evolution gated by combat XP, heroes to 10, Faster speed, income cap 1500. |
-| `classic` | WC3/SC2 economy first: 8 workers, 500/300, raids low, no free hero, evolution not gated, loot on. |
-| `skirmish_sandbox` | No pressure: 5000/5000, every mutation building at start, fog off, no day/night, raids off, AI passive. |
-| `survival` | Solo or co-op: no enemy base; waves from the opponent's start every 45 s (+20% each); survive 15 minutes. |
-| `arena_duel` | No economy and no buildings: a 1200-point army and a level 5 hero each; kill the enemy hero or wipe them out; 5-minute rounds (most kills wins at the limit). |
-| `gauntlet` | A fixed 2000-point army and a level 3 hero against 10 escalating waves; survive 7:30. |
-
-Mods can add modes (the example mod adds `ex_blitz`); see docs/MODDING.md.
+| `classic` (PLAY) | The full strategy game described above. |
+| `combat_sim` | Opt-in combat focus: small economy, army and hero from the first second, high raids, Faster. |
+| `skirmish_sandbox` | No pressure: 5000/5000, every mutation building, fog off, raids off, AI passive. |
+| `survival` | No enemy base; growing waves from the opponent's start; survive 15 minutes. |
+| `arena_duel` | No economy: 1200-point armies and level 5 heroes; kill the hero or wipe out; 5 minutes. |
+| `gauntlet` | A fixed 2000-point army against 10 escalating waves; survive 7:30. |
 
 ## Mode file
 
@@ -28,6 +38,7 @@ Mods can add modes (the example mod adds `ex_blitz`); see docs/MODDING.md.
 {
   "id": "my_mode", "name": "My Mode", "order": 60, "icon": "shield",
   "description": "Shown on the card and in F12.", "tooltip": "One line.",
+  "preset": false,
   "rules": { "fog": "off", "raids": { "pressure": "brutal" } }
 }
 ```
@@ -126,13 +137,10 @@ defaults so the sim works without them; wire them like this when they merge:
 - **AI (sim/ai or editor SkirmishAI):** take `rules.ai_difficulty`
   (`easy`, `normal`, `hard`, `brutal`) in the constructor; `game.gd` already
   skips the AI when `rules.ai_enabled` is false.
-- **Demo / Sandbox (feat/demo-sandbox):** the World constructor gains a
-  sandbox flag there; keep calling `set_rules` after construction. Its
-  "Demo / Sandbox" and "Watch demo" buttons belong on the mode picker footer:
-  `mode_select.add_footer_button(text, callable, tooltip)` in
-  `start_menu.show_mode_select()`. The arena should use `Rules.new()` or the
-  `skirmish_sandbox` mode. Its `_check_victory()` guard (`if not sandbox`)
-  stays as is: the mode win logic lives inside `_check_victory`.
+- **Demo / Sandbox:** a main menu button (`--arena`). Keep calling `set_rules` after creating
+  the World.
+- **Bot (sim/ai):** match setup sends `--difficulty`, `--personality`, `--no-ai` (practice) and
+  `--spectate` (a second bot plays the local side; `game.gd` `ai_self`).
 - **Replays / lockstep:** store `world.rules.match_record()` in the header;
   refuse to play when the local mod set hash (`Mods.load_active(...)["hash"]`)
   differs from `mods_hash`.
