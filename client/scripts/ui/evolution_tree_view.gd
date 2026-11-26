@@ -184,6 +184,10 @@ func _draw_edge(font: Font, e: Dictionary) -> void:
 	var dir := (p1 - p0).normalized()
 	var side := Vector2(-dir.y, dir.x) * 6.0
 	draw_colored_polygon(PackedVector2Array([p1, p1 - dir * 11.0 + side, p1 - dir * 11.0 - side]), col)
+	for extra: String in e.get("extra_from", []):
+		if _rects.has(extra):
+			var x: Rect2 = _rects[extra]
+			draw_dashed_line(Vector2(x.get_center().x, x.end.y), p1, col, 1.5, 6.0)
 	var mid := (p0 + p1) / 2.0
 	draw_string(font, mid + Vector2(6, 4), e["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col)
 

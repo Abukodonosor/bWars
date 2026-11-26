@@ -18,6 +18,8 @@ const Command = preload("res://sim/command.gd")
 const GameData = preload("res://sim/game_data.gd")
 const Fixed = preload("res://sim/fixed.gd")
 const EvolutionTree = preload("res://sim/evolution_tree.gd")
+const FusionLogic = preload("fusion_logic.gd")
+const Inputs = preload("res://sim/mutation_inputs.gd")
 
 ## Chip colour for units and buildings without an element.
 const NEUTRAL_COLOR := Color("8a8f98")
@@ -86,7 +88,7 @@ static func _option(world: World, player: int, u: Entity, count: int, m: GameDat
 		"building": m.building, "building_name": _bname(world, m.building), "building_id": b.id if b != null else -1,
 		"cost": cost, "ticks": m.ticks, "why": _capital(why), "ready": why.is_empty(),
 		"rows": world.evolution.experience_progress(u, m), "aspects": world.data.aspects_of_building(m.building),
-		"traits": traits, "rank": m.rank}
+		"traits": traits, "rank": m.rank, "needs": Inputs.needs_text(world.data, m)}
 
 
 ## "Evolve into Major Ant", "Infuse at the Chitin Forge", "Ascend: Super Beetle".
@@ -136,13 +138,17 @@ static func commands(world: World, player: int, ids: Array[int], mutation_id: St
 static func smart_commands(world: World, player: int, ids: Array[int], building: Entity, shift := false) -> Array[Command]:
 	if building == null or building.kind != Entity.Kind.BUILDING or building.owner != player or building.constructing:
 		return []
+	# Fusions first: whole input sets from the selection go in together.
+	var fused := FusionLogic.smart(world, player, ids, building, shift)
+	var out: Array[Command] = []
+	out.assign(fused["commands"])
 	var units: Array[int] = []
 	for id in _own(world, player, ids):
-		if world.mutation_rules.default_for(world.get_entity(id), building) != null:
+		if not (fused["used"] as Array).has(id) and world.mutation_rules.default_for(world.get_entity(id), building) != null:
 			units.append(id)
-	if units.is_empty():
-		return []
-	return [Command.mutate(world.tick, player, units, building.id, "", shift)]
+	if not units.is_empty():
+		out.append(Command.mutate(world.tick, player, units, building.id, "", shift))
+	return out
 
 
 ## Units for which `building` offers a step (right-click split in Orders.smart).
@@ -334,9 +340,15 @@ static func tree_model(world: World, player: int, species: String, selected_ids:
 		var why: String = tree.locked_reason(e["mutation"], state)
 		if why.is_empty():
 			reachable[e["to"]] = true
+		# A fusion also draws from its other unit inputs (dashed in the view).
+		var extra: Array[String] = []
+		for i: Dictionary in e["inputs"]:
+			if world.data.units.has(i["match"]) and i["match"] != e["from"] and lay["nodes"].has(i["match"]):
+				extra.append(i["match"])
 		edges.append({"mutation": e["mutation"], "from": e["from"], "to": e["to"], "building": e["building"],
-			"label": "%s  %s" % [_bname(world, e["building"]), _cost_text(e["cost"])], "cost": e["cost"],
-			"why": why, "on_path": path.has(e["mutation"])})
+			"label": ("%s  %s  %s" % [_bname(world, e["building"]), _cost_text(e["cost"]), e["needs"]]).strip_edges(),
+			"cost": e["cost"], "why": why, "on_path": path.has(e["mutation"]), "extra_from": extra,
+			"needs": e["needs"]})
 	var nodes := {}
 	for id: String in lay["nodes"]:
 		var ud: GameData.UnitDef = world.data.units[id]

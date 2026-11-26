@@ -19,6 +19,7 @@ const CommandButton = preload("command_button.gd")
 const Hotkeys = preload("hotkeys.gd")
 const UnitInfo = preload("unit_info.gd")
 const EvolutionLogic = preload("evolution_logic.gd")
+const FusionLogic = preload("fusion_logic.gd")
 
 ## action: move | stop | hold | attack | patrol | gather | mutate(arg=mutation id) |
 ## build(arg=building type) | train(arg=unit type) | burrow | unburrow |
@@ -226,6 +227,11 @@ func _evolve_slot(cell: int, opt: Dictionary, key: String, aspect: String) -> vo
 	var lines: Array = ["%s%s in the %s" % [from_def.name, "" if opt["count"] <= 1 else " x%d" % opt["count"], opt["building_name"]]]
 	if opt["to_type"] != opt["from_type"]:
 		lines.append_array([UnitInfo.description(to_def), "Change: " + UnitInfo.diff_line(from_def, to_def)])
+	if not String(opt["needs"]).is_empty():
+		lines.append(opt["needs"])
+		var short := FusionLogic.missing_for(world, local_player, active, opt["mutation"])
+		if not short.is_empty():
+			lines.append(short + " (the others wait inside)")
 	var gains: Array[String] = []
 	for t: String in opt["traits"]:
 		gains.append(world.data.traits[t].name)

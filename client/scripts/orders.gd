@@ -26,7 +26,11 @@ static func smart(world: World, player: int, ids: Array[int], target: Entity, gr
 	var attackers: Array[int] = []
 	# Units with an evolution step in this own building (workers and fighters
 	# alike) walk in as one group (evolution_logic.gd); the rest decide below.
-	var evolvers := EvolutionLogic.evolvers_at(world, player, ids, target) if own_building else ([] as Array[int])
+	var evo_cmds: Array[Command] = EvolutionLogic.smart_commands(world, player, ids, target, shift) if own_building \
+		else ([] as Array[Command])
+	var evolvers: Array[int] = []
+	for c in evo_cmds:
+		evolvers.append_array(c.unit_ids)
 	for id in own_units(world, player, ids):
 		var u := world.get_entity(id)
 		var def: GameData.UnitDef = world.data.units[u.type_id]
@@ -42,8 +46,7 @@ static func smart(world: World, player: int, ids: Array[int], target: Entity, gr
 			pass
 		else:
 			movers.append(id)
-	if not evolvers.is_empty():
-		out.append(Command.mutate(world.tick, player, evolvers, target.id, "", shift))
+	out.append_array(evo_cmds)
 	if not gatherers.is_empty():
 		out.append(Command.gather(world.tick, player, gatherers, target.id, shift))
 	if not attackers.is_empty():

@@ -534,6 +534,9 @@ func _step_sim() -> void:
 					hud.show_message("%s ready" % world.data.units[ev["unit"]].name, 2.0)
 					if rally.has(ev["building"]):
 						_send_to_rally(ev["id"], rally[ev["building"]])
+			"fusion_waiting", "fusion_timeout":
+				if ev["player"] == LOCAL_PLAYER:
+					hud.show_message(ev["text"] if ev["type"] == "fusion_waiting" else "Fusion timed out: the unit came back out", 3.0)
 			"mutation_started":
 				if selection.has(ev["id"]):
 					_reselect_on_exit[ev["id"]] = true

@@ -24,6 +24,10 @@ Right-click picks the default step: the lowest-tier type mutation the unit can t
 ascension it qualifies for, else the infusion. A group spreads over the player's buildings of that type,
 nearest free slot first, and queues at the clicked one when all are full. A mixed selection evolves per type.
 
+**Inputs and fusion**: a building can take a worker, a warrior (any fighter, a kind or a specific
+unit) or both together; a fusion holds its units until every input is there and outputs one
+stronger unit. Field format and rules: [docs/evolution/FUSION.md](evolution/FUSION.md).
+
 **Traits** (`data/evolution/traits.json`): what each mutation building gives every unit that comes out of
 it, for good. A revisit ranks a trait up only where `max_rank` allows (Chitin Plating I -> II); rank r of
 an infusion costs r times the trait's cost and asks r times its experience. Mutation-specific extra traits:
