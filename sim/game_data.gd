@@ -427,6 +427,8 @@ var mutations: Dictionary = {}   # id -> MutationDef
 var factions: Dictionary = {}    # id -> FactionDef
 var abilities: Dictionary = {}   # id -> AbilityDef
 var heroes: Dictionary = {}      # id -> HeroDef (each also in units)
+var pickups: Dictionary = {}     # id -> LootDefs.PickupDef (sim/loot_defs.gd)
+var loot_tables: Dictionary = {} # id -> LootDefs.LootTableDef
 var healing := HealingRules.new()
 ## Content id -> Array of species ids whose "add" list holds it. Anything in
 ## here is excluded from the base faction (schema rule).

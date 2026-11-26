@@ -14,6 +14,7 @@ extends RefCounted
 const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
 const CollisionDef = preload("collision_def.gd")
+const LootDefs = preload("loot_defs.gd")
 
 ## Folder name -> category. "" marks data that is valid but not simulated yet.
 const _CATEGORY_BY_DIR := {
@@ -23,6 +24,8 @@ const _CATEGORY_BY_DIR := {
 	"heroes": "hero",
 	"abilities": "ability",
 	"healing": "healing_rules",
+	"loot": "pickup",
+	"loot_tables": "loot_table",
 	"factions": "faction",
 	"species": "species",
 	"combat": "damage_table",
@@ -157,6 +160,10 @@ static func _load_def(item: Variant, category: String, path: String, data: GameD
 			_add_hero(d, id, path, data)
 		"damage_table":
 			_add_damage_table(d, path, data)
+		"pickup":
+			LootDefs.add_pickup(d, id, path, data)
+		"loot_table":
+			LootDefs.add_table(d, id, path, data)
 		"healing_rules":
 			var hr := data.healing
 			hr.fatigue_per_100hp_milli = int(roundf(_num(d, "fatigue_per_100_hp", 15.0, path, data) * 1000.0))
@@ -654,6 +661,7 @@ static func _add_faction(d: Dictionary, id: String, path: String, data: GameData
 
 ## Cross-file checks, run once everything is loaded.
 static func _validate_refs(data: GameData) -> void:
+	LootDefs.validate_refs(data)
 	for m: GameData.MutationDef in data.mutations.values():
 		if not data.units.has(m.from_unit):
 			data.errors.append("mutation '%s': unknown from_unit '%s'" % [m.id, m.from_unit])
