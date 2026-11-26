@@ -52,6 +52,7 @@ func _ready() -> void:
 	buttons.add_theme_constant_override("separation", 16)
 	box.add_child(buttons)
 	var watch := Button.new()
+	watch.focus_mode = Control.FOCUS_NONE
 	watch.name = "KeepWatching"
 	watch.text = "  Keep watching  "
 	watch.pressed.connect(func() -> void:
@@ -59,11 +60,13 @@ func _ready() -> void:
 		keep_watching.emit())
 	buttons.add_child(watch)
 	var menu := Button.new()
+	menu.focus_mode = Control.FOCUS_NONE
 	menu.name = "MainMenu"
 	menu.text = "  Main menu  "
 	menu.pressed.connect(func() -> void: main_menu.emit())
 	buttons.add_child(menu)
 	var quit := Button.new()
+	quit.focus_mode = Control.FOCUS_NONE
 	quit.name = "Quit"
 	quit.text = "  Quit  "
 	quit.pressed.connect(func() -> void: get_tree().quit())

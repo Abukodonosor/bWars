@@ -29,15 +29,23 @@ var compact := false
 var _cards: Array[HeroCard] = []
 
 
-class HeroCard extends Control:
+class HeroCard extends Button:
 	var panel  # owner HeroPanel
 	var index := 0
 	var _flash := 0.0
+	var _last_press := -10.0
 
 	func _ready() -> void:
 		custom_minimum_size = AVATAR_SIZE if panel.compact else CARD_SIZE
+		# A real Button: pressed signal, no focus, mouse stops here.
+		flat = true
+		focus_mode = Control.FOCUS_NONE
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		tooltip_text = " "
+		pressed.connect(func() -> void:
+			var now := Time.get_ticks_msec() / 1000.0
+			panel._on_card_clicked(index, now - _last_press < 0.35)
+			_last_press = now)
 
 	func _make_custom_tooltip(_for_text: String) -> Object:
 		var info: Dictionary = panel.card_info(index)
@@ -55,11 +63,6 @@ class HeroCard extends Control:
 			lines.append("Click: select   Double-click: centre camera")
 		return preload("tooltip.gd").build({"title": "%s  ·  Level %d" % [info["name"], info["level"]],
 			"key": "F%d" % (index + 1), "lines": lines})
-
-	func _gui_input(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			panel._on_card_clicked(index, event.double_click)
-			accept_event()
 
 	func flash() -> void:
 		_flash = 1.0

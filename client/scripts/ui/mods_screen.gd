@@ -176,12 +176,14 @@ func _build() -> void:
 	buttons.add_theme_constant_override("separation", 14)
 	col.add_child(buttons)
 	var done := Button.new()
+	done.focus_mode = Control.FOCUS_NONE
 	done.name = "Done"
 	done.text = "  Save and close  "
 	done.custom_minimum_size = Vector2(200, 46)
 	done.pressed.connect(_close.bind(true))
 	buttons.add_child(done)
 	var cancel := Button.new()
+	cancel.focus_mode = Control.FOCUS_NONE
 	cancel.name = "Cancel"
 	cancel.text = "  Cancel  "
 	cancel.custom_minimum_size = Vector2(140, 46)
@@ -209,6 +211,7 @@ func _refresh() -> void:
 			_refresh())
 		row.add_child(cb)
 		var name_button := Button.new()
+		name_button.focus_mode = Control.FOCUS_NONE
 		name_button.flat = true
 		name_button.text = "%s  %s" % [m["name"], m["version"]]
 		name_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -219,6 +222,7 @@ func _refresh() -> void:
 		row.add_child(name_button)
 		for pair in [["▲", -1], ["▼", 1]]:
 			var b := Button.new()
+			b.focus_mode = Control.FOCUS_NONE
 			b.text = pair[0]
 			b.disabled = not enabled.has(id)
 			b.tooltip_text = "Load earlier" if pair[1] < 0 else "Load later (later mods win conflicts)"
