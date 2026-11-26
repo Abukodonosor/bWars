@@ -640,6 +640,63 @@ class SpeciesOverlayTest(PackTestCase):
         self.assertError("$.color: 'red' does not match")
 
 
+class LootTest(PackTestCase):
+    """data/loot pickups and data/loot_tables: kinds, references, matchers, placeholders."""
+
+    def setUp(self):
+        super().setUp()
+        self.pack["loot/meat.json"] = {
+            "id": "loot_meat", "name": "Meat", "description": "Heals {amount} over {duration} s.",
+            "tooltip": "+{food} food.", "icon": "icon_loot_meat", "icon_color": "#aa0000", "kind": "meat",
+            "rarity": "common", "amount": 100, "duration": 4, "food": 5, "weight": 10,
+        }
+        self.pack["loot/vial.json"] = {
+            "id": "loot_vial", "name": "Vial", "description": "Venom.", "tooltip": "Next {hits} hits.",
+            "icon": "icon_loot_vial", "icon_color": "#00ff00", "kind": "poison", "rarity": "uncommon",
+            "amount": 5, "duration": 20, "hits": 4, "weight": 5,
+        }
+        self.pack["loot_tables/tables.json"] = [
+            {"id": "lt_soldier", "for": ["ant_soldier", "tag:melee"], "drops": [{"pickup": "loot_meat", "chance": 40}]},
+            {"id": "lt_camp", "for": ["camp:hard"], "pool": {"rolls": 2, "pickups": [{"pickup": "loot_vial"}]}},
+        ]
+
+    def test_loot_passes(self):
+        self.assertValid()
+
+    def test_table_pickup_must_exist(self):
+        self.pack["loot_tables/tables.json"][0]["drops"].append({"pickup": "loot_ghost", "chance": 5})
+        self.assertError("unknown pickup id 'loot_ghost'")
+
+    def test_table_unit_must_exist(self):
+        self.pack["loot_tables/tables.json"][0]["for"].append("ghost_bug")
+        self.assertError("for: unknown unit id 'ghost_bug'")
+
+    def test_matcher_claimed_once(self):
+        self.pack["loot_tables/tables.json"][1]["for"].append("tag:melee")
+        self.assertError("already covered by loot table 'lt_soldier'")
+
+    def test_poison_needs_hits(self):
+        del self.pack["loot/vial.json"]["hits"]
+        self.assertError("kind poison: needs 'hits'")
+
+    def test_food_only_on_meat(self):
+        self.pack["loot/vial.json"]["food"] = 3
+        self.assertError("food: only meat")
+
+    def test_every_pickup_needs_icon_and_description(self):
+        del self.pack["loot/meat.json"]["icon"]
+        self.assertError("missing required field 'icon'")
+
+    def test_unknown_placeholder(self):
+        self.pack["loot/meat.json"]["tooltip"] = "+{hits}"
+        self.assertError("placeholder {hits}")
+
+    def test_pickup_id_must_not_clash_with_an_ability(self):
+        self.pack["loot/meat.json"]["id"] = "acid_spray"
+        self.pack["loot_tables/tables.json"][0]["drops"][0]["pickup"] = "acid_spray"
+        self.assertError("clashes with an ability id")
+
+
 class CliTest(PackTestCase):
     def run_cli(self, *args):
         out = io.StringIO()

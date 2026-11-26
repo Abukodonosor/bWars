@@ -23,6 +23,7 @@ const Combat = preload("combat.gd")
 const Projectile = preload("projectile.gd")
 const Construction = preload("construction.gd")
 const DayNight = preload("day_night.gd")
+const Loot = preload("loot.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -115,6 +116,8 @@ var defeated: Array[int] = []
 ## Ability and hero systems (sim/abilities.gd, sim/heroes.gd).
 var abilities: Abilities
 var heroes: Heroes
+## Drops and pickups on the ground (sim/loot.gd).
+var loot: Loot
 
 ## Ascending by id; ids are never reused, so append keeps it sorted.
 var _entities: Array[Entity] = []
@@ -230,6 +233,7 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
 	construction = Construction.new(self)
 	day_night = DayNight.new(self)
 	day_night.configure(data.day_night)
+	loot = Loot.new(self)
 	for i in player_count:
 		var res := {}
 		for r in RESOURCES:
@@ -292,6 +296,18 @@ func spawn_resource(resource_kind: String, amount: int, pos: Vector2i, radius: i
 	e.blocks_pathing = true
 	_add_obstacle(e)
 	return e
+
+
+## Puts one pickup (data/loot id) on the ground at `pos` (map items,
+## triggers). Returns its id in loot.pickups(), or -1 for an unknown id.
+func spawn_pickup(pickup_id: String, pos: Vector2i, source: String = "map") -> int:
+	return loot.spawn(pickup_id, pos, source)
+
+
+## Rolls a loot table at `pos`: a table id or a matcher such as "camp:hard"
+## (cleared creep camps) or "cache:small" (map caches). Returns pickup ids.
+func drop_loot(table_or_matcher: String, pos: Vector2i, source: String = "") -> Array[int]:
+	return loot.drop(table_or_matcher, pos, source)
 
 
 func add_resources(player: int, amounts: Dictionary) -> void:
@@ -519,6 +535,7 @@ func step() -> void:
 		elif e.kind == Entity.Kind.BUILDING:
 			construction.update_site(e)
 	abilities.tick()
+	loot.tick()
 	_resolve_collisions()
 	_update_unit_nav_blocks()
 	_remove_dead()
@@ -549,6 +566,7 @@ func state_hash() -> int:
 	heroes.hash_into(h)
 	combat.hash_into(h)
 	day_night.hash_into(h)
+	loot.hash_into(h)
 	return h.value
 
 
@@ -685,6 +703,8 @@ func _apply(cmd: Command) -> void:
 			abilities.apply_command(cmd)
 		Command.Type.REVIVE:
 			heroes.apply_revive(cmd)
+		Command.Type.PICKUP:
+			loot.apply_command(cmd)
 		_:
 			if cmd.type == Command.Type.CAST and abilities.try_toggle(cmd):
 				return

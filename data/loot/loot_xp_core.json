@@ -1,0 +1,14 @@
+{
+  "id": "loot_xp_core",
+  "name": "Essence Core",
+  "description": "The core of a hero or a camp boss. Only a hero can absorb it: {amount} hero XP.",
+  "tooltip": "+{amount} hero XP (heroes only).",
+  "icon": "icon_loot_xp_core",
+  "icon_color": "#2f7dff",
+  "scale": 1.0,
+  "kind": "xp",
+  "rarity": "epic",
+  "amount": 200,
+  "weight": 2,
+  "picked_by": "hero"
+}

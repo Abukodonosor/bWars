@@ -1,0 +1,17 @@
+{
+  "id": "loot_venom_sac",
+  "name": "Venom Sac",
+  "description": "A swollen venom sac. The picker's next {hits} attacks (within {duration} s) poison for {amount} per second over {hit_duration} s.",
+  "tooltip": "Next {hits} hits poison hard ({amount}/s).",
+  "icon": "icon_loot_venom_sac",
+  "icon_color": "#3fd13a",
+  "scale": 1.0,
+  "kind": "poison",
+  "rarity": "rare",
+  "amount": 10,
+  "duration": 30,
+  "hits": 10,
+  "hit_duration": 3,
+  "max_hits": 15,
+  "weight": 4
+}

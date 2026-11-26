@@ -3,7 +3,7 @@
 extends RefCounted
 
 enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL, ATTACK, HOLD,
-	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD }
+	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD, PICKUP }
 
 var type: Type
 ## Tick on which the command takes effect. Lockstep schedules commands a few
@@ -178,6 +178,14 @@ static func revive(at_tick: int, by_player: int, altar_id: int, hero_type: Strin
 static func patrol(at_tick: int, by_player: int, ids: Array[int], pos: Vector2i, shift := false):
 	var c = _make(Type.PATROL, at_tick, by_player, ids, shift)
 	c.target_pos = pos
+	return c
+
+
+## Right-click on loot: the first of the units that can use the pickup
+## (world.loot.pickups() id) walks over and consumes it.
+static func pickup(at_tick: int, by_player: int, ids: Array[int], pickup_id: int):
+	var c = _make(Type.PICKUP, at_tick, by_player, ids, false)
+	c.target_id = pickup_id
 	return c
 
 

@@ -42,6 +42,8 @@ TYPE_DIRS = {
     "combat": "damage_table",
     "rules": "rules",
     "healing": "healing_rules",
+    "loot": "pickup",
+    "loot_tables": "loot_table",
 }
 # Directories we know about but do not validate yet (no schema in v0).
 UNVALIDATED_DIRS = {"maps"}
@@ -54,7 +56,7 @@ OVERLAY_SECTIONS = {
     "abilities": "ability",
 }
 # Types whose files must carry player-facing "description" and "tooltip" text.
-DESCRIBED_TYPES = {"unit", "building", "ability", "hero"}
+DESCRIBED_TYPES = {"unit", "building", "ability", "hero", "pickup"}
 # Creeps and mercenaries belong to this faction; it has no faction file.
 NEUTRAL_FACTION = "neutral"
 # Ability effect types the sim runs (keep in sync with sim/data_loader.gd EFFECT_TYPES).
@@ -67,6 +69,9 @@ EFFECT_TYPES = {
 # K spell book, L learn; U and V were mutate and burrow before. Unit ability hotkeys must avoid them.
 ORDER_HOTKEYS = set("MSXHAPGBTDKLUV")
 STAT_MOD_STATS = {"damage", "armor", "speed", "attack_speed", "hp_regen", "mana_regen"}
+# Pickup fields that only poison uses, and the tooltip placeholders pickups may use.
+POISON_ONLY_FIELDS = ("hits", "hit_duration", "max_hits")
+PICKUP_PLACEHOLDERS = {"amount", "duration", "food", "hits", "hit_duration"}
 # Attacks with no "kind" longer than this are ranged (matches the sim's legacy rule).
 LEGACY_MELEE_MAX_RANGE = 1.5
 # Sim defaults for the day/night clock (seconds), used to check partial blocks.
@@ -382,6 +387,8 @@ class CrossRefChecker:
             else:
                 table[ent.id] = ent
         self.entities = entities
+        # Loot table matcher -> the table that claimed it (one table per unit, tag, camp...).
+        self.loot_for: dict[str, Entity] = {}
 
     def error(self, ent: Entity, msg: str) -> None:
         self.report.errors.append(f"{ent.source}: {msg}")
@@ -596,6 +603,48 @@ class CrossRefChecker:
     def check_rules(self, ent: Entity) -> None:
         for err in day_night_errors(ent.obj.get("day_night"), "day_night"):
             self.error(ent, err)
+
+    def check_pickup(self, ent: Entity) -> None:
+        obj = ent.obj
+        kind = obj["kind"]
+        if kind == "poison":
+            for key in ("hits", "duration"):
+                if key not in obj:
+                    self.error(ent, f"kind poison: needs {key!r} (attacks charged, seconds the charge lasts)")
+        else:
+            for key in POISON_ONLY_FIELDS:
+                if key in obj:
+                    self.error(ent, f"{key}: only for kind 'poison'")
+        if kind in ("resin", "spore") and obj.get("duration", 0) <= 0:
+            self.error(ent, f"kind {kind}: a buff needs a duration")
+        if "food" in obj and kind != "meat":
+            self.error(ent, "food: only meat feeds the colony")
+        if kind in ("xp", "nectar", "crystal") and ("duration" in obj or "stacks" in obj):
+            self.error(ent, f"kind {kind}: instant, no duration or stacks")
+        if "max_stacks" in obj and not obj.get("stacks"):
+            self.error(ent, "max_stacks: only with stacks")
+        if kind in ("xp", "crystal", "poison") and not float(obj["amount"]).is_integer():
+            self.error(ent, f"amount: kind {kind} needs a whole number")
+        if obj.get("max_hits", obj.get("hits", 0)) < obj.get("hits", 0):
+            self.error(ent, "max_hits: must be at least hits")
+        if ent.id in self.index["ability"]:
+            self.error(ent, f"pickup id {ent.id!r} clashes with an ability id (the sim runs pickups as hidden abilities)")
+        for name in re.findall(r"{([^{}]*)}", obj["tooltip"] + " " + obj["description"]):
+            if name not in PICKUP_PLACEHOLDERS or (name != "amount" and name not in obj):
+                self.error(ent, f"tooltip: placeholder {{{name}}} is not a field of this pickup")
+
+    def check_loot_table(self, ent: Entity) -> None:
+        obj = ent.obj
+        for i, d in enumerate(obj.get("drops", [])):
+            self.ref(ent, f"drops[{i}].pickup", "pickup", d["pickup"])
+        for i, d in enumerate(obj.get("pool", {}).get("pickups", [])):
+            self.ref(ent, f"pool.pickups[{i}].pickup", "pickup", d["pickup"])
+        for matcher in obj["for"]:
+            if ":" not in matcher and matcher not in self.index["unit"] and matcher not in self.index["hero"]:
+                self.error(ent, f"for: unknown unit id {matcher!r} (use tag:, tier:, camp: or cache: for groups)")
+            owner = self.loot_for.setdefault(matcher, ent)
+            if owner is not ent:
+                self.error(ent, f"for: {matcher!r} is already covered by loot table {owner.id!r}")
 
     def check_damage_table(self, ent: Entity) -> None:
         pass  # Completeness (every damage type x armor type) is enforced by the schema.
