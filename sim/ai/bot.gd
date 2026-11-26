@@ -12,7 +12,7 @@
 ##
 ## Usage: bot = Bot.new(world, player, {"difficulty": "hard", "personality":
 ## "rusher", "enemy_start": pos}); then call bot.think() once per tick, before
-## world.step(). Same interface as the old editor/playtest/skirmish_ai.gd.
+## world.step(). Same think() interface the placeholder skirmish AI had.
 extends RefCounted
 
 const Fixed = preload("../fixed.gd")
