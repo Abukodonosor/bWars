@@ -1,0 +1,22 @@
+{
+  "id": "evo_metal_mandibles",
+  "name": "Steel Mandibles",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "target_filter": [
+    "enemy",
+    "armored"
+  ],
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 8,
+      "affects": "enemy"
+    }
+  ],
+  "description": "Passive (Metal): hits on armored enemies deal 8 extra damage.",
+  "tooltip": "Metal aspect.",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1
+}

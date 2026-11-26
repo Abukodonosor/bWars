@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "super_form.schema.json",
+  "title": "Super form",
+  "description": "The end of the evolution tree: a unit that visited every mutation building of its faction/species (and holds the required aspects) ascends at building into unit, or the first matching variant.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "description",
+    "icon",
+    "faction",
+    "building",
+    "cost",
+    "time",
+    "cap",
+    "unit"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "icon": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "faction": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "species": {
+      "$ref": "common.schema.json#/$defs/id_list"
+    },
+    "building": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "cost": {
+      "$ref": "common.schema.json#/$defs/cost"
+    },
+    "time": {
+      "$ref": "common.schema.json#/$defs/positive_number"
+    },
+    "cap": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "unit": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "requires": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "all_buildings": {
+          "type": "boolean"
+        },
+        "aspects": {
+          "$ref": "common.schema.json#/$defs/id_list"
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "unit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "unit": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "aspect": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "last_building": {
+            "$ref": "common.schema.json#/$defs/id_list"
+          }
+        }
+      }
+    },
+    "experience": {
+      "$ref": "common.schema.json#/$defs/experience"
+    }
+  }
+}

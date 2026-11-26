@@ -1,0 +1,20 @@
+{
+  "id": "evo_venom_bite",
+  "name": "Venom Bite",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 3,
+      "duration": 3,
+      "affects": "enemy",
+      "stacks": false
+    }
+  ],
+  "description": "Passive: bites poison the target for 3 damage a second over 3 s.",
+  "tooltip": "Evolution trait.",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1
+}

@@ -1,0 +1,19 @@
+{
+  "id": "evo_water_mist",
+  "name": "Healing Mist",
+  "kind": "aura",
+  "radius": 3.0,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 1.0,
+      "affects": "ally"
+    }
+  ],
+  "description": "Aura (Water): allies within 3 regenerate 1 HP a second.",
+  "tooltip": "Water aspect.",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1
+}

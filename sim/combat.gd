@@ -90,6 +90,9 @@ func damage_for(ad: GameData.UnitDef, target: Entity, attacker: Entity = null) -
 			num *= int(ad.bonus_vs[tag])
 			den *= 100
 	var raw := num / den
+	# Elements and evolved resistances (sim/evolution.gd): only when a side evolved.
+	if (attacker != null and attacker.evolution != null) or target.evolution != null:
+		raw = raw * world.evolution.damage_percent(attacker, target, ad.damage_type) / 100
 	if raw <= 0:
 		return 0
 	return world.damage_against(raw, world._armor(target))
@@ -398,3 +401,5 @@ func _damage(attacker_id: int, ad: GameData.UnitDef, t: Entity, splash: bool) ->
 		"damage_type": ad.damage_type, "splash": splash, "hp": maxi(t.hp, 0)})
 	if t.hp <= 0:
 		world._kill(t, attacker_id)
+	elif not splash and t.evolution != null:
+		world.evolution.on_hit(world.get_entity(attacker_id), t)

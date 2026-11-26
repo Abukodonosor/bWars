@@ -1,0 +1,29 @@
+{
+  "id": "evo_water_chill",
+  "name": "Chill",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.75,
+      "duration": 2,
+      "affects": "enemy",
+      "stacks": false
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 0.9,
+      "duration": 2,
+      "affects": "enemy",
+      "stacks": false
+    }
+  ],
+  "description": "Passive (Water): hits chill the target: -25% speed and -10% attack speed for 2 s.",
+  "tooltip": "Water aspect.",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1
+}

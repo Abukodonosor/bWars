@@ -1,0 +1,98 @@
+[
+  {
+    "id": "combo_steam",
+    "name": "Steam",
+    "aspects": [
+      "fire",
+      "water"
+    ],
+    "color": "#d8e4ee",
+    "icon": "combo_steam",
+    "vfx": "vfx_steam",
+    "description": "Fire and Water in balance: neither extinguishes nor boils it (neutral to both).",
+    "takes": {
+      "fire": 100,
+      "water": 100
+    }
+  },
+  {
+    "id": "combo_lava",
+    "name": "Lava",
+    "aspects": [
+      "earth",
+      "fire"
+    ],
+    "color": "#ff7a2a",
+    "icon": "combo_lava",
+    "vfx": "vfx_lava",
+    "description": "Molten rock: water no longer douses it and metal no longer cuts it (neutral to both).",
+    "takes": {
+      "water": 100,
+      "metal": 100
+    }
+  },
+  {
+    "id": "combo_mud",
+    "name": "Mud",
+    "aspects": [
+      "earth",
+      "water"
+    ],
+    "color": "#7a5a32",
+    "icon": "combo_mud",
+    "vfx": "vfx_mud",
+    "description": "Swamp mud: earth cannot dam it and metal sinks in (neutral to both).",
+    "takes": {
+      "earth": 100,
+      "metal": 100
+    }
+  },
+  {
+    "id": "combo_molten",
+    "name": "Molten",
+    "aspects": [
+      "fire",
+      "metal"
+    ],
+    "color": "#ff9b3a",
+    "icon": "combo_molten",
+    "vfx": "vfx_molten",
+    "description": "White-hot steel: fire cannot melt it further and water only hisses (neutral to both).",
+    "takes": {
+      "fire": 100,
+      "water": 100
+    }
+  },
+  {
+    "id": "combo_rust",
+    "name": "Rust",
+    "aspects": [
+      "metal",
+      "water"
+    ],
+    "color": "#a8552a",
+    "icon": "combo_rust",
+    "vfx": "vfx_rust",
+    "description": "Corroded plates that flake instead of melting or cracking (neutral to Fire and Earth).",
+    "takes": {
+      "fire": 100,
+      "earth": 100
+    }
+  },
+  {
+    "id": "combo_iron_colossus",
+    "name": "Iron Colossus",
+    "aspects": [
+      "earth",
+      "metal"
+    ],
+    "color": "#6d7680",
+    "icon": "combo_iron_colossus",
+    "vfx": "vfx_iron_colossus",
+    "description": "Rock bound in iron: shrugs off Fire and Metal (neutral to both), heavy and huge.",
+    "takes": {
+      "fire": 100,
+      "metal": 100
+    }
+  }
+]

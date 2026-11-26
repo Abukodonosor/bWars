@@ -96,6 +96,10 @@
     },
     "produces": { "$ref": "common.schema.json#/$defs/id_list" },
     "mutates": { "$ref": "common.schema.json#/$defs/id_list" },
+    "mutation_slots": {
+      "description": "Units that can mutate inside at once (0 or absent = no limit); the rest queue at the door.",
+      "type": "integer", "minimum": 0, "maximum": 16
+    },
     "requires": { "$ref": "common.schema.json#/$defs/id_list" }
   }
 }
