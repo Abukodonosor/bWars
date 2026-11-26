@@ -1,0 +1,29 @@
+{
+  "id": "waspqueen_empress_carapace",
+  "name": "Empress Carapace",
+  "description": "Vespa Mandarinia Rex: the giant hornet empress's shell is thick and her stings heavy.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 4,
+      "affects": "self",
+      "description": "Empress Carapace: +{add} armor.",
+      "tooltip": "Permanent while the hero lives."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.15,
+      "affects": "self",
+      "description": "Empress Carapace: deals {mul|pct} more damage.",
+      "tooltip": "Permanent while the hero lives."
+    }
+  ],
+  "tooltip": "Permanent, for the hero: +{effects.0.add} armor, deals {effects.1.mul|pct} more damage. Passive."
+}

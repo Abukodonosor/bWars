@@ -593,12 +593,30 @@ class CrossRefChecker:
                 )
 
     def check_hero(self, ent: Entity) -> None:
+        fid = ent.obj["faction"]
+        hire = ent.obj.get("hire")
+        # A hero for a faction still on another branch (pending_faction from the roster,
+        # depends_on from the extra pool): its faction and building refs resolve after that
+        # merge, so skip them now rather than block the design (docs/HEROES.md).
+        pending = (ent.obj.get("pending_faction") or fid in ent.obj.get("depends_on", [])) \
+            and fid not in self.index["faction"]
         if ent.obj.get("mercenary"):
-            if ent.obj["faction"] != NEUTRAL_FACTION:
+            if fid != NEUTRAL_FACTION:
                 self.error(ent, f"mercenary: a tavern hero belongs to faction {NEUTRAL_FACTION!r}")
-        elif not (ent.obj.get("pending_faction") and ent.obj["faction"] not in self.index["faction"]):
-            # pending_faction: the faction pack is on an unmerged branch (docs/HEROES.md).
+        elif fid == NEUTRAL_FACTION:
+            if hire is None:
+                self.error(ent, "a neutral hero needs a 'hire' block (tavern or boss_camp)")
+        elif not pending:
             self.faction(ent, allow_neutral=False)
+        if hire is not None:
+            if fid != NEUTRAL_FACTION:
+                self.error(ent, "hire: only neutral heroes are hired at a tavern or won from a camp")
+            if hire["source"] == "boss_camp" and "boss_level" not in hire:
+                self.error(ent, "hire: a boss_camp hero needs 'boss_level'")
+            if hire.get("boss_level", 1) > ent.obj.get("max_level", 10):
+                self.error(ent, f"hire.boss_level {hire['boss_level']} is above max_level")
+        if not pending:
+            self.refs(ent, "requires", "building")
         self.collision(ent, ent.obj["collision"].get("layer", "ground"))
         affinity = ent.obj.get("affinity")
         if affinity is not None:

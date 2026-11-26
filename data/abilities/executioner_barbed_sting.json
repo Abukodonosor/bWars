@@ -1,0 +1,22 @@
+{
+  "id": "executioner_barbed_sting",
+  "name": "Barbed Sting",
+  "description": "Paper Hunter passive: barbs crack armor.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -1,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Barbed Sting: {add|abs} less armor for {duration}s.",
+      "tooltip": "Another hit refreshes it."
+    }
+  ],
+  "tooltip": "Passive. On hit: {effects.0.add|abs} less armor for {effects.0.duration}s. Passive: armor shred."
+}

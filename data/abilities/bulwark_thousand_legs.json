@@ -1,0 +1,32 @@
+{
+  "id": "bulwark_thousand_legs",
+  "name": "Thousand Legs",
+  "description": "Colossal Millipede: rolls over everything around: damage and a big knockback.",
+  "kind": "target",
+  "target": "self",
+  "radius": 4.0,
+  "cast_time": 0.4,
+  "cooldown": 35,
+  "mana": 110,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 160,
+      "affects": "enemy"
+    },
+    {
+      "type": "knockback",
+      "distance": 3.0,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 1.0,
+      "affects": "enemy",
+      "description": "Thousand Legs: stunned, cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
+    }
+  ],
+  "tooltip": "Peel and clear."
+}

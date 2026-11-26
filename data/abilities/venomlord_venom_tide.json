@@ -1,0 +1,42 @@
+{
+  "id": "venomlord_venom_tide",
+  "name": "Venom Tide",
+  "description": "Ultimate. Floods an area with venom: every pulse stacks poison on every enemy inside and saps their armor.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "point",
+  "range": 7.0,
+  "radius": 4.5,
+  "cast_time": 0.4,
+  "channel_time": 5,
+  "channel_interval": 1,
+  "cooldown": 120,
+  "cooldown_per_level": -15,
+  "mana": 200,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 14,
+      "dps_per_level": 7,
+      "duration": 6,
+      "stacks": true,
+      "max_stacks": 5,
+      "channel": true,
+      "affects": "enemy",
+      "description": "Venom Tide: loses {dps} HP per second for {duration}s, stacking up to {max_stacks} times.",
+      "tooltip": "Heal the target to outlast it. Each hit adds a stack, so focus breaks it."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -3,
+      "add_per_level": -1,
+      "duration": 8,
+      "affects": "enemy",
+      "description": "Venom Tide: {add|abs} less armor for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
+    }
+  ],
+  "tooltip": "Ultimate. Area of radius {radius} up to {range} away: channelled for {channel_time}s, pulsing every {channel_interval}s: loses {effects.0.dps} HP per second for {effects.0.duration}s, stacking up to {effects.0.max_stacks} times, {effects.1.add|abs} less armor for {effects.1.duration}s. Cooldown {cooldown}s, {mana} mana. Poison a whole army."
+}

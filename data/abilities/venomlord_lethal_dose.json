@@ -1,0 +1,33 @@
+{
+  "id": "venomlord_lethal_dose",
+  "name": "Lethal Dose",
+  "description": "Venom Sovereign: a huge injection into one enemy: heavy damage over time and a stun.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 5.0,
+  "cast_time": 0.3,
+  "cooldown": 35,
+  "mana": 120,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 50,
+      "duration": 6,
+      "affects": "enemy",
+      "description": "Lethal Dose: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Heal the target to outlast it. A new hit refreshes it."
+    },
+    {
+      "type": "stun",
+      "duration": 1.0,
+      "affects": "enemy",
+      "description": "Lethal Dose: stunned, cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
+    }
+  ],
+  "tooltip": "Kills a hero slowly, surely."
+}

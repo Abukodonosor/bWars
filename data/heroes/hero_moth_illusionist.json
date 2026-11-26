@@ -1,0 +1,194 @@
+{
+  "id": "hero_moth_illusionist",
+  "name": "Moth Illusionist",
+  "description": "Guardian of the moth glade: blinds armies with wing scales, frightens with eye spots and fills the night with illusions.",
+  "faction": "neutral",
+  "hire": {
+    "source": "boss_camp",
+    "boss_level": 4,
+    "free_hire_on_kill": true
+  },
+  "unlock_tier": 1,
+  "requires": [],
+  "cost": {
+    "food": 175,
+    "minerals": 325
+  },
+  "build_time": 30,
+  "supply": 4,
+  "max_level": 10,
+  "base_stats": {
+    "hp": 100,
+    "mana": 0,
+    "armor": 0,
+    "armor_type": "hero",
+    "speed": 3.1,
+    "attack": {
+      "kind": "ranged",
+      "dmg": 4,
+      "range": 4.5,
+      "cooldown": 1.45,
+      "windup": 0.45,
+      "projectile_speed": 12.0,
+      "homing": true,
+      "can_target_ground": true,
+      "can_target_air": true,
+      "damage_type": "poison"
+    },
+    "mana_regen": 0,
+    "hp_regen": 0
+  },
+  "per_level": {
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "int",
+    "str": {
+      "base": 18,
+      "per_level": 2.0
+    },
+    "agi": {
+      "base": 14,
+      "per_level": 1.5
+    },
+    "int": {
+      "base": 22,
+      "per_level": 3.0
+    }
+  },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_moth_illusionist_hybrid",
+      "name": "Luna Phantom",
+      "description": "Pale green tails and drowsy dust.",
+      "element": "water",
+      "speed_bonus": 0.2,
+      "attributes": {
+        "str": 2,
+        "int": 8
+      },
+      "abilities": [
+        "moth_drowsy_dust"
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.int} Intelligence, +{speed_bonus} speed. Gains Drowsy Dust, for good, without a skill point."
+    },
+    {
+      "level": 10,
+      "id": "hero_moth_illusionist_apex",
+      "name": "Atlas Specter",
+      "description": "The apex Illusionist: a giant atlas moth.",
+      "element": "water",
+      "radius": 1.3,
+      "speed_bonus": 0.2,
+      "attack": {
+        "range": 5.5
+      },
+      "attributes": {
+        "str": 8,
+        "agi": 4,
+        "int": 14
+      },
+      "abilities": [
+        "moth_night_terror"
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed, attack range {range}, a bigger body. Gains Night Terror, for good, without a skill point."
+    }
+  ],
+  "abilities": [
+    "moth_blinding_scales",
+    "moth_eye_spots",
+    "moth_dust_veil",
+    "moth_moonlit_mirage"
+  ],
+  "aura": "moth_lunar_glow",
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "xp": {
+    "table": [
+      200,
+      500,
+      900,
+      1400,
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
+    ],
+    "radius": 12.0,
+    "unit_base": 10,
+    "unit_per_tier": 15,
+    "hero_per_level": 100,
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
+  },
+  "revive": {
+    "cost_percent": 40,
+    "cost_per_level_percent": 10,
+    "time": 20,
+    "time_per_level": 5
+  },
+  "unlocks": [
+    {
+      "level": 2,
+      "kind": "revive",
+      "name": "Cocoon Again",
+      "description": "Revive costs {cost_percent|abs}% less and takes {time_percent|abs}% less time.",
+      "cost_percent": -20,
+      "time_percent": -25
+    },
+    {
+      "level": 3,
+      "kind": "aura_radius",
+      "name": "Wider Glow",
+      "description": "The hero's aura reaches {radius_bonus} further.",
+      "radius_bonus": 1.5
+    },
+    {
+      "level": 4,
+      "kind": "item_slot",
+      "name": "Pouch",
+      "description": "A second item slot."
+    },
+    {
+      "level": 6,
+      "kind": "item_slot",
+      "name": "Trophy Pouch",
+      "description": "A third item slot."
+    },
+    {
+      "level": 7,
+      "kind": "choice",
+      "description": "Pick one, for good.",
+      "options": [
+        "hero_choice_deep_reserves",
+        "hero_choice_swift_legs"
+      ]
+    },
+    {
+      "level": 9,
+      "kind": "aura_radius",
+      "name": "Wider Glow II",
+      "description": "The hero's aura reaches another {radius_bonus} further.",
+      "radius_bonus": 1.5
+    },
+    {
+      "level": 10,
+      "kind": "revive",
+      "name": "Cocoon Again II",
+      "description": "Revive costs another {cost_percent|abs}% less and takes another {time_percent|abs}% less time.",
+      "cost_percent": -20,
+      "time_percent": -25
+    }
+  ],
+  "collision": {
+    "radius": 1.0,
+    "mass": 10,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Neutral camp boss. Kill her at her glade and she fights for you once, free. Her scales blind and her illusions confuse: focus her quickly before the night mirage lands."
+}

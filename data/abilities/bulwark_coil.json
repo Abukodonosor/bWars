@@ -1,0 +1,42 @@
+{
+  "id": "bulwark_coil",
+  "name": "Defensive Coil",
+  "description": "Coils up: huge armor and regeneration for a few seconds, but slower.",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 18,
+  "mana": 60,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 6,
+      "add_per_level": 2,
+      "duration": 5,
+      "affects": "self",
+      "description": "Defensive Coil: +{add} armor for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 8,
+      "add_per_level": 4,
+      "duration": 5,
+      "affects": "self",
+      "description": "Defensive Coil: +{add} HP per second for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.6,
+      "duration": 5,
+      "affects": "self",
+      "description": "Defensive Coil: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    }
+  ],
+  "tooltip": "Survive a burst."
+}

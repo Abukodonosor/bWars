@@ -1,0 +1,31 @@
+{
+  "id": "scarab_solar_aura",
+  "name": "Solar Aura",
+  "description": "Aura: allies near the Scarab regenerate mana and hit a little harder.",
+  "kind": "aura",
+  "radius": 8.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "mana_regen",
+      "add": 0.4,
+      "add_per_level": 0.2,
+      "affects": "ally",
+      "description": "Solar Aura: +{add} mana per second.",
+      "tooltip": "Lost when the unit leaves the aura."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.03,
+      "mul_per_level": 0.02,
+      "affects": "ally",
+      "description": "Solar Aura: deals {mul|pct} more damage.",
+      "tooltip": "Lost when the unit leaves the aura."
+    }
+  ],
+  "tooltip": "Caster aura."
+}

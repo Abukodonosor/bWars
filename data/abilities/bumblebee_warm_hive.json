@@ -1,0 +1,22 @@
+{
+  "id": "bumblebee_warm_hive",
+  "name": "Warm Hive",
+  "description": "Aura: shivering muscles warm the air; allies nearby regenerate HP.",
+  "kind": "aura",
+  "radius": 7.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 1.0,
+      "add_per_level": 0.6,
+      "affects": "ally",
+      "description": "Warm Hive: +{add} HP per second.",
+      "tooltip": "Lost when the unit leaves the aura."
+    }
+  ],
+  "tooltip": "Sustain aura."
+}

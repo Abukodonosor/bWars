@@ -1,0 +1,29 @@
+{
+  "id": "tarantula_ground_slam",
+  "name": "Ground Slam",
+  "description": "Rears up and slams down: damages and stuns enemies around the Champion.",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.0,
+  "cast_time": 0.4,
+  "cooldown": 13,
+  "mana": 85,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 60,
+      "amount_per_level": 30,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 0.8,
+      "duration_per_level": 0.2,
+      "affects": "enemy",
+      "description": "Ground Slam: stunned, cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
+    }
+  ],
+  "tooltip": "Opens fights; stuns a whole clump."
+}

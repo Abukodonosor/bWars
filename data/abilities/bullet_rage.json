@@ -1,0 +1,41 @@
+{
+  "id": "bullet_rage",
+  "name": "Rage",
+  "description": "Throws caution away: much faster attacks and a quicker step, but the shell is left open (less armor) while the rage lasts.",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 18,
+  "mana": 60,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.2,
+      "mul_per_level": 0.07,
+      "duration": 8,
+      "affects": "self",
+      "description": "Rage: attacks {mul|pct} faster for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.1,
+      "duration": 8,
+      "affects": "self",
+      "description": "Rage: moves {mul|pct} faster for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -2,
+      "duration": 8,
+      "affects": "self",
+      "description": "Rage: {add|abs} less armor for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    }
+  ],
+  "tooltip": "Pop it when the target is already in reach."
+}

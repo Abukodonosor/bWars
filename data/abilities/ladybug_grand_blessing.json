@@ -1,0 +1,20 @@
+{
+  "id": "ladybug_grand_blessing",
+  "name": "Grand Blessing",
+  "description": "Harlequin Matriarch: heals every ally around her at once.",
+  "kind": "target",
+  "target": "self",
+  "radius": 7.0,
+  "cast_time": 0.3,
+  "cooldown": 40,
+  "mana": 120,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 220,
+      "affects": "ally"
+    }
+  ],
+  "tooltip": "Group heal."
+}

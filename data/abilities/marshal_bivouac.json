@@ -1,0 +1,25 @@
+{
+  "id": "marshal_bivouac",
+  "name": "Living Bivouac",
+  "description": "The Marshal locks legs with the nearest ants into a living wall: allies around gain armor.",
+  "kind": "target",
+  "target": "self",
+  "radius": 5.0,
+  "cast_time": 0.2,
+  "cooldown": 20,
+  "mana": 70,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 3,
+      "add_per_level": 1,
+      "duration": 8,
+      "affects": "ally",
+      "description": "Living Bivouac: +{add} armor for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    }
+  ],
+  "tooltip": "Around the caster within {radius}: +{effects.0.add} armor for {effects.0.duration}s. Cooldown {cooldown}s, {mana} mana. Brace for a charge or a nuke."
+}

@@ -1,0 +1,33 @@
+{
+  "id": "jellypriestess_royal_jelly",
+  "name": "Royal Jelly",
+  "description": "Feeds an ally royal jelly: a big heal and healing over time.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally"
+  ],
+  "range": 6.0,
+  "cooldown": 9,
+  "mana": 70,
+  "max_level": 4,
+  "autocast": true,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 90,
+      "amount_per_level": 50,
+      "affects": "ally"
+    },
+    {
+      "type": "hot",
+      "hps": 8,
+      "hps_per_level": 4,
+      "duration": 5,
+      "affects": "ally",
+      "description": "Royal Jelly: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks. Units hit a moment ago heal less, and heavy healing on one unit fades for a while."
+    }
+  ],
+  "tooltip": "Single-target heal."
+}

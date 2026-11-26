@@ -1,0 +1,37 @@
+{
+  "id": "scarab_sacred_ward",
+  "name": "Sacred Ward",
+  "description": "Writes a sun-glyph on an ally: armor and healing over time.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally"
+  ],
+  "range": 6.0,
+  "cooldown": 12,
+  "mana": 65,
+  "max_level": 4,
+  "autocast": true,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 3,
+      "add_per_level": 1,
+      "duration": 10,
+      "affects": "ally",
+      "description": "Sacred Ward: +{add} armor for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    },
+    {
+      "type": "hot",
+      "hps": 8,
+      "hps_per_level": 4,
+      "duration": 10,
+      "affects": "ally",
+      "description": "Sacred Ward: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks. Units hit a moment ago heal less, and heavy healing on one unit fades for a while."
+    }
+  ],
+  "tooltip": "Protect a target."
+}

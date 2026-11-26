@@ -1,0 +1,31 @@
+{
+  "id": "leafcutter_provision_aura",
+  "name": "Provision Aura",
+  "description": "Aura: nearby allies regenerate HP and mana.",
+  "kind": "aura",
+  "radius": 8.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 1.0,
+      "add_per_level": 0.5,
+      "affects": "ally",
+      "description": "Provision Aura: +{add} HP per second.",
+      "tooltip": "Lost when the unit leaves the aura."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "mana_regen",
+      "add": 0.3,
+      "add_per_level": 0.15,
+      "affects": "ally",
+      "description": "Provision Aura: +{add} mana per second.",
+      "tooltip": "Lost when the unit leaves the aura."
+    }
+  ],
+  "tooltip": "Keeps the army topped up between fights."
+}

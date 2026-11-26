@@ -1,0 +1,36 @@
+{
+  "id": "skyhunter_dive",
+  "name": "Hawking Dive",
+  "description": "Dives onto an enemy from above: damage and a slow.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 7.0,
+  "cast_time": 0.1,
+  "cooldown": 10,
+  "mana": 65,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "dash"
+    },
+    {
+      "type": "damage",
+      "amount": 60,
+      "amount_per_level": 30,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.6,
+      "duration": 2,
+      "affects": "enemy",
+      "description": "Hawking Dive: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
+    }
+  ],
+  "tooltip": "Engage or chase."
+}

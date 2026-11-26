@@ -1,0 +1,34 @@
+{
+  "id": "bumblebee_heavy_drone",
+  "name": "Heavy Drone",
+  "description": "Ultimate. Fills the air with a deep drone: every pulse damages and stuns enemies around.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "self",
+  "radius": 4.0,
+  "cast_time": 0.3,
+  "channel_time": 4,
+  "channel_interval": 1,
+  "cooldown": 120,
+  "cooldown_per_level": -15,
+  "mana": 200,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 40,
+      "amount_per_level": 20,
+      "channel": true,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 0.6,
+      "channel": true,
+      "affects": "enemy",
+      "description": "Heavy Drone: stunned, cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
+    }
+  ],
+  "tooltip": "Ultimate. Around the caster within {radius}: channelled for {channel_time}s, pulsing every {channel_interval}s: {effects.0.amount} damage, a stun for {effects.1.duration}s. Cooldown {cooldown}s, {mana} mana. Big area lockdown."
+}

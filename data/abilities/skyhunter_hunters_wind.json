@@ -1,0 +1,22 @@
+{
+  "id": "skyhunter_hunters_wind",
+  "name": "Hunter's Wind",
+  "description": "Aura: allies nearby move faster.",
+  "kind": "aura",
+  "radius": 7.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.05,
+      "mul_per_level": 0.02,
+      "affects": "ally",
+      "description": "Hunter's Wind: moves {mul|pct} faster.",
+      "tooltip": "Lost when the unit leaves the aura."
+    }
+  ],
+  "tooltip": "Mobility aura."
+}

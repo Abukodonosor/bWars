@@ -1,0 +1,24 @@
+{
+  "id": "bullet_lingering_venom",
+  "name": "Lingering Venom",
+  "description": "Passive: every hit leaves a stacking venom that burns for a few seconds.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 3,
+      "dps_per_level": 1.5,
+      "duration": 3,
+      "stacks": true,
+      "max_stacks": 3,
+      "affects": "enemy",
+      "description": "Lingering Venom: loses {dps} HP per second for {duration}s, stacking up to {max_stacks} times.",
+      "tooltip": "Heal the target to outlast it. Each hit adds a stack, so focus breaks it."
+    }
+  ],
+  "tooltip": "Passive. On hit: loses {effects.0.dps} HP per second for {effects.0.duration}s, stacking up to {effects.0.max_stacks} times. Rewards staying on one target."
+}

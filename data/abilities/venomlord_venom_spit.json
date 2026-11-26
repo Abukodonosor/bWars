@@ -1,0 +1,35 @@
+{
+  "id": "venomlord_venom_spit",
+  "name": "Venom Spit",
+  "description": "Spits a glob of venom at one enemy: spell damage and a stacking poison.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 6.0,
+  "cast_time": 0.25,
+  "cooldown": 5,
+  "mana": 55,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 50,
+      "amount_per_level": 25,
+      "affects": "enemy"
+    },
+    {
+      "type": "dot",
+      "dps": 8,
+      "dps_per_level": 4,
+      "duration": 6,
+      "stacks": true,
+      "max_stacks": 4,
+      "affects": "enemy",
+      "description": "Venom Spit: loses {dps} HP per second for {duration}s, stacking up to {max_stacks} times.",
+      "tooltip": "Heal the target to outlast it. Each hit adds a stack, so focus breaks it."
+    }
+  ],
+  "tooltip": "One target up to {range} away: {effects.0.amount} damage, loses {effects.1.dps} HP per second for {effects.1.duration}s, stacking up to {effects.1.max_stacks} times. Cooldown {cooldown}s, {mana} mana. Stack it on one hero."
+}

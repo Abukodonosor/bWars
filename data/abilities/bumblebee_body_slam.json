@@ -1,0 +1,35 @@
+{
+  "id": "bumblebee_body_slam",
+  "name": "Body Slam",
+  "description": "Drops its fat furry body onto an enemy: damage and a stun.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 5.0,
+  "cast_time": 0.3,
+  "cooldown": 12,
+  "mana": 80,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "dash"
+    },
+    {
+      "type": "damage",
+      "amount": 60,
+      "amount_per_level": 30,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 1.0,
+      "duration_per_level": 0.25,
+      "affects": "enemy",
+      "description": "Body Slam: stunned, cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
+    }
+  ],
+  "tooltip": "Single-target stun."
+}

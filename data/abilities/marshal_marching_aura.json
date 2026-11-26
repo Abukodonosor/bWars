@@ -1,0 +1,31 @@
+{
+  "id": "marshal_marching_aura",
+  "name": "Marching Aura",
+  "description": "Aura: allies near the Marshal march faster and hit a little harder.",
+  "kind": "aura",
+  "radius": 8.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.06,
+      "mul_per_level": 0.02,
+      "affects": "ally",
+      "description": "Marching Aura: moves {mul|pct} faster.",
+      "tooltip": "Lost when the unit leaves the aura."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.04,
+      "mul_per_level": 0.02,
+      "affects": "ally",
+      "description": "Marching Aura: deals {mul|pct} more damage.",
+      "tooltip": "Lost when the unit leaves the aura."
+    }
+  ],
+  "tooltip": "Move the army with him."
+}

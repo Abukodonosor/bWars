@@ -1,0 +1,35 @@
+{
+  "id": "antlion_death_funnel",
+  "name": "Death Funnel",
+  "description": "Ultimate. Collapses a great sand funnel: every pulse damages and roots enemies inside.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "point",
+  "range": 7.0,
+  "radius": 4.0,
+  "cast_time": 0.4,
+  "channel_time": 4,
+  "channel_interval": 1,
+  "cooldown": 120,
+  "cooldown_per_level": -15,
+  "mana": 200,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 45,
+      "amount_per_level": 25,
+      "channel": true,
+      "affects": "enemy"
+    },
+    {
+      "type": "root",
+      "duration": 1.2,
+      "channel": true,
+      "affects": "enemy",
+      "description": "Death Funnel: rooted in place, but can still attack for {duration}s.",
+      "tooltip": "Ranged units keep shooting while rooted; melee units can only hit what is next to them."
+    }
+  ],
+  "tooltip": "Ultimate. Area of radius {radius} up to {range} away: channelled for {channel_time}s, pulsing every {channel_interval}s: {effects.0.amount} damage, a root for {effects.1.duration}s. Cooldown {cooldown}s, {mana} mana. Lock and kill an army."
+}
