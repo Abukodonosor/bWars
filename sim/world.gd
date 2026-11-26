@@ -81,6 +81,9 @@ const SLOT_WAITING := -2
 ## Free-spot search around buildings: rings tried and gap between units.
 const EXIT_RINGS := 8
 const EXIT_GAP := Fixed.SCALE / 10
+## Most unit ids one command may carry. Far above any real selection; it
+## bounds the work (and the rejection events) a bad or hostile peer can cause.
+const MAX_COMMAND_UNITS := 512
 
 var data: GameData
 ## Match setting, not data: the hard ceiling on supply cap (WC3: 100).
@@ -479,6 +482,8 @@ func _has_finished_building(player: int, type_id: String) -> bool:
 # --- Stepping ---
 
 func issue(cmd: Command) -> void:
+	if cmd == null:
+		return
 	queue.push(cmd)
 
 
@@ -582,6 +587,18 @@ func _reject_unit(u: Entity, reason: String) -> void:
 # --- Commands ---
 
 func _apply(cmd: Command) -> void:
+	# Commands come from clients, replays and the network: validate the
+	# envelope before any handler indexes players[] (players[-1] would read
+	# the last player's bank in GDScript) or loops over the ids.
+	if cmd.player < 0 or cmd.player >= players.size():
+		_reject(cmd, "unknown player")
+		return
+	if cmd.type < 0 or cmd.type >= Command.Type.size():
+		_reject(cmd, "unknown command")
+		return
+	if cmd.unit_ids.size() > MAX_COMMAND_UNITS:
+		_reject(cmd, "too many units in one command")
+		return
 	match cmd.type:
 		Command.Type.STOP:
 			for u in _commandable_units(cmd):
@@ -637,7 +654,13 @@ func _apply(cmd: Command) -> void:
 ## Units in the command that the issuing player may control right now.
 func _commandable_units(cmd: Command) -> Array[Entity]:
 	var out: Array[Entity] = []
+	var seen := {}
 	for id in cmd.unit_ids:
+		# A repeated id would give the same unit two orders (and count twice
+		# in a formation or a build crew).
+		if seen.has(id):
+			continue
+		seen[id] = true
 		var u := get_entity(id)
 		if u == null or not u.is_unit() or u.owner != cmd.player:
 			_reject(cmd, "unit %d not controllable" % id)

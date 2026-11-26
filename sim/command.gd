@@ -214,5 +214,9 @@ static func mutate(at_tick: int, by_player: int, worker_id: int, building_id: in
 
 
 func describe() -> String:
-	return "%s@%d p%d %s -> %s/%d %s%s%s%s%s" % [Type.keys()[type], tick, player, unit_ids, target_pos, target_id,
+	# Rejections describe bad commands too: an unknown type or a huge id list
+	# must not crash or flood the log.
+	var type_name: String = Type.keys()[type] if type >= 0 and type < Type.size() else "TYPE_%d" % type
+	var ids: Variant = unit_ids if unit_ids.size() <= 16 else "[%d ids]" % unit_ids.size()
+	return "%s@%d p%d %s -> %s/%d %s%s%s%s%s" % [type_name, tick, player, ids, target_pos, target_id,
 		mutation_id, type_id, ability_id, " (queued)" if queued else "", " (pace)" if keep_pace else ""]
