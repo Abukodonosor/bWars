@@ -1,0 +1,13 @@
+{
+  "id": "loot_crystal_cluster",
+  "name": "Crystal Cluster",
+  "description": "A cluster of mineral crystals: {amount} minerals for the colony.",
+  "tooltip": "+{amount} minerals.",
+  "icon": "icon_loot_crystal_cluster",
+  "icon_color": "#4fd6ff",
+  "scale": 0.9,
+  "kind": "crystal",
+  "rarity": "rare",
+  "amount": 50,
+  "weight": 4
+}

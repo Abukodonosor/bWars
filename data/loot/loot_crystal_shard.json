@@ -1,0 +1,13 @@
+{
+  "id": "loot_crystal_shard",
+  "name": "Crystal Shard",
+  "description": "A shard of mineral crystal: {amount} minerals for the colony.",
+  "tooltip": "+{amount} minerals.",
+  "icon": "icon_loot_crystal_shard",
+  "icon_color": "#9fe8ff",
+  "scale": 0.5,
+  "kind": "crystal",
+  "rarity": "common",
+  "amount": 15,
+  "weight": 15
+}
