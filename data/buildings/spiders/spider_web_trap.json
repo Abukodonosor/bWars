@@ -6,6 +6,8 @@
   "tier": 1,
   "description": "Web Trap: a flat web beaded with venom, laid across the ground.",
   "hp": 300,
+  "sight": 9,
+  "detection": 6,
   "armor": 1,
   "cost": {
     "food": 0,

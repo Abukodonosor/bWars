@@ -5,6 +5,7 @@
   "faction": "neutral",
   "role": "utility",
   "hp": 800,
+  "sight": 5,
   "armor": 5,
   "tags": [
     "tunnel",

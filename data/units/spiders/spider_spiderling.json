@@ -7,6 +7,7 @@
   "armor": 0,
   "armor_type": "light",
   "speed": 2.85,
+  "sight": 8,
   "attack": {
     "kind": "melee",
     "dmg": 6,

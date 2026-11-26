@@ -91,6 +91,12 @@ var cur_layer: int = 0
 ## Tick on which the unit last steered (not hashed: only meaningful within
 ## the tick it was set).
 var moved_tick: int = -1
+## Fog of war bookkeeping (vision.gd): this source's stamp record, the
+## position it was last checked at, and which players saw it at the last
+## event pass (bit per player). Derived state; vision.gd hashes the stamps.
+var vision_rec := PackedInt32Array()
+var vision_pos := Vector2i(-1, -1)
+var vision_seen := 0
 
 # Combat
 ## Enemy currently being fought (explicit ATTACK target or auto-acquired).

@@ -50,6 +50,7 @@
         "armor_type": { "$ref": "common.schema.json#/$defs/armor_type" },
         "speed": { "$ref": "common.schema.json#/$defs/non_negative_number" },
         "sight": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "detection": { "description": "Detector radius in world units (fog of war). Default 0.", "$ref": "common.schema.json#/$defs/non_negative_number" },
         "mana_regen": { "description": "Mana per second.", "$ref": "common.schema.json#/$defs/non_negative_number" },
         "hp_regen": { "description": "HP per second.", "$ref": "common.schema.json#/$defs/non_negative_number" },
         "attack": { "$ref": "common.schema.json#/$defs/attack" }

@@ -3,7 +3,7 @@
 extends RefCounted
 
 enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL, ATTACK, HOLD,
-	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD, PICKUP }
+	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD, PICKUP, SET_FOG }
 
 var type: Type
 ## Tick on which the command takes effect. Lockstep schedules commands a few
@@ -186,6 +186,15 @@ static func patrol(at_tick: int, by_player: int, ids: Array[int], pos: Vector2i,
 static func pickup(at_tick: int, by_player: int, ids: Array[int], pickup_id: int):
 	var c = _make(Type.PICKUP, at_tick, by_player, ids, false)
 	c.target_id = pickup_id
+	return c
+
+
+## Map reveal on or off for the whole match (vs bot, sandbox). The sim
+## rejects it unless the match allows reveal (world.vision.allow_reveal).
+## `reveal`: true / "reveal" = everything visible, false / "normal" = fog.
+static func set_fog(at_tick: int, by_player: int, reveal: Variant):
+	var c = _make(Type.SET_FOG, at_tick, by_player, [] as Array[int], false)
+	c.type_id = "reveal" if (reveal is bool and reveal) or str(reveal) == "reveal" else "normal"
 	return c
 
 

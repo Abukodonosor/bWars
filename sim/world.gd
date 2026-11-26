@@ -24,6 +24,7 @@ const Projectile = preload("projectile.gd")
 const Construction = preload("construction.gd")
 const DayNight = preload("day_night.gd")
 const Loot = preload("loot.gd")
+const Vision = preload("vision.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -118,6 +119,25 @@ var abilities: Abilities
 var heroes: Heroes
 ## Drops and pickups on the ground (sim/loot.gd).
 var loot: Loot
+## Fog of war and vision (vision.gd). Off in a bare World; match setup turns
+## it on with configure_fog().
+var vision: Vision
+## Team per player (player -> team id) for shared vision. Empty = every
+## player on their own team.
+var teams: Array = []
+
+## Shroud on/off (match setting). Setting it re-applies the fog settings.
+var fog_enabled: bool:
+	get:
+		return vision.enabled
+	set(v):
+		configure_fog({"mode": "normal" if v else "off"})
+## Everything visible (sandbox and vs-bot reveal). Stealth still needs detection.
+var reveal_map: bool:
+	get:
+		return vision.reveal_map
+	set(v):
+		vision.reveal_map = v
 
 ## Ascending by id; ids are never reused, so append keeps it sorted.
 var _entities: Array[Entity] = []
@@ -239,6 +259,7 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
 		for r in RESOURCES:
 			res[r] = 0
 		players.append(res)
+	vision = Vision.new(self)
 
 
 # --- Setup ---
@@ -361,6 +382,7 @@ func set_terrain(width: int, height: int, cell_size: int, passable: PackedByteAr
 	_diggable = diggable
 	# Footprints placed before the grid existed are re-applied on top of it.
 	nav.setup_terrain(width, height, cell_size, passable)
+	vision.set_grid(width, height, cell_size, PackedInt32Array())
 	for e in _entities:
 		if e.alive and (e.kind != Entity.Kind.UNIT and e.blocks_pathing or e.nav_blocked):
 			nav.block_shape(e.position, e.radius, e.half_extents, 1)
@@ -518,6 +540,8 @@ func step() -> void:
 		_apply(cmd)
 	combat.update_projectiles()
 	_rebuild_indices()
+	# Sight from the positions every unit acts on this tick.
+	vision.update()
 	# Snapshot: entities spawned this tick start acting next tick.
 	for e in _entities.duplicate():
 		if not e.alive:
@@ -567,6 +591,7 @@ func state_hash() -> int:
 	combat.hash_into(h)
 	day_night.hash_into(h)
 	loot.hash_into(h)
+	vision.hash_into(h)
 	return h.value
 
 
@@ -632,6 +657,42 @@ func _wake_on_hit(t: Entity) -> void:
 				and Fixed.dist(e.position, t.position) <= CAMP_WAKE_RADIUS:
 			e.sleeping = false
 			_event("creep_awake", {"id": e.id, "woken_by": t.id})
+
+
+# --- Fog of war (vision.gd, docs/FOG.md) ---
+
+## Match fog settings: {"mode": "normal"|"explored"|"off", "allow_reveal",
+## "shared_vision", "reveal_map"}. Match setup, sandbox and editor only;
+## during a match the reveal changes through Command.set_fog.
+func configure_fog(settings: Dictionary) -> void:
+	var s := {"allow_reveal": vision.allow_reveal, "shared_vision": vision.shared_vision,
+		"reveal_map": vision.reveal_map}
+	s.merge(settings, true)
+	vision.configure(s)
+
+
+## Whether `player` sees the ground at fixed-point `pos`.
+func is_visible(player: int, pos: Vector2i) -> bool:
+	return vision.is_visible(player, pos)
+
+
+## Vision.UNEXPLORED, EXPLORED or VISIBLE for a vision cell.
+func visibility(player: int, cell: Vector2i) -> int:
+	return vision.visibility(player, cell)
+
+
+## Whether `player` sees entity `e` (and so may target it).
+func can_see(player: int, e: Entity) -> bool:
+	return vision.can_see(player, e)
+
+
+## This tick's unit_spotted / unit_lost events.
+func vision_events() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for ev in events:
+		if ev["type"] == "unit_spotted" or ev["type"] == "unit_lost":
+			out.append(ev)
+	return out
 
 
 func _remove_dead() -> void:
@@ -705,6 +766,12 @@ func _apply(cmd: Command) -> void:
 			heroes.apply_revive(cmd)
 		Command.Type.PICKUP:
 			loot.apply_command(cmd)
+		Command.Type.SET_FOG:
+			if not vision.allow_reveal:
+				_reject(cmd, "map reveal is not allowed in this match")
+			else:
+				vision.reveal_map = cmd.type_id == "reveal"
+				_event("fog_changed", {"player": cmd.player, "reveal": vision.reveal_map})
 		_:
 			if cmd.type == Command.Type.CAST and abilities.try_toggle(cmd):
 				return
@@ -787,8 +854,11 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 			q.order = Entity.Order.HOLD
 		Command.Type.ATTACK:
 			q.order = Entity.Order.ATTACK
-			if not can_attack(u, get_entity(cmd.target_id)):
+			var t := get_entity(cmd.target_id)
+			if not can_attack(u, t):
 				reason = "cannot attack that"
+			elif not vision.can_see(cmd.player, t):
+				reason = "target is not visible"
 		Command.Type.ENTER_TUNNEL:
 			q.order = Entity.Order.ENTER_TUNNEL
 			reason = _tunnel_error(u, get_entity(cmd.target_id))
@@ -852,7 +922,8 @@ func _start_order(u: Entity, q: Entity.QueuedOrder) -> bool:
 			u.target_id = b.id
 			u.mutation_id = q.mutation_id
 		Entity.Order.ATTACK:
-			if not can_attack(u, get_entity(q.target_id)):
+			var t := get_entity(q.target_id)
+			if not can_attack(u, t) or not vision.can_see(u.owner, t):
 				return false
 			u.order = Entity.Order.ATTACK
 			u.attack_target = q.target_id
@@ -984,6 +1055,12 @@ func _update_unit(u: Entity) -> void:
 			var t := get_entity(u.attack_target)
 			if t == null or not can_attack(u, t):
 				_clear_order(u)
+			elif not vision.can_see(u.owner, t):
+				# Lost in the fog: attack-move to where it was last seen.
+				var last := t.position
+				_clear_order(u)
+				u.order = Entity.Order.ATTACK_MOVE
+				u.target_pos = last
 			else:
 				_fight(u, t)
 		Entity.Order.ATTACK_MOVE:

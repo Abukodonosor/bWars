@@ -6,6 +6,7 @@
   "tier": 2,
   "description": "Tunnel Entrance: a plain hole into the colony's underground galleries.",
   "hp": 450,
+  "sight": 5,
   "armor": 2,
   "cost": {
     "food": 0,

@@ -6,6 +6,8 @@
   "tier": 1,
   "description": "Spitter Mound: a mound manned by spitters that guards the colony.",
   "hp": 600,
+  "sight": 9,
+  "detection": 8,
   "armor": 3,
   "cost": {
     "food": 40,
