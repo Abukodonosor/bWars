@@ -14,12 +14,12 @@ const DataRepo = preload("data_repo.gd")
 ## Folder name -> data type (same rule as tools/validate.py: nearest wins).
 const TYPE_DIRS := {
 	"units": "unit", "buildings": "building", "mutations": "mutation", "heroes": "hero",
-	"abilities": "ability", "factions": "faction", "species": "species",
+	"abilities": "ability", "factions": "faction", "species": "species", "camp_presets": "camp_preset",
 }
 ## Types the data editor shows as tabs, in tab order.
 const EDITABLE: Array[String] = ["unit", "building", "mutation", "hero", "ability"]
 const PLURAL := {"unit": "units", "building": "buildings", "mutation": "mutations", "hero": "heroes",
-	"ability": "abilities", "faction": "factions", "species": "species"}
+	"ability": "abilities", "faction": "factions", "species": "species", "camp_preset": "camp_presets"}
 const NEUTRAL := "neutral"
 ## Field -> data types its ids point at (mirrors validate.py's CrossRefChecker).
 const REFS := {
@@ -199,12 +199,14 @@ func template(data_type: String, id: String, faction: String) -> Dictionary:
 		"unit":
 			return {"id": id, "name": id.capitalize(), "faction": faction, "tier": 1, "hp": 100, "armor": 0,
 				"speed": 2.7, "attack": {"dmg": 8, "range": 0.9, "cooldown": 1.5}, "tags": ["ground"],
-				"cost": {"food": 50, "minerals": 0}, "build_time": 20, "collision": {"radius": 0.5, "mass": 1},
+				"cost": {"food": 50, "minerals": 0}, "build_time": 20,
+				"collision": {"radius": 0.4, "mass": 1},
 				"description": TEXT_TODO, "tooltip": TEXT_TODO}
 		"building":
 			return {"id": id, "name": id.capitalize(), "faction": faction, "tier": 1, "hp": 600, "armor": 3,
-				"cost": {"food": 0, "minerals": 150}, "build_time": 40, "produces": [], "mutates": [], "requires": [],
-				"collision": {"footprint": [3, 3]}, "description": TEXT_TODO, "tooltip": TEXT_TODO}
+				"cost": {"food": 0, "minerals": 150}, "build": {"workers_required": 1, "time": 40},
+				"produces": [], "mutates": [], "requires": [], "collision": {"footprint": [3, 3]},
+				"description": TEXT_TODO, "tooltip": TEXT_TODO}
 		"mutation":
 			return {"id": id, "from_unit": "", "building": "", "to_unit": "", "cost": {"food": 25, "minerals": 25}, "time": 15,
 				"description": TEXT_TODO, "tooltip": TEXT_TODO}

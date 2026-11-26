@@ -66,5 +66,33 @@
       "kills": 3,
       "battles": 2
     }
+  },
+  {
+    "id": "super_bees",
+    "name": "Elemental Apex",
+    "faction": "bees",
+    "building": "bee_upgrade_spire",
+    "cost": {
+      "food": 300,
+      "minerals": 300
+    },
+    "time": 40,
+    "cap": 1,
+    "unit": "bee_super_sky_hornet",
+    "icon": "super_bees",
+    "description": "A Hive fighter that has been through every mutation building and holds all four elements ascends at the Upgrade Spire into the Sky Hornet.",
+    "requires": {
+      "all_buildings": true,
+      "aspects": [
+        "fire",
+        "water",
+        "earth",
+        "metal"
+      ]
+    },
+    "experience": {
+      "kills": 3,
+      "battles": 2
+    }
   }
 ]

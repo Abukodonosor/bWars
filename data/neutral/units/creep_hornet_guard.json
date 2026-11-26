@@ -1,0 +1,61 @@
+{
+  "id": "creep_hornet_guard",
+  "name": "Hornet Queen Guard",
+  "faction": "neutral",
+  "description": "Elite guard of a hornet nest; rallies the swarm around it.",
+  "tooltip": "Neutral bug. {hp} HP, {damage} damage per hit. Counter: any army; heroes farm them.",
+  "tier": 3,
+  "level": 7,
+  "xp": 190,
+  "hp": 900,
+  "armor": 4,
+  "armor_type": "armored",
+  "speed": 3.0,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 38,
+    "range": 1.0,
+    "cooldown": 1.5,
+    "windup": 0.4,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "poison"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "diurnal",
+    "size_large",
+    "threat_bug",
+    "creep_large"
+  ],
+  "supply": 4,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "night",
+  "creep": {
+    "size": "large",
+    "bounty": {
+      "food": 25,
+      "minerals": 14
+    },
+    "threat_class": "bug",
+    "threat_level": 4,
+    "counter": "Any army; heroes farm them."
+  },
+  "abilities": [
+    "creep_venom_sting",
+    "creep_swarm_frenzy"
+  ],
+  "collision": {
+    "radius": 0.95,
+    "mass": 4,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
+}

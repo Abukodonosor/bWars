@@ -1,0 +1,27 @@
+{
+  "id": "creep_worm_swallow",
+  "name": "Swallow",
+  "description": "The worm surfaces under a bug and swallows it.",
+  "tooltip": "Deals {damage} damage and stuns the target for {stun} seconds.",
+  "kind": "target",
+  "target": "unit",
+  "range": 1.5,
+  "cooldown": 9,
+  "autocast": true,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 120,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 2,
+      "affects": "enemy",
+      "description": "Stunned.",
+      "tooltip": "Cannot act for {duration} seconds."
+    }
+  ]
+}

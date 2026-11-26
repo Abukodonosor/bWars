@@ -1,0 +1,35 @@
+{
+  "id": "bumblebee_hive",
+  "faction": "bees",
+  "name": "Bumblebees",
+  "description": "Cold-hardy and tough: Guard Bees and Bumblebees take more punishment, and the night slows them less; flyers are a little slower.",
+  "color": "#d98e1f",
+  "override": {
+    "units": {
+      "bee_guard": {
+        "hp": 200,
+        "circadian": {
+          "day": {
+            "damage_pct": 10,
+            "speed_pct": 10,
+            "vision": 8
+          },
+          "night": {
+            "damage_pct": -5,
+            "speed_pct": -5,
+            "vision": 6
+          }
+        }
+      },
+      "bee_bumblebee": {
+        "hp": 680
+      },
+      "bee_wasp_raider": {
+        "speed": 4.2
+      },
+      "bee_stinger_archer": {
+        "speed": 3.4
+      }
+    }
+  }
+}

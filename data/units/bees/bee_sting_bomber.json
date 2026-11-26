@@ -1,0 +1,63 @@
+{
+  "id": "bee_sting_bomber",
+  "name": "Sting Bomber",
+  "faction": "bees",
+  "tier": 2,
+  "hp": 65,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.8,
+  "attack": {
+    "kind": "melee",
+    "dmg": 50,
+    "range": 0.5,
+    "cooldown": 1.0,
+    "windup": 0.25,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "poison",
+    "splash_radius": 1.8
+  },
+  "tags": [
+    "air",
+    "melee",
+    "kamikaze",
+    "diurnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "bee_sting_bomber_dive",
+    "bee_sting_bomber_burst"
+  ],
+  "acceleration": 60,
+  "turn_rate": 1800,
+  "collision": {
+    "radius": 0.4,
+    "mass": 0.6,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
+  "movement": "air",
+  "flight_height": 1.6,
+  "description": "A bee swollen with venom. It dives onto the enemy and bursts; shot down, it still sprays venom where it falls.",
+  "tooltip": "Good against clumps and melee-only armies; bad against anti-air and spread armies."
+}

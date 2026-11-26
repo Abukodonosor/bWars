@@ -31,9 +31,21 @@ WASD, wheel zoom, plus middle-drag pan), minimap, inspector and history on the r
   Brush size and strength sliders; the brush ring is drawn on the ground. Terrain types show their pathing,
   buildability and diggability in the tooltip.
 - **Objects tab**: palettes built from `data/` (units, buildings, tunnel pairs) plus resources, creep-camp
-  presets (one per tier from each faction's roster), doodads, start locations and regions. Pick an entry and
-  click the map; Shift keeps placing; right-click or Esc stops. Owner and faction filters apply to units and
+  presets, neutral creeps, mercenary camps, doodads, start locations and regions. Pick an entry and click
+  the map; Shift keeps placing; right-click or Esc stops. Owner and faction filters apply to units and
   buildings.
+  - **Creep camps (C)**: the neutral presets from `data/neutral/camp_presets` first, grouped easy (green),
+    medium (orange), hard (red), boss (purple); the tooltip shows the recommended hero level and the creeps.
+    A placed camp keeps `difficulty`, `hero_level`, `preset`, `leash_radius` and `respawn`, which the
+    inspector edits. Generated faction presets (one per tier) follow.
+  - **Neutral creeps (N)**: every `faction: "neutral"` unit grouped by threat class (bug, plant, fungus,
+    swamp, soil, predator, parasite, hazard; coloured, bosses starred) then level; tooltips show threat level,
+    size, HP, sleep phase, bounty, XP, tooltip text and counter. Always placed neutral; drop them inside a camp
+    ring and set their `camp`. Structures (X) list raid nests first. The camp inspector toggles `hunt`.
+  - **Mercenary camps (M)**: neutral buildings with a `mercenary` block (tooltip lists the offers).
+  - **Neutral structures (X)**: obstacles (logs, boulders, thorn walls, webs, brambles), spawners (nests,
+    mounds, egg sacs) and caches; tooltips show HP, armor, waves, bounty and regrow time. Presets with
+    `structures` put them in the camp's middle with `camp` set; a camp drags and deletes its structures.
 - **Select**: click, Shift-click, or drag a box. Drag to move (a camp drags its creeps). The inspector edits
   every field of the selection; spin-box nudges merge into one undo step.
 - **Tunnels**: the tunnel palette places both ends (two clicks) and links them. `L` links any two selected
@@ -89,7 +101,7 @@ editor-only and are stored in the user folder, never in `data/`.
 | F1 | Shortcut sheet |
 | Q, 1–6 | Select tool; Raise, Lower, Smooth, Flatten, Roughen, Paint |
 | [ ] , Ctrl+wheel, Shift+wheel | Brush size, brush size, brush strength |
-| U B R C T E | Palette: units, buildings, resources, camps, tunnels, doodads |
+| U B R C N M X T E | Palette: units, buildings, resources, camps, neutral creeps, mercenary camps, neutral structures, tunnels, doodads |
 | Del, Ctrl+D, L | Delete, duplicate, link tunnel pair |
 | F / Home / G | Frame selection / whole map / toggle grid |
 | Ctrl+F (data) | Search records |
@@ -111,7 +123,8 @@ editor-only and are stored in the user folder, never in `data/`.
   "buildings":   [{"id": 76, "building": "neutral_burrow_entrance", "owner": -1, "x": …, "y": …,
                    "tunnel_id": 1, "linked_to": 77}],
   "units":       [{"id": 14, "unit": "spider_widow", "owner": -1, "x": …, "y": …, "facing": 0.0, "camp": 13}],
-  "creep_camps": [{"id": 13, "name": "Widow nest", "x": …, "y": …, "guard_radius": 7.0, "level": 2}],
+  "creep_camps": [{"id": 13, "name": "Widow nest", "x": …, "y": …, "guard_radius": 7.0, "level": 2,
+                   "difficulty": "medium"?, "hero_level": 3?, "preset": "…"?, "leash_radius": 16.0?, "respawn": 240.0?}],
   "doodads":     [{"id": 30, "doodad": "pebble", "x": …, "y": …, "scale": 1.4, "blocking": true}],
   "regions":     [{"id": 80, "name": "center", "x": …, "y": …, "w": 24.0, "h": 24.0}],
   "triggers":    [{"id": "center_warning", "event": {"type": "unit_enters_region", "region": "center"},
@@ -130,7 +143,14 @@ editor-only and are stored in the user folder, never in `data/`.
 - **Tunnels** (agreed with Agents A and C): two `buildings` entries share a `tunnel_id`, and each has
   `linked_to` = the other's id. The building type must have a `tunnel` object in `data/`.
   `neutral_burrow_entrance` is the map tunnel any player can use.
-- **Creeps**: normal unit ids with `owner: -1` and `camp` set to their camp's id.
+- **Creeps**: normal unit ids with `owner: -1` and `camp` set to their camp's id, placed inside the camp's
+  `guard_radius` (their spawn is their home spot). Camp fields and creep AI: docs/NEUTRALS.md.
+- **Mercenary camps**: `buildings` entries with owner -1 whose type has a `mercenary` block.
+- **Neutral structures**: `buildings` entries with owner -1 whose type has a `destructible` block; set
+  `camp` to make a nest or cache part of a creep camp.
+- **Generated maps**: `maps/grand_meadow.json` comes from `python3 tools/gen_grand_meadow.py` (seeded; it
+  writes this same layout, so saving it unchanged in the editor is a no-op). Edit the tables at the top of
+  the script and rerun rather than hand-editing, or hand-edit and stop regenerating.
 - Files are written with number rows and small objects on one line, so diffs show the cells and objects that
   changed.
 

@@ -1,0 +1,29 @@
+{
+  "id": "bee_pheromone_banner",
+  "name": "Pheromone Banner",
+  "kind": "aura",
+  "radius": 5.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.15,
+      "affects": "ally",
+      "description": "Pheromone Banner: attacking {mul|pct} faster.",
+      "tooltip": "Stay near the Banner Drone."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.12,
+      "affects": "ally",
+      "description": "Pheromone Banner: moving {mul|pct} faster.",
+      "tooltip": "Stay near the Banner Drone."
+    }
+  ],
+  "description": "Aura. The Banner Drone carries a petal soaked in alarm pheromone that whips the swarm into a frenzy.",
+  "tooltip": "Allies within {radius} attack {effects[stat_mod:attack_speed].mul|pct} faster and move {slow} faster. Fight inside the banner; enemies will focus the drone first."
+}

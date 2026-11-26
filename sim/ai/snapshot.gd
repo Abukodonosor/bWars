@@ -101,7 +101,7 @@ func build(world, player: int, perception) -> void:
 				fighters.append(e)
 			continue
 		# Hostile: another player or a neutral creep, if the bot can see it.
-		if e.hidden or (perception != null and not perception.sees(e.position)):
+		if e.hidden or (perception != null and not perception.sees_entity(e)):
 			continue
 		if e.kind == Entity.Kind.BUILDING:
 			if e.owner >= 0:

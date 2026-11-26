@@ -24,3 +24,9 @@ before the combat feels great.
 ## Direction
 Prove the fight: one excellent 1v1 versus a bot that fights well, with raids and neutrals,
 then widen (more factions, heroes, maps).
+
+## Update (user): the default game is PURE STRATEGY
+Most of the time the game is a classic strategy RTS: economy, expansion, tech and mutation choices,
+army composition and positioning. The combat-simulator features (constant raids, heavy pressure,
+fast micro focus) are OPTIONAL and chosen in the match Options. Defaults = classic strategy:
+raids off or low, normal economy, fog on, day/night on, heroes on.

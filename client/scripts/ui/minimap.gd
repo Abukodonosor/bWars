@@ -25,6 +25,8 @@ var terrain: Texture2D
 var fog: Node
 
 var _dragging := false
+## Raid warnings: [{at, from (world 3D), left, total (seconds), big}].
+var _raid_pings: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -51,6 +53,34 @@ func _gui_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and _dragging:
 		camera_focus_requested.emit(to_world(event.position))
 		accept_event()
+
+
+## Raid warning: a pulsing ring on the target and an arrow from where the raid
+## comes from, for `seconds` (the warning time). Red-violet for bosses and hazards.
+func raid_ping(at: Vector3, from: Vector3, seconds: float, big: bool = false) -> void:
+	_raid_pings.append({"at": at, "from": from, "left": maxf(seconds, 3.0), "total": maxf(seconds, 3.0), "big": big})
+
+
+func _draw_raid_pings() -> void:
+	var kept: Array[Dictionary] = []
+	var dt := get_process_delta_time()
+	for p in _raid_pings:
+		p["left"] = float(p["left"]) - dt
+		if float(p["left"]) <= 0.0:
+			continue
+		kept.append(p)
+		var col := Color("#d040ff") if bool(p["big"]) else Color("#ff4030")
+		var at := to_map(p["at"])
+		var from := to_map(p["from"])
+		var pulse := fposmod(float(p["left"]), 1.0)
+		draw_arc(at, 6.0 + 10.0 * pulse, 0.0, TAU, 24, Color(col, 1.0 - pulse), 2.0)
+		if from.distance_to(at) > 4.0:
+			var dir := (at - from).normalized()
+			var tip := at - dir * 8.0
+			draw_line(from, tip, Color(col, 0.85), 2.0)
+			draw_line(tip, tip - dir.rotated(0.5) * 6.0, col, 2.0)
+			draw_line(tip, tip - dir.rotated(-0.5) * 6.0, col, 2.0)
+	_raid_pings = kept
 
 
 func to_world(p: Vector2) -> Vector3:
@@ -125,6 +155,7 @@ func _draw() -> void:
 				if selected.has(e.id):
 					draw_circle(p, 3.2, Color.WHITE)
 				draw_circle(p, 2.2, EntityViews.player_color(e.owner).lightened(0.15))
+	_draw_raid_pings()
 	_draw_view_frustum()
 	_draw_pings()
 	draw_rect(Rect2(Vector2.ZERO, size), Color("8a5d22"), false, 2.0)

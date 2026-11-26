@@ -26,14 +26,15 @@
     "row": {
       "description": "armor_type -> percent.",
       "type": "object",
-      "required": ["light", "medium", "armored", "hero", "structure"],
+      "required": ["light", "medium", "armored", "hero", "structure", "fortified"],
       "additionalProperties": false,
       "properties": {
         "light": { "$ref": "common.schema.json#/$defs/percent" },
         "medium": { "$ref": "common.schema.json#/$defs/percent" },
         "armored": { "$ref": "common.schema.json#/$defs/percent" },
         "hero": { "$ref": "common.schema.json#/$defs/percent" },
-        "structure": { "$ref": "common.schema.json#/$defs/percent" }
+        "structure": { "$ref": "common.schema.json#/$defs/percent" },
+        "fortified": { "$ref": "common.schema.json#/$defs/percent" }
       }
     }
   }

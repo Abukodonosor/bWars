@@ -1,0 +1,19 @@
+{
+  "id": "honeybee_hive",
+  "faction": "bees",
+  "name": "Honeybees",
+  "description": "Economy and healing: foragers carry more and nurses heal more; the standard hive.",
+  "color": "#f2b632",
+  "override": {
+    "units": {
+      "bee_worker": {
+        "gather": {
+          "amount": 6
+        }
+      },
+      "bee_royal_nurse": {
+        "mana": 180
+      }
+    }
+  }
+}

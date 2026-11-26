@@ -1,0 +1,18 @@
+{
+  "id": "bee_sting_bomber_dive",
+  "name": "Dive",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 9999,
+      "affects": "self"
+    }
+  ],
+  "description": "Passive. The Sting Bomber dives onto its target and bursts its venom sac: the strike is the blast, and the bee dies.",
+  "tooltip": "Passive. Dives and explodes on contact for {damage} poison damage in an area; it is spent on the first hit."
+}

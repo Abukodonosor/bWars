@@ -1,0 +1,63 @@
+{
+  "id": "bee_bumblebee",
+  "name": "Bumblebee",
+  "faction": "bees",
+  "tier": 3,
+  "hp": 600,
+  "armor": 4,
+  "armor_type": "armored",
+  "speed": 2.9,
+  "attack": {
+    "kind": "melee",
+    "dmg": 42,
+    "range": 1.3,
+    "cooldown": 1.9,
+    "windup": 0.7,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin",
+    "splash_radius": 1.0
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "hover",
+    "capital",
+    "armored",
+    "diurnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 6,
+  "abilities": [
+    "bee_buzz_shield"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 1.1,
+    "mass": 8.0,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -5,
+      "speed_pct": -5,
+      "vision": 6
+    }
+  },
+  "sleeps_at": "night",
+  "flight_height": 0.9,
+  "description": "A huge furry bumblebee that flies low and slow like a boulder, anchoring the swarm and slamming clumps.",
+  "tooltip": "Good against armored fronts and clumps; bad against kiting and poison swarms."
+}

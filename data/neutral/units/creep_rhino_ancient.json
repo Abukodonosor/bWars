@@ -1,0 +1,63 @@
+{
+  "id": "creep_rhino_ancient",
+  "name": "Ancient Rhino Beetle",
+  "faction": "neutral",
+  "description": "Camp boss. Older than the meadow; its horn throws whole squads.",
+  "tooltip": "Boss: neutral bug. {hp} HP, {damage} damage per hit. Counter: any army; heroes farm them.",
+  "tier": 3,
+  "level": 10,
+  "xp": 340,
+  "hp": 3000,
+  "armor": 8,
+  "armor_type": "armored",
+  "speed": 1.8,
+  "sight": 8.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 80,
+    "range": 1.5,
+    "cooldown": 2.2,
+    "windup": 0.6,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin",
+    "splash_radius": 1.5
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "nocturnal",
+    "size_huge",
+    "threat_bug",
+    "creep_huge"
+  ],
+  "supply": 6,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "huge",
+    "bounty": {
+      "food": 34,
+      "minerals": 20
+    },
+    "threat_class": "bug",
+    "threat_level": 5,
+    "counter": "Any army; heroes farm them.",
+    "boss": true
+  },
+  "abilities": [
+    "creep_thick_carapace"
+  ],
+  "collision": {
+    "radius": 1.5,
+    "mass": 8,
+    "layer": "ground",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  }
+}

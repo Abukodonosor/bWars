@@ -1,0 +1,64 @@
+{
+  "id": "creep_sky_hunter",
+  "name": "Sky Hunter",
+  "faction": "neutral",
+  "description": "A bird. Its shadow crosses the meadow, then it swoops and carries a bug off.",
+  "tooltip": "Boss: predator. {hp} HP, {damage} damage per hit. Sky boss. Snatches units and drops them far away; leaves after a minute. Counter: anti-air (spitters, weavers, towers); burrow to hide.",
+  "tier": 3,
+  "level": 10,
+  "xp": 340,
+  "hp": 3000,
+  "armor": 3,
+  "armor_type": "medium",
+  "speed": 6.0,
+  "sight": 12.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 70,
+    "range": 1.5,
+    "cooldown": 1.6,
+    "windup": 0.4,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "air",
+    "creep",
+    "melee",
+    "threat_predator",
+    "diurnal",
+    "size_huge",
+    "creep_huge"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "movement": "air",
+  "sleeps_at": "night",
+  "creep": {
+    "size": "huge",
+    "bounty": {
+      "food": 34,
+      "minerals": 20
+    },
+    "threat_class": "predator",
+    "threat_level": 5,
+    "counter": "Anti-air (spitters, weavers, towers); burrow to hide.",
+    "boss": true,
+    "life": 60
+  },
+  "abilities": [
+    "creep_bird_grab"
+  ],
+  "collision": {
+    "radius": 2.0,
+    "mass": 8,
+    "layer": "air",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  }
+}

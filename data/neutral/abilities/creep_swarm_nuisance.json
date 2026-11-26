@@ -1,0 +1,21 @@
+{
+  "id": "creep_swarm_nuisance",
+  "name": "Buzzing Swarm",
+  "description": "A buzzing cloud that ruins everyone's aim.",
+  "tooltip": "Enemies within {radius} attack slower.",
+  "kind": "aura",
+  "radius": 3.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 0.85,
+      "affects": "enemy",
+      "description": "Pestered.",
+      "tooltip": "Attacks {mul|pct} slower while nearby."
+    }
+  ]
+}

@@ -275,6 +275,9 @@ func _check_objects() -> void:
 	var camp_ids := {}
 	for c in creep_camps:
 		camp_ids[c.get("id")] = true
+	for b in buildings:
+		if b.has("camp") and (not camp_ids.has(b["camp"]) or int(b.get("owner", NEUTRAL)) != NEUTRAL):
+			errors.append("buildings %s: camp %s must exist and the building be neutral" % [str(b.get("id")), str(b["camp"])])
 	for u in units:
 		if u.has("camp"):
 			if not camp_ids.has(u["camp"]):

@@ -1,0 +1,26 @@
+{
+  "id": "bee_buzz_shield",
+  "name": "Buzz Shield",
+  "kind": "target",
+  "target": "self",
+  "radius": 5.0,
+  "autocast": true,
+  "autocast_threshold": 70,
+  "hotkey": "W",
+  "cooldown": 20,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 2,
+      "duration": 6,
+      "affects": "ally",
+      "description": "Buzz Shield: +{add} armor.",
+      "tooltip": "It wears off soon."
+    }
+  ],
+  "description": "The Bumblebee buzzes its flight muscles and shelters the swarm, the way bumblebees warm a nest.",
+  "tooltip": "Allies within {radius} gain {effects[stat_mod:armor].add} armor for {duration}s. Cooldown {cooldown}s. Pop it when the enemy's volley lands."
+}

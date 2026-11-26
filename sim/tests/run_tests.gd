@@ -16,6 +16,8 @@ const SUITES := [
 	preload("test_order_queue.gd"),
 	preload("test_rally.gd"),
 	preload("test_air_tunnels.gd"),
+	preload("test_air_layer.gd"),
+	preload("test_bees.gd"),
 	preload("test_combat.gd"),
 	preload("test_ranged_melee.gd"),
 	preload("test_balance.gd"),
@@ -41,6 +43,11 @@ const SUITES := [
 	preload("test_bot_micro.gd"),
 	preload("test_bot_match.gd"),
 	preload("test_command_fuzz.gd"),
+	preload("test_sandbox.gd"),
+	preload("test_demo_tour.gd"),
+	preload("test_neutral.gd"),
+	preload("test_neutral_structures.gd"),
+	preload("test_raids.gd"),
 ]
 
 

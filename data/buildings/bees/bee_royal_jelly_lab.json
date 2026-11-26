@@ -1,0 +1,40 @@
+{
+  "id": "bee_royal_jelly_lab",
+  "name": "Royal Jelly Lab",
+  "faction": "bees",
+  "role": "mutation",
+  "tier": 3,
+  "description": "Royal jelly turns bees into giants: the hive's top laboratory.",
+  "hp": 1000,
+  "armor": 4,
+  "cost": {
+    "food": 100,
+    "minerals": 300
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 75,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_bee_wasp_raider_to_hornet",
+    "mut_bee_worker_to_banner_drone",
+    "mut_bee_worker_to_honey_bomber",
+    "mut_bee_worker_to_bumblebee"
+  ],
+  "requires": [
+    "bee_upgrade_spire"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "tooltip": "Mutates Hornets (from Wasp Raiders), Banner Drones, Honey Bombers and Bumblebees. Requires the Upgrade Spire."
+}

@@ -14,6 +14,9 @@
 ## --mode picks a game mode (data/modes, docs/MODES.md); without it the
 ## match plays default Rules. Mods come from user://settings.cfg unless
 ## --mods is given (docs/MODDING.md); match_mode.gd resolves both.
+##         [--arena]  Demo / Sandbox: maps/demo_arena.json (unless --map), a sandbox
+##                    World (debug commands on) and the sandbox panel (Ctrl+Shift+D)
+##         [--tour]   Watch demo: plays tools/demo_script.json, Esc skips
 ## A species id (red_ants, yellow_ants) picks its faction plus that species'
 ## buildings. Player 0 is you, player 1 the AI. The start menu
 ## (scenes/start_menu.tscn, the project's main scene) fills `launch_args`.
@@ -63,6 +66,10 @@ const MinimapTerrain = preload("res://editor/map/minimap.gd")
 const TerrainRenderer = preload("res://editor/map/terrain_renderer.gd")
 const ObjectVisuals = preload("res://editor/map/object_visuals.gd")
 const Playtest = preload("res://editor/playtest/playtest.gd")
+const Sandbox = preload("res://sim/sandbox.gd")
+const SandboxPanel = preload("res://scripts/ui/sandbox_panel.gd")
+const DemoTourPlayer = preload("res://scripts/demo_tour_player.gd")
+const ARENA_MAP := "../maps/demo_arena.json"
 const Bot = preload("res://sim/ai/bot.gd")
 
 const FIXTURE_DIR := "res://sim/tests/fixtures"
@@ -91,6 +98,21 @@ static var force_demo := false
 static var test_args: PackedStringArray = []
 ## The start menu's choices (same syntax); used when there are no test args.
 static var launch_args: PackedStringArray = []
+## Demo / Sandbox: a snapshot to replay into the next arena start (Load
+## snapshot reloads the scene with it), or {} for a fresh arena.
+static var pending_snapshot: Dictionary = {}
+
+## Sandbox / tour state. sim_paused and speed_mult only change how fast real
+## time feeds the sim (never what it does); ai_enabled gates the enemy AI's
+## think(), whose Commands are logged like any other.
+var sim_paused := false
+var speed_mult := 1
+var ai_enabled := true
+var collision_overlay: Node3D
+var sandbox_panel: SandboxPanel
+var tour_player: DemoTourPlayer
+## The flags this match was started with (arena restarts reuse them).
+var _args: PackedStringArray = []
 const MENU_SCENE := "res://scenes/start_menu.tscn"
 ## Screen-space slack (px) around a unit's silhouette for clicks.
 const PICK_SLACK_PX := 6.0
@@ -104,7 +126,7 @@ var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": 
 	"seed": MATCH_SEED, "no-ai": false, "demo": false, "smartcast": false, "speed": "",
 	"fog": "", "no-reveal": false,
 	"mode": "", "rules": "", "mods": "",
-	"difficulty": "", "personality": "balanced"}
+	"difficulty": "", "personality": "balanced", "arena": false, "tour": false}
 ## Mods and mode of this match (match_mode.gd resolve()).
 var _match := {}
 ## Game speed (GameSpeed.Speed) and the real seconds between sim ticks. The
@@ -172,6 +194,7 @@ var _mode_frame := -1
 var _last_group_key := 0
 var _last_group_time := -1.0
 var _data_source := ""
+var _restore_message := ""
 
 @onready var camera_rig: Node3D = $CameraRig
 @onready var views: Node3D = $Entities
@@ -236,6 +259,7 @@ func _ready() -> void:
 	overlay.world = world
 	overlay.views = views
 	add_child(overlay)
+	collision_overlay = overlay
 	_setup_abilities()
 	for e in world.entities():
 		if e.kind == Entity.Kind.RESOURCE:
@@ -294,12 +318,15 @@ func _ready() -> void:
 			"" if ai != null else " (no AI)"], 5.0)
 	else:
 		hud.show_message("Demo base (data: %s)" % _data_source, 4.0)
+	if world.sandbox:
+		_setup_sandbox_ui()
 	_on_selection_changed()
 
 
 func _parse_args() -> void:
 	var args := test_args if not test_args.is_empty() else (
 		launch_args if not launch_args.is_empty() else OS.get_cmdline_user_args())
+	_args = args
 	for a in args:
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		var k := kv[0]
@@ -312,6 +339,29 @@ func _parse_args() -> void:
 			opts[k] = kv[1].to_int()
 		else:
 			opts[k] = kv[1]
+	if bool(opts["tour"]):
+		# The tour script fixes map, sides and seed, and nothing else plays.
+		var script := DemoTourPlayer.read_script()
+		opts["map"] = _repo_path("../maps/%s.json" % str(script.get("map", "demo_arena")))
+		opts["you"] = str(script.get("you", "red_ants"))
+		opts["ai"] = str(script.get("ai", "spiders"))
+		opts["seed"] = int(script.get("seed", MATCH_SEED))
+		opts["no-ai"] = true
+		opts["sandbox"] = false
+		# Fog off: the tour shows both sides, and plays like its headless test
+		# (a bare World has no fog).
+		opts["fog"] = "off"
+	elif bool(opts["arena"]):
+		if str(opts["map"]).is_empty():
+			opts["map"] = _repo_path(ARENA_MAP)
+		if not Array(_args).any(func(a: String) -> bool: return a.begins_with("--you")):
+			opts["you"] = "red_ants"
+		# Both sides get their mutation buildings, as a quick skirmish does.
+		opts["sandbox"] = true
+
+
+static func _repo_path(rel: String) -> String:
+	return ProjectSettings.globalize_path("res://").path_join(rel).simplify_path()
 
 
 ## The map to load, or "" for the demo base.
@@ -345,7 +395,7 @@ func _setup_map_match(data: GameData, path: String) -> String:
 		if not data.factions.has(factions[p]):
 			map = null
 			return "unknown faction '%s'" % factions[p]
-	world = World.new(data, int(opts["seed"]), maxi(map.players, 2))
+	world = World.new(data, int(opts["seed"]), maxi(map.players, 2), bool(opts["arena"]) or bool(opts["tour"]))
 	world.set_rules(_match["rules"])
 	# populate() also installs the terrain grid (water/cliffs, diggable).
 	# Wave modes hand the AI slot to the waves (no base, no AI).
@@ -379,6 +429,14 @@ func _setup_map_match(data: GameData, path: String) -> String:
 		v.position = Vector3(d["x"], map.height_at(Vector2(d["x"], d["y"])), d["y"])
 		v.rotation.y = -deg_to_rad(float(d.get("facing", 0.0)))
 		add_child(v)
+	if bool(opts["arena"]) and not pending_snapshot.is_empty():
+		var snap := pending_snapshot
+		pending_snapshot = {}
+		var err := Sandbox.restore(world, snap)
+		if not err.is_empty():
+			push_warning("sandbox snapshot: %s" % err)
+		_restore_message = "Snapshot loaded (%d:%02d)" % [world.tick / World.TICK_RATE / 60, world.tick / World.TICK_RATE % 60] \
+			if err.is_empty() else "Snapshot did not match this arena: %s" % err
 	# --difficulty overrides the mode's rules.ai_difficulty ("normal" = Medium).
 	if not bool(opts["no-ai"]) and world.rules.ai_enabled:
 		var difficulty := str(opts["difficulty"]) if not str(opts["difficulty"]).is_empty() else str(world.rules.ai_difficulty)
@@ -423,27 +481,31 @@ func _setup_demo_world(data: GameData) -> void:
 
 
 func _process(delta: float) -> void:
-	# The match is decided: freeze the sim, keep rendering for the end screen.
-	if world.game_over:
+	# The match is decided (or the sandbox is paused): freeze the sim, keep rendering.
+	if world.game_over or sim_paused:
 		delta = 0.0
+	if sim_paused:
+		_accumulator = 0.0
 	_accumulator += delta
 	# Fixed-rate sim, decoupled from rendering: step whole ticks out of the
 	# accumulator, but never spend more than the frame budget doing it.
+	# The sandbox fast-forward shortens the real time per tick.
+	var per_tick := tick_seconds / speed_mult
 	var t0 := Time.get_ticks_usec()
 	var steps := 0
-	while _accumulator >= tick_seconds and steps < 5:
+	while _accumulator >= per_tick and steps < 5 * speed_mult:
 		_step_sim()
-		_accumulator -= tick_seconds
+		_accumulator -= per_tick
 		steps += 1
-		if Time.get_ticks_usec() - t0 > SIM_FRAME_BUDGET_USEC:
+		if Time.get_ticks_usec() - t0 > SIM_FRAME_BUDGET_USEC * speed_mult:
 			break
-	_accumulator = minf(_accumulator, tick_seconds * MAX_BACKLOG_TICKS)
+	_accumulator = minf(_accumulator, per_tick * MAX_BACKLOG_TICKS)
 	selection.prune()
 	camera_rig.selection_dragging = _dragging
 	if _dragging:
 		# The camera can scroll under a held box; keep its start corner pinned.
 		_update_drag_rect(get_viewport().get_mouse_position())
-	views.sync(_accumulator / tick_seconds, selection.ids)
+	views.sync(_accumulator / per_tick, selection.ids)
 	target_rings.show_attack_targets(selection.ids)
 	fog.update_ring(selection.primary_id(), views.interpolated_position(selection.primary_id()), delta)
 	if fog_button != null:
@@ -507,7 +569,10 @@ func _setup_match() -> void:
 	var faction_ids := world.data.factions.keys()
 	faction_ids.sort()
 	var picks: Array[String] = ["ants" if world.data.factions.has("ants") else faction_ids[0]]
-	picks.append(faction_ids[1] if faction_ids.size() > 1 and faction_ids[1] != picks[0] else faction_ids[0])
+	# Spiders stay the default opponent now that more factions (bees) sort before them.
+	var second: String = "spiders" if world.data.factions.has("spiders") and picks[0] != "spiders" \
+		else (faction_ids[1] if faction_ids.size() > 1 and faction_ids[1] != picks[0] else faction_ids[0])
+	picks.append(second)
 	for p in 2:
 		var base := BASES[p]
 		world.spawn_faction_start(p, picks[p], _fp(base))
@@ -542,9 +607,13 @@ static func _fp3(v: Vector3) -> Vector2i:
 
 func _step_sim() -> void:
 	views.snapshot()
-	if ai != null:
+	if ai != null and ai_enabled:
 		ai.think()
+	if tour_player != null:
+		tour_player.before_step()
 	world.step()
+	if tour_player != null:
+		tour_player.after_step(world.events)
 	combat_fx.on_events(world.events)
 	vfx.on_events(world.events)
 	for note in fog.on_events(world.events, func(at: Vector3) -> void: hud.minimap.ping(at, Color("ff4a3a"))):
@@ -571,6 +640,14 @@ func _step_sim() -> void:
 				hud.message_label.visible = false
 				hud.end_screen.show_result(result, s)
 				_update_mouse_mode()
+			"raid_warning":
+				if ev["player"] == LOCAL_PLAYER:
+					hud.show_message(String(ev["text"]), 6.0)
+					hud.minimap.raid_ping(EntityViews.to_3d(ev["target_pos"]), EntityViews.to_3d(ev["from"]),
+						float(ev["eta_ticks"]) / World.TICK_RATE, bool(ev.get("boss", false)) or ev["kind"] in ["hazard", "sky"])
+			"raid_defeated":
+				if ev["player"] == LOCAL_PLAYER:
+					hud.show_message("Raid repelled", 3.0)
 			"rejected":
 				if ev.get("player", LOCAL_PLAYER) == LOCAL_PLAYER:
 					hud.show_error(String(ev["reason"]).capitalize())
@@ -635,6 +712,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		var mb := event as InputEventMouseButton
 		if hud.is_over_hud(mb.position):
+			return
+		if tour_player != null:
+			get_viewport().set_input_as_handled()
+			return
+		if mb.button_index == MOUSE_BUTTON_LEFT and sandbox_panel != null \
+				and sandbox_panel.on_world_click(camera_rig.screen_to_ground(mb.position), mb.shift_pressed):
+			get_viewport().set_input_as_handled()
+			return
+		if mb.button_index == MOUSE_BUTTON_RIGHT and sandbox_panel != null and sandbox_panel.armed:
+			sandbox_panel.armed = false
+			get_viewport().set_input_as_handled()
 			return
 		if mb.button_index == MOUSE_BUTTON_LEFT and mb.ctrl_pressed and _remove_route_mark(mb.position):
 			get_viewport().set_input_as_handled()
@@ -708,6 +796,18 @@ func _finish_left_click(release_pos: Vector2, shift: bool, ctrl: bool) -> void:
 
 func _handle_key(k: InputEventKey) -> bool:
 	var code := k.physical_keycode
+	if tour_player != null:
+		# The tour is non-interactive: Esc skips back to the menu.
+		if code == KEY_ESCAPE:
+			_back_to_menu()
+		return true
+	if sandbox_panel != null and k.ctrl_pressed and k.shift_pressed:
+		if code == KEY_D:
+			sandbox_panel.toggle()
+			return true
+		if code == KEY_S:
+			sandbox_spawn_at_pointer()
+			return true
 	if code >= KEY_1 and code <= KEY_9:
 		_group_key(code - KEY_0, k.ctrl_pressed, k.shift_pressed)
 		return true
@@ -1276,6 +1376,60 @@ func _setup_fog_button() -> void:
 func toggle_fog() -> void:
 	hud.show_message(fog.toggle(), 2.0)
 	fog_button.refresh(fog.button_state())
+
+
+# --- Demo / Sandbox ---
+
+func _setup_sandbox_ui() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "SandboxLayer"
+	layer.layer = 4
+	add_child(layer)
+	if bool(opts["tour"]):
+		tour_player = DemoTourPlayer.new()
+		tour_player.name = "DemoTour"
+		add_child(tour_player)
+		tour_player.setup(self, DemoTourPlayer.read_script())
+		hud.show_message("Demo tour: sit back (Esc skips)", 4.0)
+		return
+	sandbox_panel = SandboxPanel.new()
+	sandbox_panel.game = self
+	layer.add_child(sandbox_panel)
+	sandbox_panel.load_entries(world.data)
+	sandbox_panel.sync_from_game()
+	var open := Button.new()
+	open.name = "SandboxButton"
+	open.text = "Sandbox"
+	open.tooltip_text = "Sandbox tools (Ctrl+Shift+D)"
+	open.focus_mode = Control.FOCUS_NONE
+	open.position = Vector2(12, 12)
+	open.pressed.connect(sandbox_panel.toggle)
+	layer.add_child(open)
+	hud.show_message(_restore_message if not _restore_message.is_empty() else
+		"Demo / Sandbox: Ctrl+Shift+D (or the Sandbox button) opens the tools", 6.0)
+
+
+## Spawns the panel's picked entry under the mouse pointer.
+func sandbox_spawn_at_pointer() -> void:
+	var g: Variant = camera_rig.screen_to_ground(_pointer)
+	if g != null and sandbox_panel != null:
+		sandbox_panel.spawn_at(Vector2(g.x, g.z))
+
+
+## What a snapshot needs to rebuild the same start.
+func arena_setup() -> Dictionary:
+	return {"args": Array(_args), "seed": int(opts["seed"])}
+
+
+## Restarts the arena with the same flags; `snap` is replayed into it
+## ({} = a fresh arena).
+func restart_arena(snap: Dictionary) -> void:
+	pending_snapshot = snap
+	if snap.has("setup") and snap["setup"].has("args"):
+		launch_args = PackedStringArray(snap["setup"]["args"])
+	else:
+		launch_args = _args
+	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 
 func _back_to_menu() -> void:

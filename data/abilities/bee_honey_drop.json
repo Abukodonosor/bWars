@@ -1,0 +1,23 @@
+{
+  "id": "bee_honey_drop",
+  "name": "Honey Drop",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 2.0,
+  "autocast": true,
+  "hotkey": "Q",
+  "cooldown": 1.5,
+  "mana": 30,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "bee_honey_pool",
+      "count": 1,
+      "duration": 12
+    }
+  ],
+  "description": "Drops a pool of sticky honey, the same honey that traps ants raiding a hive.",
+  "tooltip": "Summons a Honey Pool up to {range} away for {life}s: ground enemies inside move and attack slower; flyers pass over it. Costs {mana} mana. Drop it where the enemy will chase your bees."
+}

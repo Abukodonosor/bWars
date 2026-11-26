@@ -51,6 +51,9 @@ and exactly one damage table.
 - **Auto-acquire** (idle and attack-move): enemies in sight that the unit can hit and that are outside
   its `min_range`, ranked: units that can hurt it back, then other units, then buildings; then nearest,
   then lowest id. A unit busy with a lower-ranked target re-checks for threats every 10 ticks.
+- **Air.** Ground melee never hits a flyer, whatever its data says. Ballistic shells and their splash never
+  hit flyers. Enemy area ability effects reach flyers only when the ability's `target_filter` names
+  `air`. Full rules: docs/AIR.md.
 - **No automatic kiting.** Ranged units stop at max range and stay there.
 - Everything is integer, fixed-point and iterated in id order; projectiles are in `state_hash()`.
 

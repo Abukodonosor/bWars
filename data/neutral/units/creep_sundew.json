@@ -1,0 +1,64 @@
+{
+  "id": "creep_sundew",
+  "name": "Sundew",
+  "faction": "neutral",
+  "description": "Glistening tendrils; every drop glues feet to the ground.",
+  "tooltip": "Carnivorous plant. {hp} HP, {damage} damage per hit. Counter: stay out of reach or kill from range; rooted.",
+  "tier": 1,
+  "level": 2,
+  "xp": 40,
+  "hp": 240,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 0.0,
+  "sight": 7.0,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 6,
+    "range": 3.0,
+    "cooldown": 1.4,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "poison",
+    "projectile_speed": 10.0
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "ranged",
+    "plant",
+    "diurnal",
+    "rooted",
+    "size_small",
+    "threat_plant",
+    "creep_small"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "night",
+  "creep": {
+    "size": "small",
+    "bounty": {
+      "food": 10,
+      "minerals": 2
+    },
+    "threat_class": "plant",
+    "threat_level": 2,
+    "counter": "Stay out of reach or kill from range; rooted."
+  },
+  "abilities": [
+    "creep_sticky_dew"
+  ],
+  "collision": {
+    "radius": 0.45,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  }
+}

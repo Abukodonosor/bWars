@@ -1,0 +1,42 @@
+{
+  "id": "neutral_termite_mound",
+  "name": "Termite Mound",
+  "faction": "neutral",
+  "description": "Rock-hard clay tower. Rich in minerals once broken.",
+  "tooltip": "Raid nest. {hp} HP, {armor_type} armor. Raid nest: sends night raids at your bases until destroyed. Counter: destroy it to stop its raids (big bounty); towers and an army at home meanwhile.",
+  "role": "utility",
+  "hp": 2800,
+  "armor": 9,
+  "armor_type": "fortified",
+  "tags": [
+    "spawner",
+    "raid_nest",
+    "nocturnal"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "destructible": {
+    "xp": 150,
+    "bounty": {
+      "food": 40,
+      "minerals": 200
+    },
+    "spawner": {
+      "unit": "creep_termite_soldier",
+      "count": 1,
+      "interval": 20,
+      "max_alive": 4
+    },
+    "threat_class": "bug",
+    "counter": "Destroy it to stop its raids (big bounty); towers and an army at home meanwhile.",
+    "loot": "cache:large"
+  },
+  "collision": {
+    "footprint": [
+      5,
+      5
+    ],
+    "blocks_pathing": true
+  }
+}

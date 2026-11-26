@@ -1,0 +1,59 @@
+{
+  "id": "bee_swarmling",
+  "name": "Swarmling",
+  "faction": "bees",
+  "tier": 1,
+  "hp": 40,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 4.2,
+  "attack": {
+    "kind": "melee",
+    "dmg": 6,
+    "range": 0.5,
+    "cooldown": 1.0,
+    "windup": 0.25,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "pierce"
+  },
+  "tags": [
+    "air",
+    "melee",
+    "summoned",
+    "diurnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 0,
+  "abilities": [],
+  "acceleration": 60,
+  "turn_rate": 1800,
+  "collision": {
+    "radius": 0.3,
+    "mass": 0.5,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
+  "movement": "air",
+  "flight_height": 1.4,
+  "description": "A small swarm bee called by the Queen. It stings for a short while, then returns to the comb.",
+  "tooltip": "Summoned: lasts a short time."
+}

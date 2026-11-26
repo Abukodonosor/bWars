@@ -1,0 +1,35 @@
+{
+  "id": "bee_warlord_death_sting",
+  "name": "Death Sting",
+  "kind": "target",
+  "ultimate": true,
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 1.5,
+  "cast_time": 0.3,
+  "hotkey": "R",
+  "cooldown": 100,
+  "mana": 150,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 250,
+      "amount_per_level": 125,
+      "affects": "enemy"
+    },
+    {
+      "type": "dot",
+      "dps": 30,
+      "duration": 4,
+      "affects": "enemy",
+      "stacks": false,
+      "description": "Death Sting: takes {dps} poison damage a second for {duration}s.",
+      "tooltip": "Heal it fast or lose it."
+    }
+  ],
+  "description": "Ultimate. One sting with all the venom the Warlord carries, like a giant hornet's killing stroke.",
+  "tooltip": "Stings an enemy in reach for {damage} damage, then poisons it for {dps} a second for {duration}s. Costs {mana} mana. Cooldown {cooldown}s. Ends a hero or a capital."
+}

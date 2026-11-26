@@ -1,0 +1,61 @@
+{
+  "id": "creep_bat",
+  "name": "Bat",
+  "faction": "neutral",
+  "description": "A night flyer that finds bugs by echo. Its screech stuns.",
+  "tooltip": "Predator. {hp} HP, {damage} damage per hit. Night flyer; each bite stuns briefly. Counter: anti-air at home at night.",
+  "tier": 2,
+  "level": 5,
+  "xp": 115,
+  "hp": 700,
+  "armor": 1,
+  "armor_type": "medium",
+  "speed": 5.5,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 24,
+    "range": 1.0,
+    "cooldown": 1.2,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "air",
+    "creep",
+    "melee",
+    "threat_predator",
+    "nocturnal",
+    "size_large",
+    "creep_large"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "movement": "air",
+  "sleeps_at": "day",
+  "creep": {
+    "size": "large",
+    "bounty": {
+      "food": 19,
+      "minerals": 10
+    },
+    "threat_class": "predator",
+    "threat_level": 3,
+    "counter": "Anti-air at home at night."
+  },
+  "abilities": [
+    "creep_sonar_screech"
+  ],
+  "collision": {
+    "radius": 0.95,
+    "mass": 4,
+    "layer": "air",
+    "blocks_pathing": false
+  }
+}

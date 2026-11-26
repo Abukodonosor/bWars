@@ -1,0 +1,56 @@
+{
+  "id": "creep_termite_soldier",
+  "name": "Termite Soldier",
+  "faction": "neutral",
+  "description": "Plug-headed mound guard.",
+  "tooltip": "Neutral bug. {hp} HP, {damage} damage per hit. Counter: any army; heroes farm them.",
+  "tier": 1,
+  "level": 3,
+  "xp": 40,
+  "hp": 380,
+  "armor": 4,
+  "armor_type": "armored",
+  "speed": 2.2,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 14,
+    "range": 0.8,
+    "cooldown": 1.4,
+    "windup": 0.35,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "termite",
+    "size_small",
+    "threat_bug",
+    "creep_small"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "creep": {
+    "size": "small",
+    "bounty": {
+      "food": 4,
+      "minerals": 3
+    },
+    "threat_class": "bug",
+    "threat_level": 2,
+    "counter": "Any army; heroes farm them."
+  },
+  "collision": {
+    "radius": 0.45,
+    "mass": 1,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
+}

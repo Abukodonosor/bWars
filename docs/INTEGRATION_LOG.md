@@ -47,3 +47,19 @@ Rows marked "skipped" below were not suite-tested.
 | 2026-11-26 | fix/playable (Agent I) | 25bde97 | 8ee79e9 | 413 | skipped | skipped | skipped | skipped | skipped | Tests skipped by user order. Rally routes (SET_RALLY/CLEAR_RALLY), WC3 three-frame HUD with no inventory, instant build ghost. Kept master's mutation_rules path and added world._send_along_rally for mutated units there; game.gd keeps fog toggle key and card sub-page hotkeys. |
 | 2026-11-26 | feat/heroes-extra | 5ccc940 | 62413b8 (via integration/heroes-extra 7762607) | 586 | skipped | skipped | skipped | skipped | skipped | Tests skipped by user order. Agent N wrote the player text (7762607, text only). validate.py hero check combines roster (mercenary, pending_faction, collision layer, affinity) and extra (hire block, depends_on, requires). |
 | 2026-11-26 | feat/combat-bot (Agent X) | fc0cb46 | c743340 | 599 | skipped | skipped | skipped | skipped | skipped | Tests skipped by user order. Owner merged master 0488e5e and fitted difficulty/personality pickers into the mode-first start menu; bot created behind rules.ai_enabled, defaults to rules.ai_difficulty. Clean merge on current master; --check-only clean on game.gd, start_menu.gd, sim/ai. |
+| 2026-11-26 | fix/qa-sweep (Agent AE) | 027feb1 | e0bcbc9 | 599 | skipped | skipped | skipped | skipped | skipped | Tests skipped by user order. Command envelope checks, command fuzz + full-match harness, test runners fail on suites that don't compile, docs/QA_REPORT.md. Resolved: real_input_test uses sim_until; editor templates take the QA build block + master's TEXT_TODO text; Command.describe keeps aspect. |
+| 2026-11-26 | feat/combat-bot (Agent X) | c7aec2e | 63efcd8 | 599 | skipped | skipped | skipped | skipped | skipped | Tests skipped by user order. Follow-up: bot perception uses world.vision when shroud is on and ignores the human's reveal_map. Clean. |
+
+## Housekeeping
+
+- 2026-11-26: removed merged, clean worktrees bug-wars-agent-h (feat/sim-pace-perf), -j (feat/ranged-melee-combat), -j2 (feat/cooperative-building), -k (feat/healers; only generated .uid files). Branches kept. bug-wars-agent-g and -i stay (agents G and I still active).
+
+## Waiting on owners (2026-11-26)
+
+- feat/demo-sandbox: merged (4ed9f5a).
+- feat/neutral-farming-bigmap: merged (906a989).
+- feat/centipede-faction (Agent R), feat/beetle-faction (Agent AA): asked to merge master and add text.
+- feat/air-bees: merged (38de43e).
+| 2026-11-26 | feat/air-bees (Agent Z) | 38de43e | a9c0271 | 667 | skipped | skipped | skipped | skipped | skipped | Tests skipped by user order. Clean merge; owner merged master 0488e5e, added text, bee evolution traits and the Sky Hornet super form. Follow-up: gen_evolution_doc.py loads every data type (crashed on glossary/AI data); EVOLUTION_TREES.md regenerated. run_tests/balance_matrix unverified for air. |
+| 2026-11-26 | feat/demo-sandbox (Agent T) | 4ed9f5a | 72dda7d | 667 | skipped | skipped | skipped | skipped | skipped | Tests skipped by user order. Owner merged master 075e028 and integrated: DEBUG command last, snapshots carry aspect and rally, sandbox buttons on the mode picker, Fog button = F7, tour forces --fog=off. validate_maps OK (2 maps incl. demo_arena). Demo tour end hash will differ from the old 2829975391; only a mismatch between the test's two runs is a failure. |
+| 2026-11-26 | feat/neutral-farming-bigmap (Agent M) | 906a989 | 2ec681b | 829 | skipped | skipped | skipped | skipped | skipped | Tests skipped by user order. Owner merged master 0488e5e (loot drops, sleep from day-night, raid pressure from rules, neutral_copies, text). Resolved vs bees/sandbox: validate.py keeps bees' movement/hover/air checks then adds creep, raid rules and camp preset checks; state_hash neutral before the sandbox debug hash; PLAYING.md keeps both. validate_maps OK (3 maps incl. Grand Meadow 128x128). Neutral, structure and raid tests unrun. |

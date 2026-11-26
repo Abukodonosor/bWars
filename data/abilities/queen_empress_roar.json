@@ -23,5 +23,9 @@
       "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
     }
   ],
-  "tooltip": "Empress form. Every enemy within {radius} takes {damage} damage and is stunned {stun}s. Cooldown {cooldown}s, {mana} mana. Use it when the enemy army is on top of her."
+  "tooltip": "Empress form. Every enemy within {radius} takes {damage} damage and is stunned {stun}s. Cooldown {cooldown}s, {mana} mana. Use it when the enemy army is on top of her.",
+  "target_filter": [
+    "ground",
+    "air"
+  ]
 }

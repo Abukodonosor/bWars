@@ -1,0 +1,29 @@
+{
+  "id": "bees",
+  "name": "Hive of the Meadow",
+  "description": "The air faction: fast, fragile flyers that pick their fights, auras and swarm buffs. Weak to anti-air towers and webs.",
+  "resources": [
+    "food",
+    "minerals"
+  ],
+  "worker": "bee_worker",
+  "start": {
+    "resources": {
+      "food": 200,
+      "minerals": 200
+    },
+    "buildings": [
+      "bee_hive"
+    ],
+    "units": [
+      {
+        "id": "bee_worker",
+        "count": 5
+      }
+    ]
+  },
+  "heroes": [
+    "hero_queen_bee",
+    "hero_hornet_warlord"
+  ]
+}

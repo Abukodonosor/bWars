@@ -47,5 +47,9 @@
   "cast_time": 0.6,
   "cooldown_per_level": -15,
   "description": "The Matriarch flings a vast web over the field; prey sticks fast and her hunters lie hidden in it.",
-  "tooltip": "Ultimate. Area of radius {radius} up to {range} away: enemies are rooted {root}s and {slow} slower for {duration}s. Cooldown {cooldown}s, {mana} mana. Catches a whole army; follow up with damage."
+  "tooltip": "Ultimate. Area of radius {radius} up to {range} away: enemies are rooted {root}s and {slow} slower for {duration}s. Cooldown {cooldown}s, {mana} mana. Catches a whole army; follow up with damage.",
+  "target_filter": [
+    "ground",
+    "air"
+  ]
 }

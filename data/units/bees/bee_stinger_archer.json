@@ -1,0 +1,65 @@
+{
+  "id": "bee_stinger_archer",
+  "name": "Stinger Archer",
+  "faction": "bees",
+  "tier": 1,
+  "hp": 100,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.6,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 9,
+    "range": 4.5,
+    "cooldown": 0.8,
+    "windup": 0.25,
+    "projectile_speed": 16.0,
+    "homing": true,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce",
+    "bonus_vs": {
+      "air": 130
+    }
+  },
+  "tags": [
+    "air",
+    "ranged",
+    "anti_air",
+    "archer",
+    "diurnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [],
+  "acceleration": 60,
+  "turn_rate": 1800,
+  "collision": {
+    "radius": 0.4,
+    "mass": 1.2,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
+  "movement": "air",
+  "flight_height": 2.0,
+  "description": "A slim bee that flicks thorn darts from the air. It hits air and ground, and other flyers worst of all.",
+  "tooltip": "Good against other flyers and slow melee; bad against anti-air towers and massed archers."
+}

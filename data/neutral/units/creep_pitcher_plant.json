@@ -1,0 +1,64 @@
+{
+  "id": "creep_pitcher_plant",
+  "name": "Pitcher Plant",
+  "faction": "neutral",
+  "description": "Sweet scent drags prey to its pitcher, where acid does the rest.",
+  "tooltip": "Carnivorous plant. {hp} HP, {damage} damage per hit. Counter: stay out of reach or kill from range; rooted.",
+  "tier": 2,
+  "level": 4,
+  "xp": 85,
+  "hp": 520,
+  "armor": 1,
+  "armor_type": "medium",
+  "speed": 0.0,
+  "sight": 7.0,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 8,
+    "range": 4.5,
+    "cooldown": 2.0,
+    "windup": 0.4,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "acid",
+    "projectile_speed": 12.0
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "ranged",
+    "plant",
+    "diurnal",
+    "rooted",
+    "size_medium",
+    "threat_plant",
+    "creep_medium"
+  ],
+  "supply": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "night",
+  "creep": {
+    "size": "medium",
+    "bounty": {
+      "food": 16,
+      "minerals": 8
+    },
+    "threat_class": "plant",
+    "threat_level": 3,
+    "counter": "Stay out of reach or kill from range; rooted."
+  },
+  "abilities": [
+    "creep_pitcher_lure"
+  ],
+  "collision": {
+    "radius": 0.65,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  }
+}

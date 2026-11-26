@@ -1,0 +1,13 @@
+{
+  "id": "mut_bee_worker_to_stinger_archer",
+  "from_unit": "bee_worker",
+  "building": "bee_wax_forge",
+  "to_unit": "bee_stinger_archer",
+  "cost": {
+    "food": 45,
+    "minerals": 65
+  },
+  "time": 21,
+  "description": "A Worker Bee flies into the Wax Forge and comes out as a Stinger Archer.",
+  "tooltip": "Costs {cost} and takes {time}s. The Worker Bee leaves the economy for good."
+}

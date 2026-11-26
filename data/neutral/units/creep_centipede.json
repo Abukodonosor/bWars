@@ -1,0 +1,60 @@
+{
+  "id": "creep_centipede",
+  "name": "Centipede",
+  "faction": "neutral",
+  "description": "A hundred legs and a poison bite; fast for its size.",
+  "tooltip": "Neutral bug. {hp} HP, {damage} damage per hit. Counter: any army; heroes farm them.",
+  "tier": 2,
+  "level": 6,
+  "xp": 150,
+  "hp": 800,
+  "armor": 3,
+  "armor_type": "medium",
+  "speed": 3.4,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 30,
+    "range": 1.0,
+    "cooldown": 1.2,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "poison"
+  },
+  "tags": [
+    "ground",
+    "creep",
+    "melee",
+    "nocturnal",
+    "size_large",
+    "threat_bug",
+    "creep_large"
+  ],
+  "supply": 3,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "sleeps_at": "day",
+  "creep": {
+    "size": "large",
+    "bounty": {
+      "food": 22,
+      "minerals": 12
+    },
+    "threat_class": "bug",
+    "threat_level": 4,
+    "counter": "Any army; heroes farm them."
+  },
+  "abilities": [
+    "creep_venom_sting"
+  ],
+  "collision": {
+    "radius": 0.95,
+    "mass": 4,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
+}

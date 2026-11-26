@@ -1,0 +1,64 @@
+{
+  "id": "bee_wasp_raider",
+  "name": "Wasp Raider",
+  "faction": "bees",
+  "tier": 1,
+  "hp": 140,
+  "armor": 1,
+  "armor_type": "light",
+  "speed": 4.5,
+  "attack": {
+    "kind": "melee",
+    "dmg": 15,
+    "range": 0.6,
+    "cooldown": 0.85,
+    "windup": 0.25,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "pierce",
+    "bonus_vs": {
+      "worker": 150
+    }
+  },
+  "tags": [
+    "air",
+    "melee",
+    "raider",
+    "diurnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "bee_wasp_dart"
+  ],
+  "acceleration": 60,
+  "turn_rate": 1800,
+  "collision": {
+    "radius": 0.45,
+    "mass": 1.5,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
+  "movement": "air",
+  "flight_height": 1.8,
+  "description": "A lean, fast wasp that flies over walls to sting workers and casters, then darts away before the anti-air turns on it.",
+  "tooltip": "Good against workers, healers and siege; bad against towers and archers."
+}

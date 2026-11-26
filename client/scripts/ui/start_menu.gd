@@ -1,5 +1,6 @@
 ## Start screen: first the game mode picker (ui/mode_select.gd, with Mods
-## from ui/mods_screen.gd), then Skirmish setup (map, side for each player,
+## from ui/mods_screen.gd, and the Demo / Sandbox and Watch demo footer
+## buttons, docs/DEMO.md), then Skirmish setup (map, side for each player,
 ## the bot's difficulty and personality from data/ai, sandbox, AI on/off) filtered by the mode, the map editor, and Quit. Start hands the choices to the match
 ## scene as launch flags (game.gd documents them), so a menu start and a
 ## command-line or editor "Play from here" start run the exact same code.
@@ -44,6 +45,7 @@ var difficulty_ids: Array[String] = []
 var personality_ids: Array[String] = []
 var sandbox_check: CheckBox
 var ai_check: CheckBox
+
 var map_info: Label
 var start_button: Button
 var settings: RefCounted
@@ -61,7 +63,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	settings = Settings.load_settings()
 	var args := OS.get_cmdline_user_args()
-	if Array(args).any(func(a: String) -> bool: return a.begins_with("--map") or a == "--demo"):
+	if Array(args).any(func(a: String) -> bool: return a.begins_with("--map") or a in ["--demo", "--arena", "--tour"]):
 		GameScript.launch_args = args
 		get_tree().change_scene_to_file.call_deferred(GAME_SCENE)
 		return
@@ -260,6 +262,9 @@ func show_mode_select() -> void:
 	mode_select.setup(modes)
 	mode_select.chosen.connect(_on_mode_chosen)
 	mode_select.mods_requested.connect(_show_mods)
+	mode_select.add_footer_button("Demo / Sandbox", start_arena,
+		"A small arena with every unit, hero and building on tap (Ctrl+Shift+D in game)")
+	mode_select.add_footer_button("Watch demo", start_tour, "A guided, hands-off tour of the game (Esc skips)")
 	mode_select.add_footer_button("Demo base", func() -> void:
 		GameScript.launch_args = PackedStringArray(["--demo"])
 		get_tree().change_scene_to_file(GAME_SCENE), "The built-in demo base, no map")
@@ -455,6 +460,22 @@ func match_args() -> PackedStringArray:
 	if fog_pick != null:
 		out.append("--fog=%s" % FogSettings.MODES[maxi(fog_pick.selected, 0)])
 	return out
+
+
+## Demo / Sandbox flags: the demo arena, red ants vs spiders (the mode picker
+## comes before the side pickers; other sides: --arena --you=... --ai=...).
+func arena_args() -> PackedStringArray:
+	return PackedStringArray(["--arena", "--you=red_ants", "--ai=spiders"])
+
+
+func start_arena() -> void:
+	GameScript.launch_args = arena_args()
+	get_tree().change_scene_to_file(GAME_SCENE)
+
+
+func start_tour() -> void:
+	GameScript.launch_args = PackedStringArray(["--tour"])
+	get_tree().change_scene_to_file(GAME_SCENE)
 
 
 func start_match() -> void:

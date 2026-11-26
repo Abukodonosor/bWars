@@ -1,0 +1,13 @@
+{
+  "id": "mut_bee_worker_to_wasp_raider",
+  "from_unit": "bee_worker",
+  "building": "bee_stinger_barracks",
+  "to_unit": "bee_wasp_raider",
+  "cost": {
+    "food": 50,
+    "minerals": 60
+  },
+  "time": 18,
+  "description": "A Worker Bee flies into the Stinger Barracks and comes out as a Wasp Raider.",
+  "tooltip": "Costs {cost} and takes {time}s. The Worker Bee leaves the economy for good."
+}

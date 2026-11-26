@@ -6,10 +6,9 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 
 ## Gaps (read first)
 
-- **Not on master yet:** demo sandbox (needs a master merge).
-- **Blocked:** air-bees (e56cb61 has master but 118 validate errors; owner out of usage, needs a new session).
-- **Next up (owners should merge master):** bees, beetles, centipedes (unit-roster is now on master).
-- **In progress:** perf core (more coming), neutrals/bigger map (Agent M merging master), centipedes, beetles.
+- **Not on master yet:** centipedes (Agent R); beetles (Agent AA). Both asked to merge master.
+- **Next up (owners merging master):** beetles, centipedes.
+- **In progress:** perf core (more coming), centipedes, beetles.
 - **Gaps with no owner:** none known. Loot pickups and glossary terms may still show stand-in
   icons until Agent O maps them. Hero item-slot unlocks (Queen L9, Matriarch L4/L9) do nothing
   since the loot pivot: needs a hero-design decision (no inventory).
@@ -40,15 +39,15 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 | Evolution tree: traits, aspects, elements, XP gating, super forms | feat/evolution-tree (Agent S, docs/EVOLUTION_TREES.md) merged 766765d | merged (untested) |
 | Day and night | feat/day-night (docs/DAYNIGHT.md) | merged |
 | Fog of war with in-game toggle | feat/fog-of-war (Agent U, docs/FOG.md) merged aba01f3 | merged (untested) |
-| Neutral creeps, raids, natural enemies | feat/neutral-farming-bigmap (Agent M) | in progress |
-| Bigger map | feat/neutral-farming-bigmap | in progress |
+| Neutral creeps, raids, natural enemies | feat/neutral-farming-bigmap (Agent M, docs/NEUTRALS.md) merged 2ec681b | merged (untested) |
+| Bigger map | Grand Meadow 128x128 (feat/neutral-farming-bigmap) merged 2ec681b | merged (untested) |
 | Bot that fights | feat/combat-bot (Agent X) merged c743340 | merged (untested) |
 | Game modes and mods (combat simulator) | feat/game-modes (Agent V, docs/MODES.md, docs/MODDING.md) merged aae6b07 | merged (untested) |
-| Demo sandbox | feat/demo-sandbox (Agent T, docs/DEMO.md) | in branch |
+| Demo sandbox | feat/demo-sandbox (Agent T, docs/DEMO.md) merged 72dda7d | merged (untested) |
 | Faction: ants | master | merged |
 | Faction: spiders | master | merged |
 | Faction: centipedes | feat/centipede-faction (Agent R) | in progress |
-| Faction: bees (air) | feat/air-bees (Agent Z) | in progress |
+| Faction: bees (air) | feat/air-bees (Agent Z) merged a9c0271 | merged (untested) |
 | Faction: beetles | feat/beetle-faction (Agent AA) | in progress |
 | Unit roster (archers, siege, balance) | feat/unit-roster (Agent Q) merged 2a5ef19 | merged (untested) |
 | Spell VFX | feat/spell-vfx (Agent L, docs/VFX.md) merged cc43d8b | merged (untested) |

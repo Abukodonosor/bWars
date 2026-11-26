@@ -76,7 +76,11 @@ func can_damage(owner: int, ad: GameData.UnitDef, target: Entity) -> bool:
 	# Ground effects (pools, webs, traps) are summoned units nobody can hit.
 	if target.kind == Entity.Kind.UNIT and world.data.is_invulnerable_unit(target.type_id):
 		return false
-	return ad.can_target_air() if target.air else ad.can_target_ground()
+	if target.air:
+		# A ground body cannot reach up to strike a flyer, whatever the data
+		# says (towers and traps included); flyers fight flyers in melee.
+		return ad.can_target_air() and (ad.air or ad.is_ranged())
+	return ad.can_target_ground()
 
 
 ## Damage one attack of `ad` does to `target` after the damage table, bonus_vs
@@ -194,6 +198,11 @@ func acquire(u: Entity, ud: GameData.UnitDef) -> Entity:
 
 
 func _acquirable(u: Entity, ud: GameData.UnitDef, e: Entity) -> bool:
+	# Cheap box reject first: on a big map most entities are far away, and
+	# the rule checks below cost far more than two subtractions.
+	var reach: int = ud.acquire_range + e.radius
+	if absi(u.position.x - e.position.x) > reach or absi(u.position.y - e.position.y) > reach:
+		return false
 	if not world.can_attack(u, e):
 		return false
 	# Sight shrinks or grows with the time of day (day_night.gd). Cheaper than
@@ -202,6 +211,9 @@ func _acquirable(u: Entity, ud: GameData.UnitDef, e: Entity) -> bool:
 		return false
 	# Fog of war: only what the owner (or a vision-sharing ally) sees.
 	if not world.vision.can_see(u.owner, e):
+		return false
+	# Sleeping creeps, obstacles and caches are only fought on an explicit order (WC3).
+	if e.owner < 0 and (world.neutral.is_asleep(e) or world.neutral.only_on_order(e)):
 		return false
 	return not _too_close(ud, gap(u, e))
 

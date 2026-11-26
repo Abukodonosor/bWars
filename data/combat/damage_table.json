@@ -7,35 +7,40 @@
       "medium": 100,
       "armored": 60,
       "hero": 90,
-      "structure": 50
+      "structure": 50,
+      "fortified": 40
     },
     "chitin": {
       "light": 90,
       "medium": 100,
       "armored": 125,
       "hero": 100,
-      "structure": 125
+      "structure": 125,
+      "fortified": 110
     },
     "acid": {
       "light": 100,
       "medium": 100,
       "armored": 110,
       "hero": 90,
-      "structure": 150
+      "structure": 150,
+      "fortified": 125
     },
     "poison": {
       "light": 125,
       "medium": 110,
       "armored": 75,
       "hero": 100,
-      "structure": 25
+      "structure": 25,
+      "fortified": 25
     },
     "bite": {
       "light": 100,
       "medium": 110,
       "armored": 85,
       "hero": 100,
-      "structure": 70
+      "structure": 70,
+      "fortified": 60
     }
   }
 }

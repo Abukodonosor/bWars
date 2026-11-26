@@ -63,8 +63,8 @@
       "enum": ["pierce", "chitin", "acid", "poison", "bite"]
     },
     "armor_type": {
-      "description": "What a target's hide is made of; pairs with damage_type in data/combat/damage_table.json. Sim defaults: units medium, buildings structure, heroes hero.",
-      "enum": ["light", "medium", "armored", "hero", "structure"]
+      "description": "What a target's hide is made of; pairs with damage_type in data/combat/damage_table.json. Sim defaults: units medium, buildings structure, heroes hero. fortified: neutral obstacles, nests and mounds (hard to pierce or poison, acid and chitin work).",
+      "enum": ["light", "medium", "armored", "hero", "structure", "fortified"]
     },
     "day_night": {
       "description": "World clock settings (data/rules, overridable per map). Seconds. Phases: day, then dusk (the last twilight_seconds of the day), night, then dawn (the last twilight_seconds of the night).",

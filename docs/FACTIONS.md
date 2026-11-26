@@ -38,6 +38,13 @@ late game. Mostly odd workers.
   glass wings), Leech Mother (drain, water maps).
 - Signature: lifesteal and drain, mutation chains (a unit can mutate twice), air support.
 
+## 5. Hive of the Meadow (Bees): air and auras (in data)
+Identity: the air faction. Fast, fragile flyers that ignore terrain and pick their fights, a low-hover
+frontline (Guard Bee, Bumblebee) that ground melee can reach, auras and swarm buffs. Weak to anti-air
+towers, archers and webs. Diurnal. Workers are flying Worker Bees. Heroes: Queen Bee (INT, aura and
+summon), Hornet Warlord (AGI fighter), plus the tavern's Firefly Sage. Design, roster and ids:
+docs/BEES.md; air rules: docs/AIR.md.
+
 ## Healers (two kinds per faction)
 Every faction's worker can patch warriors, heroes and buildings with an energy heal at 40-60% of its
 single-target healer (ants: Healing Spit; spiderlings: Silk Patch; the pattern for new factions such as

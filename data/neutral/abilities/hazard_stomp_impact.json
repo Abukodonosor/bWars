@@ -1,0 +1,26 @@
+{
+  "id": "hazard_stomp_impact",
+  "name": "Stomp",
+  "description": "A giant foot comes down.",
+  "tooltip": "Deals {damage} damage and stuns everything within {radius} for {stun} seconds. Burrowed units are safe.",
+  "kind": "target",
+  "target": "self",
+  "radius": 5.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 400,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 2,
+      "affects": "enemy",
+      "description": "Stunned.",
+      "tooltip": "Cannot act for {duration} seconds."
+    }
+  ]
+}

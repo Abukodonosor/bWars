@@ -48,6 +48,12 @@ TYPE_DIRS = {
     "loot": "pickup",
     "loot_tables": "loot_table",
     "modes": "mode",
+    "camp_presets": "camp_preset",
+    "raids": "raid_rules",
+}
+# Creep size class -> allowed collision radius (world units, inclusive), see docs/NEUTRALS.md.
+CREEP_SIZE_RADIUS = {
+    "tiny": (0.2, 0.35), "small": (0.35, 0.55), "medium": (0.55, 0.8), "large": (0.8, 1.2), "huge": (1.2, 2.0),
 }
 # Files directly in the data root -> data type.
 ROOT_FILES = {"glossary.json": "glossary"}
@@ -549,9 +555,67 @@ class CrossRefChecker:
         self.refs(ent, "abilities", "ability")
         self.attack(ent, ent.obj.get("attack"), "attack")
         self.circadian(ent, ent.obj.get("circadian"), ent.obj.get("tags", []))
-        if "flight_height" in ent.obj and ent.obj.get("movement") != "air":
-            self.error(ent, "flight_height: only allowed with movement 'air'")
-        self.collision(ent, ent.obj.get("movement", "ground"))
+        movement = ent.obj.get("movement", "ground")
+        tags = ent.obj.get("tags", [])
+        # Hover units fly low on the ground layer: the height is only drawn.
+        if "flight_height" in ent.obj and movement != "air" and "hover" not in tags:
+            self.error(ent, "flight_height: only allowed with movement 'air' or the 'hover' tag")
+        if "hover" in tags and movement == "air":
+            self.error(ent, "tags: 'hover' is a ground-layer low flyer, not movement 'air'")
+        attack = ent.obj.get("attack")
+        if movement != "air" and isinstance(attack, dict) and attack.get("can_target_air"):
+            kind = attack.get("kind") or ("ranged" if attack["range"] > LEGACY_MELEE_MAX_RANGE else "melee")
+            if kind == "melee":
+                self.error(ent, "attack.can_target_air: ground melee cannot reach flyers")
+        if movement == "air" and ent.obj["collision"].get("blocks_pathing"):
+            self.error(ent, "collision.blocks_pathing: flying units block nothing")
+        self.collision(ent, movement)
+        neutral = ent.obj["faction"] == NEUTRAL_FACTION
+        creep = ent.obj.get("creep")
+        if creep is not None:
+            if not neutral:
+                self.error(ent, f"creep: only neutral units (faction {NEUTRAL_FACTION!r}) carry a creep block")
+            lo, hi = CREEP_SIZE_RADIUS[creep["size"]]
+            radius = ent.obj.get("collision", {}).get("radius", 0.5)
+            if not lo <= radius <= hi:
+                self.error(ent, f"radius: {radius} does not fit creep size {creep['size']!r} ({lo}..{hi})")
+            if "death_ability" in creep:
+                self.ref(ent, "creep.death_ability", "ability", creep["death_ability"])
+
+    def check_raid_rules(self, ent: Entity) -> None:
+        if len(self.index["raid_rules"]) > 1:
+            self.error(ent, "only one raid rules file is allowed")
+        o = ent.obj
+        if o["interval_min"] > o["interval_max"]:
+            self.error(ent, "interval_min: must not exceed interval_max")
+        ids = set()
+        for w in o["waves"]:
+            if w["id"] in ids:
+                self.error(ent, f"waves: duplicate id {w['id']!r}")
+            ids.add(w["id"])
+            for src in w["sources"]:
+                b = self.ref(ent, f"waves.{w['id']}.sources", "building", src)
+                if b and "raid_nest" not in b.obj.get("tags", []):
+                    self.error(ent, f"waves.{w['id']}.sources: {src!r} is not tagged raid_nest")
+            if not w["sources"] and w.get("spawn", "nest") == "nest":
+                self.error(ent, f"waves.{w['id']}: a nest wave needs sources (or spawn edge / target)")
+            for u in w["units"]:
+                unit = self.ref(ent, f"waves.{w['id']}.units", "unit", u["unit"])
+                if unit and unit.obj.get("faction") != NEUTRAL_FACTION:
+                    self.error(ent, f"waves.{w['id']}.units: {u['unit']!r} is not neutral")
+
+    def check_camp_preset(self, ent: Entity) -> None:
+        for uid in ent.obj["units"]:
+            unit = self.ref(ent, "units", "unit", uid)
+            if unit and unit.obj.get("faction") != NEUTRAL_FACTION:
+                self.error(ent, f"units: {uid!r} is not a neutral unit")
+        for bid in ent.obj.get("structures", []):
+            b = self.ref(ent, "structures", "building", bid)
+            if b and "destructible" not in b.obj:
+                self.error(ent, f"structures: {bid!r} has no destructible block")
+        guard, leash = ent.obj.get("guard_radius"), ent.obj.get("leash_radius")
+        if guard is not None and leash is not None and leash < guard:
+            self.error(ent, "leash_radius: must be at least guard_radius")
 
     def collision(self, ent: Entity, movement: str) -> None:
         # The sim resolves overlaps per layer, so the layer must match how
@@ -562,6 +626,24 @@ class CrossRefChecker:
 
     def check_building(self, ent: Entity) -> None:
         self.faction(ent)
+        dest = ent.obj.get("destructible")
+        if dest is not None:
+            if ent.obj["faction"] != NEUTRAL_FACTION:
+                self.error(ent, "destructible: only neutral buildings can be destructible")
+            if "invulnerable" in ent.obj.get("tags", []):
+                self.error(ent, "destructible: cannot also be invulnerable")
+            if "spawner" in dest:
+                self.ref(ent, "destructible.spawner.unit", "unit", dest["spawner"]["unit"])
+        merc = ent.obj.get("mercenary")
+        if merc is not None:
+            if ent.obj["faction"] != NEUTRAL_FACTION:
+                self.error(ent, "mercenary: only neutral buildings can be mercenary camps")
+            seen = set()
+            for offer in merc["offers"]:
+                self.ref(ent, "mercenary.offers.unit", "unit", offer["unit"])
+                if offer["unit"] in seen:
+                    self.error(ent, f"mercenary.offers: {offer['unit']!r} listed twice")
+                seen.add(offer["unit"])
         self.attack(ent, ent.obj.get("attack"), "attack")
         build = ent.obj.get("build")
         if build is not None:

@@ -1,0 +1,61 @@
+{
+  "id": "creep_botfly",
+  "name": "Botfly",
+  "faction": "neutral",
+  "description": "A fat fly that lays eggs on whatever it lands on.",
+  "tooltip": "Parasite. {hp} HP, {damage} damage per hit. Long burn on hit. Counter: anti-air; healers.",
+  "tier": 1,
+  "level": 3,
+  "xp": 60,
+  "hp": 260,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 4.4,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 9,
+    "range": 0.6,
+    "cooldown": 1.2,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "air",
+    "creep",
+    "melee",
+    "threat_parasite",
+    "diurnal",
+    "size_small",
+    "creep_small"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "movement": "air",
+  "sleeps_at": "night",
+  "creep": {
+    "size": "small",
+    "bounty": {
+      "food": 13,
+      "minerals": 3
+    },
+    "threat_class": "parasite",
+    "threat_level": 2,
+    "counter": "Anti-air; healers."
+  },
+  "abilities": [
+    "creep_parasite_implant"
+  ],
+  "collision": {
+    "radius": 0.45,
+    "mass": 1,
+    "layer": "air",
+    "blocks_pathing": false
+  }
+}

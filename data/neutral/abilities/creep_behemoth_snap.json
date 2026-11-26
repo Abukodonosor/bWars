@@ -1,0 +1,20 @@
+{
+  "id": "creep_behemoth_snap",
+  "name": "Crushing Snap",
+  "description": "Every bite of the behemoth clamps down hard.",
+  "tooltip": "Each hit stuns the target for {stun} seconds.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stun",
+      "duration": 1.0,
+      "affects": "enemy",
+      "description": "Stunned.",
+      "tooltip": "Cannot act for {duration} seconds."
+    }
+  ]
+}

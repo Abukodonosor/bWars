@@ -1,0 +1,32 @@
+{
+  "id": "creep_bird_grab",
+  "name": "Snatch",
+  "description": "The bird snatches a bug, carries it off and drops it far away.",
+  "tooltip": "Deals {damage} damage, stuns for {stun} seconds and throws the target {knockback} away.",
+  "kind": "target",
+  "target": "unit",
+  "range": 2.0,
+  "cooldown": 10,
+  "autocast": true,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 90,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 2,
+      "affects": "enemy",
+      "description": "Stunned.",
+      "tooltip": "Cannot act for {duration} seconds."
+    },
+    {
+      "type": "knockback",
+      "distance": 8.0,
+      "affects": "enemy"
+    }
+  ]
+}

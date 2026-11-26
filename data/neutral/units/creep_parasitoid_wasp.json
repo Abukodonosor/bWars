@@ -1,0 +1,61 @@
+{
+  "id": "creep_parasitoid_wasp",
+  "name": "Parasitoid Wasp",
+  "faction": "neutral",
+  "description": "Lays its eggs inside other bugs.",
+  "tooltip": "Parasite. {hp} HP, {damage} damage per hit. Implants larvae: a long burn (engine need: larvae hatch from the victim). Counter: healers cleanse (engine need) and heal; anti-air.",
+  "tier": 2,
+  "level": 4,
+  "xp": 85,
+  "hp": 300,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 4.0,
+  "sight": 7.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 10,
+    "range": 0.7,
+    "cooldown": 1.2,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "air",
+    "creep",
+    "melee",
+    "threat_parasite",
+    "diurnal",
+    "size_small",
+    "creep_small"
+  ],
+  "supply": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "movement": "air",
+  "sleeps_at": "night",
+  "creep": {
+    "size": "small",
+    "bounty": {
+      "food": 16,
+      "minerals": 4
+    },
+    "threat_class": "parasite",
+    "threat_level": 3,
+    "counter": "Healers cleanse (engine need) and heal; anti-air."
+  },
+  "abilities": [
+    "creep_parasite_implant"
+  ],
+  "collision": {
+    "radius": 0.45,
+    "mass": 1,
+    "layer": "air",
+    "blocks_pathing": false
+  }
+}
