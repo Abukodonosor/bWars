@@ -28,7 +28,7 @@
       "cooldown": 1.3,
       "windup": 0.3,
       "can_target_ground": true,
-      "can_target_air": true,
+      "can_target_air": false,
       "damage_type": "poison"
     },
     "mana_regen": 0,
