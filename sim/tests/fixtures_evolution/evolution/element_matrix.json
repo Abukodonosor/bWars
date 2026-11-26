@@ -1,0 +1,44 @@
+{
+  "id": "element_matrix",
+  "deals": {
+    "fire": {
+      "fire": 100,
+      "water": 70,
+      "earth": 100,
+      "metal": 125
+    },
+    "water": {
+      "fire": 140,
+      "water": 100,
+      "earth": 80,
+      "metal": 100
+    },
+    "earth": {
+      "fire": 100,
+      "water": 125,
+      "earth": 100,
+      "metal": 80
+    },
+    "metal": {
+      "fire": 80,
+      "water": 100,
+      "earth": 125,
+      "metal": 100
+    }
+  },
+  "hooks": [
+    {
+      "id": "steam_burst",
+      "attacker": "water",
+      "target": "fire",
+      "cleanse": [
+        "fire"
+      ],
+      "lock": [
+        "fire"
+      ],
+      "lock_time": 3,
+      "vfx": "vfx_steam_burst"
+    }
+  ]
+}

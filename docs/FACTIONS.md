@@ -33,8 +33,9 @@ Identity: webs, traps, poison, burrows. Strong with micro and map control.
 Identity: the weird faction. Regeneration, drain, mutation chains, flexible units, strong
 late game. Mostly odd workers.
 - Workers: Aphid Herders / Larvae / Fungus-symbiote workers (strange organisms, not ants).
-- Heroes: Centipede Warlord (poison, fast, wall crawl), Lacewing Seraph (air healer: Chrysoperla,
-  golden eyes, glass wings), Leech Mother (drain, water maps).
+- Heroes: Centipede Warlord (poison, fast, wall crawl), House Centipede Blade-dancer (Scutigera: fastest
+  hero), Symbiote Mother (healer). Planned later: Lacewing Seraph (air healer: Chrysoperla, golden eyes,
+  glass wings), Leech Mother (drain, water maps).
 - Signature: lifesteal and drain, mutation chains (a unit can mutate twice), air support.
 
 ## 5. Hive of the Meadow (Bees): air and auras (in data)
@@ -64,7 +65,8 @@ aura), and toggle autocast. Events for effects: `heal_spit` and `heal_pulse`.
 
 ## Neutral and mercenary camps
 Wasps, bees, hornets, dragonflies, ladybugs, earwigs, moths: creep camps and hire-for-gold
-units usable by any faction. Bees fly. Neutral hero tavern can hire one.
+units usable by any faction. Bees fly. The neutral tavern (`neutral_tavern`) hires one mercenary hero per
+player per game: Stag Beetle King, Firefly Sage or Hornet Raider (docs/HEROES.md).
 
 ## Roles per faction (to keep them distinct)
 - Colony: best economy and tunnels, weakest single unit.

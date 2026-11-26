@@ -1,0 +1,17 @@
+{
+  "id": "evo_major_to_titan",
+  "from_unit": "evo_major",
+  "building": "evo_venom_nest",
+  "to_unit": "evo_titan",
+  "cost": {
+    "food": 80,
+    "minerals": 80
+  },
+  "time": 4,
+  "requires": [
+    "evo_spire"
+  ],
+  "requires_research": [
+    "acid_glands"
+  ]
+}

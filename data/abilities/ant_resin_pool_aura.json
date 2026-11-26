@@ -14,15 +14,19 @@
       "type": "stat_mod",
       "stat": "speed",
       "mul": 0.5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Sticky: legs glued by resin, moving {mul|pct} slower.",
+      "tooltip": "Step out of the resin."
     },
     {
       "type": "stat_mod",
       "stat": "attack_speed",
       "mul": 0.75,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Gummed up: attacking {mul|pct} slower in the resin.",
+      "tooltip": "Step out of the resin."
     }
   ],
-  "description": "Enemies in the resin move 50% slower and attack 25% slower.",
-  "tooltip": "Walk around it."
+  "description": "Sticky: the resin glues the legs of anything that wades through it.",
+  "tooltip": "Enemies inside move {effects.0.mul|pct} slower and attack {effects.1.mul|pct} slower."
 }

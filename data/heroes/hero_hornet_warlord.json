@@ -12,7 +12,6 @@
   "tags": [
     "diurnal"
   ],
-  "movement": "air",
   "flight_height": 2.4,
   "circadian": {
     "day": {

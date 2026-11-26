@@ -11,5 +11,7 @@
   "time": 22,
   "requires": [
     "ant_upgrade_spire"
-  ]
+  ],
+  "description": "Worker Ant to Alate: the Worker Ant is reshaped inside the Royal Altar.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Royal Altar. The Worker Ant is gone for good. Requires the Evolution Spire. Select it and right-click the building, or press T and pick it."
 }

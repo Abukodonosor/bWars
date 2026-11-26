@@ -1,0 +1,201 @@
+{
+  "id": "hero_wood_ant_chemist",
+  "name": "Wood Ant Chemist",
+  "description": "A Formica rufa red wood ant who brews formic acid in her gaster and sprays it over the forest floor. The Colony's area-denial caster.",
+  "faction": "ants",
+  "affinity": {
+    "element": "fire",
+    "time": "diurnal"
+  },
+  "cost": {
+    "food": 150,
+    "minerals": 300
+  },
+  "build_time": 55,
+  "supply": 4,
+  "max_level": 10,
+  "base_stats": {
+    "hp": 100,
+    "mana": 0,
+    "armor": 0,
+    "armor_type": "hero",
+    "speed": 3.0,
+    "sight": 9.5,
+    "attack": {
+      "kind": "ranged",
+      "dmg": 3,
+      "range": 4.5,
+      "cooldown": 1.5,
+      "windup": 0.4,
+      "projectile_speed": 11.0,
+      "homing": true,
+      "can_target_ground": true,
+      "can_target_air": true,
+      "damage_type": "acid"
+    },
+    "mana_regen": 0.25,
+    "hp_regen": 0.25
+  },
+  "per_level": {
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "int",
+    "str": {
+      "base": 17,
+      "per_level": 1.9
+    },
+    "agi": {
+      "base": 14,
+      "per_level": 1.4
+    },
+    "int": {
+      "base": 23,
+      "per_level": 3.2
+    }
+  },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_wood_ant_chemist_hybrid",
+      "name": "Mound Alchemist",
+      "description": "Her gaster swells into a glass-bright acid flask; she learns to brew a neutralizing balm.",
+      "attack": {
+        "range": 5.0
+      },
+      "attributes": {
+        "str": 2,
+        "int": 6
+      },
+      "abilities": [
+        "chemist_neutralizing_spray"
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.int} Intelligence, range {attack.range}. Gains Neutralizing Spray, free."
+    },
+    {
+      "level": 10,
+      "id": "hero_wood_ant_chemist_apex",
+      "name": "Formic Archon",
+      "description": "The apex Chemist: a walking still of the wood ant mound, her bolts splash and her fumes knock bugs senseless.",
+      "speed_bonus": 0.2,
+      "attack": {
+        "range": 5.5,
+        "splash_radius": 0.8
+      },
+      "attributes": {
+        "str": 4,
+        "agi": 4,
+        "int": 12
+      },
+      "abilities": [
+        "chemist_fuming_cloud"
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed, range {attack.range}, splash {attack.splash_radius}. Gains Fuming Cloud, free."
+    }
+  ],
+  "abilities": [
+    "chemist_acid_volley",
+    "chemist_acid_fog",
+    "chemist_caustic_glands",
+    "chemist_acid_rain"
+  ],
+  "aura": "chemist_formic_miasma",
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "xp": {
+    "table": [
+      200,
+      500,
+      900,
+      1400,
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
+    ],
+    "radius": 12.0,
+    "unit_base": 10,
+    "unit_per_tier": 15,
+    "hero_per_level": 100,
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
+  },
+  "revive": {
+    "cost_percent": 40,
+    "cost_per_level_percent": 10,
+    "time": 20,
+    "time_per_level": 5
+  },
+  "unlocks": [
+    {
+      "level": 1,
+      "kind": "ability",
+      "ability": "affinity_fire"
+    },
+    {
+      "level": 2,
+      "kind": "aura_radius",
+      "name": "Thicker Miasma",
+      "description": "Formic Miasma reaches {radius_bonus} further.",
+      "radius_bonus": 1.0
+    },
+    {
+      "level": 3,
+      "kind": "revive",
+      "name": "Mound Records",
+      "description": "The mound remembers her recipes: revive takes {time_percent|abs}% less time.",
+      "time_percent": -20
+    },
+    {
+      "level": 4,
+      "kind": "item_slot",
+      "name": "Acid Flask",
+      "description": "An item slot."
+    },
+    {
+      "level": 6,
+      "kind": "mutation_speed",
+      "name": "Acid Brewing",
+      "description": "Workers mutating in buildings within {radius} of her finish {percent}% faster.",
+      "percent": 25,
+      "radius": 10.0
+    },
+    {
+      "level": 7,
+      "kind": "choice",
+      "description": "Pick one, for good: deeper acid reserves for herself, or a dome mound that shelters the army.",
+      "options": [
+        "chemist_volatile_reserves",
+        "chemist_dome_mound"
+      ]
+    },
+    {
+      "level": 8,
+      "kind": "ability",
+      "ability": "chemist_fire_spitter_egg"
+    },
+    {
+      "level": 9,
+      "kind": "item_slot",
+      "name": "Acid Flask II",
+      "description": "A second item slot."
+    },
+    {
+      "level": 10,
+      "kind": "aura_radius",
+      "name": "Choking Miasma",
+      "description": "Formic Miasma reaches another {radius_bonus} further.",
+      "radius_bonus": 1.5
+    }
+  ],
+  "collision": {
+    "radius": 0.9,
+    "mass": 8,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Caster hero: acid sprays, fog and rain that melt armor and hold ground. Good against clumped armies and buildings. Weak against fast divers. Summon at the Royal Altar."
+}

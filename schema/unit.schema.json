@@ -4,7 +4,7 @@
   "title": "Unit",
   "description": "A trainable or mutated unit. Neutral creeps and mercenaries use this same schema with faction \"neutral\".",
   "type": "object",
-  "required": ["id", "faction", "hp", "armor", "speed", "cost", "build_time", "collision"],
+  "required": ["id", "faction", "hp", "armor", "speed", "cost", "build_time", "collision", "description", "tooltip"],
   "additionalProperties": false,
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },
@@ -43,7 +43,14 @@
       "description": "Degrees per second the unit can turn; it slows down while facing away from where it is going. Sim default 720.",
       "$ref": "common.schema.json#/$defs/positive_number"
     },
-    "sight": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "sight": {
+      "description": "Vision radius in world units (fog of war) and the range at which it notices enemies. Sim default 8. Day/night may change it (circadian vision).",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
+    "detection": {
+      "description": "Detector: radius in world units in which it reveals stealthed and burrowed enemies (they must also be in vision). Default 0 = not a detector.",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
     "movement": {
       "description": "Movement layer. Default ground. Burrowing and digging are tags (\"burrow\", \"digger\"), not layers.",
       "enum": ["ground", "air"]

@@ -61,6 +61,6 @@
   "sleeps_at": "night",
   "movement": "air",
   "flight_height": 2.0,
-  "description": "A winged queen-caste ant. Flies over terrain and hunts other flyers with stinging darts (+50% against air).",
-  "tooltip": "Good against air and armies with no anti-air; bad against Weavers, Widows and Spitting Spiders."
+  "description": "Alate: a winged queen-caste ant on its nuptial flight, hunting other flyers with stinging darts.",
+  "tooltip": "Flies over terrain. Darts deal {damage} pierce, {attack.bonus_vs.air}% against air. Good against air and armies with no anti-air. Weak against Weavers, Needle Spinners and Thorn Archers. Mutate a Worker Ant at the Royal Altar; requires the Evolution Spire."
 }

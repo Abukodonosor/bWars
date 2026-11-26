@@ -58,6 +58,6 @@
     }
   },
   "sleeps_at": "night",
-  "description": "A Thorn Archer mutated to carry a quiver of thorns: Thorn Barrage rains a cluster of lobbed thorns over an area.",
-  "tooltip": "Good against clumps and slow groups; the barrage misses units that keep moving."
+  "description": "Thorn Volleyer: a Thorn Archer carrying a quiver-sac of thorns that it looses in volleys.",
+  "tooltip": "Thorn Barrage rains lobbed thorns over an area; its plain shots deal {damage} pierce. Good against clumps and units that hold still. Weak against units that keep moving, and divers. Mutate a Thorn Archer in the Evolution Spire; requires the Beetle Pen."
 }

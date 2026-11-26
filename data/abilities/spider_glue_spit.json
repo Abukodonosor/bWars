@@ -10,9 +10,11 @@
     {
       "type": "root",
       "duration": 1.0,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Glued: pinned to the ground and cannot move.",
+      "tooltip": "It wears off in a moment."
     }
   ],
-  "description": "Passive. Every shot glues the target to the ground for 1 second.",
-  "tooltip": "Pins divers and fleeing casters."
+  "description": "Glue Spit: like the real spitting spider, it pins prey with a spray of glue.",
+  "tooltip": "Passive. Every shot roots the target for {root}s. Pins divers and fleeing casters."
 }

@@ -11,5 +11,7 @@
   "time": 20,
   "requires": [
     "spider_upgrade_spire"
-  ]
+  ],
+  "description": "Silk Weaver to Snare Weaver: the Silk Weaver is reshaped inside the Silk Loom.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Silk Loom. The Silk Weaver is gone for good. Requires the Evolution Spire. Select it and right-click the building, or press T and pick it."
 }

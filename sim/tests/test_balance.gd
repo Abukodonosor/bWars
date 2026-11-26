@@ -31,11 +31,10 @@ func test_attack_profiles_are_sane() -> void:
 		check(u.attack_windup_ticks < u.attack_cooldown_ticks, "%s windup shorter than cooldown" % id)
 		if u.is_ranged():
 			check(u.attack_range > Fixed.SCALE * 3 / 2, "%s ranged reach" % id)
-			# A homing shot at max range should land within a second, or it
-			# misses too much. Ballistic siege (min range, lobbed arc) is slow on
-			# purpose so movers dodge it: up to a second and a half.
+			# A shot at max range should land within a second, or it misses too much.
+			# Ballistic shells are meant to be slow and dodgeable: up to 2 s.
 			var flight := (u.attack_range + Fixed.SCALE) / u.projectile_speed
-			var limit := Fixed.TICK_RATE if u.projectile_homing or u.attack_min_range == 0 else Fixed.TICK_RATE * 3 / 2
+			var limit := Fixed.TICK_RATE * (2 if u.trajectory == "ballistic" else 1)
 			check(flight <= limit, "%s flight time %d ticks" % [id, flight])
 		else:
 			check(u.attack_range <= Fixed.SCALE * 3 / 2, "%s melee reach" % id)

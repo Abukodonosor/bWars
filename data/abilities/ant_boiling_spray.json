@@ -11,7 +11,7 @@
   "effects": [
     {
       "type": "damage",
-      "amount": 25,
+      "amount": 12,
       "affects": "enemy"
     },
     {
@@ -20,6 +20,6 @@
       "affects": "enemy"
     }
   ],
-  "description": "Sprays boiling fluid from the tail: enemies right next to the beetle take damage and are shoved away.",
-  "tooltip": "Use it when melee gets inside the minimum range."
+  "description": "Boiling Spray: like a real bombardier beetle, it sprays boiling fluid from its tail.",
+  "tooltip": "Deals {damage} and shoves enemies within {radius} away by {knockback}. Use it when melee gets inside the minimum range. Cooldown {cooldown}s."
 }

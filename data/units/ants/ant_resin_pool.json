@@ -28,6 +28,6 @@
     "can_be_pushed": false,
     "blocks_pathing": false
   },
-  "description": "A pool of sticky resin on the ground. Enemies wading through it move and attack slower.",
-  "tooltip": "Ground effect: cannot be attacked; it dries up after a few seconds."
+  "description": "Resin Pool: a puddle of sticky tree resin on the ground.",
+  "tooltip": "Ground effect: enemies inside move and attack slower. It cannot be attacked and dries up on its own."
 }

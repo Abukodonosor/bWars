@@ -1,0 +1,41 @@
+{
+  "id": "mantis_camouflage",
+  "name": "Camouflage",
+  "description": "Sways like a leaf in the wind and vanishes against the stems; the next moments belong to her.",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 20,
+  "cooldown_per_level": -2,
+  "mana": 60,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stealth",
+      "duration": 12,
+      "affects": "self",
+      "description": "Hidden for {duration}s.",
+      "tooltip": "Planned: does nothing until fog of war exists."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.2,
+      "mul_per_level": 0.05,
+      "duration": 6,
+      "affects": "self",
+      "description": "Swift: {mul|pct} faster for {duration}s.",
+      "tooltip": "Use the speed to chase or to escape."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.2,
+      "mul_per_level": 0.08,
+      "duration": 6,
+      "affects": "self",
+      "description": "Empowered: deals {mul|pct} more damage for {duration}s.",
+      "tooltip": "Kite it or disable it until the boost fades."
+    }
+  ],
+  "tooltip": "Stealth for {effects[stealth].duration}s (planned: hidden in fog). For {effects[stat_mod:speed].duration}s: +{effects[stat_mod:speed].mul|pct} speed and +{effects[stat_mod:damage].mul|pct} damage."
+}

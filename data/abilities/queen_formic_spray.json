@@ -7,7 +7,7 @@
   "radius": 2.0,
   "cooldown": 10,
   "mana": 90,
-  "max_level": 3,
+  "max_level": 4,
   "effects": [
     {
       "type": "damage",
@@ -21,12 +21,14 @@
       "add": -2,
       "duration": 8,
       "affects": "enemy",
-      "add_per_level": -1
+      "add_per_level": -1,
+      "description": "Acid-burned: {add|abs} less armor for {duration}s.",
+      "tooltip": "Every hit on it lands harder. Pull it back until the acid wears off."
     }
   ],
   "cast_time": 0.4,
-  "description": "Sprays acid over an area: damage and reduced armor for the enemies hit.",
-  "tooltip": "Good against clumps; softens them for your army.",
+  "description": "A jet of formic acid, the wood ant's own weapon, that burns and softens shells.",
+  "tooltip": "Hits an area of radius {radius} up to {range} away: {damage} damage and -{effects[stat_mod:armor].add|abs} armor for {duration}s. Cooldown {cooldown}s, {mana} mana. Good against clumps; softens them for your army.",
   "target_filter": [
     "ground",
     "air"

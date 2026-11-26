@@ -229,6 +229,21 @@
           "type": "boolean"
         }
       }
+    },
+    "experience": {
+      "description": "Combat experience a unit must have earned before this evolution step (docs/EVOLUTION_TREES.md, Experience): hits landed, kills, distinct battles, damage dealt and taken, healing done, time alive in seconds.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "hits": { "type": "integer", "minimum": 0 },
+        "kills": { "type": "integer", "minimum": 0 },
+        "battles": { "type": "integer", "minimum": 0 },
+        "damage_dealt": { "type": "integer", "minimum": 0 },
+        "damage_taken": { "type": "integer", "minimum": 0 },
+        "heals_done": { "type": "integer", "minimum": 0 },
+        "time_alive": { "type": "number", "minimum": 0 }
+      }
     }
   }
 }

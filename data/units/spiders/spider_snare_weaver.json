@@ -59,6 +59,6 @@
   "sleeps_at": "day",
   "mana": 120,
   "mana_regen": 0.8,
-  "description": "A Weaver mutated again to lay traps: hidden web traps that root whoever steps on them, and silk snares thrown over a group.",
-  "tooltip": "Good against chasers, melee rushes and raiders; bad against ranged units that never walk in."
+  "description": "Snare Weaver: a Weaver mutated again to lay traps: hidden webs and thrown silk snares.",
+  "tooltip": "Lays Web Traps that root whoever steps on them and throws Silk Snares over groups; both spend mana. Good against chasers, melee rushes and raiders. Weak against ranged units that never walk in. Mutate a Weaver in the Silk Loom; requires the Evolution Spire."
 }

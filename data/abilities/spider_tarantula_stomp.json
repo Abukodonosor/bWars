@@ -16,9 +16,11 @@
     {
       "type": "stun",
       "duration": 1.5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Stunned: cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
     }
   ],
-  "description": "Stomps the ground: damages and stuns every enemy around the Tarantula.",
-  "tooltip": "Breaks a swarm surrounding it."
+  "description": "The tarantula rears and slams the ground, shaking loose a cloud of stinging hairs.",
+  "tooltip": "Every enemy within {radius} takes {damage} damage and is stunned {stun}s. Cooldown {cooldown}s. Breaks a swarm surrounding it."
 }

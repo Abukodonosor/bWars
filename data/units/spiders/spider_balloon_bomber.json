@@ -58,6 +58,6 @@
   "sleeps_at": "day",
   "movement": "air",
   "flight_height": 1.5,
-  "description": "A spiderling ballooning on silk threads with a sac of venom. It drifts over the battle, drops onto the enemy and bursts. Shot down, it still bursts into sticky silk.",
-  "tooltip": "Good against clumps and armies without anti-air; bad against Spitters, Alates and spread armies."
+  "description": "Balloon Bomber: a spiderling ballooning on silk threads with a sac of venom, as real spiderlings drift on the wind.",
+  "tooltip": "Kamikaze flyer: drops onto the enemy for {damage} poison in a {splash} splash and dies; shot down, it still bursts into slowing silk. Good against clumps and armies without anti-air. Weak against Spitters and Alates. Mutate a Spiderling in the Venom Den."
 }

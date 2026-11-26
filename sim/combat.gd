@@ -100,6 +100,9 @@ func damage_for(ad: GameData.UnitDef, target: Entity, attacker: Entity = null, b
 			num *= int(ad.bonus_vs[tag])
 			den *= 100
 	var raw := num / den
+	# Elements and evolved resistances (sim/evolution.gd): only when a side evolved.
+	if (attacker != null and attacker.evolution != null) or target.evolution != null:
+		raw = raw * world.evolution.damage_percent(attacker, target, ad.damage_type) / 100
 	if raw <= 0:
 		return 0
 	return world.damage_against(raw, world._armor(target))
@@ -179,7 +182,9 @@ func acquire(u: Entity, ud: GameData.UnitDef) -> Entity:
 	# Only enemies in sight can qualify, so scan the spatial index instead of
 	# every entity; ties go to the lowest id, as the old id-order scan did.
 	_candidates.clear()
-	world.target_candidates(u, ud.acquire_range, _candidates)
+	# Scan as far as the unit sees now: night sight can exceed base sight
+	# (spiders), and _acquirable checks the same radius.
+	world.target_candidates(u, world.vision_range(u), _candidates)
 	for e: Entity in _candidates:
 		if not _acquirable(u, ud, e):
 			continue
@@ -195,8 +200,12 @@ func acquire(u: Entity, ud: GameData.UnitDef) -> Entity:
 func _acquirable(u: Entity, ud: GameData.UnitDef, e: Entity) -> bool:
 	if not world.can_attack(u, e):
 		return false
-	# Sight shrinks or grows with the time of day (day_night.gd).
+	# Sight shrinks or grows with the time of day (day_night.gd). Cheaper than
+	# the fog lookup, so it runs first.
 	if Fixed.dist(u.position, e.position) - e.radius > world.vision_range(u):
+		return false
+	# Fog of war: only what the owner (or a vision-sharing ally) sees.
+	if not world.vision.can_see(u.owner, e):
 		return false
 	return not _too_close(ud, gap(u, e))
 
@@ -491,3 +500,5 @@ func _damage(attacker_id: int, ad: GameData.UnitDef, t: Entity, splash: bool, ba
 		"damage_type": ad.damage_type, "splash": splash, "hp": maxi(t.hp, 0)})
 	if t.hp <= 0:
 		world._kill(t, attacker_id)
+	elif not splash and t.evolution != null:
+		world.evolution.on_hit(world.get_entity(attacker_id), t)

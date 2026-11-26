@@ -1,0 +1,64 @@
+{
+  "id": "survival",
+  "name": "Survival",
+  "order": 30,
+  "icon": "shield",
+  "description": "Solo or co-op against the swarm: no enemy base, only waves that grow every time. Build, hold the line and stay alive until the timer runs out.",
+  "tooltip": "Hold out against growing waves for 15 minutes.",
+  "rules": {
+    "economy": {
+      "enabled": true,
+      "start_resources": {
+        "food": 300,
+        "minerals": 200
+      },
+      "start_workers": 6
+    },
+    "supply_cap": 100,
+    "fog": "explored",
+    "day_night": {
+      "enabled": true,
+      "cycle_seconds": 300
+    },
+    "raids": {
+      "pressure": "normal"
+    },
+    "neutrals": {
+      "density_percent": 0
+    },
+    "heroes": {
+      "allowed": true,
+      "max_level": 10,
+      "start_level": 1,
+      "start_with_hero": true
+    },
+    "evolution": {
+      "xp_gating": true,
+      "super_forms": true,
+      "elements": true
+    },
+    "loot": false,
+    "game_speed": "faster",
+    "win_conditions": [
+      {
+        "kind": "survive",
+        "minutes": 15
+      },
+      {
+        "kind": "destroy_all_buildings"
+      }
+    ],
+    "waves": {
+      "enabled": true,
+      "first_seconds": 60,
+      "interval_seconds": 45,
+      "count": 4,
+      "growth_percent": 20,
+      "max_waves": 0
+    },
+    "ai": {
+      "enabled": false,
+      "difficulty": "normal"
+    }
+  }
+}

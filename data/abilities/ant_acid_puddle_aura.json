@@ -13,9 +13,11 @@
     {
       "type": "dot",
       "dps": 14,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Acid burn: taking {dps} damage a second.",
+      "tooltip": "Step out of the puddle."
     }
   ],
-  "description": "Enemies in the acid take 14 damage a second.",
-  "tooltip": "Step out of it."
+  "description": "Burning Acid: the puddle burns anything standing in it.",
+  "tooltip": "Enemies inside take {dps} damage a second."
 }

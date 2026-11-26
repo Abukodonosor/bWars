@@ -18,6 +18,6 @@
       "duration": 12
     }
   ],
-  "description": "Pours a pool of sticky resin: enemies inside move 50% slower and attack 25% slower for 12 seconds.",
-  "tooltip": "Costs one charge. Pour it where the enemy will chase you."
+  "description": "Sticky Resin: the Resin Layer pours a pool of sticky resin on the ground.",
+  "tooltip": "Summons a resin pool at range {range} that lasts {life}s; enemies inside move and attack slower. Costs {mana} mana. Autocasts on its target."
 }

@@ -1,0 +1,31 @@
+{
+  "id": "firefly_flash",
+  "name": "Blinding Flash",
+  "description": "A sudden burst of cold light that leaves the enemy blind and striking wild.",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 2.5,
+  "cast_time": 0.2,
+  "cooldown": 12,
+  "mana": 90,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 40,
+      "amount_per_level": 25
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 0.6,
+      "mul_per_level": -0.05,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Weakened: deals {mul|pct} less damage for {duration}s.",
+      "tooltip": "Push in while its strikes are weak."
+    }
+  ],
+  "tooltip": "Enemies within {radius} take {damage} damage and deal {effects[stat_mod:damage].mul|pct} less damage for {duration}s (planned: a miss chance)."
+}

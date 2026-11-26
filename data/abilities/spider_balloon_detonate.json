@@ -13,6 +13,6 @@
       "affects": "self"
     }
   ],
-  "description": "Passive. The Balloon Bomber's bite is the blast: it bursts venom around the target and dies.",
-  "tooltip": "Explodes on contact for {damage} poison damage in an area."
+  "description": "Drop: the Balloon Bomber drops onto its target and bursts.",
+  "tooltip": "Passive. It is spent on the first hit."
 }

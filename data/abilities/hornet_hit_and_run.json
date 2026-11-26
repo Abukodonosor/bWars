@@ -1,0 +1,34 @@
+{
+  "id": "hornet_hit_and_run",
+  "name": "Hit and Run",
+  "description": "Wings at full beat: strike fast, leave faster.",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 16,
+  "cooldown_per_level": -1,
+  "mana": 50,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.4,
+      "mul_per_level": 0.05,
+      "duration": 4,
+      "affects": "self",
+      "description": "Swift: {mul|pct} faster for {duration}s.",
+      "tooltip": "Use the speed to chase or to escape."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.2,
+      "mul_per_level": 0.05,
+      "duration": 4,
+      "affects": "self",
+      "description": "Frenzied: attacks {mul|pct} faster for {duration}s.",
+      "tooltip": "Fight while it lasts, then pull back."
+    }
+  ],
+  "tooltip": "+{effects[stat_mod:speed].mul|pct} speed and +{effects[stat_mod:attack_speed].mul|pct} attack speed for {duration}s."
+}

@@ -3,10 +3,11 @@
   "name": "Rhino Beetle",
   "faction": "ants",
   "tier": 3,
-  "hp": 570,
+  "hp": 540,
   "armor": 5,
   "armor_type": "armored",
   "speed": 2.5,
+  "sight": 8,
   "attack": {
     "kind": "melee",
     "dmg": 45,
@@ -59,6 +60,6 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "description": "Capital siege beetle mutated in the Beetle Pen. Charges into a target with a stun and crushes clumps with splash damage.",
-  "tooltip": "Good against buildings, armored units and tight groups; slow, and costly to lose."
+  "description": "Rhino Beetle: a horned beetle the colony raises from a worker, a living ram that lifts many times its own weight.",
+  "tooltip": "Capital unit. Melee, {damage} chitin damage, splash radius {splash}, {hp} HP, {armor} armor. Beetle Charge rams a target and stuns it. Good against buildings, armored units and tight clumps. Slow and costly; roots and slows keep it off its target. Mutate a Worker Ant in the Beetle Pen."
 }

@@ -36,6 +36,11 @@ static var height_at: Callable = Callable()
 
 var world: World
 var local_player := 0
+## Fog of war (FogView.shows): entities it rejects are hidden, unpickable
+## and get no rings or bars. Unset = everything shows.
+var shows: Callable = Callable()
+## Ids hidden by fog this frame.
+var _fogged: Dictionary = {}
 
 ## Turn rate for the facing interpolation (rad/s) and how fast it eases in.
 ## SC2 units snap round quickly but never pop: a capped, eased turn.
@@ -102,6 +107,7 @@ func sync(alpha: float, selected: Array[int]) -> void:
 	_last_sync_usec = now
 	_live.clear()
 	_selected.clear()
+	_fogged.clear()
 	for id in selected:
 		_selected[id] = true
 	for key in _ring_used:
@@ -127,12 +133,15 @@ func sync(alpha: float, selected: Array[int]) -> void:
 			units += 1
 			_turn(e, v, root, from, target, dt)
 			_sync_work(e, v)
-		root.visible = not e.hidden
-		if _selected.has(e.id) and not e.hidden:
+		var fogged: bool = shows.is_valid() and not e.hidden and not shows.call(e)
+		if fogged:
+			_fogged[e.id] = true
+		root.visible = not e.hidden and not fogged
+		if _selected.has(e.id) and root.visible:
 			_ring(v, root.position)
-		if e.id == hovered and not e.hidden:
+		if e.id == hovered and root.visible:
 			_ring(v, root.position, hover_color)
-		elif not highlight_ids.is_empty() and highlight_ids.has(e.id):
+		elif not highlight_ids.is_empty() and root.visible and highlight_ids.has(e.id):
 			_ring(v, root.position, highlight_color)
 		if e.kind == Entity.Kind.RESOURCE:
 			_show_depletion(e, v)
@@ -228,7 +237,7 @@ func _draw_statues() -> void:
 	for key in _statue_used:
 		_statue_used[key] = 0
 	for rig in _statue_rigs:
-		if not is_instance_valid(rig) or rig.get("lod") != RenderSettings.Lod.STATUE:
+		if not is_instance_valid(rig) or rig.get("lod") != RenderSettings.Lod.STATUE or not rig.is_visible_in_tree():
 			continue
 		var mesh: ArrayMesh = rig.call("statue_for_team")
 		var mmi: MultiMeshInstance3D = _statues.get(mesh)
@@ -487,7 +496,7 @@ func _show_depletion(e: Entity, v: Dictionary) -> void:
 ## World-space point above the entity for health bars, or null if unknown.
 func bar_anchor(id: int) -> Variant:
 	var v: Dictionary = _views.get(id, {})
-	if v.is_empty():
+	if v.is_empty() or _fogged.has(id):
 		return null
 	return (v["root"] as Node3D).position + Vector3(0, v["height"] + 0.35, 0)
 
@@ -497,9 +506,15 @@ func model_of(id: int) -> Node3D:
 	return v.get("model") if not v.is_empty() else null
 
 
+## Null for entities hidden by fog, so picking and overlays skip them.
 func interpolated_position(id: int) -> Variant:
 	var v: Dictionary = _views.get(id, {})
-	return (v["root"] as Node3D).position if not v.is_empty() else null
+	return (v["root"] as Node3D).position if not v.is_empty() and not _fogged.has(id) else null
+
+
+## Hidden by fog of war this frame.
+func is_fogged(id: int) -> bool:
+	return _fogged.has(id)
 
 
 func _create(e: Entity) -> Dictionary:

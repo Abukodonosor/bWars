@@ -28,6 +28,6 @@
     "can_be_pushed": false,
     "blocks_pathing": false
   },
-  "description": "A hissing puddle of acid. Enemies inside take damage every second.",
-  "tooltip": "Ground effect: cannot be attacked; it soaks away after a few seconds."
+  "description": "Acid Puddle: a hissing puddle of formic acid on the ground.",
+  "tooltip": "Ground effect: enemies inside take damage every second. It cannot be attacked and soaks away on its own."
 }

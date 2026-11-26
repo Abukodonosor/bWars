@@ -9,23 +9,27 @@
   "range": 4.5,
   "cooldown": 8,
   "mana": 60,
-  "max_level": 3,
+  "max_level": 4,
   "effects": [
     {
       "type": "dot",
       "dps": 15,
       "duration": 8,
       "affects": "enemy",
-      "dps_per_level": 10
+      "dps_per_level": 10,
+      "description": "Venom Fang: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Heal the target or pull it back out of her range."
     },
     {
       "type": "stat_mod",
       "stat": "speed",
       "mul": 0.7,
       "duration": 8,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Venom Fang: {mul|pct} slower for {duration}s.",
+      "tooltip": "A slowed unit cannot escape; fight back or heal it."
     }
   ],
-  "description": "A poisoned bite from range that damages over time and slows the target.",
-  "tooltip": "Good for catching fleeing units."
+  "description": "A long-reaching bite whose venom burns and numbs.",
+  "tooltip": "Poisons an enemy up to {range} away: {dps} damage per second for {duration}s and {slow} slower. Cooldown {cooldown}s, {mana} mana. Catches fleeing units and heroes."
 }

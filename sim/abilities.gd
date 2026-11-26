@@ -48,12 +48,6 @@ var world:
 		return _world_ref.get_ref()
 ## Eggs waiting to hatch: {"owner", "pos": Vector2i, "unit", "ticks", "life", "ability"}.
 var eggs: Array[Dictionary] = []
-## Unit type -> whether its data abilities include an aura (heroes are
-## looked up live: their abilities change with level). Lookup cache only.
-var _aura_types := {}
-var _near: Array = []
-## "<ability>#<effect index>" buff keys, built once per ability.
-var _keys := {}
 ## Heal zones (regen cocoons, healing mist): {"owner", "source", "pos", "radius",
 ## "per_pulse" (hp), "ticks" left, "ability"}. They pulse once a second.
 var zones: Array[Dictionary] = []
@@ -66,7 +60,13 @@ const HEAL_PULSE_TICKS := Fixed.TICK_RATE
 ## turns a plain unit into an ability-managed one.
 var _fatigue: Dictionary = {}
 var _last_hit: Dictionary = {}
+## Unit type -> whether its data abilities include an aura (heroes are
+## looked up live: their abilities change with level). Lookup cache only.
+var _aura_types := {}
+var _near: Array = []
 var _stateful: Array[Entity] = []
+## "<ability>#<effect index>" buff keys, built once per ability.
+var _keys := {}
 
 
 func _init(sim_world) -> void:
@@ -93,8 +93,13 @@ func abilities_of(e: Entity) -> Array[String]:
 		out.append_array(w.heroes.granted_abilities(e))
 		if not h.aura.is_empty():
 			out.append(h.aura)
-		return out
-	out.assign((w.data.units[e.type_id] as GameData.UnitDef).abilities)
+	else:
+		out.assign((w.data.units[e.type_id] as GameData.UnitDef).abilities)
+	# Evolution abilities (traits, aspects, combos, set bonuses) come last.
+	if e.evolution != null:
+		for ab: String in w.evolution.bonus_of(e).abilities:
+			if not out.has(ab):
+				out.append(ab)
 	return out
 
 
@@ -183,6 +188,8 @@ func cast_error(e: Entity, ability_id: String, target: Entity, check_ready := tr
 			return "must target a unit"
 		if not _passes_filter(e, target, a.target_filter, _main_affects(a)):
 			return "invalid target"
+		if not world.vision.can_see(e.owner, target):
+			return "target is not visible"
 	if check_ready:
 		return ready_error(e, ability_id)
 	return ""
@@ -213,8 +220,10 @@ func attack_damage(u: Entity, base: int) -> int:
 
 
 func attack_cooldown(u: Entity, base: int) -> int:
-	if u.ability_state == null:
+	if u.ability_state == null and u.evolution == null:
 		return base
+	if u.ability_state == null:
+		return maxi(1, base * 100 / maxi(MIN_ATTACK_SPEED_PCT, 100 + world.heroes.stats(u).attack_speed_pct))
 	var pct: int = 100 + _mods(u, "attack_speed").x + world.heroes.stats(u).attack_speed_pct
 	return maxi(1, base * 100 / maxi(MIN_ATTACK_SPEED_PCT, pct))
 
@@ -270,6 +279,20 @@ func on_spawn(e: Entity) -> void:
 		if a != null and a.autocast:
 			s.autocast.append(ab)
 	s.mana_milli = max_mana(e) * 1000
+
+
+## A unit's ability list changed outside on_spawn (evolution traits): its
+## aura cache entry is per type, so evolved units are checked per entity.
+func on_abilities_changed(e: Entity) -> void:
+	_derive(e)
+
+
+## Lands the effects of `ability_id` on `target` as if `caster` hit it with
+## an on-attack passive (element hooks such as Melt use this).
+func apply_from(caster: Entity, ability_id: String, target: Entity) -> void:
+	var a := def(ability_id)
+	if a != null and caster != null and target != null and target.alive:
+		_apply_effects(caster, a, 1, target, target.position, false)
 
 
 func _state(e: Entity) -> AbilityState:
@@ -391,7 +414,7 @@ func update_cast(u: Entity) -> void:
 	var a := def(u.ability_id)
 	var s := u.ability_state
 	var target: Entity = world.get_entity(u.target_id) if a.needs_unit() else null
-	if a.needs_unit() and (target == null or target.hidden):
+	if a.needs_unit() and (target == null or target.hidden or not world.vision.can_see(u.owner, target)):
 		world._clear_order(u)
 		return
 	var aim: Vector2i = target.position if target != null else u.target_pos
@@ -867,10 +890,11 @@ func tick() -> void:
 	w.heroes.tick()
 	for e: Entity in _live_stateful():
 		if e.alive and e.ability_state != null and e.is_unit():
-			# Inlined _derive fast path (no buffs, not a hero: the data values).
-			if e.ability_state.buffs.is_empty() and not heroes_d.has(e.type_id):
+			# Inlined _derive fast path (no buffs, not a hero, not evolved: the
+			# data values, plus the time-of-day bias, which is 0 for most units).
+			if e.ability_state.buffs.is_empty() and not heroes_d.has(e.type_id) and e.evolution == null:
 				var ud: GameData.UnitDef = _def_of(e)
-				e.speed = DayNight.scaled(ud.speed, w.day_night.stat_pct(e, "speed"))
+				e.speed = ud.speed * (100 + w.day_night.stat_pct(e, "speed")) / 100
 				e.air = ud.air
 			else:
 				_derive(e)
@@ -891,7 +915,7 @@ func _quiet(e: Entity, heroes_d: Dictionary) -> bool:
 	var s := e.ability_state
 	if not s.cooldowns.is_empty() or not s.buffs.is_empty() or s.life_left != 0 or not e.is_unit():
 		return false
-	if heroes_d.has(e.type_id):
+	if heroes_d.has(e.type_id) or e.evolution != null:
 		return false
 	var ud := _def_of(e)
 	return ud.mana_regen_milli == 0 and ud.hp_regen_milli == 0 \
@@ -924,6 +948,8 @@ func _tick_state(e: Entity) -> void:
 				if not def(b.ability_id).is_aura():
 					w._event("buff_expired", {"id": e.id, "ability": b.ability_id, "type": b.type})
 	if dot > 0:
+		if e.evolution != null:
+			dot = dot * w.evolution.dot_percent(e) / 100
 		s.dot_acc += dot
 		var whole := s.dot_acc / 1000
 		s.dot_acc -= whole * 1000
@@ -944,9 +970,11 @@ func _tick_state(e: Entity) -> void:
 	var ud: GameData.UnitDef = w.data.units[e.type_id]
 	# Non-heroes: hero stats are just the data (heroes.stats would build the
 	# same numbers, allocating every tick), and buff mods are zero without buffs.
-	var hero: bool = w.data.heroes.has(e.type_id)
+	# Evolved units take the same path: traits add regen and HP.
+	var hero: bool = w.data.heroes.has(e.type_id) or e.evolution != null
 	var hs = w.heroes.stats(e) if hero else null
 	var buffed := not s.buffs.is_empty()
+	# Time-of-day regen bias (day_night.gd), on top of data, hero and buffs.
 	var regen_pct: int = 100 + w.day_night.stat_pct(e, "regen")
 	var regen: int = (ud.mana_regen_milli + (hs.mana_regen_milli if hero else 0) \
 		+ (_mods(e, "mana_regen").y / Fixed.TICK_RATE if buffed else 0)) * regen_pct / 100
@@ -975,9 +1003,9 @@ func _derive(e: Entity) -> void:
 	# One WeakRef lookup instead of one per `world.` (hot path).
 	var w = world
 	var ud: GameData.UnitDef = w.data.units[e.type_id]
-	if e.ability_state.buffs.is_empty() and not w.data.heroes.has(e.type_id):
-		# No buffs and no hero level: the data values (and the time of day).
-		e.speed = DayNight.scaled(ud.speed, w.day_night.stat_pct(e, "speed"))
+	if e.ability_state.buffs.is_empty() and not w.data.heroes.has(e.type_id) and e.evolution == null:
+		# No buffs, no hero level, no evolution: the data values, plus the time-of-day bias.
+		e.speed = ud.speed * (100 + w.day_night.stat_pct(e, "speed")) / 100
 		e.air = ud.air
 		return
 	var base: int = ud.speed + w.heroes.bonus_speed(e)
@@ -1039,7 +1067,7 @@ func _auras() -> void:
 	for e: Entity in _live_stateful():
 		if not e.alive or e.hidden or not e.is_unit():
 			continue
-		if not w.data.heroes.has(e.type_id) and not _has_aura(e.type_id):
+		if not w.data.heroes.has(e.type_id) and not _has_aura(e.type_id) and e.evolution == null:
 			continue
 		for ab in abilities_of(e):
 			var a := def(ab)

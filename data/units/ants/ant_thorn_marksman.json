@@ -9,7 +9,7 @@
   "speed": 2.9,
   "attack": {
     "kind": "ranged",
-    "dmg": 60,
+    "dmg": 66,
     "range": 8.0,
     "cooldown": 3.0,
     "windup": 0.8,
@@ -56,6 +56,6 @@
     }
   },
   "sleeps_at": "night",
-  "description": "A Thorn Archer mutated again into a heavy archer: one long barbed thorn, slow to draw, that hits hard at long range.",
-  "tooltip": "Good against catapults, casters and healers from outside their reach; bad against fast melee and swarms."
+  "description": "Thorn Marksman: a Thorn Archer turned heavy archer, drawing one long barbed thorn like a longbow.",
+  "tooltip": "One big shot: {damage} pierce every {cooldown}s at range {range}. Good against catapults, casters and healers from outside their reach. Weak against fast melee and swarms. Mutate a Thorn Archer in the Evolution Spire; requires the Beetle Pen."
 }

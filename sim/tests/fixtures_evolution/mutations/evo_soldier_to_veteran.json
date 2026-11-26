@@ -1,0 +1,16 @@
+{
+  "id": "evo_soldier_to_veteran",
+  "from_unit": "ant_soldier",
+  "building": "chitin_forge",
+  "to_unit": "evo_veteran",
+  "cost": {
+    "food": 30
+  },
+  "time": 2,
+  "rank": 1,
+  "experience": {
+    "hits": 3,
+    "kills": 1
+  },
+  "consume_pct": 50
+}

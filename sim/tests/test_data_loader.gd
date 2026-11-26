@@ -157,7 +157,11 @@ func test_shipped_attack_fields() -> void:
 
 func test_player_text_is_loaded() -> void:
 	var data := DataLoader.load_dir(DataLoader.default_data_dir())
-	check(data.units["ant_worker"].description.begins_with("The colony's builder"), "unit description")
+	# Compare with the file, not a copy of the wording: game text is rewritten often.
+	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(
+		DataLoader.default_data_dir().path_join("units/ants/ant_worker.json")))
+	check(not data.units["ant_worker"].description.is_empty()
+		and data.units["ant_worker"].description == str(raw["description"]), "unit description")
 	check(not data.units["ant_soldier"].tooltip.is_empty(), "unit tooltip")
 	check(not data.buildings["ant_hive"].description.is_empty() and not data.buildings["ant_hive"].tooltip.is_empty(), "building text")
 	check(not data.abilities["queen_royal_jelly"].tooltip.is_empty(), "ability tooltip")

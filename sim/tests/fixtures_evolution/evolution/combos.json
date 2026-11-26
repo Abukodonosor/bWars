@@ -1,0 +1,17 @@
+[
+  {
+    "id": "combo_steam",
+    "name": "Steam",
+    "aspects": [
+      "water",
+      "fire"
+    ],
+    "takes": {
+      "fire": 100,
+      "water": 100
+    },
+    "description": "d",
+    "icon": "c",
+    "color": "#ffffff"
+  }
+]

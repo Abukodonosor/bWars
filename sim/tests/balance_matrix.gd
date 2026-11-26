@@ -53,7 +53,7 @@ const COMPS := {
 	"yellow_ants": [
 		[["ant_soldier", 0.5], ["ant_spitter", 0.3], ["ant_nurse", 0.2]],
 		[["ant_soldier", 0.3], ["ant_spitter", 0.2], ["yellow_runner", 0.2], ["ant_alate", 0.15], ["ant_resin_layer", 0.15]],
-		[["ant_soldier", 0.25], ["ant_spitter", 0.15], ["yellow_runner", 0.15], ["ant_bullet_ant", 0.2], ["ant_bombardier_beetle", 0.15], ["ant_alate", 0.1]],
+		[["ant_soldier", 0.25], ["ant_spitter", 0.15], ["yellow_runner", 0.15], ["ant_bullet_ant", 0.2], ["ant_bombardier_beetle", 0.15], ["ant_herald", 0.1]],
 	],
 }
 ## Two budgets so one battle cannot swing the faction and species checks.
@@ -277,6 +277,33 @@ func counters(data: GameData) -> void:
 			["bee_hornet", "ant_alate", 0]]:
 		var rc := RB.fight(data, RB.army(data, [[c[0], 1.0]], b), RB.army(data, [[c[1], 1.0]], b))
 		expect(rc.winner == c[2], "%s %s %s" % [c[0], "beats" if c[2] == 0 else "loses to", c[1]])
+	# 9. Catapults are devastating but fair: equal-cost fast melee flankers and
+	#    air wipe them out, while a clump holding its ground or creeping slowly
+	#    is shelled from out of reach.
+	for cat in ["ant_bombardier_beetle", "spider_silk_slinger"]:
+		for hunter in ["yellow_runner", "spider_wolf", "ant_alate", "spider_balloon_bomber"]:
+			var left := 0.0
+			for budget in [800, 1200, 1600]:
+				left += RB.fight(data, RB.army(data, [[cat, 1.0]], budget), RB.army(data, [[hunter, 1.0]], budget)).value[0] / 3.0
+			expect(left <= 0.3, "%s loses to %s (%d%% of its value left on average)" % [cat, hunter, roundi(left * 100)])
+		for prey in ["spider_weaver", "ant_spitter", "ant_major"]:
+			var held := _hold_fight(data, RB.army(data, [[cat, 1.0]], b), RB.army(data, [[prey, 1.0]], b))
+			expect(held.winner == 0 and held.value[0] >= 0.7, "%s shells a holding clump of %s (%d%% value left)" % [
+				cat, prey, roundi(held.value[0] * 100)])
+	# 10. Archers: rapid archers shoot down flyers; volleys punish clumps.
+	# (Balloon Bombers are left out on purpose: a kamikaze is the counter to a
+	# clump of light units, archers included; Spitters and Alates answer them.)
+	for pair in [["spider_needle_spinner", "ant_alate"], ["ant_thorn_archer", "ant_alate"]]:
+		var r := RB.fight(data, RB.army(data, [[pair[0], 1.0]], b), RB.army(data, [[pair[1], 1.0]], b))
+		expect(r.value[1] <= 0.3 and r.value[0] >= 0.3, "rapid archer %s shoots down %s" % pair)
+	for v in [["ant_thorn_volleyer", "spider_trapdoor"], ["spider_needle_storm", "ant_soldier"]]:
+		# Damage in the first 5 s: the opening barrage plus a few arrows.
+		var clump := _hold_fight(data, RB.army(data, [[v[0], 1.0]], b), RB.army(data, [[v[1], 1.0]], b),
+			RB.Formation.CLUMP, Fixed.TICK_RATE * 5)
+		var spread := _hold_fight(data, RB.army(data, [[v[0], 1.0]], b), RB.army(data, [[v[1], 1.0]], b),
+			RB.Formation.SPREAD, Fixed.TICK_RATE * 5)
+		expect(1.0 - clump.value[1] > (1.0 - spread.value[1]) + 0.05, "%s volleys hurt a clump more than a spread line (%d%% vs %d%% in 5 s)" % [
+			v[0], roundi((1.0 - clump.value[1]) * 100), roundi((1.0 - spread.value[1]) * 100)])
 	# 8. Charger and sniper roles: Wolves dive Spitting Spiders; Spitting
 	#    Spiders pick off Bombardiers from range.
 	var dive := RB.fight(data, RB.army(data, [["spider_wolf", 1.0]], b), RB.army(data, [["spider_spitting_sniper", 1.0]], b))
@@ -308,6 +335,16 @@ static func _trap_fight(data: GameData, own: Array, enemy: Array, trapper: Strin
 	w.run(Fixed.TICK_RATE * 2)
 	w.issue(Command.hold(w.tick, 0, ids))
 	return RB.run(w, 1600, [{"no_ai": true}, {}])
+
+
+## Side 1 holds its ground in `formation` (a static clump); side 0 attack-moves.
+static func _hold_fight(data: GameData, a: Array, b: Array, formation := RB.Formation.CLUMP, ticks := 1600) -> Dictionary:
+	var w = RB.World.new(data, 7, 2)
+	w.configure_day_night({})
+	RB.spawn_army(w, 0, a, RB.Formation.LINE)
+	var ids := RB.spawn_army(w, 1, b, formation)
+	w.issue(Command.hold(0, 1, ids))
+	return RB.run(w, ticks, [{}, {"no_ai": true}])
 
 
 ## `n` of `id` attack an enemy Spitter Mound. Result {killed, lost, ticks}.

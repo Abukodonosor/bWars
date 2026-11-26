@@ -56,6 +56,6 @@
     }
   },
   "sleeps_at": "night",
-  "description": "An exploding ant: its swollen gaster bursts on the first thing it bites, splashing acid over everything around. It also bursts, more weakly, when it is shot down.",
-  "tooltip": "Good against clumps, buildings and towers; bad against spread armies and ranged units that shoot it first. Each one dies doing its job."
+  "description": "Burster: an exploding ant, like the real Colobopsis, whose swollen gaster bursts on the first thing it bites and splashes acid all around.",
+  "tooltip": "Kamikaze. Bites for {damage} acid in a {splash} splash and dies doing it; also bursts when shot down. Good against clumps, buildings and towers. Weak against spread armies and ranged units that shoot it first. Mutate a Worker Ant in the Chitin Forge; requires the Evolution Spire."
 }

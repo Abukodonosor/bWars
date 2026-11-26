@@ -1,0 +1,22 @@
+{
+  "id": "stag_horn_guard",
+  "name": "Horn Guard",
+  "description": "Crosses his mandibles before him.",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 25,
+  "mana": 50,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 5,
+      "duration": 6,
+      "affects": "self",
+      "description": "Hardened: +{add|abs} armor for {duration}s.",
+      "tooltip": "Switch targets or wait it out."
+    }
+  ],
+  "tooltip": "+{effects[stat_mod:armor].add} armor for {duration}s."
+}

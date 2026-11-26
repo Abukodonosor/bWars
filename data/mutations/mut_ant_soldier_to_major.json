@@ -7,5 +7,10 @@
     "food": 70,
     "minerals": 140
   },
-  "time": 28
+  "time": 28,
+  "description": "Soldier Ant to Major Ant: a soldier is fed until it grows into the heavy caste.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Caste Chamber. Needs a Soldier Ant, not a worker, so it spends no extra gatherer.",
+  "experience": {
+    "hits": 10
+  }
 }

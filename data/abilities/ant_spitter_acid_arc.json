@@ -1,7 +1,7 @@
 {
   "id": "ant_spitter_acid_arc",
   "name": "Acid Arc",
-  "description": "Lobs a glob of acid that splashes enemies in a small area and eats their armor for a while. Autocast fires it at the current attack target.",
+  "description": "A high glob of formic acid that splashes and eats into shells.",
   "kind": "target",
   "target": "point",
   "range": 6.0,
@@ -21,10 +21,12 @@
       "stat": "armor",
       "add": -2,
       "duration": 6,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Corroded: {add|abs} less armor for {duration}s.",
+      "tooltip": "Every hit on a corroded unit lands harder. Pull it back until the acid wears off."
     }
   ],
-  "tooltip": "Strips armor before your melee hits.",
+  "tooltip": "Hits an area of radius {radius} up to {range} away: {damage} damage and -{effects[stat_mod:armor].add|abs} armor for {duration}s. Cooldown {cooldown}s. Autocast fires it at the current target. Strip armor before your melee hits.",
   "target_filter": [
     "ground",
     "air"

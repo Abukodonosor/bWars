@@ -57,6 +57,6 @@
     }
   },
   "sleeps_at": "night",
-  "description": "Carries the colony's war pheromone like a banner: nearby ants attack and move faster. Alarm Pheromone rallies the swarm to hit harder and reveals the area.",
-  "tooltip": "Makes a swarm win fights it would lose; it barely fights itself, so keep it behind the line."
+  "description": "Herald: an ant that carries the colony's war pheromone like a banner, so the swarm around it fights faster.",
+  "tooltip": "War Pheromone: allies near it attack and move faster. Alarm Pheromone: allies hit harder for a while and the area is revealed. Barely fights itself: keep it behind the line. Mutate a Worker Ant at the Royal Altar; requires the Beetle Pen."
 }

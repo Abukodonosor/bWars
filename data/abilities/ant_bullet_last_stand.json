@@ -12,9 +12,11 @@
       "stat": "damage",
       "mul": 1.4,
       "affects": "self",
-      "below_hp_pct": 50
+      "below_hp_pct": 50,
+      "description": "Last Stand: dealing {mul|pct} more damage while badly hurt.",
+      "tooltip": "Burst it down before it trades back."
     }
   ],
-  "description": "Passive. Below half health the Bullet Ant deals 40% more damage.",
-  "tooltip": "Finish it quickly or it trades back hard."
+  "description": "Last Stand: a wounded Bullet Ant stings harder than ever.",
+  "tooltip": "Passive. Below {effects.0.below_hp_pct}% health it deals {effects.0.mul|pct} more damage. Finish it quickly."
 }

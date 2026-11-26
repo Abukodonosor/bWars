@@ -17,6 +17,6 @@
       "duration": 8
     }
   ],
-  "description": "Pours a puddle of acid that deals 14 damage a second to enemies inside for 8 seconds.",
-  "tooltip": "Costs one charge. Best on a choke or on units held by resin."
+  "description": "Acid Pool: the Resin Layer pours a puddle of formic acid on the ground.",
+  "tooltip": "Summons an acid puddle at range {range} that lasts {life}s and burns enemies inside. Costs {mana} mana. Best on a choke or on units held by resin."
 }

@@ -1,0 +1,34 @@
+{
+  "id": "mantis_guillotine",
+  "name": "Guillotine",
+  "description": "The killing stroke: she seizes the prey and bites through the neck.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 3.0,
+  "cast_time": 0.3,
+  "cooldown": 90,
+  "cooldown_per_level": -10,
+  "mana": 150,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "dash"
+    },
+    {
+      "type": "damage",
+      "amount": 220,
+      "amount_per_level": 110
+    },
+    {
+      "type": "root",
+      "duration": 1.5,
+      "description": "Rooted: stuck in place for {duration}s, but can still attack.",
+      "tooltip": "Ranged units keep shooting while rooted; melee only hits what is next to them."
+    }
+  ],
+  "tooltip": "Leaps to an enemy within {range}: {damage} damage and roots it for {root}s."
+}

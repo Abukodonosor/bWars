@@ -16,6 +16,6 @@
       "duration": 40
     }
   ],
-  "description": "Lays a hidden web trap on the ground for 40 seconds. It roots and poisons the first enemies that step on it.",
-  "tooltip": "Costs one charge. Lay them where the enemy will chase."
+  "description": "Web Trap: the Snare Weaver lays a hidden web on the ground.",
+  "tooltip": "Lays a Web Trap at range {range} that lasts {life}s and roots the first enemies to step on it. Costs {mana} mana. Lay them where the enemy will chase."
 }

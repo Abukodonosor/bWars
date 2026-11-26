@@ -1,7 +1,7 @@
 {
   "id": "bee_stinger_burst",
   "name": "Stinger Burst",
-  "description": "Sprays stingers in all directions from the air: damages and slows enemies around the bee, flyers included.",
+  "description": "A bee fires its stingers in every direction. For the planned Bees faction: the data is ready, the units are not.",
   "kind": "target",
   "target": "self",
   "radius": 3.0,
@@ -20,10 +20,12 @@
       "stat": "speed",
       "mul": 0.7,
       "duration": 3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Stung: {mul|pct} slower for {duration}s.",
+      "tooltip": "Planned Bees faction."
     }
   ],
-  "tooltip": "Area damage and a slow around the caster, air and ground.",
+  "tooltip": "Planned. Hits every enemy within {radius}: {damage} damage and {slow} slower for {duration}s. Cooldown {cooldown}s, {mana} mana.",
   "target_filter": [
     "ground",
     "air"

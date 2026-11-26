@@ -1,0 +1,16 @@
+{
+  "id": "fog_tower",
+  "name": "Watch Tower",
+  "faction": "ants",
+  "hp": 400,
+  "sight": 9,
+  "detection": 8,
+  "produces": [],
+  "mutates": [],
+  "requires": [],
+  "tags": [],
+  "cost": { "minerals": 50 },
+  "build_time": 10,
+  "tier": 1,
+  "collision": { "footprint": [2, 2], "blocks_pathing": true }
+}

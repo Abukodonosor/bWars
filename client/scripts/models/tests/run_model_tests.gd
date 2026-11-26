@@ -45,6 +45,7 @@ func _init() -> void:
 	_test_tiers_and_mutations_visible()
 	_test_team_plates_face_up()
 	_test_library_returns_null_for_unknown()
+	(load("res://scripts/models/tests/extra_model_tests.gd") as GDScript).call("run", _fails)
 	if errors.count > 0:
 		_fails.append("engine/script errors: %d, last: %s" % [errors.count, errors.last])
 	for f in _fails:
@@ -205,7 +206,7 @@ func _test_buildings_distinct() -> void:
 	_check(ids.size() >= 26, "expected the 26 catalog buildings in data (got %d)" % ids.size())
 	var scripts := {}
 	for id in ids:
-		_check(Registry.BUILDINGS.has(id), "building %s has no model entry" % id)
+		_check(Registry.BUILDINGS.has(id) or Registry.Extra.BUILDINGS.has(id), "building %s has no model entry" % id)
 		var path: String = Registry.BUILDING_DIR % id
 		_check(ResourceLoader.exists(path), "building %s has no model file %s" % [id, path])
 		_check(not scripts.has(path), "%s and %s share the model script %s" % [id, scripts.get(path, ""), path])
@@ -221,7 +222,7 @@ func _test_buildings_distinct() -> void:
 				n.call("set_construction", 1.0)
 			# The finished body only: the hidden scaffold is the same per faction.
 			var body := n.find_child("Body", false, false) as Node3D
-			boxes[id] = _aabb(body if body != null else n, Transform3D.IDENTITY).size * float(Registry.BUILDINGS[id])
+			boxes[id] = _aabb(body if body != null else n, Transform3D.IDENTITY).size * float(Registry.BUILDINGS.get(id, Registry.Extra.BUILDINGS.get(id, 1.0)))
 			n.free()
 		var keys: Array = boxes.keys()
 		for i in keys.size():
@@ -433,7 +434,7 @@ func _test_attack_animations_distinct() -> void:
 			_fails.append("%s and %s share the attack animation %s" % [id, by_anim[anim], anim])
 		by_anim[anim] = id
 	for id in _data_ids("units"):
-		_check(Registry.UNIT_IDS.has(id), "data unit %s has no model / attack animation" % id)
+		_check(Registry.UNIT_IDS.has(id) or Registry.Extra.has_model(id), "data unit %s has no model / attack animation" % id)
 	# Pose signatures at windup, mid-strike, the damage frame and mid-recovery.
 	var sig := {}
 	for anim: String in anims:

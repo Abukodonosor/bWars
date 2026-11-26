@@ -3,14 +3,14 @@
   "name": "Needle Spinner",
   "faction": "spiders",
   "tier": 2,
-  "hp": 130,
+  "hp": 150,
   "armor": 0,
   "armor_type": "light",
   "speed": 2.95,
   "attack": {
     "kind": "ranged",
-    "dmg": 8,
-    "range": 5.0,
+    "dmg": 9,
+    "range": 6.0,
     "cooldown": 0.6,
     "windup": 0.25,
     "projectile_speed": 18.0,
@@ -20,7 +20,7 @@
     "damage_type": "pierce",
     "trajectory": "direct",
     "bonus_vs": {
-      "air": 160
+      "air": 200
     }
   },
   "tags": [
@@ -59,6 +59,6 @@
     }
   },
   "sleeps_at": "day",
-  "description": "A spider that spins hardened silk needles and fires them in quick straight bursts, fast enough to track flyers (+60% against air).",
-  "tooltip": "Good against air, light units and raiders; bad against armored units and splash."
+  "description": "Needle Spinner: a spider that spins hardened silk needles and fires them in quick bursts.",
+  "tooltip": "Rapid fire: {damage} pierce every {cooldown}s at range {range}, {attack.bonus_vs.air}% against air. Good against air, light units and raiders. Weak against armored units and splash. Mutate a Spiderling in the Silk Loom; requires the Evolution Spire."
 }

@@ -19,6 +19,6 @@
       "speed": 9
     }
   ],
-  "description": "Rains 7 lobbed thorns over an area (radius 2.5): each deals 26 pierce damage where it lands, in a small splash. They land where the enemy stood when the volley was loosed.",
-  "tooltip": "Fire it at a clump or a unit that is busy fighting."
+  "description": "Thorn Barrage: the Thorn Volleyer tips its quiver-sac and looses a rain of thorns.",
+  "tooltip": "Lobs {effects[barrage].count} thorns over an area of radius {radius} at range {range}; each deals {effects[barrage].amount} pierce where it lands. Moving units dodge them. Cooldown {cooldown}s."
 }

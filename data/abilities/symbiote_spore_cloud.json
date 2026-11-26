@@ -1,0 +1,32 @@
+{
+  "id": "symbiote_spore_cloud",
+  "name": "Spore Cloud",
+  "description": "A cloud of choking spores weakens the enemies inside.",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 3.0,
+  "cast_time": 0.3,
+  "cooldown": 20,
+  "mana": 90,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 15,
+      "duration": 5,
+      "description": "Burning: takes {dps} damage per second for {duration}s.",
+      "tooltip": "Heal it or pull it back until the burn ends."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 0.8,
+      "duration": 5,
+      "affects": "enemy",
+      "description": "Weakened: deals {mul|pct} less damage for {duration}s.",
+      "tooltip": "Push in while its strikes are weak."
+    }
+  ],
+  "tooltip": "Enemies within {radius} take {dps} damage per second and deal {effects[stat_mod:damage].mul|pct} less damage for {duration}s."
+}
