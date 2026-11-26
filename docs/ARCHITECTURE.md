@@ -90,6 +90,14 @@ map:      size, tiles, resource_nodes, start_locations, triggers[], doodads
 - Benchmarks (headless): `godot --headless --path client -s res://sim/tests/bench_sim.gd -- units=400`
   (scenes move, battle, economy, idle; wall and CPU ms per tick) and `bench_movement.gd`.
 
+## Game modes and mods
+- A game mode is a data ruleset (data/modes/*.json, docs/MODES.md) turned into a `Rules` object
+  (sim/rules.gd) installed by `World.set_rules` at creation and part of the state hash. Systems read
+  their switches from `world.rules`; win conditions live in sim/win_conditions.gd. The start screen
+  opens on the mode picker; Combat Sim (the vision) is the default.
+- Mods (mods/<id>/mod.json, docs/MODDING.md) overlay data in a deterministic load order; the base
+  game is the `base` mod. The mod set hash travels with the rules (replays, lockstep).
+
 ## Editor (3 tools, shared data model)
 1. Map editor: terrain brush, place resource nodes, start spots, neutral creeps, triggers.
 2. Data editor: tables and forms for units, buildings, mutations, heroes, abilities, with
