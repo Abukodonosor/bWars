@@ -1,6 +1,148 @@
 # Evolution trees
 
-(prose to come)
+How a bug becomes something else, and why its path matters (Agent S, branch `feat/evolution-tree`).
+The tables after "Trees per faction and species" are generated from `data/` by
+`python3 tools/gen_evolution_doc.py`; edit the prose here, not the generated part.
+
+## Rules
+
+**Any unit evolves in a building.** A worker or a fighter walks into a mutation building, disappears
+for the step's time and comes out evolved. Three kinds of step (`sim/mutation_rules.gd`):
+
+| kind | from data | what happens |
+|---|---|---|
+| type mutation | `data/mutations/*.json` | `from_unit` becomes `to_unit` (worker -> Soldier, Soldier -> Major). Chains of any length, across buildings or in the same one (a rank ladder: `rank` 1, 2, 3). |
+| infusion | synthesised per building with traits (`infuse_<building>`) | any fighter of the faction keeps its type and gains the building's traits and element. Workers only mutate by type; heroes evolve by level; super forms are finished. |
+| ascension | synthesised per super form (`ascend_<id>`) | a unit that visited every mutation building of its faction/species and holds the required elements becomes the super form. |
+
+Every step keeps: cost (paid at the door, so cancelling the walk is free), time, supply difference
+(checked at the door), requirements (`requires` buildings, `requires_research`, `requires_hero_level`,
+`time_of_day` day/night), combat experience (below), per-building `mutation_slots` (0 = unlimited) with a
+first-come door queue, the HP ratio (`keep_hp_pct`, default true), and the evolution record. Cooldowns,
+abilities and orders start fresh. Cancel inside refunds exactly what was paid and lets the old unit out.
+Right-click picks the default step: the lowest-tier type mutation the unit can take now, else the
+ascension it qualifies for, else the infusion. A group spreads over the player's buildings of that type,
+nearest free slot first, and queues at the clicked one when all are full. A mixed selection evolves per type.
+
+**Traits** (`data/evolution/traits.json`): what each mutation building gives every unit that comes out of
+it, for good. A revisit ranks a trait up only where `max_rank` allows (Chitin Plating I -> II); rank r of
+an infusion costs r times the trait's cost and asks r times its experience. Mutation-specific extra traits:
+`traits` on a mutation.
+
+**Set bonuses** (`set_bonuses.json`): reached by distinct buildings visited, cumulative (Elite at 3,
+Apex at 4). The form shows in the unit's name ("Elite Fire Soldier Ant").
+
+**Super form** (`super_forms.json`): the end of the tree, one per faction (species may have their own).
+Requires every mutation building of the faction/species (the centre panel shows "Super bug progress:
+3/5 buildings") and all four elements, then an ascension at the Evolution Spire. Expensive, limited per
+player (`cap`), a signature ability, and a variant by dominant element (`variants`: Magma Beetle when Fire
+leads, Tide Widow when Water leads), else the default unit.
+
+**Experience** (`experience` on a mutation, trait or super form; `consume_pct` on a mutation): a unit
+must earn its next step in combat. Every player unit counts hits landed, kills, battles (a hit after 5 s
+of quiet starts a new one), damage dealt and taken, healing done and time alive, from the sim's own
+`damaged`, `died` and `healed` events (`sim/evo_experience.gd`). A step uses up `consume_pct` percent
+(default 100) and the new unit carries the rest, so the next step needs fresh fighting. Locked reasons read
+"Needs experience: Hits 6/10, Kills 1/2".
+
+## Elements (aspects)
+
+Every mutation building grants one element; a building that lists two is a **fork** and the player picks
+on the Evolve page (one button per element). A first visit adds a point; the element with most points
+(ties: the latest) is the unit's element: its name prefix, chip colour, material and VFX. Only the dominant
+element's abilities are granted; the second element contributes its stats and, with the first, a
+**hybrid** from `combos.json` (Steam, Lava, Mud, Molten, Rust, Iron Colossus) whose `takes` table softens
+the counters (Steam takes neutral damage from Fire and Water).
+
+The ring: **Water > Fire > Metal > Earth > Water**; opposites (Fire/Earth, Water/Metal) are neutral.
+`element_matrix.json` holds the 4x4 percent table for basic attacks and the named hooks:
+
+- `steam_burst` (Water hits Fire): the target's fire burns are cleansed at once, its Fire abilities lock for 3 s.
+- `melt` (Fire hits Metal): -3 armor for 3 s.
+- `shatter` (Metal hits Earth): VFX only, the edge is in the table.
+- `dam` (Earth hits Water): -20% speed for 2 s.
+
+Identity: Fire = burn dot, faster attacks; Water = chill (slow), healing mist aura, +HP, puts fire out;
+Earth = +HP and size, rock shell (40% less damage over time), tremor stomp with knockback; Metal = +armor,
+resists pierce, steel mandibles bonus vs armored, slower. Enemy elements are visible: a coloured diamond by
+every evolved unit's health bar and an "Element: ..." line with the matchups in the hover card, so
+scouting tells you which counter to evolve.
+
+### Element balance
+
+`sim/tests/test_element_balance.gd` duels Soldiers with two points of one element, 4v4, with the row side
+starting at 100/85/70/55% HP, on both spawn sides (8 games per pair). Final matrix, accepted by the user
+(row beats column, % of games won):
+
+```
+         fire water earth metal   overall
+fire       -     0    25    75     33%
+water     75     -     0     0     25%
+earth      0    75     -     0     25%
+metal      0    25    75     -     33%
+```
+
+Every counter wins 75% (it overcomes most handicaps, not all), no element is above 33% overall; the
+rule in the test is counters 60-75% and overall <= 60%. Remaining tuning (not done, user stopped the
+balance runs): the matrix is not symmetric in numbers (Fire -> Metal 155%, Water -> Fire 130%,
+Metal -> Earth 110%, Earth -> Water 120%) because Metal's armour already does part of the work; hybrids
+were measured only before the dominant-element rule and need a fresh pass; the duel uses Soldiers only
+(ranged, capitals and day/night phases are untested); trait and set-bonus stats have no matrix of their own.
+
+## Sim API (for the UI and other agents)
+
+- `Command.mutate(tick, player, unit_or_ids, building_id, mutation_id := "", shift := false, aspect := "")`
+  and `Command.cancel_mutation(tick, player, ids)`. Empty `mutation_id`: each unit's default step.
+- Events: `mutation_queued {id, building, position}`, `mutation_started {id, mutation, building, to_unit,
+  total}`, `mutation_progress {id, building, elapsed, total}` (once a second), `mutation_finished {old_id,
+  new_id, mutation, building, unit, aspect}` (plus the legacy `mutated {from_id, to_id}`),
+  `mutation_cancelled {id, refund}`, `mutation_lost`, `element_hook {hook, attacker, id, vfx}`. An infusion
+  keeps the entity (old_id == new_id); a type step makes a new one: re-bind selection and control groups
+  with `selection.replace_id(old_id, new_id)` (game.gd does this on `mutated`).
+- Queries: `world.mutations_in(building)`, `world.mutation_queue(building)`, `world.mutation_progress(unit)`,
+  `world.mutation_rules.default_for/resolve/order_error/cost_for/steps_at/state_for`,
+  `world.evolution.display_name/progress/element_of/combo_of/bonus_of/experience_progress/experience_error/
+  ready_steps/gain_preview/super_variant`, `world.set_species(player, id)`, `world.complete_research(player, id)`.
+- `sim/evolution_tree.gd` (pure, from GameData): `roots(faction, species)`, `children(unit)`, `parents(unit)`,
+  `path_cost(from, to)`, `available_mutations(unit, owned_buildings)`, `locked_reason(mutation_id, state)`,
+  `layout(faction, species)` and the shared `rows_for(roots, edges)`, `infusions`, `gains_by_path`,
+  `set_bonuses`, `combos`, `problems`.
+
+## Client API (Agent I: centre panel, command card)
+
+All in `client/scripts/ui/evolution_logic.gd`, static and headless-testable:
+
+- `evolution_row(world, unit_id)`: `{name, element, element_name, color, combo, traits: [{id, name, icon,
+  rank, rank_text}], aspects, visited, total, missing, form, next: [{id, title, rows, ready, why}], ready,
+  mutating, progress_text}`; `rows` are `{stat, label, have, need, done}` for bars like "Hits 6/10".
+  `row_text(world, unit, player)` is the one-line version the centre panel shows now.
+- `options(world, player, ids, species)`: the Evolve page entries (per unit type), `commands(...)`,
+  `smart_commands(...)` (right-click), `evolvers_at(...)`, `pick_targets(...)` (MUTATE_PICK glow),
+  `ready_ids(...)` (gold marker), `scout_aspect(world, unit_id)` (enemy element chip),
+  `tree_model(world, player, species, selection, focus_unit)`, `element_ring(data)`, `matchup_lines(...)`.
+- Hooks already in: Evolve page (T) with fork buttons and Tree (T), T opens the tree when the card does
+  not use it, a Tree button next to Help, the evolution row in the centre panel, the ready marker and
+  element diamond in `health_bars.gd`, the element line in the hover card, F12 help entries.
+
+## Engine needs (not built; nearest existing effect in brackets)
+
+- Damage reflection for Metal (more armor instead).
+- Fire trail and explosion on death (`on_death` passives arrive with feat/unit-roster; burn dot for now).
+- Terrain-aware mobility for Water over water and mud (none).
+- Cleanse as an ability effect (only the steam_burst hook cleanses).
+- Ability silence (the hook puts the target's Fire abilities on cooldown instead).
+- Model scale from `scale_pct` (exposed in `Bonus.stats.scale_pct`; the client does not scale models yet)
+  and element materials/VFX on models (ids below).
+- A research system (`requires_research` reads `world.complete_research`, which nothing calls yet).
+- Veterancy beyond the experience record (hero XP is not carried: heroes cannot be mutation sources).
+
+## Open items
+
+- **Models (Agent G):** the four super-form units have no model scripts yet, so
+  `res://scripts/models/tests/run_model_tests.gd` reports exactly those ids; the model test forbids
+  scaled copies, so no placeholder was added.
+- Tests written after the user stopped test runs (experience, rank ladder, client logic, rows_for) have
+  not been run; see the commit messages.
 
 <!-- evolution:generated:start -->
 
