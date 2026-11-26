@@ -3,6 +3,10 @@
   "name": "Matriarch Spider",
   "description": "Spider Matriarch. Snares and poisons from range, hides egg sacs that hatch into spiderlings, and drops a Great Web that pins whole armies for an ambush.",
   "faction": "spiders",
+  "affinity": {
+    "element": "water",
+    "time": "nocturnal"
+  },
   "cost": {
     "food": 150,
     "minerals": 300
@@ -124,6 +128,11 @@
     "time_per_level": 5
   },
   "unlocks": [
+    {
+      "level": 1,
+      "kind": "ability",
+      "ability": "affinity_water"
+    },
     {
       "level": 2,
       "kind": "aura_radius",

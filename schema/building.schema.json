@@ -73,6 +73,16 @@
         }
       }
     },
+    "tavern": {
+      "description": "Present = a neutral mercenary tavern: any player with a unit within hire_radius may hire one of the produced mercenary heroes, instantly, hires_per_player times per game.",
+      "type": "object",
+      "required": ["hire_radius"],
+      "additionalProperties": false,
+      "properties": {
+        "hire_radius": { "$ref": "common.schema.json#/$defs/positive_number" },
+        "hires_per_player": { "$ref": "common.schema.json#/$defs/positive_int" }
+      }
+    },
     "income": {
       "description": "Resources granted every 60 seconds while the building is complete, e.g. {\"food\": 30}. Same keys as cost.",
       "$ref": "common.schema.json#/$defs/cost"

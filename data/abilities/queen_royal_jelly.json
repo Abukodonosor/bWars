@@ -9,12 +9,12 @@
   "range": 5.0,
   "cooldown": 12,
   "mana": 70,
-  "max_level": 3,
+  "max_level": 4,
   "effects": [
     {
       "type": "heal",
       "amount": 200,
-      "amount_per_level": 120
+      "amount_per_level": 100
     }
   ],
   "autocast": true,

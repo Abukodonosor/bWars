@@ -3,6 +3,10 @@
   "name": "Queen Ant",
   "description": "Mother of the Colony. Lays eggs that hatch into broodlings (and, at rank 3, a free worker), spurs her brood with an aura and calls the whole swarm with her ultimate.",
   "faction": "ants",
+  "affinity": {
+    "element": "earth",
+    "time": "diurnal"
+  },
   "cost": {
     "food": 150,
     "minerals": 300
@@ -116,6 +120,11 @@
     "time_per_level": 5
   },
   "unlocks": [
+    {
+      "level": 1,
+      "kind": "ability",
+      "ability": "affinity_earth"
+    },
     {
       "level": 2,
       "kind": "revive",

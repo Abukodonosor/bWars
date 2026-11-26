@@ -9,7 +9,7 @@
   "range": 4.5,
   "cooldown": 8,
   "mana": 60,
-  "max_level": 3,
+  "max_level": 4,
   "effects": [
     {
       "type": "dot",

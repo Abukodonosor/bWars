@@ -7,7 +7,7 @@
   "range": 4.0,
   "cooldown": 20,
   "mana": 90,
-  "max_level": 3,
+  "max_level": 4,
   "effects": [
     {
       "type": "spawn_eggs",

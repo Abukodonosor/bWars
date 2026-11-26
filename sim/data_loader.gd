@@ -374,6 +374,11 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		"cost": d.get("cost", {}), "build_time": d.get("build_time", DEFAULT_BUILD_TIME),
 		"supply": d.get("supply", 1), "radius": d.get("radius", DEFAULT_HERO_RADIUS),
 		"tags": [GameData.TAG_HERO, "ground"], "tier": 3}
+	# A flying hero (collision layer "air", e.g. the Hornet Raider) moves as a flyer.
+	var coll_v: Variant = d.get("collision", {})
+	if coll_v is Dictionary and str((coll_v as Dictionary).get("layer", "ground")) == "air":
+		unit["movement"] = "air"
+		unit["tags"] = [GameData.TAG_HERO, "air"]
 	for k in ["sight", "attack", "armor_type"]:
 		if b.has(k):
 			unit[k] = b[k]
@@ -462,7 +467,7 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		# Reached by levelling, never bought: no cost keeps forms out of
 		# production and balance tooling (revive prices use the base hero).
 		fu["cost"] = {}
-		fu["tags"] = [GameData.TAG_HERO, "ground", GameData.TAG_HERO_FORM]
+		fu["tags"] = [GameData.TAG_HERO, unit["tags"][1], GameData.TAG_HERO_FORM]
 		if f.get("attack") is Dictionary and unit.get("attack") is Dictionary:
 			var atk: Dictionary = (unit["attack"] as Dictionary).duplicate(true)
 			atk.merge(f["attack"], true)
