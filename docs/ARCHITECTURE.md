@@ -60,6 +60,9 @@ building: id, faction, hp, produces[], mutates[], requires[], collision{footprin
 mutation: id, from_unit, building, to_unit, cost, time
 hero:     id, faction, base_stats, per_level, abilities[4], aura
 ability:  id, kind(target|aura|passive), effects[], cooldown, mana
+pickup:   id, kind(meat|poison|xp|nectar|resin|spore|crystal), amount, duration, weight; loot tables (docs/LOOT.md)
+pickup:   id, kind(meat|poison|xp|nectar|resin|spore|crystal), amount, duration, weight; loot tables (docs/LOOT.md)
+          (spell visuals are client data in client/assets/vfx/vfx_table.json: docs/VFX.md)
 map:      size, tiles, resource_nodes, start_locations, triggers[], doodads
 
 ## Movement and collision (sim)
@@ -87,8 +90,18 @@ map:      size, tiles, resource_nodes, start_locations, triggers[], doodads
   game time briefly instead of the frame rate.
 - Performance: collisions run over packed arrays bucketed by one sort per tick; units that have not
   moved or been pushed sleep; target scans search nearest-first and skip owners out of reach.
+- Fog of war: per-player ref-counted vision grids in `sim/vision.gd`; enemies in fog cannot be
+  targeted. Rules, API, data fields and the F7 / eye toggle: docs/FOG.md.
 - Benchmarks (headless): `godot --headless --path client -s res://sim/tests/bench_sim.gd -- units=400`
   (scenes move, battle, economy, idle; wall and CPU ms per tick) and `bench_movement.gd`.
+
+## Game modes and mods
+- A game mode is a data ruleset (data/modes/*.json, docs/MODES.md) turned into a `Rules` object
+  (sim/rules.gd) installed by `World.set_rules` at creation and part of the state hash. Systems read
+  their switches from `world.rules`; win conditions live in sim/win_conditions.gd. The start screen
+  opens on the mode picker; Combat Sim (the vision) is the default.
+- Mods (mods/<id>/mod.json, docs/MODDING.md) overlay data in a deterministic load order; the base
+  game is the `base` mod. The mod set hash travels with the rules (replays, lockstep).
 
 ## Editor (3 tools, shared data model)
 1. Map editor: terrain brush, place resource nodes, start spots, neutral creeps, triggers.

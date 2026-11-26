@@ -1,0 +1,31 @@
+{
+  "id": "scarab_rolling_sun",
+  "name": "Rolling Sun",
+  "description": "Rolls a burning dung-sun through an area: fire damage and a burn.",
+  "kind": "target",
+  "target": "point",
+  "range": 7.0,
+  "radius": 2.5,
+  "cast_time": 0.4,
+  "cooldown": 11,
+  "mana": 90,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 70,
+      "amount_per_level": 40,
+      "affects": "enemy"
+    },
+    {
+      "type": "dot",
+      "dps": 8,
+      "dps_per_level": 4,
+      "duration": 4,
+      "affects": "enemy",
+      "description": "Rolling Sun: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Heal the target to outlast it. A new hit refreshes it."
+    }
+  ],
+  "tooltip": "Area nuke."
+}

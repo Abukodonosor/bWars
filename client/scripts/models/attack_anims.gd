@@ -72,6 +72,9 @@ const ANIMS := {
 	"bee_fighter_dive_sting": {"strike": 0.2, "recover": 0.4, "impact": 1.0},
 	"bee_queen_sting": {"strike": 0.24, "recover": 0.45, "impact": 1.2},
 	"leech_latch": {"strike": 0.26, "recover": 0.5, "impact": 0.9},
+	# Siege: a slow, heavy firing cycle with a long reload.
+	"bombardier_mortar": {"strike": 0.2, "recover": 0.9, "impact": 0.6},
+	"slinger_sling": {"strike": 0.24, "recover": 0.85, "impact": 0.6},
 	# Healers (Agent K): they never attack; these are their heal gestures.
 	"nurse_fluid_spit": {"strike": 0.18, "recover": 0.3, "impact": 0.0},
 	"jelly_sac_squeeze": {"strike": 0.3, "recover": 0.45, "impact": 0.0},
@@ -110,6 +113,24 @@ static func pose(id: String, back: float, s: float, r: float, p: AttackPose) -> 
 	var w := back * (1.0 - smoothstep(0.0, 0.3, s)) if r <= 0.0 else 0.0
 	var h := _hit(s, r)
 	_self().call(f, w, s, r, h, p)
+	_exaggerate(p)
+
+
+## Readable from the RTS camera: every animation's motion is scaled up so
+## the anticipation pulls the body back ~35% of its length and the strike
+## lunges well past rest, with bigger head, jaw and leg arcs. Clamped so no
+## pose tears the model apart.
+static func _exaggerate(p: AttackPose) -> void:
+	p.body = Vector3(clampf(p.body.x * 2.5, -0.3, 0.3), clampf(p.body.y * 3.0, -0.2, 0.3), clampf(p.body.z * 5.0, -0.6, 0.45))
+	p.pitch = clampf(p.pitch * 1.8, -0.8, 0.9)
+	p.roll *= 1.6
+	p.yaw = clampf(p.yaw * 1.8, -0.7, 0.7)
+	p.head_pitch = clampf(p.head_pitch * 1.6, -1.0, 1.1)
+	p.head_yaw *= 1.8
+	p.jaw = clampf(p.jaw * 1.35, -0.4, 1.9)
+	p.curl *= 1.2
+	p.pump *= 1.5
+	p.reach *= 2.5
 
 
 ## Spell-cast gesture for play_cast(): rise, forelegs up, head back while
@@ -163,9 +184,9 @@ static func _jelly_sac_squeeze(w: float, s: float, r: float, h: float, p: Attack
 ## Broodling: twitchy, tiny repeated nibble.
 static func _broodling_nibble(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
 	var twitch := sin(s * PI * 4.0) * 0.5 + 0.5 if s > 0.0 else 0.0
-	p.head_pitch = h * 0.15 + twitch * 0.1
+	p.head_pitch = -w * 0.3 + h * 0.15 + twitch * 0.1
 	p.jaw = w * 0.5 + twitch * 0.4
-	p.body.z = -h * 0.03
+	p.body.z = w * 0.04 - h * 0.05
 
 
 ## Soldier: mandible bite with a head lunge and a body bob.
@@ -209,8 +230,8 @@ static func _spitter_acid(w: float, s: float, r: float, h: float, p: AttackPose)
 ## Fire spitter: two pulses of flame from a gaster pumped under the body.
 static func _fire_spitter_burst(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
 	var pulses := absf(sin(s * PI * 2.0)) if s > 0.0 else 0.0
-	p.pitch = w * 0.12
-	p.body.z = w * 0.03 + pulses * 0.05
+	p.pitch = w * 0.12 + h * 0.15
+	p.body.z = w * 0.03 + pulses * 0.05 + h * 0.05
 	p.curl = w * 1.5 + pulses * 0.25
 	p.pump = w * 0.25 + pulses * 0.15 - h * 0.1
 	p.roll = sin(s * PI * 2.0) * 0.05 if s > 0.0 else 0.0
@@ -299,8 +320,9 @@ static func _cocoon_spin(w: float, s: float, r: float, h: float, p: AttackPose) 
 
 ## Hatchling: a quick, weak hop-bite.
 static func _hatchling_nip(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
-	p.body.y = h * 0.05
-	p.body.z = -h * 0.05
+	p.body.y = -w * 0.03 + h * 0.05
+	p.pitch = -w * 0.12 + h * 0.1
+	p.body.z = w * 0.04 - h * 0.06
 	p.jaw = w * 0.6 - h * 0.2
 
 
@@ -360,7 +382,8 @@ static func _matriarch_hybrid_lash(w: float, s: float, r: float, h: float, p: At
 	p.leg_side = signf(lash) if s > 0.0 else 0.0
 	p.reach = absf(lash) * 0.16
 	p.yaw = lash * 0.15
-	p.body.z = -h * 0.08
+	p.body.z = w * 0.05 - h * 0.08
+	p.pitch = w * 0.18 - h * 0.08
 	p.jaw = w * 0.9
 
 
@@ -399,6 +422,31 @@ static func _bee_queen_sting(w: float, s: float, r: float, h: float, p: AttackPo
 	p.curl = w * 1.3 + h * 0.3
 	p.pitch = -w * 0.1 - h * 0.25
 	p.roll = sin(s * PI) * 0.1 if s > 0.0 else 0.0
+
+
+# --- siege ---
+
+## Bombardier: crouches and plants, the acid sac swells and the mortar tip
+## rises; on firing the whole body kicks back and the sac empties.
+static func _bombardier_mortar(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+	p.body.y = -w * 0.04 + h * 0.03
+	p.pitch = -w * 0.1 + h * 0.18
+	p.curl = -w * 0.6 - h * 0.25
+	p.pump = w * 0.3 - h * 0.35
+	p.body.z = h * 0.12
+	p.head_pitch = w * 0.1
+
+
+## Silk slinger: rears back on its anchored hind legs, forelegs drawing the
+## sling up and back; then whips everything forward and releases.
+static func _slinger_sling(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+	p.pitch = w * 0.4 - h * 0.35
+	p.body.z = w * 0.07 - h * 0.12
+	p.body.y = w * 0.04
+	p.raise_front = maxf(w, h * 0.6)
+	p.reach = -w * 0.14 + h * 0.2
+	p.slam = h * 0.4
+	p.jaw = w * 0.5
 
 
 ## Leech: front end lifts and latches on with the sucker.

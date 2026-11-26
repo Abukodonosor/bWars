@@ -33,8 +33,17 @@ class UnitDef:
 	var projectile_speed: int = 0
 	## Homing projectiles follow the target; ballistic ones fly to where it stood.
 	var projectile_homing := true
+	## "homing" (follows the target), "direct" (straight at where it stood) or
+	## "ballistic" (a lobbed shell that lands on the ground point it was aimed
+	## at, drawn as an arc arc_height high). Derived from homing when absent.
+	var trajectory: String = "homing"
+	## Fixed-point peak height of a ballistic arc (client visual only).
+	var arc_height: int = 0
 	## Fixed-point; 0 = single target.
 	var splash_radius: int = 0
+	## Splash damage at the edge of the circle in percent: full damage in the
+	## inner half, then falling linearly to this at the edge (100 = no falloff).
+	var splash_edge_pct: int = 100
 	## One of DAMAGE_TYPES.
 	var damage_type: String = "bite"
 	## Target tag -> percent multiplier.
@@ -42,7 +51,19 @@ class UnitDef:
 	## One of ARMOR_TYPES.
 	var armor_type: String = "medium"
 	## Fixed-point distance at which idle / attack-moving units notice enemies.
+	## Also the unit's vision radius for fog of war (data "sight").
 	var acquire_range: int = 0
+	## Day/night bias: {"day": {stat: pct}, "night": {stat: pct}} with stats
+	## damage, armor, speed, regen (percent deltas). Empty = no bias.
+	var circadian: Dictionary = {}
+	## Fixed-point sight by phase, or -1 to use acquire_range.
+	var vision_day: int = -1
+	var vision_night: int = -1
+	## Neutral creeps: "day" / "night" phase they sleep through, or "".
+	var sleeps_at: String = ""
+	## Fixed-point radius in which it detects stealthed and burrowed enemies
+	## (data "detection"; 0 = not a detector).
+	var detection: int = 0
 	## Layers the attack can hit ("ground", "air"); data default is ground only.
 	var attack_targets: Array[String] = ["ground"]
 	## True for flying units ("movement": "air").
@@ -128,9 +149,23 @@ class BuildingDef:
 	var produces: Array[String] = []
 	## Resource id -> amount per minute while finished.
 	var income: Dictionary = {}
+	## Units that can mutate inside at once (0 = no limit); the rest queue at the door.
+	var mutation_slots: int = 0
 	## Tunnel entrance settings, or travel_ticks 0 when not a tunnel.
 	var tunnel_travel_ticks: int = 0
 	var tunnel_capacity: int = 0
+	## Fog of war: vision radius and detection radius, fixed-point (data
+	## "sight" and "detection"; towers also see as far as they shoot).
+	var sight: int = 0
+	var detection: int = 0
+
+	## Mercenary tavern: hire radius (fixed-point, 0 = not a tavern) and how
+	## many mercenaries one player may hire here per game.
+	var tavern_radius: int = 0
+	var tavern_hires: int = 1
+
+	func is_tavern() -> bool:
+		return tavern_radius > 0
 
 	func is_tunnel() -> bool:
 		return tunnel_travel_ticks > 0
@@ -169,12 +204,219 @@ class BuildingDef:
 
 class MutationDef:
 	var id: String
+	## A unit type, or ANY_UNIT for infusions and ascensions (any non-worker
+	## fighter of the building's faction may enter).
 	var from_unit: String
 	var building: String
+	## "" for an infusion (the unit keeps its type); for an ascension the
+	## super form's default unit (the variant is picked on entry).
 	var to_unit: String
 	## Resource id -> amount, e.g. {"food": 50, "minerals": 25}.
 	var cost: Dictionary = {}
 	var ticks: int
+	## Tier of the mutation (default: the target unit's tier). The plain
+	## right-click mutation in a building is its lowest tier one.
+	var tier: int = 1
+	## Building ids the player must own finished (e.g. a T3 gate).
+	var requires: Array[String] = []
+	## Research ids the player must have completed (World.complete_research).
+	var requires_research: Array[String] = []
+	## Highest level among the player's heroes must reach this (0 = none).
+	var requires_hero_level: int = 0
+	## "day" | "night" | "" (any time): when the building accepts the unit.
+	var time_of_day: String = ""
+	## The new unit keeps the old one's HP ratio (false = comes out at full HP).
+	var keep_hp_pct := true
+	## Extra trait ids this step grants on top of the building's traits.
+	var traits: Array[String] = []
+	## MUTATION_TYPE (data/mutations), MUTATION_INFUSE (synthesised per
+	## building with traits) or MUTATION_ASCEND (synthesised per super form).
+	var kind: int = MUTATION_TYPE
+	## Ascensions: the SuperFormDef id.
+	var super_form: String = ""
+	## Combat experience the unit must have earned (null = none), and the
+	## percent of its experience the step uses up.
+	var experience: ExpReq = null
+	var consume_pct: int = 100
+	## Rung on a same-building ladder (Soldier I -> II -> III), display only (0 = none).
+	var rank: int = 0
+
+	func is_any_source() -> bool:
+		return from_unit == ANY_UNIT
+
+	## The unit a `from_type` comes out as ("" infusion = itself).
+	func result_for(from_type: String) -> String:
+		return from_type if to_unit.is_empty() else to_unit
+
+
+## Combat experience an evolution step asks of the unit (0 = no need).
+## time_alive in ticks; the rest are counts or HP.
+class ExpReq:
+	var hits: int = 0
+	var kills: int = 0
+	var battles: int = 0
+	var damage_dealt: int = 0
+	var damage_taken: int = 0
+	var heals_done: int = 0
+	var time_alive: int = 0
+
+	func need(stat: String) -> int:
+		return int(get(stat))
+
+	func is_zero() -> bool:
+		return hits == 0 and kills == 0 and battles == 0 and damage_dealt == 0 and damage_taken == 0 \
+			and heals_done == 0 and time_alive == 0
+
+
+## Flat stats an evolution trait, aspect, set bonus or combo adds (per rank or
+## point), already in sim units. Applied through Heroes.stats, the same
+## derived-stat path hero levels and items use.
+class StatBlock:
+	var hp: int = 0
+	var armor: int = 0
+	var damage: int = 0
+	var attack_speed_pct: int = 0
+	## Fixed-point units per tick.
+	var speed: int = 0
+	## Milli-hp per tick.
+	var hp_regen_milli: int = 0
+	## Visual size in percent added (client scales the model; collision unchanged).
+	var scale_pct: int = 0
+
+	func add(o: StatBlock, times: int = 1) -> void:
+		hp += o.hp * times
+		armor += o.armor * times
+		damage += o.damage * times
+		attack_speed_pct += o.attack_speed_pct * times
+		speed += o.speed * times
+		hp_regen_milli += o.hp_regen_milli * times
+		scale_pct += o.scale_pct * times
+
+	func is_zero() -> bool:
+		return hp == 0 and armor == 0 and damage == 0 and attack_speed_pct == 0 and speed == 0 \
+			and hp_regen_milli == 0 and scale_pct == 0
+
+
+## Something a mutation building gives every unit that comes out of it
+## (data/evolution/traits.json). Revisits rank it up to max_rank.
+class TraitDef:
+	var id: String
+	var name: String
+	var description: String = ""
+	var icon: String = ""
+	var building: String
+	var max_rank: int = 1
+	## Infusion price and time for this trait (a building's infusion sums the
+	## costs of its traits and takes the longest time).
+	var cost: Dictionary = {}
+	var ticks: int = 0
+	var stats := StatBlock.new()
+	var abilities: Array[String] = []
+	var tags: Array[String] = []
+	## Experience for rank 1; rank r asks r times this.
+	var experience: ExpReq = null
+
+
+## An element (data/evolution/aspects.json). A building offers one or two
+## (a fork: the player picks); each visit adds a point. The aspect with most
+## points is the unit's element for the element matrix, its name and colour.
+class AspectDef:
+	var id: String
+	var name: String
+	## Variant name prefix: "Fire" -> "Fire Beetle".
+	var adjective: String = ""
+	var description: String = ""
+	var icon: String = ""
+	var color: String = "#ffffff"
+	var material: String = ""
+	var vfx: String = ""
+	## Buildings that offer this aspect.
+	var buildings: Array[String] = []
+	var stats := StatBlock.new()
+	## Abilities granted while the unit holds at least one point.
+	var abilities: Array[String] = []
+	## Damage type -> percent taken (Metal resists pierce); "dot" scales
+	## damage over time.
+	var resist: Dictionary = {}
+
+
+## Two aspects together (data/evolution/combos.json): a hybrid name and
+## softer element matchups.
+class ComboDef:
+	var id: String
+	var name: String
+	var description: String = ""
+	var icon: String = ""
+	var color: String = "#ffffff"
+	var vfx: String = ""
+	var aspects: Array[String] = []
+	var stats := StatBlock.new()
+	var abilities: Array[String] = []
+	## Attacker element -> percent this hybrid takes (overrides the matrix).
+	var takes: Dictionary = {}
+	## Target element -> percent this hybrid deals (overrides the matrix).
+	var deals: Dictionary = {}
+
+
+## A named special when one element hits another (element_matrix.json hooks).
+class ElementHookDef:
+	var id: String
+	var attacker: String
+	var target: String
+	## Buffs from these aspects' abilities are removed from the target.
+	var cleanse: Array[String] = []
+	## The target's abilities of these aspects go on cooldown for lock_ticks.
+	var lock: Array[String] = []
+	var lock_ticks: int = 0
+	## Ability whose effects land on the target (e.g. armor melt), or "".
+	var apply_ability: String = ""
+	var vfx: String = ""
+
+
+## Reached by visiting `distinct` different mutation buildings.
+class SetBonusDef:
+	var id: String
+	var name: String
+	var description: String = ""
+	var icon: String = ""
+	var faction: String
+	## Species ids it applies to; empty = all of the faction.
+	var species: Array[String] = []
+	var distinct: int = 0
+	## Form label shown with the unit name ("Elite", "Apex").
+	var form: String = ""
+	var stats := StatBlock.new()
+	var abilities: Array[String] = []
+
+
+## The end of the tree: a unit that has visited every mutation building of
+## its faction (and holds the required aspects) ascends at `building`.
+class SuperFormDef:
+	var id: String
+	var name: String
+	var description: String = ""
+	var icon: String = ""
+	var faction: String
+	var species: Array[String] = []
+	var building: String
+	var cost: Dictionary = {}
+	var ticks: int = 0
+	## Most super units a player may have at once (alive or ascending).
+	var cap: int = 1
+	## Default super unit; variants are tried first, in data order.
+	var unit: String
+	## [{"unit": id, "aspect": dominant aspect id or "", "last_building": [ids]}]
+	var variants: Array[Dictionary] = []
+	var all_buildings := true
+	var aspects: Array[String] = []
+	var experience: ExpReq = null
+
+	func units() -> Array[String]:
+		var out: Array[String] = [unit]
+		for v: Dictionary in variants:
+			if not out.has(v["unit"]):
+				out.append(v["unit"])
+		return out
 
 
 ## One effect of an ability, normalised to sim units. Level scaling: a value
@@ -214,6 +456,12 @@ class EffectDef:
 	var min_level: int = 1
 	## Re-applied every channel interval while channelling (else once at cast).
 	var channel := false
+	## Self effects of auras: only while the owner is below this percent of max HP (0 = always).
+	var below_hp_pct: int = 0
+	## barrage: splash radius of each shell (fixed-point) and shell speed
+	## (fixed-point per tick); the spread is the ability's radius.
+	var splash: int = 0
+	var speed: int = 0
 
 	func at(base: int, per_level: int, level: int) -> int:
 		return base + per_level * (level - 1)
@@ -280,6 +528,14 @@ class AbilityDef:
 class HeroDef:
 	var id: String
 	var faction: String
+	## Hired at a neutral tavern by any faction (data "mercenary").
+	var mercenary := false
+	## An allied bug of another kin serving the faction (data "allied", text only).
+	var allied := false
+	## Element (fire / water / earth / metal) and time (diurnal / nocturnal),
+	## from data "affinity"; "" when absent.
+	var element: String = ""
+	var time_affinity: String = ""
 	## 3 regular abilities then the ultimate.
 	var abilities: Array[String] = []
 	var aura: String = ""
@@ -391,6 +647,8 @@ class FactionDef:
 	var start_units: Array[Dictionary] = []
 	## Heroes a player of this faction may own at once (alive or dead).
 	var max_heroes: int = 1
+	## Building tier needed for each hero slot (index = heroes already owned).
+	var hero_tiers: Array[int] = [1, 2, 3]
 
 
 const ATTACK_MELEE := 0
@@ -400,6 +658,18 @@ const DAMAGE_TYPES: Array[String] = ["pierce", "chitin", "acid", "poison", "bite
 const ARMOR_TYPES: Array[String] = ["light", "medium", "armored", "hero", "structure"]
 ## Same enum as schema/building.schema.json "role".
 const BUILDING_ROLES: Array[String] = ["base", "supply", "economy", "mutation", "upgrade", "defense", "utility"]
+
+## MutationDef.kind values and the any-unit source marker.
+const MUTATION_TYPE := 0
+const MUTATION_INFUSE := 1
+const MUTATION_ASCEND := 2
+const ANY_UNIT := "*"
+const INFUSE_PREFIX := "infuse_"
+const ASCEND_PREFIX := "ascend_"
+## Unit tag on super forms (cannot infuse or ascend again).
+const TAG_SUPER := "super"
+## The element ring's members; aspects outside it have no matrix row.
+const ELEMENTS: Array[String] = ["fire", "water", "earth", "metal"]
 
 ## Building tag that marks a resource drop-off (hive, nest).
 const TAG_DROPOFF := "dropoff"
@@ -424,9 +694,24 @@ const TAG_ALTAR := "altar"
 var units: Dictionary = {}       # id -> UnitDef
 var buildings: Dictionary = {}   # id -> BuildingDef
 var mutations: Dictionary = {}   # id -> MutationDef
+## Evolution (data/evolution): traits, aspects, combos, set bonuses, super
+## forms and the element matrix (attacker -> target -> percent).
+var traits: Dictionary = {}       # id -> TraitDef
+var aspects: Dictionary = {}      # id -> AspectDef
+var combos: Dictionary = {}       # id -> ComboDef
+var set_bonuses: Dictionary = {}  # id -> SetBonusDef
+var super_forms: Dictionary = {}  # id -> SuperFormDef
+var element_matrix: Dictionary = {}
+var element_hooks: Array[ElementHookDef] = []
+## Synthesised steps that are not type mutations: infusions ("infuse_<building>")
+## and ascensions ("ascend_<super form>"). Kept apart so code that walks
+## data.mutations only ever sees unit -> unit rules.
+var evo_steps: Dictionary = {}    # id -> MutationDef
 var factions: Dictionary = {}    # id -> FactionDef
 var abilities: Dictionary = {}   # id -> AbilityDef
 var heroes: Dictionary = {}      # id -> HeroDef (each also in units)
+var pickups: Dictionary = {}     # id -> LootDefs.PickupDef (sim/loot_defs.gd)
+var loot_tables: Dictionary = {} # id -> LootDefs.LootTableDef
 var healing := HealingRules.new()
 ## Content id -> Array of species ids whose "add" list holds it. Anything in
 ## here is excluded from the base faction (schema rule).
@@ -435,6 +720,9 @@ var species: Dictionary = {}      # id -> faction id
 ## Content id -> Array of species ids whose "remove" list drops it (Red Ants
 ## lose the Venom Nest and Spitter, for example).
 var species_removed: Dictionary = {}
+## World clock settings in seconds (data/rules/rules.json "day_night").
+## Empty = no rules file: the clock is off (always day).
+var day_night: Dictionary = {}
 ## damage_type -> armor_type -> percent (data/combat/damage_table.json).
 ## Missing pairs (or no table at all) mean 100%.
 var damage_table: Dictionary = {}
@@ -449,6 +737,13 @@ func is_valid() -> bool:
 
 
 ## Attack profile of a unit or building type (a building's weapon), or null.
+## Units tagged invulnerable (summoned ground effects such as pools and web
+## traps) cannot be targeted or damaged by enemies.
+func is_invulnerable_unit(type_id: String) -> bool:
+	var u: UnitDef = units.get(type_id)
+	return u != null and u.has_tag(TAG_INVULNERABLE)
+
+
 func attack_def(type_id: String) -> UnitDef:
 	var u: UnitDef = units.get(type_id)
 	if u != null:
@@ -489,6 +784,63 @@ func buildable_by(unit_id: String, species_id: String = "") -> Array[BuildingDef
 	return out
 
 
+## A type mutation or a synthesised evolution step by id, or null.
+func any_mutation(id: String) -> MutationDef:
+	var m: MutationDef = mutations.get(id)
+	return m if m != null else evo_steps.get(id)
+
+
+## Traits a building grants, by id.
+func traits_of_building(building_id: String) -> Array[TraitDef]:
+	var out: Array[TraitDef] = []
+	for t: TraitDef in traits.values():
+		if t.building == building_id:
+			out.append(t)
+	out.sort_custom(func(a: TraitDef, b: TraitDef) -> bool: return a.id < b.id)
+	return out
+
+
+## Aspects a building offers, by id (two = a fork).
+func aspects_of_building(building_id: String) -> Array[String]:
+	var out: Array[String] = []
+	for a: AspectDef in aspects.values():
+		if a.buildings.has(building_id):
+			out.append(a.id)
+	out.sort()
+	return out
+
+
+## Mutation buildings of a faction/species that grant traits, by id: the
+## set a super form asks a unit to have visited.
+func evolution_buildings(faction: String, species_id: String = "") -> Array[String]:
+	var out: Array[String] = []
+	for t: TraitDef in traits.values():
+		var b: BuildingDef = buildings.get(t.building)
+		if b != null and b.faction == faction and available_to_species(b.id, species_id) and not out.has(b.id):
+			out.append(b.id)
+	out.sort()
+	return out
+
+
+## The super form for a faction/species, or null.
+func super_form_for(faction: String, species_id: String = "") -> SuperFormDef:
+	var keys := super_forms.keys()
+	keys.sort()
+	for k: String in keys:
+		var f: SuperFormDef = super_forms[k]
+		if f.faction == faction and (f.species.is_empty() or f.species.has(species_id)):
+			return f
+	return null
+
+
+## Percent damage an `attacker` element deals to a `target` element (100 =
+## neutral; "" on either side = no element).
+func element_percent(attacker: String, target: String) -> int:
+	if attacker.is_empty() or target.is_empty():
+		return 100
+	return (element_matrix.get(attacker, {}) as Dictionary).get(target, 100)
+
+
 ## Mutations a building offers, sorted by id so lookups are deterministic.
 func mutations_for_building(building_id: String) -> Array[MutationDef]:
 	var out: Array[MutationDef] = []
@@ -499,9 +851,16 @@ func mutations_for_building(building_id: String) -> Array[MutationDef]:
 	return out
 
 
-## First mutation of `unit_id` in `building_id`, or null.
+## The default mutation for `unit_id` in `building_id` (right-click): the
+## lowest tier one, then the lowest id. Others are picked by id.
 func find_mutation(unit_id: String, building_id: String) -> MutationDef:
+	var best: MutationDef = null
 	for m in mutations_for_building(building_id):
-		if m.from_unit == unit_id:
-			return m
-	return null
+		if m.from_unit == unit_id and (best == null or m.tier < best.tier):
+			best = m
+	return best
+
+
+## The infusion a building offers (keep the type, gain its traits), or null.
+func infusion_at(building_id: String) -> MutationDef:
+	return evo_steps.get(INFUSE_PREFIX + building_id)

@@ -1,0 +1,33 @@
+{
+  "id": "trapdoor_tripwire",
+  "name": "Tripwire Silk",
+  "description": "Lays silk tripwires on the ground: enemies in the area are rooted and take venom damage over time.",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 2.5,
+  "cast_time": 0.3,
+  "cooldown": 15,
+  "mana": 80,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "root",
+      "duration": 1.5,
+      "duration_per_level": 0.25,
+      "affects": "enemy",
+      "description": "Tripwire Silk: rooted in place, but can still attack for {duration}s.",
+      "tooltip": "Ranged units keep shooting while rooted; melee units can only hit what is next to them."
+    },
+    {
+      "type": "dot",
+      "dps": 10,
+      "dps_per_level": 6,
+      "duration": 4,
+      "affects": "enemy",
+      "description": "Tripwire Silk: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Heal the target to outlast it. A new hit refreshes it."
+    }
+  ],
+  "tooltip": "Lay it where the enemy must walk."
+}

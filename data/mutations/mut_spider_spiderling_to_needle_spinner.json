@@ -1,0 +1,17 @@
+{
+  "id": "mut_spider_spiderling_to_needle_spinner",
+  "from_unit": "spider_spiderling",
+  "building": "spider_silk_loom",
+  "to_unit": "spider_needle_spinner",
+  "tier": 2,
+  "cost": {
+    "food": 50,
+    "minerals": 60
+  },
+  "time": 20,
+  "requires": [
+    "spider_upgrade_spire"
+  ],
+  "description": "Spiderling to Needle Spinner: the Spiderling is reshaped inside the Silk Loom.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Silk Loom. The Spiderling is gone for good. Requires the Evolution Spire. Select it and right-click the building, or press T and pick it."
+}

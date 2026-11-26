@@ -1,0 +1,22 @@
+{
+  "id": "trapdoor_paralytic_fangs",
+  "name": "Paralytic Fangs",
+  "description": "Silk Door Hunter passive: her bites slow the target hard for a moment.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.7,
+      "duration": 1.5,
+      "affects": "enemy",
+      "description": "Paralytic Fangs: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Another hit refreshes it."
+    }
+  ],
+  "tooltip": "Passive: her hits slow."
+}

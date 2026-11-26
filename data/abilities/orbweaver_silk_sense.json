@@ -1,0 +1,22 @@
+{
+  "id": "orbweaver_silk_sense",
+  "name": "Silk Sense",
+  "description": "Aura: vibrations through her silk warn allies; nearby allies gain armor.",
+  "kind": "aura",
+  "radius": 8.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 1,
+      "add_per_level": 0.5,
+      "affects": "ally",
+      "description": "Silk Sense: +{add} armor.",
+      "tooltip": "Lost when the unit leaves the aura."
+    }
+  ],
+  "tooltip": "Defensive aura for a control army."
+}

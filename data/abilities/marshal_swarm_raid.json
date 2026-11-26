@@ -1,0 +1,46 @@
+{
+  "id": "marshal_swarm_raid",
+  "name": "Swarm Raid",
+  "description": "Ultimate. The whole column marches as one: waves of broodlings burst out while allies nearby march and strike faster.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "self",
+  "radius": 9.0,
+  "cast_time": 0.3,
+  "channel_time": 4,
+  "channel_interval": 1,
+  "cooldown": 140,
+  "cooldown_per_level": -15,
+  "mana": 200,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "ant_broodling",
+      "count": 2,
+      "count_per_level": 1,
+      "duration": 20,
+      "channel": true
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.2,
+      "duration": 12,
+      "affects": "ally",
+      "description": "Swarm Raid: moves {mul|pct} faster for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.2,
+      "mul_per_level": 0.1,
+      "duration": 12,
+      "affects": "ally",
+      "description": "Swarm Raid: attacks {mul|pct} faster for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    }
+  ],
+  "tooltip": "Ultimate. Around the caster within {radius}: channelled for {channel_time}s, pulsing every {channel_interval}s: {effects.0.count} summoned units, moves {effects.1.mul|pct} faster for {effects.1.duration}s, attacks {effects.2.mul|pct} faster for {effects.2.duration}s. Cooldown {cooldown}s, {mana} mana. Flood the field; the army ant way."
+}

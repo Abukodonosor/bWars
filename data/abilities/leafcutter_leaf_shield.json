@@ -1,0 +1,37 @@
+{
+  "id": "leafcutter_leaf_shield",
+  "name": "Leaf Shield",
+  "description": "Hands an ally a cut leaf to hide behind: extra armor and regeneration.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally"
+  ],
+  "range": 6.0,
+  "cooldown": 12,
+  "mana": 65,
+  "max_level": 4,
+  "autocast": true,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 3,
+      "add_per_level": 1,
+      "duration": 10,
+      "affects": "ally",
+      "description": "Leaf Shield: +{add} armor for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    },
+    {
+      "type": "hot",
+      "hps": 6,
+      "hps_per_level": 3,
+      "duration": 10,
+      "affects": "ally",
+      "description": "Leaf Shield: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks. Units hit a moment ago heal less, and heavy healing on one unit fades for a while."
+    }
+  ],
+  "tooltip": "One target up to {range} away: +{effects.0.add} armor for {effects.0.duration}s, heals {effects.1.hps} HP per second for {effects.1.duration}s. Cooldown {cooldown}s, {mana} mana. Put it on whoever the enemy is focusing."
+}

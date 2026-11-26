@@ -119,6 +119,38 @@ static func crew_of(cmds: Array[Command]) -> int:
 	return n
 
 
+## Own buildings among `ids`.
+static func own_buildings(world: World, player: int, ids: Array[int]) -> Array[int]:
+	var out: Array[int] = []
+	for id in ids:
+		var e := world.get_entity(id)
+		if e != null and e.kind == Entity.Kind.BUILDING and e.owner == player:
+			out.append(id)
+	return out
+
+
+## Rally waypoint for the selected own buildings: on a resource -> gather,
+## on an own unit -> follow, `kind` "attack" -> attack-move, else move.
+## `append` (Shift) adds it to the route instead of replacing the route.
+static func rally(world: World, player: int, ids: Array[int], target: Entity, at: Vector2i, append := false,
+		kind := "") -> Array[Command]:
+	var buildings := own_buildings(world, player, ids)
+	if buildings.is_empty():
+		return []
+	var k := kind
+	var tid := -1
+	if k.is_empty():
+		k = "move"
+		if target != null and target.kind == Entity.Kind.RESOURCE:
+			k = "gather"
+			tid = target.id
+		elif target != null and target.is_unit() and target.owner == player:
+			k = "follow"
+			tid = target.id
+	var point: Array[Dictionary] = [{"pos": target.position if tid >= 0 else at, "kind": k, "target_id": tid}]
+	return [Command.set_rally(world.tick, player, buildings, point, append)]
+
+
 ## Train from the selected own building with the shortest queue that can
 ## produce the unit (SC2 spreads production across selected buildings).
 static func train(world: World, player: int, ids: Array[int], unit_type: String) -> Array[Command]:

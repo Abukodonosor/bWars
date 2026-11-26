@@ -50,30 +50,42 @@ func _run() -> void:
 	check(g.selection.ids == ([hero.id] as Array[int]), "F1 selects the first hero")
 	var vp: Vector2 = root.get_visible_rect().size
 
-	# --- Frame: where everything sits ---
-	var bottom: Rect2 = hud.get_node("%BottomBar").get_global_rect()
+	# --- Frames: WC3 corners and a narrower centre panel ---
+	await d.frames(2)
+	var mm_frame: Rect2 = hud.get_node("%MinimapFrame").get_global_rect()
+	var centre_frame: Rect2 = hud.get_node("%SelectionFrame").get_global_rect()
+	var card_frame: Rect2 = hud.get_node("%CardFrame").get_global_rect()
 	var mm: Rect2 = hud.minimap.get_global_rect()
 	var centre: Rect2 = panel.get_global_rect()
 	var card_r: Rect2 = card.get_global_rect()
 	var top: Rect2 = hud.get_node("%TopBar").get_global_rect()
 	var clock: Rect2 = hud.clock_bar.get_global_rect()
-	check(mm.position.x < 30 and mm.end.y > bottom.position.y, "minimap bottom-left")
-	check(card_r.end.x > vp.x - 40 and card_r.position.y > bottom.position.y, "command card bottom-right")
-	check(centre.position.x >= mm.end.x and centre.end.x <= card_r.position.x, "selection info between minimap and card")
+	check(mm_frame.position.x < 20 and mm_frame.end.y > vp.y - 20 and mm_frame.encloses(mm), "minimap frame in the bottom-left corner")
+	check(card_frame.end.x > vp.x - 20 and card_frame.end.y > vp.y - 20 and card_frame.encloses(card_r), "command card frame in the bottom-right corner")
+	check(absf(centre_frame.get_center().x - vp.x / 2.0) < 4.0 and centre_frame.end.y > vp.y - 20, "centre frame at the bottom centre")
+	var share: float = centre_frame.size.x / vp.x
+	check(share >= 0.5 and share <= 0.66, "centre frame is ~60%% of the width, not full width (%.0f%%)" % (share * 100.0))
+	check(centre_frame.position.x > mm_frame.end.x and centre_frame.end.x < card_frame.position.x,
+		"frames do not overlap; gaps between them")
+	for r: Rect2 in [mm_frame, centre_frame, card_frame]:
+		check(r.size.x < vp.x * 0.7 and r.size.y <= 250.5, "no frame spans the screen or is taller than 250 px (%s)" % r)
+	check(centre_frame.encloses(centre), "selection info inside the centre frame")
+	var buttons: Control = hud.get_node("%MinimapButtons")
+	check(buttons != null and mm_frame.encloses(buttons.get_global_rect()) and buttons.custom_minimum_size.x >= 24,
+		"room on the minimap frame for map buttons (fog-of-war eye)")
+	var need: float = hud.get_node("%MinimapFrame").get_combined_minimum_size().x + hud.get_node("%SelectionFrame").get_combined_minimum_size().x \
+		+ hud.get_node("%CardFrame").get_combined_minimum_size().x + 16 + 2 * hud.FRAME_GAP
+	check(need <= 1440.0, "the three frames fit a 16:10 screen (need %.0f of 1440 px)" % need)
 	check(top.end.x > vp.x - 30 and top.position.y < 5 and top.position.x > vp.x / 2.0, "resources top-right (%s)" % top)
 	check(absf(clock.get_center().x - vp.x / 2.0) < 4 and clock.position.y < 5, "clock top-centre")
 	check(not top.intersects(clock), "clock and resources apart")
 	var avatar: Control = hud.hero_panel.get_node("Hero0")
 	var av: Rect2 = avatar.get_global_rect()
-	check(av.position.x < 20 and av.position.y >= top.position.y and av.end.y < bottom.position.y,
-		"hero avatar on the left edge, between top and bottom bars (%s)" % av)
+	check(av.position.x < 20 and av.position.y >= top.position.y and av.end.y < mm_frame.position.y,
+		"hero avatar on the left edge, above the minimap (%s)" % av)
 	check(av.size.x < 90 and hud.hero_panel.compact, "WC3-size avatar, not a wide card")
-	check(bottom.size.y <= 250.5 and hud.get_node("%BottomBar").get_combined_minimum_size().y <= 250.0,
-		"bottom HUD keeps 250 px with a hero selected (needs %.0f)" % hud.get_node("%BottomBar").get_combined_minimum_size().y)
-	var row_min: float = hud.get_node("%BottomBar").get_child(0).get_combined_minimum_size().x
-	check(row_min <= 1440.0, "bottom row fits 16:10 (needs %.0f of 1440 px)" % row_min)
 
-	# --- Centre: hero info, mana, inventory 2x3 ---
+	# --- Centre: hero info, mana, stats; no inventory ---
 	check(panel._name.text.contains("Queen") and panel._subtitle.text.begins_with("Level 1 hero"), "centre: name, level")
 	check(panel._subtitle.text.contains("STR"), "centre: attributes (%s)" % panel._subtitle.text)
 	check(panel._mana_bar.visible and panel._mana_text.text.contains("/"), "centre: mana bar with numbers")
@@ -85,8 +97,7 @@ func _run() -> void:
 	check(chips["armor"].get_parsed_text().contains(hd.armor_type), "armor chip shows the armor type (%s)" % chips["armor"].get_parsed_text())
 	check(chips["armor"].tooltip_text.contains("× armor"), "armor tooltip: types taken and the formula")
 	check(chips["dps"].visible and chips["range"].get_parsed_text() == "Range Melee", "DPS and 'Melee' range")
-	check(panel._inventory.visible and panel._inventory.get_child_count() == 6 and panel._inventory.columns == 3,
-		"centre: 2x3 hero inventory")
+	check(panel.find_child("Inventory", true, false) == null and not "_inventory" in panel, "no inventory slots (loot is picked up, not carried)")
 	check(panel._portrait_frame.get_global_rect().size.y >= 180, "centre: large portrait")
 
 	# --- Spells: in the centre panel beside the stats; card has orders only ---
@@ -153,6 +164,21 @@ func _run() -> void:
 	await d.frames(2)
 	keys = _keys(card)
 	check(keys.get(5) == "G" and keys.get(6) == "B" and keys.get(7) == "T", "Tab to workers: Gather G, Build B, Mutate T (%s)" % [keys])
+	await d.frames(2)
+	var opts: Array = g.Orders.mutation_options(w, 0, [workers[0]] as Array[int], card.species)
+	var evo: Array = panel._evo_buttons
+	check(panel._evolutions.is_visible_in_tree() and evo.size() == opts.size() and opts.size() > 0,
+		"workers: the evolutions row lists their mutations (%d)" % evo.size())
+	check(evo.all(func(b) -> bool: return not b.cost.is_empty() and b.tip.has("time")), "each with cost and time")
+	check(evo.all(func(b) -> bool: return centre_frame.encloses(b.get_global_rect())), "inside the centre frame")
+	var open_evo: Array = evo.filter(func(b) -> bool: return not b.disabled)
+	if not open_evo.is_empty():
+		await d.click(open_evo[0].get_global_rect().get_center())
+		check(g.input_mode.mode == g.InputMode.Mode.MUTATE_PICK, "clicking an evolution arms the building pick")
+		await d.key(KEY_ESCAPE)
+	var locked: Array = evo.filter(func(b) -> bool: return b.disabled)
+	if not locked.is_empty():
+		check(not str(locked[0].tip.get("why", "")).is_empty(), "a locked evolution says why (%s)" % locked[0].tip.get("why", ""))
 	var worker_spells: bool = not g.AbilityOrders.bar_abilities(w, w.get_entity(workers[0])).is_empty()
 	check(bar.is_visible_in_tree() == worker_spells, "the centre shows the workers' own spells, if they have any")
 	check(_unique(card), "no key twice on the worker card")

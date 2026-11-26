@@ -1,0 +1,23 @@
+{
+  "id": "spider_balloon_web_burst",
+  "name": "Web Burst",
+  "kind": "passive",
+  "trigger": "on_death",
+  "radius": 2.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.5,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Web Burst: tangled in silk, moving {mul|pct} slower.",
+      "tooltip": "It fades soon."
+    }
+  ],
+  "description": "Web Burst: a Balloon Bomber's silk bursts over whoever is below when it dies.",
+  "tooltip": "Passive. Enemies within {radius} are slowed {slow} for {duration}s, even if it was shot down."
+}

@@ -1,14 +1,14 @@
 {
   "id": "spider_silk_wrap",
   "name": "Silk Wrap",
-  "description": "The Silk Healer binds an ally's wounds in fresh silk: a heal, a heal over time and +1 armor while wrapped.",
+  "description": "The Silk Healer binds a wound in fresh silk that heals it and hardens over it.",
   "kind": "target",
   "target": "unit",
   "target_filter": [
     "ally"
   ],
   "range": 5.0,
-  "cooldown": 5,
+  "cooldown": 4,
   "mana": 30,
   "autocast": true,
   "autocast_threshold": 70,
@@ -17,20 +17,24 @@
   "effects": [
     {
       "type": "heal",
-      "amount": 35
+      "amount": 55
     },
     {
       "type": "hot",
       "hps": 8,
-      "duration": 5
+      "duration": 5,
+      "description": "Silk Wrap: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks. Units hit a moment ago heal less, and heavy healing on one unit fades for a while."
     },
     {
       "type": "stat_mod",
       "stat": "armor",
       "add": 1,
       "duration": 5,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Silk Wrap: +{add} armor for {duration}s.",
+      "tooltip": "Lost when the wrap wears off."
     }
   ],
-  "tooltip": "Heals one ally and gives it +1 armor while wrapped (E)."
+  "tooltip": "Heals an ally up to {range} away: {heal} HP now, then {hps} per second and +{effects[stat_mod:armor].add} armor for {duration}s. Cooldown {cooldown}s, {mana} mana. Autocasts on allies below {threshold}% HP."
 }

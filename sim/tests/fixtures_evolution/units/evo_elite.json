@@ -1,0 +1,29 @@
+{
+  "id": "evo_elite",
+  "name": "Elite",
+  "faction": "ants",
+  "tier": 2,
+  "hp": 200,
+  "armor": 2,
+  "speed": 2.5,
+  "supply": 1,
+  "cost": {
+    "food": 0
+  },
+  "build_time": 5,
+  "attack": {
+    "dmg": 12,
+    "range": 0.5,
+    "cooldown": 1.2
+  },
+  "tags": [
+    "melee"
+  ],
+  "collision": {
+    "radius": 0.5,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  }
+}

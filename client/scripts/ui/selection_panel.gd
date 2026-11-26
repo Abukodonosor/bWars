@@ -14,8 +14,15 @@ const EntityViews = preload("res://scripts/entity_views.gd")
 const ResourceInfo = preload("res://scripts/resource_info.gd")
 const ResourceIcon = preload("resource_icon.gd")
 const StatLines = preload("stat_lines.gd")
+const Orders = preload("res://scripts/orders.gd")
+const CommandButton = preload("command_button.gd")
+const UnitInfo = preload("unit_info.gd")
 
 signal tile_clicked(id: int, shift: bool)
+## An evolution button was pressed (mutation id): the game arms the pick.
+signal evolution_pressed(mutation_id: String)
+## A locked evolution was pressed: why it cannot start.
+signal evolution_denied(reason: String)
 
 const MAX_TILES := 24
 const HP_GREEN := Color("4fd64a")
@@ -60,7 +67,12 @@ var _mana_bar: ProgressBar
 var _mana_text: Label
 ## Hero inventory (2 rows x 3) and buff icons, under the stats.
 var _extras: HBoxContainer
-var _inventory: GridContainer
+## Evolutions (mutations) the selected units can take: one button each
+## with cost and time, locked ones greyed with the reason.
+var _evolutions: HBoxContainer
+var _evo_buttons: Array = []
+## Player species (species-only mutations); set by the game.
+var species := ""
 var _buffs: HBoxContainer
 
 
@@ -123,7 +135,9 @@ func set_selection(ids: Array[int], active: Array[int] = []) -> void:
 ## Per-frame refresh of the numbers (HP, progress, status).
 func update_values() -> void:
 	if world == null or _ids.is_empty():
+		_evolutions.visible = false
 		return
+	_set_evolutions()
 	if _ids.size() > 1:
 		_update_tiles()
 		return
@@ -283,15 +297,62 @@ func _set_mana(e: Entity) -> void:
 		_mana_text.text = "%d / %d" % [world.abilities.mana(e), max_mana]
 
 
-## Heroes: 2x3 inventory (slots open with level; empty until items land).
-## Everyone: active buffs as small icons with their time left.
-func _set_extras(e: Entity, rec) -> void:
-	var open: int = world.heroes.item_slots(rec) if rec != null else 0
-	_inventory.visible = rec != null
-	for i in _inventory.get_child_count():
-		var slot: Control = _inventory.get_child(i)
-		slot.modulate = Color.WHITE if i < open else Color(1, 1, 1, 0.35)
-		slot.tooltip_text = "Item slot (empty)" if i < open else "Item slot: opens as the hero levels up"
+## The evolutions (mutations) the active subgroup can take, as buttons with
+## cost and time; locked ones greyed with their reason in the tooltip.
+## Rebuilt only when the options or their state change.
+var _evo_key := ""
+
+
+func _set_evolutions() -> void:
+	var units := Orders.own_units(world, local_player, _active, true)
+	var opts: Array[Dictionary] = Orders.mutation_options(world, local_player, units, species) if not units.is_empty() \
+		else ([] as Array[Dictionary])
+	var key := ""
+	for o in opts:
+		key += "%s%d%d|" % [o["mutation"].id, int(o["available"]), int(o["affordable"])]
+	if key == _evo_key:
+		return
+	_evo_key = key
+	_evolutions.visible = not opts.is_empty()
+	for b in _evo_buttons:
+		b.queue_free()
+	_evo_buttons.clear()
+	for o in opts:
+		var m: GameData.MutationDef = o["mutation"]
+		var from_d: GameData.UnitDef = world.data.units[m.from_unit]
+		var to_d: GameData.UnitDef = world.data.units[m.to_unit]
+		var bname: String = world.data.buildings[m.building].name
+		var why := ""
+		if not o["available"]:
+			why = "Requires a finished %s" % bname
+		elif not o["affordable"]:
+			var short := PackedStringArray()
+			for r: String in m.cost:
+				if world.players[local_player].get(r, 0) < m.cost[r]:
+					short.append(r)
+			why = "Not enough %s" % " and ".join(short)
+		var b := CommandButton.new()
+		b.custom_minimum_size = Vector2(46, 46)
+		b.configure(CommandButton.Icon.UNIT, to_d.name.split(" ")[0], "", "mutate", m.id, _initials(to_d.name))
+		b.cost = m.cost
+		b.tip = {"title": "Evolve into %s" % to_d.name, "cost": m.cost, "supply": to_d.supply - from_d.supply,
+			"time": UnitInfo.secs(m.ticks), "why": why, "lines": [
+			"%s → %s in the %s" % [from_d.name, to_d.name, bname], UnitInfo.description(to_d),
+			"Change: " + UnitInfo.diff_line(from_d, to_d)].filter(func(l: String) -> bool: return not l.is_empty())}
+		b.tooltip_text = b.plain_tip()
+		b.disabled = not why.is_empty()
+		b.set_meta("why_not", why)
+		b.pressed.connect(func() -> void: evolution_pressed.emit(m.id))
+		b.gui_input.connect(func(ev: InputEvent) -> void:
+			if b.disabled and ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+				evolution_denied.emit(why))
+		_evolutions.add_child(b)
+		_evo_buttons.append(b)
+
+
+## Active buffs as small icons with their time left (no item inventory:
+## loot is picked up, not carried).
+func _set_extras(e: Entity, _rec) -> void:
 	var buffs: Array = world.abilities.buffs_of(e)
 	while _buffs.get_child_count() < buffs.size():
 		var icon := Label.new()
@@ -317,7 +378,7 @@ func _set_extras(e: Entity, rec) -> void:
 		(icon.get_theme_stylebox("normal") as StyleBoxFlat).bg_color = Color("8a2a1a") if harmful else Color("2a6a2a")
 		var left := "" if b.ticks_left < 0 else "  (%ds)" % ceili(float(b.ticks_left) / World.TICK_RATE)
 		icon.tooltip_text = "%s%s\n%s" % [aname, left, a.description if a != null else b.type]
-	_extras.visible = rec != null or not buffs.is_empty()
+	_extras.visible = not buffs.is_empty()
 
 
 ## Full stats and the data description for hovering the stats line.
@@ -626,19 +687,16 @@ func _build_details() -> void:
 	_extras = HBoxContainer.new()
 	_extras.add_theme_constant_override("separation", 16)
 	_details.add_child(_extras)
-	_inventory = GridContainer.new()
-	_inventory.name = "Inventory"
-	_inventory.columns = 3
-	_inventory.add_theme_constant_override("h_separation", 3)
-	_inventory.add_theme_constant_override("v_separation", 3)
-	_extras.add_child(_inventory)
-	for i in 6:
-		var slot := Panel.new()
-		slot.name = "Item%d" % i
-		slot.custom_minimum_size = Vector2(24, 24)
-		slot.theme_type_variation = &"InsetPanel"
-		slot.mouse_filter = Control.MOUSE_FILTER_PASS
-		_inventory.add_child(slot)
+	_evolutions = HBoxContainer.new()
+	_evolutions.name = "Evolutions"
+	_evolutions.add_theme_constant_override("separation", 4)
+	_evolutions.visible = false
+	info_column.add_child(_evolutions)
+	var evo_label := Label.new()
+	evo_label.text = "Evolve"
+	evo_label.theme_type_variation = &"MutedLabel"
+	evo_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_evolutions.add_child(evo_label)
 	_buffs = HBoxContainer.new()
 	_buffs.name = "Buffs"
 	_buffs.add_theme_constant_override("separation", 3)

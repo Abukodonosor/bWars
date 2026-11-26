@@ -1,0 +1,27 @@
+{
+  "id": "bullet_agony_howl",
+  "name": "Agony Howl",
+  "description": "Agony Incarnate: a shriek of pain around her that damages and stuns every enemy close by.",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.5,
+  "cast_time": 0.3,
+  "cooldown": 30,
+  "mana": 100,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 140,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 1.2,
+      "affects": "enemy",
+      "description": "Agony Howl: stunned, cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
+    }
+  ],
+  "tooltip": "Answer to being surrounded."
+}

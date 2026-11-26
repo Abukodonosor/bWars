@@ -133,9 +133,9 @@ func _add_ids(label: String, ids: Array) -> void:
 ## The tour's start: a sandbox World on the script's map with both start
 ## bases, the same way the client builds it. `factions`: player -> faction id.
 static func make_world(data: GameData, map: MapData, factions: Dictionary, faction_starts: Dictionary,
-		seed_value: int) -> World:
+		seed_value: int, species_by_player: Dictionary = {}) -> World:
 	var w := World.new(data, seed_value, maxi(map.players, 2), true)
-	MapSetup.populate(w, map, factions, faction_starts)
+	MapSetup.populate(w, map, factions, faction_starts, species_by_player)
 	var size := map.world_size()
 	w.map_bounds = Rect2i(0, 0, Fixed.from_float(size.x), Fixed.from_float(size.y))
 	return w
@@ -147,6 +147,15 @@ static func factions_of(data: GameData, script: Dictionary) -> Dictionary:
 	for p: int in 2:
 		var pick := str(script.get("you" if p == 0 else "ai", "ants" if p == 0 else "spiders"))
 		out[p] = str(data.species[pick]) if data.species.has(pick) else pick
+	return out
+
+
+## Script -> {player: species id or ""}, as the client passes to populate().
+static func species_of(data: GameData, script: Dictionary) -> Dictionary:
+	var out := {}
+	for p: int in 2:
+		var pick := str(script.get("you" if p == 0 else "ai", ""))
+		out[p] = pick if data.species.has(pick) else ""
 	return out
 
 

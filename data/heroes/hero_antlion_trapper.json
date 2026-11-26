@@ -1,0 +1,192 @@
+{
+  "id": "hero_antlion_trapper",
+  "name": "Antlion Trapper",
+  "description": "The antlion of the sand-pit camp: a strength trapper that digs pits, flicks sand and waits buried for prey. Kill it and it fights for you once, free.",
+  "faction": "neutral",
+  "hire": {
+    "source": "boss_camp",
+    "boss_level": 6,
+    "free_hire_on_kill": true
+  },
+  "unlock_tier": 1,
+  "requires": [],
+  "cost": {
+    "food": 175,
+    "minerals": 325
+  },
+  "build_time": 30,
+  "supply": 4,
+  "max_level": 10,
+  "base_stats": {
+    "hp": 100,
+    "mana": 30,
+    "armor": 0,
+    "armor_type": "hero",
+    "speed": 3.0,
+    "attack": {
+      "kind": "melee",
+      "dmg": 2,
+      "range": 1.0,
+      "cooldown": 1.4,
+      "windup": 0.4,
+      "can_target_ground": true,
+      "can_target_air": false,
+      "damage_type": "bite"
+    },
+    "mana_regen": 0,
+    "hp_regen": 0
+  },
+  "per_level": {
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "str",
+    "str": {
+      "base": 23,
+      "per_level": 2.8
+    },
+    "agi": {
+      "base": 13,
+      "per_level": 1.5
+    },
+    "int": {
+      "base": 16,
+      "per_level": 1.8
+    }
+  },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_antlion_trapper_hybrid",
+      "name": "Pit Tyrant",
+      "description": "Giant sickle jaws.",
+      "element": "earth",
+      "radius": 1.1,
+      "attributes": {
+        "str": 6,
+        "agi": 2
+      },
+      "abilities": [
+        "antlion_sickle_jaws"
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, a bigger body. Gains Hollow Jaws, for good, without a skill point."
+    },
+    {
+      "level": 10,
+      "id": "hero_antlion_trapper_apex",
+      "name": "Antlion Imago",
+      "description": "The apex Trapper: the winged adult, still a hunter.",
+      "element": "earth",
+      "radius": 1.2,
+      "speed_bonus": 0.4,
+      "attack": {
+        "splash_radius": 0.8
+      },
+      "attributes": {
+        "str": 14,
+        "agi": 6,
+        "int": 2
+      },
+      "abilities": [
+        "antlion_lacewing_adult"
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed, splash radius {splash}, a bigger body. Gains Winged Adult, for good, without a skill point."
+    }
+  ],
+  "abilities": [
+    "antlion_sand_pit",
+    "antlion_sand_flick",
+    "antlion_buried",
+    "antlion_death_funnel"
+  ],
+  "aura": "antlion_pit_dread",
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "xp": {
+    "table": [
+      200,
+      500,
+      900,
+      1400,
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
+    ],
+    "radius": 12.0,
+    "unit_base": 10,
+    "unit_per_tier": 15,
+    "hero_per_level": 100,
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
+  },
+  "revive": {
+    "cost_percent": 40,
+    "cost_per_level_percent": 10,
+    "time": 20,
+    "time_per_level": 5
+  },
+  "unlocks": [
+    {
+      "level": 2,
+      "kind": "revive",
+      "name": "New Pit",
+      "description": "Revive costs {cost_percent|abs}% less and takes {time_percent|abs}% less time.",
+      "cost_percent": -20,
+      "time_percent": -25
+    },
+    {
+      "level": 3,
+      "kind": "aura_radius",
+      "name": "Wider Dread",
+      "description": "The hero's aura reaches {radius_bonus} further.",
+      "radius_bonus": 1.5
+    },
+    {
+      "level": 4,
+      "kind": "item_slot",
+      "name": "Pouch",
+      "description": "A second item slot."
+    },
+    {
+      "level": 6,
+      "kind": "item_slot",
+      "name": "Trophy Pouch",
+      "description": "A third item slot."
+    },
+    {
+      "level": 7,
+      "kind": "choice",
+      "description": "Pick one, for good.",
+      "options": [
+        "hero_choice_hardened_carapace",
+        "hero_choice_killer_instinct"
+      ]
+    },
+    {
+      "level": 9,
+      "kind": "aura_radius",
+      "name": "Wider Dread II",
+      "description": "The hero's aura reaches another {radius_bonus} further.",
+      "radius_bonus": 1.5
+    },
+    {
+      "level": 10,
+      "kind": "revive",
+      "name": "New Pit II",
+      "description": "Revive costs another {cost_percent|abs}% less and takes another {time_percent|abs}% less time.",
+      "cost_percent": -20,
+      "time_percent": -25
+    }
+  ],
+  "collision": {
+    "radius": 1.1,
+    "mass": 12,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Neutral camp boss, strength. Kill it at its camp and it fights for you once, free. Its pits trap and its sand blinds: bring ranged units and stay out of the funnel."
+}

@@ -1,0 +1,14 @@
+{
+  "id": "mut_spider_spiderling_to_balloon_bomber",
+  "from_unit": "spider_spiderling",
+  "building": "spider_venom_den",
+  "to_unit": "spider_balloon_bomber",
+  "tier": 2,
+  "cost": {
+    "food": 15,
+    "minerals": 35
+  },
+  "time": 14,
+  "description": "Spiderling to Balloon Bomber: the Spiderling is reshaped inside the Venom Den.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Venom Den. The Spiderling is gone for good. Select it and right-click the building, or press T and pick it."
+}

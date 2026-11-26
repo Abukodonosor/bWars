@@ -208,19 +208,16 @@ func set_passive(on: bool) -> void:
 	_issue(Command.debug_passive(_now(), game.LOCAL_PLAYER, game.AI_PLAYER, on))
 
 
-## Fog belongs to the fog-of-war system (feat/fog-of-war: Command.set_fog);
-## until it is on this build the button stays disabled.
+## Fog belongs to the fog-of-war system: the button does what F7 / the
+## minimap eye do (game.toggle_fog, which issues Command.set_fog), so the
+## sandbox has no fog switch of its own.
 func fog_available() -> bool:
-	var script: Script = Command
-	return script.get_script_method_list().any(func(m: Dictionary) -> bool: return m["name"] == "set_fog")
+	return game.get("fog") != null
 
 
 func toggle_fog() -> void:
-	if not fog_available():
-		return
-	var revealed: bool = game.world.get("reveal_map") == true
-	var script: Script = Command
-	_issue(script.call("set_fog", _now(), game.LOCAL_PLAYER, "normal" if revealed else "reveal"))
+	if fog_available():
+		game.toggle_fog()
 
 
 func toggle_collision() -> void:

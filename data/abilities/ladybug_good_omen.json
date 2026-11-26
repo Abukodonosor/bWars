@@ -1,0 +1,22 @@
+{
+  "id": "ladybug_good_omen",
+  "name": "Good Omen",
+  "description": "Aura: allies nearby regenerate HP.",
+  "kind": "aura",
+  "radius": 8.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 1.0,
+      "add_per_level": 0.5,
+      "affects": "ally",
+      "description": "Good Omen: +{add} HP per second.",
+      "tooltip": "Lost when the unit leaves the aura."
+    }
+  ],
+  "tooltip": "Sustain aura."
+}

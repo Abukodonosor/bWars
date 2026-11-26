@@ -1,0 +1,34 @@
+{
+  "id": "earwig_stink_gland",
+  "name": "Stink Gland",
+  "description": "Sprays a foul liquid: enemies around deal less damage and are slowed.",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.0,
+  "cast_time": 0.2,
+  "cooldown": 15,
+  "mana": 70,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 0.85,
+      "mul_per_level": -0.03,
+      "duration": 5,
+      "affects": "enemy",
+      "description": "Stink Gland: deals {mul|pct} less damage for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.8,
+      "duration": 5,
+      "affects": "enemy",
+      "description": "Stink Gland: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
+    }
+  ],
+  "tooltip": "Weakens a group."
+}

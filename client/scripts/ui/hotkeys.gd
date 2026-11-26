@@ -28,12 +28,17 @@ const ALIASES := {"X": "S"}
 ## Building card: trained units, then offered mutations, in this order.
 const PRODUCTION_KEYS := ["W", "E", "R", "T", "U", "I"]
 ## Select the next idle worker (Shift or a quick second press: all idle).
-## Function keys: F1-F3 heroes, F8 idle workers, F9 collision overlay
+## Function keys: F1-F3 heroes, F7 fog of war (reveal on/off, or the vision
+## ring where reveal is not allowed), F8 idle workers, F9 collision overlay
 ## (debug), F10 FPS overlay, F12 help.
 const IDLE_WORKERS := "F8"
+const FOG_TOGGLE := "F7"
 
 ## Building card: set the rally point (WC3's Y), fixed in the last slot.
 const RALLY := [11, "Y"]
+## Building card: rally as attack-move (A), clear the route (C; Ctrl+Y too).
+const RALLY_ATTACK := [10, "A"]
+const CLEAR_RALLY := [9, "C"]
 
 ## Build menu letters by building id (mnemonic); anything missing gets the
 ## first free letter of its name.

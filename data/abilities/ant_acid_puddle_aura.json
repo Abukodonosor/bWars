@@ -1,0 +1,23 @@
+{
+  "id": "ant_acid_puddle_aura",
+  "name": "Burning Acid",
+  "kind": "aura",
+  "radius": 1.8,
+  "target_filter": [
+    "ground"
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 14,
+      "affects": "enemy",
+      "description": "Acid burn: taking {dps} damage a second.",
+      "tooltip": "Step out of the puddle."
+    }
+  ],
+  "description": "Burning Acid: the puddle burns anything standing in it.",
+  "tooltip": "Enemies inside take {dps} damage a second."
+}

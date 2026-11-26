@@ -1,0 +1,17 @@
+{
+  "id": "mut_ant_worker_to_burster",
+  "from_unit": "ant_worker",
+  "building": "ant_chitin_forge",
+  "to_unit": "ant_burster",
+  "tier": 2,
+  "cost": {
+    "food": 35,
+    "minerals": 45
+  },
+  "time": 12,
+  "requires": [
+    "ant_upgrade_spire"
+  ],
+  "description": "Worker Ant to Burster: the Worker Ant is reshaped inside the Chitin Forge.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Chitin Forge. The Worker Ant is gone for good. Requires the Evolution Spire. Select it and right-click the building, or press T and pick it."
+}

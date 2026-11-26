@@ -66,6 +66,12 @@ func _run() -> void:
 	_check(rings.size() == 1 and ring_count == 30, "30 selection rings in one batch (%d in %d)" % [ring_count, rings.size()])
 	_check(g.views.find_children("Ring", "MeshInstance3D", true, false).is_empty(), "no per-unit ring meshes")
 	_check(PerfStats.units >= 200, "overlay sees the units")
+	var discs := 0
+	var disc_batches: Array = g.views.find_children("*", "MultiMeshInstance3D", false, false).filter(
+			func(n: Node) -> bool: return n.get_meta("discs", false))
+	for mmi in disc_batches:
+		discs += (mmi as MultiMeshInstance3D).multimesh.visible_instance_count
+	_check(discs >= 200 and disc_batches.size() <= 3, "a contact disc under every ground unit, batched per team (%d in %d)" % [discs, disc_batches.size()])
 	# Default zoom (34 m) on low: the nearer units animate. Fully zoomed out
 	# they may all be statues; that is the low preset's point.
 	g.camera_rig.distance = 34.0
@@ -93,4 +99,5 @@ func _run() -> void:
 	await d.frames(70)
 	_check(not is_instance_valid(before), "the old form is freed after fading")
 	print("render lod test: %s" % ("ok" if _fails == 0 else "%d failed" % _fails))
+	await d.shutdown()
 	quit(0 if _fails == 0 else 1)

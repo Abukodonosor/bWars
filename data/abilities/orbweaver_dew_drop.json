@@ -1,0 +1,24 @@
+{
+  "id": "orbweaver_dew_drop",
+  "name": "Dew Drop Lens",
+  "description": "Focuses light through a dew drop on her web: a burst of spell damage on one enemy.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 7.0,
+  "cast_time": 0.3,
+  "cooldown": 7,
+  "mana": 70,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 85,
+      "amount_per_level": 45,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Her damage spell; cheap and fast."
+}

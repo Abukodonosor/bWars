@@ -1,0 +1,70 @@
+{
+  "id": "element_matrix",
+  "name": "Element ring",
+  "description": "Percent damage a basic attack of the row element deals to a unit of the column element. Ring: Water > Fire > Metal > Earth > Water; opposites are neutral.",
+  "deals": {
+    "fire": {
+      "fire": 100,
+      "water": 70,
+      "earth": 100,
+      "metal": 155
+    },
+    "water": {
+      "fire": 130,
+      "water": 100,
+      "earth": 80,
+      "metal": 100
+    },
+    "earth": {
+      "fire": 100,
+      "water": 120,
+      "earth": 100,
+      "metal": 90
+    },
+    "metal": {
+      "fire": 80,
+      "water": 100,
+      "earth": 110,
+      "metal": 100
+    }
+  },
+  "hooks": [
+    {
+      "id": "steam_burst",
+      "attacker": "water",
+      "target": "fire",
+      "cleanse": [
+        "fire"
+      ],
+      "lock": [
+        "fire"
+      ],
+      "lock_time": 3,
+      "vfx": "vfx_steam_burst",
+      "description": "Water extinguishes Fire: the target's burns are put out at once and its fire abilities are locked for 3 s."
+    },
+    {
+      "id": "melt",
+      "attacker": "fire",
+      "target": "metal",
+      "apply_ability": "evo_melt",
+      "vfx": "vfx_melt",
+      "description": "Fire melts Metal plating: -3 armor for 3 s."
+    },
+    {
+      "id": "shatter",
+      "attacker": "metal",
+      "target": "earth",
+      "vfx": "vfx_shatter",
+      "description": "Metal cuts into Earth's rock shell (cracking VFX; the +25% is in the table)."
+    },
+    {
+      "id": "dam",
+      "attacker": "earth",
+      "target": "water",
+      "apply_ability": "evo_dam",
+      "vfx": "vfx_dam",
+      "description": "Earth dams Water: -20% speed for 2 s."
+    }
+  ]
+}

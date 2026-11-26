@@ -24,10 +24,12 @@ described in [DEMO.md](DEMO.md).
   and centres; **F1 F2 F3** select (twice: centre); a fallen hero's avatar revives it. Below them the
   idle-worker button: count of idle workers, click for the next one, Shift/double-click for all
   (**F8**; twice quickly: all); it hides when nobody is idle.
-- Bottom: minimap left; selection in the centre (portrait, name, level, HP/mana, attributes, stats,
-  2x3 hero inventory, buffs; a grid of icons for a group) with the spells right beside the stats
-  (Q W E R..., "+" badges to learn, locked unlocks greyed); the 4x3 command card right holds only
-  orders and production.
+- Bottom, WC3 style, three separate frames: the minimap in the bottom-left corner (with a column for map
+  buttons such as the fog-of-war eye), the command card in the bottom-right corner (orders and
+  production only), and between them a centre panel about 60% of the screen wide: portrait, name,
+  level, HP/mana, attributes and stat chips, the spells beside the stats (Q W E R..., "+" badges to
+  learn, locked unlocks greyed), and an Evolve row with the mutations the selection can take (cost,
+  time, building; locked ones say why). There is no item inventory: loot is picked up, not carried.
 - Every button, ability, portrait and resource has a tooltip: name, hotkey in gold, cost, time,
   what it does, what it is good against, and in red what is missing.
 - **F12** (or the **?** in the top bar): help with all controls and a glossary of every unit, building,
@@ -48,7 +50,8 @@ Spells (centre panel) use **Q W E R** (then T D F...); Ctrl + spell key or the "
 | Left-click / drag a box | Select (Shift adds, Ctrl-click or double-click selects that type on screen); a box skips resource nodes |
 | Right-click ground / enemy / resource | Move (green ring) / attack (red ring) / gather |
 | Right-click own mutation building | The worker walks in and mutates |
-| Right-click with a building selected | Rally point (on a resource: new workers start gathering) |
+| Right-click with a building selected (or **Y**, then click) | Rally point: on a resource new workers gather, on your unit they follow it; **Shift** adds waypoints (a route A→B→C), **A** on the building card makes attack-move points, **C** / **Ctrl+Y** clears. Several buildings can share one route |
+| Ctrl + click a numbered waypoint | Remove that waypoint (unit order queues and rally routes) |
 | Shift + any order | Queue it |
 | **A** then click | An enemy: attack it; the ground: attack-move |
 | **B**, then the building's letter | Place a building (H house, F feeder, C Chitin Forge, V hive...) |

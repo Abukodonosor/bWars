@@ -1,0 +1,192 @@
+{
+  "id": "hero_hercules_titan",
+  "name": "Hercules Beetle Titan",
+  "description": "Dynastes hercules: the Dominion's titan. Tosses heroes on its horn, stomps, lifts with impossible strength and charges through lines.",
+  "faction": "beetles",
+  "depends_on": [
+    "beetles"
+  ],
+  "unlock_tier": 3,
+  "requires": [],
+  "cost": {
+    "food": 150,
+    "minerals": 300
+  },
+  "build_time": 55,
+  "supply": 4,
+  "max_level": 10,
+  "base_stats": {
+    "hp": 100,
+    "mana": 30,
+    "armor": 0,
+    "armor_type": "hero",
+    "speed": 2.85,
+    "attack": {
+      "kind": "melee",
+      "dmg": 2,
+      "range": 1.0,
+      "cooldown": 1.5,
+      "windup": 0.45,
+      "can_target_ground": true,
+      "can_target_air": false,
+      "damage_type": "chitin"
+    },
+    "mana_regen": 0,
+    "hp_regen": 0
+  },
+  "per_level": {
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "str",
+    "str": {
+      "base": 23,
+      "per_level": 2.8
+    },
+    "agi": {
+      "base": 13,
+      "per_level": 1.5
+    },
+    "int": {
+      "base": 16,
+      "per_level": 1.8
+    }
+  },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_hercules_titan_hybrid",
+      "name": "Horned Titan",
+      "description": "The great horn grows.",
+      "element": "metal",
+      "radius": 1.3,
+      "attributes": {
+        "str": 6,
+        "agi": 2
+      },
+      "abilities": [
+        "hercules_horn_crush"
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, a bigger body. Gains Horn Crush, for good, without a skill point."
+    },
+    {
+      "level": 10,
+      "id": "hero_hercules_titan_apex",
+      "name": "Hercules Colossus",
+      "description": "The apex Titan: the largest beetle alive.",
+      "element": "metal",
+      "radius": 1.5,
+      "speed_bonus": 0.2,
+      "attack": {
+        "splash_radius": 1.2
+      },
+      "attributes": {
+        "str": 16,
+        "agi": 4,
+        "int": 2
+      },
+      "abilities": [
+        "hercules_colossus"
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed, splash radius {splash}, a bigger body. Gains Colossus, for good, without a skill point."
+    }
+  ],
+  "abilities": [
+    "hercules_horn_toss",
+    "hercules_titan_stomp",
+    "hercules_lift_strength",
+    "hercules_titan_charge"
+  ],
+  "aura": "hercules_titan_aura",
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "xp": {
+    "table": [
+      200,
+      500,
+      900,
+      1400,
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
+    ],
+    "radius": 12.0,
+    "unit_base": 10,
+    "unit_per_tier": 15,
+    "hero_per_level": 100,
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
+  },
+  "revive": {
+    "cost_percent": 40,
+    "cost_per_level_percent": 10,
+    "time": 20,
+    "time_per_level": 5
+  },
+  "unlocks": [
+    {
+      "level": 2,
+      "kind": "revive",
+      "name": "Unbowed",
+      "description": "Revive costs {cost_percent|abs}% less and takes {time_percent|abs}% less time.",
+      "cost_percent": -20,
+      "time_percent": -25
+    },
+    {
+      "level": 3,
+      "kind": "aura_radius",
+      "name": "Wider Bulk",
+      "description": "The hero's aura reaches {radius_bonus} further.",
+      "radius_bonus": 1.5
+    },
+    {
+      "level": 4,
+      "kind": "item_slot",
+      "name": "Pouch",
+      "description": "A second item slot."
+    },
+    {
+      "level": 6,
+      "kind": "mutation_speed",
+      "name": "Field Nursery",
+      "description": "Mutations in your buildings within {radius} of the hero finish {percent}% faster.",
+      "percent": 20,
+      "radius": 10.0
+    },
+    {
+      "level": 7,
+      "kind": "choice",
+      "description": "Pick one, for good.",
+      "options": [
+        "hero_choice_hardened_carapace",
+        "hero_choice_killer_instinct"
+      ]
+    },
+    {
+      "level": 9,
+      "kind": "aura_radius",
+      "name": "Wider Bulk II",
+      "description": "The hero's aura reaches another {radius_bonus} further.",
+      "radius_bonus": 1.5
+    },
+    {
+      "level": 10,
+      "kind": "revive",
+      "name": "Unbowed II",
+      "description": "Revive costs another {cost_percent|abs}% less and takes another {time_percent|abs}% less time.",
+      "cost_percent": -20,
+      "time_percent": -25
+    }
+  ],
+  "collision": {
+    "radius": 1.3,
+    "mass": 16,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Frontline bruiser: wins straight fights; slow."
+}

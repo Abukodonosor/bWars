@@ -1,0 +1,9 @@
+{
+  "id": "loot_summoned",
+  "description": "Summons and broodlings leave nothing.",
+  "for": [
+    "tag:summoned"
+  ],
+  "priority": 9,
+  "drops": []
+}

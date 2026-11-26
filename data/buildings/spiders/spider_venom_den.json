@@ -5,6 +5,7 @@
   "role": "mutation",
   "tier": 2,
   "hp": 900,
+  "sight": 7,
   "armor": 3,
   "cost": {
     "food": 50,
@@ -18,7 +19,9 @@
   },
   "produces": [],
   "mutates": [
-    "mut_spider_spiderling_to_widow"
+    "mut_spider_spiderling_to_widow",
+    "mut_spider_spiderling_to_balloon_bomber",
+    "mut_spider_widow_to_spitting_sniper"
   ],
   "requires": [
     "spider_upgrade_spire"
@@ -31,6 +34,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Mutation building: turns a Spiderling into a Widow.",
-  "tooltip": "Poison damage against light and medium armies."
+  "description": "Venom Den: a dark rock den of swollen venom sacs.",
+  "tooltip": "Mutation building: a Spiderling comes out as a Widow, your poison ranged unit. Requires the Evolution Spire; unlocks the Brood Throne."
 }

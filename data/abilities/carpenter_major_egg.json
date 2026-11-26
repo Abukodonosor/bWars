@@ -1,0 +1,21 @@
+{
+  "id": "carpenter_major_egg",
+  "name": "Major Brood",
+  "description": "He calls the soldier caste: an egg at his feet hatches a Major Ant.",
+  "kind": "target",
+  "target": "self",
+  "cast_time": 0.5,
+  "cooldown": 90,
+  "mana": 100,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "spawn_eggs",
+      "unit": "ant_major",
+      "count": 1,
+      "delay": 6,
+      "duration": 60
+    }
+  ],
+  "tooltip": "Lays an egg that hatches a Major Ant after {hatch}s; it lives {life}s."
+}

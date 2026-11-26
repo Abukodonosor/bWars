@@ -1,0 +1,21 @@
+{
+  "id": "hero_choice_rally_pheromone",
+  "name": "Rally Pheromone",
+  "description": "Choice: a rally pheromone that hurries every ally near the hero.",
+  "kind": "aura",
+  "radius": 8.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.1,
+      "affects": "ally",
+      "description": "Rally Pheromone: moves {mul|pct} faster.",
+      "tooltip": "Lost when the unit leaves the aura."
+    }
+  ],
+  "tooltip": "Aura (radius {radius}), on allies: moves {effects.0.mul|pct} faster. Pick to move the whole army quicker."
+}

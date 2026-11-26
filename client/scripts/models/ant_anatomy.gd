@@ -28,8 +28,10 @@ const PALETTES := {
 		"gaster": Color(0.09, 0.065, 0.05), "leg": Color(0.12, 0.085, 0.065)},
 	"red_ants": {"body": Color(0.55, 0.14, 0.06), "head": Color(0.45, 0.1, 0.05),
 		"gaster": Color(0.2, 0.05, 0.03), "leg": Color(0.45, 0.13, 0.06)},
-	"yellow_ants": {"body": Color(0.86, 0.66, 0.2), "head": Color(0.8, 0.58, 0.16),
-		"gaster": Color(0.9, 0.74, 0.3), "leg": Color(0.78, 0.6, 0.22)},
+	# Yellow ants: amber body, but dark brown head and legs and a banded
+	# gaster, so the silhouette never melts into sand or dry leaves.
+	"yellow_ants": {"body": Color(0.8, 0.56, 0.13), "head": Color(0.36, 0.2, 0.06),
+		"gaster": Color(0.88, 0.66, 0.18), "leg": Color(0.3, 0.18, 0.06), "band": Color(0.25, 0.14, 0.04)},
 }
 const GOLD := Color(0.85, 0.63, 0.22)
 
@@ -60,7 +62,9 @@ static func build(spec: Dictionary, team: Color) -> Node3D:
 	var mats := {
 		"body": I._chitin(pal.body, team, body_x),
 		"head": I._chitin(pal.head, team, head_x),
-		"gaster": I._chitin(pal.gaster, team, {"clearcoat": 1.0, "roughness": 0.28, "pitting": 0.15}),
+		"gaster": I._chitin(pal.gaster, team, {"clearcoat": 1.0, "roughness": 0.28, "pitting": 0.15,
+			"band_freq": 9.0 if pal.has("band") else 0.0, "band_axis": Vector3(0, 0, 1), "band_strength": 0.75,
+			"band_color": pal.get("band", Color.BLACK)}),
 		"leg": I._chitin(pal.leg, team, {"translucency": 0.35, "pitting": 0.1, "rim": 0.3}),
 		"dark": I._chitin(pal.head.darkened(0.45), team, {"roughness": 0.25, "pitting": 0.0}),
 		"eye": I._eye(team, 0.6 if ember else 0.0),

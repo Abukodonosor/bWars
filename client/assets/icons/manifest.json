@@ -1,0 +1,1615 @@
+{
+ "version": 1,
+ "generator": "tools/icons/generate.py",
+ "size": 128,
+ "minimap_size": 32,
+ "states": [
+  "normal",
+  "hover",
+  "pressed",
+  "disabled",
+  "locked"
+ ],
+ "kinds": [
+  "units",
+  "buildings",
+  "heroes",
+  "abilities",
+  "mutations",
+  "orders",
+  "resources",
+  "buffs",
+  "ui"
+ ],
+ "icons": {
+  "ant_beetle_charge": {
+   "kind": "abilities",
+   "name": "Beetle Charge",
+   "file": "abilities/ant_beetle_charge.svg",
+   "states": {
+    "hover": "abilities/hover/ant_beetle_charge.svg",
+    "pressed": "abilities/pressed/ant_beetle_charge.svg",
+    "disabled": "abilities/disabled/ant_beetle_charge.svg",
+    "locked": "abilities/locked/ant_beetle_charge.svg"
+   },
+   "school": "physical"
+  },
+  "ant_beetle_pen": {
+   "kind": "buildings",
+   "name": "Beetle Pen",
+   "file": "buildings/ant_beetle_pen.svg",
+   "states": {
+    "hover": "buildings/hover/ant_beetle_pen.svg",
+    "pressed": "buildings/pressed/ant_beetle_pen.svg",
+    "disabled": "buildings/disabled/ant_beetle_pen.svg",
+    "locked": "buildings/locked/ant_beetle_pen.svg"
+   },
+   "minimap": "minimap/ant_beetle_pen.svg"
+  },
+  "ant_broodling": {
+   "kind": "units",
+   "name": "Broodling",
+   "file": "units/ant_broodling.svg",
+   "states": {
+    "hover": "units/hover/ant_broodling.svg",
+    "pressed": "units/pressed/ant_broodling.svg",
+    "disabled": "units/disabled/ant_broodling.svg",
+    "locked": "units/locked/ant_broodling.svg"
+   },
+   "minimap": "minimap/ant_broodling.svg"
+  },
+  "ant_caste_chamber": {
+   "kind": "buildings",
+   "name": "Caste Chamber",
+   "file": "buildings/ant_caste_chamber.svg",
+   "states": {
+    "hover": "buildings/hover/ant_caste_chamber.svg",
+    "pressed": "buildings/pressed/ant_caste_chamber.svg",
+    "disabled": "buildings/disabled/ant_caste_chamber.svg",
+    "locked": "buildings/locked/ant_caste_chamber.svg"
+   },
+   "minimap": "minimap/ant_caste_chamber.svg"
+  },
+  "ant_chitin_forge": {
+   "kind": "buildings",
+   "name": "Chitin Forge",
+   "file": "buildings/ant_chitin_forge.svg",
+   "states": {
+    "hover": "buildings/hover/ant_chitin_forge.svg",
+    "pressed": "buildings/pressed/ant_chitin_forge.svg",
+    "disabled": "buildings/disabled/ant_chitin_forge.svg",
+    "locked": "buildings/locked/ant_chitin_forge.svg"
+   },
+   "minimap": "minimap/ant_chitin_forge.svg"
+  },
+  "ant_feeder": {
+   "kind": "buildings",
+   "name": "Feeder",
+   "file": "buildings/ant_feeder.svg",
+   "states": {
+    "hover": "buildings/hover/ant_feeder.svg",
+    "pressed": "buildings/pressed/ant_feeder.svg",
+    "disabled": "buildings/disabled/ant_feeder.svg",
+    "locked": "buildings/locked/ant_feeder.svg"
+   },
+   "minimap": "minimap/ant_feeder.svg"
+  },
+  "ant_healing_spit": {
+   "kind": "abilities",
+   "name": "Healing Spit",
+   "file": "abilities/ant_healing_spit.svg",
+   "states": {
+    "hover": "abilities/hover/ant_healing_spit.svg",
+    "pressed": "abilities/pressed/ant_healing_spit.svg",
+    "disabled": "abilities/disabled/ant_healing_spit.svg",
+    "locked": "abilities/locked/ant_healing_spit.svg"
+   },
+   "school": "heal"
+  },
+  "ant_hive": {
+   "kind": "buildings",
+   "name": "Hive",
+   "file": "buildings/ant_hive.svg",
+   "states": {
+    "hover": "buildings/hover/ant_hive.svg",
+    "pressed": "buildings/pressed/ant_hive.svg",
+    "disabled": "buildings/disabled/ant_hive.svg",
+    "locked": "buildings/locked/ant_hive.svg"
+   },
+   "minimap": "minimap/ant_hive.svg"
+  },
+  "ant_house": {
+   "kind": "buildings",
+   "name": "Fungus Garden",
+   "file": "buildings/ant_house.svg",
+   "states": {
+    "hover": "buildings/hover/ant_house.svg",
+    "pressed": "buildings/pressed/ant_house.svg",
+    "disabled": "buildings/disabled/ant_house.svg",
+    "locked": "buildings/locked/ant_house.svg"
+   },
+   "minimap": "minimap/ant_house.svg"
+  },
+  "ant_jelly_carrier": {
+   "kind": "units",
+   "name": "Jelly Carrier",
+   "file": "units/ant_jelly_carrier.svg",
+   "states": {
+    "hover": "units/hover/ant_jelly_carrier.svg",
+    "pressed": "units/pressed/ant_jelly_carrier.svg",
+    "disabled": "units/disabled/ant_jelly_carrier.svg",
+    "locked": "units/locked/ant_jelly_carrier.svg"
+   },
+   "minimap": "minimap/ant_jelly_carrier.svg"
+  },
+  "ant_jelly_pulse": {
+   "kind": "abilities",
+   "name": "Jelly Pulse",
+   "file": "abilities/ant_jelly_pulse.svg",
+   "states": {
+    "hover": "abilities/hover/ant_jelly_pulse.svg",
+    "pressed": "abilities/pressed/ant_jelly_pulse.svg",
+    "disabled": "abilities/disabled/ant_jelly_pulse.svg",
+    "locked": "abilities/locked/ant_jelly_pulse.svg"
+   },
+   "school": "heal"
+  },
+  "ant_major": {
+   "kind": "units",
+   "name": "Major Ant",
+   "file": "units/ant_major.svg",
+   "states": {
+    "hover": "units/hover/ant_major.svg",
+    "pressed": "units/pressed/ant_major.svg",
+    "disabled": "units/disabled/ant_major.svg",
+    "locked": "units/locked/ant_major.svg"
+   },
+   "minimap": "minimap/ant_major.svg"
+  },
+  "ant_major_shield_wall": {
+   "kind": "abilities",
+   "name": "Shield Wall",
+   "file": "abilities/ant_major_shield_wall.svg",
+   "states": {
+    "hover": "abilities/hover/ant_major_shield_wall.svg",
+    "pressed": "abilities/pressed/ant_major_shield_wall.svg",
+    "disabled": "abilities/disabled/ant_major_shield_wall.svg",
+    "locked": "abilities/locked/ant_major_shield_wall.svg"
+   },
+   "school": "physical"
+  },
+  "ant_nurse": {
+   "kind": "units",
+   "name": "Nurse Ant",
+   "file": "units/ant_nurse.svg",
+   "states": {
+    "hover": "units/hover/ant_nurse.svg",
+    "pressed": "units/pressed/ant_nurse.svg",
+    "disabled": "units/disabled/ant_nurse.svg",
+    "locked": "units/locked/ant_nurse.svg"
+   },
+   "minimap": "minimap/ant_nurse.svg"
+  },
+  "ant_nurse_spit": {
+   "kind": "abilities",
+   "name": "Nurse Spit",
+   "file": "abilities/ant_nurse_spit.svg",
+   "states": {
+    "hover": "abilities/hover/ant_nurse_spit.svg",
+    "pressed": "abilities/pressed/ant_nurse_spit.svg",
+    "disabled": "abilities/disabled/ant_nurse_spit.svg",
+    "locked": "abilities/locked/ant_nurse_spit.svg"
+   },
+   "school": "heal"
+  },
+  "ant_rhino_beetle": {
+   "kind": "units",
+   "name": "Rhino Beetle",
+   "file": "units/ant_rhino_beetle.svg",
+   "states": {
+    "hover": "units/hover/ant_rhino_beetle.svg",
+    "pressed": "units/pressed/ant_rhino_beetle.svg",
+    "disabled": "units/disabled/ant_rhino_beetle.svg",
+    "locked": "units/locked/ant_rhino_beetle.svg"
+   },
+   "minimap": "minimap/ant_rhino_beetle.svg"
+  },
+  "ant_royal_altar": {
+   "kind": "buildings",
+   "name": "Royal Altar",
+   "file": "buildings/ant_royal_altar.svg",
+   "states": {
+    "hover": "buildings/hover/ant_royal_altar.svg",
+    "pressed": "buildings/pressed/ant_royal_altar.svg",
+    "disabled": "buildings/disabled/ant_royal_altar.svg",
+    "locked": "buildings/locked/ant_royal_altar.svg"
+   },
+   "minimap": "minimap/ant_royal_altar.svg"
+  },
+  "ant_soldier": {
+   "kind": "units",
+   "name": "Soldier Ant",
+   "file": "units/ant_soldier.svg",
+   "states": {
+    "hover": "units/hover/ant_soldier.svg",
+    "pressed": "units/pressed/ant_soldier.svg",
+    "disabled": "units/disabled/ant_soldier.svg",
+    "locked": "units/locked/ant_soldier.svg"
+   },
+   "minimap": "minimap/ant_soldier.svg"
+  },
+  "ant_soldier_charge": {
+   "kind": "abilities",
+   "name": "Charge",
+   "file": "abilities/ant_soldier_charge.svg",
+   "states": {
+    "hover": "abilities/hover/ant_soldier_charge.svg",
+    "pressed": "abilities/pressed/ant_soldier_charge.svg",
+    "disabled": "abilities/disabled/ant_soldier_charge.svg",
+    "locked": "abilities/locked/ant_soldier_charge.svg"
+   },
+   "school": "physical"
+  },
+  "ant_spitter": {
+   "kind": "units",
+   "name": "Spitter",
+   "file": "units/ant_spitter.svg",
+   "states": {
+    "hover": "units/hover/ant_spitter.svg",
+    "pressed": "units/pressed/ant_spitter.svg",
+    "disabled": "units/disabled/ant_spitter.svg",
+    "locked": "units/locked/ant_spitter.svg"
+   },
+   "minimap": "minimap/ant_spitter.svg"
+  },
+  "ant_spitter_acid_arc": {
+   "kind": "abilities",
+   "name": "Acid Arc",
+   "file": "abilities/ant_spitter_acid_arc.svg",
+   "states": {
+    "hover": "abilities/hover/ant_spitter_acid_arc.svg",
+    "pressed": "abilities/pressed/ant_spitter_acid_arc.svg",
+    "disabled": "abilities/disabled/ant_spitter_acid_arc.svg",
+    "locked": "abilities/locked/ant_spitter_acid_arc.svg"
+   },
+   "school": "acid"
+  },
+  "ant_spitter_mound": {
+   "kind": "buildings",
+   "name": "Spitter Mound",
+   "file": "buildings/ant_spitter_mound.svg",
+   "states": {
+    "hover": "buildings/hover/ant_spitter_mound.svg",
+    "pressed": "buildings/pressed/ant_spitter_mound.svg",
+    "disabled": "buildings/disabled/ant_spitter_mound.svg",
+    "locked": "buildings/locked/ant_spitter_mound.svg"
+   },
+   "minimap": "minimap/ant_spitter_mound.svg"
+  },
+  "ant_tunnel_entrance": {
+   "kind": "buildings",
+   "name": "Tunnel Entrance",
+   "file": "buildings/ant_tunnel_entrance.svg",
+   "states": {
+    "hover": "buildings/hover/ant_tunnel_entrance.svg",
+    "pressed": "buildings/pressed/ant_tunnel_entrance.svg",
+    "disabled": "buildings/disabled/ant_tunnel_entrance.svg",
+    "locked": "buildings/locked/ant_tunnel_entrance.svg"
+   },
+   "minimap": "minimap/ant_tunnel_entrance.svg"
+  },
+  "ant_upgrade_spire": {
+   "kind": "buildings",
+   "name": "Evolution Spire",
+   "file": "buildings/ant_upgrade_spire.svg",
+   "states": {
+    "hover": "buildings/hover/ant_upgrade_spire.svg",
+    "pressed": "buildings/pressed/ant_upgrade_spire.svg",
+    "disabled": "buildings/disabled/ant_upgrade_spire.svg",
+    "locked": "buildings/locked/ant_upgrade_spire.svg"
+   },
+   "minimap": "minimap/ant_upgrade_spire.svg"
+  },
+  "ant_venom_nest": {
+   "kind": "buildings",
+   "name": "Venom Nest",
+   "file": "buildings/ant_venom_nest.svg",
+   "states": {
+    "hover": "buildings/hover/ant_venom_nest.svg",
+    "pressed": "buildings/pressed/ant_venom_nest.svg",
+    "disabled": "buildings/disabled/ant_venom_nest.svg",
+    "locked": "buildings/locked/ant_venom_nest.svg"
+   },
+   "minimap": "minimap/ant_venom_nest.svg"
+  },
+  "ant_worker": {
+   "kind": "units",
+   "name": "Worker Ant",
+   "file": "units/ant_worker.svg",
+   "states": {
+    "hover": "units/hover/ant_worker.svg",
+    "pressed": "units/pressed/ant_worker.svg",
+    "disabled": "units/disabled/ant_worker.svg",
+    "locked": "units/locked/ant_worker.svg"
+   },
+   "minimap": "minimap/ant_worker.svg"
+  },
+  "armor_down": {
+   "kind": "buffs",
+   "name": "Armor Down",
+   "file": "buffs/armor_down.svg",
+   "states": {},
+   "harmful": true
+  },
+  "armor_up": {
+   "kind": "buffs",
+   "name": "Armor Up",
+   "file": "buffs/armor_up.svg",
+   "states": {},
+   "harmful": false
+  },
+  "attack": {
+   "kind": "orders",
+   "name": "Attack",
+   "file": "orders/attack.svg",
+   "states": {
+    "hover": "orders/hover/attack.svg",
+    "pressed": "orders/pressed/attack.svg",
+    "disabled": "orders/disabled/attack.svg"
+   }
+  },
+  "attack_speed_down": {
+   "kind": "buffs",
+   "name": "Attack Speed Down",
+   "file": "buffs/attack_speed_down.svg",
+   "states": {},
+   "harmful": true
+  },
+  "attack_speed_up": {
+   "kind": "buffs",
+   "name": "Attack Speed Up",
+   "file": "buffs/attack_speed_up.svg",
+   "states": {},
+   "harmful": false
+  },
+  "autocast": {
+   "kind": "ui",
+   "name": "Autocast",
+   "file": "ui/autocast.svg",
+   "states": {
+    "hover": "ui/hover/autocast.svg",
+    "pressed": "ui/pressed/autocast.svg",
+    "disabled": "ui/disabled/autocast.svg"
+   }
+  },
+  "back": {
+   "kind": "orders",
+   "name": "Back",
+   "file": "orders/back.svg",
+   "states": {
+    "hover": "orders/hover/back.svg",
+    "pressed": "orders/pressed/back.svg",
+    "disabled": "orders/disabled/back.svg"
+   }
+  },
+  "bee_stinger_burst": {
+   "kind": "abilities",
+   "name": "Stinger Burst",
+   "file": "abilities/bee_stinger_burst.svg",
+   "states": {
+    "hover": "abilities/hover/bee_stinger_burst.svg",
+    "pressed": "abilities/pressed/bee_stinger_burst.svg",
+    "disabled": "abilities/disabled/bee_stinger_burst.svg",
+    "locked": "abilities/locked/bee_stinger_burst.svg"
+   },
+   "school": "physical"
+  },
+  "build_page": {
+   "kind": "orders",
+   "name": "Build",
+   "file": "orders/build_page.svg",
+   "states": {
+    "hover": "orders/hover/build_page.svg",
+    "pressed": "orders/pressed/build_page.svg",
+    "disabled": "orders/disabled/build_page.svg"
+   }
+  },
+  "burn": {
+   "kind": "buffs",
+   "name": "Burn",
+   "file": "buffs/burn.svg",
+   "states": {},
+   "harmful": true
+  },
+  "burrow": {
+   "kind": "orders",
+   "name": "Burrow",
+   "file": "orders/burrow.svg",
+   "states": {
+    "hover": "orders/hover/burrow.svg",
+    "pressed": "orders/pressed/burrow.svg",
+    "disabled": "orders/disabled/burrow.svg"
+   }
+  },
+  "burrowed": {
+   "kind": "buffs",
+   "name": "Burrowed",
+   "file": "buffs/burrowed.svg",
+   "states": {},
+   "harmful": false
+  },
+  "cancel": {
+   "kind": "orders",
+   "name": "Cancel",
+   "file": "orders/cancel.svg",
+   "states": {
+    "hover": "orders/hover/cancel.svg",
+    "pressed": "orders/pressed/cancel.svg",
+    "disabled": "orders/disabled/cancel.svg"
+   }
+  },
+  "damage_down": {
+   "kind": "buffs",
+   "name": "Damage Down",
+   "file": "buffs/damage_down.svg",
+   "states": {},
+   "harmful": true
+  },
+  "damage_up": {
+   "kind": "buffs",
+   "name": "Damage Up",
+   "file": "buffs/damage_up.svg",
+   "states": {},
+   "harmful": false
+  },
+  "empty": {
+   "kind": "ui",
+   "name": "Empty",
+   "file": "ui/empty.svg",
+   "states": {
+    "hover": "ui/hover/empty.svg",
+    "pressed": "ui/pressed/empty.svg",
+    "disabled": "ui/disabled/empty.svg"
+   }
+  },
+  "food": {
+   "kind": "resources",
+   "name": "Food",
+   "file": "resources/food.svg",
+   "states": {}
+  },
+  "gather": {
+   "kind": "orders",
+   "name": "Gather",
+   "file": "orders/gather.svg",
+   "states": {
+    "hover": "orders/hover/gather.svg",
+    "pressed": "orders/pressed/gather.svg",
+    "disabled": "orders/disabled/gather.svg"
+   }
+  },
+  "grounded": {
+   "kind": "buffs",
+   "name": "Grounded",
+   "file": "buffs/grounded.svg",
+   "states": {},
+   "harmful": true
+  },
+  "haste": {
+   "kind": "buffs",
+   "name": "Haste",
+   "file": "buffs/haste.svg",
+   "states": {},
+   "harmful": false
+  },
+  "hero_matriarch_spider": {
+   "kind": "heroes",
+   "name": "Matriarch Spider",
+   "file": "heroes/hero_matriarch_spider.svg",
+   "states": {
+    "hover": "heroes/hover/hero_matriarch_spider.svg",
+    "pressed": "heroes/pressed/hero_matriarch_spider.svg",
+    "disabled": "heroes/disabled/hero_matriarch_spider.svg",
+    "locked": "heroes/locked/hero_matriarch_spider.svg"
+   },
+   "minimap": "minimap/hero_matriarch_spider.svg"
+  },
+  "hero_matriarch_spider_apex": {
+   "kind": "heroes",
+   "name": "Brood Mother",
+   "file": "heroes/hero_matriarch_spider_apex.svg",
+   "states": {
+    "hover": "heroes/hover/hero_matriarch_spider_apex.svg",
+    "pressed": "heroes/pressed/hero_matriarch_spider_apex.svg",
+    "disabled": "heroes/disabled/hero_matriarch_spider_apex.svg",
+    "locked": "heroes/locked/hero_matriarch_spider_apex.svg"
+   }
+  },
+  "hero_matriarch_spider_hybrid": {
+   "kind": "heroes",
+   "name": "Silk Matriarch",
+   "file": "heroes/hero_matriarch_spider_hybrid.svg",
+   "states": {
+    "hover": "heroes/hover/hero_matriarch_spider_hybrid.svg",
+    "pressed": "heroes/pressed/hero_matriarch_spider_hybrid.svg",
+    "disabled": "heroes/disabled/hero_matriarch_spider_hybrid.svg",
+    "locked": "heroes/locked/hero_matriarch_spider_hybrid.svg"
+   }
+  },
+  "hero_queen_ant": {
+   "kind": "heroes",
+   "name": "Queen Ant",
+   "file": "heroes/hero_queen_ant.svg",
+   "states": {
+    "hover": "heroes/hover/hero_queen_ant.svg",
+    "pressed": "heroes/pressed/hero_queen_ant.svg",
+    "disabled": "heroes/disabled/hero_queen_ant.svg",
+    "locked": "heroes/locked/hero_queen_ant.svg"
+   },
+   "minimap": "minimap/hero_queen_ant.svg"
+  },
+  "hero_queen_ant_apex": {
+   "kind": "heroes",
+   "name": "Empress of the Colony",
+   "file": "heroes/hero_queen_ant_apex.svg",
+   "states": {
+    "hover": "heroes/hover/hero_queen_ant_apex.svg",
+    "pressed": "heroes/pressed/hero_queen_ant_apex.svg",
+    "disabled": "heroes/disabled/hero_queen_ant_apex.svg",
+    "locked": "heroes/locked/hero_queen_ant_apex.svg"
+   }
+  },
+  "hero_queen_ant_hybrid": {
+   "kind": "heroes",
+   "name": "Winged Queen",
+   "file": "heroes/hero_queen_ant_hybrid.svg",
+   "states": {
+    "hover": "heroes/hover/hero_queen_ant_hybrid.svg",
+    "pressed": "heroes/pressed/hero_queen_ant_hybrid.svg",
+    "disabled": "heroes/disabled/hero_queen_ant_hybrid.svg",
+    "locked": "heroes/locked/hero_queen_ant_hybrid.svg"
+   }
+  },
+  "hold": {
+   "kind": "orders",
+   "name": "Hold",
+   "file": "orders/hold.svg",
+   "states": {
+    "hover": "orders/hover/hold.svg",
+    "pressed": "orders/pressed/hold.svg",
+    "disabled": "orders/disabled/hold.svg"
+   }
+  },
+  "learn": {
+   "kind": "ui",
+   "name": "Learn",
+   "file": "ui/learn.svg",
+   "states": {
+    "hover": "ui/hover/learn.svg",
+    "pressed": "ui/pressed/learn.svg",
+    "disabled": "ui/disabled/learn.svg"
+   }
+  },
+  "learn_page": {
+   "kind": "orders",
+   "name": "Learn",
+   "file": "orders/learn_page.svg",
+   "states": {
+    "hover": "orders/hover/learn_page.svg",
+    "pressed": "orders/pressed/learn_page.svg",
+    "disabled": "orders/disabled/learn_page.svg"
+   }
+  },
+  "lock": {
+   "kind": "ui",
+   "name": "Lock",
+   "file": "ui/lock.svg",
+   "states": {
+    "hover": "ui/hover/lock.svg",
+    "pressed": "ui/pressed/lock.svg",
+    "disabled": "ui/disabled/lock.svg"
+   }
+  },
+  "matriarch_ambush_aura": {
+   "kind": "abilities",
+   "name": "Ambush Aura",
+   "file": "abilities/matriarch_ambush_aura.svg",
+   "states": {
+    "hover": "abilities/hover/matriarch_ambush_aura.svg",
+    "pressed": "abilities/pressed/matriarch_ambush_aura.svg",
+    "disabled": "abilities/disabled/matriarch_ambush_aura.svg",
+    "locked": "abilities/locked/matriarch_ambush_aura.svg"
+   },
+   "school": "shadow"
+  },
+  "matriarch_cocoon": {
+   "kind": "abilities",
+   "name": "Cocoon",
+   "file": "abilities/matriarch_cocoon.svg",
+   "states": {
+    "hover": "abilities/hover/matriarch_cocoon.svg",
+    "pressed": "abilities/pressed/matriarch_cocoon.svg",
+    "disabled": "abilities/disabled/matriarch_cocoon.svg",
+    "locked": "abilities/locked/matriarch_cocoon.svg"
+   },
+   "school": "silk"
+  },
+  "matriarch_egg_sac": {
+   "kind": "abilities",
+   "name": "Egg Sac",
+   "file": "abilities/matriarch_egg_sac.svg",
+   "states": {
+    "hover": "abilities/hover/matriarch_egg_sac.svg",
+    "pressed": "abilities/pressed/matriarch_egg_sac.svg",
+    "disabled": "abilities/disabled/matriarch_egg_sac.svg",
+    "locked": "abilities/locked/matriarch_egg_sac.svg"
+   },
+   "school": "earth"
+  },
+  "matriarch_great_web": {
+   "kind": "abilities",
+   "name": "Great Web",
+   "file": "abilities/matriarch_great_web.svg",
+   "states": {
+    "hover": "abilities/hover/matriarch_great_web.svg",
+    "pressed": "abilities/pressed/matriarch_great_web.svg",
+    "disabled": "abilities/disabled/matriarch_great_web.svg",
+    "locked": "abilities/locked/matriarch_great_web.svg"
+   },
+   "school": "silk"
+  },
+  "matriarch_hunting_call": {
+   "kind": "abilities",
+   "name": "Hunting Call",
+   "file": "abilities/matriarch_hunting_call.svg",
+   "states": {
+    "hover": "abilities/hover/matriarch_hunting_call.svg",
+    "pressed": "abilities/pressed/matriarch_hunting_call.svg",
+    "disabled": "abilities/disabled/matriarch_hunting_call.svg",
+    "locked": "abilities/locked/matriarch_hunting_call.svg"
+   },
+   "school": "shadow"
+  },
+  "matriarch_silk_venom": {
+   "kind": "abilities",
+   "name": "Silk Venom",
+   "file": "abilities/matriarch_silk_venom.svg",
+   "states": {
+    "hover": "abilities/hover/matriarch_silk_venom.svg",
+    "pressed": "abilities/pressed/matriarch_silk_venom.svg",
+    "disabled": "abilities/disabled/matriarch_silk_venom.svg",
+    "locked": "abilities/locked/matriarch_silk_venom.svg"
+   },
+   "school": "poison"
+  },
+  "matriarch_trapdoor_sac": {
+   "kind": "abilities",
+   "name": "Trapdoor Sac",
+   "file": "abilities/matriarch_trapdoor_sac.svg",
+   "states": {
+    "hover": "abilities/hover/matriarch_trapdoor_sac.svg",
+    "pressed": "abilities/pressed/matriarch_trapdoor_sac.svg",
+    "disabled": "abilities/disabled/matriarch_trapdoor_sac.svg",
+    "locked": "abilities/locked/matriarch_trapdoor_sac.svg"
+   },
+   "school": "earth"
+  },
+  "matriarch_venom_fang": {
+   "kind": "abilities",
+   "name": "Venom Fang",
+   "file": "abilities/matriarch_venom_fang.svg",
+   "states": {
+    "hover": "abilities/hover/matriarch_venom_fang.svg",
+    "pressed": "abilities/pressed/matriarch_venom_fang.svg",
+    "disabled": "abilities/disabled/matriarch_venom_fang.svg",
+    "locked": "abilities/locked/matriarch_venom_fang.svg"
+   },
+   "school": "poison"
+  },
+  "matriarch_web_skin": {
+   "kind": "abilities",
+   "name": "Web Skin",
+   "file": "abilities/matriarch_web_skin.svg",
+   "states": {
+    "hover": "abilities/hover/matriarch_web_skin.svg",
+    "pressed": "abilities/pressed/matriarch_web_skin.svg",
+    "disabled": "abilities/disabled/matriarch_web_skin.svg",
+    "locked": "abilities/locked/matriarch_web_skin.svg"
+   },
+   "school": "silk"
+  },
+  "matriarch_web_snare": {
+   "kind": "abilities",
+   "name": "Web Snare",
+   "file": "abilities/matriarch_web_snare.svg",
+   "states": {
+    "hover": "abilities/hover/matriarch_web_snare.svg",
+    "pressed": "abilities/pressed/matriarch_web_snare.svg",
+    "disabled": "abilities/disabled/matriarch_web_snare.svg",
+    "locked": "abilities/locked/matriarch_web_snare.svg"
+   },
+   "school": "silk"
+  },
+  "matriarch_widow_sac": {
+   "kind": "abilities",
+   "name": "Widow Sac",
+   "file": "abilities/matriarch_widow_sac.svg",
+   "states": {
+    "hover": "abilities/hover/matriarch_widow_sac.svg",
+    "pressed": "abilities/pressed/matriarch_widow_sac.svg",
+    "disabled": "abilities/disabled/matriarch_widow_sac.svg",
+    "locked": "abilities/locked/matriarch_widow_sac.svg"
+   },
+   "school": "poison"
+  },
+  "minerals": {
+   "kind": "resources",
+   "name": "Minerals",
+   "file": "resources/minerals.svg",
+   "states": {}
+  },
+  "move": {
+   "kind": "orders",
+   "name": "Move",
+   "file": "orders/move.svg",
+   "states": {
+    "hover": "orders/hover/move.svg",
+    "pressed": "orders/pressed/move.svg",
+    "disabled": "orders/disabled/move.svg"
+   }
+  },
+  "mut_ant_soldier_to_major": {
+   "kind": "mutations",
+   "name": "Mutate into Major Ant",
+   "file": "mutations/mut_ant_soldier_to_major.svg",
+   "states": {
+    "hover": "mutations/hover/mut_ant_soldier_to_major.svg",
+    "pressed": "mutations/pressed/mut_ant_soldier_to_major.svg",
+    "disabled": "mutations/disabled/mut_ant_soldier_to_major.svg",
+    "locked": "mutations/locked/mut_ant_soldier_to_major.svg"
+   }
+  },
+  "mut_ant_worker_to_jelly_carrier": {
+   "kind": "mutations",
+   "name": "Mutate into Jelly Carrier",
+   "file": "mutations/mut_ant_worker_to_jelly_carrier.svg",
+   "states": {
+    "hover": "mutations/hover/mut_ant_worker_to_jelly_carrier.svg",
+    "pressed": "mutations/pressed/mut_ant_worker_to_jelly_carrier.svg",
+    "disabled": "mutations/disabled/mut_ant_worker_to_jelly_carrier.svg",
+    "locked": "mutations/locked/mut_ant_worker_to_jelly_carrier.svg"
+   }
+  },
+  "mut_ant_worker_to_nurse": {
+   "kind": "mutations",
+   "name": "Mutate into Nurse Ant",
+   "file": "mutations/mut_ant_worker_to_nurse.svg",
+   "states": {
+    "hover": "mutations/hover/mut_ant_worker_to_nurse.svg",
+    "pressed": "mutations/pressed/mut_ant_worker_to_nurse.svg",
+    "disabled": "mutations/disabled/mut_ant_worker_to_nurse.svg",
+    "locked": "mutations/locked/mut_ant_worker_to_nurse.svg"
+   }
+  },
+  "mut_ant_worker_to_rhino_beetle": {
+   "kind": "mutations",
+   "name": "Mutate into Rhino Beetle",
+   "file": "mutations/mut_ant_worker_to_rhino_beetle.svg",
+   "states": {
+    "hover": "mutations/hover/mut_ant_worker_to_rhino_beetle.svg",
+    "pressed": "mutations/pressed/mut_ant_worker_to_rhino_beetle.svg",
+    "disabled": "mutations/disabled/mut_ant_worker_to_rhino_beetle.svg",
+    "locked": "mutations/locked/mut_ant_worker_to_rhino_beetle.svg"
+   }
+  },
+  "mut_ant_worker_to_soldier": {
+   "kind": "mutations",
+   "name": "Mutate into Soldier Ant",
+   "file": "mutations/mut_ant_worker_to_soldier.svg",
+   "states": {
+    "hover": "mutations/hover/mut_ant_worker_to_soldier.svg",
+    "pressed": "mutations/pressed/mut_ant_worker_to_soldier.svg",
+    "disabled": "mutations/disabled/mut_ant_worker_to_soldier.svg",
+    "locked": "mutations/locked/mut_ant_worker_to_soldier.svg"
+   }
+  },
+  "mut_ant_worker_to_spitter": {
+   "kind": "mutations",
+   "name": "Mutate into Spitter",
+   "file": "mutations/mut_ant_worker_to_spitter.svg",
+   "states": {
+    "hover": "mutations/hover/mut_ant_worker_to_spitter.svg",
+    "pressed": "mutations/pressed/mut_ant_worker_to_spitter.svg",
+    "disabled": "mutations/disabled/mut_ant_worker_to_spitter.svg",
+    "locked": "mutations/locked/mut_ant_worker_to_spitter.svg"
+   }
+  },
+  "mut_red_worker_to_fire_spitter": {
+   "kind": "mutations",
+   "name": "Mutate into Fire Spitter",
+   "file": "mutations/mut_red_worker_to_fire_spitter.svg",
+   "states": {
+    "hover": "mutations/hover/mut_red_worker_to_fire_spitter.svg",
+    "pressed": "mutations/pressed/mut_red_worker_to_fire_spitter.svg",
+    "disabled": "mutations/disabled/mut_red_worker_to_fire_spitter.svg",
+    "locked": "mutations/locked/mut_red_worker_to_fire_spitter.svg"
+   }
+  },
+  "mut_spider_spiderling_to_cocoon_tender": {
+   "kind": "mutations",
+   "name": "Mutate into Cocoon Tender",
+   "file": "mutations/mut_spider_spiderling_to_cocoon_tender.svg",
+   "states": {
+    "hover": "mutations/hover/mut_spider_spiderling_to_cocoon_tender.svg",
+    "pressed": "mutations/pressed/mut_spider_spiderling_to_cocoon_tender.svg",
+    "disabled": "mutations/disabled/mut_spider_spiderling_to_cocoon_tender.svg",
+    "locked": "mutations/locked/mut_spider_spiderling_to_cocoon_tender.svg"
+   }
+  },
+  "mut_spider_spiderling_to_giant_tarantula": {
+   "kind": "mutations",
+   "name": "Mutate into Giant Tarantula",
+   "file": "mutations/mut_spider_spiderling_to_giant_tarantula.svg",
+   "states": {
+    "hover": "mutations/hover/mut_spider_spiderling_to_giant_tarantula.svg",
+    "pressed": "mutations/pressed/mut_spider_spiderling_to_giant_tarantula.svg",
+    "disabled": "mutations/disabled/mut_spider_spiderling_to_giant_tarantula.svg",
+    "locked": "mutations/locked/mut_spider_spiderling_to_giant_tarantula.svg"
+   }
+  },
+  "mut_spider_spiderling_to_silk_healer": {
+   "kind": "mutations",
+   "name": "Mutate into Silk Healer",
+   "file": "mutations/mut_spider_spiderling_to_silk_healer.svg",
+   "states": {
+    "hover": "mutations/hover/mut_spider_spiderling_to_silk_healer.svg",
+    "pressed": "mutations/pressed/mut_spider_spiderling_to_silk_healer.svg",
+    "disabled": "mutations/disabled/mut_spider_spiderling_to_silk_healer.svg",
+    "locked": "mutations/locked/mut_spider_spiderling_to_silk_healer.svg"
+   }
+  },
+  "mut_spider_spiderling_to_trapdoor": {
+   "kind": "mutations",
+   "name": "Mutate into Trapdoor Spider",
+   "file": "mutations/mut_spider_spiderling_to_trapdoor.svg",
+   "states": {
+    "hover": "mutations/hover/mut_spider_spiderling_to_trapdoor.svg",
+    "pressed": "mutations/pressed/mut_spider_spiderling_to_trapdoor.svg",
+    "disabled": "mutations/disabled/mut_spider_spiderling_to_trapdoor.svg",
+    "locked": "mutations/locked/mut_spider_spiderling_to_trapdoor.svg"
+   }
+  },
+  "mut_spider_spiderling_to_weaver": {
+   "kind": "mutations",
+   "name": "Mutate into Silk Weaver",
+   "file": "mutations/mut_spider_spiderling_to_weaver.svg",
+   "states": {
+    "hover": "mutations/hover/mut_spider_spiderling_to_weaver.svg",
+    "pressed": "mutations/pressed/mut_spider_spiderling_to_weaver.svg",
+    "disabled": "mutations/disabled/mut_spider_spiderling_to_weaver.svg",
+    "locked": "mutations/locked/mut_spider_spiderling_to_weaver.svg"
+   }
+  },
+  "mut_spider_spiderling_to_widow": {
+   "kind": "mutations",
+   "name": "Mutate into Widow",
+   "file": "mutations/mut_spider_spiderling_to_widow.svg",
+   "states": {
+    "hover": "mutations/hover/mut_spider_spiderling_to_widow.svg",
+    "pressed": "mutations/pressed/mut_spider_spiderling_to_widow.svg",
+    "disabled": "mutations/disabled/mut_spider_spiderling_to_widow.svg",
+    "locked": "mutations/locked/mut_spider_spiderling_to_widow.svg"
+   }
+  },
+  "mut_yellow_worker_to_jelly_carrier": {
+   "kind": "mutations",
+   "name": "Mutate into Jelly Carrier",
+   "file": "mutations/mut_yellow_worker_to_jelly_carrier.svg",
+   "states": {
+    "hover": "mutations/hover/mut_yellow_worker_to_jelly_carrier.svg",
+    "pressed": "mutations/pressed/mut_yellow_worker_to_jelly_carrier.svg",
+    "disabled": "mutations/disabled/mut_yellow_worker_to_jelly_carrier.svg",
+    "locked": "mutations/locked/mut_yellow_worker_to_jelly_carrier.svg"
+   }
+  },
+  "mut_yellow_worker_to_runner": {
+   "kind": "mutations",
+   "name": "Mutate into Runner Ant",
+   "file": "mutations/mut_yellow_worker_to_runner.svg",
+   "states": {
+    "hover": "mutations/hover/mut_yellow_worker_to_runner.svg",
+    "pressed": "mutations/pressed/mut_yellow_worker_to_runner.svg",
+    "disabled": "mutations/disabled/mut_yellow_worker_to_runner.svg",
+    "locked": "mutations/locked/mut_yellow_worker_to_runner.svg"
+   }
+  },
+  "mutate_page": {
+   "kind": "orders",
+   "name": "Mutate",
+   "file": "orders/mutate_page.svg",
+   "states": {
+    "hover": "orders/hover/mutate_page.svg",
+    "pressed": "orders/pressed/mutate_page.svg",
+    "disabled": "orders/disabled/mutate_page.svg"
+   }
+  },
+  "neutral_burrow_entrance": {
+   "kind": "buildings",
+   "name": "Burrow Entrance",
+   "file": "buildings/neutral_burrow_entrance.svg",
+   "states": {
+    "hover": "buildings/hover/neutral_burrow_entrance.svg",
+    "pressed": "buildings/pressed/neutral_burrow_entrance.svg",
+    "disabled": "buildings/disabled/neutral_burrow_entrance.svg",
+    "locked": "buildings/locked/neutral_burrow_entrance.svg"
+   },
+   "minimap": "minimap/neutral_burrow_entrance.svg"
+  },
+  "patrol": {
+   "kind": "orders",
+   "name": "Patrol",
+   "file": "orders/patrol.svg",
+   "states": {
+    "hover": "orders/hover/patrol.svg",
+    "pressed": "orders/pressed/patrol.svg",
+    "disabled": "orders/disabled/patrol.svg"
+   }
+  },
+  "poison": {
+   "kind": "buffs",
+   "name": "Poison",
+   "file": "buffs/poison.svg",
+   "states": {},
+   "harmful": true
+  },
+  "queen_colony_aura": {
+   "kind": "abilities",
+   "name": "Brood Aura",
+   "file": "abilities/queen_colony_aura.svg",
+   "states": {
+    "hover": "abilities/hover/queen_colony_aura.svg",
+    "pressed": "abilities/pressed/queen_colony_aura.svg",
+    "disabled": "abilities/disabled/queen_colony_aura.svg",
+    "locked": "abilities/locked/queen_colony_aura.svg"
+   },
+   "school": "heal"
+  },
+  "queen_elite_egg": {
+   "kind": "abilities",
+   "name": "Elite Egg",
+   "file": "abilities/queen_elite_egg.svg",
+   "states": {
+    "hover": "abilities/hover/queen_elite_egg.svg",
+    "pressed": "abilities/pressed/queen_elite_egg.svg",
+    "disabled": "abilities/disabled/queen_elite_egg.svg",
+    "locked": "abilities/locked/queen_elite_egg.svg"
+   },
+   "school": "earth"
+  },
+  "queen_empress_roar": {
+   "kind": "abilities",
+   "name": "Empress Roar",
+   "file": "abilities/queen_empress_roar.svg",
+   "states": {
+    "hover": "abilities/hover/queen_empress_roar.svg",
+    "pressed": "abilities/pressed/queen_empress_roar.svg",
+    "disabled": "abilities/disabled/queen_empress_roar.svg",
+    "locked": "abilities/locked/queen_empress_roar.svg"
+   },
+   "school": "physical"
+  },
+  "queen_formic_spray": {
+   "kind": "abilities",
+   "name": "Formic Spray",
+   "file": "abilities/queen_formic_spray.svg",
+   "states": {
+    "hover": "abilities/hover/queen_formic_spray.svg",
+    "pressed": "abilities/pressed/queen_formic_spray.svg",
+    "disabled": "abilities/disabled/queen_formic_spray.svg",
+    "locked": "abilities/locked/queen_formic_spray.svg"
+   },
+   "school": "acid"
+  },
+  "queen_lay_eggs": {
+   "kind": "abilities",
+   "name": "Lay Eggs",
+   "file": "abilities/queen_lay_eggs.svg",
+   "states": {
+    "hover": "abilities/hover/queen_lay_eggs.svg",
+    "pressed": "abilities/pressed/queen_lay_eggs.svg",
+    "disabled": "abilities/disabled/queen_lay_eggs.svg",
+    "locked": "abilities/locked/queen_lay_eggs.svg"
+   },
+   "school": "earth"
+  },
+  "queen_pheromone_trail": {
+   "kind": "abilities",
+   "name": "Pheromone Trail",
+   "file": "abilities/queen_pheromone_trail.svg",
+   "states": {
+    "hover": "abilities/hover/queen_pheromone_trail.svg",
+    "pressed": "abilities/pressed/queen_pheromone_trail.svg",
+    "disabled": "abilities/disabled/queen_pheromone_trail.svg",
+    "locked": "abilities/locked/queen_pheromone_trail.svg"
+   },
+   "school": "heal"
+  },
+  "queen_regal_carapace": {
+   "kind": "abilities",
+   "name": "Regal Carapace",
+   "file": "abilities/queen_regal_carapace.svg",
+   "states": {
+    "hover": "abilities/hover/queen_regal_carapace.svg",
+    "pressed": "abilities/pressed/queen_regal_carapace.svg",
+    "disabled": "abilities/disabled/queen_regal_carapace.svg",
+    "locked": "abilities/locked/queen_regal_carapace.svg"
+   },
+   "school": "physical"
+  },
+  "queen_royal_jelly": {
+   "kind": "abilities",
+   "name": "Royal Jelly",
+   "file": "abilities/queen_royal_jelly.svg",
+   "states": {
+    "hover": "abilities/hover/queen_royal_jelly.svg",
+    "pressed": "abilities/pressed/queen_royal_jelly.svg",
+    "disabled": "abilities/disabled/queen_royal_jelly.svg",
+    "locked": "abilities/locked/queen_royal_jelly.svg"
+   },
+   "school": "heal"
+  },
+  "queen_soldier_egg": {
+   "kind": "abilities",
+   "name": "Soldier Egg",
+   "file": "abilities/queen_soldier_egg.svg",
+   "states": {
+    "hover": "abilities/hover/queen_soldier_egg.svg",
+    "pressed": "abilities/pressed/queen_soldier_egg.svg",
+    "disabled": "abilities/disabled/queen_soldier_egg.svg",
+    "locked": "abilities/locked/queen_soldier_egg.svg"
+   },
+   "school": "earth"
+  },
+  "queen_spitter_egg": {
+   "kind": "abilities",
+   "name": "Spitter Egg",
+   "file": "abilities/queen_spitter_egg.svg",
+   "states": {
+    "hover": "abilities/hover/queen_spitter_egg.svg",
+    "pressed": "abilities/pressed/queen_spitter_egg.svg",
+    "disabled": "abilities/disabled/queen_spitter_egg.svg",
+    "locked": "abilities/locked/queen_spitter_egg.svg"
+   },
+   "school": "acid"
+  },
+  "queen_swarm_call": {
+   "kind": "abilities",
+   "name": "Swarm Call",
+   "file": "abilities/queen_swarm_call.svg",
+   "states": {
+    "hover": "abilities/hover/queen_swarm_call.svg",
+    "pressed": "abilities/pressed/queen_swarm_call.svg",
+    "disabled": "abilities/disabled/queen_swarm_call.svg",
+    "locked": "abilities/locked/queen_swarm_call.svg"
+   },
+   "school": "shadow"
+  },
+  "queen_wing_buffet": {
+   "kind": "abilities",
+   "name": "Wing Buffet",
+   "file": "abilities/queen_wing_buffet.svg",
+   "states": {
+    "hover": "abilities/hover/queen_wing_buffet.svg",
+    "pressed": "abilities/pressed/queen_wing_buffet.svg",
+    "disabled": "abilities/disabled/queen_wing_buffet.svg",
+    "locked": "abilities/locked/queen_wing_buffet.svg"
+   },
+   "school": "physical"
+  },
+  "rally": {
+   "kind": "orders",
+   "name": "Rally",
+   "file": "orders/rally.svg",
+   "states": {
+    "hover": "orders/hover/rally.svg",
+    "pressed": "orders/pressed/rally.svg",
+    "disabled": "orders/disabled/rally.svg"
+   }
+  },
+  "red_burning_venom": {
+   "kind": "abilities",
+   "name": "Burning Venom",
+   "file": "abilities/red_burning_venom.svg",
+   "states": {
+    "hover": "abilities/hover/red_burning_venom.svg",
+    "pressed": "abilities/pressed/red_burning_venom.svg",
+    "disabled": "abilities/disabled/red_burning_venom.svg",
+    "locked": "abilities/locked/red_burning_venom.svg"
+   },
+   "school": "fire"
+  },
+  "red_ember_nest": {
+   "kind": "buildings",
+   "name": "Ember Nest",
+   "file": "buildings/red_ember_nest.svg",
+   "states": {
+    "hover": "buildings/hover/red_ember_nest.svg",
+    "pressed": "buildings/pressed/red_ember_nest.svg",
+    "disabled": "buildings/disabled/red_ember_nest.svg",
+    "locked": "buildings/locked/red_ember_nest.svg"
+   },
+   "minimap": "minimap/red_ember_nest.svg"
+  },
+  "red_fire_spitter": {
+   "kind": "units",
+   "name": "Fire Spitter",
+   "file": "units/red_fire_spitter.svg",
+   "states": {
+    "hover": "units/hover/red_fire_spitter.svg",
+    "pressed": "units/pressed/red_fire_spitter.svg",
+    "disabled": "units/disabled/red_fire_spitter.svg",
+    "locked": "units/locked/red_fire_spitter.svg"
+   },
+   "minimap": "minimap/red_fire_spitter.svg"
+  },
+  "regen_down": {
+   "kind": "buffs",
+   "name": "Regen Down",
+   "file": "buffs/regen_down.svg",
+   "states": {},
+   "harmful": true
+  },
+  "regen_up": {
+   "kind": "buffs",
+   "name": "Regen Up",
+   "file": "buffs/regen_up.svg",
+   "states": {},
+   "harmful": false
+  },
+  "reveal": {
+   "kind": "buffs",
+   "name": "Reveal",
+   "file": "buffs/reveal.svg",
+   "states": {},
+   "harmful": true
+  },
+  "root": {
+   "kind": "buffs",
+   "name": "Root",
+   "file": "buffs/root.svg",
+   "states": {},
+   "harmful": true
+  },
+  "skill_point": {
+   "kind": "ui",
+   "name": "Skill Point",
+   "file": "ui/skill_point.svg",
+   "states": {
+    "hover": "ui/hover/skill_point.svg",
+    "pressed": "ui/pressed/skill_point.svg",
+    "disabled": "ui/disabled/skill_point.svg"
+   }
+  },
+  "slow": {
+   "kind": "buffs",
+   "name": "Slow",
+   "file": "buffs/slow.svg",
+   "states": {},
+   "harmful": true
+  },
+  "spellbook_page": {
+   "kind": "orders",
+   "name": "Spellbook",
+   "file": "orders/spellbook_page.svg",
+   "states": {
+    "hover": "orders/hover/spellbook_page.svg",
+    "pressed": "orders/pressed/spellbook_page.svg",
+    "disabled": "orders/disabled/spellbook_page.svg"
+   }
+  },
+  "spider_ambush_burrow": {
+   "kind": "buildings",
+   "name": "Ambush Burrow",
+   "file": "buildings/spider_ambush_burrow.svg",
+   "states": {
+    "hover": "buildings/hover/spider_ambush_burrow.svg",
+    "pressed": "buildings/pressed/spider_ambush_burrow.svg",
+    "disabled": "buildings/disabled/spider_ambush_burrow.svg",
+    "locked": "buildings/locked/spider_ambush_burrow.svg"
+   },
+   "minimap": "minimap/spider_ambush_burrow.svg"
+  },
+  "spider_brood_throne": {
+   "kind": "buildings",
+   "name": "Brood Throne",
+   "file": "buildings/spider_brood_throne.svg",
+   "states": {
+    "hover": "buildings/hover/spider_brood_throne.svg",
+    "pressed": "buildings/pressed/spider_brood_throne.svg",
+    "disabled": "buildings/disabled/spider_brood_throne.svg",
+    "locked": "buildings/locked/spider_brood_throne.svg"
+   },
+   "minimap": "minimap/spider_brood_throne.svg"
+  },
+  "spider_burrow": {
+   "kind": "abilities",
+   "name": "Burrow",
+   "file": "abilities/spider_burrow.svg",
+   "states": {
+    "hover": "abilities/hover/spider_burrow.svg",
+    "pressed": "abilities/pressed/spider_burrow.svg",
+    "disabled": "abilities/disabled/spider_burrow.svg",
+    "locked": "abilities/locked/spider_burrow.svg"
+   },
+   "school": "earth"
+  },
+  "spider_cocoon_tender": {
+   "kind": "units",
+   "name": "Cocoon Tender",
+   "file": "units/spider_cocoon_tender.svg",
+   "states": {
+    "hover": "units/hover/spider_cocoon_tender.svg",
+    "pressed": "units/pressed/spider_cocoon_tender.svg",
+    "disabled": "units/disabled/spider_cocoon_tender.svg",
+    "locked": "units/locked/spider_cocoon_tender.svg"
+   },
+   "minimap": "minimap/spider_cocoon_tender.svg"
+  },
+  "spider_feeder": {
+   "kind": "buildings",
+   "name": "Feeder",
+   "file": "buildings/spider_feeder.svg",
+   "states": {
+    "hover": "buildings/hover/spider_feeder.svg",
+    "pressed": "buildings/pressed/spider_feeder.svg",
+    "disabled": "buildings/disabled/spider_feeder.svg",
+    "locked": "buildings/locked/spider_feeder.svg"
+   },
+   "minimap": "minimap/spider_feeder.svg"
+  },
+  "spider_giant_tarantula": {
+   "kind": "units",
+   "name": "Giant Tarantula",
+   "file": "units/spider_giant_tarantula.svg",
+   "states": {
+    "hover": "units/hover/spider_giant_tarantula.svg",
+    "pressed": "units/pressed/spider_giant_tarantula.svg",
+    "disabled": "units/disabled/spider_giant_tarantula.svg",
+    "locked": "units/locked/spider_giant_tarantula.svg"
+   },
+   "minimap": "minimap/spider_giant_tarantula.svg"
+  },
+  "spider_hatchling": {
+   "kind": "units",
+   "name": "Hatchling",
+   "file": "units/spider_hatchling.svg",
+   "states": {
+    "hover": "units/hover/spider_hatchling.svg",
+    "pressed": "units/pressed/spider_hatchling.svg",
+    "disabled": "units/disabled/spider_hatchling.svg",
+    "locked": "units/locked/spider_hatchling.svg"
+   },
+   "minimap": "minimap/spider_hatchling.svg"
+  },
+  "spider_house": {
+   "kind": "buildings",
+   "name": "Cocoon Larder",
+   "file": "buildings/spider_house.svg",
+   "states": {
+    "hover": "buildings/hover/spider_house.svg",
+    "pressed": "buildings/pressed/spider_house.svg",
+    "disabled": "buildings/disabled/spider_house.svg",
+    "locked": "buildings/locked/spider_house.svg"
+   },
+   "minimap": "minimap/spider_house.svg"
+  },
+  "spider_nest": {
+   "kind": "buildings",
+   "name": "Nest",
+   "file": "buildings/spider_nest.svg",
+   "states": {
+    "hover": "buildings/hover/spider_nest.svg",
+    "pressed": "buildings/pressed/spider_nest.svg",
+    "disabled": "buildings/disabled/spider_nest.svg",
+    "locked": "buildings/locked/spider_nest.svg"
+   },
+   "minimap": "minimap/spider_nest.svg"
+  },
+  "spider_neurotoxin": {
+   "kind": "abilities",
+   "name": "Neurotoxin",
+   "file": "abilities/spider_neurotoxin.svg",
+   "states": {
+    "hover": "abilities/hover/spider_neurotoxin.svg",
+    "pressed": "abilities/pressed/spider_neurotoxin.svg",
+    "disabled": "abilities/disabled/spider_neurotoxin.svg",
+    "locked": "abilities/locked/spider_neurotoxin.svg"
+   },
+   "school": "poison"
+  },
+  "spider_regen_cocoon": {
+   "kind": "abilities",
+   "name": "Regen Cocoon",
+   "file": "abilities/spider_regen_cocoon.svg",
+   "states": {
+    "hover": "abilities/hover/spider_regen_cocoon.svg",
+    "pressed": "abilities/pressed/spider_regen_cocoon.svg",
+    "disabled": "abilities/disabled/spider_regen_cocoon.svg",
+    "locked": "abilities/locked/spider_regen_cocoon.svg"
+   },
+   "school": "heal"
+  },
+  "spider_shrine": {
+   "kind": "buildings",
+   "name": "Matriarch Shrine",
+   "file": "buildings/spider_shrine.svg",
+   "states": {
+    "hover": "buildings/hover/spider_shrine.svg",
+    "pressed": "buildings/pressed/spider_shrine.svg",
+    "disabled": "buildings/disabled/spider_shrine.svg",
+    "locked": "buildings/locked/spider_shrine.svg"
+   },
+   "minimap": "minimap/spider_shrine.svg"
+  },
+  "spider_silk_healer": {
+   "kind": "units",
+   "name": "Silk Healer",
+   "file": "units/spider_silk_healer.svg",
+   "states": {
+    "hover": "units/hover/spider_silk_healer.svg",
+    "pressed": "units/pressed/spider_silk_healer.svg",
+    "disabled": "units/disabled/spider_silk_healer.svg",
+    "locked": "units/locked/spider_silk_healer.svg"
+   },
+   "minimap": "minimap/spider_silk_healer.svg"
+  },
+  "spider_silk_loom": {
+   "kind": "buildings",
+   "name": "Silk Loom",
+   "file": "buildings/spider_silk_loom.svg",
+   "states": {
+    "hover": "buildings/hover/spider_silk_loom.svg",
+    "pressed": "buildings/pressed/spider_silk_loom.svg",
+    "disabled": "buildings/disabled/spider_silk_loom.svg",
+    "locked": "buildings/locked/spider_silk_loom.svg"
+   },
+   "minimap": "minimap/spider_silk_loom.svg"
+  },
+  "spider_silk_patch": {
+   "kind": "abilities",
+   "name": "Silk Patch",
+   "file": "abilities/spider_silk_patch.svg",
+   "states": {
+    "hover": "abilities/hover/spider_silk_patch.svg",
+    "pressed": "abilities/pressed/spider_silk_patch.svg",
+    "disabled": "abilities/disabled/spider_silk_patch.svg",
+    "locked": "abilities/locked/spider_silk_patch.svg"
+   },
+   "school": "silk"
+  },
+  "spider_silk_tunnel": {
+   "kind": "buildings",
+   "name": "Silk Tunnel",
+   "file": "buildings/spider_silk_tunnel.svg",
+   "states": {
+    "hover": "buildings/hover/spider_silk_tunnel.svg",
+    "pressed": "buildings/pressed/spider_silk_tunnel.svg",
+    "disabled": "buildings/disabled/spider_silk_tunnel.svg",
+    "locked": "buildings/locked/spider_silk_tunnel.svg"
+   },
+   "minimap": "minimap/spider_silk_tunnel.svg"
+  },
+  "spider_silk_wrap": {
+   "kind": "abilities",
+   "name": "Silk Wrap",
+   "file": "abilities/spider_silk_wrap.svg",
+   "states": {
+    "hover": "abilities/hover/spider_silk_wrap.svg",
+    "pressed": "abilities/pressed/spider_silk_wrap.svg",
+    "disabled": "abilities/disabled/spider_silk_wrap.svg",
+    "locked": "abilities/locked/spider_silk_wrap.svg"
+   },
+   "school": "heal"
+  },
+  "spider_spiderling": {
+   "kind": "units",
+   "name": "Spiderling",
+   "file": "units/spider_spiderling.svg",
+   "states": {
+    "hover": "units/hover/spider_spiderling.svg",
+    "pressed": "units/pressed/spider_spiderling.svg",
+    "disabled": "units/disabled/spider_spiderling.svg",
+    "locked": "units/locked/spider_spiderling.svg"
+   },
+   "minimap": "minimap/spider_spiderling.svg"
+  },
+  "spider_tarantula_stomp": {
+   "kind": "abilities",
+   "name": "Tarantula Stomp",
+   "file": "abilities/spider_tarantula_stomp.svg",
+   "states": {
+    "hover": "abilities/hover/spider_tarantula_stomp.svg",
+    "pressed": "abilities/pressed/spider_tarantula_stomp.svg",
+    "disabled": "abilities/disabled/spider_tarantula_stomp.svg",
+    "locked": "abilities/locked/spider_tarantula_stomp.svg"
+   },
+   "school": "earth"
+  },
+  "spider_trapdoor": {
+   "kind": "units",
+   "name": "Trapdoor Spider",
+   "file": "units/spider_trapdoor.svg",
+   "states": {
+    "hover": "units/hover/spider_trapdoor.svg",
+    "pressed": "units/pressed/spider_trapdoor.svg",
+    "disabled": "units/disabled/spider_trapdoor.svg",
+    "locked": "units/locked/spider_trapdoor.svg"
+   },
+   "minimap": "minimap/spider_trapdoor.svg"
+  },
+  "spider_upgrade_spire": {
+   "kind": "buildings",
+   "name": "Evolution Spire",
+   "file": "buildings/spider_upgrade_spire.svg",
+   "states": {
+    "hover": "buildings/hover/spider_upgrade_spire.svg",
+    "pressed": "buildings/pressed/spider_upgrade_spire.svg",
+    "disabled": "buildings/disabled/spider_upgrade_spire.svg",
+    "locked": "buildings/locked/spider_upgrade_spire.svg"
+   },
+   "minimap": "minimap/spider_upgrade_spire.svg"
+  },
+  "spider_venom_den": {
+   "kind": "buildings",
+   "name": "Venom Den",
+   "file": "buildings/spider_venom_den.svg",
+   "states": {
+    "hover": "buildings/hover/spider_venom_den.svg",
+    "pressed": "buildings/pressed/spider_venom_den.svg",
+    "disabled": "buildings/disabled/spider_venom_den.svg",
+    "locked": "buildings/locked/spider_venom_den.svg"
+   },
+   "minimap": "minimap/spider_venom_den.svg"
+  },
+  "spider_weaver": {
+   "kind": "units",
+   "name": "Silk Weaver",
+   "file": "units/spider_weaver.svg",
+   "states": {
+    "hover": "units/hover/spider_weaver.svg",
+    "pressed": "units/pressed/spider_weaver.svg",
+    "disabled": "units/disabled/spider_weaver.svg",
+    "locked": "units/locked/spider_weaver.svg"
+   },
+   "minimap": "minimap/spider_weaver.svg"
+  },
+  "spider_web_shot": {
+   "kind": "abilities",
+   "name": "Web Shot",
+   "file": "abilities/spider_web_shot.svg",
+   "states": {
+    "hover": "abilities/hover/spider_web_shot.svg",
+    "pressed": "abilities/pressed/spider_web_shot.svg",
+    "disabled": "abilities/disabled/spider_web_shot.svg",
+    "locked": "abilities/locked/spider_web_shot.svg"
+   },
+   "school": "silk"
+  },
+  "spider_web_trap": {
+   "kind": "buildings",
+   "name": "Web Trap",
+   "file": "buildings/spider_web_trap.svg",
+   "states": {
+    "hover": "buildings/hover/spider_web_trap.svg",
+    "pressed": "buildings/pressed/spider_web_trap.svg",
+    "disabled": "buildings/disabled/spider_web_trap.svg",
+    "locked": "buildings/locked/spider_web_trap.svg"
+   },
+   "minimap": "minimap/spider_web_trap.svg"
+  },
+  "spider_widow": {
+   "kind": "units",
+   "name": "Widow",
+   "file": "units/spider_widow.svg",
+   "states": {
+    "hover": "units/hover/spider_widow.svg",
+    "pressed": "units/pressed/spider_widow.svg",
+    "disabled": "units/disabled/spider_widow.svg",
+    "locked": "units/locked/spider_widow.svg"
+   },
+   "minimap": "minimap/spider_widow.svg"
+  },
+  "stealth": {
+   "kind": "buffs",
+   "name": "Stealth",
+   "file": "buffs/stealth.svg",
+   "states": {},
+   "harmful": false
+  },
+  "stop": {
+   "kind": "orders",
+   "name": "Stop",
+   "file": "orders/stop.svg",
+   "states": {
+    "hover": "orders/hover/stop.svg",
+    "pressed": "orders/pressed/stop.svg",
+    "disabled": "orders/disabled/stop.svg"
+   }
+  },
+  "stun": {
+   "kind": "buffs",
+   "name": "Stun",
+   "file": "buffs/stun.svg",
+   "states": {},
+   "harmful": true
+  },
+  "supply": {
+   "kind": "resources",
+   "name": "Supply",
+   "file": "resources/supply.svg",
+   "states": {}
+  },
+  "time": {
+   "kind": "resources",
+   "name": "Time",
+   "file": "resources/time.svg",
+   "states": {}
+  },
+  "unburrow": {
+   "kind": "orders",
+   "name": "Unburrow",
+   "file": "orders/unburrow.svg",
+   "states": {
+    "hover": "orders/hover/unburrow.svg",
+    "pressed": "orders/pressed/unburrow.svg",
+    "disabled": "orders/disabled/unburrow.svg"
+   }
+  },
+  "unknown": {
+   "kind": "ui",
+   "name": "Unknown",
+   "file": "ui/unknown.svg",
+   "states": {
+    "hover": "ui/hover/unknown.svg",
+    "pressed": "ui/pressed/unknown.svg",
+    "disabled": "ui/disabled/unknown.svg"
+   }
+  },
+  "yellow_runner": {
+   "kind": "units",
+   "name": "Runner Ant",
+   "file": "units/yellow_runner.svg",
+   "states": {
+    "hover": "units/hover/yellow_runner.svg",
+    "pressed": "units/pressed/yellow_runner.svg",
+    "disabled": "units/disabled/yellow_runner.svg",
+    "locked": "units/locked/yellow_runner.svg"
+   },
+   "minimap": "minimap/yellow_runner.svg"
+  },
+  "yellow_tunnel_mouth": {
+   "kind": "buildings",
+   "name": "Tunnel Mouth",
+   "file": "buildings/yellow_tunnel_mouth.svg",
+   "states": {
+    "hover": "buildings/hover/yellow_tunnel_mouth.svg",
+    "pressed": "buildings/pressed/yellow_tunnel_mouth.svg",
+    "disabled": "buildings/disabled/yellow_tunnel_mouth.svg",
+    "locked": "buildings/locked/yellow_tunnel_mouth.svg"
+   },
+   "minimap": "minimap/yellow_tunnel_mouth.svg"
+  },
+  "yellow_tunnel_network": {
+   "kind": "buildings",
+   "name": "Tunnel Network",
+   "file": "buildings/yellow_tunnel_network.svg",
+   "states": {
+    "hover": "buildings/hover/yellow_tunnel_network.svg",
+    "pressed": "buildings/pressed/yellow_tunnel_network.svg",
+    "disabled": "buildings/disabled/yellow_tunnel_network.svg",
+    "locked": "buildings/locked/yellow_tunnel_network.svg"
+   },
+   "minimap": "minimap/yellow_tunnel_network.svg"
+  }
+ }
+}

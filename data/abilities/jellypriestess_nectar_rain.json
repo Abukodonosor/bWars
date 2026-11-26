@@ -1,0 +1,27 @@
+{
+  "id": "jellypriestess_nectar_rain",
+  "name": "Nectar Rain",
+  "description": "Ultimate. Showers nectar over an area: allies inside heal every second.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "point",
+  "range": 7.0,
+  "radius": 5.0,
+  "cast_time": 0.4,
+  "cooldown": 110,
+  "cooldown_per_level": -15,
+  "mana": 175,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "heal_zone",
+      "hps": 40,
+      "hps_per_level": 20,
+      "duration": 6,
+      "affects": "ally",
+      "description": "Nectar Rain: heals {hps} HP per second while inside for {duration}s.",
+      "tooltip": "Leave the zone and the healing stops. Splash punishes units crowded inside."
+    }
+  ],
+  "tooltip": "Ultimate. Area of radius {radius} up to {range} away: heals {effects.0.hps} HP per second while inside for {effects.0.duration}s. Cooldown {cooldown}s, {mana} mana. Wins the long fight."
+}

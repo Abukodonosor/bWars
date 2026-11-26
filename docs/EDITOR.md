@@ -42,7 +42,7 @@ WASD, wheel zoom, plus middle-drag pan), minimap, inspector and history on the r
   `tools/validate_maps.py`. The status bar shows the result for the open map.
 - **History**: every action is one undo step (a whole brush stroke, a whole drag). Click a step to jump to it.
 - **Play from here** (F5): saves a test copy to the user folder, then starts a 1v1 in a new process. You are
-  player 1, the skirmish AI is player 2, and the camera starts where the editor camera is. The ⋯ button next
+  player 1, the combat bot (docs/BOT.md) is player 2, and the camera starts where the editor camera is. The ⋯ button next
   to Play picks factions. Sandbox (on by default) gives both sides their tier-1 mutation buildings, because
   the sim cannot construct buildings yet. The match runs in its own process, so the editor never loses state.
 
@@ -170,7 +170,7 @@ map/                   map_document (model + undo), map_view (3D + tools), terra
                        minimap, editor_camera (extends the game camera), map_editor (panel)
 data/                  data_editor, schema_form, balance_panel, bar_chart
 graph/                 tech_graph
-playtest/              playtest (test match), skirmish_ai
+playtest/              playtest (test match, plays the sim/ai bot)
 ui/                    editor_theme, icons (drawn in code), widgets
 tests/                 headless suites
 tools/                 screenshot tour
@@ -181,7 +181,7 @@ tools/                 screenshot tour
 - Play launches the game client (`res://scenes/main.tscn`) when its `game.gd` documents `--map=` (Agent C's
   client, with combat and construction), and otherwise falls back to `editor/playtest`, which runs the sim
   with whatever rules it has. Both take the same `--map --you --ai --focus --sandbox --seed` arguments.
-- `skirmish_ai.gd` is a placeholder that uses Commands only. Swap in the real AI behind `think()`.
+- The opponent is the combat bot (`sim/ai/bot.gd`, docs/BOT.md); `--difficulty` and `--personality` pick how it plays.
 - Unit and building visuals are primitives. When the client's model library lands, replace
   `object_visuals.make_unit/make_building`.
 - Triggers and regions round-trip and validate, but the map editor has no trigger editor yet (WC3's trigger

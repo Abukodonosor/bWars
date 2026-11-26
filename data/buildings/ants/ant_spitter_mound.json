@@ -4,8 +4,10 @@
   "faction": "ants",
   "role": "defense",
   "tier": 1,
-  "description": "Defensive tower: a mound of spitter ants that lob homing acid at anything in range, air included.",
+  "description": "Spitter Mound: a mound manned by spitters that guards the colony.",
   "hp": 600,
+  "sight": 9,
+  "detection": 8,
   "armor": 3,
   "cost": {
     "food": 40,
@@ -45,5 +47,5 @@
     ],
     "blocks_pathing": true
   },
-  "tooltip": "Good against ground raids near your base; cannot move."
+  "tooltip": "Tower: {damage} acid damage at range {range} every {cooldown}s; hits air and ground. Holds a choke or a mineral line against raids. Cannot move, and siege units crush it. Requires the Chitin Forge."
 }

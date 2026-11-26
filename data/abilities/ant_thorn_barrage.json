@@ -1,0 +1,24 @@
+{
+  "id": "ant_thorn_barrage",
+  "name": "Thorn Barrage",
+  "kind": "target",
+  "target": "point",
+  "range": 9.0,
+  "radius": 2.5,
+  "autocast": true,
+  "hotkey": "Q",
+  "cooldown": 12,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "barrage",
+      "count": 7,
+      "amount": 26,
+      "splash": 1.0,
+      "speed": 9
+    }
+  ],
+  "description": "Thorn Barrage: the Thorn Volleyer tips its quiver-sac and looses a rain of thorns.",
+  "tooltip": "Lobs {effects[barrage].count} thorns over an area of radius {radius} at range {range}; each deals {effects[barrage].amount} pierce where it lands. Moving units dodge them. Cooldown {cooldown}s."
+}

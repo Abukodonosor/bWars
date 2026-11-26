@@ -24,7 +24,7 @@ static func play(script: Dictionary) -> DemoTour:
 	var map_path := ProjectSettings.globalize_path("res://").path_join("../maps/%s.json" % script["map"]).simplify_path()
 	var map: MapData = MapData.load_file(map_path)
 	var w = DemoTour.make_world(data, map, DemoTour.factions_of(data, script), MapSetup.read_faction_starts(dir),
-		int(script.get("seed", 1)))
+		int(script.get("seed", 1)), DemoTour.species_of(data, script))
 	var tour := DemoTour.new(w, script)
 	var guard := 0
 	while not tour.done() and guard < 20000:

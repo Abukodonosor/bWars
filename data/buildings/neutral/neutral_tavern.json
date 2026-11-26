@@ -1,0 +1,32 @@
+{
+  "id": "neutral_tavern",
+  "name": "Rotting Log Tavern",
+  "description": "A hollow log where wandering bugs sell their mandibles: stag beetles, fireflies and hornets wait here for a colony that pays.",
+  "faction": "neutral",
+  "role": "utility",
+  "hp": 1000,
+  "armor": 5,
+  "tags": [
+    "tavern",
+    "invulnerable"
+  ],
+  "produces": [
+    "hero_stag_beetle_king",
+    "hero_firefly_sage",
+    "hero_hornet_raider"
+  ],
+  "mutates": [],
+  "requires": [],
+  "tavern": {
+    "hire_radius": 8.0,
+    "hires_per_player": 1
+  },
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "tooltip": "Bring a unit close to hire one mercenary hero per game, instantly. Mercenaries count toward your hero limit and revive at your altar."
+}

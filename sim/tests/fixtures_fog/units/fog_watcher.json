@@ -1,0 +1,12 @@
+{
+  "id": "fog_watcher",
+  "name": "Watcher",
+  "faction": "ants",
+  "hp": 60,
+  "speed": 3.0,
+  "sight": 10,
+  "detection": 6,
+  "tags": [],
+  "cost": { "food": 0, "minerals": 0 },
+  "build_time": 0
+}

@@ -293,7 +293,9 @@ func _run() -> void:
 	await d.click(d.screen_of(hive.id))
 	var rally_food: Entity = d.first_of_kind(-1, Entity.Kind.RESOURCE, "food_node")
 	g._smart_command(rally_food, Vector3(rally_food.position.x / 1000.0, 0, rally_food.position.y / 1000.0))
-	check(g.rally.has(hive.id) and g.rally[hive.id]["target"] == rally_food.id, "right-click with the hive selected sets a rally on the food")
+	await d.sim_ticks(1)
+	check(hive.rally_queue.size() == 1 and hive.rally_queue[0].target_id == rally_food.id,
+		"right-click with the hive selected sets a gather rally on the food")
 	var train_btn: Variant = d.card_slot("train", "ant_worker")
 	check(train_btn != null, "selecting the hive shows Train Worker")
 	if train_btn != null:

@@ -32,6 +32,21 @@ func start(args: PackedStringArray = []) -> void:
 	await frames(5)
 
 
+## Ends a scripted run without the exit-time heap corruption (exit 134) the
+## map-mode tests hit: the match (terrain meshes, tweens, the lambda the map
+## installs in EntityViews.height_at) is freed while the engine still runs,
+## and the test's GDScript logger is unregistered, because the engine keeps
+## logging (leak reports) after the script language has shut down.
+## Use as: `await d.shutdown(logger)` and then `quit(code)`.
+func shutdown(logger: Logger = null) -> void:
+	if logger != null:
+		OS.remove_logger(logger)
+	for n: Node in [game, tree.current_scene]:
+		if n != null and is_instance_valid(n):
+			n.queue_free()
+	await frames(2)
+
+
 func frames(n: int) -> void:
 	for i in n:
 		await tree.process_frame

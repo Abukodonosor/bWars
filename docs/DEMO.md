@@ -7,8 +7,8 @@ Two ways to see the whole game in a few minutes without playing a full match:
 
 ## How to start
 
-From the start screen: **Demo / Sandbox** (uses the You / AI opponent sides picked above it;
-default red ants against spiders) or **Watch demo**.
+From the start screen's mode picker (footer buttons): **Demo / Sandbox** (red ants against spiders;
+other sides from the command line) or **Watch demo**.
 
 From the command line:
 
@@ -56,7 +56,7 @@ meaning. All normal match controls work in the arena.
 | Clear enemy | Removes every unit and building of the other players (creeps stay). The arena never ends: there is no victory or defeat in sandbox mode |
 | Enemy AI | Lets the skirmish AI play the enemy, or stops it (the enemy then stands idle) |
 | Passive dummies | Enemy units and towers never attack: target dummies |
-| Fog on/off | Reveals or restores fog of war through the fog system's own `Command.set_fog`. Disabled until fog of war (feat/fog-of-war) is merged; the sandbox has no separate fog switch |
+| Fog on/off | Same as F7 / the minimap eye: reveals or restores fog of war through the fog system's own `Command.set_fog` (docs/FOG.md); the sandbox has no separate fog switch |
 | Collision (F9) | Shows the sim's collision shapes |
 | Reset | Restarts the arena from scratch with the same sides |
 | Save / Load snapshot | Saves the arena to `user://sandbox_snapshot.json`; Load restarts the arena and puts it back exactly as saved |
@@ -85,7 +85,8 @@ The tour plays `tools/demo_script.json` on the demo arena: workers gather, two w
 house together, a worker mutates into a soldier in the Chitin Forge, soldiers and spitters fight
 widows and trapdoors, the Queen Ant is raised to level 6 and sprays formic acid, nurses heal wounded
 soldiers, and a Rhino Beetle (the siege capital) smashes a spider web trap. The camera follows each
-scene and a caption at the bottom explains it. It returns to the menu at the end; Esc skips.
+scene and a caption at the bottom explains it. Fog of war is off during the tour (as in its headless
+test), so both sides stay visible. It returns to the menu at the end; Esc skips.
 
 Not on master yet, so not in the tour: a catapult (its step is in the script and is skipped with a
 note until a unit `ant_catapult` exists) and day / night (add a step once it has a command or cheat).

@@ -1,0 +1,35 @@
+{
+  "id": "waspqueen_nest_call",
+  "name": "Nest Call",
+  "description": "Calls her nest: nearby allies attack faster and deal more damage.",
+  "kind": "target",
+  "target": "self",
+  "radius": 7.0,
+  "cast_time": 0.2,
+  "cooldown": 20,
+  "mana": 80,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.15,
+      "mul_per_level": 0.05,
+      "duration": 8,
+      "affects": "ally",
+      "description": "Nest Call: attacks {mul|pct} faster for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.05,
+      "mul_per_level": 0.03,
+      "duration": 8,
+      "affects": "ally",
+      "description": "Nest Call: deals {mul|pct} more damage for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    }
+  ],
+  "tooltip": "Around the caster within {radius}: attacks {effects.0.mul|pct} faster for {effects.0.duration}s, deals {effects.1.mul|pct} more damage for {effects.1.duration}s. Cooldown {cooldown}s, {mana} mana. Army buff."
+}

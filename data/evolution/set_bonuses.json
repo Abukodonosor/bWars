@@ -1,0 +1,56 @@
+[
+  {
+    "id": "set_ants_elite",
+    "name": "Elite",
+    "faction": "ants",
+    "distinct_buildings": 3,
+    "form": "Elite",
+    "icon": "set_elite",
+    "description": "Visited 3 different mutation buildings: +30 HP and +2 damage.",
+    "stats": {
+      "hp": 30,
+      "damage": 2
+    }
+  },
+  {
+    "id": "set_ants_apex",
+    "name": "Apex",
+    "faction": "ants",
+    "distinct_buildings": 4,
+    "form": "Apex",
+    "icon": "set_apex",
+    "description": "Visited 4 different mutation buildings: a further +60 HP, +1 armor and +10% attack speed.",
+    "stats": {
+      "hp": 60,
+      "armor": 1,
+      "attack_speed_pct": 10
+    }
+  },
+  {
+    "id": "set_spiders_elite",
+    "name": "Elite",
+    "faction": "spiders",
+    "distinct_buildings": 3,
+    "form": "Elite",
+    "icon": "set_elite",
+    "description": "Visited 3 different mutation buildings: +30 HP and +2 damage.",
+    "stats": {
+      "hp": 30,
+      "damage": 2
+    }
+  },
+  {
+    "id": "set_spiders_apex",
+    "name": "Apex",
+    "faction": "spiders",
+    "distinct_buildings": 4,
+    "form": "Apex",
+    "icon": "set_apex",
+    "description": "Visited 4 different mutation buildings: a further +60 HP, +1 armor and +10% attack speed.",
+    "stats": {
+      "hp": 60,
+      "armor": 1,
+      "attack_speed_pct": 10
+    }
+  }
+]

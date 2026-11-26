@@ -1,0 +1,45 @@
+{
+  "id": "stoneburrower_stone_storm",
+  "name": "Stone Storm",
+  "description": "Ultimate. Becomes a blur of legs: much faster attacks and movement, and harder bites.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "self",
+  "cast_time": 0.2,
+  "cooldown": 100,
+  "cooldown_per_level": -15,
+  "mana": 150,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.5,
+      "mul_per_level": 0.15,
+      "duration": 10,
+      "affects": "self",
+      "description": "Stone Storm: attacks {mul|pct} faster for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.3,
+      "duration": 10,
+      "affects": "self",
+      "description": "Stone Storm: moves {mul|pct} faster for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "add": 8,
+      "add_per_level": 8,
+      "duration": 10,
+      "affects": "self",
+      "description": "Stone Storm: +{add} attack damage for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    }
+  ],
+  "tooltip": "Ultimate. On the caster: attacks {effects.0.mul|pct} faster for {effects.0.duration}s, moves {effects.1.mul|pct} faster for {effects.1.duration}s, +{effects.2.add} attack damage for {effects.2.duration}s. Cooldown {cooldown}s, {mana} mana. Hunt down a hero."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "mut_ant_soldier_to_bullet_ant",
+  "from_unit": "ant_soldier",
+  "building": "ant_chitin_forge",
+  "to_unit": "ant_bullet_ant",
+  "tier": 3,
+  "cost": {
+    "food": 45,
+    "minerals": 75
+  },
+  "time": 24,
+  "requires": [
+    "ant_beetle_pen"
+  ],
+  "description": "Soldier Ant to Bullet Ant: the Soldier Ant is reshaped inside the Chitin Forge.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Chitin Forge. The Soldier Ant is gone for good. Requires the Beetle Pen. Select it and right-click the building, or press T and pick it."
+}

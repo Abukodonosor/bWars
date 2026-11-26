@@ -1,0 +1,23 @@
+{
+  "id": "spider_sticky_payload",
+  "name": "Sticky Payload",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "radius": 1.6,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.85,
+      "duration": 2,
+      "affects": "enemy",
+      "description": "Gummed: moving {mul|pct} slower in sticky silk.",
+      "tooltip": "Spread out and keep moving."
+    }
+  ],
+  "description": "Sticky Payload: each silk-wrapped stone leaves sticky strands where it lands.",
+  "tooltip": "Passive. Enemies within {radius} of a hit are slowed {slow} for {duration}s, so they stay in the next shot."
+}

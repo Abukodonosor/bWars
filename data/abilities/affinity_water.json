@@ -1,0 +1,20 @@
+{
+  "id": "affinity_water",
+  "name": "Dew Shell",
+  "description": "Water affinity: a film of dew keeps the hero's wounds closing.",
+  "kind": "aura",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 1.5,
+      "affects": "self",
+      "description": "Regenerating: +{add|abs} HP per second.",
+      "tooltip": "Always on; it never wears off."
+    }
+  ],
+  "tooltip": "Passive: +{effects[stat_mod:hp_regen].add} HP per second. Planned: water side of the element ring."
+}

@@ -1,0 +1,29 @@
+{
+  "id": "jellypriestess_queens_blessing",
+  "name": "Queen's Blessing",
+  "description": "Royal Priestess: heals every ally around her at once and grants armor.",
+  "kind": "target",
+  "target": "self",
+  "radius": 7.0,
+  "cast_time": 0.3,
+  "cooldown": 40,
+  "mana": 120,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 200,
+      "affects": "ally"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 3,
+      "duration": 8,
+      "affects": "ally",
+      "description": "Queen's Blessing: +{add} armor for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    }
+  ],
+  "tooltip": "Group heal."
+}

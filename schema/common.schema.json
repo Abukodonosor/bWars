@@ -66,6 +66,40 @@
       "description": "What a target's hide is made of; pairs with damage_type in data/combat/damage_table.json. Sim defaults: units medium, buildings structure, heroes hero.",
       "enum": ["light", "medium", "armored", "hero", "structure"]
     },
+    "day_night": {
+      "description": "World clock settings (data/rules, overridable per map). Seconds. Phases: day, then dusk (the last twilight_seconds of the day), night, then dawn (the last twilight_seconds of the night).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "description": "false = always day, no events. Default true.", "type": "boolean" },
+        "day_seconds": { "description": "Day including dusk. Default 300.", "$ref": "#/$defs/positive_number" },
+        "night_seconds": { "description": "Night including dawn. Default 180.", "$ref": "#/$defs/positive_number" },
+        "twilight_seconds": { "description": "Length of dusk and of dawn. Default 30. Must be shorter than day and night.", "$ref": "#/$defs/non_negative_number" },
+        "start_seconds": { "description": "Clock time at match start, seconds into the cycle (0 = sunrise). Default 60.", "$ref": "#/$defs/non_negative_number" },
+        "frozen": { "description": "true = the clock never advances (stays at start_seconds). Default false.", "type": "boolean" }
+      }
+    },
+    "circadian_phase": {
+      "description": "Stat changes while it is this time of day. Percent values are added to 100 (e.g. damage_pct 10 = +10%). Dusk and dawn use the midpoint of day and night.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "damage_pct": { "type": "integer", "minimum": -50, "maximum": 50 },
+        "armor_pct": { "type": "integer", "minimum": -50, "maximum": 50 },
+        "speed_pct": { "type": "integer", "minimum": -50, "maximum": 50 },
+        "regen_pct": { "type": "integer", "minimum": -50, "maximum": 100 },
+        "vision": { "description": "Sight radius in world units in this phase (default: the unit's sight).", "$ref": "#/$defs/non_negative_number" }
+      }
+    },
+    "circadian": {
+      "description": "Day/night stat bias. Pair with the diurnal or nocturnal tag so abilities can target it.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "day": { "$ref": "#/$defs/circadian_phase" },
+        "night": { "$ref": "#/$defs/circadian_phase" }
+      }
+    },
     "attack": {
       "description": "Melee attacks strike when the windup ends; ranged attacks launch a projectile when the windup ends. Cross-field rules (projectile fields only on ranged, windup <= cooldown, min_range < range) are checked by tools/validate.py.",
       "type": "object",
@@ -97,9 +131,21 @@
           "description": "Ranged only. true (default): follows the target and misses only if it dies or vanishes. false: ballistic, flies to where the target stood at launch and misses if it has moved off that spot.",
           "type": "boolean"
         },
-        "splash_radius": {
-          "description": "World units around the impact point; every enemy this attack may target inside it takes full damage. No friendly fire.",
+        "trajectory": {
+          "description": "Ranged only. homing: follows the target. direct: a straight shot at where the target stood at launch. ballistic: a lobbed shell that lands on the ground point it was aimed at after a flight time set by distance / projectile_speed, drawn as an arc (arc_height); it misses targets that moved off the point and never hits flyers. Default: from homing.",
+          "enum": ["homing", "direct", "ballistic"]
+        },
+        "arc_height": {
+          "description": "Ballistic only: peak height of the arc in world units (client visual). Sim default 3.",
           "$ref": "#/$defs/positive_number"
+        },
+        "splash_radius": {
+          "description": "World units around the impact point; every enemy this attack may target inside it is hit. No friendly fire.",
+          "$ref": "#/$defs/positive_number"
+        },
+        "splash_falloff": {
+          "description": "Splash damage in percent at the edge of splash_radius: full damage while the body is within half the radius, then falling linearly to this at the edge. Default 100 (no falloff).",
+          "type": "integer", "minimum": 0, "maximum": 100
         },
         "min_range": {
           "description": "Ranged only: cannot fire at targets closer than this (edge to edge). Units do not back off by themselves.",
@@ -182,6 +228,21 @@
           "description": "False = units path through it (e.g. a flat marker). Default true.",
           "type": "boolean"
         }
+      }
+    },
+    "experience": {
+      "description": "Combat experience a unit must have earned before this evolution step (docs/EVOLUTION_TREES.md, Experience): hits landed, kills, distinct battles, damage dealt and taken, healing done, time alive in seconds.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "hits": { "type": "integer", "minimum": 0 },
+        "kills": { "type": "integer", "minimum": 0 },
+        "battles": { "type": "integer", "minimum": 0 },
+        "damage_dealt": { "type": "integer", "minimum": 0 },
+        "damage_taken": { "type": "integer", "minimum": 0 },
+        "heals_done": { "type": "integer", "minimum": 0 },
+        "time_alive": { "type": "number", "minimum": 0 }
       }
     }
   }

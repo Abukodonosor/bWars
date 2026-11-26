@@ -1,0 +1,31 @@
+{
+  "id": "leafcutter_supply_drop",
+  "name": "Supply Drop",
+  "description": "Shares the colony's stores: allies around the Quartermaster regain mana and strike harder.",
+  "kind": "target",
+  "target": "self",
+  "radius": 6.0,
+  "cast_time": 0.2,
+  "cooldown": 22,
+  "mana": 80,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "mana",
+      "amount": 30,
+      "amount_per_level": 15,
+      "affects": "ally"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.1,
+      "mul_per_level": 0.04,
+      "duration": 10,
+      "affects": "ally",
+      "description": "Supply Drop: deals {mul|pct} more damage for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
+    }
+  ],
+  "tooltip": "Around the caster within {radius}: restores {effects.0.amount} mana, deals {effects.1.mul|pct} more damage for {effects.1.duration}s. Cooldown {cooldown}s, {mana} mana. Before a fight, fills your casters and sharpens your army."
+}

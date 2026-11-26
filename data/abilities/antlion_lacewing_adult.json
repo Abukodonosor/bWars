@@ -1,0 +1,29 @@
+{
+  "id": "antlion_lacewing_adult",
+  "name": "Winged Adult",
+  "description": "Antlion Imago: the pit-digging larva has become a winged lacewing, faster and harder-shelled.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.15,
+      "affects": "self",
+      "description": "Winged Adult: moves {mul|pct} faster.",
+      "tooltip": "Permanent while the hero lives."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 3,
+      "affects": "self",
+      "description": "Winged Adult: +{add} armor.",
+      "tooltip": "Permanent while the hero lives."
+    }
+  ],
+  "tooltip": "Permanent, for the hero: moves {effects.0.mul|pct} faster, +{effects.1.add} armor. Passive."
+}

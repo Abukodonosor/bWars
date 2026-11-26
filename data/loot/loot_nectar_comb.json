@@ -1,0 +1,13 @@
+{
+  "id": "loot_nectar_comb",
+  "name": "Nectar Comb",
+  "description": "A piece of comb dripping with nectar: {amount} mana for a unit that has mana.",
+  "tooltip": "+{amount} mana.",
+  "icon": "icon_loot_nectar_comb",
+  "icon_color": "#ffb300",
+  "scale": 0.85,
+  "kind": "nectar",
+  "rarity": "uncommon",
+  "amount": 150,
+  "weight": 5
+}
