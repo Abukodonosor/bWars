@@ -24,6 +24,12 @@ walking over it. Diurnal creeps sleep at night and nocturnal ones by day, and sl
 fought when you order it. Mercenary camps (Wasp Nest, Beetle Den) sell neutral units to a player with a
 unit nearby. Details: docs/NEUTRALS.md.
 
+**Neutral pressure**: from 3.5 minutes, neutral nests raid your bases every 2-3 minutes (expansions first),
+with an on-screen warning and a minimap arrow 18 s ahead. Raids grow over time and at night; bosses, birds,
+kamikaze beetles and hazards (a giant foot, a lawn mower, a spray can, storms) come later. Destroy nests to
+stop their raids. Pick Off, Low, Normal, High or Brutal on the start screen (`--pressure=`); default is
+Normal against the AI and Off in sandbox.
+
 ![Start screen](screenshots/play_01_start_menu.jpg)
 
 ## Controls (SC2 style)

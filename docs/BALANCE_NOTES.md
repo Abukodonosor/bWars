@@ -322,6 +322,12 @@ Rules, the creep and camp tables and the XP pacing are in docs/NEUTRALS.md (`too
   growing until they fall, so leaving a nest standing costs you later.
 - **Grand Meadow v2**: 16 camps per side mixing bugs, plants and structures, with three nature guardians
   per side, five obstacles per side (the ford log closes a pond-stream shortcut) and two caches per side.
+- **Raids and pressure** (docs/NEUTRALS.md): first raid 3.5 min, then every 2-3 min, levels +1 per 4 min, per
+  6 living nests (max +2), at night from nocturnal nests and on central targets. The first wave is 2-4
+  wasp drones or rogue ants (~140-260 HP each): five workers and two Soldiers beat it. Not yet measured in a
+  sim run (tests were not run on this pass); the first-wave defence test is written and waiting.
+- **Threat classes**: big animals (bird, mole, hedgehog, earthworm) are bosses or events at level 8-10 with
+  2400-3500 HP; parasites and soil swarms are many and small; hazards are rare (weight 1-2) and late (minute 6+).
 - **Perf** (headless `sim/tests/bench_map.gd`, this branch): idle Grand Meadow 4.5 ms/tick (Twin Hollows
   1.0); 40 units + hero per side attack-moving across it 39 ms/tick avg, 100 ms worst (Twin Hollows 15 / 42).
   The cost is O(units x entities) scans in acquire, steering and auras; auto-acquire now box-rejects far

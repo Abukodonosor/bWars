@@ -38,8 +38,10 @@ WASD, wheel zoom, plus middle-drag pan), minimap, inspector and history on the r
     medium (orange), hard (red), boss (purple); the tooltip shows the recommended hero level and the creeps.
     A placed camp keeps `difficulty`, `hero_level`, `preset`, `leash_radius` and `respawn`, which the
     inspector edits. Generated faction presets (one per tier) follow.
-  - **Neutral creeps (N)**: every `faction: "neutral"` unit sorted by level, tooltip with size, HP, sleep
-    phase, bounty and XP. Always placed neutral; drop them inside a camp ring and set their `camp`.
+  - **Neutral creeps (N)**: every `faction: "neutral"` unit grouped by threat class (bug, plant, fungus,
+    swamp, soil, predator, parasite, hazard; coloured, bosses starred) then level; tooltips show threat level,
+    size, HP, sleep phase, bounty, XP, tooltip text and counter. Always placed neutral; drop them inside a camp
+    ring and set their `camp`. Structures (X) list raid nests first. The camp inspector toggles `hunt`.
   - **Mercenary camps (M)**: neutral buildings with a `mercenary` block (tooltip lists the offers).
   - **Neutral structures (X)**: obstacles (logs, boulders, thorn walls, webs, brambles), spawners (nests,
     mounds, egg sacs) and caches; tooltips show HP, armor, waves, bounty and regrow time. Presets with

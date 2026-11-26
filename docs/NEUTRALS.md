@@ -128,6 +128,204 @@ close at night), the Queen Wasp. Nocturnal (`sleeps_at: day`): earwigs, crickets
 beetles, centipedes, scorpions, fungi, bog slimes, and the night guards (fireflies and dusk moths, which
 only guard at night). Thorn bushes, thorn vines, the mud elemental and the Stump Guardian never sleep.
 
+## Threat classes
+Neutrals are the real enemies of insects. Each class has its own behaviour and one clear counter. Big
+animals are bosses or events, never common creeps. Reptiles stay out of the playable factions; amphibians
+(the toad) may appear as neutral predators. Every creep's data carries `creep.threat_class`,
+`threat_level` (1-5), `counter`, `tooltip`, `boss`, size class and collision radius.
+
+| class | what | behaviour | counter |
+|---|---|---|---|
+| bug | wasps, hornets, beetles, mantises, ants gone rogue | camps, nests and raids | any army; towers at home |
+| plant | flytraps, pitchers, sundews, thorn bushes and vines | rooted; stun, pull, slow, root; close at night | stay out of reach, ranged |
+| fungus | puffballs, mushroom giants, cordyceps | spore clouds on death; infection | fire (acid), spread out |
+| swamp | bog slimes, mud elementals, leeches | slow and drain by the water | ranged focus, healers |
+| soil | earthworms, nematodes, bristle worms, rove beetles, mole crickets | night raids, swarms, worker hunters, the giant earthworm boss | towers and splash; burrowed units are not swallowed |
+| predator | birds, bats, toads, shrews, moles, hedgehogs, wolf spiders, dragonflies, ant-lions, mantises | hunt stragglers; sky and night raids | anti-air vs birds and bats, group up, burrow from birds |
+| parasite | parasitoid wasps, cordyceps ants, mites, ticks, fly swarms, botflies | drains, long burns, debuffs | healers (cleanse is an engine need), anti-air |
+| hazard | foot stomp, lawn mower, spray can, rain storm, heat wave | rare raid events with a warning | move out of the shadow or lane, burrow, destroy the can |
+
+| threat | class | size | lvl | difficulty | threat | active | counter | abilities |
+|---|---|---|---|---|---|---|---|---|
+| Aphid | bug | tiny | 1 | easy | 1/5 | day (sleeps at night) | Any army; heroes farm them. | - |
+| Gnat Swarm | bug | tiny | 1 | easy | 1/5 | night (sleeps by day) | Any army; heroes farm them. | - |
+| Wasp Drone | bug | tiny | 1 | easy | 1/5 | always | Any army; heroes farm them. | - |
+| Wild Spiderling | bug | tiny | 1 | easy | 1/5 | always | Any army; heroes farm them. | - |
+| Bombardier Beetle | bug | small | 2 | easy | 2/5 | always | Kill from range before it arrives; spread out. | creep_bombardier_blast (death) |
+| Firefly | bug | tiny | 2 | easy | 2/5 | night (sleeps by day) | Any army; heroes farm them. | - |
+| Fruit Fly | bug | tiny | 2 | easy | 2/5 | day (sleeps at night) | Any army; heroes farm them. | - |
+| Ladybug | bug | small | 2 | easy | 2/5 | day (sleeps at night) | Any army; heroes farm them. | - |
+| Rogue Ant | bug | small | 2 | easy | 2/5 | always | Any army; heroes farm them. | - |
+| Cricket | bug | medium | 3 | medium | 2/5 | night (sleeps by day) | Any army; heroes farm them. | - |
+| Dusk Moth | bug | small | 3 | medium | 2/5 | night (sleeps by day) | Any army; heroes farm them. | creep_sticky_dew |
+| Earwig | bug | small | 3 | medium | 2/5 | night (sleeps by day) | Any army; heroes farm them. | - |
+| Mosquito | bug | small | 3 | medium | 2/5 | night (sleeps by day) | Any army; heroes farm them. | - |
+| Raider Wasp | bug | small | 3 | medium | 2/5 | day (sleeps at night) | Anti-air: spitters, weavers, spitter mounds. | creep_venom_sting |
+| Termite Soldier | bug | small | 3 | medium | 2/5 | always | Any army; heroes farm them. | - |
+| Ground Beetle | bug | medium | 4 | medium | 3/5 | night (sleeps by day) | Any army; heroes farm them. | - |
+| Wasp | bug | medium | 4 | medium | 3/5 | day (sleeps at night) | Any army; heroes farm them. | creep_venom_sting |
+| Hornet | bug | medium | 5 | medium | 3/5 | day (sleeps at night) | Any army; heroes farm them. | creep_venom_sting |
+| Centipede | bug | large | 6 | hard | 4/5 | night (sleeps by day) | Any army; heroes farm them. | creep_venom_sting |
+| Siege Beetle | bug | large | 6 | hard | 4/5 | always | Kill it before it reaches walls: acid, chitin, focus fire. | - |
+| Hornet Queen Guard | bug | large | 7 | hard | 4/5 | day (sleeps at night) | Any army; heroes farm them. | creep_venom_sting, creep_swarm_frenzy |
+| Stag Beetle | bug | large | 7 | hard | 4/5 | night (sleeps by day) | Any army; heroes farm them. | creep_thick_carapace |
+| Whip Scorpion | bug | large | 8 | hard | 5/5 | night (sleeps by day) | Any army; heroes farm them. | creep_scorpion_venom |
+| Ancient Rhino Beetle | bug | huge | 10 | boss / event | 5/5 | night (sleeps by day) | Any army; heroes farm them. | creep_thick_carapace |
+| Queen Wasp | bug | huge | 10 | boss / event | 5/5 | day (sleeps at night) | Any army; heroes farm them. | creep_call_drones, creep_swarm_frenzy, creep_venom_sting |
+| Sundew | plant | small | 2 | easy | 2/5 | day (sleeps at night) | Stay out of reach or kill from range; rooted. | creep_sticky_dew |
+| Thorn Bush | plant | small | 2 | easy | 2/5 | always | Stay out of reach or kill from range; rooted. | - |
+| Flytrap | plant | medium | 3 | medium | 2/5 | day (sleeps at night) | Stay out of reach or kill from range; rooted. | creep_flytrap_snap |
+| Thorn Vine | plant | small | 3 | medium | 2/5 | always | Stay out of reach or kill from range; rooted. | creep_vine_grasp |
+| Pitcher Plant | plant | medium | 4 | medium | 3/5 | day (sleeps at night) | Stay out of reach or kill from range; rooted. | creep_pitcher_lure |
+| Ancient Stump Guardian | plant | huge | 8 | boss / event | 5/5 | always | Stay out of reach or kill from range; rooted. | creep_thick_carapace, creep_vine_grasp |
+| Venus Flytrap Behemoth | plant | huge | 10 | boss / event | 5/5 | day (sleeps at night) | Stay out of reach or kill from range; rooted. | creep_behemoth_snap, creep_behemoth_lure |
+| Puffball | fungus | tiny | 1 | easy | 1/5 | night (sleeps by day) | Fire (acid) and spreading out vs spore clouds. | creep_spore_burst (death) |
+| Mushroom Giant | fungus | large | 6 | hard | 4/5 | night (sleeps by day) | Fire (acid) and spreading out vs spore clouds. | creep_spore_burst_large (death) |
+| Bog Slime | swamp | small | 2 | easy | 2/5 | night (sleeps by day) | Ranged focus; avoid the slow. | creep_sticky_dew |
+| Mud Elemental | swamp | large | 6 | hard | 4/5 | always | Ranged focus; avoid the slow. | creep_thick_carapace |
+| Nematode Swarm | soil | tiny | 1 | easy | 1/5 | night (sleeps by day) | Splash and towers; any army. | - |
+| Leech | soil | small | 2 | easy | 2/5 | always | Healers; kill it fast. | creep_blood_drain |
+| Bristle Worm | soil | small | 3 | medium | 2/5 | night (sleeps by day) | Ranged units: do not trade melee hits. | creep_spines |
+| Rove Beetle | soil | small | 3 | medium | 2/5 | night (sleeps by day) | Keep a few fighters near the workers. | - |
+| Mole Cricket | soil | medium | 4 | medium | 3/5 | night (sleeps by day) | Towers and melee at home. | - |
+| Giant Earthworm | soil | huge | 9 | boss / event | 5/5 | night (sleeps by day) | Spread out, focus fire with ranged; burrowed units are not swallowed. | creep_worm_swallow |
+| Dragonfly | predator | medium | 4 | medium | 3/5 | day (sleeps at night) | Anti-air; it is fragile. | - |
+| Ant-lion | predator | medium | 5 | medium | 3/5 | day (sleeps at night) | Ranged from beyond 5, or avoid the pit. | creep_antlion_pit |
+| Bat | predator | large | 5 | medium | 3/5 | night (sleeps by day) | Anti-air at home at night. | creep_sonar_screech |
+| Mantis Nymph | predator | medium | 5 | medium | 3/5 | day (sleeps at night) | Group up and focus. | - |
+| Wolf Spider | predator | medium | 5 | medium | 3/5 | night (sleeps by day) | Group up; slows and stuns. | creep_venom_sting |
+| Shrew | predator | large | 6 | hard | 4/5 | night (sleeps by day) | Do not leave units alone; towers at expansions. | - |
+| Toad | predator | large | 6 | hard | 4/5 | night (sleeps by day) | Kill it from range in a group; do not straggle near ponds. | creep_toad_tongue, creep_toad_leap |
+| Hedgehog | predator | huge | 8 | boss / event | 5/5 | night (sleeps by day) | Acid and chitin; keep melee off it. | creep_hedgehog_roll, creep_spines |
+| Mole | predator | huge | 8 | boss / event | 5/5 | night (sleeps by day) | Spread out; ranged focus. | - |
+| Giant Mantis | predator | huge | 9 | boss / event | 5/5 | day (sleeps at night) | Group up and focus. | creep_mantis_grip |
+| Dragonfly Alpha | predator | huge | 10 | boss / event | 5/5 | day (sleeps at night) | Group up and focus. | creep_swarm_frenzy |
+| Sky Hunter | predator | huge | 10 | boss / event | 5/5 | day (sleeps at night) | Anti-air (spitters, weavers, towers); burrow to hide. | creep_bird_grab |
+| Fly Swarm | parasite | small | 2 | easy | 2/5 | day (sleeps at night) | Anti-air and splash. | creep_swarm_nuisance |
+| Mite Swarm | parasite | tiny | 2 | easy | 2/5 | always | Healers and splash. | creep_blood_drain |
+| Botfly | parasite | small | 3 | medium | 2/5 | day (sleeps at night) | Anti-air; healers. | creep_parasite_implant |
+| Cordyceps-Infected Ant | parasite | small | 3 | medium | 2/5 | night (sleeps by day) | Fire (acid) and healers; kill from range. | creep_cordyceps_infection, creep_spore_burst (death) |
+| Tick | parasite | small | 3 | medium | 2/5 | always | Acid and chitin; healers. | creep_blood_drain |
+| Parasitoid Wasp | parasite | small | 4 | medium | 3/5 | day (sleeps at night) | Healers cleanse (engine need) and heal; anti-air. | creep_parasite_implant |
+| Heat Wave | hazard | huge | 6 | hard | 3/5 | always | Healers; move out; anti-air breaks the heat haze. | hazard_heat |
+| Rain Storm | hazard | huge | 6 | hard | 3/5 | always | Anti-air disperses it; wait it out burrowed. | hazard_downpour |
+| Spray Can | hazard | huge | 9 | boss / event | 5/5 | always | Destroy the can fast; pull units out of the cloud; healers. | hazard_spray_mist |
+| Giant Foot | hazard | huge | 10 | hard | 5/5 | always | Move out of the shadow; burrow. | hazard_stomp_impact (death) |
+| Lawn Mower | hazard | huge | 10 | boss / event | 5/5 | always | Get out of the lane, burrow, or bring everything you have. | hazard_mower_blades |
+
+### Engine needs (not built; documented so the sim is not rewritten ad hoc)
+Approximations on the existing effects are in place; these effect types would make the threats exact:
+- `surface_attack` / burrow AI: the earthworm and mole travel underground and surface under a target
+  (now: a slow walk plus Swallow = damage + stun). `leave_tunnel`: a worm leaves a temporary tunnel pair.
+- `carry`: a bird lifts a unit and drops it elsewhere (now: damage + stun + an 8 knockback).
+- `implant` / `on_kill_spawn`: parasitoid larvae hatch as hostile units from a victim that dies infected
+  (now: a 6 s burn).
+- `charm`: cordyceps-infected units fight for the neutrals for a while (now: -30% damage, -20% speed).
+- `cleanse`: healers remove parasites and infections (feat/healers).
+- `lifesteal`: leeches, mites and ticks heal on hit (now: drain is a dot).
+- `thorns`: hedgehog spines hurt melee attackers (now: on-hit poison).
+- Terrain effects for weather: `flood` (rain turns ground to mud for a while), `douse` (rain puts out fire),
+  and a weather layer for drought (now: hazard units with auras).
+- Shadow and screech cues: the sky hunter and foot stomp warnings carry `kind` sky / hazard so the client can
+  draw a ground shadow and play a screech; nothing else is needed from the sim.
+- Air rules match Agent Z's feat/air-bees (`movement: air`, tag `air`; defenders need `can_target_air`).
+
+## Raids and pressure
+The meadow never leaves you alone. Raid nests (structures tagged `raid_nest`) send waves at your bases on a
+schedule, roaming hunters prowl between camps, and rare hazard events hit your base. You cannot just boom:
+keep towers, an army and healers at home, and clear nests to buy quiet (each pays a big bounty).
+
+**Schedule** (`data/neutral/raids/raids.json`, schema `schema/raid_rules.schema.json`, sim `sim/raids.gd`):
+- Every player has its own raid clock. The first raid leaves at **3.5 minutes** (Normal), then every
+  **2-3 minutes** (rolled on the seeded world rng).
+- **Warning**: 18 s before a wave leaves its nest (or lands, for hazards), event `raid_warning` with `text`
+  ("Wasp raid incoming from the east"), `direction` (8-way compass from the target to the source), `from`,
+  `target`, `target_pos`, `eta_ticks`, `kind`, `level`, `boss` and the planned `units`. The client shows the
+  text and pings the minimap with a ring on the target and an arrow from the source.
+- **Target**: an expansion first (the one nearest a living nest), else the main base, else any building.
+  Raiders attack-move there and re-aim at the player's nearest building as buildings fall.
+- **Wave level** = 1 + 1 per 4 minutes + 1 per 6 living raid nests (at most +2) + 1 at night from a
+  nocturnal nest + 1 when the target is within 50 of the map centre (raids on central expansions also come
+  20% sooner). Units per entry = `count + per_level x (level - 1)`, then the pressure size percent.
+- **Composition**: the wave table filters by time of day (day raids come from diurnal nests, night raids from
+  nocturnal ones), minute window, minimum level and available nest, then picks by weight. Kinds: ground,
+  flying (anti-air needed), siege (beetles that wreck buildings), kamikaze (bombardier beetles and puffballs
+  that blow up on contact), boss (one is due every 10 minutes), sky (the bird, from the map edge or a bird
+  feeder) and hazard (lands on the target: foot stomp, spray can, rain, heat; or drives through: mower).
+- **Nests**: a destroyed nest cancels its pending raid (`raid_cancelled`) and never raids again; spawner
+  nests also keep feeding their camp. Hazard and sky waves without sources still come.
+- **Rewards**: every raider pays its creep bounty and hero XP when killed (`bounty`); a raid is over when all
+  its raiders die (`raid_defeated`).
+- **Recognising raiders**: `world.neutral.is_raider(e)`, `world.neutral.raids.raids()` (id, player, wave,
+  kind, level, source, target, raiders), `pending(player)` and `next_raid_in(player)` for bots and the UI.
+  Events: `raid_warning`, `raid_launched`, `raid_cancelled`, `raid_defeated`, `kamikaze`.
+
+**Pressure setting** (match setup; `--pressure=` or the start menu; default Normal vs the bot, Off in
+sandbox and in bare test worlds):
+
+| pressure | first raid | interval | wave size |
+|---|---|---|---|
+| Off | none | | |
+| Low | 150% (5.25 min) | 150% | 60% |
+| Normal | 3.5 min | 2-3 min | 100% |
+| High | 85% | 75% | 130% |
+| Brutal | 70% | 55% | 170% |
+
+**Roaming hunters**: camps with a `patrol` loop walk it while calm (leash and return follow the pack);
+`hunt` camps only aggro on stragglers (no friend within 6) and workers more than 12 from their own
+buildings. Nocturnal creeps see 50% further at night. Grand Meadow has hunting mantises, hornet scouts and a
+shrew on each side.
+
+**Tuning target**: the first raid (2-4 small units at level 1-2) falls to the starting workers plus one or two
+Soldiers or a tower; by minute 8-10 raids bring flyers, siege beetles and kamikazes, and the first boss wave
+comes at 10 minutes, so you need anti-air, towers and healers at home while your army is out.
+
+| raid nest | class | active | spawns | raids | counter |
+|---|---|---|---|---|---|
+| Rogue Ant Mound | bug | day | 2 creep_rogue_ant / 25 s | Rogue ant raid, Beetle siege, Bombardier swarm | Destroy it to stop its raids (big bounty); towers and an army at home meanwhile. |
+| Bat Roost | predator | night | 1 creep_bat / 45 s | Bat raid | Anti-air. |
+| Bird Feeder | predator | day | 1 creep_dragonfly / 40 s | Birds from the feeder | Destroy it to stop the birds; anti-air. |
+| Hornet Hive | bug | day | 1 creep_hornet / 30 s | Wasp air raid, Hornet raid, Hornet queen's warband | Destroy it to stop its raids (big bounty); towers and an army at home meanwhile. |
+| Mole Hill | predator | night | 1 creep_mole_cricket / 30 s | Mole hunt, The giant earthworm rises | Towers at expansions. |
+| Parasite Gall | parasite | day | 1 creep_fly_swarm / 25 s | Parasite swarm | Anti-air and healers. |
+| Spider Egg Sacs | bug | night | 3 creep_spiderling / 15 s | Spiderling swarm | Destroy it to stop its raids (big bounty); towers and an army at home meanwhile. |
+| Spore Mound | fungus | night | 2 creep_puffball / 20 s | Bombardier swarm, Spore raid | Fire and acid. |
+| Termite Mound | bug | night | 1 creep_termite_soldier / 20 s | Beetle siege, Termite raid, Bombardier swarm | Destroy it to stop its raids (big bounty); towers and an army at home meanwhile. |
+| Wasp Nest | bug | day | 2 creep_wasp_drone / 20 s | Wasp raid, Wasp air raid, Hornet queen's warband | Destroy it to stop its raids (big bounty); towers and an army at home meanwhile. |
+| Worm Castings | soil | night | 3 creep_nematode_swarm / 20 s | Worm raid, The giant earthworm rises | Towers and splash. |
+
+| wave | kind | spawn | time | from minute | sources | level 1 units (+ per level) |
+|---|---|---|---|---|---|---|
+| Wasp raid | ground | nest | day | 0 | neutral_wasp_nest | 2 creep_wasp_drone (+1), 0 creep_wasp (+0.5) |
+| Wasp air raid | flying | nest | day | 6 | neutral_wasp_nest, neutral_hornet_hive | 2 creep_raider_wasp (+0.7) |
+| Hornet raid | ground | nest | day | 0 | neutral_hornet_hive | 1 creep_hornet (+0.5), 2 creep_wasp_drone (+1) |
+| Rogue ant raid | ground | nest | day | 0 | neutral_ant_mound | 2 creep_rogue_ant (+1) |
+| Beetle siege | siege | nest | any | 8 | neutral_termite_mound, neutral_ant_mound | 1 creep_siege_beetle (+0.34), 1 creep_termite_soldier (+0.5) |
+| Termite raid | ground | nest | night | 0 | neutral_termite_mound | 2 creep_termite_soldier (+0.7) |
+| Spiderling swarm | ground | nest | night | 0 | neutral_spider_egg_sacs | 3 creep_spiderling (+1.5) |
+| Bombardier swarm | kamikaze | nest | any | 7 | neutral_ant_mound, neutral_termite_mound, neutral_spore_mound | 2 creep_bombardier_beetle (+0.7) |
+| Spore raid | kamikaze | nest | night | 0 | neutral_spore_mound | 3 creep_puffball (+1) |
+| Worm raid | ground | nest | night | 0 | neutral_worm_castings | 3 creep_nematode_swarm (+1.5), 0 creep_bristle_worm (+0.5) |
+| Mole hunt | ground | nest | night | 6 | neutral_mole_hill | 1 creep_shrew (+0.25), 1 creep_mole_cricket (+0.5) |
+| Bat raid | flying | nest | night | 5 | neutral_bat_roost | 1 creep_bat (+0.4) |
+| Parasite swarm | flying | nest | any | 5 | neutral_parasite_gall | 1 creep_parasitoid_wasp (+0.5), 1 creep_fly_swarm (+0.5) |
+| Hornet queen's warband | boss | nest | day | 10 | neutral_hornet_hive, neutral_wasp_nest | 1 creep_hornet_guard, 2 creep_hornet (+0.5) |
+| The giant earthworm rises | boss | nest | night | 10 | neutral_worm_castings, neutral_mole_hill | 1 creep_giant_earthworm, 2 creep_nematode_swarm (+1) |
+| A bird circles overhead | sky | edge | day | 12 | - | 1 creep_sky_hunter |
+| A giant foot is coming down | hazard | target | day | 9 | - | 1 hazard_foot_stomp |
+| A lawn mower roars across the meadow | hazard | edge | day | 15 | - | 1 hazard_lawn_mower |
+| Poison spray incoming | hazard | target | any | 12 | - | 1 hazard_spray_can |
+| A rain storm rolls in | hazard | target | any | 6 | - | 1 hazard_rain_cloud |
+| Drought and heat | hazard | target | day | 8 | - | 1 hazard_heat_wave |
+| Birds from the feeder | sky | nest | day | 8 | neutral_bird_feeder | 1 creep_sky_hunter |
+
+## Loot and feat/items
+`feat/items` replaces item drops with pickups (`docs/LOOT.md` there). New threats already drop pickup ids
+(`loot_meat_*`, `loot_poison_vial`, `loot_venom_sac`, `loot_xp_*`), and every creep is tagged
+`creep_<size>` so its loot tables apply. When that branch merges, its single roller (`sim/loot.gd`) replaces
+`neutral.gd`'s `_drop`, `_collect_pickups`, `hero_items` and `HeroRecord.items`, and `camp_cleared` calls
+`world.drop_loot("camp:<difficulty>", centre)`.
+
 ## Camps in maps
 A camp may mix bugs, plants and structures. `creep_camps[]` entries (schema/map.schema.json): `guard_radius` (aggro radius), `level` (minimap colour
 1-3), and new optional `difficulty`, `hero_level` (recommended, for the UI), `preset`, `leash_radius`
@@ -272,6 +470,10 @@ Not drawn yet: camp markers with difficulty colour and "hero level N" on the min
 `structure_destroyed` (with `opens_path`), a spore cloud on `death_burst`, sleeping "Zzz" over idle creeps (`is_asleep`), and floating bounty text (`bounty` event).
 
 ## Tests and tools
+- `sim/tests/test_raids.gd` (written, not run: user order): raid schedule and warning text, both players raided,
+  escalation and boss waves, nest-count levels, expansions first and retargeting, nest destruction,
+  pressure scaling, raider bounty and XP, kamikazes, the foot stomp, determinism, first-wave defence, roaming
+  hunters and night aggro.
 - `sim/tests/test_neutral_structures.gd`: plants closing at night and night guards waking, spawner waves
   and caps, nest hits alerting the camp, obstacles not auto-attacked, path opening (a walled gap, and the real
   ford log on Grand Meadow), caches, structure XP/bounty, boss trophy, spore bursts, pitcher pulls, rooted
