@@ -22,9 +22,9 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 | Requirement | Where | Status |
 |---|---|---|
 | Distinct models per unit and building | master (Agent G, one model per building 6f648de) | merged |
-| Models walk straight (orientation/facing) | master 512c077 (sim facing); feat/visual-polish 58940bd, 574ac85 (facing tests) | merged (sim) / in branch (client fix) |
-| Good attack animations | master 1a221ae; feat/visual-polish b1ae917 (exaggerated, land on hit event) | merged / in branch |
-| Catapult and archer ballistics | sim: feat/unit-roster 148f0e1, a107445 merged 2a5ef19; client arcs/models: feat/visual-polish 9e22145, d3adc89, 8c58f54 | merged (sim) / in branch (client) |
+| Models walk straight (orientation/facing) | master 512c077 (sim facing); feat/visual-polish c336714, 1938806, 9f1947b, 58940bd, 574ac85 merged fb34551 | merged (untested) |
+| Good attack animations | master 1a221ae; feat/visual-polish b1ae917 (exaggerated, land on hit event) merged fb34551 | merged (untested) |
+| Catapult and archer ballistics | sim: feat/unit-roster 148f0e1, a107445 merged 2a5ef19; client arcs/models: feat/visual-polish 9e22145, d3adc89, 8c58f54 merged fb34551 | merged (untested) |
 | WC3-style compact HUD (avatar, stats, spells, mutations, no inventory) | master 50a367d, 7f802c2; fix/playable 305397d (three frames, no inventory) | merged / in branch |
 | Hotkeys A S B W, WASD not camera | master 1d6b091, 3774d8a | merged |
 | Idle worker button | master 7ff9201 (F8) | merged |
