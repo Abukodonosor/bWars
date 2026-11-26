@@ -491,10 +491,10 @@ func train_error(player: int, unit_type: String) -> String:
 	if not world.data.heroes.has(unit_type):
 		return ""
 	var owned := owned_types(player)
-	if owned.has(unit_type):
-		return "you already have this hero"
 	if owned.size() >= max_heroes(player, unit_type):
 		return "hero limit reached"
+	if owned.has(unit_type):
+		return "you already have this hero"
 	var need := tier_for_slot(player, unit_type, owned.size())
 	# Tier 1 is any start: a player always may own a first hero.
 	if need > 1 and player_tier(player) < need:
