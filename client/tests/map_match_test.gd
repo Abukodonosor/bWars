@@ -81,4 +81,5 @@ func _run() -> void:
 
 	check(_errors.count == 0, "no script errors (%s)" % _errors.last)
 	print("\n%d checks, %d failed" % [checks, failures.size()])
+	await d.shutdown(_errors)
 	quit(0 if failures.is_empty() else 1)

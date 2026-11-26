@@ -1121,6 +1121,12 @@ func _notification(what: int) -> void:
 				_update_mouse_mode()
 		NOTIFICATION_EXIT_TREE:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			# The map's height lambda lives in this script but is stored in
+			# EntityViews' static: drop it with the match, or it outlives the
+			# match (keeping the map alive) and is destroyed at engine teardown
+			# after the script that owns its code.
+			if map != null:
+				EntityViews.height_at = Callable()
 
 
 # --- HUD callbacks ---
