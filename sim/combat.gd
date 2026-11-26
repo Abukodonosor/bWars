@@ -169,7 +169,9 @@ func acquire(u: Entity, ud: GameData.UnitDef) -> Entity:
 	# Only enemies in sight can qualify, so scan the spatial index instead of
 	# every entity; ties go to the lowest id, as the old id-order scan did.
 	_candidates.clear()
-	world.target_candidates(u, ud.acquire_range, _candidates)
+	# Scan as far as the unit sees now: night sight can exceed base sight
+	# (spiders), and _acquirable checks the same radius.
+	world.target_candidates(u, world.vision_range(u), _candidates)
 	for e: Entity in _candidates:
 		if not _acquirable(u, ud, e):
 			continue
