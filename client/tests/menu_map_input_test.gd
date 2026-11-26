@@ -51,6 +51,7 @@ func _run() -> void:
 	# --- Options: edge scrolling on/off and speed, saved to settings.cfg ---
 	menu.open_options()
 	var opt = menu.current
+	opt.show_tab("Game")
 	await d.frames(2)
 	check(opt.edge_check.button_pressed, "edge scrolling is on by default")
 	await d.click(opt.edge_check.get_global_rect().get_center())
@@ -66,7 +67,7 @@ func _run() -> void:
 	await _until(func() -> bool: return menu.current != null, 60)
 	var setup = menu.current
 	var args := Array(setup.match_args())
-	check(args.has("--you=red_ants") and args.has("--mode=classic"), "defaults: Red Ants, Classic (%s)" % [args])
+	check(args.has("--you=red_ants") and args.has("--difficulty=medium"), "defaults: Red Ants, Normal bot (%s)" % [args])
 	await d.click(setup.start_button.get_global_rect().get_center())
 	await _until(func() -> bool: return current_scene != null and current_scene.get("world") != null, 300)
 	var g := current_scene

@@ -1,212 +1,198 @@
-## Match setup (PLAY or a custom game): a centred two-column panel. Left:
-## map, your faction and species, and the opponent (bot, practice or two
-## bots to watch; enemy faction or Random, species, difficulty,
-## personality from opponent_setup.gd; Random is resolved by game.gd from
-## the match seed). Right: the Options panel (match_options_panel.gd). START
-## stays visible at the bottom (the columns scroll); Back or Esc returns.
+## Match setup (PLAY): a centred two-column card. Left:
+## the map list with a drawn minimap (map_picker.gd). Right: your faction
+## (side_picker.gd), the opponent (opponent_setup.gd) and the "Game options"
+## foldout (match_options_panel.gd, an overlay). Back sits bottom-left and
+## a big START bottom-centre; everything fits 1280x720 without scrolling.
+##
+## Every widget writes into one MatchSettings (match_settings.gd); START
+## emits it and the main menu hands it to the MatchLauncher autoload. The
+## last setup is remembered in user://settings.cfg [match] setup.
 extends Control
 
 const Style = preload("res://scripts/ui/menu_style.gd")
 const Choices = preload("res://scripts/ui/menu_choices.gd")
 const MatchOptions = preload("res://scripts/ui/match_options.gd")
+const MatchSettings = preload("res://scripts/ui/match_settings.gd")
+const Settings = preload("res://scripts/settings.gd")
 const OptionsPanel = preload("res://scripts/ui/match_options_panel.gd")
 const OpponentSetup = preload("res://scripts/ui/opponent_setup.gd")
-const Rules = preload("res://sim/rules.gd")
+const MapPicker = preload("res://scripts/ui/map_picker.gd")
+const SidePicker = preload("res://scripts/ui/side_picker.gd")
 
-signal start_requested(args: PackedStringArray)
+signal settings_ready(settings: RefCounted)
 signal back_requested
 
-const OPPONENTS: Array[String] = ["bot", "none", "two_bots"]
-const OPPONENT_LABELS: Array[String] = ["Bot", "No opponent (practice)", "Two bots (watch)"]
-
 var choices: Dictionary = {}
-var shown_maps: Array = []
-var map_pick: OptionButton
-var faction_pick: OptionButton
-var species_pick: OptionButton
-var opponent_pick: OptionButton
-var enemy_pick: OptionButton
-var enemy_species_pick: OptionButton
-## Bot difficulty and personality pickers (Agent X's ui/opponent_setup.gd).
-var opponent := OpponentSetup.new()
-var map_info: Label
+var sides: Array[Dictionary] = []
+var map_picker: MapPicker
+var side_picker: SidePicker
+var opponent: OpponentSetup
 var options: OptionsPanel
-## The Options column (hidden for PLAY until the Options button opens it).
-var options_box: Control
+var options_summary: Label
 var start_button: Button
-var _species := {}
+## Why START is disabled ("" when it is not).
+var start_reason: Label
 
 
-func setup(menu_choices: Dictionary, mode_id: String = MatchOptions.PRIMARY) -> void:
+func setup(menu_choices: Dictionary) -> void:
 	choices = menu_choices
 	name = "MatchSetup"
-	theme = load(Style.THEME)
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	var bg := ColorRect.new()
-	bg.color = Style.BG
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
-	var col := VBoxContainer.new()
-	col.set_anchors_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right", "top", "bottom"]:
-		col.set("offset_" + side, 20.0 if side in ["left", "top"] else -20.0)
-	col.add_theme_constant_override("separation", 12)
-	add_child(col)
-	col.add_child(Style.title("Match setup", 44))
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	col.add_child(scroll)
-	var center := CenterContainer.new()
-	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(center)
+	sides = Choices.sides(choices)
+	_log_missing()
+	var last := load_last()
+	var col := Style.screen(self, 1180.0)
+	col.add_child(Style.title("Match setup", 48))
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 18)
-	center.add_child(cols)
-	_build_left(Style.panel(cols, 470.0))
-	var right := Style.panel(cols, 470.0)
-	# Options stay folded away: PLAY is map, side, opponent and START.
-	right.get_parent().visible = mode_id != MatchOptions.PRIMARY
-	options_box = right.get_parent()
+	col.add_child(cols)
+	map_picker = MapPicker.new()
+	Style.panel(cols, 430.0).add_child(map_picker)
+	var right := Style.panel(cols, 620.0)
+	right.add_theme_constant_override("separation", 14)
+	side_picker = SidePicker.new()
+	right.add_child(side_picker)
+	side_picker.setup(sides, str(last.get("you", "red_ants")))
+	opponent = OpponentSetup.new()
+	right.add_child(opponent)
+	opponent.setup(sides, str(last.get("ai", "spiders")))
+	_restore_opponent(last)
+	right.add_child(_options_row())
 	options = OptionsPanel.new()
-	right.add_child(options)
-	var saved := MatchOptions.load_saved()
-	var initial: Dictionary = saved["values"] if saved["mode"] == mode_id else {}
-	options.setup(choices["modes"], mode_id, initial)
-	options.changed.connect(_refilter)
-	var buttons := Style.button_row(col)
-	buttons.add_child(Style.button("Back", func() -> void: back_requested.emit()))
-	var more := Style.button("Options", func() -> void: options_box.visible = not options_box.visible, false,
-		"Optional rules: fog, day and night, raids, loot, evolution, win condition and more")
-	more.name = "ToggleOptions"
-	buttons.add_child(more)
-	start_button = Style.button("START", start, true)
-	start_button.name = "Start"
-	buttons.add_child(start_button)
-	_refilter()
+	options.setup(choices["modes"], MatchOptions.PRIMARY, MatchOptions.load_saved()["values"])
+	col.add_child(_bottom_bar())
+	add_child(options)
+	var prefer := str(last.get("map_id", ""))
+	map_picker.set_maps(choices["maps"], prefer if not prefer.is_empty() else "twin_hollows")
+	map_picker.changed.connect(_refresh)
+	options.changed.connect(_refresh)
+	_refresh()
 	start_button.grab_focus.call_deferred()
 
 
-func _build_left(box: VBoxContainer) -> void:
-	box.add_child(Style.text("Map and side", false, Style.HEADING_SIZE))
-	var g := Style.grid()
-	box.add_child(g)
-	map_pick = Style.row(g, "Map", OptionButton.new()) as OptionButton
-	map_pick.item_selected.connect(func(_i: int) -> void: _update_info())
-	var factions: Array = choices["factions"]
-	faction_pick = Style.row(g, "Faction", Style.options(factions.map(func(f: Dictionary) -> String: return f["name"]))) as OptionButton
-	species_pick = Style.row(g, "Species", OptionButton.new()) as OptionButton
-	faction_pick.item_selected.connect(func(_i: int) -> void: _fill_species(species_pick, _faction(faction_pick)))
-	species_pick.item_selected.connect(func(_i: int) -> void: _update_info())
-	map_info = Style.text("", true, 16)
-	map_info.custom_minimum_size = Vector2(430, 0)
-	box.add_child(map_info)
-	box.add_child(Style.text("Opponent", false, Style.HEADING_SIZE))
-	var o := Style.grid()
-	box.add_child(o)
-	opponent_pick = Style.row(o, "Opponent", Style.options(OPPONENTS, OPPONENT_LABELS)) as OptionButton
-	opponent_pick.item_selected.connect(func(_i: int) -> void: _enable_enemy())
-	var enemy_labels: Array = ["Random"] + factions.map(func(f: Dictionary) -> String: return f["name"])
-	enemy_pick = Style.row(o, "Enemy faction", Style.options(enemy_labels)) as OptionButton
-	enemy_species_pick = Style.row(o, "Enemy species", OptionButton.new()) as OptionButton
-	enemy_pick.item_selected.connect(func(_i: int) -> void:
-		_fill_species(enemy_species_pick, _enemy_faction())
-		_enable_enemy())
-	opponent.add_pickers(func(label: String) -> OptionButton:
-		return Style.row(o, label.trim_prefix("AI ").capitalize(), OptionButton.new()) as OptionButton)
-	var fi := factions.map(func(f: Dictionary) -> String: return f["id"]).find("ants")
-	faction_pick.select(maxi(fi, 0))
-	_fill_species(species_pick, _faction(faction_pick), "red_ants")
-	# As before modes: Red Ants vs Spiders (Random stays one click away).
-	enemy_pick.select(maxi(0, factions.map(func(f: Dictionary) -> String: return f["id"]).find("spiders") + 1))
-	_fill_species(enemy_species_pick, _enemy_faction())
-	_enable_enemy()
+func _options_row() -> Control:
+	var box := VBoxContainer.new()
+	box.add_child(Style.heading("Game options"))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+	var open := Style.button("Change...", func() -> void: options.open(), false,
+		"Speed, fog, day and night, raids, heroes, loot, starting resources, win condition")
+	open.name = "ToggleOptions"
+	row.add_child(open)
+	options_summary = Style.text("", true, 15)
+	options_summary.name = "OptionsSummary"
+	options_summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	options_summary.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(options_summary)
+	return box
 
 
-func _faction(pick: OptionButton) -> String:
-	var f: Array = choices["factions"]
-	return str(f[pick.selected]["id"]) if pick.selected >= 0 and pick.selected < f.size() else ""
+## Back bottom-left, START centred.
+func _bottom_bar() -> Control:
+	var bar := HBoxContainer.new()
+	bar.name = "Bottom"
+	var back := Style.button("Back", func() -> void: back_requested.emit())
+	bar.add_child(back)
+	var l := Control.new()
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(l)
+	start_button = Style.button("START", start, true, "Start the match (Enter)")
+	start_button.name = "Start"
+	bar.add_child(start_button)
+	start_reason = Style.text("", false, 16)
+	start_reason.name = "StartReason"
+	start_reason.add_theme_color_override("font_color", Color("ff8a6a"))
+	start_reason.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	start_reason.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	start_reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bar.add_child(start_reason)
+	var pad := Control.new()
+	pad.custom_minimum_size = back.custom_minimum_size
+	bar.add_child(pad)
+	return bar
 
 
-func _enemy_faction() -> String:
-	return "" if enemy_pick.selected <= 0 else str(choices["factions"][enemy_pick.selected - 1]["id"])
+func _restore_opponent(last: Dictionary) -> void:
+	opponent.opponent_pick.select(maxi(0, OpponentSetup.OPPONENTS.find(str(last.get("opponent", "bot")))))
+	var d := opponent.difficulty_ids.find(str(last.get("difficulty", OpponentSetup.DEFAULT_DIFFICULTY)))
+	if d >= 0:
+		opponent.difficulty_pick.select(d)
+	var p := opponent.personality_ids.find(str(last.get("personality", "")))
+	if p >= 0:
+		opponent.personality_pick.select(p)
+	opponent._changed()
 
 
-func _fill_species(pick: OptionButton, faction_id: String, prefer: String = "") -> void:
-	var list: Array = Choices.species_of(choices["species"], faction_id)
-	_species[pick] = [""] + list.map(func(s: Dictionary) -> String: return s["id"])
-	pick.clear()
-	pick.add_item("Base faction" if not faction_id.is_empty() else "Any")
-	for s: Dictionary in list:
-		pick.add_item(s["name"])
-	pick.select(maxi(0, (_species[pick] as Array).find(prefer)))
-	_update_info()
+## Refreshes the options line and START's state (with the reason it is off).
+func _refresh() -> void:
+	options_summary.text = options.summary()
+	var reason := ""
+	if (choices["maps"] as Array).is_empty():
+		reason = "No maps found"
+	elif map_picker.selected().is_empty():
+		reason = "Pick a map"
+	elif sides.is_empty():
+		reason = "No factions found"
+	start_button.disabled = not reason.is_empty()
+	start_button.tooltip_text = reason if not reason.is_empty() else "Start the match (Enter)"
+	start_reason.text = reason
 
 
-func _enable_enemy() -> void:
-	var bot := opponent_pick.selected != 1
-	enemy_pick.disabled = false
-	enemy_species_pick.disabled = enemy_pick.selected <= 0
-	opponent.difficulty_pick.disabled = not bot
-	opponent.personality_pick.disabled = not bot
+## Empty data lists are a load problem upstream: say so in the console.
+func _log_missing() -> void:
+	for k in ["maps", "factions"]:
+		if (choices.get(k, []) as Array).is_empty():
+			print_rich("[color=red][b]match setup:[/b] no %s found[/color] (data errors: %s)" % [k, choices.get("errors", [])])
 
 
-## Maps the current rules allow.
-func _refilter() -> void:
-	var rules = Rules.from_mode(options.mode, options.overrides())
-	shown_maps = MatchOptions.filter_maps(choices["maps"], rules)
-	var keep := map_pick.get_item_text(map_pick.selected) if map_pick.selected >= 0 else ""
-	map_pick.clear()
-	for m: Dictionary in shown_maps:
-		map_pick.add_item(m["label"])
-		if m["label"] == keep:
-			map_pick.select(map_pick.item_count - 1)
-	start_button.disabled = shown_maps.is_empty() or (choices["factions"] as Array).is_empty()
-	_update_info()
-
-
-func _update_info() -> void:
-	if map_info == null:
-		return
-	var t: String = shown_maps[map_pick.selected]["info"] if map_pick.selected >= 0 and not shown_maps.is_empty() \
-		else "No map fits these options."
-	map_info.text = t
-
-
-func _picked_species(pick: OptionButton) -> String:
-	var ids: Array = _species.get(pick, [""])
-	return str(ids[pick.selected]) if pick.selected >= 0 and pick.selected < ids.size() else ""
+## The one settings object every widget feeds.
+func settings() -> RefCounted:
+	var s := MatchSettings.new()
+	var m := map_picker.selected()
+	s.map_path = str(m.get("path", ""))
+	s.map_name = str(m.get("label", ""))
+	s.you = side_picker.value()
+	s.ai = opponent.enemy()
+	s.opponent = opponent.opponent()
+	s.difficulty = opponent.difficulty()
+	s.personality = opponent.personality()
+	s.mode_id = options.mode_id()
+	s.options = options.changed_values()
+	return s
 
 
 ## The flags START passes to the match (game.gd documents them).
 func match_args() -> PackedStringArray:
-	var enemy := _enemy_faction()
-	if enemy.is_empty():
-		enemy = OpponentSetup.RANDOM
-	var out := PackedStringArray([
-		"--map=%s" % (shown_maps[map_pick.selected]["path"] if map_pick.selected >= 0 else ""),
-		"--you=%s" % Choices.side_value(_faction(faction_pick), _picked_species(species_pick)),
-		"--ai=%s" % Choices.side_value(enemy, _picked_species(enemy_species_pick) if enemy_pick.selected > 0 else "")])
-	out.append_array(opponent.args())
-	out.append_array(options.flags())
-	match OPPONENTS[maxi(0, opponent_pick.selected)]:
-		"none":
-			out.append("--no-ai")
-		"two_bots":
-			out.append("--spectate")
-	return out
+	return settings().to_args(choices["modes"])
 
 
 func start() -> void:
 	if start_button.disabled:
 		return
-	MatchOptions.save(options.mode_id(), options.changed_values())
-	start_requested.emit(match_args())
+	var s := settings()
+	MatchOptions.save(s.mode_id, s.options)
+	save_last(s, str(map_picker.selected().get("id", "")))
+	settings_ready.emit(s)
+
+
+static func load_last() -> Dictionary:
+	var cfg := ConfigFile.new()
+	cfg.load(Settings.path)
+	var v: Variant = cfg.get_value(MatchOptions.SECTION, "setup", {})
+	return v if v is Dictionary else {}
+
+
+static func save_last(s: RefCounted, map_id: String) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(Settings.path)
+	var d: Dictionary = s.to_dict()
+	d["map_id"] = map_id
+	cfg.set_value(MatchOptions.SECTION, "setup", d)
+	cfg.save(Settings.path)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or not event is InputEventKey or not event.pressed or event.echo:
+	if not visible or options.visible or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	if event.keycode == KEY_ESCAPE:
 		back_requested.emit()

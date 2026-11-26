@@ -52,23 +52,6 @@ static func find_mode(modes: Array, id: String) -> Dictionary:
 	return {}
 
 
-## Modes for the Options Presets dropdown ("preset": true), Classic first.
-static func presets(modes: Array) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for m: Dictionary in modes:
-		if bool(m.get("preset", false)) or str(m.get("id", "")) == PRIMARY:
-			out.append(m)
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var pa := 0 if a["id"] == PRIMARY else 1
-		var pb := 0 if b["id"] == PRIMARY else 1
-		if pa != pb:
-			return pa < pb
-		var oa := int(a.get("order", 0))
-		var ob := int(b.get("order", 0))
-		return oa < ob or (oa == ob and str(a["id"]) < str(b["id"])))
-	return out
-
-
 ## Option values ({id: value}) a mode starts with.
 static func defaults(mode: Dictionary) -> Dictionary:
 	var r = Rules.from_mode(mode)
