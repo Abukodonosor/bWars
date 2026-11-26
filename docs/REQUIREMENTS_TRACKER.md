@@ -6,10 +6,10 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 
 ## Gaps (read first)
 
-- **Not on master yet, branch ready or nearly:** game modes
-  (feat/game-modes), spell VFX (feat/spell-vfx, 100+ commits behind master), catapult/archer
-  ballistics (feat/unit-roster sim + feat/visual-polish client), shift rally routes and instant build
-  ghost (fix/playable), orientation and attack-animation fixes (feat/visual-polish), demo sandbox.
+- **Not on master yet, branch ready or nearly:** spell VFX (feat/spell-vfx, 100+ commits behind
+  master), catapult/archer ballistics (feat/unit-roster sim + feat/visual-polish client), shift rally
+  routes and instant build ghost (fix/playable), orientation and attack-animation fixes
+  (feat/visual-polish), demo sandbox.
 - **In progress, nothing mergeable yet:** combat bot, perf core, beetles, bees, centipedes,
   3 heroes per faction (feat/heroes-roster, feat/heroes-extra), evolution tree, neutrals/bigger map.
 - **Gaps with no owner:** none known. Loot pickups and glossary terms may still show stand-in
@@ -45,7 +45,7 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 | Neutral creeps, raids, natural enemies | feat/neutral-farming-bigmap (Agent M) | in progress |
 | Bigger map | feat/neutral-farming-bigmap | in progress |
 | Bot that fights | feat/combat-bot (Agent X) | in progress |
-| Game modes and mods (combat simulator) | feat/game-modes (Agent V) | in progress |
+| Game modes and mods (combat simulator) | feat/game-modes (Agent V, docs/MODES.md, docs/MODDING.md) merged aae6b07 | merged (untested) |
 | Demo sandbox | feat/demo-sandbox (Agent T, docs/DEMO.md) | in branch |
 | Faction: ants | master | merged |
 | Faction: spiders | master | merged |
