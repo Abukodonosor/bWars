@@ -10,10 +10,12 @@
 
 ```
 row 0: Worker Ant [ant_worker]
-row 1: Rhino Beetle [ant_rhino_beetle]   Soldier Ant [ant_soldier]   Spitter [ant_spitter]
+row 1: Jelly Carrier [ant_jelly_carrier]   Nurse Ant [ant_nurse]   Rhino Beetle [ant_rhino_beetle]   Soldier Ant [ant_soldier]   Spitter [ant_spitter]
 row 2: Major Ant [ant_major]
 
 Soldier Ant --[Caste Chamber 60/120, 28 s]--> Major Ant
+Worker Ant --[Caste Chamber 70/110, 24 s]--> Jelly Carrier
+Worker Ant --[Fungus Garden 40/60, 18 s]--> Nurse Ant
 Worker Ant --[Beetle Pen 200/350, 70 s]--> Rhino Beetle
 Worker Ant --[Chitin Forge 40/50, 20 s]--> Soldier Ant
 Worker Ant --[Venom Nest 40/70, 21 s]--> Spitter
@@ -22,6 +24,8 @@ Worker Ant --[Venom Nest 40/70, 21 s]--> Spitter
 ```mermaid
 graph TD
   ant_soldier[Soldier Ant] -->|Caste Chamber 60/120| ant_major[Major Ant]
+  ant_worker[Worker Ant] -->|Caste Chamber 70/110| ant_jelly_carrier[Jelly Carrier]
+  ant_worker[Worker Ant] -->|Fungus Garden 40/60| ant_nurse[Nurse Ant]
   ant_worker[Worker Ant] -->|Beetle Pen 200/350| ant_rhino_beetle[Rhino Beetle]
   ant_worker[Worker Ant] -->|Chitin Forge 40/50| ant_soldier[Soldier Ant]
   ant_worker[Worker Ant] -->|Venom Nest 40/70| ant_spitter[Spitter]
@@ -48,10 +52,12 @@ Reachable hybrids: Iron Colossus (Earth + Metal), Lava (Earth + Fire), Molten (F
 
 ```
 row 0: Worker Ant [ant_worker]
-row 1: Rhino Beetle [ant_rhino_beetle]   Soldier Ant [ant_soldier]   Fire Spitter [red_fire_spitter]
+row 1: Jelly Carrier [ant_jelly_carrier]   Nurse Ant [ant_nurse]   Rhino Beetle [ant_rhino_beetle]   Soldier Ant [ant_soldier]   Fire Spitter [red_fire_spitter]
 row 2: Major Ant [ant_major]
 
 Soldier Ant --[Caste Chamber 60/120, 28 s]--> Major Ant
+Worker Ant --[Caste Chamber 70/110, 24 s]--> Jelly Carrier
+Worker Ant --[Fungus Garden 40/60, 18 s]--> Nurse Ant
 Worker Ant --[Beetle Pen 200/350, 70 s]--> Rhino Beetle
 Worker Ant --[Chitin Forge 40/50, 20 s]--> Soldier Ant
 Worker Ant --[Ember Nest 45/70, 21 s]--> Fire Spitter
@@ -60,6 +66,8 @@ Worker Ant --[Ember Nest 45/70, 21 s]--> Fire Spitter
 ```mermaid
 graph TD
   ant_soldier[Soldier Ant] -->|Caste Chamber 60/120| ant_major[Major Ant]
+  ant_worker[Worker Ant] -->|Caste Chamber 70/110| ant_jelly_carrier[Jelly Carrier]
+  ant_worker[Worker Ant] -->|Fungus Garden 40/60| ant_nurse[Nurse Ant]
   ant_worker[Worker Ant] -->|Beetle Pen 200/350| ant_rhino_beetle[Rhino Beetle]
   ant_worker[Worker Ant] -->|Chitin Forge 40/50| ant_soldier[Soldier Ant]
   ant_worker[Worker Ant] -->|Ember Nest 45/70| red_fire_spitter[Fire Spitter]
@@ -86,19 +94,23 @@ Reachable hybrids: Iron Colossus (Earth + Metal), Lava (Earth + Fire), Molten (F
 
 ```
 row 0: Worker Ant [ant_worker]
-row 1: Rhino Beetle [ant_rhino_beetle]   Soldier Ant [ant_soldier]   Spitter [ant_spitter]   Runner Ant [yellow_runner]
+row 1: Jelly Carrier [ant_jelly_carrier]   Nurse Ant [ant_nurse]   Rhino Beetle [ant_rhino_beetle]   Soldier Ant [ant_soldier]   Spitter [ant_spitter]   Runner Ant [yellow_runner]
 
+Worker Ant --[Fungus Garden 40/60, 18 s]--> Nurse Ant
 Worker Ant --[Beetle Pen 200/350, 70 s]--> Rhino Beetle
 Worker Ant --[Chitin Forge 40/50, 20 s]--> Soldier Ant
 Worker Ant --[Venom Nest 40/70, 21 s]--> Spitter
+Worker Ant --[Tunnel Network 70/110, 24 s]--> Jelly Carrier
 Worker Ant --[Tunnel Network 50/60, 18 s]--> Runner Ant
 ```
 
 ```mermaid
 graph TD
+  ant_worker[Worker Ant] -->|Fungus Garden 40/60| ant_nurse[Nurse Ant]
   ant_worker[Worker Ant] -->|Beetle Pen 200/350| ant_rhino_beetle[Rhino Beetle]
   ant_worker[Worker Ant] -->|Chitin Forge 40/50| ant_soldier[Soldier Ant]
   ant_worker[Worker Ant] -->|Venom Nest 40/70| ant_spitter[Spitter]
+  ant_worker[Worker Ant] -->|Tunnel Network 70/110| ant_jelly_carrier[Jelly Carrier]
   ant_worker[Worker Ant] -->|Tunnel Network 50/60| yellow_runner[Runner Ant]
   any((every building)) -->|Evolution Spire 300/300| ant_super_beetle{{Super Beetle}}
 ```
@@ -123,9 +135,11 @@ Reachable hybrids: Iron Colossus (Earth + Metal), Lava (Earth + Fire), Molten (F
 
 ```
 row 0: Spiderling [spider_spiderling]
-row 1: Giant Tarantula [spider_giant_tarantula]   Trapdoor Spider [spider_trapdoor]   Silk Weaver [spider_weaver]   Widow [spider_widow]
+row 1: Cocoon Tender [spider_cocoon_tender]   Giant Tarantula [spider_giant_tarantula]   Silk Healer [spider_silk_healer]   Trapdoor Spider [spider_trapdoor]   Silk Weaver [spider_weaver]   Widow [spider_widow]
 
+Spiderling --[Evolution Spire 80/120, 26 s]--> Cocoon Tender
 Spiderling --[Brood Throne 220/380, 75 s]--> Giant Tarantula
+Spiderling --[Cocoon Larder 50/70, 20 s]--> Silk Healer
 Spiderling --[Ambush Burrow 60/80, 24 s]--> Trapdoor Spider
 Spiderling --[Silk Loom 50/70, 22 s]--> Silk Weaver
 Spiderling --[Venom Den 80/140, 32 s]--> Widow
@@ -133,7 +147,9 @@ Spiderling --[Venom Den 80/140, 32 s]--> Widow
 
 ```mermaid
 graph TD
+  spider_spiderling[Spiderling] -->|Evolution Spire 80/120| spider_cocoon_tender[Cocoon Tender]
   spider_spiderling[Spiderling] -->|Brood Throne 220/380| spider_giant_tarantula[Giant Tarantula]
+  spider_spiderling[Spiderling] -->|Cocoon Larder 50/70| spider_silk_healer[Silk Healer]
   spider_spiderling[Spiderling] -->|Ambush Burrow 60/80| spider_trapdoor[Trapdoor Spider]
   spider_spiderling[Spiderling] -->|Silk Loom 50/70| spider_weaver[Silk Weaver]
   spider_spiderling[Spiderling] -->|Venom Den 80/140| spider_widow[Widow]
@@ -162,8 +178,8 @@ Percent of a basic attack's damage, attacker element (row) against target elemen
 
 | attacker \ target | Fire | Water | Earth | Metal |
 |---|---|---|---|---|
-| Fire | 100 | 70 | 100 | 145 |
-| Water | 140 | 100 | 80 | 100 |
+| Fire | 100 | 70 | 100 | 155 |
+| Water | 130 | 100 | 80 | 100 |
 | Earth | 100 | 120 | 100 | 90 |
 | Metal | 80 | 100 | 110 | 100 |
 

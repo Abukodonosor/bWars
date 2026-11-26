@@ -17,12 +17,24 @@
     "can_target_air": false,
     "damage_type": "bite"
   },
+  "circadian": {
+    "day": {
+      "speed_pct": 5,
+      "vision": 8
+    },
+    "night": {
+      "speed_pct": -5,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
   "tags": [
     "ground",
     "worker",
     "builder",
     "gatherer",
-    "digger"
+    "digger",
+    "diurnal"
   ],
   "cost": {
     "food": 50,
@@ -30,7 +42,9 @@
   },
   "build_time": 12,
   "supply": 1,
-  "abilities": [],
+  "abilities": [
+    "ant_healing_spit"
+  ],
   "gather": {
     "resources": [
       "food",
@@ -49,5 +63,8 @@
     "blocks_pathing": false
   },
   "description": "The colony's builder and gatherer. Carries food and minerals to the Hive or a Feeder, raises buildings, and walks into mutation buildings to become any ant warrior.",
-  "tooltip": "Economy first: every warrior you mutate is a worker you stop mining with."
+  "tooltip": "Economy first: every warrior you mutate is a worker you stop mining with.",
+  "mana": 45,
+  "mana_regen": 1.0,
+  "energy": true
 }

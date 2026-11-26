@@ -22,9 +22,11 @@ const _CATEGORY_BY_DIR := {
 	"mutations": "mutation",
 	"heroes": "hero",
 	"abilities": "ability",
+	"healing": "healing_rules",
 	"factions": "faction",
 	"species": "species",
 	"combat": "damage_table",
+	"rules": "rules",
 	"maps": "",
 	"evolution": "evolution",
 }
@@ -57,7 +59,7 @@ const DEFAULT_XP_RADIUS := 12.0
 ## Effect types the sim runs. reveal / stealth are accepted but only drive
 ## client visuals until fog of war exists.
 const EFFECT_TYPES: Array[String] = ["damage", "heal", "dot", "stat_mod", "stun", "root", "summon",
-	"spawn_eggs", "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana"]
+	"spawn_eggs", "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone"]
 ## Legacy attacks without "kind" longer than this are ranged (world units).
 const LEGACY_MELEE_MAX_RANGE := 1.5
 ## World units per second when a ranged attack has no projectile_speed.
@@ -166,6 +168,17 @@ static func _load_def(item: Variant, category: String, path: String, data: GameD
 			_add_hero(d, id, path, data)
 		"damage_table":
 			_add_damage_table(d, path, data)
+		"rules":
+			var dn: Variant = d.get("day_night", {})
+			if dn is Dictionary:
+				data.day_night = (dn as Dictionary).duplicate()
+		"healing_rules":
+			var hr := data.healing
+			hr.fatigue_per_100hp_milli = int(roundf(_num(d, "fatigue_per_100_hp", 15.0, path, data) * 1000.0))
+			hr.fatigue_max_pct = mini(95, int(_num(d, "fatigue_max_percent", 60.0, path, data)))
+			hr.fatigue_decay_milli_per_tick = _per_tick_milli(_num(d, "fatigue_decay_per_second", 10.0, path, data))
+			hr.recent_damage_ticks = _ticks(_num(d, "recent_damage_seconds", 2.0, path, data))
+			hr.recent_damage_pct = mini(100, int(_num(d, "recent_damage_heal_percent", 70.0, path, data)))
 		"species":
 			# Only the add lists matter to the sim for now (species-only
 			# content); overrides apply when species are picked in matches.
@@ -221,6 +234,9 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.can_be_pushed = CollisionDef.can_be_pushed(d)
 	u.blocks_pathing = CollisionDef.blocks_pathing(d, false)
 	u.tags = _str_list(d.get("tags", []))
+	_load_circadian(u, d.get("circadian"), path, data)
+	if d.has("sleeps_at"):
+		u.sleeps_at = _enum(d, "sleeps_at", "", ["day", "night"], path, data)
 	u.cost = _cost(d.get("cost", {}), path, data)
 	u.build_ticks = Fixed.seconds_to_ticks(_num(d, "build_time", DEFAULT_BUILD_TIME, path, data))
 	var gather: Variant = d.get("gather")
@@ -238,6 +254,7 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.hp_regen_milli = _per_tick_milli(_num(d, "hp_regen", 0.0, path, data))
 	u.abilities = _str_list(d.get("abilities", []))
 	u.xp_bounty = int(_num(d, "xp", -1.0, path, data)) if d.has("xp") else -1
+	u.energy = bool(d.get("energy", false))
 	data.units[id] = u
 
 
@@ -282,6 +299,8 @@ static func _add_ability(d: Dictionary, id: String, path: String, data: GameData
 	a.toggle = bool(d.get("toggle", false))
 	a.ultimate = bool(d.get("ultimate", false))
 	a.autocast = bool(d.get("autocast", false))
+	a.autocast_threshold_pct = int(_num(d, "autocast_threshold", 75.0, path, data))
+	a.hotkey = str(d.get("hotkey", "")).to_upper()
 	a.max_level = maxi(1, int(_num(d, "max_level", 1.0, path, data)))
 	a.cooldown_ticks = _ticks(_num(d, "cooldown", 0.0, path, data))
 	a.cooldown_per_level_ticks = int(roundf(_snum(d, "cooldown_per_level", 0.0, path, data) * Fixed.TICK_RATE))
@@ -329,8 +348,10 @@ static func _effect(e: Dictionary, a: GameData.AbilityDef, default_duration: flo
 	f.mul_per_level_pct = int(roundf(_snum(e, "mul_per_level", 0.0, path, data) * 100.0))
 	f.add_milli = int(roundf(_snum(e, "add", 0.0, path, data) * 1000.0))
 	f.add_per_level_milli = int(roundf(_snum(e, "add_per_level", 0.0, path, data) * 1000.0))
-	f.dps_milli_per_tick = _per_tick_milli(_snum(e, "dps", 0.0, path, data))
-	f.dps_per_level_milli_per_tick = _per_tick_milli(_snum(e, "dps_per_level", 0.0, path, data))
+	# Damage and heal over time share the per-tick fields ("dps" / "hps" in data).
+	var rate_key := "hps" if f.type in ["hot", "heal_zone"] else "dps"
+	f.dps_milli_per_tick = _per_tick_milli(_snum(e, rate_key, 0.0, path, data))
+	f.dps_per_level_milli_per_tick = _per_tick_milli(_snum(e, rate_key + "_per_level", 0.0, path, data))
 	f.unit = str(e.get("unit", ""))
 	f.count = int(_num(e, "count", 1.0, path, data))
 	f.count_per_level = int(_snum(e, "count_per_level", 0.0, path, data))
@@ -341,6 +362,9 @@ static func _effect(e: Dictionary, a: GameData.AbilityDef, default_duration: flo
 	f.channel = bool(e.get("channel", false))
 	var duration := _num(e, "duration", default_duration, path, data)
 	var duration_step := _snum(e, "duration_per_level", 0.0, path, data)
+	if f.type in ["heal", "hot", "heal_zone"]:
+		fallback_affects = "ally"
+		f.affects = str(e.get("affects", fallback_affects))
 	if f.type == "summon" or f.type == "spawn_eggs":
 		# For spawners "duration" is the summons' life time; eggs also wait "delay".
 		f.life_ticks = _ticks(duration)
@@ -367,7 +391,9 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		"mana": b.get("mana", 0), "mana_regen": b.get("mana_regen", 0.0), "hp_regen": b.get("hp_regen", 0.0),
 		"cost": d.get("cost", {}), "build_time": d.get("build_time", DEFAULT_BUILD_TIME),
 		"supply": d.get("supply", 1), "radius": d.get("radius", DEFAULT_HERO_RADIUS),
-		"tags": [GameData.TAG_HERO, "ground"], "tier": 3}
+		"tags": [GameData.TAG_HERO, "ground"] + _str_list(d.get("tags", [])), "tier": 3}
+	if d.has("circadian"):
+		unit["circadian"] = d["circadian"]
 	for k in ["sight", "attack", "armor_type"]:
 		if b.has(k):
 			unit[k] = b[k]
@@ -456,7 +482,8 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		# Reached by levelling, never bought: no cost keeps forms out of
 		# production and balance tooling (revive prices use the base hero).
 		fu["cost"] = {}
-		fu["tags"] = [GameData.TAG_HERO, "ground", GameData.TAG_HERO_FORM]
+		# Keep the hero's own extra tags (e.g. diurnal), as its circadian block is kept too.
+		fu["tags"] = [GameData.TAG_HERO, "ground", GameData.TAG_HERO_FORM] + _str_list(d.get("tags", []))
 		if f.get("attack") is Dictionary and unit.get("attack") is Dictionary:
 			var atk: Dictionary = (unit["attack"] as Dictionary).duplicate(true)
 			atk.merge(f["attack"], true)
@@ -529,6 +556,33 @@ static func _load_attack(u: GameData.UnitDef, attack: Dictionary, path: String, 
 			u.attack_targets.append("ground")
 		if bool(attack.get("can_target_air", false)):
 			u.attack_targets.append("air")
+
+
+## circadian {day: {damage_pct, armor_pct, speed_pct, regen_pct, vision}, night: {...}}
+## -> UnitDef.circadian {phase: {damage, armor, speed, regen}} + vision_day/night.
+static func _load_circadian(u: GameData.UnitDef, block: Variant, path: String, data: GameData) -> void:
+	if not block is Dictionary:
+		return
+	for phase: String in ["day", "night"]:
+		var p: Variant = (block as Dictionary).get(phase, {})
+		if not p is Dictionary:
+			continue
+		var mods := {}
+		for stat: String in ["damage", "armor", "speed", "regen"]:
+			var key := stat + "_pct"
+			if (p as Dictionary).has(key):
+				var v: Variant = p[key]
+				if not (v is int or v is float) or absf(float(v)) > 100.0:
+					data.errors.append("%s: circadian.%s.%s must be a percent" % [path, phase, key])
+					continue
+				mods[stat] = int(v)
+		u.circadian[phase] = mods
+		if (p as Dictionary).has("vision"):
+			var vis := Fixed.from_float(_num(p, "vision", 0.0, path, data))
+			if phase == "day":
+				u.vision_day = vis
+			else:
+				u.vision_night = vis
 
 
 static func _add_damage_table(d: Dictionary, path: String, data: GameData) -> void:

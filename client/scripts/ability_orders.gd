@@ -52,6 +52,10 @@ static func hotkey_for(world: World, e: Entity, ability_id: String) -> String:
 	var a: GameData.AbilityDef = world.data.abilities.get(ability_id)
 	if a == null or a.is_aura() or a.is_passive():
 		return ""
+	# Unit abilities may fix their key in data (Healing Spit on E for workers,
+	# area heals on R); hero bars always use the Q W E R order.
+	if not a.hotkey.is_empty() and not world.data.heroes.has(e.type_id):
+		return a.hotkey
 	# Keys go to castable slots in order, so Q W E R are the hero's own four.
 	var i := 0
 	for ab in bar_abilities(world, e):

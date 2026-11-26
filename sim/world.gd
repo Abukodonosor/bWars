@@ -24,6 +24,7 @@ const Projectile = preload("projectile.gd")
 const Construction = preload("construction.gd")
 const Evolution = preload("evolution.gd")
 const MutationRules = preload("mutation_rules.gd")
+const DayNight = preload("day_night.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -35,6 +36,8 @@ const MAX_PRODUCTION := 5
 const BUILD_START_HP_PERCENT := 10
 ## Gap kept between buildings and resource nodes so workers can mine.
 const RESOURCE_CLEARANCE := Fixed.SCALE
+## Hitting a sleeping creep wakes its camp-mates within this distance.
+const CAMP_WAKE_RADIUS := Fixed.SCALE * 6
 ## Legacy rule for data without attack.kind: longer attacks are ranged.
 ## Prefer GameData.UnitDef.is_ranged().
 const MELEE_MAX_RANGE := Fixed.SCALE * 3 / 2
@@ -103,6 +106,8 @@ var events: Array[Dictionary] = []
 var combat: Combat
 ## Cooperative construction rules (construction.gd).
 var construction: Construction
+## World clock and day/night stat bias (day_night.gd).
+var day_night: DayNight
 ## Match result: game_over turns true once at most one player still has
 ## buildings; winner is that player, or -1 for a draw.
 var game_over := false
@@ -236,6 +241,8 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
 	construction = Construction.new(self)
 	evolution = Evolution.new(self)
 	mutation_rules = MutationRules.new(self)
+	day_night = DayNight.new(self)
+	day_night.configure(data.day_night)
 	for i in player_count:
 		species.append("")
 		research.append([])
@@ -253,7 +260,8 @@ func spawn_unit(type_id: String, owner: int, pos: Vector2i) -> Entity:
 	var e := _new_entity(Entity.Kind.UNIT, type_id, owner, pos)
 	e.def = def
 	e.hp = def.hp
-	e.speed = def.speed
+	# Time-of-day speed bias from birth (day_night.gd).
+	e.speed = DayNight.scaled(def.speed, day_night.stat_pct(e, "speed"))
 	e.accel = def.acceleration
 	e.turn_rate = def.turn_rate
 	e.radius = def.radius
@@ -262,6 +270,7 @@ func spawn_unit(type_id: String, owner: int, pos: Vector2i) -> Entity:
 	e.layer = def.layer
 	e.pushable = def.can_be_pushed
 	e.blocks_pathing = def.blocks_pathing
+	e.sleeping = day_night.should_sleep(e)
 	abilities.on_spawn(e)
 	return e
 
@@ -480,11 +489,10 @@ func complete_research(player: int, research_id: String) -> void:
 		research[player].sort()
 
 
-## "day" or "night" from the day/night clock when the sim has one, else "day".
+## "night" in the clock's full-dark phase, else "day" (dusk and dawn count
+## as day): what a mutation's time_of_day compares against.
 func time_of_day() -> String:
-	if has_method("day_phase"):
-		return str(call("day_phase"))
-	return "day"
+	return "night" if day_night.is_night() else "day"
 
 
 ## Data tags plus tags granted by evolution traits (Tunnel Network: burrow).
@@ -548,6 +556,10 @@ func issue(cmd: Command) -> void:
 
 func step() -> void:
 	events.clear()
+	# The clock moves first so a new phase's events and modifiers apply to
+	# this whole tick.
+	if day_night.advance():
+		_on_phase_changed()
 	nav.begin_tick()
 	for cmd in queue.pop_due(tick):
 		_apply(cmd)
@@ -604,7 +616,72 @@ func state_hash() -> int:
 	abilities.hash_into(h)
 	heroes.hash_into(h)
 	combat.hash_into(h)
+	day_night.hash_into(h)
 	return h.value
+
+
+# --- Day and night ---
+
+## "day", "dusk", "night" or "dawn" ("day" when the clock is off).
+func day_phase() -> String:
+	return day_night.phase_name()
+
+
+## 0..1 through the day/night cycle, 0 = sunrise (display only).
+func day_progress() -> float:
+	return day_night.progress()
+
+
+## HUD clock / lighting snapshot: {enabled, frozen, phase, icon ("sun",
+## "sunset", "moon", "sunrise"), is_night, progress, phase_progress,
+## daylight 0..1, seconds_to_next_phase, next_phase}. Display only.
+func day_night_indicator() -> Dictionary:
+	return day_night.indicator()
+
+
+## Sight radius (fixed-point) of `e` right now; shorter at night for day
+## creatures. What fog of war and the client should use for vision.
+func vision_range(e: Entity) -> int:
+	return day_night.vision(e)
+
+
+## Applies clock settings (seconds, as in data/rules) and re-derives every
+## phase-dependent stat. For match setup and the editor.
+func configure_day_night(settings: Dictionary) -> void:
+	day_night.configure(settings)
+	_on_phase_changed()
+
+
+## Re-applies phase-dependent state after the clock changed phase or was
+## reconfigured (match setup, map override, load). Units with ability state
+## re-derive speed every tick (abilities.gd); the rest are set here, in one
+## step per phase. Creeps fall asleep or wake by their sleeps_at; a creep
+## that is fighting stays awake until the next phase.
+func _on_phase_changed() -> void:
+	for e in _entities:
+		if not e.alive or not e.is_unit():
+			continue
+		var ud: GameData.UnitDef = data.units[e.type_id]
+		if e.ability_state == null:
+			e.speed = DayNight.scaled(ud.speed, day_night.stat_pct(e, "speed"))
+		var sleep := day_night.should_sleep(e)
+		if sleep and get_entity(e.attack_target) != null:
+			sleep = false
+		if sleep != e.sleeping:
+			e.sleeping = sleep
+			_event("creep_asleep" if sleep else "creep_awake", {"id": e.id})
+
+
+## Something hit `t`: a sleeping creep wakes, and so does its camp (sleeping
+## neutral units within CAMP_WAKE_RADIUS), in id order.
+func _wake_on_hit(t: Entity) -> void:
+	if not t.sleeping:
+		return
+	for e in _entities:
+		if e.alive and e.sleeping and e.owner == t.owner \
+				and Fixed.dist(e.position, t.position) <= CAMP_WAKE_RADIUS:
+			e.sleeping = false
+			_event("creep_awake", {"id": e.id, "woken_by": t.id})
 
 
 func _remove_dead() -> void:

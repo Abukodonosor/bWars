@@ -21,6 +21,8 @@ const UNIT_IDS: Array[String] = [
 	"ant_rhino_beetle", "hero_queen_ant",
 	"spider_spiderling", "spider_hatchling", "spider_weaver", "spider_widow", "spider_trapdoor",
 	"spider_giant_tarantula", "hero_matriarch_spider",
+	# Healers (Agent K): single-target and area healers of both factions.
+	"ant_nurse", "ant_jelly_carrier", "spider_silk_healer", "spider_cocoon_tender",
 	# Hero evolution forms (levels 5 and 10, Agent K's hero system). Model ids
 	# only until data defines them.
 	"hero_queen_ant_hybrid", "hero_queen_ant_apex", "hero_matriarch_spider_hybrid", "hero_matriarch_spider_apex",

@@ -220,8 +220,9 @@ class Tree:
         for bid, b in sorted(d.buildings.items()) if d.traits else []:
             if b.get("faction") != self.faction or not d.available(bid, self.species):
                 continue
-            if (b.get("role") == "mutation" or any(d.available(m, self.species) for m in b.get("mutates", []))) \
-                    and not self.traits_of(bid):
+            # Mutation-role buildings; a supply house that also hosts a healer
+            # mutation is not part of the evolution path.
+            if b.get("role") == "mutation" and not self.traits_of(bid):
                 out.append(f"{where}: mutation building {bid} grants no evolution trait")
         f = self.super_form()
         if d.traits and f is None:

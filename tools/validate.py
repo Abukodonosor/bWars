@@ -40,6 +40,8 @@ TYPE_DIRS = {
     "factions": "faction",
     "species": "species",
     "combat": "damage_table",
+    "rules": "rules",
+    "healing": "healing_rules",
 }
 # data/evolution/<stem>.json -> data type: one folder, one file per kind (docs/EVOLUTION_TREES.md).
 EVOLUTION_DIR = "evolution"
@@ -68,11 +70,37 @@ NEUTRAL_FACTION = "neutral"
 # Ability effect types the sim runs (keep in sync with sim/data_loader.gd EFFECT_TYPES).
 EFFECT_TYPES = {
     "damage", "heal", "dot", "stat_mod", "stun", "root", "summon", "spawn_eggs",
-    "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana",
+    "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone",
 }
+# Command-card keys that are not ability cells (Agent I's card, client/scripts/ui/hotkeys.gd):
+# M move, S stop (X alias), H hold, A attack, P patrol, G gather, B build, T mutate, D burrow,
+# K spell book, L learn; U and V were mutate and burrow before. Unit ability hotkeys must avoid them.
+ORDER_HOTKEYS = set("MSXHAPGBTDKLUV")
 STAT_MOD_STATS = {"damage", "armor", "speed", "attack_speed", "hp_regen", "mana_regen"}
 # Attacks with no "kind" longer than this are ranged (matches the sim's legacy rule).
 LEGACY_MELEE_MAX_RANGE = 1.5
+# Sim defaults for the day/night clock (seconds), used to check partial blocks.
+DAY_NIGHT_DEFAULTS = {"day_seconds": 300, "night_seconds": 180, "twilight_seconds": 30}
+# Unit tags that state a day/night bias; circadian numbers must agree with them.
+CIRCADIAN_TAGS = ("diurnal", "nocturnal")
+
+
+def day_night_errors(block: dict | None, where: str, base: dict | None = None) -> list[str]:
+    """Twilight must fit inside both halves; start must fall inside the cycle. `base` holds the
+    values a partial block (a map override) falls back to before the sim defaults."""
+    if not isinstance(block, dict):
+        return []
+    merged = {**DAY_NIGHT_DEFAULTS, **(base or {}), **block}
+    errors = []
+    tw = merged["twilight_seconds"]
+    for half in ("day_seconds", "night_seconds"):
+        if tw >= merged[half]:
+            errors.append(f"{where}.twilight_seconds: must be shorter than {half} ({merged[half]})")
+    if "start_seconds" in block and block["start_seconds"] >= merged["day_seconds"] + merged["night_seconds"]:
+        errors.append(f"{where}.start_seconds: must be inside the cycle (< day_seconds + night_seconds)")
+    return errors
+
+
 # Attack fields that only make sense on a projectile.
 RANGED_ONLY_ATTACK_FIELDS = ("projectile_speed", "homing", "min_range")
 
@@ -406,6 +434,10 @@ class CrossRefChecker:
                 if ent.data_type in DESCRIBED_TYPES:
                     self.described(ent)
         self.check_evolution_trees()
+        rules = self.index["rules"]
+        if len(rules) > 1:
+            for ent in list(rules.values())[1:]:
+                self.error(ent, "only one rules file is allowed")
         tables = self.index["damage_table"]
         if len(tables) > 1:
             for ent in list(tables.values())[1:]:
@@ -435,6 +467,7 @@ class CrossRefChecker:
         self.faction(ent)
         self.refs(ent, "abilities", "ability")
         self.attack(ent, ent.obj.get("attack"), "attack")
+        self.circadian(ent, ent.obj.get("circadian"), ent.obj.get("tags", []))
         if "flight_height" in ent.obj and ent.obj.get("movement") != "air":
             self.error(ent, "flight_height: only allowed with movement 'air'")
         self.collision(ent, ent.obj.get("movement", "ground"))
@@ -491,6 +524,7 @@ class CrossRefChecker:
         self.collision(ent, "ground")
         self.refs(ent, "abilities", "ability")
         self.attack(ent, ent.obj["base_stats"].get("attack"), "base_stats.attack")
+        self.circadian(ent, ent.obj.get("circadian"), ent.obj.get("tags", []))
         aura = self.ref(ent, "aura", "ability", ent.obj["aura"])
         if aura and aura.obj.get("kind") != "aura":
             self.error(ent, f"aura: ability {aura.id!r} has kind {aura.obj.get('kind')!r}, expected 'aura'")
@@ -546,6 +580,8 @@ class CrossRefChecker:
             self.error(ent, f"target: only allowed for kind 'target', not {kind!r}")
         if "trigger" in ent.obj and kind != "passive":
             self.error(ent, f"trigger: only allowed for kind 'passive', not {kind!r}")
+        if ent.obj.get("hotkey", "") in ORDER_HOTKEYS:
+            self.error(ent, f"hotkey: {ent.obj['hotkey']!r} is an order key ({''.join(sorted(ORDER_HOTKEYS))})")
         if ent.obj.get("autocast") and ent.obj.get("cast_time", 0) > 0:
             self.error(ent, "autocast: autocast abilities must have no cast_time")
         for i, eff in enumerate(ent.obj["effects"]):
@@ -557,8 +593,33 @@ class CrossRefChecker:
             if etype in ("summon", "spawn_eggs"):
                 self.ref(ent, f"effects[{i}].unit", "unit", eff.get("unit"))
 
+    def circadian(self, ent: Entity, block: dict | None, tags: list) -> None:
+        """A diurnal unit must not be stronger at night, and the reverse; one bias per unit."""
+        if all(t in tags for t in CIRCADIAN_TAGS):
+            self.error(ent, "tags: a unit cannot be both diurnal and nocturnal")
+            return
+        if not isinstance(block, dict):
+            return
+        day, night = block.get("day", {}), block.get("night", {})
+        for stat in ("damage_pct", "armor_pct", "speed_pct", "regen_pct", "vision"):
+            d, n = day.get(stat, 0), night.get(stat, 0)
+            if stat == "vision" and (stat not in day or stat not in night):
+                continue
+            if "diurnal" in tags and n > d:
+                self.error(ent, f"circadian: diurnal unit has a higher night {stat} ({n} > {d})")
+            if "nocturnal" in tags and d > n:
+                self.error(ent, f"circadian: nocturnal unit has a higher day {stat} ({d} > {n})")
+
+    def check_rules(self, ent: Entity) -> None:
+        for err in day_night_errors(ent.obj.get("day_night"), "day_night"):
+            self.error(ent, err)
+
     def check_damage_table(self, ent: Entity) -> None:
         pass  # Completeness (every damage type x armor type) is enforced by the schema.
+
+    def check_healing_rules(self, ent: Entity) -> None:
+        if len(self.index["healing_rules"]) > 1:
+            self.error(ent, "only one healing rules file is allowed")
 
     def check_faction(self, ent: Entity) -> None:
         if ent.id == NEUTRAL_FACTION:

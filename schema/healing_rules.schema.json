@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "healing_rules.schema.json",
+  "title": "Healing rules",
+  "description": "Anti-sustain rules for every ability heal. Lives in data/healing/; at most one file. Fatigue: each 100 HP healed on a unit makes further healing on it fatigue_per_100_hp percent weaker, up to fatigue_max_percent, recovering fatigue_decay_per_second. A unit damaged within recent_damage_seconds heals at recent_damage_heal_percent.",
+  "type": "object",
+  "required": ["id"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "description": { "$ref": "common.schema.json#/$defs/text" },
+    "fatigue_per_100_hp": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "fatigue_max_percent": { "type": "integer", "minimum": 0, "maximum": 95 },
+    "fatigue_decay_per_second": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "recent_damage_seconds": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "recent_damage_heal_percent": { "type": "integer", "minimum": 0, "maximum": 100 }
+  }
+}
