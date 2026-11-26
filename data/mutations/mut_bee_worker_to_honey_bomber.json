@@ -1,0 +1,13 @@
+{
+  "id": "mut_bee_worker_to_honey_bomber",
+  "from_unit": "bee_worker",
+  "building": "bee_royal_jelly_lab",
+  "to_unit": "bee_honey_bomber",
+  "cost": {
+    "food": 100,
+    "minerals": 150
+  },
+  "time": 30,
+  "description": "A Worker Bee flies into the Royal Jelly Lab and comes out as a Honey Bomber.",
+  "tooltip": "Costs {cost} and takes {time}s. The Worker Bee leaves the economy for good."
+}

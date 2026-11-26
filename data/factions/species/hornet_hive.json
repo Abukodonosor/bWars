@@ -1,0 +1,41 @@
+{
+  "id": "hornet_hive",
+  "faction": "bees",
+  "name": "Hornets",
+  "description": "Aggression: Wasp Raiders and Hornets hit harder; fewer healers' charges.",
+  "color": "#b8462a",
+  "override": {
+    "units": {
+      "bee_wasp_raider": {
+        "attack": {
+          "kind": "melee",
+          "dmg": 17,
+          "range": 0.6,
+          "cooldown": 0.85,
+          "windup": 0.25,
+          "can_target_ground": true,
+          "can_target_air": false,
+          "damage_type": "pierce",
+          "bonus_vs": {
+            "worker": 150
+          }
+        }
+      },
+      "bee_hornet": {
+        "attack": {
+          "kind": "melee",
+          "dmg": 27,
+          "range": 0.8,
+          "cooldown": 1.0,
+          "windup": 0.25,
+          "can_target_ground": true,
+          "can_target_air": true,
+          "damage_type": "pierce"
+        }
+      },
+      "bee_pollen_drifter": {
+        "mana": 120
+      }
+    }
+  }
+}

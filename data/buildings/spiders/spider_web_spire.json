@@ -1,0 +1,53 @@
+{
+  "id": "spider_web_spire",
+  "name": "Web Spire",
+  "faction": "spiders",
+  "role": "defense",
+  "tier": 1,
+  "description": "Anti-air tower: a silk-wrapped stone spike that shoots sticky strands at anything flying overhead. It cannot hit ground units.",
+  "hp": 550,
+  "armor": 2,
+  "cost": {
+    "food": 40,
+    "minerals": 150
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 35,
+    "speedup": 40
+  },
+  "supply": 0,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 16,
+    "range": 7.0,
+    "cooldown": 1.5,
+    "windup": 0.3,
+    "projectile_speed": 14.0,
+    "homing": true,
+    "can_target_ground": false,
+    "can_target_air": true,
+    "damage_type": "pierce",
+    "bonus_vs": {
+      "air": 130
+    }
+  },
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "spider_silk_loom"
+  ],
+  "tags": [
+    "defense",
+    "anti_air"
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "tooltip": "Good against bees, Alates and Balloon Bombers; useless against ground raids, so pair it with Web Traps."
+}

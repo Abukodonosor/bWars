@@ -34,7 +34,8 @@ def load(data_dir: Path, schema_dir: Path) -> evolution_tree.Data:
     checker.index = {t: {} for t in list(validate.TYPE_DIRS.values()) + list(validate.EVOLUTION_FILES.values())}
     for ent in entities:
         if isinstance(ent.id, str):
-            checker.index[ent.data_type].setdefault(ent.id, ent)
+            # Other data types (glossary, AI, loot, ...) just ride along; the tree reads what it needs.
+            checker.index.setdefault(ent.data_type, {}).setdefault(ent.id, ent)
     return evolution_tree.Data.from_index(checker.index)
 
 

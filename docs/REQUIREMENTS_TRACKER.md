@@ -7,8 +7,7 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 ## Gaps (read first)
 
 - **Not on master yet:** demo sandbox (needs a master merge).
-- **Blocked:** air-bees (e56cb61 has master but 118 validate errors; owner out of usage, needs a new session).
-- **Next up (owners should merge master):** bees, beetles, centipedes (unit-roster is now on master).
+- **Next up (owners merging master):** beetles, centipedes.
 - **In progress:** perf core (more coming), neutrals/bigger map (Agent M merging master), centipedes, beetles.
 - **Gaps with no owner:** none known. Loot pickups and glossary terms may still show stand-in
   icons until Agent O maps them. Hero item-slot unlocks (Queen L9, Matriarch L4/L9) do nothing
@@ -44,11 +43,11 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 | Bigger map | feat/neutral-farming-bigmap | in progress |
 | Bot that fights | feat/combat-bot (Agent X) merged c743340 | merged (untested) |
 | Game modes and mods (combat simulator) | feat/game-modes (Agent V, docs/MODES.md, docs/MODDING.md) merged aae6b07 | merged (untested) |
-| Demo sandbox | feat/demo-sandbox (Agent T, docs/DEMO.md) | in branch |
+| Demo sandbox | feat/demo-sandbox (Agent T, docs/DEMO.md); needs a master merge, asked | in branch (blocked on owner) |
 | Faction: ants | master | merged |
 | Faction: spiders | master | merged |
 | Faction: centipedes | feat/centipede-faction (Agent R) | in progress |
-| Faction: bees (air) | feat/air-bees (Agent Z) | in progress |
+| Faction: bees (air) | feat/air-bees (Agent Z) merged a9c0271 | merged (untested) |
 | Faction: beetles | feat/beetle-faction (Agent AA) | in progress |
 | Unit roster (archers, siege, balance) | feat/unit-roster (Agent Q) merged 2a5ef19 | merged (untested) |
 | Spell VFX | feat/spell-vfx (Agent L, docs/VFX.md) merged cc43d8b | merged (untested) |

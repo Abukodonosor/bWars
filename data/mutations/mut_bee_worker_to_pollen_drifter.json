@@ -1,0 +1,13 @@
+{
+  "id": "mut_bee_worker_to_pollen_drifter",
+  "from_unit": "bee_worker",
+  "building": "bee_upgrade_spire",
+  "to_unit": "bee_pollen_drifter",
+  "cost": {
+    "food": 50,
+    "minerals": 60
+  },
+  "time": 24,
+  "description": "A Worker Bee flies into the Upgrade Spire and comes out as a Pollen Drifter.",
+  "tooltip": "Costs {cost} and takes {time}s. The Worker Bee leaves the economy for good."
+}

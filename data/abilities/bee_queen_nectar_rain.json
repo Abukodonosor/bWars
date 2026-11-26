@@ -1,0 +1,23 @@
+{
+  "id": "bee_queen_nectar_rain",
+  "name": "Nectar Rain",
+  "kind": "target",
+  "target": "point",
+  "range": 7.0,
+  "radius": 3.0,
+  "hotkey": "E",
+  "cooldown": 16,
+  "mana": 75,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "heal_zone",
+      "hps": 12,
+      "duration": 6,
+      "description": "Nectar Rain: heals {hps} HP a second for allies standing inside.",
+      "tooltip": "Stay in the rain."
+    }
+  ],
+  "description": "Nectar rains over an area like a meadow after a storm.",
+  "tooltip": "Allies inside a radius of {radius} up to {range} away heal {hps} HP a second for {duration}s. Costs {mana} mana. Cooldown {cooldown}s."
+}

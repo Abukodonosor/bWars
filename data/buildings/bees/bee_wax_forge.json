@@ -1,0 +1,38 @@
+{
+  "id": "bee_wax_forge",
+  "name": "Wax Forge",
+  "faction": "bees",
+  "role": "mutation",
+  "tier": 1,
+  "description": "Where Worker Bees grow wax armour or thorn quivers: mutates Guard Bees and Stinger Archers.",
+  "hp": 650,
+  "armor": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 140
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 40,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_bee_worker_to_guard",
+    "mut_bee_worker_to_stinger_archer"
+  ],
+  "requires": [
+    "bee_hive"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "tooltip": "The first fighters of the hive."
+}

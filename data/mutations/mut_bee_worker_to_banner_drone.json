@@ -1,0 +1,13 @@
+{
+  "id": "mut_bee_worker_to_banner_drone",
+  "from_unit": "bee_worker",
+  "building": "bee_royal_jelly_lab",
+  "to_unit": "bee_banner_drone",
+  "cost": {
+    "food": 70,
+    "minerals": 130
+  },
+  "time": 24,
+  "description": "A Worker Bee flies into the Royal Jelly Lab and comes out as a Banner Drone.",
+  "tooltip": "Costs {cost} and takes {time}s. The Worker Bee leaves the economy for good."
+}

@@ -1,0 +1,70 @@
+{
+  "id": "bee_honey_bomber",
+  "name": "Honey Bomber",
+  "faction": "bees",
+  "tier": 3,
+  "hp": 220,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.2,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 70,
+    "range": 8.0,
+    "cooldown": 4.0,
+    "windup": 0.8,
+    "projectile_speed": 9.0,
+    "homing": false,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "acid",
+    "trajectory": "ballistic",
+    "arc_height": 3.0,
+    "min_range": 2.5,
+    "splash_radius": 1.8,
+    "splash_falloff": 50,
+    "bonus_vs": {
+      "structure": 130
+    }
+  },
+  "tags": [
+    "air",
+    "ranged",
+    "siege",
+    "artillery",
+    "diurnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 3,
+  "abilities": [],
+  "acceleration": 60,
+  "turn_rate": 1800,
+  "collision": {
+    "radius": 0.7,
+    "mass": 3.0,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
+  "movement": "air",
+  "flight_height": 2.6,
+  "description": "A heavy bee slung under a wax bomb pod. It drops ballistic honey bombs on buildings and clumps from range; the bombs land on the ground and cannot hit flyers.",
+  "tooltip": "Good against buildings, towers and slow clumps; bad against anything that flies or dives inside its minimum range."
+}

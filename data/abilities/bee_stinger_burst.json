@@ -25,5 +25,9 @@
       "tooltip": "Planned Bees faction."
     }
   ],
-  "tooltip": "Planned. Hits every enemy within {radius}: {damage} damage and {slow} slower for {duration}s. Cooldown {cooldown}s, {mana} mana."
+  "tooltip": "Planned. Hits every enemy within {radius}: {damage} damage and {slow} slower for {duration}s. Cooldown {cooldown}s, {mana} mana.",
+  "target_filter": [
+    "ground",
+    "air"
+  ]
 }

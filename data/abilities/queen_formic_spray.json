@@ -28,5 +28,9 @@
   ],
   "cast_time": 0.4,
   "description": "A jet of formic acid, the wood ant's own weapon, that burns and softens shells.",
-  "tooltip": "Hits an area of radius {radius} up to {range} away: {damage} damage and -{effects[stat_mod:armor].add|abs} armor for {duration}s. Cooldown {cooldown}s, {mana} mana. Good against clumps; softens them for your army."
+  "tooltip": "Hits an area of radius {radius} up to {range} away: {damage} damage and -{effects[stat_mod:armor].add|abs} armor for {duration}s. Cooldown {cooldown}s, {mana} mana. Good against clumps; softens them for your army.",
+  "target_filter": [
+    "ground",
+    "air"
+  ]
 }

@@ -1,0 +1,23 @@
+{
+  "id": "bee_wasp_dart",
+  "name": "Wasp Dart",
+  "kind": "target",
+  "target": "self",
+  "hotkey": "Q",
+  "cooldown": 15,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.6,
+      "duration": 3,
+      "affects": "self",
+      "description": "Darting: moving {mul|pct} faster.",
+      "tooltip": "Catch it before it ends, or it is gone."
+    }
+  ],
+  "description": "The wasp folds its wings and darts like a hunting wasp after prey.",
+  "tooltip": "Moves {slow} faster for {duration}s. Cooldown {cooldown}s. Dive on a worker line, or get away after the hit."
+}

@@ -1,0 +1,146 @@
+{
+  "id": "hero_hornet_warlord",
+  "name": "Hornet Warlord",
+  "description": "A giant hornet that leads the hive's raids: it dives on a target, shreds everything close by and ends heroes. It flies.",
+  "faction": "bees",
+  "cost": {
+    "food": 150,
+    "minerals": 300
+  },
+  "build_time": 55,
+  "supply": 4,
+  "tags": [
+    "diurnal"
+  ],
+  "flight_height": 2.4,
+  "circadian": {
+    "day": {
+      "damage_pct": 8,
+      "regen_pct": 15,
+      "vision": 9
+    },
+    "night": {
+      "damage_pct": -8,
+      "regen_pct": -15,
+      "vision": 6
+    }
+  },
+  "max_level": 10,
+  "base_stats": {
+    "hp": 120,
+    "mana": 30,
+    "armor": 2,
+    "armor_type": "hero",
+    "speed": 3.8,
+    "mana_regen": 0,
+    "hp_regen": 0,
+    "attack": {
+      "kind": "melee",
+      "dmg": 14,
+      "range": 0.9,
+      "cooldown": 1.1,
+      "windup": 0.3,
+      "can_target_ground": true,
+      "can_target_air": true,
+      "damage_type": "pierce"
+    }
+  },
+  "per_level": {
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "agi",
+    "str": {
+      "base": 18,
+      "per_level": 2.0
+    },
+    "agi": {
+      "base": 22,
+      "per_level": 2.8
+    },
+    "int": {
+      "base": 13,
+      "per_level": 1.4
+    }
+  },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_hornet_warlord_hybrid",
+      "name": "Hornet Reaver",
+      "description": "Its chitin hardens into barbed plates: faster and deadlier.",
+      "radius": 0.9,
+      "speed_bonus": 0.3,
+      "attributes": {
+        "agi": 6,
+        "str": 2
+      },
+      "tooltip": "Faster and deadlier: more Agility and speed while in this form."
+    },
+    {
+      "level": 10,
+      "id": "hero_hornet_warlord_apex",
+      "name": "Sky Tyrant",
+      "description": "The apex Warlord: a hornet the size of a bird that owns the sky.",
+      "radius": 1.05,
+      "speed_bonus": 0.45,
+      "attributes": {
+        "agi": 14,
+        "str": 6
+      },
+      "tooltip": "The full apex form: much more Agility and Strength, the fastest hero in the sky."
+    }
+  ],
+  "abilities": [
+    "bee_warlord_venom_lunge",
+    "bee_warlord_stinger_storm",
+    "bee_warlord_predator_wings",
+    "bee_warlord_death_sting"
+  ],
+  "aura": "bee_warlord_hunter_aura",
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "xp": {
+    "table": [
+      200,
+      500,
+      900,
+      1400,
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
+    ],
+    "radius": 12.0,
+    "unit_base": 10,
+    "unit_per_tier": 15,
+    "hero_per_level": 100,
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
+  },
+  "revive": {
+    "cost_percent": 40,
+    "cost_per_level_percent": 10,
+    "time": 20,
+    "time_per_level": 5
+  },
+  "unlocks": [
+    {
+      "level": 4,
+      "kind": "aura_radius",
+      "name": "Wider Aura",
+      "description": "The aura reaches {radius_bonus} further.",
+      "radius_bonus": 2.0
+    }
+  ],
+  "collision": {
+    "radius": 0.9,
+    "mass": 8,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Fighter hero (Agility): hit, run, and kill the enemy's key units."
+}
