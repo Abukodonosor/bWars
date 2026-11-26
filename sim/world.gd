@@ -352,6 +352,12 @@ func diggable(p: Vector2i) -> bool:
 	return _cell_flag(_diggable, p)
 
 
+## `p` moved inside map_bounds (inclusive start, exclusive end).
+func clamp_to_map(p: Vector2i) -> Vector2i:
+	return Vector2i(clampi(p.x, map_bounds.position.x, map_bounds.end.x - 1),
+		clampi(p.y, map_bounds.position.y, map_bounds.end.y - 1))
+
+
 func _cell_flag(grid: PackedByteArray, p: Vector2i) -> bool:
 	if grid.is_empty():
 		return true
@@ -681,6 +687,12 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 	var q := Entity.QueuedOrder.new()
 	q.target_pos = cmd.target_pos
 	q.target_id = cmd.target_id
+	if cmd.type == Command.Type.MOVE or cmd.type == Command.Type.ATTACK_MOVE or cmd.type == Command.Type.PATROL \
+			or cmd.type == Command.Type.CAST:
+		# A point off the map (minimap edge, out-of-map rally, a bad peer)
+		# walks to the nearest point on it; far-off int32 targets would also
+		# overflow target - position.
+		q.target_pos = clamp_to_map(cmd.target_pos)
 	var reason := ""
 	match cmd.type:
 		Command.Type.MOVE:
@@ -2097,7 +2109,7 @@ func _plan_formation(cmd: Command, orders: Array) -> void:
 		sum += a
 		lo = Vector2i(mini(lo.x, a.x), mini(lo.y, a.y))
 		hi = Vector2i(maxi(hi.x, a.x), maxi(hi.y, a.y))
-	var t := cmd.target_pos
+	var t := clamp_to_map(cmd.target_pos)
 	if t.x >= lo.x - FORMATION_BOX_PAD and t.x <= hi.x + FORMATION_BOX_PAD \
 			and t.y >= lo.y - FORMATION_BOX_PAD and t.y <= hi.y + FORMATION_BOX_PAD:
 		return
@@ -2112,7 +2124,7 @@ func _plan_formation(cmd: Command, orders: Array) -> void:
 		var off := anchors[i] - c
 		if far > allowed:
 			off = Vector2i(off.x * allowed / far, off.y * allowed / far)
-		(orders[i][1] as Entity.QueuedOrder).target_pos = t + off
+		(orders[i][1] as Entity.QueuedOrder).target_pos = clamp_to_map(t + off)
 
 
 ## Where a unit will be when a new order for it starts.

@@ -690,7 +690,8 @@ func _dash(u: Entity, target: Entity) -> void:
 	if d <= gap:
 		return
 	var to := target.position + (u.position - target.position) * gap / d
-	u.position = to if u.air else world._terrain_step(u.position, to)
+	# Fliers skip terrain, so only the map edge stops them.
+	u.position = world.clamp_to_map(to) if u.air else world._terrain_step(u.position, to)
 	world._event("dashed", {"id": u.id, "to": u.position})
 
 
@@ -700,7 +701,7 @@ func _knockback(t: Entity, from: Vector2i, distance: int) -> void:
 	if d == 0 or distance <= 0:
 		return
 	var to := t.position + dir * distance / d
-	t.position = to if t.air else world._terrain_step(t.position, to)
+	t.position = world.clamp_to_map(to) if t.air else world._terrain_step(t.position, to)
 	world._event("knocked_back", {"id": t.id, "to": t.position})
 
 
