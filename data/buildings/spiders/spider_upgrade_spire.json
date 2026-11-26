@@ -18,7 +18,9 @@
   },
   "supply": 0,
   "produces": [],
-  "mutates": [],
+  "mutates": [
+    "mut_spider_spiderling_to_cocoon_tender"
+  ],
   "requires": [
     "spider_silk_loom"
   ],
@@ -33,5 +35,5 @@
     "blocks_pathing": true
   },
   "description": "Evolution Spire: a silk-wrapped needle where new spider breeds are spun.",
-  "tooltip": "Tier {tier} gate: unlocks the Venom Den, then the Brood Throne. Researching upgrades here is planned. Needs {workers} workers to build."
+  "tooltip": "Tier {tier} gate: unlocks the Venom Den, then the Brood Throne. Mutates a Spiderling into a Cocoon Tender, your area healer. Researching upgrades here is planned. Needs {workers} workers to build."
 }

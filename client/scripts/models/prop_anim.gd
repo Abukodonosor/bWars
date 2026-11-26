@@ -25,6 +25,9 @@ var _base_y := 0.0
 var _progress := 1.0
 var _damage := 0.0
 var _smoke_t := 0.0
+## Working (training or mutating inside): a slow breathing pulse and glow.
+var _working := false
+var _work_k := 0.0
 
 
 func add_motion(node: Node3D, kind: String, amp: float, speed: float, phase := 0.0) -> void:
@@ -56,6 +59,15 @@ func set_construction(progress: float) -> void:
 
 func construction() -> float:
 	return _progress
+
+
+## Building busy inside (a unit mutating or training): pulses and glows.
+func set_working(on: bool) -> void:
+	_working = on
+
+
+func is_working() -> bool:
+	return _working
 
 
 ## 0 = pristine .. 1 = about to fall.
@@ -166,6 +178,13 @@ func _process(delta: float) -> void:
 			var h := 1.2 * scale.y
 			var p := global_position + Vector3(randf_range(-0.8, 0.8), h, randf_range(-0.8, 0.8)) * Vector3(scale.x, 1, scale.z)
 			get_parent().add_child(fx.call("smoke", p, _damage))
+	if _working or _work_k > 0.0:
+		_work_k = move_toward(_work_k, 1.0 if _working else 0.0, delta * 2.0)
+		var pulse := (0.5 + 0.5 * sin(_time * 4.0)) * _work_k
+		if body != null and _progress >= 1.0:
+			body.scale = Vector3.ONE * (1.0 + pulse * 0.015)
+		for gi in find_children("*", "GeometryInstance3D", true, false):
+			(gi as GeometryInstance3D).set_instance_shader_parameter("hit_flash", pulse * 0.2)
 	for m in motions:
 		var n: Node3D = m.node
 		var rest: Transform3D = m.rest

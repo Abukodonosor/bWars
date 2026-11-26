@@ -9,7 +9,7 @@ class Buff:
 	## rules compare (same key = same buff).
 	var key: String
 	var ability_id: String
-	## Effect type: stat_mod | dot | stun | root | ground_flyer | reveal | stealth.
+	## Effect type: stat_mod | dot | hot | stun | root | ground_flyer | reveal | stealth.
 	var type: String
 	var stat: String = ""
 	## Percent delta (+40 = 140%) and flat add in milli, already at the caster's level.
@@ -53,9 +53,10 @@ var cast_timer: int = 0
 var channel_elapsed: int = 0
 ## Summons: ticks until the unit expires; 0 = permanent.
 var life_left: int = 0
-## Fractional regen and damage-over-time carried between ticks (milli).
+## Fractional regen, damage-over-time and heal-over-time carried between ticks (milli).
 var hp_acc: int = 0
 var dot_acc: int = 0
+var hot_acc: int = 0
 
 
 func level_of(ability_id: String) -> int:
@@ -97,3 +98,4 @@ func hash_into(h) -> void:
 	h.add_int(life_left)
 	h.add_int(hp_acc)
 	h.add_int(dot_acc)
+	h.add_int(hot_acc)

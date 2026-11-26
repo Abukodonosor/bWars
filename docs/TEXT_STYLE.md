@@ -16,7 +16,7 @@ Limits are measured **after** placeholders are filled, with every ability rank s
 so the longest case always fits the HUD tooltip.
 
 **Status effects** (buffs and debuffs) are the ability effects that leave something on a unit:
-`stat_mod`, `dot`, `stun`, `root`, `ground_flyer`, `burrow`, `stealth`, `reveal`. Each such effect
+`stat_mod`, `dot`, `stun`, `root`, `ground_flyer`, `burrow`, `stealth`, `reveal`, `hot`, `heal_zone`. Each such effect
 carries its own `description` (what the status does, starting with its name: "Corroded: ...") and
 `tooltip` (how to play around it). The buff bar shows the ability's name as the title.
 
@@ -63,7 +63,9 @@ that stat: `{effects[stat_mod:armor].add}`, `{effects[stat_mod:attack_speed].mul
 | `{damage_type}` / `{attack_kind}` | `attack.damage_type` / `attack.kind` |
 | `{hp}` `{armor}` `{armor_type}` `{speed}` `{mana}` | the top-level field, else `base_stats.<field>` |
 | `{radius}` | `radius` |
-| `{duration}` | `duration`, else the first stat_mod / dot / stun / root effect's `duration` |
+| `{duration}` | `duration`, else the first stat_mod / dot / stun / root / hot / heal_zone effect's `duration` |
+| `{hps}` | `hps`, `effects[hot].hps`, `effects[heal_zone].hps` (healing per second) |
+| `{threshold}` | `autocast_threshold` (autocast heals allies below this % HP) |
 | `{heal}` | `effects[heal].amount` |
 | `{dps}` | `dps`, `effects[dot].dps` |
 | `{stun}` / `{root}` | `effects[stun].duration` / `effects[root].duration` |

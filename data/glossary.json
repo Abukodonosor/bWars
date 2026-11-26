@@ -285,10 +285,58 @@
     "term": "HoT (heal over time)",
     "category": "combat",
     "short": "A buff that restores health every second instead of all at once.",
-    "long": "Regeneration auras such as the Queen's Brood Aura heal a little every second while units stand near her. Royal Jelly is the opposite: one instant heal.",
+    "long": "Heals over time come from Nurse Spit, Silk Wrap, Silk Patch, Healing Spit and Jelly Pulse after their instant part, from the Cocoon Tender's healing zone, and from regeneration auras such as the Queen's Brood Aura. The same heal refreshes rather than stacks.",
     "see_also": [
       "regen",
-      "buff"
+      "buff",
+      "healer"
+    ]
+  },
+  {
+    "id": "healer",
+    "term": "Healer",
+    "category": "units",
+    "short": "A support unit with no attack that restores allies' health.",
+    "long": "Each faction has a single-target healer (Nurse Ant, Silk Healer) that heals one ally hard, and a tier two area healer (Jelly Carrier, Cocoon Tender) that heals a little on everyone nearby. Workers can also heal and repair, more weakly. Healers have no attack, little armor and limited mana, so focusing them down is the counter. Their heals autocast on hurt allies.",
+    "see_also": [
+      "hot",
+      "healing_fatigue",
+      "energy",
+      "repair"
+    ]
+  },
+  {
+    "id": "healing_fatigue",
+    "term": "Healing fatigue",
+    "category": "combat",
+    "short": "Healing on one unit grows weaker the more it receives, and units hit a moment ago heal less.",
+    "long": "Every heal obeys two anti-sustain rules. Fatigue: the more health a unit has been healed recently, the weaker further heals on it are; it wears off after a few seconds without healing. Recently damaged: a unit hit in the last moments heals for less. Spread your healing and pull units out of the fight to heal them fully.",
+    "see_also": [
+      "healer",
+      "hot"
+    ]
+  },
+  {
+    "id": "energy",
+    "term": "Energy",
+    "category": "units",
+    "short": "The worker's pool for its heal; it refills only while the worker is idle or holding position.",
+    "long": "Worker Ants and Spiderlings carry a small energy pool for Healing Spit and Silk Patch. A worker that is gathering or building never recharges, so healing with workers never costs you income by accident. Their heals autocast only when the worker is not busy.",
+    "see_also": [
+      "worker",
+      "healer",
+      "repair"
+    ]
+  },
+  {
+    "id": "repair",
+    "term": "Repair",
+    "category": "economy",
+    "short": "Workers and single-target healers can heal your own finished buildings.",
+    "long": "Healing Spit, Silk Patch and Nurse Spit can target your own finished buildings as well as units, restoring their health. Repair a tower or hall between attacks; unfinished construction sites cannot be repaired.",
+    "see_also": [
+      "energy",
+      "healer"
     ]
   },
   {

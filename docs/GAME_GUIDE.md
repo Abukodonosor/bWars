@@ -62,7 +62,7 @@ core decision of the game is how much economy to turn into army, and when.
 | Role | Colony (Ants) | Silk Court (Spiders) |
 |---|---|---|
 | Hall: trains workers, drop-off, supply | Hive | Nest |
-| Supply | Fungus Garden | Cocoon Larder (fewer, bigger) |
+| Supply (also mutates the healer) | Fungus Garden (Worker to Nurse Ant) | Cocoon Larder (fewer, bigger; Spiderling to Silk Healer) |
 | Economy: drop-off plus passive food | Feeder | Feeder |
 | Hero altar: summon and revive | Royal Altar | Matriarch Shrine |
 | Tier 1 mutation | Chitin Forge (Worker to Soldier), Venom Nest (Worker to Spitter) or Ember Nest for Red Ants (Worker to Fire Spitter) | Silk Loom (Spiderling to Silk Weaver), Ambush Burrow (Spiderling to Trapdoor Spider) |
@@ -119,12 +119,22 @@ Each faction has one hero today (more per faction are planned), and you may own 
 
 ## Healing
 
-- The **Queen Ant** heals: Royal Jelly is a big single-target heal (it can autocast), and her Brood Aura
-  makes nearby allies regenerate health.
-- Heroes regenerate health from Strength, and level choices (Regal Carapace, Web Skin) add more for the
-  hero herself.
-- Regular units do not regenerate on their own. The Silk Court has no healer yet; dedicated healer units
-  are **in development**. Pull wounded units back to your hero, and use cheap summons to absorb damage.
+Every faction has three kinds of healer. Their heals autocast on hurt allies, and healers have no attack,
+so killing the enemy's healers first is the counter.
+
+| | Colony (Ants) | Silk Court (Spiders) |
+|---|---|---|
+| Worker (weak, uses energy) | Worker Ant: Healing Spit (**E**) | Spiderling: Silk Patch (**E**) |
+| Single-target healer | Nurse Ant (Fungus Garden): Nurse Spit (**E**) | Silk Healer (Cocoon Larder): Silk Wrap (**E**), also adds armor |
+| Area healer, tier 2 | Jelly Carrier (Caste Chamber; Yellow Ants: Tunnel Network): Jelly Pulse (**R**) | Cocoon Tender (Evolution Spire): Regen Cocoon (**R**), a healing zone |
+
+- **Worker heals** run on **energy**, which refills only while the worker is idle or holding position, so
+  they never cost you income. Worker heals and Nurse Spit can also **repair** your own finished
+  buildings.
+- **Anti-sustain:** heavy healing on one unit grows weaker for a while (fatigue), and units hit a moment
+  ago heal for less. Pull a unit out of the fight to heal it fully.
+- **Heroes:** the Queen's Royal Jelly is a big single-target heal and her Brood Aura makes nearby allies
+  regenerate. Heroes regenerate from Strength, and Regal Carapace or Web Skin add more for the hero.
 
 ## Combat basics
 
@@ -173,7 +183,7 @@ The command card is a fixed 4x3 grid: an order always sits in the same slot. All
 |---|---|---|---|
 | 1 | Move **M**, Stop **S** (or **X**), Hold **H**, Attack **A** | same | train / mutate **W E R T Y U** |
 | 2 | Patrol **P**, Gather **G**, Build **B**, Mutate **T** (Burrow **D** on burrowers) | Patrol **P**, 5th ability **T**, Spell Book **K**, Learn **L** | |
-| 3 | abilities **Q W E R** | abilities **Q W E R** | |
+| 3 | abilities **Q W E R** (heals: **E** single target, **R** area) | abilities **Q W E R** | |
 
 Build menu letters (**B** then): Colony: Hive **V**, Fungus Garden **H**, Feeder **F**, Chitin Forge
 **C**, Venom or Ember Nest **N**, Spitter Mound **S**, Royal Altar **R**, Evolution Spire **E**, Caste
@@ -208,6 +218,7 @@ flanking through tunnels and drowning fights in numbers.
 - **Worker Ant** (Black Garden Ant): gathers, builds, digs tunnels, and becomes every warrior.
 - **Soldier Ant** (Chitin Forge): cheap melee front line with a stunning Charge.
 - **Spitter** (Venom Nest): ranged acid with splash; Acid Arc strips armor; hits air.
+- **Nurse Ant** (Fungus Garden) and **Jelly Carrier** (Caste Chamber): single-target and area healers.
 - **Major Ant** (Caste Chamber, from a Soldier): armored chitin melee; Shield Wall trades speed for armor.
 - **Rhino Beetle** (Beetle Pen): capital siege beast with splash and a ramming charge.
 - **Queen Ant** (hero, Strength, melee): lays eggs that hatch Broodlings and later real units, heals with
@@ -229,6 +240,7 @@ Ambush and control. Fewer, tougher units that slow, root and poison, then strike
 - **Silk Weaver** (Silk Loom): long-range pierce shots that slow; kites melee and shreds light units.
 - **Trapdoor Spider** (Ambush Burrow): burrows out of sight, bonus damage against ranged units.
 - **Widow** (Venom Den): ranged poison with Neurotoxin damage over time; strong against light and medium.
+- **Silk Healer** (Cocoon Larder) and **Cocoon Tender** (Evolution Spire): single-target and area healers.
 - **Giant Tarantula** (Brood Throne): capital siege spider; Tarantula Stomp stuns everything around it.
 - **Web Trap**: a cheap poison mine for chokes.
 - **Matriarch Spider** (hero, Intelligence, ranged): Web Snare roots or grounds a target, Venom Fang

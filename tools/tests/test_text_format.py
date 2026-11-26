@@ -80,6 +80,12 @@ class ResolveTest(unittest.TestCase):
                          "4s, 3 at once, +30 food")
         self.assertEqual(tf.render("{cost}", UNIT), "free")
 
+    def test_heal_aliases(self):
+        heal = {"max_level": 1, "autocast_threshold": 60,
+                "effects": [{"type": "heal", "amount": 20}, {"type": "hot", "hps": 5, "duration": 8}]}
+        self.assertEqual(tf.render("{heal} now, {hps}/s for {duration}s, below {threshold}%", heal),
+                         "20 now, 5/s for 8s, below 60%")
+
     def test_unknown_field_raises(self):
         with self.assertRaises(tf.Unresolved):
             tf.render("{heal}", UNIT)

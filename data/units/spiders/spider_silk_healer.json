@@ -1,0 +1,35 @@
+{
+  "id": "spider_silk_healer",
+  "name": "Silk Healer",
+  "description": "Silk Healer: a nursery-web spider that wraps the wounded in fresh silk, as a mother wraps her egg sac.",
+  "faction": "spiders",
+  "tier": 1,
+  "hp": 180,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 2.8,
+  "mana": 170,
+  "mana_regen": 2.0,
+  "tags": [
+    "ground",
+    "support",
+    "healer"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "spider_silk_wrap"
+  ],
+  "collision": {
+    "radius": 0.4,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Healer, no attack. Silk Wrap (E) heals one ally, then heals over time and adds armor while wrapped; it autocasts on hurt allies. Fragile ({hp} HP) and limited by mana: protect it. Mutate a Spiderling in the Cocoon Larder."
+}

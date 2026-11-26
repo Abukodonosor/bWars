@@ -18,7 +18,8 @@
   },
   "produces": [],
   "mutates": [
-    "mut_ant_soldier_to_major"
+    "mut_ant_soldier_to_major",
+    "mut_ant_worker_to_jelly_carrier"
   ],
   "requires": [
     "ant_upgrade_spire"
@@ -32,5 +33,5 @@
     "blocks_pathing": true
   },
   "description": "Caste Chamber: a pillared hall where soldiers are fed until they grow into majors.",
-  "tooltip": "Mutation building: a Soldier Ant that walks in comes out as a Major Ant. Requires the Evolution Spire. Not available to Yellow Ants."
+  "tooltip": "Mutation building: a Soldier Ant comes out as a Major Ant, a Worker Ant as a Jelly Carrier (area healer). Requires the Evolution Spire. Not available to Yellow Ants."
 }

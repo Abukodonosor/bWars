@@ -30,7 +30,9 @@
   },
   "build_time": 13,
   "supply": 1,
-  "abilities": [],
+  "abilities": [
+    "spider_silk_patch"
+  ],
   "gather": {
     "resources": [
       "food",
@@ -49,5 +51,8 @@
     "blocks_pathing": false
   },
   "description": "Spiderling: a young spider that spins, gathers and builds. Every spider warrior starts as one.",
-  "tooltip": "Gathers {gather} food or minerals per trip, builds and digs tunnels. Tougher than an ant worker ({hp} HP) but slower. Every spider warrior is a mutated Spiderling, so each mutation costs you a gatherer. Costs {cost}, uses {supply} supply."
+  "tooltip": "Gathers {gather} food or minerals per trip, builds and digs tunnels. Silk Patch (E) heals allies and repairs buildings with energy that refills only at rest. Tougher than an ant worker ({hp} HP) but slower. Each mutation costs you a gatherer.",
+  "mana": 45,
+  "mana_regen": 1.0,
+  "energy": true
 }

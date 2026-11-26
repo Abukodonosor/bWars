@@ -63,6 +63,13 @@ func test_buildings_and_cost() -> void:
 	check_eq(TF.render("{cost}", UNIT), "free", "zero cost")
 
 
+func test_heal_aliases() -> void:
+	var heal := {"max_level": 1.0, "autocast_threshold": 60.0,
+		"effects": [{"type": "heal", "amount": 20.0}, {"type": "hot", "hps": 5.0, "duration": 8.0}]}
+	check_eq(TF.render("{heal} now, {hps}/s for {duration}s, below {threshold}%", heal),
+		"20 now, 5/s for 8s, below 60%", "heal, hot and threshold")
+
+
 func test_unknown_stays_visible() -> void:
 	check_eq(TF.render("{heal} and {damage|double}", UNIT), "{heal} and {damage|double}", "unresolved kept")
 	check_eq(TF.render("Plain words.", UNIT), "Plain words.", "no placeholders")

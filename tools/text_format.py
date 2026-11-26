@@ -43,8 +43,11 @@ ALIASES: dict[str, list[str]] = {
     "radius": ["radius"],
     "duration": [
         "duration", "effects[stat_mod].duration", "effects[dot].duration",
-        "effects[stun].duration", "effects[root].duration",
+        "effects[stun].duration", "effects[root].duration", "effects[hot].duration",
+        "effects[heal_zone].duration",
     ],
+    "hps": ["hps", "effects[hot].hps", "effects[heal_zone].hps"],
+    "threshold": ["autocast_threshold"],
     "heal": ["effects[heal].amount"],
     "dps": ["dps", "effects[dot].dps"],
     "stun": ["effects[stun].duration"],
