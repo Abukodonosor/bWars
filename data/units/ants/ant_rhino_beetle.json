@@ -3,27 +3,43 @@
   "name": "Rhino Beetle",
   "faction": "ants",
   "tier": 3,
-  "hp": 1100,
-  "armor": 6,
+  "hp": 570,
+  "armor": 5,
   "armor_type": "armored",
   "speed": 2.5,
   "attack": {
     "kind": "melee",
-    "dmg": 70,
+    "dmg": 45,
     "range": 1.5,
     "cooldown": 2.0,
     "windup": 0.8,
-    "splash_radius": 1.5,
+    "splash_radius": 1.0,
     "can_target_ground": true,
     "can_target_air": false,
     "damage_type": "chitin"
   },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "armor_pct": 10,
+      "speed_pct": 5,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "armor_pct": -10,
+      "speed_pct": -5,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
   "tags": [
     "ground",
     "melee",
     "armored",
     "siege",
-    "capital"
+    "capital",
+    "diurnal"
   ],
   "cost": {
     "food": 0,

@@ -1,0 +1,15 @@
+{
+  "id": "mut_ant_worker_to_alate",
+  "from_unit": "ant_worker",
+  "building": "ant_royal_altar",
+  "to_unit": "ant_alate",
+  "tier": 2,
+  "cost": {
+    "food": 60,
+    "minerals": 90
+  },
+  "time": 22,
+  "requires": [
+    "ant_upgrade_spire"
+  ]
+}

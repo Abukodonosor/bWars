@@ -3,7 +3,7 @@
   "name": "Soldier Ant",
   "faction": "ants",
   "tier": 1,
-  "hp": 180,
+  "hp": 185,
   "armor": 2,
   "armor_type": "medium",
   "speed": 3.15,
@@ -17,9 +17,23 @@
     "can_target_air": false,
     "damage_type": "bite"
   },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
   "tags": [
     "ground",
-    "melee"
+    "melee",
+    "diurnal"
   ],
   "cost": {
     "food": 0,

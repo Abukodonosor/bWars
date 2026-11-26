@@ -1,0 +1,25 @@
+{
+  "id": "ant_war_pheromone",
+  "name": "War Pheromone",
+  "kind": "aura",
+  "radius": 5.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.15,
+      "affects": "ally"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.1,
+      "affects": "ally"
+    }
+  ],
+  "description": "Aura. Allies near the Herald attack 15% faster and move 10% faster.",
+  "tooltip": "Stack the swarm around it."
+}

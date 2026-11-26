@@ -1,0 +1,64 @@
+{
+  "id": "spider_snare_weaver",
+  "name": "Snare Weaver",
+  "faction": "spiders",
+  "tier": 2,
+  "hp": 170,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 2.95,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 9,
+    "range": 5.0,
+    "cooldown": 1.4,
+    "windup": 0.4,
+    "projectile_speed": 14.0,
+    "homing": true,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce"
+  },
+  "tags": [
+    "ground",
+    "ranged",
+    "trapper",
+    "nocturnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 2,
+  "abilities": [
+    "spider_lay_web_trap",
+    "spider_silk_snare"
+  ],
+  "acceleration": 30,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.5,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
+  "mana": 120,
+  "mana_regen": 0.8,
+  "description": "A Weaver mutated again to lay traps: hidden web traps that root whoever steps on them, and silk snares thrown over a group.",
+  "tooltip": "Good against chasers, melee rushes and raiders; bad against ranged units that never walk in."
+}

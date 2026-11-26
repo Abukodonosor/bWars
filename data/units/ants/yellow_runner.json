@@ -3,13 +3,13 @@
   "name": "Runner Ant",
   "faction": "ants",
   "tier": 2,
-  "hp": 150,
+  "hp": 200,
   "armor": 1,
   "armor_type": "light",
   "speed": 4.4,
   "attack": {
     "kind": "melee",
-    "dmg": 12,
+    "dmg": 15,
     "range": 0.9,
     "cooldown": 0.8,
     "windup": 0.3,
@@ -17,10 +17,24 @@
     "can_target_air": false,
     "damage_type": "bite"
   },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
   "tags": [
     "ground",
     "melee",
-    "raider"
+    "raider",
+    "diurnal"
   ],
   "cost": {
     "food": 0,

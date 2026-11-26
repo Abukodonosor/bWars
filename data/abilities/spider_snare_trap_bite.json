@@ -1,0 +1,24 @@
+{
+  "id": "spider_snare_trap_bite",
+  "name": "Spring",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "radius": 1.6,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "root",
+      "duration": 2.5,
+      "affects": "enemy"
+    },
+    {
+      "type": "damage",
+      "amount": 9999,
+      "affects": "self"
+    }
+  ],
+  "description": "Passive. When the web springs, enemies near it are rooted for 2.5 seconds and the web is spent.",
+  "tooltip": "Roots everyone within {radius}."
+}

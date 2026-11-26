@@ -1,0 +1,28 @@
+{
+  "id": "ant_resin_pool_aura",
+  "name": "Sticky",
+  "kind": "aura",
+  "radius": 2.0,
+  "target_filter": [
+    "ground"
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.5,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 0.75,
+      "affects": "enemy"
+    }
+  ],
+  "description": "Enemies in the resin move 50% slower and attack 25% slower.",
+  "tooltip": "Walk around it."
+}

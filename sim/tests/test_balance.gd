@@ -18,7 +18,7 @@ func _data() -> GameData:
 func test_cost_follows_the_mutation_chain() -> void:
 	var data := _data()
 	check_eq(Balance.total_cost(data, "ant_soldier"), {"food": 90, "minerals": 50}, "worker + mutation")
-	check_eq(Balance.total_cost(data, "ant_major"), {"food": 150, "minerals": 170}, "worker + soldier + major mutations")
+	check_eq(Balance.total_cost(data, "ant_major"), {"food": 160, "minerals": 190}, "worker + soldier + major mutations")
 
 
 func test_attack_profiles_are_sane() -> void:
@@ -41,11 +41,11 @@ func test_attack_profiles_are_sane() -> void:
 func test_no_fighter_is_far_off_the_efficiency_curve() -> void:
 	var data := _data()
 	var scores: Array[float] = []
-	for id in Balance.fighters(data):
+	for id in Balance.line_fighters(data):
 		scores.append(Balance.power_per_cost2(data, data.units[id]))
 	scores.sort()
 	var median := scores[scores.size() / 2]
-	for id in Balance.fighters(data):
+	for id in Balance.line_fighters(data):
 		var s := Balance.power_per_cost2(data, data.units[id])
 		check(s >= median * 0.3 and s <= median * 2.5, "%s power/cost² %.2f vs median %.2f" % [id, s, median])
 

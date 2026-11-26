@@ -1,0 +1,21 @@
+{
+  "id": "spider_sticky_payload",
+  "name": "Sticky Payload",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "radius": 1.6,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.7,
+      "duration": 3,
+      "affects": "enemy"
+    }
+  ],
+  "description": "Passive. Each silk ball gums up the enemies it lands on: 30% slower for 3 seconds.",
+  "tooltip": "Slowed enemies stay in the next shot."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "mut_spider_weaver_to_snare_weaver",
+  "from_unit": "spider_weaver",
+  "building": "spider_silk_loom",
+  "to_unit": "spider_snare_weaver",
+  "tier": 2,
+  "cost": {
+    "food": 20,
+    "minerals": 50
+  },
+  "time": 20,
+  "requires": [
+    "spider_upgrade_spire"
+  ]
+}

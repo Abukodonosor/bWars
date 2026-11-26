@@ -25,10 +25,13 @@ const Entity = preload("entity.gd")
 const AbilityState = preload("ability_state.gd")
 const Command = preload("command.gd")
 const Buff = AbilityState.Buff
+const DayNight = preload("day_night.gd")
 
 ## Aura buffs outlive leaving the radius by this much (WC3 lingers too), and
 ## are refreshed every tick while inside it.
 const AURA_LINGER_TICKS := 10
+## Filter tags matched against the target's unit tags (day/night bias).
+const CIRCADIAN_TAGS: Array[String] = ["diurnal", "nocturnal"]
 ## Floors so stacked slows / attack-speed debuffs never freeze a unit.
 const MIN_SPEED_PCT := 10
 const MIN_ATTACK_SPEED_PCT := 20
@@ -45,6 +48,12 @@ var world:
 		return _world_ref.get_ref()
 ## Eggs waiting to hatch: {"owner", "pos": Vector2i, "unit", "ticks", "life", "ability"}.
 var eggs: Array[Dictionary] = []
+## Unit type -> whether its data abilities include an aura (heroes are
+## looked up live: their abilities change with level). Lookup cache only.
+var _aura_types := {}
+var _near: Array = []
+## "<ability>#<effect index>" buff keys, built once per ability.
+var _keys := {}
 ## Heal zones (regen cocoons, healing mist): {"owner", "source", "pos", "radius",
 ## "per_pulse" (hp), "ticks" left, "ability"}. They pulse once a second.
 var zones: Array[Dictionary] = []
@@ -57,13 +66,7 @@ const HEAL_PULSE_TICKS := Fixed.TICK_RATE
 ## turns a plain unit into an ability-managed one.
 var _fatigue: Dictionary = {}
 var _last_hit: Dictionary = {}
-## Unit type -> whether its data abilities include an aura (heroes are
-## looked up live: their abilities change with level). Lookup cache only.
-var _aura_types := {}
-var _near: Array = []
 var _stateful: Array[Entity] = []
-## "<ability>#<effect index>" buff keys, built once per ability.
-var _keys := {}
 
 
 func _init(sim_world) -> void:
@@ -201,10 +204,12 @@ func ready_error(e: Entity, ability_id: String) -> String:
 
 func attack_damage(u: Entity, base: int) -> int:
 	var dmg: int = base + world.heroes.bonus_damage(u)
+	# Time-of-day bias stacks additively with percent buffs (day_night.gd).
+	var dn: int = world.day_night.stat_pct(u, "damage")
 	if u.ability_state == null:
-		return dmg
+		return maxi(0, dmg * (100 + dn) / 100)
 	var m := _mods(u, "damage")
-	return maxi(0, dmg * (100 + m.x) / 100 + m.y / 1000)
+	return maxi(0, dmg * (100 + m.x + dn) / 100 + m.y / 1000)
 
 
 func attack_cooldown(u: Entity, base: int) -> int:
@@ -216,6 +221,10 @@ func attack_cooldown(u: Entity, base: int) -> int:
 
 func armor(e: Entity, base: int) -> int:
 	var a: int = base + (world.heroes.bonus_armor(e) if e.is_unit() else 0)
+	# Time-of-day armor percent, rounded to the nearest whole point.
+	var dn: int = world.day_night.stat_pct(e, "armor")
+	if dn != 0:
+		a = maxi(0, (a * (100 + dn) + 50) / 100)
 	if e.ability_state == null:
 		return a
 	return a + _mods(e, "armor").y / 1000
@@ -476,6 +485,12 @@ func _apply_effects(caster: Entity, a: GameData.AbilityDef, lvl: int, target: En
 			"burrow":
 				_burrow(caster, not caster.burrowed)
 				continue
+			"barrage":
+				# Volley: a cluster of ballistic shells over the ability's radius.
+				world.combat.launch_barrage(caster, aim if a.needs_point() else caster.position,
+					f.at(f.count, f.count_per_level, lvl), f.at(f.amount, f.amount_per_level, lvl), a.radius,
+					f.splash, f.speed)
+				continue
 			"heal_zone":
 				var at: Vector2i = aim if a.needs_point() else caster.position
 				var per_sec: int = f.at(f.dps_milli_per_tick, f.dps_per_level_milli_per_tick, lvl) * Fixed.TICK_RATE / 1000
@@ -519,6 +534,8 @@ func _passes_filter(caster: Entity, t: Entity, filter: Array[String], affects: S
 		return t.kind == Entity.Kind.BUILDING and filter.has("structure") and not t.constructing \
 			and t.owner == caster.owner and affects != "enemy"
 	var ally: bool = t.owner == caster.owner
+	if not ally and world.data.is_invulnerable_unit(t.type_id):
+		return false
 	match affects:
 		"enemy":
 			if ally:
@@ -530,6 +547,10 @@ func _passes_filter(caster: Entity, t: Entity, filter: Array[String], affects: S
 		return false
 	if filter.has("air") and not filter.has("ground") and not t.air:
 		return false
+	# "diurnal" / "nocturnal" in a filter limit the effect to bugs with that tag.
+	for tag: String in CIRCADIAN_TAGS:
+		if filter.has(tag) and not (world.data.units[t.type_id] as GameData.UnitDef).has_tag(tag):
+			return false
 	return true
 
 
@@ -649,6 +670,7 @@ func deal_damage(source: Entity, t: Entity, amount: int, ability_id: String) -> 
 	t.hp -= amount
 	world._event("ability_damage", {"id": t.id, "amount": amount, "ability": ability_id,
 		"source": source.id if source != null else -1})
+	world._wake_on_hit(t)
 	if t.hp <= 0:
 		world._kill(t, source.id if source != null else -1)
 
@@ -826,6 +848,7 @@ func tick() -> void:
 	_hatch_eggs()
 	_pulse_zones()
 	_autocast()
+	_on_death_passives(0)
 	for ev: Dictionary in w.events:
 		if ev["type"] == "died":
 			var victim: Entity = w._by_id.get(ev["id"])
@@ -838,7 +861,7 @@ func tick() -> void:
 			# Inlined _derive fast path (no buffs, not a hero: the data values).
 			if e.ability_state.buffs.is_empty() and not heroes_d.has(e.type_id):
 				var ud: GameData.UnitDef = _def_of(e)
-				e.speed = ud.speed
+				e.speed = DayNight.scaled(ud.speed, w.day_night.stat_pct(e, "speed"))
 				e.air = ud.air
 			else:
 				_derive(e)
@@ -915,14 +938,15 @@ func _tick_state(e: Entity) -> void:
 	var hero: bool = w.data.heroes.has(e.type_id)
 	var hs = w.heroes.stats(e) if hero else null
 	var buffed := not s.buffs.is_empty()
-	var regen: int = ud.mana_regen_milli + (hs.mana_regen_milli if hero else 0) \
-		+ (_mods(e, "mana_regen").y / Fixed.TICK_RATE if buffed else 0)
+	var regen_pct: int = 100 + w.day_night.stat_pct(e, "regen")
+	var regen: int = (ud.mana_regen_milli + (hs.mana_regen_milli if hero else 0) \
+		+ (_mods(e, "mana_regen").y / Fixed.TICK_RATE if buffed else 0)) * regen_pct / 100
 	# Energy (workers) refills only while resting: idle or holding position.
 	if ud.energy and e.order != Entity.Order.IDLE and e.order != Entity.Order.HOLD:
 		regen = 0
 	s.mana_milli = clampi(s.mana_milli + regen, 0, (hs.max_mana if hero else ud.mana) * 1000)
-	var hp_regen: int = ud.hp_regen_milli + (hs.hp_regen_milli if hero else 0) \
-		+ (_mods(e, "hp_regen").y / Fixed.TICK_RATE if buffed else 0)
+	var hp_regen: int = (ud.hp_regen_milli + (hs.hp_regen_milli if hero else 0) \
+		+ (_mods(e, "hp_regen").y / Fixed.TICK_RATE if buffed else 0)) * regen_pct / 100
 	var top: int = hs.max_hp if hero else ud.hp
 	if hp_regen > 0 and e.hp < top:
 		s.hp_acc += hp_regen
@@ -943,15 +967,15 @@ func _derive(e: Entity) -> void:
 	var w = world
 	var ud: GameData.UnitDef = w.data.units[e.type_id]
 	if e.ability_state.buffs.is_empty() and not w.data.heroes.has(e.type_id):
-		# No buffs and no hero level: exactly the data values.
-		e.speed = ud.speed
+		# No buffs and no hero level: the data values (and the time of day).
+		e.speed = DayNight.scaled(ud.speed, w.day_night.stat_pct(e, "speed"))
 		e.air = ud.air
 		return
 	var base: int = ud.speed + w.heroes.bonus_speed(e)
 	if is_rooted(e) or is_stunned(e):
 		e.speed = 0
 	else:
-		e.speed = base * maxi(MIN_SPEED_PCT, 100 + _mods(e, "speed").x) / 100
+		e.speed = base * maxi(MIN_SPEED_PCT, 100 + _mods(e, "speed").x + world.day_night.stat_pct(e, "speed")) / 100
 	e.air = ud.air and not e.ability_state.has_buff_type("ground_flyer")
 
 
@@ -965,13 +989,37 @@ func _on_attack_passives(limit: int) -> void:
 		if ev["type"] != "damaged" or ev["splash"]:
 			continue
 		var u: Entity = w.get_entity(ev["attacker"])
-		var t: Entity = w.get_entity(ev["id"])
-		if u == null or t == null or not t.is_unit():
+		# The target may have died from this hit; its position still counts.
+		var t: Entity = w._by_id.get(ev["id"])
+		# Hits on buildings count too (a kamikaze blows up on a wall); effects
+		# aimed at enemies still only land on units (_passes_filter).
+		if u == null or t == null or not (t.is_unit() or t.kind == Entity.Kind.BUILDING):
+			continue
+		if not u.is_unit():
 			continue
 		for ab in abilities_of(u):
 			var a := def(ab)
 			if a != null and a.is_passive() and a.trigger == "on_attack" and level_of(u, ab) > 0:
-				_apply_effects(u, a, level_of(u, ab), t, t.position, false)
+				_apply_effects(u, a, level_of(u, ab), t if t.alive else null, t.position, false)
+
+
+## On-death passives (kamikaze bursts): every unit that died this tick, also
+## one killed by its own blast, fires them around where it fell. Deaths the
+## bursts cause are handled in the same pass (bounded: each unit dies once).
+func _on_death_passives(from: int) -> void:
+	var i := from
+	while i < world.events.size():
+		var ev: Dictionary = world.events[i]
+		i += 1
+		if ev["type"] != "died" or ev["kind"] != Entity.Kind.UNIT:
+			continue
+		var u: Entity = world._by_id.get(ev["id"])
+		if u == null or u.ability_state == null:
+			continue
+		for ab in abilities_of(u):
+			var a := def(ab)
+			if a != null and a.is_passive() and a.trigger == "on_death" and level_of(u, ab) > 0:
+				_apply_effects(u, a, level_of(u, ab), null, ev["pos"], false)
 
 
 func _auras() -> void:
@@ -996,8 +1044,10 @@ func _auras() -> void:
 			for i in a.effects.size():
 				var f: GameData.EffectDef = a.effects[i]
 				if f.affects == "self":
-					# Self-only passives (e.g. a carapace) are auras on the owner alone.
-					_apply_one(e, a, i, f, lvl, e, e.position)
+					# Self-only passives (e.g. a carapace) are auras on the owner alone;
+					# below_hp_pct limits one to a wounded owner (a last stand).
+					if f.below_hp_pct <= 0 or e.hp * 100 < max_hp(e) * f.below_hp_pct:
+						_apply_one(e, a, i, f, lvl, e, e.position)
 					continue
 				# Candidates from the world's spatial index (only the caster's
 				# own units for ally auras). Order does not matter: an aura

@@ -1,0 +1,62 @@
+{
+  "id": "spider_orb_weaver",
+  "name": "Orb Weaver",
+  "faction": "spiders",
+  "tier": 3,
+  "hp": 260,
+  "armor": 1,
+  "armor_type": "medium",
+  "speed": 2.7,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 10,
+    "range": 4.5,
+    "cooldown": 1.4,
+    "windup": 0.4,
+    "projectile_speed": 14.0,
+    "homing": true,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce"
+  },
+  "tags": [
+    "ground",
+    "ranged",
+    "support",
+    "buffer",
+    "nocturnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 3,
+  "abilities": [
+    "spider_orb_web"
+  ],
+  "acceleration": 30,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.6,
+    "mass": 3,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
+  "description": "Carries a living orb web like a standard. Allies near it feel every tremor and strike harder; enemies tangled in its threads attack slower.",
+  "tooltip": "Makes a few spiders beat a bigger army; it barely fights itself, so keep it behind the line."
+}

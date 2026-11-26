@@ -1,0 +1,12 @@
+{
+  "id": "mut_ant_worker_to_resin_layer",
+  "from_unit": "ant_worker",
+  "building": "ant_upgrade_spire",
+  "to_unit": "ant_resin_layer",
+  "tier": 2,
+  "cost": {
+    "food": 40,
+    "minerals": 60
+  },
+  "time": 20
+}

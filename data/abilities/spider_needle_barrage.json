@@ -1,0 +1,24 @@
+{
+  "id": "spider_needle_barrage",
+  "name": "Needle Barrage",
+  "kind": "target",
+  "target": "point",
+  "range": 9.0,
+  "radius": 2.5,
+  "autocast": true,
+  "hotkey": "Q",
+  "cooldown": 12,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "barrage",
+      "count": 6,
+      "amount": 28,
+      "splash": 1.0,
+      "speed": 9
+    }
+  ],
+  "description": "Lobs 6 venom needles over an area (radius 2.5): each deals 28 pierce damage where it lands, in a small splash. They land where the enemy stood when the volley was loosed.",
+  "tooltip": "Fire it at a clump or a unit held by a web."
+}

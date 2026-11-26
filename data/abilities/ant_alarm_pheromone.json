@@ -1,0 +1,29 @@
+{
+  "id": "ant_alarm_pheromone",
+  "name": "Alarm Pheromone",
+  "kind": "target",
+  "target": "self",
+  "radius": 6.0,
+  "autocast": true,
+  "autocast_threshold": 95,
+  "hotkey": "Q",
+  "cooldown": 25,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.15,
+      "duration": 6,
+      "affects": "ally"
+    },
+    {
+      "type": "reveal",
+      "duration": 6,
+      "affects": "enemy"
+    }
+  ],
+  "description": "Releases alarm pheromone: allies around deal 15% more damage for 6 seconds, and the area is revealed.",
+  "tooltip": "Autocasts once your units start taking damage."
+}

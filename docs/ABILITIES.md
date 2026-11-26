@@ -27,7 +27,8 @@ See `docs/HEROES.md` for levels, attributes, forms and unlocks.
   | `kind: target`, `target: self` (+ `radius`) | no_target (around the caster) |
   | `toggle: true` | toggle (flips at once, keeps the current order) |
   | `kind: aura` | passive aura for allies in `radius` |
-  | `kind: passive`, `trigger: on_attack` | rides on the unit's hits |
+  | `kind: passive`, `trigger: on_attack` | rides on the unit's hits (on units and buildings; enemy effects land on units only) |
+  | `kind: passive`, `trigger: on_death` | fires where the unit fell, also when it killed itself (kamikaze bursts) |
 
   Fields: `mana`, `mana_per_level`, `cooldown`, `cooldown_per_level`, `cost` (resources), `range`, `radius`,
   `cast_time` (windup), `channel_time` + `channel_interval`, `autocast`, `max_level`.
@@ -43,6 +44,12 @@ See `docs/HEROES.md` for levels, attributes, forms and unlocks.
   and attack speed at 20%.
 - Units: `mana`, `mana_regen`, `energy` (the pool refills only at rest), `hp_regen`, `xp` (bounty), `abilities`
   (known at rank 1). Factions: `max_heroes` (default 1).
+- Roster hooks (Agent Q, docs/UNIT_ROSTER.md): units tagged `invulnerable` (summoned ground effects:
+  pools, web traps) cannot be targeted or hit by enemy attacks or effects; a self effect of an aura may set
+  `below_hp_pct` (applies only while the owner is below that percent of max HP, e.g. Last Stand); a self
+  `damage` effect of 9999 on an on-attack passive is how kamikazes spend themselves. Mutations load `tier`
+  and `requires` (building ids the player must own finished; the sim refuses the order otherwise) and the
+  right-click mutation in a building is its lowest-tier one.
 - Healing: every heal goes through `abilities.heal()`, which caps at max HP and applies the anti-sustain
   rules in `data/healing/healing_rules.json` (fatigue on repeated healing, a cut right after damage). A
   `structure` target filter lets heals repair own finished buildings. `autocast_threshold` (percent HP)

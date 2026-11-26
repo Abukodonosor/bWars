@@ -26,6 +26,7 @@ const _CATEGORY_BY_DIR := {
 	"factions": "faction",
 	"species": "species",
 	"combat": "damage_table",
+	"rules": "rules",
 	"maps": "",
 }
 
@@ -52,9 +53,11 @@ const DEFAULT_XP_RADIUS := 12.0
 ## Effect types the sim runs. reveal / stealth are accepted but only drive
 ## client visuals until fog of war exists.
 const EFFECT_TYPES: Array[String] = ["damage", "heal", "dot", "stat_mod", "stun", "root", "summon",
-	"spawn_eggs", "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone"]
+	"spawn_eggs", "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone", "barrage"]
 ## Legacy attacks without "kind" longer than this are ranged (world units).
 const LEGACY_MELEE_MAX_RANGE := 1.5
+## Peak height of a ballistic arc when the data gives none (world units).
+const DEFAULT_ARC_HEIGHT := 3.0
 ## World units per second when a ranged attack has no projectile_speed.
 const DEFAULT_PROJECTILE_SPEED := 12.0
 ## Hero attribute keys (Strength, Agility, Intelligence).
@@ -164,6 +167,10 @@ static func _load_def(item: Variant, category: String, path: String, data: GameD
 			hr.fatigue_decay_milli_per_tick = _per_tick_milli(_num(d, "fatigue_decay_per_second", 10.0, path, data))
 			hr.recent_damage_ticks = _ticks(_num(d, "recent_damage_seconds", 2.0, path, data))
 			hr.recent_damage_pct = mini(100, int(_num(d, "recent_damage_heal_percent", 70.0, path, data)))
+		"rules":
+			var dn: Variant = d.get("day_night", {})
+			if dn is Dictionary:
+				data.day_night = (dn as Dictionary).duplicate()
 		"species":
 			# Only the add lists matter to the sim for now (species-only
 			# content); overrides apply when species are picked in matches.
@@ -219,6 +226,9 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.can_be_pushed = CollisionDef.can_be_pushed(d)
 	u.blocks_pathing = CollisionDef.blocks_pathing(d, false)
 	u.tags = _str_list(d.get("tags", []))
+	_load_circadian(u, d.get("circadian"), path, data)
+	if d.has("sleeps_at"):
+		u.sleeps_at = _enum(d, "sleeps_at", "", ["day", "night"], path, data)
 	u.cost = _cost(d.get("cost", {}), path, data)
 	u.build_ticks = Fixed.seconds_to_ticks(_num(d, "build_time", DEFAULT_BUILD_TIME, path, data))
 	var gather: Variant = d.get("gather")
@@ -342,6 +352,9 @@ static func _effect(e: Dictionary, a: GameData.AbilityDef, default_duration: flo
 	f.max_stacks = maxi(1, int(_num(e, "max_stacks", 5.0 if f.stacks else 1.0, path, data)))
 	f.min_level = maxi(1, int(_num(e, "min_level", 1.0, path, data)))
 	f.channel = bool(e.get("channel", false))
+	f.below_hp_pct = clampi(int(_num(e, "below_hp_pct", 0.0, path, data)), 0, 100)
+	f.splash = Fixed.from_float(_num(e, "splash", 0.0, path, data))
+	f.speed = maxi(1, Fixed.speed_per_tick(_num(e, "speed", 9.0, path, data)))
 	var duration := _num(e, "duration", default_duration, path, data)
 	var duration_step := _snum(e, "duration_per_level", 0.0, path, data)
 	if f.type in ["heal", "hot", "heal_zone"]:
@@ -373,7 +386,9 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		"mana": b.get("mana", 0), "mana_regen": b.get("mana_regen", 0.0), "hp_regen": b.get("hp_regen", 0.0),
 		"cost": d.get("cost", {}), "build_time": d.get("build_time", DEFAULT_BUILD_TIME),
 		"supply": d.get("supply", 1), "radius": d.get("radius", DEFAULT_HERO_RADIUS),
-		"tags": [GameData.TAG_HERO, "ground"], "tier": 3}
+		"tags": [GameData.TAG_HERO, "ground"] + _str_list(d.get("tags", [])), "tier": 3}
+	if d.has("circadian"):
+		unit["circadian"] = d["circadian"]
 	for k in ["sight", "attack", "armor_type"]:
 		if b.has(k):
 			unit[k] = b[k]
@@ -462,7 +477,8 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		# Reached by levelling, never bought: no cost keeps forms out of
 		# production and balance tooling (revive prices use the base hero).
 		fu["cost"] = {}
-		fu["tags"] = [GameData.TAG_HERO, "ground", GameData.TAG_HERO_FORM]
+		# Keep the hero's own extra tags (e.g. diurnal), as its circadian block is kept too.
+		fu["tags"] = [GameData.TAG_HERO, "ground", GameData.TAG_HERO_FORM] + _str_list(d.get("tags", []))
 		if f.get("attack") is Dictionary and unit.get("attack") is Dictionary:
 			var atk: Dictionary = (unit["attack"] as Dictionary).duplicate(true)
 			atk.merge(f["attack"], true)
@@ -520,7 +536,14 @@ static func _load_attack(u: GameData.UnitDef, attack: Dictionary, path: String, 
 	if u.is_ranged():
 		u.projectile_speed = maxi(1, Fixed.speed_per_tick(_num(attack, "projectile_speed", DEFAULT_PROJECTILE_SPEED, path, data)))
 		u.projectile_homing = bool(attack.get("homing", true))
+		u.trajectory = "homing" if u.projectile_homing else "direct"
+		if attack.has("trajectory"):
+			u.trajectory = _enum(attack, "trajectory", u.trajectory, ["homing", "direct", "ballistic"], path, data)
+			u.projectile_homing = u.trajectory == "homing"
+		if u.trajectory == "ballistic":
+			u.arc_height = Fixed.from_float(_num(attack, "arc_height", DEFAULT_ARC_HEIGHT, path, data))
 	u.splash_radius = Fixed.from_float(_num(attack, "splash_radius", 0.0, path, data))
+	u.splash_edge_pct = clampi(int(_num(attack, "splash_falloff", 100.0, path, data)), 0, 100)
 	u.damage_type = _enum(attack, "damage_type", "pierce" if u.is_ranged() else "bite", GameData.DAMAGE_TYPES, path, data)
 	var bonus: Variant = attack.get("bonus_vs", {})
 	if bonus is Dictionary:
@@ -535,6 +558,33 @@ static func _load_attack(u: GameData.UnitDef, attack: Dictionary, path: String, 
 			u.attack_targets.append("ground")
 		if bool(attack.get("can_target_air", false)):
 			u.attack_targets.append("air")
+
+
+## circadian {day: {damage_pct, armor_pct, speed_pct, regen_pct, vision}, night: {...}}
+## -> UnitDef.circadian {phase: {damage, armor, speed, regen}} + vision_day/night.
+static func _load_circadian(u: GameData.UnitDef, block: Variant, path: String, data: GameData) -> void:
+	if not block is Dictionary:
+		return
+	for phase: String in ["day", "night"]:
+		var p: Variant = (block as Dictionary).get(phase, {})
+		if not p is Dictionary:
+			continue
+		var mods := {}
+		for stat: String in ["damage", "armor", "speed", "regen"]:
+			var key := stat + "_pct"
+			if (p as Dictionary).has(key):
+				var v: Variant = p[key]
+				if not (v is int or v is float) or absf(float(v)) > 100.0:
+					data.errors.append("%s: circadian.%s.%s must be a percent" % [path, phase, key])
+					continue
+				mods[stat] = int(v)
+		u.circadian[phase] = mods
+		if (p as Dictionary).has("vision"):
+			var vis := Fixed.from_float(_num(p, "vision", 0.0, path, data))
+			if phase == "day":
+				u.vision_day = vis
+			else:
+				u.vision_night = vis
 
 
 static func _add_damage_table(d: Dictionary, path: String, data: GameData) -> void:
@@ -626,6 +676,8 @@ static func _add_mutation(d: Dictionary, id: String, path: String, data: GameDat
 	if not d.has("time"):
 		data.errors.append("%s: mutation '%s' needs 'time' (seconds)" % [path, id])
 	m.ticks = Fixed.seconds_to_ticks(_num(d, "time", 1.0, path, data))
+	m.tier = int(_num(d, "tier", 0.0, path, data))
+	m.requires = _str_list(d.get("requires", []))
 	data.mutations[id] = m
 
 
@@ -659,6 +711,8 @@ static func _validate_refs(data: GameData) -> void:
 			data.errors.append("mutation '%s': unknown from_unit '%s'" % [m.id, m.from_unit])
 		if not data.units.has(m.to_unit):
 			data.errors.append("mutation '%s': unknown to_unit '%s'" % [m.id, m.to_unit])
+		elif m.tier <= 0:
+			m.tier = maxi(1, (data.units[m.to_unit] as GameData.UnitDef).tier)
 		if not data.buildings.has(m.building):
 			data.errors.append("mutation '%s': unknown building '%s'" % [m.id, m.building])
 	for f: GameData.FactionDef in data.factions.values():

@@ -1,0 +1,63 @@
+{
+  "id": "ant_thorn_volleyer",
+  "name": "Thorn Volleyer",
+  "faction": "ants",
+  "tier": 3,
+  "hp": 150,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.0,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 9,
+    "range": 5.5,
+    "cooldown": 1.1,
+    "windup": 0.25,
+    "projectile_speed": 18.0,
+    "homing": false,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce",
+    "trajectory": "direct"
+  },
+  "tags": [
+    "ground",
+    "ranged",
+    "archer",
+    "volley",
+    "diurnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 2,
+  "abilities": [
+    "ant_thorn_barrage"
+  ],
+  "acceleration": 30,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.5,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
+  "description": "A Thorn Archer mutated to carry a quiver of thorns: Thorn Barrage rains a cluster of lobbed thorns over an area.",
+  "tooltip": "Good against clumps and slow groups; the barrage misses units that keep moving."
+}

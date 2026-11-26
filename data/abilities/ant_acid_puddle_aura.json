@@ -1,0 +1,21 @@
+{
+  "id": "ant_acid_puddle_aura",
+  "name": "Burning Acid",
+  "kind": "aura",
+  "radius": 1.8,
+  "target_filter": [
+    "ground"
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 14,
+      "affects": "enemy"
+    }
+  ],
+  "description": "Enemies in the acid take 14 damage a second.",
+  "tooltip": "Step out of it."
+}

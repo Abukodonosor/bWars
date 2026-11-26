@@ -1,0 +1,18 @@
+{
+  "id": "ant_burster_detonate",
+  "name": "Detonate",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 9999,
+      "affects": "self"
+    }
+  ],
+  "description": "Passive. The Burster's bite is the blast: it splashes acid around the target and the Burster dies.",
+  "tooltip": "Explodes on contact for {damage} acid damage in a small area."
+}

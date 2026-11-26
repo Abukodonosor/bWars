@@ -1,0 +1,18 @@
+{
+  "id": "spider_balloon_detonate",
+  "name": "Drop",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 9999,
+      "affects": "self"
+    }
+  ],
+  "description": "Passive. The Balloon Bomber's bite is the blast: it bursts venom around the target and dies.",
+  "tooltip": "Explodes on contact for {damage} poison damage in an area."
+}

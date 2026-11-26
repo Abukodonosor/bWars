@@ -1,0 +1,60 @@
+{
+  "id": "spider_wolf",
+  "name": "Wolf Spider",
+  "faction": "spiders",
+  "tier": 2,
+  "hp": 250,
+  "armor": 1,
+  "armor_type": "medium",
+  "speed": 3.6,
+  "attack": {
+    "kind": "melee",
+    "dmg": 22,
+    "range": 0.9,
+    "cooldown": 1.1,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "charger",
+    "flanker",
+    "nocturnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 2,
+  "abilities": [
+    "spider_wolf_pounce"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.6,
+    "mass": 3,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
+  "description": "A hunting spider that does not build webs: it runs prey down and pounces from several body lengths away, stunning what it lands on.",
+  "tooltip": "Good against ranged units, siege and casters; bad against armored tanks and webs."
+}

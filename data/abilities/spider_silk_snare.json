@@ -1,0 +1,29 @@
+{
+  "id": "spider_silk_snare",
+  "name": "Silk Snare",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 2.0,
+  "autocast": true,
+  "hotkey": "W",
+  "cooldown": 12,
+  "mana": 40,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "root",
+      "duration": 1.0,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.7,
+      "duration": 3,
+      "affects": "enemy"
+    }
+  ],
+  "description": "Throws a silk snare over an area: enemies are rooted for 1 second, then slowed by 30% for 3 seconds.",
+  "tooltip": "Costs one charge. Catches a charge or a retreat."
+}

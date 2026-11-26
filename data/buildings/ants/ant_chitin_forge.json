@@ -18,7 +18,9 @@
   },
   "produces": [],
   "mutates": [
-    "mut_ant_worker_to_soldier"
+    "mut_ant_worker_to_soldier",
+    "mut_ant_worker_to_burster",
+    "mut_ant_soldier_to_bullet_ant"
   ],
   "requires": [
     "ant_hive"

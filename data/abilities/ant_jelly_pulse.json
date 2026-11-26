@@ -5,24 +5,24 @@
   "kind": "target",
   "target": "self",
   "radius": 4.0,
-  "cooldown": 10,
-  "mana": 60,
+  "cooldown": 5,
+  "mana": 40,
   "autocast": true,
-  "autocast_threshold": 65,
+  "autocast_threshold": 80,
   "hotkey": "R",
   "max_level": 1,
   "effects": [
     {
       "type": "heal",
-      "amount": 20,
+      "amount": 50,
       "affects": "ally"
     },
     {
       "type": "hot",
-      "hps": 4,
+      "hps": 8,
       "duration": 5,
       "affects": "ally"
     }
   ],
-  "tooltip": "Heals every ally around the Jelly Carrier (R). Less per unit than Nurse Spit, more in a crowd."
+  "tooltip": "Heals {amount} to every ally around it, then {hps} a second."
 }

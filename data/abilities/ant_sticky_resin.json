@@ -1,0 +1,23 @@
+{
+  "id": "ant_sticky_resin",
+  "name": "Sticky Resin",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 2.0,
+  "autocast": true,
+  "hotkey": "Q",
+  "cooldown": 1.5,
+  "mana": 30,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "ant_resin_pool",
+      "count": 1,
+      "duration": 12
+    }
+  ],
+  "description": "Pours a pool of sticky resin: enemies inside move 50% slower and attack 25% slower for 12 seconds.",
+  "tooltip": "Costs one charge. Pour it where the enemy will chase you."
+}

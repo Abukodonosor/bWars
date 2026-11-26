@@ -1,0 +1,22 @@
+{
+  "id": "ant_acid_pool",
+  "name": "Acid Pool",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 1.8,
+  "hotkey": "W",
+  "cooldown": 2,
+  "mana": 35,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "ant_acid_puddle",
+      "count": 1,
+      "duration": 8
+    }
+  ],
+  "description": "Pours a puddle of acid that deals 14 damage a second to enemies inside for 8 seconds.",
+  "tooltip": "Costs one charge. Best on a choke or on units held by resin."
+}

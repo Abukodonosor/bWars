@@ -1,0 +1,26 @@
+{
+  "id": "red_burster_ember_burst",
+  "name": "Ember Burst",
+  "kind": "passive",
+  "trigger": "on_death",
+  "radius": 1.6,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 15,
+      "affects": "enemy"
+    },
+    {
+      "type": "dot",
+      "dps": 6,
+      "duration": 4,
+      "affects": "enemy",
+      "stacks": false
+    }
+  ],
+  "description": "Passive (Red Ants). The Burster's gaster is full of burning venom: when it dies, enemies close by catch fire.",
+  "tooltip": "Burns everyone around it for {dps} damage a second."
+}

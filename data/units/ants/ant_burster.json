@@ -1,0 +1,61 @@
+{
+  "id": "ant_burster",
+  "name": "Burster",
+  "faction": "ants",
+  "tier": 2,
+  "hp": 140,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.7,
+  "attack": {
+    "kind": "melee",
+    "dmg": 40,
+    "range": 0.3,
+    "cooldown": 1.0,
+    "windup": 0.25,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "acid",
+    "splash_radius": 2.0
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "kamikaze",
+    "diurnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "ant_burster_detonate",
+    "ant_burster_death_burst"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.4,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
+  "description": "An exploding ant: its swollen gaster bursts on the first thing it bites, splashing acid over everything around. It also bursts, more weakly, when it is shot down.",
+  "tooltip": "Good against clumps, buildings and towers; bad against spread armies and ranged units that shoot it first. Each one dies doing its job."
+}

@@ -3,13 +3,13 @@
   "name": "Major Ant",
   "faction": "ants",
   "tier": 2,
-  "hp": 390,
+  "hp": 400,
   "armor": 4,
   "armor_type": "armored",
   "speed": 2.9,
   "attack": {
     "kind": "melee",
-    "dmg": 28,
+    "dmg": 25,
     "range": 1.0,
     "cooldown": 1.2,
     "windup": 0.5,
@@ -17,10 +17,24 @@
     "can_target_air": false,
     "damage_type": "chitin"
   },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
   "tags": [
     "ground",
     "melee",
-    "armored"
+    "armored",
+    "diurnal"
   ],
   "cost": {
     "food": 0,

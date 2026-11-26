@@ -18,7 +18,8 @@
   },
   "produces": [],
   "mutates": [
-    "mut_spider_spiderling_to_giant_tarantula"
+    "mut_spider_spiderling_to_giant_tarantula",
+    "mut_spider_spiderling_to_silk_slinger"
   ],
   "requires": [
     "spider_venom_den"

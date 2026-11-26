@@ -4,7 +4,7 @@
   "description": "Colony single-target healer. Tends the brood with Nurse Spit; fragile and mana limited, so focus it first. It has no attack of its own.",
   "faction": "ants",
   "tier": 1,
-  "hp": 160,
+  "hp": 80,
   "armor": 0,
   "armor_type": "light",
   "speed": 2.8,
@@ -13,7 +13,8 @@
   "tags": [
     "ground",
     "support",
-    "healer"
+    "healer",
+    "diurnal"
   ],
   "cost": {
     "food": 0,
@@ -24,12 +25,27 @@
   "abilities": [
     "ant_nurse_spit"
   ],
+  "acceleration": 45,
+  "turn_rate": 1440,
   "collision": {
-    "radius": 0.38,
-    "mass": 1,
+    "radius": 0.4,
+    "mass": 1.5,
     "layer": "ground",
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Keep it behind the line: it heals one ally hard, but has no attack and little armor."
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
+  "tooltip": "Fragile: keep it behind the Soldiers and focus enemy healers first."
 }

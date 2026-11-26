@@ -1,0 +1,12 @@
+{
+  "id": "mut_spider_spiderling_to_silk_slinger",
+  "from_unit": "spider_spiderling",
+  "building": "spider_brood_throne",
+  "to_unit": "spider_silk_slinger",
+  "tier": 3,
+  "cost": {
+    "food": 110,
+    "minerals": 170
+  },
+  "time": 32
+}

@@ -18,7 +18,10 @@
   },
   "produces": [],
   "mutates": [
-    "mut_spider_spiderling_to_weaver"
+    "mut_spider_spiderling_to_weaver",
+    "mut_spider_weaver_to_snare_weaver",
+    "mut_spider_spiderling_to_needle_spinner",
+    "mut_spider_needle_spinner_to_needle_storm"
   ],
   "requires": [
     "spider_nest"

@@ -4,7 +4,7 @@
   "description": "Silk Court single-target healer. Wraps one ally in healing silk that also hardens its shell. It has no attack of its own.",
   "faction": "spiders",
   "tier": 1,
-  "hp": 180,
+  "hp": 90,
   "armor": 0,
   "armor_type": "light",
   "speed": 2.8,
@@ -13,7 +13,8 @@
   "tags": [
     "ground",
     "support",
-    "healer"
+    "healer",
+    "nocturnal"
   ],
   "cost": {
     "food": 0,
@@ -24,12 +25,27 @@
   "abilities": [
     "spider_silk_wrap"
   ],
+  "acceleration": 45,
+  "turn_rate": 1440,
   "collision": {
-    "radius": 0.4,
-    "mass": 1,
+    "radius": 0.45,
+    "mass": 1.5,
     "layer": "ground",
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Wraps one ally: heals it and adds armor while wrapped. No attack; protect it."
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
+  "tooltip": "Fragile: keep it behind the line; the armor helps a tank hold."
 }

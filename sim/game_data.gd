@@ -33,8 +33,17 @@ class UnitDef:
 	var projectile_speed: int = 0
 	## Homing projectiles follow the target; ballistic ones fly to where it stood.
 	var projectile_homing := true
+	## "homing" (follows the target), "direct" (straight at where it stood) or
+	## "ballistic" (a lobbed shell that lands on the ground point it was aimed
+	## at, drawn as an arc arc_height high). Derived from homing when absent.
+	var trajectory: String = "homing"
+	## Fixed-point peak height of a ballistic arc (client visual only).
+	var arc_height: int = 0
 	## Fixed-point; 0 = single target.
 	var splash_radius: int = 0
+	## Splash damage at the edge of the circle in percent: full damage in the
+	## inner half, then falling linearly to this at the edge (100 = no falloff).
+	var splash_edge_pct: int = 100
 	## One of DAMAGE_TYPES.
 	var damage_type: String = "bite"
 	## Target tag -> percent multiplier.
@@ -43,6 +52,14 @@ class UnitDef:
 	var armor_type: String = "medium"
 	## Fixed-point distance at which idle / attack-moving units notice enemies.
 	var acquire_range: int = 0
+	## Day/night bias: {"day": {stat: pct}, "night": {stat: pct}} with stats
+	## damage, armor, speed, regen (percent deltas). Empty = no bias.
+	var circadian: Dictionary = {}
+	## Fixed-point sight by phase, or -1 to use acquire_range.
+	var vision_day: int = -1
+	var vision_night: int = -1
+	## Neutral creeps: "day" / "night" phase they sleep through, or "".
+	var sleeps_at: String = ""
 	## Layers the attack can hit ("ground", "air"); data default is ground only.
 	var attack_targets: Array[String] = ["ground"]
 	## True for flying units ("movement": "air").
@@ -175,6 +192,11 @@ class MutationDef:
 	## Resource id -> amount, e.g. {"food": 50, "minerals": 25}.
 	var cost: Dictionary = {}
 	var ticks: int
+	## Tier of the mutation (default: the target unit's tier). The plain
+	## right-click mutation in a building is its lowest tier one.
+	var tier: int = 1
+	## Building ids the player must own finished (e.g. a T3 gate).
+	var requires: Array[String] = []
 
 
 ## One effect of an ability, normalised to sim units. Level scaling: a value
@@ -214,6 +236,12 @@ class EffectDef:
 	var min_level: int = 1
 	## Re-applied every channel interval while channelling (else once at cast).
 	var channel := false
+	## Self effects of auras: only while the owner is below this percent of max HP (0 = always).
+	var below_hp_pct: int = 0
+	## barrage: splash radius of each shell (fixed-point) and shell speed
+	## (fixed-point per tick); the spread is the ability's radius.
+	var splash: int = 0
+	var speed: int = 0
 
 	func at(base: int, per_level: int, level: int) -> int:
 		return base + per_level * (level - 1)
@@ -435,6 +463,9 @@ var species: Dictionary = {}      # id -> faction id
 ## Content id -> Array of species ids whose "remove" list drops it (Red Ants
 ## lose the Venom Nest and Spitter, for example).
 var species_removed: Dictionary = {}
+## World clock settings in seconds (data/rules/rules.json "day_night").
+## Empty = no rules file: the clock is off (always day).
+var day_night: Dictionary = {}
 ## damage_type -> armor_type -> percent (data/combat/damage_table.json).
 ## Missing pairs (or no table at all) mean 100%.
 var damage_table: Dictionary = {}
@@ -449,6 +480,13 @@ func is_valid() -> bool:
 
 
 ## Attack profile of a unit or building type (a building's weapon), or null.
+## Units tagged invulnerable (summoned ground effects such as pools and web
+## traps) cannot be targeted or damaged by enemies.
+func is_invulnerable_unit(type_id: String) -> bool:
+	var u: UnitDef = units.get(type_id)
+	return u != null and u.has_tag(TAG_INVULNERABLE)
+
+
 func attack_def(type_id: String) -> UnitDef:
 	var u: UnitDef = units.get(type_id)
 	if u != null:
@@ -500,8 +538,11 @@ func mutations_for_building(building_id: String) -> Array[MutationDef]:
 
 
 ## First mutation of `unit_id` in `building_id`, or null.
+## The default mutation for `unit_id` in `building_id` (right-click): the
+## lowest tier one, then the lowest id. Others are picked by id.
 func find_mutation(unit_id: String, building_id: String) -> MutationDef:
+	var best: MutationDef = null
 	for m in mutations_for_building(building_id):
-		if m.from_unit == unit_id:
-			return m
-	return null
+		if m.from_unit == unit_id and (best == null or m.tier < best.tier):
+			best = m
+	return best

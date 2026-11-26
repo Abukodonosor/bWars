@@ -1,0 +1,15 @@
+{
+  "id": "mut_ant_worker_to_herald",
+  "from_unit": "ant_worker",
+  "building": "ant_royal_altar",
+  "to_unit": "ant_herald",
+  "tier": 3,
+  "cost": {
+    "food": 80,
+    "minerals": 140
+  },
+  "time": 24,
+  "requires": [
+    "ant_beetle_pen"
+  ]
+}

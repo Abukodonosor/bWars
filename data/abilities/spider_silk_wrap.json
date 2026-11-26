@@ -8,7 +8,7 @@
     "ally"
   ],
   "range": 5.0,
-  "cooldown": 5,
+  "cooldown": 4,
   "mana": 30,
   "autocast": true,
   "autocast_threshold": 70,
@@ -17,7 +17,7 @@
   "effects": [
     {
       "type": "heal",
-      "amount": 35
+      "amount": 55
     },
     {
       "type": "hot",
@@ -32,5 +32,5 @@
       "affects": "ally"
     }
   ],
-  "tooltip": "Heals one ally and gives it +1 armor while wrapped (E)."
+  "tooltip": "Heals one ally {amount} at once and hardens its shell (+1 armor)."
 }
