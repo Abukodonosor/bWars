@@ -15,11 +15,13 @@
     {
       "type": "stun",
       "duration": 1.0,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Stunned: cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
     }
   ],
-  "description": "Super Beetle: slams the ground: 80 damage and a 1 s stun to enemies within 3.",
-  "tooltip": "Signature ability; autocast.",
+  "description": "Super Beetle: the ascended beetle heaves its whole weight onto the ground.",
+  "tooltip": "Every enemy within {radius} takes {damage} damage and is stunned {stun}s. Cooldown {cooldown}s; autocasts. The Super Beetle's signature ability: dive into clumps.",
   "mana": 0,
   "max_level": 1
 }

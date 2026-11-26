@@ -9,11 +9,13 @@
       "dps": 4,
       "duration": 3,
       "affects": "enemy",
-      "stacks": false
+      "stacks": false,
+      "description": "Burning: loses {dps} HP per second for {duration}s.",
+      "tooltip": "A Water hit puts it out. Another Fire hit refreshes it."
     }
   ],
-  "description": "Passive (Fire): hits set the target burning for 2 damage a second over 3 s. Water hits put it out.",
-  "tooltip": "Fire aspect.",
+  "description": "Fire aspect: ember glands make every hit smoulder.",
+  "tooltip": "Passive. Hits burn the target for {dps} damage per second over {duration}s; a new hit refreshes it. Water hits put the fire out. Good against light swarms.",
   "cooldown": 0,
   "mana": 0,
   "max_level": 1

@@ -14,8 +14,8 @@
       "affects": "enemy"
     }
   ],
-  "description": "Passive (Metal): hits on armored enemies deal 8 extra damage.",
-  "tooltip": "Metal aspect.",
+  "description": "Metal aspect: mandibles hardened to steel bite through heavy shells.",
+  "tooltip": "Passive. Hits on armored enemies deal {damage} extra damage. Good against Majors, beetles and Tarantulas; no bonus against light or medium units.",
   "cooldown": 0,
   "mana": 0,
   "max_level": 1

@@ -45,6 +45,6 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "description": "Elemental Apex of the Silk Court: a fighter that went through every mutation building and holds all four elements, ascended at the Evolution Spire. One per player.",
-  "tooltip": "Huge, armored, webs everything around it; limit one."
+  "description": "Elemental Apex of the Silk Court: a spider that passed through every mutation building and holds all four elements, ascended at the Evolution Spire.",
+  "tooltip": "Huge and armored; Web Storm slows and damages everything around it. Only one per player. Ascend a fighter that holds Fire, Water, Earth and Metal at the Evolution Spire."
 }

@@ -18,8 +18,8 @@
       "affects": "enemy"
     }
   ],
-  "description": "Earth: stomps when enemies are close: 20 damage and a 1.2 shove to enemies within 2.",
-  "tooltip": "Earth aspect; autocast.",
+  "description": "Earth aspect: the fighter stamps the soil hard enough to throw back whatever crowds it.",
+  "tooltip": "Every enemy within {radius} takes {damage} damage and is shoved {knockback} back. Cooldown {cooldown}s; autocasts when enemies come close. Keeps melee off your line.",
   "mana": 0,
   "max_level": 1
 }
