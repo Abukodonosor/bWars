@@ -1,0 +1,22 @@
+{
+  "id": "venomlord_forcipule_venom",
+  "name": "Forcipule Venom",
+  "description": "Passive: every bite injects venom that stacks up to 4 times.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 3,
+      "dps_per_level": 2,
+      "duration": 4,
+      "stacks": true,
+      "max_stacks": 4,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Long fights favour him."
+}

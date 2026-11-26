@@ -1,0 +1,38 @@
+{
+  "id": "venomlord_venom_tide",
+  "name": "Venom Tide",
+  "description": "Ultimate (ranks at hero levels 6, 8, 10). Floods an area with venom for 5 seconds: every pulse stacks poison on every enemy inside and saps their armor.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "point",
+  "range": 7.0,
+  "radius": 4.5,
+  "cast_time": 0.4,
+  "channel_time": 5,
+  "channel_interval": 1,
+  "cooldown": 120,
+  "cooldown_per_level": -15,
+  "mana": 200,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 14,
+      "dps_per_level": 7,
+      "duration": 6,
+      "stacks": true,
+      "max_stacks": 5,
+      "channel": true,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -3,
+      "add_per_level": -1,
+      "duration": 8,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Poison a whole army."
+}
