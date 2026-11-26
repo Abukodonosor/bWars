@@ -23,6 +23,11 @@ var you_pick: OptionButton
 var ai_pick: OptionButton
 var sandbox_check: CheckBox
 var ai_check: CheckBox
+## Neutral raid pressure: [label, --pressure value ("" = the default)].
+const PRESSURES := [["Neutral pressure: auto (Normal, Off in sandbox)", ""], ["Neutral pressure: Off", "off"],
+	["Neutral pressure: Low", "low"], ["Neutral pressure: Normal", "normal"], ["Neutral pressure: High", "high"],
+	["Neutral pressure: Brutal", "brutal"]]
+var pressure_pick: OptionButton
 var map_info: Label
 var start_button: Button
 var settings: RefCounted
@@ -162,6 +167,12 @@ func _build() -> void:
 	ai_check.text = "AI opponent plays (off = practice against a passive base)"
 	ai_check.button_pressed = true
 	form.add_child(ai_check)
+	pressure_pick = OptionButton.new()
+	pressure_pick.name = "Pressure"
+	for p: Array in PRESSURES:
+		pressure_pick.add_item(p[0])
+	pressure_pick.tooltip_text = "Neutral nests raid your bases on a schedule; destroy nests to slow them down."
+	form.add_child(pressure_pick)
 
 	_build_options(form)
 
@@ -296,6 +307,9 @@ func match_args() -> PackedStringArray:
 		out.append("--sandbox")
 	if not ai_check.button_pressed:
 		out.append("--no-ai")
+	var pressure: String = PRESSURES[pressure_pick.selected][1]
+	if not pressure.is_empty():
+		out.append("--pressure=%s" % pressure)
 	return out
 
 

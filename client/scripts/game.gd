@@ -70,7 +70,7 @@ var world: World
 var selection: Selection
 ## Parsed launch options; see the header.
 var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": false,
-	"seed": MATCH_SEED, "no-ai": false, "demo": false, "smartcast": false}
+	"seed": MATCH_SEED, "no-ai": false, "demo": false, "smartcast": false, "pressure": ""}
 ## The loaded map, or null in demo mode.
 var map: MapData
 var ai: SkirmishAI
@@ -236,6 +236,12 @@ func _setup_map_match(data: GameData, path: String) -> String:
 	_link_map_tunnels(res["entity_ids"])
 	if bool(opts["sandbox"]):
 		Playtest.add_sandbox_buildings(world, map, factions)
+	# Neutral raids (docs/NEUTRALS.md): Normal against the bot, Off in sandbox,
+	# unless --pressure=off|low|normal|high|brutal says otherwise.
+	var pressure := str(opts["pressure"])
+	if pressure.is_empty():
+		pressure = "off" if bool(opts["sandbox"]) else "normal"
+	world.neutral.raids.set_pressure(pressure)
 	var size := map.world_size()
 	world.map_bounds = Rect2i(0, 0, Fixed.from_float(size.x), Fixed.from_float(size.y))
 	camera_rig.bounds = Rect2(Vector2.ZERO, size)
@@ -399,6 +405,14 @@ func _step_sim() -> void:
 				hud.message_label.visible = false
 				hud.end_screen.show_result(result, s)
 				_update_mouse_mode()
+			"raid_warning":
+				if ev["player"] == LOCAL_PLAYER:
+					hud.show_message(String(ev["text"]), 6.0)
+					hud.minimap.ping(EntityViews.to_3d(ev["target_pos"]), EntityViews.to_3d(ev["from"]),
+						float(ev["eta_ticks"]) / World.TICK_RATE, bool(ev.get("boss", false)) or ev["kind"] in ["hazard", "sky"])
+			"raid_defeated":
+				if ev["player"] == LOCAL_PLAYER:
+					hud.show_message("Raid repelled", 3.0)
 			"rejected":
 				if ev.get("player", LOCAL_PLAYER) == LOCAL_PLAYER:
 					hud.show_error(String(ev["reason"]).capitalize())
