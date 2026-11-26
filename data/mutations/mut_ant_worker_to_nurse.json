@@ -7,5 +7,7 @@
     "food": 40,
     "minerals": 60
   },
-  "time": 18
+  "time": 18,
+  "description": "Worker Ant to Nurse Ant: the worker leaves the fields to tend the brood.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Fungus Garden. The worker stops gathering for good."
 }

@@ -1,7 +1,7 @@
 {
   "id": "spider_cocoon_tender",
   "name": "Cocoon Tender",
-  "description": "Silk Court area healer (tier 2). Spins regeneration cocoons on the ground that heal everyone standing in them. It has no attack of its own.",
+  "description": "Cocoon Tender: spins soft healing cocoons on the ground where the brood can rest.",
   "faction": "spiders",
   "tier": 2,
   "hp": 220,
@@ -31,5 +31,5 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Spins a healing zone; fight inside it. Enemies can't use it, but splash punishes the crowd in it."
+  "tooltip": "Area healer, no attack. Regen Cocoon (R) spins a zone that heals every ally inside each second. Fight inside it, but splash punishes the crowd. Slow and fragile. Mutate a Spiderling in the Evolution Spire."
 }

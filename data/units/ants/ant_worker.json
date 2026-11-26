@@ -62,8 +62,8 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "description": "The colony's builder and gatherer. Carries food and minerals to the Hive or a Feeder, raises buildings, and walks into mutation buildings to become any ant warrior.",
-  "tooltip": "Economy first: every warrior you mutate is a worker you stop mining with.",
+  "description": "A Black Garden Ant worker. Gathers food and minerals, raises buildings and walks into mutation buildings to become any ant warrior.",
+  "tooltip": "Gathers {gather} food or minerals per trip, builds and digs tunnels. Healing Spit (E) heals allies and repairs buildings with energy that refills only at rest. Every warrior is a mutated worker, so each one you mutate stops mining. Costs {cost}, uses {supply} supply.",
   "mana": 45,
   "mana_regen": 1.0,
   "energy": true

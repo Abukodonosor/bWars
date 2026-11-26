@@ -31,6 +31,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Red Ants' mutation building: turns a Worker Ant into a Fire Spitter.",
-  "tooltip": "Red Ants' replacement for the Venom Nest."
+  "description": "Ember Nest: a scorched kiln mound where Red Ants brew burning venom.",
+  "tooltip": "Red Ants only. Mutation building: a Worker Ant comes out as a Fire Spitter. Replaces the Venom Nest. Needs {workers} workers to build."
 }

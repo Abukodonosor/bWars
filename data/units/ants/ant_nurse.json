@@ -1,7 +1,7 @@
 {
   "id": "ant_nurse",
   "name": "Nurse Ant",
-  "description": "Colony single-target healer. Tends the brood with Nurse Spit; fragile and mana limited, so focus it first. It has no attack of its own.",
+  "description": "Nurse Ant: one of the nurses that feed and clean the larvae all day. On the field it tends wounded nestmates.",
   "faction": "ants",
   "tier": 1,
   "hp": 160,
@@ -31,5 +31,5 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Keep it behind the line: it heals one ally hard, but has no attack and little armor."
+  "tooltip": "Healer, no attack. Nurse Spit (E) heals one ally or repairs a building, then heals over time; it autocasts on hurt allies. Fragile ({hp} HP) and limited by mana: keep it behind the line, and kill the enemy's healers first. Mutate a Worker Ant in the Fungus Garden."
 }

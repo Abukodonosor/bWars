@@ -28,6 +28,8 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import text_format
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 # Directory name -> data type. The data type name is also the schema file stem.
@@ -45,6 +47,8 @@ TYPE_DIRS = {
     "loot": "pickup",
     "loot_tables": "loot_table",
 }
+# Files directly in the data root -> data type.
+ROOT_FILES = {"glossary.json": "glossary"}
 # Directories we know about but do not validate yet (no schema in v0).
 UNVALIDATED_DIRS = {"maps"}
 # Plural key used by species overlays (add/remove/override) -> data type.
@@ -56,7 +60,13 @@ OVERLAY_SECTIONS = {
     "abilities": "ability",
 }
 # Types whose files must carry player-facing "description" and "tooltip" text.
-DESCRIBED_TYPES = {"unit", "building", "ability", "hero", "pickup"}
+DESCRIBED_TYPES = {"unit", "building", "ability", "hero", "mutation", "pickup"}
+# Player text limits in characters, measured after placeholders are filled (every ability rank shown,
+# the longest case), so the HUD tooltip never overflows. docs/TEXT_STYLE.md.
+TEXT_LIMITS = {"description": 160, "tooltip": 320}
+GLOSSARY_LIMITS = {"term": 40, "short": 160, "long": 900}
+# Ability effects that leave a status (buff or debuff) on a unit; each explains itself in the buff bar.
+STATUS_EFFECT_TYPES = {"stat_mod", "dot", "stun", "root", "ground_flyer", "burrow", "stealth", "reveal", "hot", "heal_zone"}
 # Creeps and mercenaries belong to this faction; it has no faction file.
 NEUTRAL_FACTION = "neutral"
 # Ability effect types the sim runs (keep in sync with sim/data_loader.gd EFFECT_TYPES).
@@ -323,6 +333,8 @@ class Report:
 
 def _data_type_for(rel: Path) -> str | None:
     """Nearest ancestor dir in TYPE_DIRS wins; None means 'not validated'."""
+    if len(rel.parts) == 1 and rel.name in ROOT_FILES:
+        return ROOT_FILES[rel.name]
     for part in reversed(rel.parts[:-1]):
         if part in TYPE_DIRS:
             return TYPE_DIRS[part]
@@ -377,7 +389,7 @@ class CrossRefChecker:
         self.report = report
         # Index every entity with a usable id, even schema-invalid ones, so one bad file
         # does not cascade into "unknown id" errors everywhere that references it.
-        self.index: dict[str, dict[str, Entity]] = {t: {} for t in TYPE_DIRS.values()}
+        self.index: dict[str, dict[str, Entity]] = {t: {} for t in [*TYPE_DIRS.values(), *ROOT_FILES.values()]}
         for ent in entities:
             if not isinstance(ent.id, str):
                 continue
@@ -410,6 +422,30 @@ class CrossRefChecker:
             value = ent.obj.get(name)
             if not isinstance(value, str) or not value.strip():
                 self.error(ent, f"{ent.data_type} {ent.id!r} needs a non-empty {name!r} (shown to players)")
+        self.player_text(ent, ent.obj, "")
+        if ent.data_type == "hero":
+            for i, form in enumerate(ent.obj.get("forms", [])):
+                self.player_text(ent, form, f"forms[{i}].", required=True, parent=ent.obj)
+            for i, unlock in enumerate(ent.obj.get("unlocks", [])):
+                self.player_text(ent, unlock, f"unlocks[{i}].", parent=ent.obj)
+        if ent.data_type == "ability":
+            for i, eff in enumerate(ent.obj["effects"]):
+                if eff.get("type") in STATUS_EFFECT_TYPES:
+                    self.player_text(ent, eff, f"effects[{i}].", required=True, parent=ent.obj)
+
+    def player_text(self, ent: Entity, obj: dict, where: str, required: bool = False, parent: dict | None = None) -> None:
+        """description/tooltip of obj: present when required, plain ASCII English, no hardcoded numbers,
+        every placeholder resolves, and the filled text fits the HUD (docs/TEXT_STYLE.md)."""
+        for name, limit in TEXT_LIMITS.items():
+            value = obj.get(name)
+            if value is None and not required:
+                continue
+            if not isinstance(value, str) or not value.strip():
+                if where:  # top-level absence is reported by described()
+                    self.error(ent, f"{where}{name}: needs non-empty player text (shown in the buff bar or hero card)")
+                continue
+            for problem in text_problems(value, obj, parent, limit):
+                self.error(ent, f"{where}{name}: {problem}")
 
     def faction(self, ent: Entity, allow_neutral: bool = True) -> None:
         fid = ent.obj["faction"]
@@ -646,6 +682,18 @@ class CrossRefChecker:
             if owner is not ent:
                 self.error(ent, f"for: {matcher!r} is already covered by loot table {owner.id!r}")
 
+    def check_glossary(self, ent: Entity) -> None:
+        for name, limit in GLOSSARY_LIMITS.items():
+            value = ent.obj[name]
+            for problem in plain_text_problems(value):
+                self.error(ent, f"glossary {ent.id!r} {name}: {problem}")
+            if len(value) > limit:
+                self.error(ent, f"glossary {ent.id!r} {name}: {len(value)} characters, at most {limit}")
+            if text_format.PLACEHOLDER.search(value):
+                self.error(ent, f"glossary {ent.id!r} {name}: placeholders need a data object; glossary text has none")
+        for other in ent.obj.get("see_also", []):
+            self.ref(ent, "see_also", "glossary", other)
+
     def check_damage_table(self, ent: Entity) -> None:
         pass  # Completeness (every damage type x armor type) is enforced by the schema.
 
@@ -690,6 +738,33 @@ class CrossRefChecker:
                     patch, patch_schema, self.schemas, base, f"$.{where}", partial=True
                 ):
                     self.error(ent, err)
+
+
+def plain_text_problems(text: str) -> list[str]:
+    """Player text is plain English: printable ASCII only (no Cyrillic, smart quotes or em dashes)."""
+    for ch in text:
+        if "\u0400" <= ch <= "\u04ff":
+            return [f"Cyrillic character {ch!r}; player text is English"]
+        if not (" " <= ch <= "~"):
+            return [f"non-ASCII character {ch!r} (U+{ord(ch):04X}); use plain ASCII"]
+    return []
+
+
+def text_problems(text: str, obj: dict, parent: dict | None, limit: int) -> list[str]:
+    """What is wrong with one description/tooltip of a data object (empty list = fine)."""
+    problems = plain_text_problems(text)
+    if re.search(r"\d", text_format.PLACEHOLDER.sub("", text)):
+        problems.append("hardcodes a number; use a placeholder such as {damage} so the text follows the data")
+    try:
+        filled = text_format.render(text, obj, parent=parent)
+    except text_format.Unresolved as exc:
+        problems.append(f"placeholder {exc.args[0]}")
+        return problems
+    if "{" in filled or "}" in filled:
+        problems.append("stray brace; placeholders look like {name} or {name|pct}")
+    if len(filled) > limit:
+        problems.append(f"{len(filled)} characters once filled, at most {limit}: {filled!r}")
+    return problems
 
 
 def _patch_schema(schema: dict) -> dict:

@@ -15,7 +15,7 @@
       }
     }
   },
-  "required": ["id", "faction", "base_stats", "per_level", "abilities", "aura", "collision"],
+  "required": ["id", "faction", "base_stats", "per_level", "abilities", "aura", "collision", "description", "tooltip"],
   "additionalProperties": false,
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },
@@ -92,13 +92,14 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["level", "id"],
+        "required": ["level", "id", "description", "tooltip"],
         "additionalProperties": false,
         "properties": {
           "level": { "type": "integer", "minimum": 2, "maximum": 100 },
           "id": { "$ref": "common.schema.json#/$defs/id" },
           "name": { "$ref": "common.schema.json#/$defs/text" },
           "description": { "$ref": "common.schema.json#/$defs/text" },
+          "tooltip": { "$ref": "common.schema.json#/$defs/text" },
           "radius": { "$ref": "common.schema.json#/$defs/positive_number" },
           "speed_bonus": { "type": "number" },
           "attack": { "type": "object" },

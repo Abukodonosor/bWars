@@ -53,6 +53,6 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "description": "Hatches from the Matriarch's egg sacs. A weak, free biter that keeps enemies busy.",
-  "tooltip": "Good for blocking and soaking hits; falls to any splash damage."
+  "description": "Hatchling: a tiny spider from the Matriarch's egg sacs, born hungry and short-lived.",
+  "tooltip": "Summoned, uses no supply. A weak biter ({damage} bite damage) that blocks paths and soaks hits. Dies to any splash. Use it to body-block fleeing units or to scout."
 }

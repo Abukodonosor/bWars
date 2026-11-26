@@ -1,7 +1,7 @@
 {
   "id": "ant_nurse_spit",
   "name": "Nurse Spit",
-  "description": "The Nurse Ant's strong single-target heal: a burst of brood fluid plus a short heal over time.",
+  "description": "A rich spit of the brood fluid nurses feed to larvae, poured onto a wound.",
   "kind": "target",
   "target": "unit",
   "target_filter": [
@@ -23,8 +23,10 @@
     {
       "type": "hot",
       "hps": 6,
-      "duration": 5
+      "duration": 5,
+      "description": "Nurse Spit: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks. Units hit a moment ago heal less, and heavy healing on one unit fades for a while."
     }
   ],
-  "tooltip": "Strong single-target heal plus a heal over time (E)."
+  "tooltip": "Heals an ally or repairs a building up to {range} away: {heal} HP now, then {hps} per second for {duration}s. Cooldown {cooldown}s, {mana} mana. Autocasts on allies below {threshold}% HP."
 }

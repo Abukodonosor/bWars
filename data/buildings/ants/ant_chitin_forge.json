@@ -31,6 +31,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Mutation building: a Worker Ant that walks in comes out as a Soldier Ant.",
-  "tooltip": "Your first army building; needs two workers to build."
+  "description": "Chitin Forge: a plated mound where workers harden their shells and grow soldier mandibles.",
+  "tooltip": "Mutation building: a Worker Ant that walks in comes out as a Soldier Ant. Your first army building; unlocks the Spitter Mound, the Tunnel Entrance and the Evolution Spire. Needs {workers} workers on site to build."
 }

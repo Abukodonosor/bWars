@@ -59,6 +59,6 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "description": "Capital spider from the Brood Throne. Huge HP, splash bites, and a stomp that stuns everything around it.",
-  "tooltip": "Good against buildings, armored units and swarms; slow and expensive."
+  "description": "Giant Tarantula: a hairy, heavy-bodied hunter big enough to crush beetles. The spiders' capital unit.",
+  "tooltip": "Capital unit. Melee, {damage} chitin damage, splash radius {splash}, {hp} HP, {armor} armor. Tarantula Stomp damages and stuns everything around it. Good against buildings, armored units and swarms. Slow and expensive; weak to being kited. Mutate a Spiderling in the Brood Throne."
 }

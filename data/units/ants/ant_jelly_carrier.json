@@ -1,7 +1,7 @@
 {
   "id": "ant_jelly_carrier",
   "name": "Jelly Carrier",
-  "description": "Colony area healer (tier 2). Carries royal jelly into the fight and pulses it over nearby allies. It has no attack of its own.",
+  "description": "Jelly Carrier: a replete ant whose swollen abdomen stores royal jelly for the whole colony.",
   "faction": "ants",
   "tier": 2,
   "hp": 200,
@@ -31,5 +31,5 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Best in a clump: one pulse heals everyone around it a little. Fragile and slow to recharge."
+  "tooltip": "Area healer, no attack. Jelly Pulse (R) heals every ally around it at once and over time: weak per unit, strong in a clump. Slow and fragile; splash punishes the crowd it heals. Mutate a Worker Ant in the Caste Chamber (Yellow Ants: the Tunnel Network)."
 }

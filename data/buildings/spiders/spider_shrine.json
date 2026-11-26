@@ -33,6 +33,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Summons and revives the Matriarch Spider, the spiders' hero.",
-  "tooltip": "Build early so the hero can level."
+  "description": "Matriarch Shrine: standing stones leaning in like legs around an altar web.",
+  "tooltip": "Summons the Matriarch Spider hero, and revives her when she falls. Build it early so she can level. One hero per army."
 }

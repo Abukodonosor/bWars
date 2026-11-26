@@ -7,5 +7,7 @@
     "food": 80,
     "minerals": 120
   },
-  "time": 26
+  "time": 26,
+  "description": "Spiderling to Cocoon Tender: the spiderling learns to spin healing cocoons.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Evolution Spire. The Spiderling stops gathering for good."
 }

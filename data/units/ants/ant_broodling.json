@@ -53,6 +53,6 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "description": "Short-lived hatchling from the Queen's eggs. Free extra bodies that soak hits and nibble enemies.",
-  "tooltip": "Good as a distraction and to finish wounded enemies; dies quickly to splash."
+  "description": "A hatchling from the Queen's eggs: free extra jaws that crumble when their short life runs out.",
+  "tooltip": "Summoned, uses no supply. A fast biter ({damage} bite damage) that soaks hits and finishes wounded enemies. Dies quickly to splash such as Fire Spitters and Tarantula Stomp. Use it to block a choke or pull fire off your army."
 }

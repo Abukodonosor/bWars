@@ -1,7 +1,7 @@
 {
   "id": "hero_queen_ant",
   "name": "Queen Ant",
-  "description": "Mother of the Colony. Lays eggs that hatch into broodlings (and, at rank 3, a free worker), spurs her brood with an aura and calls the whole swarm with her ultimate.",
+  "description": "Queen Ant: mother and war leader of the colony. Lays eggs that hatch into fighters, heals with royal jelly and rallies the swarm.",
   "faction": "ants",
   "cost": {
     "food": 150,
@@ -67,7 +67,7 @@
       "level": 5,
       "id": "hero_queen_ant_hybrid",
       "name": "Winged Queen",
-      "description": "Grows chitin wing-plates: faster and more agile, slowing what she strikes.",
+      "description": "At level {level} the Queen grows the wings of her mating flight: faster, more agile, and her strikes slow.",
       "radius": 0.9,
       "speed_bonus": 0.4,
       "attributes": {
@@ -76,13 +76,14 @@
       },
       "abilities": [
         "queen_wing_buffet"
-      ]
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, +{speed_bonus} speed. Gains Wing Buffet: her hits slow enemies. Chase down fleeing units, or kite them back to your army."
     },
     {
       "level": 10,
       "id": "hero_queen_ant_apex",
       "name": "Empress of the Colony",
-      "description": "The apex Mother: massive strength and a roar that stuns the battlefield.",
+      "description": "At level {level} she becomes the Empress of the Colony, a towering queen whose shriek stuns the field.",
       "radius": 1.1,
       "speed_bonus": 0.5,
       "attributes": {
@@ -92,7 +93,8 @@
       },
       "abilities": [
         "queen_empress_roar"
-      ]
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed and a bigger body. Gains Empress Roar: area damage and a stun around her."
     }
   ],
   "abilities": [
@@ -135,7 +137,7 @@
       "level": 2,
       "kind": "revive",
       "name": "Royal Succession",
-      "description": "The colony mourns briefly: revive costs 20% less and takes 25% less time.",
+      "description": "The colony mourns briefly: revive costs {cost_percent|abs}% less and takes {time_percent|abs}% less time.",
       "cost_percent": -20,
       "time_percent": -25
     },
@@ -148,7 +150,7 @@
       "level": 4,
       "kind": "aura_radius",
       "name": "Wider Brood Aura",
-      "description": "Brood Aura reaches 2 further.",
+      "description": "Brood Aura reaches {radius_bonus} further.",
       "radius_bonus": 2.0
     },
     {
@@ -160,7 +162,7 @@
       "level": 6,
       "kind": "mutation_speed",
       "name": "Royal Nursery",
-      "description": "Workers mutating in buildings within 10 of the Queen finish 30% faster.",
+      "description": "Mutations in your buildings within {radius} of the Queen finish {percent}% faster.",
       "percent": 30,
       "radius": 10.0
     },
@@ -182,13 +184,13 @@
       "level": 9,
       "kind": "item_slot",
       "name": "Royal Satchel",
-      "description": "A second item slot."
+      "description": "One more item slot."
     },
     {
       "level": 10,
       "kind": "revive",
       "name": "Undying Line",
-      "description": "Revive costs another 20% less and takes another 25% less time.",
+      "description": "Revive costs another {cost_percent|abs}% less and takes another {time_percent|abs}% less time.",
       "cost_percent": -20,
       "time_percent": -25
     }
@@ -200,5 +202,5 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Support hero: eggs, heals and auras; strong in long fights."
+  "tooltip": "Strength hero, melee. Lay Eggs adds free Broodlings; Formic Spray burns armor off a clump; Royal Jelly heals; Swarm Call (ultimate) frenzies the army and summons waves of brood. Strong in long fights, weak if caught alone. Evolves at levels {forms.0.level} and {forms.1.level}."
 }
