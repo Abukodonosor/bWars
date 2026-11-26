@@ -6,7 +6,7 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 
 ## Gaps (read first)
 
-- **Not on master yet:** demo sandbox (needs a master merge).
+- **Not on master yet:** neutral creeps, raids, natural enemies and the bigger map (Agent M); centipedes (Agent R); beetles (Agent AA). All asked to merge master.
 - **Next up (owners merging master):** beetles, centipedes.
 - **In progress:** perf core (more coming), neutrals/bigger map (Agent M merging master), centipedes, beetles.
 - **Gaps with no owner:** none known. Loot pickups and glossary terms may still show stand-in
@@ -43,7 +43,7 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 | Bigger map | feat/neutral-farming-bigmap | in progress |
 | Bot that fights | feat/combat-bot (Agent X) merged c743340 | merged (untested) |
 | Game modes and mods (combat simulator) | feat/game-modes (Agent V, docs/MODES.md, docs/MODDING.md) merged aae6b07 | merged (untested) |
-| Demo sandbox | feat/demo-sandbox (Agent T, docs/DEMO.md); needs a master merge, asked | in branch (blocked on owner) |
+| Demo sandbox | feat/demo-sandbox (Agent T, docs/DEMO.md) merged 72dda7d | merged (untested) |
 | Faction: ants | master | merged |
 | Faction: spiders | master | merged |
 | Faction: centipedes | feat/centipede-faction (Agent R) | in progress |

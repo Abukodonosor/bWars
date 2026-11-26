@@ -56,8 +56,9 @@ Rows marked "skipped" below were not suite-tested.
 
 ## Waiting on owners (2026-11-26)
 
-- feat/demo-sandbox (Agent T): needs a master merge (game modes, bot, fog, Command fields). Asked.
+- feat/demo-sandbox: merged (4ed9f5a).
 - feat/neutral-farming-bigmap (Agent M): needs a master merge. Asked.
 - feat/centipede-faction (Agent R), feat/beetle-faction (Agent AA): asked to merge master and add text.
 - feat/air-bees: merged (38de43e).
 | 2026-11-26 | feat/air-bees (Agent Z) | 38de43e | a9c0271 | 667 | skipped | skipped | skipped | skipped | skipped | Tests skipped by user order. Clean merge; owner merged master 0488e5e, added text, bee evolution traits and the Sky Hornet super form. Follow-up: gen_evolution_doc.py loads every data type (crashed on glossary/AI data); EVOLUTION_TREES.md regenerated. run_tests/balance_matrix unverified for air. |
+| 2026-11-26 | feat/demo-sandbox (Agent T) | 4ed9f5a | 72dda7d | 667 | skipped | skipped | skipped | skipped | skipped | Tests skipped by user order. Owner merged master 075e028 and integrated: DEBUG command last, snapshots carry aspect and rally, sandbox buttons on the mode picker, Fog button = F7, tour forces --fog=off. validate_maps OK (2 maps incl. demo_arena). Demo tour end hash will differ from the old 2829975391; only a mismatch between the test's two runs is a failure. |
