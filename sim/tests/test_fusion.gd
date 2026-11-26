@@ -38,13 +38,16 @@ func test_worker_waits_for_a_warrior_then_they_fuse() -> void:
 	var r := _world()
 	var w = r[0]
 	var pit: Entity = r[1]
+	# The warrior is evolved first: a held worker gives up after the pit's
+	# input_timeout (10 s), far shorter than a forge infusion.
+	var s: Entity = w.spawn_unit("ant_soldier", 0, H.at(-10, 6))
+	_evolve_soldier(w, s)
+	s = w.get_entity(_last_new_id)
 	var worker := H.first_id(w, 0, "ant_worker")
-	w.issue(Command.mutate(0, 0, worker, pit.id, FUSE))
+	w.issue(Command.mutate(w.tick, 0, worker, pit.id, FUSE))
 	var waiting := H.step_until(w, "fusion_waiting", 1500)
 	check_eq(waiting.get("text"), "Needs 1 more Warrior", "message names the missing input")
 	check(w.get_entity(worker).fusion_held and w.get_entity(worker).hidden, "held inside")
-	var s: Entity = w.spawn_unit("ant_soldier", 0, H.at(-10, 6))
-	_evolve_soldier(w, s)
 	w.issue(Command.mutate(w.tick, 0, s.id, pit.id, FUSE))
 	var started := H.step_until(w, "mutation_started", 1500)
 	check_eq((started.get("inputs", []) as Array).size(), 2, "both inputs in the group")
@@ -57,9 +60,15 @@ func test_worker_waits_for_a_warrior_then_they_fuse() -> void:
 
 
 ## Gives the soldier a record (one forge infusion) so the combine has something to carry.
+## The unit that came out of the last _evolve_soldier (an infusion keeps the
+## type but may issue a new id).
+static var _last_new_id := -1
+
+
 static func _evolve_soldier(w, s: Entity) -> void:
 	w.issue(Command.mutate(w.tick, 0, s.id, H.first_id(w, 0, "chitin_forge"), "infuse_chitin_forge"))
-	H.step_until(w, "mutation_finished", 1500)
+	var ev := H.step_until(w, "mutation_finished", 1500)
+	_last_new_id = int(ev.get("new_id", s.id))
 
 
 func test_cancel_held_and_running() -> void:
