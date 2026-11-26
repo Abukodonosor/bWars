@@ -99,4 +99,5 @@ func _run() -> void:
 	await d.frames(70)
 	_check(not is_instance_valid(before), "the old form is freed after fading")
 	print("render lod test: %s" % ("ok" if _fails == 0 else "%d failed" % _fails))
+	await d.shutdown()
 	quit(0 if _fails == 0 else 1)

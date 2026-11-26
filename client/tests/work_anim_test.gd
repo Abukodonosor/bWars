@@ -97,4 +97,5 @@ func _run() -> void:
 	var hive_model: Node = g.views.model_of(hive.id)
 	_check(hive_model != null and bool(hive_model.call("is_working")), "a training hive is working")
 	print("work anim test: %s" % ("ok" if _fails == 0 else "%d failed" % _fails))
+	await d.shutdown()
 	quit(0 if _fails == 0 else 1)

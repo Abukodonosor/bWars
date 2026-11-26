@@ -1,0 +1,43 @@
+# QA report (Agent AE, branch fix/qa-sweep)
+
+Baseline run on master 77f3cc2 (headless, before the user's no-tests order). Everything after that
+was written and reviewed by reading only; each changed GDScript file passed
+`godot --headless --check-only`. **None of the fixes below has been run yet.**
+
+## Bugs
+
+| # | Bug | Status | Commit |
+|---|---|---|---|
+| 1 | editor/tests/test_schema.gd and test_data_edit.gd did not compile (`DataRepo.open` untyped, so `:=` cannot infer under Godot 4.7) | fixed (verified: editor suite 29/29 before the order) | a7b4191 |
+| 2 | Hidden by #1: editor "Add" templates lacked the required `collision`/`build`; balance test hard-coded old Soldier stats | fixed (verified) | a7b4191 |
+| 3 | Test runners exit 0 when a suite fails to compile (it loads as an empty script) | fixed (verified with a broken probe suite) | 5cb990c |
+| 4 | map_match, menu_map_input, render_lod, work_anim pass then abort 134 ("corrupted size vs. prev_size") at exit. All are map mode; the map-mode test that frees its scene first and has no GDScript Logger exits clean | fix written, **unverified**: `Driver.shutdown()` frees the match and removes the logger before quit; game.gd clears the map lambda in `EntityViews.height_at` on EXIT_TREE | 29d6ca6 |
+| 5 | real_input_test "house gets built" flaky: waits on wall-clock frames with time_scale, while the client caps sim work per frame | fix written, unverified: `RealInput.sim_until` steps the sim by ticks | 57f9c82 |
+| 6 | Commands from player -1 control neutral creeps; `players[-1]` reads the last player's bank | fixed, unverified | 0d65dfa |
+| 7 | Out-of-range command type crashes the tick in `Command.describe()`; `issue(null)` crashes | fixed, unverified | 0d65dfa |
+| 8 | Duplicate unit ids give one unit several orders / crew slots; huge id lists flood one rejection per id | fixed, unverified (cap `MAX_COMMAND_UNITS` = 512) | 0d65dfa |
+| 9 | Move / attack-move / patrol / point-cast targets never clamped to the map (int32 overflow risk); formation slots used the raw target | fixed, unverified | a2536d1 |
+| 10 | Air units hit by dash/knockback skip the terrain step and can leave the map | fixed, unverified | a2536d1 |
+| 11 | ui_flow_test and playthrough failing for cooperative building | not reproduced: both passed on master 77f3cc2 (75/75, all milestones) | — |
+
+## New test tooling (written, not run)
+- `sim/tests/test_command_fuzz.gd` (in run_tests): regressions for #6-#10 plus a seeded fuzz (seeds 11, 23, 37, 41, 59; 360 ticks) with invariants and a two-run hash check.
+- `sim/tests/sim_invariants.gd`: per-tick checks (resources >= 0, 0 < hp <= max, supply not growing past cap, velocity, map bounds, dangling attack targets; findings for stuck units and long >50% overlaps).
+- `sim/tests/sim_matches.gd` (opt-in, heavy): AI-vs-AI on every map x faction pair x seed, determinism, command-log replay, slow ticks, results as markdown. Uses skirmish_ai; swap `make_ai()` to the combat bot when feat/combat-bot ships one (only its data has landed so far). The sim has no save/load, so only replay is round-tripped.
+
+## Branch conflict scan (git merge-tree against master 77f3cc2)
+Clean: feat/beetle-faction, feat/evolution-tree. Conflicts:
+- feat/air-bees: many data/abilities and units files, schema/hero.schema.json, sim/abilities.gd, sim/tests/balance_matrix.gd, test_balance.gd, tools/validate.py
+- feat/centipede-faction: docs/BALANCE_NOTES.md, sim/abilities.gd, sim/tests/run_tests.gd
+- feat/combat-bot: client/scripts/game.gd, client/scripts/ui/start_menu.gd, sim/tests/run_tests.gd, tools/validate.py
+- feat/demo-sandbox: game.gd, start_menu.gd, sim/command.gd, sim/tests/run_tests.gd, sim/world.gd
+- feat/heroes-extra, integration/heroes-extra: schema/hero.schema.json, tools/validate.py
+- feat/neutral-farming-bigmap: game.gd, start_menu.gd, BALANCE_NOTES, building/unit schemas, data_loader, game_data, map_setup, run_tests, world.gd, validate.py
+- fix/playable: game.gd, sim/command.gd, sim/world.gd
+sim/tests/run_tests.gd (suite list) is the most common clash; this branch also touches it, command.gd and world.gd.
+Not yet sent to integrator Agent AB.
+
+## Still to do
+- Run everything: sim/client/editor suites, the 4 exit-134 tests, real_input_test, then sim_matches.gd; fix what they show.
+- Client flow audit per scenario (box select, A, S, B with 1-3 workers, shift-queue, control groups, idle worker, edge scroll, minimap, fog); verify bug (b) once fix/playable merges.
+- Report the conflict list to Agent AB.

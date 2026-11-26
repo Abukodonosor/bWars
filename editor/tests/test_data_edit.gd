@@ -90,6 +90,10 @@ func test_balance_matches_notes() -> void:
 	var m := Balance.unit_metrics(repo, "ant_soldier")
 	# docs/BALANCE_NOTES.md: Soldier = worker 50f + mutation 40f/50m.
 	check_eq(m["cost"], {"food": 90, "minerals": 50}, "real cost through mutation")
-	check(is_equal_approx(m["dps"], 13.0 / 1.2), "dps")
+	# Stats come from the data file so balance passes don't break this test.
+	var rec: Dictionary = repo.get_data("unit", "ant_soldier")
+	var dps := float(rec["attack"]["dmg"]) / float(rec["attack"]["cooldown"])
+	check(is_equal_approx(m["dps"], dps), "dps %s vs %s" % [m["dps"], dps])
 	check_eq(m["path"], ["ant_worker", "ant_chitin_forge", "ant_soldier"], "mutation path")
-	check(is_equal_approx(m["ehp"], 360 * 1.12), "ehp")
+	var ehp := float(rec["hp"]) * (1.0 + Balance.ARMOR_FACTOR * float(rec["armor"]))
+	check(is_equal_approx(m["ehp"], ehp), "ehp %s vs %s" % [m["ehp"], ehp])

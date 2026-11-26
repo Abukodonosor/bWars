@@ -40,6 +40,7 @@ const SUITES := [
 	preload("test_mods.gd"),
 	preload("test_bot_micro.gd"),
 	preload("test_bot_match.gd"),
+	preload("test_command_fuzz.gd"),
 ]
 
 

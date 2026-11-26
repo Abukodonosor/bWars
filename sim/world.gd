@@ -91,6 +91,9 @@ const SLOT_WAITING := -2
 ## Free-spot search around buildings: rings tried and gap between units.
 const EXIT_RINGS := 8
 const EXIT_GAP := Fixed.SCALE / 10
+## Most unit ids one command may carry. Far above any real selection; it
+## bounds the work (and the rejection events) a bad or hostile peer can cause.
+const MAX_COMMAND_UNITS := 512
 
 var data: GameData
 ## Match setting, not data: the hard ceiling on supply cap (WC3: 100).
@@ -455,6 +458,12 @@ func diggable(p: Vector2i) -> bool:
 	return _cell_flag(_diggable, p)
 
 
+## `p` moved inside map_bounds (inclusive start, exclusive end).
+func clamp_to_map(p: Vector2i) -> Vector2i:
+	return Vector2i(clampi(p.x, map_bounds.position.x, map_bounds.end.x - 1),
+		clampi(p.y, map_bounds.position.y, map_bounds.end.y - 1))
+
+
 func _cell_flag(grid: PackedByteArray, p: Vector2i) -> bool:
 	if grid.is_empty():
 		return true
@@ -643,6 +652,8 @@ func _has_finished_building(player: int, type_id: String) -> bool:
 # --- Stepping ---
 
 func issue(cmd: Command) -> void:
+	if cmd == null:
+		return
 	queue.push(cmd)
 
 
@@ -929,6 +940,18 @@ func _reject_unit(u: Entity, reason: String) -> void:
 # --- Commands ---
 
 func _apply(cmd: Command) -> void:
+	# Commands come from clients, replays and the network: validate the
+	# envelope before any handler indexes players[] (players[-1] would read
+	# the last player's bank in GDScript) or loops over the ids.
+	if cmd.player < 0 or cmd.player >= players.size():
+		_reject(cmd, "unknown player")
+		return
+	if cmd.type < 0 or cmd.type >= Command.Type.size():
+		_reject(cmd, "unknown command")
+		return
+	if cmd.unit_ids.size() > MAX_COMMAND_UNITS:
+		_reject(cmd, "too many units in one command")
+		return
 	match cmd.type:
 		Command.Type.SET_RALLY, Command.Type.CLEAR_RALLY:
 			_apply_rally(cmd)
@@ -1003,7 +1026,13 @@ func _give_order(cmd: Command, u: Entity, q: Entity.QueuedOrder) -> void:
 ## Units in the command that the issuing player may control right now.
 func _commandable_units(cmd: Command) -> Array[Entity]:
 	var out: Array[Entity] = []
+	var seen := {}
 	for id in cmd.unit_ids:
+		# A repeated id would give the same unit two orders (and count twice
+		# in a formation or a build crew).
+		if seen.has(id):
+			continue
+		seen[id] = true
 		var u := get_entity(id)
 		if u == null or not u.is_unit() or u.owner != cmd.player:
 			_reject(cmd, "unit %d not controllable" % id)
@@ -1024,6 +1053,12 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 	var q := Entity.QueuedOrder.new()
 	q.target_pos = cmd.target_pos
 	q.target_id = cmd.target_id
+	if cmd.type == Command.Type.MOVE or cmd.type == Command.Type.ATTACK_MOVE or cmd.type == Command.Type.PATROL \
+			or cmd.type == Command.Type.CAST:
+		# A point off the map (minimap edge, out-of-map rally, a bad peer)
+		# walks to the nearest point on it; far-off int32 targets would also
+		# overflow target - position.
+		q.target_pos = clamp_to_map(cmd.target_pos)
 	var reason := ""
 	match cmd.type:
 		Command.Type.MOVE:
@@ -2499,7 +2534,7 @@ func _plan_formation(cmd: Command, orders: Array) -> void:
 		sum += a
 		lo = Vector2i(mini(lo.x, a.x), mini(lo.y, a.y))
 		hi = Vector2i(maxi(hi.x, a.x), maxi(hi.y, a.y))
-	var t := cmd.target_pos
+	var t := clamp_to_map(cmd.target_pos)
 	if t.x >= lo.x - FORMATION_BOX_PAD and t.x <= hi.x + FORMATION_BOX_PAD \
 			and t.y >= lo.y - FORMATION_BOX_PAD and t.y <= hi.y + FORMATION_BOX_PAD:
 		return
@@ -2514,7 +2549,7 @@ func _plan_formation(cmd: Command, orders: Array) -> void:
 		var off := anchors[i] - c
 		if far > allowed:
 			off = Vector2i(off.x * allowed / far, off.y * allowed / far)
-		(orders[i][1] as Entity.QueuedOrder).target_pos = t + off
+		(orders[i][1] as Entity.QueuedOrder).target_pos = clamp_to_map(t + off)
 
 
 ## Where a unit will be when a new order for it starts.
