@@ -215,6 +215,26 @@ class MutationDef:
 	var consume_pct: int = 100
 	## Rung on a same-building ladder (Soldier I -> II -> III), display only (0 = none).
 	var rank: int = 0
+	## What enters: [{"match": unit id or tag (worker, fighter, ranged, melee,
+	## any data tag), "count": n}], 1-3 units in all (sim/mutation_inputs.gd).
+	## Default: one from_unit. More than one unit = a fusion.
+	var inputs: Array[Dictionary] = []
+	## What comes out: [{"unit": id, "count": n}]; default one to_unit.
+	var outputs: Array[Dictionary] = []
+	## How fused units' evolution records combine: "warrior" (the most
+	## evolved fighter's), "max" (best of each) or "sum".
+	var combine: String = "warrior"
+	## Ticks a partial fusion waits for its other inputs (0 = until cancelled).
+	var input_timeout: int = 0
+
+	func input_count() -> int:
+		var n := 0
+		for i: Dictionary in inputs:
+			n += int(i["count"])
+		return n
+
+	func is_fusion() -> bool:
+		return input_count() > 1
 
 	func is_any_source() -> bool:
 		return from_unit == ANY_UNIT

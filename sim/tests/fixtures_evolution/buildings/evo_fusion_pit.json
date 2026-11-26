@@ -1,0 +1,24 @@
+{
+  "id": "evo_fusion_pit",
+  "faction": "ants",
+  "name": "Fusion Pit",
+  "role": "mutation",
+  "tier": 2,
+  "hp": 600,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "ant_hive"
+  ],
+  "cost": {
+    "minerals": 100
+  },
+  "build_time": 30,
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  }
+}

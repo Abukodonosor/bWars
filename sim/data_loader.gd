@@ -687,7 +687,28 @@ static func _add_mutation(d: Dictionary, id: String, path: String, data: GameDat
 	m.experience = _exp(d.get("experience", null), path, data)
 	m.consume_pct = clampi(int(_num(d, "consume_pct", 100.0, path, data)), 0, 100)
 	m.rank = int(_num(d, "rank", 0.0, path, data))
+	_inputs_outputs(m, d, path, data)
 	data.mutations[id] = m
+
+
+## inputs/outputs (fusion buildings); defaults: one from_unit in, one to_unit out.
+static func _inputs_outputs(m: GameData.MutationDef, d: Dictionary, path: String, data: GameData) -> void:
+	for v: Variant in (d.get("inputs", []) as Array):
+		if v is Dictionary and v.has("match"):
+			m.inputs.append({"match": str(v["match"]), "count": maxi(1, int(v.get("count", 1)))})
+	for v: Variant in (d.get("outputs", []) as Array):
+		if v is Dictionary and v.has("unit"):
+			m.outputs.append({"unit": str(v["unit"]), "count": maxi(1, int(v.get("count", 1)))})
+	if m.inputs.is_empty() and not m.from_unit.is_empty():
+		m.inputs.append({"match": m.from_unit, "count": 1})
+	if m.outputs.is_empty() and not m.to_unit.is_empty():
+		m.outputs.append({"unit": m.to_unit, "count": 1})
+	if m.to_unit.is_empty() and not m.outputs.is_empty():
+		m.to_unit = m.outputs[0]["unit"]
+	if m.input_count() < 1 or m.input_count() > 3:
+		data.errors.append("%s: a mutation takes 1 to 3 units in all" % path)
+	m.combine = _enum(d, "combine", "warrior", ["warrior", "max", "sum"], path, data)
+	m.input_timeout = Fixed.seconds_to_ticks(_num(d, "input_timeout", 0.0, path, data))
 
 
 ## {"hits": 10, "kills": 1, "time_alive": 60 (s), ...} -> ExpReq, or null.
@@ -933,8 +954,12 @@ static func _add_faction(d: Dictionary, id: String, path: String, data: GameData
 ## Cross-file checks, run once everything is loaded.
 static func _validate_refs(data: GameData) -> void:
 	for m: GameData.MutationDef in data.mutations.values():
-		if not data.units.has(m.from_unit):
+		# Fusions name their inputs instead of one from_unit.
+		if not m.from_unit.is_empty() and not data.units.has(m.from_unit):
 			data.errors.append("mutation '%s': unknown from_unit '%s'" % [m.id, m.from_unit])
+		for o: Dictionary in m.outputs:
+			if not data.units.has(o["unit"]):
+				data.errors.append("mutation '%s': unknown output '%s'" % [m.id, o["unit"]])
 		if not data.units.has(m.to_unit):
 			data.errors.append("mutation '%s': unknown to_unit '%s'" % [m.id, m.to_unit])
 		elif m.tier <= 0:

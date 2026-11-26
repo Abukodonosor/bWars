@@ -15,6 +15,7 @@
 extends RefCounted
 
 const GameData = preload("game_data.gd")
+const Inputs = preload("mutation_inputs.gd")
 
 ## Deepest chain allowed (validator rule; the UI lays out this many rows).
 const MAX_DEPTH := 6
@@ -32,7 +33,9 @@ func _init(game_data: GameData) -> void:
 ## {"mutation", "from", "to", "building", "cost", "ticks", "tier", "requires",
 ##  "requires_research", "requires_hero_level", "time_of_day", "kind"}
 func edge(m: GameData.MutationDef) -> Dictionary:
-	return {"mutation": m.id, "from": m.from_unit, "to": m.to_unit, "building": m.building,
+	# A fusion draws from its primary source; "inputs"/"needs" list them all.
+	return {"mutation": m.id, "from": Inputs.primary_source(data, m), "to": m.to_unit, "building": m.building,
+		"inputs": m.inputs.duplicate(true), "needs": Inputs.needs_text(data, m),
 		"cost": m.cost.duplicate(), "ticks": m.ticks, "tier": m.tier, "requires": m.requires.duplicate(),
 		"requires_research": m.requires_research.duplicate(), "requires_hero_level": m.requires_hero_level,
 		"time_of_day": m.time_of_day, "kind": m.kind}
@@ -48,7 +51,8 @@ func mutations(faction: String = "", species: String = "") -> Array[GameData.Mut
 		if not data.available_to_species(m.id, species) or not data.available_to_species(m.from_unit, species) \
 				or not data.available_to_species(m.to_unit, species) or not data.available_to_species(m.building, species):
 			continue
-		if not faction.is_empty() and _faction_of(m.from_unit) != faction:
+		var b: GameData.BuildingDef = data.buildings.get(m.building)
+		if not faction.is_empty() and (b == null or b.faction != faction):
 			continue
 		out.append(m)
 	return out
@@ -58,7 +62,7 @@ func mutations(faction: String = "", species: String = "") -> Array[GameData.Mut
 func units(faction: String, species: String = "") -> Array[String]:
 	var out: Array[String] = roots(faction, species)
 	for m in mutations(faction, species):
-		for u in [m.from_unit, m.to_unit]:
+		for u in [_src(m), m.to_unit]:
 			if not out.has(u):
 				out.append(u)
 	out.sort()
@@ -86,7 +90,7 @@ func roots(faction: String, species: String = "") -> Array[String]:
 func children(unit_id: String, species: String = "") -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for m in mutations("", species):
-		if m.from_unit == unit_id:
+		if Inputs.primary_source(data, m) == unit_id or (m.from_unit.is_empty() and Inputs.accepts(data, m, unit_id)):
 			out.append(edge(m))
 	return out
 
@@ -139,7 +143,8 @@ func path_cost(from: String, to: String, species: String = "") -> Dictionary:
 func available_mutations(unit_id: String, owned_buildings: Array, species: String = "") -> Array[GameData.MutationDef]:
 	var out: Array[GameData.MutationDef] = []
 	for m in mutations("", species):
-		if m.from_unit != unit_id or not owned_buildings.has(m.building):
+		var fits := Inputs.accepts(data, m, unit_id) if m.from_unit.is_empty() else m.from_unit == unit_id
+		if not fits or not owned_buildings.has(m.building):
 			continue
 		var ok := true
 		for r in m.requires:
@@ -349,14 +354,14 @@ func problems(faction: String, species: String = "") -> Array[String]:
 	var edges := mutations(faction, species)
 	for i in edges.size() + 1:
 		for m in edges:
-			if reach.has(m.from_unit):
+			if reach.has(_src(m)):
 				reach[m.to_unit] = true
 	for m in edges:
 		if not data.buildings.has(m.building):
 			out.append("%s: unknown building %s" % [m.id, m.building])
-		if not reach.has(m.from_unit):
-			out.append("%s: %s is not reachable from a root" % [m.id, m.from_unit])
-		if not path_cost(m.to_unit, m.from_unit, species).is_empty():
+		if not reach.has(_src(m)):
+			out.append("%s: %s is not reachable from a root" % [m.id, _src(m)])
+		if not path_cost(m.to_unit, _src(m), species).is_empty():
 			out.append("%s: cycle through %s" % [m.id, m.to_unit])
 	var lay := layout(faction, species)
 	if (lay["rows"] as Array).size() > MAX_DEPTH + 1:
@@ -376,6 +381,10 @@ func problems(faction: String, species: String = "") -> Array[String]:
 
 
 # --- Internals ---
+
+func _src(m: GameData.MutationDef) -> String:
+	return Inputs.primary_source(data, m)
+
 
 func _faction_of(unit_id: String) -> String:
 	var u: GameData.UnitDef = data.units.get(unit_id)
