@@ -1,6 +1,6 @@
 {
   "id": "skirmish_sandbox",
-  "name": "Sandbox Skirmish",
+  "name": "Sandbox",
   "order": 20,
   "icon": "flask",
   "description": "No pressure and no clock: rich stockpiles, every mutation building from the start, no fog and no raids. Try builds, learn units and test fights at your own pace.",
@@ -48,5 +48,6 @@
       "enabled": false,
       "difficulty": "easy"
     }
-  }
+  },
+  "preset": true
 }
