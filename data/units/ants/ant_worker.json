@@ -3,26 +3,39 @@
   "name": "Worker Ant",
   "faction": "ants",
   "tier": 1,
-  "hp": 120,
+  "hp": 60,
   "armor": 0,
   "armor_type": "light",
-  "speed": 2.7,
+  "speed": 3.0,
+  "sight": 8,
   "attack": {
     "kind": "melee",
     "dmg": 5,
     "range": 0.9,
-    "cooldown": 1.5,
+    "cooldown": 1.2,
     "windup": 0.3,
     "can_target_ground": true,
     "can_target_air": false,
     "damage_type": "bite"
   },
+  "circadian": {
+    "day": {
+      "speed_pct": 5,
+      "vision": 8
+    },
+    "night": {
+      "speed_pct": -5,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
   "tags": [
     "ground",
     "worker",
     "builder",
     "gatherer",
-    "digger"
+    "digger",
+    "diurnal"
   ],
   "cost": {
     "food": 50,
@@ -30,13 +43,29 @@
   },
   "build_time": 12,
   "supply": 1,
-  "abilities": [],
+  "abilities": [
+    "ant_healing_spit"
+  ],
   "gather": {
     "resources": [
       "food",
       "minerals"
     ],
     "amount": 5,
-    "time": 2.0
-  }
+    "time": 1.5
+  },
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.35,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "A Black Garden Ant worker. Gathers food and minerals, raises buildings and walks into mutation buildings to become any ant warrior.",
+  "tooltip": "Gathers {gather} food or minerals per trip, builds and digs tunnels. Healing Spit (E) heals allies and repairs buildings with energy that refills only at rest. Every warrior is a mutated worker, so each one you mutate stops mining. Costs {cost}, uses {supply} supply.",
+  "mana": 45,
+  "mana_regen": 1.0,
+  "energy": true
 }

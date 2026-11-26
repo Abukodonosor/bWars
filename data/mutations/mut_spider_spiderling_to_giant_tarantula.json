@@ -7,5 +7,7 @@
     "food": 220,
     "minerals": 380
   },
-  "time": 65
+  "time": 75,
+  "description": "Spiderling to Giant Tarantula: a long moult turns a spiderling into a beetle-crushing giant.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Brood Throne. The Spiderling stops gathering for good. Your most expensive unit: protect it."
 }

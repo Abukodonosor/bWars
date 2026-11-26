@@ -9,6 +9,9 @@ class UnitDef:
 	var id: String
 	## Display name; falls back to the id.
 	var name: String
+	## Player-facing text (tooltips, glossary); the sim never reads it.
+	var description: String = ""
+	var tooltip: String = ""
 	var faction: String
 	var hp: int
 	var armor: int = 0
@@ -39,7 +42,19 @@ class UnitDef:
 	## One of ARMOR_TYPES.
 	var armor_type: String = "medium"
 	## Fixed-point distance at which idle / attack-moving units notice enemies.
+	## Also the unit's vision radius for fog of war (data "sight").
 	var acquire_range: int = 0
+	## Day/night bias: {"day": {stat: pct}, "night": {stat: pct}} with stats
+	## damage, armor, speed, regen (percent deltas). Empty = no bias.
+	var circadian: Dictionary = {}
+	## Fixed-point sight by phase, or -1 to use acquire_range.
+	var vision_day: int = -1
+	var vision_night: int = -1
+	## Neutral creeps: "day" / "night" phase they sleep through, or "".
+	var sleeps_at: String = ""
+	## Fixed-point radius in which it detects stealthed and burrowed enemies
+	## (data "detection"; 0 = not a detector).
+	var detection: int = 0
 	## Layers the attack can hit ("ground", "air"); data default is ground only.
 	var attack_targets: Array[String] = ["ground"]
 	## True for flying units ("movement": "air").
@@ -48,7 +63,17 @@ class UnitDef:
 	var flight_height: int = 0
 	## Fixed-point units per tick.
 	var speed: int
+	## Fixed-point units per tick^2 (speeding up and braking).
+	var acceleration: int = 1
+	## Angle units (Fixed.ANGLE_FULL per turn) per tick.
+	var turn_rate: int = 1
+	## Collision (see collision_def.gd): fixed-point radius, mass x100,
+	## CollisionDef layer, and whether others may push it.
 	var radius: int
+	var mass: int = 100
+	var layer: int = 0
+	var can_be_pushed := true
+	var blocks_pathing := false
 	var tags: Array[String] = []
 	var cost: Dictionary = {}
 	var build_ticks: int
@@ -69,6 +94,8 @@ class UnitDef:
 	var abilities: Array[String] = []
 	## XP a hero earns for killing this unit; -1 = derive from tier (HeroDef rules).
 	var xp_bounty: int = -1
+	## The mana pool is energy (workers): it only refills while the unit is idle.
+	var energy := false
 
 	func has_tag(tag: String) -> bool:
 		return tags.has(tag)
@@ -89,6 +116,9 @@ class UnitDef:
 class BuildingDef:
 	var id: String
 	var name: String
+	## Player-facing text (tooltips, glossary); the sim never reads it.
+	var description: String = ""
+	var tooltip: String = ""
 	var faction: String
 	var hp: int
 	var armor: int = 0
@@ -113,9 +143,16 @@ class BuildingDef:
 	## Tunnel entrance settings, or travel_ticks 0 when not a tunnel.
 	var tunnel_travel_ticks: int = 0
 	var tunnel_capacity: int = 0
+	## Fog of war: vision radius and detection radius, fixed-point (data
+	## "sight" and "detection"; towers also see as far as they shoot).
+	var sight: int = 0
+	var detection: int = 0
 
 	func is_tunnel() -> bool:
 		return tunnel_travel_ticks > 0
+	## Solid footprint: half width/height, fixed-point. radius is the larger
+	## half side (spacing and visuals).
+	var half_extents := Vector2i(2000, 2000)
 
 	## Build rate in percent of the base rate with `active` workers on site:
 	## 0 below workers_required, then +speedup, +speedup/2, +speedup/3, ...
@@ -127,6 +164,7 @@ class BuildingDef:
 			rate += build_speedup / k
 		return rate
 	var radius: int
+	var blocks_pathing := true
 	var tags: Array[String] = []
 	## One of ARMOR_TYPES.
 	var armor_type: String = "structure"
@@ -173,7 +211,7 @@ class EffectDef:
 	## Flat add in milli (armor 1 = 1000, regen 1 hp/s = 1000).
 	var add_milli: int = 0
 	var add_per_level_milli: int = 0
-	## dot: damage per tick in milli-hp.
+	## dot: damage per tick in milli-hp; hot / heal_zone: healing per tick in milli-hp.
 	var dps_milli_per_tick: int = 0
 	var dps_per_level_milli_per_tick: int = 0
 	## summon / spawn_eggs
@@ -202,6 +240,7 @@ class AbilityDef:
 	var name: String
 	## Display text for tooltips.
 	var description: String = ""
+	var tooltip: String = ""
 	## "target" | "aura" | "passive"
 	var kind: String
 	## kind target: "unit" | "point" | "self".
@@ -212,6 +251,10 @@ class AbilityDef:
 	var ultimate := false
 	## The client may switch autocast on (WC3 right-click).
 	var autocast := false
+	## Autocast heals only allies below this percent of max HP.
+	var autocast_threshold_pct: int = 75
+	## Fixed command-card key for unit abilities ("" = next free bar key).
+	var hotkey: String = ""
 	var max_level: int = 1
 	var cooldown_ticks: int = 0
 	var cooldown_per_level_ticks: int = 0
@@ -340,6 +383,19 @@ class HeroDef:
 		return xp_table[i] if i >= 0 else 0
 
 
+## Anti-sustain rules for every heal (data/healing/healing_rules.json).
+## Defaults mirror the shipped file so tests without it behave the same.
+class HealingRules:
+	## Each 100 HP a unit is healed makes further healing on it this much
+	## weaker (percent, milli), capped at fatigue_max_pct; recovers over time.
+	var fatigue_per_100hp_milli: int = 15000
+	var fatigue_max_pct: int = 60
+	var fatigue_decay_milli_per_tick: int = 500
+	## A unit damaged within this many ticks heals at recent_damage_pct.
+	var recent_damage_ticks: int = 40
+	var recent_damage_pct: int = 70
+
+
 ## What a player starts a match with. Read from the faction file's "start".
 class FactionDef:
 	var id: String
@@ -387,6 +443,9 @@ var mutations: Dictionary = {}   # id -> MutationDef
 var factions: Dictionary = {}    # id -> FactionDef
 var abilities: Dictionary = {}   # id -> AbilityDef
 var heroes: Dictionary = {}      # id -> HeroDef (each also in units)
+var pickups: Dictionary = {}     # id -> LootDefs.PickupDef (sim/loot_defs.gd)
+var loot_tables: Dictionary = {} # id -> LootDefs.LootTableDef
+var healing := HealingRules.new()
 ## Content id -> Array of species ids whose "add" list holds it. Anything in
 ## here is excluded from the base faction (schema rule).
 var species_only: Dictionary = {}
@@ -394,6 +453,9 @@ var species: Dictionary = {}      # id -> faction id
 ## Content id -> Array of species ids whose "remove" list drops it (Red Ants
 ## lose the Venom Nest and Spitter, for example).
 var species_removed: Dictionary = {}
+## World clock settings in seconds (data/rules/rules.json "day_night").
+## Empty = no rules file: the clock is off (always day).
+var day_night: Dictionary = {}
 ## damage_type -> armor_type -> percent (data/combat/damage_table.json).
 ## Missing pairs (or no table at all) mean 100%.
 var damage_table: Dictionary = {}

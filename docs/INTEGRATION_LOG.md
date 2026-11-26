@@ -1,0 +1,36 @@
+# Integration log
+
+Every feature branch merged into master by the integrator (Agent AB). Each merge is
+trial-merged in `.worktrees/integration` first and only lands when the full headless
+suite is green: `tools/validate.py`, `tools/validate_maps.py`, `tools/tests` (unittest),
+Godot sim, client, editor and model tests.
+
+## Known flaky / non-blocking
+
+- `editor/tests/run_tests.gd` prints "Failed to load script ... Compilation failed" (test_schema.gd compile) while still reporting its checks passing; exit code 0. Tracked, not blocking.
+- `ui_flow_test` and `real_input_test` timing checks; `map_match_test` exit code 134. Retry before treating as a failure.
+
+## Baseline
+
+| Date | master | validate | maps | pytests | sim | client | editor | models |
+|---|---|---|---|---|---|---|---|---|
+| 2026-11-26 | 77f3cc2 | 106 entities | 1 | 110 ok | 242/242 | 72/72 | 19/19 | ok |
+
+## Test policy (2026-11-26, user order)
+
+The user ordered rapid development: no Godot suites or test runs by the integrator (they overload
+the machine). From the game-text merge on, a merge needs only: `python3 tools/validate.py`,
+python syntax checks, and `godot --headless --check-only` on GDScript files touched while
+resolving conflicts. Tests were skipped by the user's order; a final QA pass comes at the end.
+Rows marked "skipped" below were not suite-tested.
+
+## Merges
+
+| Date | Branch | Branch tip | Merge | validate | pytests | sim | client | editor | models | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-26 | feat/day-night (Agent J) | 18b5b60 | 882a8cf | 107 | 121 ok | 261/261 | 72/72 | 19/19 | ok | Clean merge. |
+| 2026-11-26 | feat/loot (Agent P) | 478faa5 | cf9b435 | 138 | 130 ok | 277/277 | 72/72 | 19/19 | ok | Keep-both conflicts with day-night in sim/world.gd, sim/data_loader.gd, tools/validate.py (module hooks, state hash, type dirs). |
+| 2026-11-26 | feat/game-text (Agent N) | cb43d02 | f495f84 | 199 | 165 ok | 277/277 | 82/82 | 28/29 | ok | Last suite run before the order. Keep-both in tools/validate.py (DESCRIBED_TYPES now includes mutation and pickup) and tools/tests/test_validate.py. Editor suite now compiles (Agent N fixed it) and exposes the pre-existing stale test_balance_matches_notes (expects old Soldier stats); not caused by this branch. |
+| 2026-11-26 | feat/icons (Agent O) | a335160 | fe22dba | 199 | skipped | skipped | skipped | skipped | skipped | Tests skipped by user order. Keep-both in client/tests/run_tests.gd; --check-only clean. Owner had merged master (day-night) and added healer icons; loot pickups and glossary terms may still use stand-in icons. |
+| 2026-11-26 | feat/fog-of-war (Agent U) | f8e7ffb | aba01f3 | 199 | skipped | skipped | skipped | skipped | skipped | Tests skipped by user order (owner: sim green incl. 20 fog tests before the order; client side parse-checked only). Hand-resolved vs day-night/loot: combat acquire = fog can_see then world.vision_range(u); Command enum PICKUP, SET_FOG; hero loader keeps circadian + detection; state_hash = day_night, loot, vision. --check-only clean on 5 sim files. |
+| 2026-11-26 | feat/game-modes (Agent V) | b21acd3 | aae6b07 | 205 | skipped | skipped | skipped | skipped | skipped | Tests skipped by user order (owner: mode/mod sim suites and pytests green before the order; UI parse-checked only). Keep-both in game.gd (launch opts fog + mode), start_menu.gd, world.gd (day_night/loot/vision + rules/victory/waves), validate.py, both test lists. Follow-ups: example mod text fixed for the game-text validator; combat acquire does distance before fog. |

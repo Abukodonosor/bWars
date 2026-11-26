@@ -87,6 +87,11 @@ func _nearest_node(from: Vector2i, kind: String, def: GameData.UnitDef):
 func _mutate(workers: Array, buildings: Array) -> void:
 	if workers.size() <= MIN_WORKERS:
 		return
+	# One worker on its way at a time: re-ordering it every think (with the
+	# rotating pick below) would keep turning it around before it arrives.
+	for w in workers:
+		if w.order == Entity.Order.MUTATE:
+			return
 	var res: Dictionary = world.players[player]
 	var options: Array = []
 	for b in buildings:

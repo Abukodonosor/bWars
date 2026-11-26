@@ -45,30 +45,33 @@ VALID_PACK = {
             "id": "ant_worker", "faction": "ants", "hp": 60, "armor": 0, "speed": 3.0,
             "attack": {"dmg": 4, "range": 0.5, "cooldown": 1.5},
             "tags": ["worker", "ground"], "cost": {"food": 50}, "build_time": 12,
-            "radius": 0.5, "gather": {"resources": ["food", "minerals"], "amount": 5, "time": 2.0},
+            "collision": {"radius": 0.35, "mass": 1}, "gather": {"resources": ["food", "minerals"], "amount": 5, "time": 2.0},
         },
         {
             "id": "ant_soldier", "faction": "ants", "hp": 220, "armor": 2, "speed": 2.8,
             "attack": {"dmg": 14, "range": 0.5, "cooldown": 1.2, "targets": ["ground", "air"]},
             "tags": ["ground"], "cost": {"food": 25, "minerals": 75}, "build_time": 0,
+            "collision": {"radius": 0.5, "mass": 2, "layer": "ground", "can_be_pushed": True, "blocks_pathing": False},
         },
     ],
     "units/neutral/stag_beetle.json": {
         "id": "stag_beetle", "faction": "neutral", "hp": 400, "armor": 3, "speed": 2,
-        "cost": {}, "build_time": 0,
+        "cost": {}, "build_time": 0, "collision": {"radius": 1.2, "mass": 12},
     },
     "buildings/ant_hive.json": {
         "id": "ant_hive", "faction": "ants", "hp": 1500,
         "produces": ["ant_worker"], "mutates": [], "requires": [],
-        "tags": ["dropoff"], "radius": 2.0,
+        "tags": ["dropoff"], "collision": {"footprint": [5, 5]},
     },
     "buildings/ant_royal_altar.json": {
         "id": "ant_royal_altar", "faction": "ants", "hp": 900,
         "produces": ["queen_ant"], "mutates": [], "requires": ["ant_hive"],
+        "collision": {"footprint": [4, 4], "blocks_pathing": True},
     },
     "buildings/chitin_forge.json": {
         "id": "chitin_forge", "faction": "ants", "hp": 700, "cost": {"minerals": 150},
         "produces": [], "mutates": ["worker_to_soldier"], "requires": ["ant_hive"],
+        "collision": {"footprint": [4, 4]},
     },
     "mutations/worker_to_soldier.json": {
         "id": "worker_to_soldier", "from_unit": "ant_worker", "building": "chitin_forge",
@@ -87,9 +90,23 @@ VALID_PACK = {
         "per_level": {"hp": 70, "mana": 25, "dmg": 3},
         "abilities": ["acid_spray", "brood_call", "hardened_shell", "swarm_frenzy"],
         "aura": "royal_presence",
+        "collision": {"radius": 1.0, "mass": 10},
     },
     "maps/test_map.json": {"size": [64, 64]},
 }
+
+# Player-facing text the validator requires on units, buildings, abilities and
+# heroes (tooltips and the glossary read it).
+for _rel, _content in VALID_PACK.items():
+    if validate._data_type_for(Path(_rel)) in validate.DESCRIBED_TYPES:
+        for _obj in _content if isinstance(_content, list) else [_content]:
+            _obj.setdefault("description", f"Test {_obj['id']}.")
+            _obj.setdefault("tooltip", "Test tooltip.")
+            # Effects that leave a buff or debuff explain it in the buff bar.
+            for _eff in _obj.get("effects", []):
+                if _eff["type"] in validate.STATUS_EFFECT_TYPES:
+                    _eff.setdefault("description", "Test status.")
+                    _eff.setdefault("tooltip", "Test status tooltip.")
 
 
 class PackTestCase(unittest.TestCase):
@@ -168,7 +185,9 @@ class ValidPackTest(PackTestCase):
         del self.pack["buildings/ant_hive.json"]
         self.pack["buildings/ant_hive.toml"] = (
             'id = "ant_hive"\nfaction = "ants"\nhp = 1500\n'
+            'description = "The base."\ntooltip = "Protect it."\n'
             'produces = ["ant_worker"]\nmutates = []\nrequires = []\n'
+            '[collision]\nfootprint = [5, 5]\n'
         )
         self.assertValid()
 
@@ -190,9 +209,37 @@ class SchemaViolationTest(PackTestCase):
         self.unit("ant_worker")["speed"] = True
         self.assertError("$.speed: expected number, got boolean")
 
+    def test_missing_description_is_reported(self):
+        del self.unit("ant_worker")["description"]
+        self.assertError("missing required field 'description'")
+
+    def test_blank_tooltip_is_reported(self):
+        self.ability(self.pack["abilities/queen.json"][0]["id"])["tooltip"] = "  "
+        self.assertError("needs a non-empty 'tooltip'")
+
     def test_bad_id_format(self):
         self.unit("ant_worker")["tags"] = ["Ground Unit"]
         self.assertError("does not match")
+
+    def test_unit_needs_collision(self):
+        del self.unit("ant_worker")["collision"]
+        self.assertError("missing required field 'collision'")
+
+    def test_collision_radius_must_be_positive(self):
+        self.unit("ant_worker")["collision"]["radius"] = 0
+        self.assertError("collision.radius")
+
+    def test_building_footprint_is_two_cells_counts(self):
+        self.pack["buildings/ant_hive.json"]["collision"]["footprint"] = [5]
+        self.assertError("footprint")
+
+    def test_building_has_no_radius_any_more(self):
+        self.pack["buildings/ant_hive.json"]["radius"] = 2.0
+        self.assertError("unknown field 'radius'")
+
+    def test_collision_layer_must_match_movement(self):
+        self.unit("ant_soldier")["collision"]["layer"] = "air"
+        self.assertError("does not match movement")
 
     def test_hero_needs_exactly_four_abilities(self):
         self.pack["heroes/queen_ant.json"]["abilities"].pop()
@@ -269,6 +316,13 @@ class CrossReferenceTest(PackTestCase):
         self.ability("acid_spray")["cast_time"] = 0.5
         self.assertError("autocast abilities must have no cast_time")
 
+    def test_ability_hotkey_avoids_order_keys(self):
+        self.ability("acid_spray")["hotkey"] = "E"
+        self.assertValid()
+        for key in "STDKL":
+            self.ability("acid_spray")["hotkey"] = key
+            self.assertError("is an order key")
+
     def test_hero_ultimate_last(self):
         abilities = self.pack["heroes/queen_ant.json"]["abilities"]
         abilities[0], abilities[3] = abilities[3], abilities[0]
@@ -330,6 +384,7 @@ class SimFieldsTest(PackTestCase):
 
     def test_air_unit(self):
         self.unit("ant_soldier").update(movement="air", flight_height=3.0)
+        self.unit("ant_soldier")["collision"]["layer"] = "air"
         self.assertValid()
 
     def test_movement_enum(self):
@@ -495,6 +550,63 @@ class BuildBlockTest(PackTestCase):
         self.assertError("$.build.cancel_refund: 150 is greater than maximum 100")
 
 
+class DayNightTest(PackTestCase):
+    def rules(self, **day_night):
+        self.pack["rules/rules.json"] = {"id": "rules", "day_night": day_night}
+
+    def test_rules_file_is_valid(self):
+        self.rules(day_seconds=300, night_seconds=180, twilight_seconds=30, start_seconds=60, frozen=False)
+        self.assertValid()
+
+    def test_twilight_must_fit_in_both_halves(self):
+        self.rules(night_seconds=20)
+        self.assertError("day_night.twilight_seconds: must be shorter than night_seconds (20)")
+
+    def test_start_must_be_inside_the_cycle(self):
+        self.rules(day_seconds=100, night_seconds=50, start_seconds=150)
+        self.assertError("day_night.start_seconds: must be inside the cycle")
+
+    def test_only_one_rules_file(self):
+        self.rules()
+        self.pack["rules/more.json"] = {"id": "more_rules"}
+        self.assertError("only one rules file is allowed")
+
+    def test_circadian_block_and_tags(self):
+        soldier = self.unit("ant_soldier")
+        soldier["tags"].append("diurnal")
+        soldier["circadian"] = {"day": {"damage_pct": 10, "speed_pct": 10, "vision": 8},
+                                "night": {"damage_pct": -10, "speed_pct": -10, "vision": 5}}
+        self.assertValid()
+
+    def test_diurnal_unit_cannot_be_stronger_at_night(self):
+        soldier = self.unit("ant_soldier")
+        soldier["tags"].append("diurnal")
+        soldier["circadian"] = {"day": {"damage_pct": -5}, "night": {"damage_pct": 10}}
+        self.assertError("circadian: diurnal unit has a higher night damage_pct (10 > -5)")
+
+    def test_not_both_diurnal_and_nocturnal(self):
+        self.unit("ant_soldier")["tags"] += ["diurnal", "nocturnal"]
+        self.assertError("tags: a unit cannot be both diurnal and nocturnal")
+
+    def test_circadian_percent_bounds(self):
+        self.unit("ant_soldier")["circadian"] = {"day": {"damage_pct": 80}}
+        self.assertError("$.circadian.day.damage_pct: 80 is greater than maximum 50")
+
+    def test_sleeps_at_enum(self):
+        # Any unit may say when it sleeps as a creep: maps use faction units in camps.
+        self.unit("ant_soldier")["sleeps_at"] = "night"
+        self.pack["units/neutral/stag_beetle.json"]["sleeps_at"] = "day"
+        self.assertValid()
+        self.unit("ant_soldier")["sleeps_at"] = "noon"
+        self.assertError("'noon' is not one of ['day', 'night']")
+
+    def test_hero_circadian_is_checked(self):
+        hero = self.pack["heroes/queen_ant.json"]
+        hero["tags"] = ["nocturnal"]
+        hero["circadian"] = {"day": {"damage_pct": 8}, "night": {"damage_pct": -8}}
+        self.assertError("circadian: nocturnal unit has a higher day damage_pct (8 > -8)")
+
+
 class SpeciesOverlayTest(PackTestCase):
     def species(self):
         return self.pack["factions/ants/species/red_ants.json"]
@@ -531,6 +643,176 @@ class SpeciesOverlayTest(PackTestCase):
     def test_bad_colour(self):
         self.species()["color"] = "red"
         self.assertError("$.color: 'red' does not match")
+
+
+class LootTest(PackTestCase):
+    """data/loot pickups and data/loot_tables: kinds, references, matchers, placeholders."""
+
+    def setUp(self):
+        super().setUp()
+        self.pack["loot/meat.json"] = {
+            "id": "loot_meat", "name": "Meat", "description": "Heals {amount} over {duration} s.",
+            "tooltip": "+{food} food.", "icon": "icon_loot_meat", "icon_color": "#aa0000", "kind": "meat",
+            "rarity": "common", "amount": 100, "duration": 4, "food": 5, "weight": 10,
+        }
+        self.pack["loot/vial.json"] = {
+            "id": "loot_vial", "name": "Vial", "description": "Venom.", "tooltip": "Next {hits} hits.",
+            "icon": "icon_loot_vial", "icon_color": "#00ff00", "kind": "poison", "rarity": "uncommon",
+            "amount": 5, "duration": 20, "hits": 4, "weight": 5,
+        }
+        self.pack["loot_tables/tables.json"] = [
+            {"id": "lt_soldier", "for": ["ant_soldier", "tag:melee"], "drops": [{"pickup": "loot_meat", "chance": 40}]},
+            {"id": "lt_camp", "for": ["camp:hard"], "pool": {"rolls": 2, "pickups": [{"pickup": "loot_vial"}]}},
+        ]
+
+    def test_loot_passes(self):
+        self.assertValid()
+
+    def test_table_pickup_must_exist(self):
+        self.pack["loot_tables/tables.json"][0]["drops"].append({"pickup": "loot_ghost", "chance": 5})
+        self.assertError("unknown pickup id 'loot_ghost'")
+
+    def test_table_unit_must_exist(self):
+        self.pack["loot_tables/tables.json"][0]["for"].append("ghost_bug")
+        self.assertError("for: unknown unit id 'ghost_bug'")
+
+    def test_matcher_claimed_once(self):
+        self.pack["loot_tables/tables.json"][1]["for"].append("tag:melee")
+        self.assertError("already covered by loot table 'lt_soldier'")
+
+    def test_poison_needs_hits(self):
+        del self.pack["loot/vial.json"]["hits"]
+        self.assertError("kind poison: needs 'hits'")
+
+    def test_food_only_on_meat(self):
+        self.pack["loot/vial.json"]["food"] = 3
+        self.assertError("food: only meat")
+
+    def test_every_pickup_needs_icon_and_description(self):
+        del self.pack["loot/meat.json"]["icon"]
+        self.assertError("missing required field 'icon'")
+
+    def test_unknown_placeholder(self):
+        self.pack["loot/meat.json"]["tooltip"] = "+{hits}"
+        self.assertError("placeholder {hits}")
+
+    def test_pickup_id_must_not_clash_with_an_ability(self):
+        self.pack["loot/meat.json"]["id"] = "acid_spray"
+        self.pack["loot_tables/tables.json"][0]["drops"][0]["pickup"] = "acid_spray"
+        self.assertError("clashes with an ability id")
+
+
+class PlayerTextTest(PackTestCase):
+    """docs/TEXT_STYLE.md: plain ASCII, no hardcoded numbers, placeholders that resolve, HUD-sized."""
+
+    def test_placeholders_that_resolve_are_valid(self):
+        self.unit("ant_soldier")["tooltip"] = "Melee, {damage} damage every {cooldown}s, {hp} HP, costs {cost}."
+        self.ability("acid_spray")["tooltip"] = "Deals {damage} damage."
+        self.assertValid()
+
+    def test_hardcoded_number(self):
+        self.unit("ant_soldier")["tooltip"] = "Deals 14 damage."
+        self.assertError("units/ants.json[1]: tooltip: hardcodes a number")
+
+    def test_unknown_placeholder(self):
+        self.unit("ant_soldier")["tooltip"] = "Heals {heal} HP."
+        self.assertError("tooltip: placeholder {heal}: no such field")
+
+    def test_unknown_modifier(self):
+        self.unit("ant_soldier")["tooltip"] = "{damage|double}"
+        self.assertError("unknown modifier")
+
+    def test_stray_brace(self):
+        self.unit("ant_soldier")["description"] = "Deals {Damage} damage."
+        self.assertError("stray brace")
+
+    def test_cyrillic_is_rejected(self):
+        self.unit("ant_soldier")["description"] = "Soldier \u043c\u0440\u0430\u0432."
+        self.assertError("Cyrillic character")
+
+    def test_smart_punctuation_is_rejected(self):
+        self.unit("ant_soldier")["tooltip"] = "Front line \u2014 cheap."
+        self.assertError("non-ASCII character")
+
+    def test_length_is_measured_after_filling(self):
+        self.unit("ant_soldier")["description"] = "x" * 155 + "{cost}"  # 155 + "25 food, 75 minerals"
+        self.assertError("characters once filled, at most 160")
+        self.unit("ant_soldier")["description"] = "x" * 160
+        self.assertValid()
+
+    def test_every_rank_counts_toward_the_limit(self):
+        self.ability("acid_spray")["effects"][0]["amount_per_level"] = 25
+        self.ability("acid_spray")["tooltip"] = "x" * 312 + "{damage}"  # "75/100/125" is 10 characters
+        self.assertError("characters once filled, at most 320")
+
+    def test_mutation_needs_text(self):
+        del self.pack["mutations/worker_to_soldier.json"]["tooltip"]
+        self.assertError("mutations/worker_to_soldier.json: $: missing required field 'tooltip'")
+
+    def test_status_effect_needs_text(self):
+        del self.ability("hardened_shell")["effects"][0]["description"]
+        self.assertError("abilities/queen.json[2]: effects[0].description: needs non-empty player text")
+
+    def test_status_effect_text_falls_back_to_its_ability(self):
+        self.ability("hardened_shell")["effects"][0]["description"] = "+{add} armor for {duration}s; cooldown {cooldown}s."
+        self.assertValid()
+
+    def test_instant_effects_need_no_text(self):
+        self.assertEqual(self.ability("acid_spray")["effects"][0].get("description"), None)
+        self.assertValid()
+
+    def test_hero_form_needs_text_and_falls_back_to_the_hero(self):
+        hero = self.pack["heroes/queen_ant.json"]
+        hero["forms"] = [{"level": 5, "id": "winged_queen", "description": "At level {level}: range {range}."}]
+        self.assertError("missing required field 'tooltip'")
+        hero["forms"][0]["tooltip"] = "{damage} damage, {attributes.agi} Agility."
+        self.assertError("forms[0].tooltip: placeholder {attributes.agi}: no such field")
+        hero["forms"][0]["attributes"] = {"agi": 6}
+        self.assertValid()
+
+    def test_unlock_description_is_checked(self):
+        self.pack["heroes/queen_ant.json"]["unlocks"] = [
+            {"level": 4, "kind": "aura_radius", "radius_bonus": 2, "description": "Aura reaches 2 further."}]
+        self.assertError("unlocks[0].description: hardcodes a number")
+        self.pack["heroes/queen_ant.json"]["unlocks"][0]["description"] = "Aura reaches {radius_bonus} further."
+        self.assertValid()
+
+
+class GlossaryTest(PackTestCase):
+    """data/glossary.json: one file in the data root holding every game term."""
+
+    def add_glossary(self, *entries):
+        self.pack["glossary.json"] = list(entries) or [
+            {"id": "supply", "term": "Supply", "short": "How many units you can field.",
+             "long": "Houses raise the cap. Ctrl+1 saves a group.", "see_also": ["worker"]},
+            {"id": "worker", "term": "Worker", "short": "Gathers and builds.", "long": "Mutates into warriors."},
+        ]
+
+    def test_glossary_in_the_data_root_is_validated(self):
+        self.add_glossary()
+        report = self.assertValid()
+        self.assertEqual(report.entities, 17)
+
+    def test_glossary_needs_short_and_long(self):
+        self.add_glossary({"id": "supply", "term": "Supply", "short": "Units you can field."})
+        self.assertError("glossary.json[0]: $: missing required field 'long'")
+
+    def test_glossary_see_also_must_exist(self):
+        self.add_glossary({"id": "supply", "term": "Supply", "short": "Cap.", "long": "Houses.", "see_also": ["food"]})
+        self.assertError("see_also: unknown glossary id 'food'")
+
+    def test_glossary_has_no_placeholders(self):
+        self.add_glossary({"id": "supply", "term": "Supply", "short": "Gives {supply}.", "long": "Houses."})
+        self.assertError("placeholders need a data object")
+
+    def test_glossary_text_is_plain_and_bounded(self):
+        self.add_glossary({"id": "supply", "term": "Supply", "short": "x" * 161, "long": "Caf\u00e9."})
+        self.assertError("short: 161 characters, at most 160")
+        self.assertError("long: non-ASCII character")
+
+    def test_other_root_files_are_still_rejected(self):
+        self.pack["notes.json"] = {"id": "x"}
+        self.assertError("notes.json: cannot tell the data type")
 
 
 class CliTest(PackTestCase):

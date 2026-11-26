@@ -3,15 +3,16 @@
   "name": "Widow",
   "faction": "spiders",
   "tier": 2,
-  "hp": 520,
+  "hp": 260,
   "armor": 1,
   "armor_type": "medium",
-  "speed": 2.8,
+  "speed": 3.0,
+  "sight": 8,
   "attack": {
     "kind": "ranged",
     "dmg": 32,
     "range": 4.0,
-    "cooldown": 1.8,
+    "cooldown": 1.45,
     "windup": 0.5,
     "projectile_speed": 11.0,
     "homing": true,
@@ -19,9 +20,23 @@
     "can_target_air": true,
     "damage_type": "poison"
   },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
   "tags": [
     "ground",
-    "ranged"
+    "ranged",
+    "nocturnal"
   ],
   "cost": {
     "food": 0,
@@ -31,5 +46,16 @@
   "supply": 3,
   "abilities": [
     "spider_neurotoxin"
-  ]
+  ],
+  "acceleration": 30,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.75,
+    "mass": 3.5,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Widow: a black widow that spits neurotoxic venom, still working long after the hit.",
+  "tooltip": "Ranged {range}, {damage} poison damage; hits air. Neurotoxin poisons each target over time. Good against light and medium units such as Soldiers and Spitters. Poor against armored units and buildings, where poison barely bites. Mutate a Spiderling in the Venom Den."
 }

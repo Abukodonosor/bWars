@@ -30,6 +30,15 @@ func _pan_input() -> Vector2:
 	return super()
 
 
+## The editor has no letter hotkeys for units, so WASD pans here as well as
+## the arrows (the game camera leaves letters to command hotkeys).
+func key_dir() -> Vector2:
+	var dir := super()
+	dir.y += (1.0 if Input.is_physical_key_pressed(KEY_S) else 0.0) - (1.0 if Input.is_physical_key_pressed(KEY_W) else 0.0)
+	dir.x += (1.0 if Input.is_physical_key_pressed(KEY_D) else 0.0) - (1.0 if Input.is_physical_key_pressed(KEY_A) else 0.0)
+	return dir
+
+
 func zoom_by(steps: float) -> void:
 	_target_distance = clampf(_target_distance + zoom_step * steps, min_distance, max_distance)
 

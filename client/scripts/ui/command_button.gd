@@ -4,6 +4,8 @@ extends Button
 
 enum Icon { NONE, MOVE, STOP, GATHER, MUTATE, BACK, UNIT, ATTACK, BUILD, BURROW, STRUCTURE, HOLD, PATROL }
 const RESOURCE_COLORS := {"food": Color("74d64e"), "minerals": Color("5cb8ff")}
+const Tooltip = preload("tooltip.gd")
+const IconLibrary = preload("icon_library.gd")
 
 const AMBER := Color("e8a33a")
 const INK := Color("f2dcae")
@@ -17,6 +19,10 @@ var action := ""
 var arg := ""
 ## Resource cost drawn in the corner (build/mutate/train slots), or empty.
 var cost: Dictionary = {}
+## WC3-style tooltip content (see tooltip.gd), or empty.
+var tip: Dictionary = {}
+## Lit while its mode is armed (input_mode.gd).
+var active := false
 
 
 func _ready() -> void:
@@ -42,7 +48,9 @@ func configure(kind: Icon, label: String, key: String, action_id: String, action
 func clear_slot() -> void:
 	icon_kind = Icon.NONE
 	action = ""
+	active = false
 	cost = {}
+	tip = {}
 	tooltip_text = ""
 	disabled = true
 	queue_redraw()
@@ -54,7 +62,13 @@ func _draw() -> void:
 	var c := size / 2.0 + Vector2(0, -6)
 	var col := INK if not disabled else Color("5e5140")
 	var accent := AMBER if not disabled else Color("5e5140")
-	match icon_kind:
+	# Generated icon art when the set has one for this slot (icon_library.gd);
+	# the vector glyphs below stay as the fallback.
+	var icon_tex := _icon_texture()
+	if icon_tex != null:
+		var side := minf(size.x - 10.0, size.y - 18.0)
+		draw_texture_rect(icon_tex, Rect2(Vector2((size.x - side) / 2.0, 3.0), Vector2(side, side)), false)
+	match Icon.NONE if icon_tex != null else icon_kind:
 		Icon.MOVE:
 			draw_line(c + Vector2(-14, 8), c + Vector2(10, -10), col, 4.0, true)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(14, -14), c + Vector2(1, -12), c + Vector2(12, -1)]), col)
@@ -122,7 +136,29 @@ func _draw() -> void:
 			draw_string(font, Vector2(0, cy), str(cost[r]), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 3, 11,
 				RESOURCE_COLORS[r] if not disabled else RESOURCE_COLORS[r].darkened(0.45))
 			cy += 11.0
+	if active:
+		draw_rect(Rect2(Vector2.ONE * 1.5, size - Vector2.ONE * 3), Color("ffd34a"), false, 3.0)
 	if not hotkey.is_empty():
 		var w := maxf(15.0, font.get_string_size(hotkey, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 6.0)
 		draw_rect(Rect2(3, 3, w, 15), Color(0, 0, 0, 0.55))
 		draw_string(font, Vector2(3, 15), hotkey, HORIZONTAL_ALIGNMENT_CENTER, w, 12, accent)
+
+
+## Icon id for this slot: the unit/building/mutation/ability it names, else the order itself.
+func _icon_texture() -> Texture2D:
+	var id := arg if action in ["train", "build", "mutate", "building_mutate", "learn"] else action
+	if id.is_empty() or not IconLibrary.has_icon(id):
+		return null
+	var state := "disabled" if disabled else ("pressed" if get_draw_mode() == DRAW_PRESSED
+		else ("hover" if is_hovered() else "normal"))
+	return IconLibrary.icon_sized(id, "", state, int(minf(size.x - 10.0, size.y - 18.0)))
+
+
+func plain_tip() -> String:
+	return Tooltip.plain(tip) if not tip.is_empty() else ""
+
+
+func _make_custom_tooltip(for_text: String) -> Object:
+	if tip.is_empty():
+		return null
+	return Tooltip.build(tip)

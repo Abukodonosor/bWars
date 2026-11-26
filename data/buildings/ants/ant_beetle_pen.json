@@ -5,6 +5,7 @@
   "role": "mutation",
   "tier": 3,
   "hp": 1200,
+  "sight": 7,
   "armor": 5,
   "cost": {
     "food": 100,
@@ -23,5 +24,14 @@
   "requires": [
     "ant_caste_chamber"
   ],
-  "tags": []
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Beetle Pen: a horned corral where a worker is raised into a rhino beetle.",
+  "tooltip": "Tier {tier} mutation building: a Worker Ant comes out as a Rhino Beetle, your siege capital. Expensive, so plan for it. Requires the Caste Chamber (Yellow Ants: the Tunnel Network)."
 }

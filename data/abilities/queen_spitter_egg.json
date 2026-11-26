@@ -1,7 +1,7 @@
 {
   "id": "queen_spitter_egg",
   "name": "Spitter Egg",
-  "description": "Unlocked at level 5: a spitter egg that hatches into a Spitter.",
+  "description": "A spitter egg: the larva inside already carries an acid gland.",
   "kind": "target",
   "target": "point",
   "range": 4.0,
@@ -20,5 +20,6 @@
       "count": 1,
       "delay": 9
     }
-  ]
+  ],
+  "tooltip": "Places an egg up to {range} away: a Spitter hatches after {hatch}s and stays. Costs {cost} and {mana} mana; cooldown {cooldown}s. A ranged unit without spending a worker."
 }

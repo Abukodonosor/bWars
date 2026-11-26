@@ -3,24 +3,39 @@
   "name": "Runner Ant",
   "faction": "ants",
   "tier": 2,
-  "hp": 300,
+  "hp": 150,
   "armor": 1,
   "armor_type": "light",
-  "speed": 3.8,
+  "speed": 4.4,
+  "sight": 8,
   "attack": {
     "kind": "melee",
     "dmg": 12,
     "range": 0.9,
-    "cooldown": 1.0,
+    "cooldown": 0.8,
     "windup": 0.3,
     "can_target_ground": true,
     "can_target_air": false,
     "damage_type": "bite"
   },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
   "tags": [
     "ground",
     "melee",
-    "raider"
+    "raider",
+    "diurnal"
   ],
   "cost": {
     "food": 0,
@@ -28,5 +43,16 @@
   },
   "build_time": 0,
   "supply": 1,
-  "abilities": []
+  "abilities": [],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.45,
+    "mass": 1.5,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Runner Ant: a long-legged Yellow Ant forager that sprints along scent trails. Built to raid and to escape.",
+  "tooltip": "The fastest ant (speed {speed}). Melee, {damage} bite damage with quick attacks. Good against workers and undefended bases. Loses straight fights with Soldiers, Majors and Trapdoor Spiders. Yellow Ants only: mutate a Worker Ant in the Tunnel Network."
 }

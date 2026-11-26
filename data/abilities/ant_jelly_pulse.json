@@ -1,0 +1,30 @@
+{
+  "id": "ant_jelly_pulse",
+  "name": "Jelly Pulse",
+  "description": "The Jelly Carrier bursts a cloud of royal jelly over the brood around it.",
+  "kind": "target",
+  "target": "self",
+  "radius": 4.0,
+  "cooldown": 10,
+  "mana": 60,
+  "autocast": true,
+  "autocast_threshold": 65,
+  "hotkey": "R",
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 20,
+      "affects": "ally"
+    },
+    {
+      "type": "hot",
+      "hps": 4,
+      "duration": 5,
+      "affects": "ally",
+      "description": "Jelly Pulse: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks. Units hit a moment ago heal less, and heavy healing on one unit fades for a while."
+    }
+  ],
+  "tooltip": "Every ally within {radius} heals {heal} HP now, then {hps} per second for {duration}s. Cooldown {cooldown}s, {mana} mana. Autocasts when allies drop below {threshold}% HP. Less per unit than Nurse Spit, more in a crowd."
+}

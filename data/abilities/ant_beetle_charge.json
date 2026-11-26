@@ -23,7 +23,11 @@
     {
       "type": "stun",
       "duration": 1.0,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Stunned: cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
     }
-  ]
+  ],
+  "description": "The beetle lowers its horn and rams a target, like a rhino beetle tossing a rival.",
+  "tooltip": "Dashes to a ground enemy up to {range} away: {damage} damage and a {stun}s stun. Cooldown {cooldown}s. Open a fight on a dangerous unit or a hero."
 }

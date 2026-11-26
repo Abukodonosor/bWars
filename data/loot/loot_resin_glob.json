@@ -1,0 +1,14 @@
+{
+  "id": "loot_resin_glob",
+  "name": "Resin Glob",
+  "description": "Sticky amber resin that hardens on the shell: +{amount} armor for {duration} s.",
+  "tooltip": "+{amount} armor for {duration} s.",
+  "icon": "icon_loot_resin_glob",
+  "icon_color": "#ff9f1c",
+  "scale": 0.65,
+  "kind": "resin",
+  "rarity": "uncommon",
+  "amount": 3,
+  "duration": 20,
+  "weight": 10
+}

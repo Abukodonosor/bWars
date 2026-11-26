@@ -345,7 +345,7 @@ func _test_event_dispatch() -> void:
 	# Wind-up: glow on the caster and the model's cast hook.
 	_send(m, [_ev("cast_started", {"id": hero.id, "ability": spray, "target": -1, "pos": foe.position, "ticks": 6})])
 	_check(m.keyed("cast|%d" % hero.id) != null, "cast_started -> cast glow on the caster")
-	_check(model.casts == ["spit"], "model.play_cast('spit') called: %s" % [model.casts])
+	_check(model.casts.is_empty(), "play_cast is left to combat_fx.gd: %s" % [model.casts])
 	_check(heard == [[hero.id, "spit"]], "cast_animation signal")
 	# Release: glow fades, missile flies to the point, the area lands after it.
 	var played: int = m.stats["played"]

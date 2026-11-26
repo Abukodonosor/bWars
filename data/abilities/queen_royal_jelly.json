@@ -17,5 +17,7 @@
       "amount_per_level": 120
     }
   ],
-  "autocast": true
+  "autocast": true,
+  "description": "Royal jelly from the Queen's glands, the food that turns a larva into a queen, closes wounds at once.",
+  "tooltip": "Heals an ally up to {range} away for {heal} HP. Cooldown {cooldown}s, {mana} mana. Can autocast. Saves a Major or a Rhino Beetle about to fall."
 }

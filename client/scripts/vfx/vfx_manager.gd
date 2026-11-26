@@ -49,6 +49,14 @@ var views: Node
 var camera: Camera3D
 var table: VfxTable
 var tier: int = VfxQuality.Tier.HIGH
+## Combat projectile trails/impacts and unit/building death effects. The game
+## turns these off because combat_fx.gd draws them; tests keep them on.
+var combat_projectiles := true
+var death_puffs := true
+## Fog of war: (Entity) -> bool for entity-anchored effects and
+## (Vector2i sim point) -> bool for effects at a point. Unset = all visible.
+var shows: Callable = Callable()
+var point_shown: Callable = Callable()
 
 ## Counters for tests and a future debug overlay.
 var stats := {"played": 0, "culled": 0, "dropped": 0, "stolen": 0}
@@ -122,6 +130,9 @@ func play(effect_id: String, ctx: Dictionary) -> VfxEffect:
 		if at == null:
 			return null
 		ctx["pos"] = at
+	if not _fog_allows(ctx):
+		stats["culled"] += 1
+		return null
 	if _too_far(ctx["pos"], prio):
 		stats["culled"] += 1
 		return null
@@ -176,8 +187,15 @@ func _process(delta: float) -> void:
 				if e != null and e.hidden:
 					n.release()
 		if n.tick(delta):
-			if n.age >= 0.0 and camera != null and cull > 0.0:
-				n.visible = camera.global_position.distance_to(n.position) <= cull * _reach(n.priority)
+			if n.age >= 0.0:
+				var seen := true
+				if camera != null and cull > 0.0:
+					seen = camera.global_position.distance_to(n.position) <= cull * _reach(n.priority)
+				# Buffs and auras on a unit that walks into fog hide, then return.
+				if seen and n.anchor_id >= 0 and shows.is_valid() and world != null:
+					var fe := world.get_entity(n.anchor_id)
+					seen = fe == null or bool(shows.call(fe))
+				n.visible = seen
 			_active[write] = n
 			write += 1
 		else:
@@ -232,11 +250,14 @@ func on_events(events: Array[Dictionary]) -> void:
 					ctx["duration"] = ev["ticks"] * TICK_SECONDS
 				play(str(ent.get("effect", "")), ctx)
 			"projectile_spawned":
-				_on_projectile_spawned(ev)
+				if combat_projectiles:
+					_on_projectile_spawned(ev)
 			"projectile_impact":
-				_on_projectile_impact(ev)
+				if combat_projectiles:
+					_on_projectile_impact(ev)
 			"died":
-				_on_died(ev)
+				if death_puffs:
+					_on_died(ev)
 			"summoned", "hero_level_up", "hero_revived", "hero_transformed", "dashed", "knocked_back":
 				_play_event(ev["type"], {"anchor": ev["id"]})
 			"burrowed", "unburrowed":
@@ -256,7 +277,7 @@ func _on_cast_started(ev: Dictionary) -> void:
 	var a := _def(ev["ability"])
 	if a == null:
 		return
-	_model_call(ev["id"], "play_cast", table.cast_anim(a))
+	cast_animation.emit(ev["id"], table.cast_anim(a))
 	if int(ev["ticks"]) <= 0:
 		return
 	_play_slot(a, "cast", {"anchor": ev["id"], "duration": ev["ticks"] * TICK_SECONDS + 0.15,
@@ -571,12 +592,10 @@ func _event_effect(type: String) -> String:
 
 # --- Helpers ---
 
-## Calls `method` on the entity's model if it implements it (Agent G's model
-## API, see docs/VFX.md). Flyers are wrapped (ground root + lifted model), so
-## look one level in, as combat_fx.gd does.
+## Calls `method` on the entity's model if it implements it (see docs/VFX.md;
+## play_cast(ability, phase) itself is driven by combat_fx.gd). Flyers are
+## wrapped (ground root + lifted model), so look one level in.
 func _model_call(id: int, method: String, kind: String) -> void:
-	if method == "play_cast":
-		cast_animation.emit(id, kind)
 	if views == null:
 		return
 	var model: Node = views.model_of(id)
@@ -621,6 +640,20 @@ func _icon_offset(id: int) -> Vector3:
 func _body_radius(id: int) -> float:
 	var e := world.get_entity(id) if world != null else null
 	return maxf(Fixed.to_float(e.radius), 0.35) if e != null else 0.5
+
+
+## False when fog hides the effect's unit or point from the local player.
+func _fog_allows(ctx: Dictionary) -> bool:
+	var anchor := int(ctx.get("anchor", -1))
+	if anchor >= 0:
+		if not shows.is_valid() or world == null:
+			return true
+		var e := world.get_entity(anchor)
+		return e == null or bool(shows.call(e))
+	if not point_shown.is_valid():
+		return true
+	var p: Vector3 = ctx["pos"]
+	return bool(point_shown.call(Vector2i(Fixed.from_float(p.x), Fixed.from_float(p.z))))
 
 
 func _too_far(pos: Vector3, prio: int) -> bool:

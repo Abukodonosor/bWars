@@ -20,6 +20,9 @@ var selected: Array[int] = []
 ## Map terrain (one pixel per cell, from the editor's minimap); null draws
 ## the plain demo ground.
 var terrain: Texture2D
+## Fog of war (FogView): dims explored and blacks out unexplored ground,
+## hides what the player cannot see, and draws ghost buildings. Null = none.
+var fog: Node
 
 var _dragging := false
 
@@ -30,7 +33,8 @@ func _ready() -> void:
 	clip_contents = true
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_tick_pings(delta)
 	queue_redraw()
 
 
@@ -58,6 +62,35 @@ func to_map(p: Vector3) -> Vector2:
 	return Vector2((p.x - map_rect.position.x) / map_rect.size.x, (p.z - map_rect.position.y) / map_rect.size.y) * size
 
 
+## Expanding rings that draw the eye (a node depleted, an alert):
+## [world position, colour, seconds left].
+var _pings: Array = []
+const PING_SECONDS := 2.5
+
+
+func ping(at: Vector3, color: Color = Color("ffd34a")) -> void:
+	_pings.append([at, color, PING_SECONDS])
+
+
+func ping_count() -> int:
+	return _pings.size()
+
+
+func _tick_pings(delta: float) -> void:
+	for p: Array in _pings:
+		p[2] -= delta
+	_pings = _pings.filter(func(p: Array) -> bool: return p[2] > 0.0)
+
+
+func _draw_pings() -> void:
+	for p: Array in _pings:
+		var t: float = 1.0 - p[2] / PING_SECONDS
+		var c: Color = p[1]
+		for k in 2:
+			var tt := fmod(t * 2.0 + k * 0.5, 1.0)
+			draw_arc(to_map(p[0]), 4.0 + tt * 16.0, 0, TAU, 24, Color(c, 1.0 - tt), 2.0, true)
+
+
 func _draw() -> void:
 	if terrain != null:
 		draw_texture_rect(terrain, Rect2(Vector2.ZERO, size), false)
@@ -69,8 +102,15 @@ func _draw() -> void:
 			draw_circle(c, size.x * 0.12, Color(0.22, 0.27, 0.12, 0.6))
 	if world == null:
 		return
+	var fog_tex: Texture2D = fog.minimap_texture() if fog != null else null
+	if fog_tex != null:
+		var r: Rect2 = fog.grid_rect()
+		var a := to_map(Vector3(r.position.x, 0, r.position.y))
+		var b := to_map(Vector3(r.end.x, 0, r.end.y))
+		draw_texture_rect(fog_tex, Rect2(a, b - a), false)
+		_draw_ghosts()
 	for e in world.entities():
-		if e.hidden:
+		if e.hidden or (fog != null and not fog.shows(e)):
 			continue
 		var p := to_map(EntityViews.to_3d(e.position))
 		match e.kind:
@@ -86,7 +126,18 @@ func _draw() -> void:
 					draw_circle(p, 3.2, Color.WHITE)
 				draw_circle(p, 2.2, EntityViews.player_color(e.owner).lightened(0.15))
 	_draw_view_frustum()
+	_draw_pings()
 	draw_rect(Rect2(Vector2.ZERO, size), Color("8a5d22"), false, 2.0)
+
+
+## Enemy buildings last seen in fog: dim outlined squares.
+func _draw_ghosts() -> void:
+	for id: int in fog.ghosts():
+		var g: Dictionary = fog.ghosts()[id]
+		var p := to_map(EntityViews.to_3d(g["position"]))
+		var col: Color = EntityViews.player_color(int(g["owner"]))
+		draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), Color(col, 0.45))
+		draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), Color(0, 0, 0, 0.6), false, 1.0)
 
 
 ## The camera's ground footprint (a trapezoid for an angled camera).

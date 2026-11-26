@@ -1,0 +1,15 @@
+{
+  "id": "loot_meat_chunk",
+  "name": "Meat Chunk",
+  "description": "A juicy chunk from a big bug: {amount} HP over {duration} s, {food} food home.",
+  "tooltip": "Heals {amount} over {duration} s, +{food} food.",
+  "icon": "icon_loot_meat_chunk",
+  "icon_color": "#b03a2e",
+  "scale": 0.85,
+  "kind": "meat",
+  "rarity": "uncommon",
+  "amount": 150,
+  "duration": 6,
+  "food": 10,
+  "weight": 20
+}

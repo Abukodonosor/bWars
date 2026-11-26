@@ -3,24 +3,39 @@
   "name": "Broodling",
   "faction": "ants",
   "tier": 1,
-  "hp": 150,
+  "hp": 75,
   "armor": 0,
   "armor_type": "light",
-  "speed": 3.0,
+  "speed": 3.4,
+  "sight": 8,
   "attack": {
     "kind": "melee",
     "dmg": 8,
     "range": 0.9,
-    "cooldown": 1.0,
+    "cooldown": 0.8,
     "windup": 0.3,
     "can_target_ground": true,
     "can_target_air": false,
     "damage_type": "bite"
   },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
   "tags": [
     "ground",
     "melee",
-    "summoned"
+    "summoned",
+    "diurnal"
   ],
   "cost": {
     "food": 0,
@@ -29,5 +44,16 @@
   "build_time": 0,
   "supply": 0,
   "abilities": [],
-  "xp": 8
+  "xp": 8,
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.35,
+    "mass": 0.8,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "A hatchling from the Queen's eggs: free extra jaws that crumble when their short life runs out.",
+  "tooltip": "Summoned, uses no supply. A fast biter ({damage} bite damage) that soaks hits and finishes wounded enemies. Dies quickly to splash such as Fire Spitters and Tarantula Stomp. Use it to block a choke or pull fire off your army."
 }

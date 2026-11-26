@@ -7,5 +7,7 @@
     "food": 40,
     "minerals": 70
   },
-  "time": 18
+  "time": 21,
+  "description": "Worker Ant to Spitter: the worker grows an acid gland and learns to spray.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Venom Nest. The worker stops gathering for good. Select a worker and right-click the nest, or press T and pick it."
 }

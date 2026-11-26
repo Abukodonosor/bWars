@@ -3,6 +3,7 @@
 
 Usage:
     python3 tools/validate.py [--data DIR] [--schema DIR]
+    python3 tools/validate.py --mod mods/<id> [--schema DIR]   (base + that mod, merged; tools/modkit.py)
 
 Exit codes: 0 = all valid, 1 = validation errors, 2 = usage / setup error.
 
@@ -28,6 +29,8 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import text_format
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 # Directory name -> data type. The data type name is also the schema file stem.
@@ -40,7 +43,14 @@ TYPE_DIRS = {
     "factions": "faction",
     "species": "species",
     "combat": "damage_table",
+    "rules": "rules",
+    "healing": "healing_rules",
+    "loot": "pickup",
+    "loot_tables": "loot_table",
+    "modes": "mode",
 }
+# Files directly in the data root -> data type.
+ROOT_FILES = {"glossary.json": "glossary"}
 # Directories we know about but do not validate yet (no schema in v0).
 UNVALIDATED_DIRS = {"maps"}
 # Plural key used by species overlays (add/remove/override) -> data type.
@@ -51,16 +61,65 @@ OVERLAY_SECTIONS = {
     "heroes": "hero",
     "abilities": "ability",
 }
+# Types whose files must carry player-facing "description" and "tooltip" text.
+DESCRIBED_TYPES = {"unit", "building", "ability", "hero", "mutation", "pickup"}
+# Player text limits in characters, measured after placeholders are filled (every ability rank shown,
+# the longest case), so the HUD tooltip never overflows. docs/TEXT_STYLE.md.
+TEXT_LIMITS = {"description": 160, "tooltip": 320}
+GLOSSARY_LIMITS = {"term": 40, "short": 160, "long": 900}
+# Ability effects that leave a status (buff or debuff) on a unit; each explains itself in the buff bar.
+STATUS_EFFECT_TYPES = {"stat_mod", "dot", "stun", "root", "ground_flyer", "burrow", "stealth", "reveal", "hot", "heal_zone"}
 # Creeps and mercenaries belong to this faction; it has no faction file.
 NEUTRAL_FACTION = "neutral"
 # Ability effect types the sim runs (keep in sync with sim/data_loader.gd EFFECT_TYPES).
 EFFECT_TYPES = {
     "damage", "heal", "dot", "stat_mod", "stun", "root", "summon", "spawn_eggs",
-    "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana",
+    "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone",
 }
+# Command-card keys that are not ability cells (Agent I's card, client/scripts/ui/hotkeys.gd):
+# M move, S stop (X alias), H hold, A attack, P patrol, G gather, B build, T mutate, D burrow,
+# K spell book, L learn; U and V were mutate and burrow before. Unit ability hotkeys must avoid them.
+ORDER_HOTKEYS = set("MSXHAPGBTDKLUV")
 STAT_MOD_STATS = {"damage", "armor", "speed", "attack_speed", "hp_regen", "mana_regen"}
+# Pickup fields that only poison uses, and the tooltip placeholders pickups may use.
+POISON_ONLY_FIELDS = ("hits", "hit_duration", "max_hits")
+PICKUP_PLACEHOLDERS = {"amount", "duration", "food", "hits", "hit_duration"}
+# Win condition parameters (mode files): which kind uses which field, and which it needs.
+WIN_CONDITION_FIELDS = ("minutes", "count", "seconds", "points")
+WIN_CONDITION_FIELDS_BY_KIND = {
+    "destroy_all_buildings": (),
+    "destroy_main_base": (),
+    "kill_hero": (),
+    "eliminate_all": (),
+    "survive": ("minutes",),
+    "kill_units": ("count",),
+    "hold_points": ("count", "seconds", "points"),
+}
+WIN_CONDITION_REQUIRED = {"survive": ("minutes",), "kill_units": ("count",), "hold_points": ("seconds",)}
 # Attacks with no "kind" longer than this are ranged (matches the sim's legacy rule).
 LEGACY_MELEE_MAX_RANGE = 1.5
+# Sim defaults for the day/night clock (seconds), used to check partial blocks.
+DAY_NIGHT_DEFAULTS = {"day_seconds": 300, "night_seconds": 180, "twilight_seconds": 30}
+# Unit tags that state a day/night bias; circadian numbers must agree with them.
+CIRCADIAN_TAGS = ("diurnal", "nocturnal")
+
+
+def day_night_errors(block: dict | None, where: str, base: dict | None = None) -> list[str]:
+    """Twilight must fit inside both halves; start must fall inside the cycle. `base` holds the
+    values a partial block (a map override) falls back to before the sim defaults."""
+    if not isinstance(block, dict):
+        return []
+    merged = {**DAY_NIGHT_DEFAULTS, **(base or {}), **block}
+    errors = []
+    tw = merged["twilight_seconds"]
+    for half in ("day_seconds", "night_seconds"):
+        if tw >= merged[half]:
+            errors.append(f"{where}.twilight_seconds: must be shorter than {half} ({merged[half]})")
+    if "start_seconds" in block and block["start_seconds"] >= merged["day_seconds"] + merged["night_seconds"]:
+        errors.append(f"{where}.start_seconds: must be inside the cycle (< day_seconds + night_seconds)")
+    return errors
+
+
 # Attack fields that only make sense on a projectile.
 RANGED_ONLY_ATTACK_FIELDS = ("projectile_speed", "homing", "min_range")
 
@@ -288,6 +347,8 @@ class Report:
 
 def _data_type_for(rel: Path) -> str | None:
     """Nearest ancestor dir in TYPE_DIRS wins; None means 'not validated'."""
+    if len(rel.parts) == 1 and rel.name in ROOT_FILES:
+        return ROOT_FILES[rel.name]
     for part in reversed(rel.parts[:-1]):
         if part in TYPE_DIRS:
             return TYPE_DIRS[part]
@@ -342,7 +403,7 @@ class CrossRefChecker:
         self.report = report
         # Index every entity with a usable id, even schema-invalid ones, so one bad file
         # does not cascade into "unknown id" errors everywhere that references it.
-        self.index: dict[str, dict[str, Entity]] = {t: {} for t in TYPE_DIRS.values()}
+        self.index: dict[str, dict[str, Entity]] = {t: {} for t in [*TYPE_DIRS.values(), *ROOT_FILES.values()]}
         for ent in entities:
             if not isinstance(ent.id, str):
                 continue
@@ -352,6 +413,8 @@ class CrossRefChecker:
             else:
                 table[ent.id] = ent
         self.entities = entities
+        # Loot table matcher -> the table that claimed it (one table per unit, tag, camp...).
+        self.loot_for: dict[str, Entity] = {}
 
     def error(self, ent: Entity, msg: str) -> None:
         self.report.errors.append(f"{ent.source}: {msg}")
@@ -366,6 +429,38 @@ class CrossRefChecker:
         for target_id in ent.obj.get(field_name, []):
             self.ref(ent, field_name, target_type, target_id)
 
+    def described(self, ent: Entity) -> None:
+        """Every player-facing entity explains itself: the HUD tooltips and the
+        in-game glossary read these fields, so a missing one is a blank tooltip."""
+        for name in ("description", "tooltip"):
+            value = ent.obj.get(name)
+            if not isinstance(value, str) or not value.strip():
+                self.error(ent, f"{ent.data_type} {ent.id!r} needs a non-empty {name!r} (shown to players)")
+        self.player_text(ent, ent.obj, "")
+        if ent.data_type == "hero":
+            for i, form in enumerate(ent.obj.get("forms", [])):
+                self.player_text(ent, form, f"forms[{i}].", required=True, parent=ent.obj)
+            for i, unlock in enumerate(ent.obj.get("unlocks", [])):
+                self.player_text(ent, unlock, f"unlocks[{i}].", parent=ent.obj)
+        if ent.data_type == "ability":
+            for i, eff in enumerate(ent.obj["effects"]):
+                if eff.get("type") in STATUS_EFFECT_TYPES:
+                    self.player_text(ent, eff, f"effects[{i}].", required=True, parent=ent.obj)
+
+    def player_text(self, ent: Entity, obj: dict, where: str, required: bool = False, parent: dict | None = None) -> None:
+        """description/tooltip of obj: present when required, plain ASCII English, no hardcoded numbers,
+        every placeholder resolves, and the filled text fits the HUD (docs/TEXT_STYLE.md)."""
+        for name, limit in TEXT_LIMITS.items():
+            value = obj.get(name)
+            if value is None and not required:
+                continue
+            if not isinstance(value, str) or not value.strip():
+                if where:  # top-level absence is reported by described()
+                    self.error(ent, f"{where}{name}: needs non-empty player text (shown in the buff bar or hero card)")
+                continue
+            for problem in text_problems(value, obj, parent, limit):
+                self.error(ent, f"{where}{name}: {problem}")
+
     def faction(self, ent: Entity, allow_neutral: bool = True) -> None:
         fid = ent.obj["faction"]
         if fid == NEUTRAL_FACTION and allow_neutral:
@@ -377,6 +472,12 @@ class CrossRefChecker:
             # Schema-invalid objects may have wrong field types; their errors are already reported.
             if ent.valid:
                 getattr(self, f"check_{ent.data_type}")(ent)
+                if ent.data_type in DESCRIBED_TYPES:
+                    self.described(ent)
+        rules = self.index["rules"]
+        if len(rules) > 1:
+            for ent in list(rules.values())[1:]:
+                self.error(ent, "only one rules file is allowed")
         tables = self.index["damage_table"]
         if len(tables) > 1:
             for ent in list(tables.values())[1:]:
@@ -406,8 +507,17 @@ class CrossRefChecker:
         self.faction(ent)
         self.refs(ent, "abilities", "ability")
         self.attack(ent, ent.obj.get("attack"), "attack")
+        self.circadian(ent, ent.obj.get("circadian"), ent.obj.get("tags", []))
         if "flight_height" in ent.obj and ent.obj.get("movement") != "air":
             self.error(ent, "flight_height: only allowed with movement 'air'")
+        self.collision(ent, ent.obj.get("movement", "ground"))
+
+    def collision(self, ent: Entity, movement: str) -> None:
+        # The sim resolves overlaps per layer, so the layer must match how
+        # the unit moves: flyers collide in the air, walkers on the ground.
+        layer = ent.obj["collision"].get("layer", movement)
+        if (layer == "air") != (movement == "air"):
+            self.error(ent, f"collision.layer: {layer!r} does not match movement {movement!r}")
 
     def check_building(self, ent: Entity) -> None:
         self.faction(ent)
@@ -451,8 +561,10 @@ class CrossRefChecker:
 
     def check_hero(self, ent: Entity) -> None:
         self.faction(ent, allow_neutral=False)
+        self.collision(ent, "ground")
         self.refs(ent, "abilities", "ability")
         self.attack(ent, ent.obj["base_stats"].get("attack"), "base_stats.attack")
+        self.circadian(ent, ent.obj.get("circadian"), ent.obj.get("tags", []))
         aura = self.ref(ent, "aura", "ability", ent.obj["aura"])
         if aura and aura.obj.get("kind") != "aura":
             self.error(ent, f"aura: ability {aura.id!r} has kind {aura.obj.get('kind')!r}, expected 'aura'")
@@ -508,6 +620,8 @@ class CrossRefChecker:
             self.error(ent, f"target: only allowed for kind 'target', not {kind!r}")
         if "trigger" in ent.obj and kind != "passive":
             self.error(ent, f"trigger: only allowed for kind 'passive', not {kind!r}")
+        if ent.obj.get("hotkey", "") in ORDER_HOTKEYS:
+            self.error(ent, f"hotkey: {ent.obj['hotkey']!r} is an order key ({''.join(sorted(ORDER_HOTKEYS))})")
         if ent.obj.get("autocast") and ent.obj.get("cast_time", 0) > 0:
             self.error(ent, "autocast: autocast abilities must have no cast_time")
         for i, eff in enumerate(ent.obj["effects"]):
@@ -519,8 +633,87 @@ class CrossRefChecker:
             if etype in ("summon", "spawn_eggs"):
                 self.ref(ent, f"effects[{i}].unit", "unit", eff.get("unit"))
 
+    def circadian(self, ent: Entity, block: dict | None, tags: list) -> None:
+        """A diurnal unit must not be stronger at night, and the reverse; one bias per unit."""
+        if all(t in tags for t in CIRCADIAN_TAGS):
+            self.error(ent, "tags: a unit cannot be both diurnal and nocturnal")
+            return
+        if not isinstance(block, dict):
+            return
+        day, night = block.get("day", {}), block.get("night", {})
+        for stat in ("damage_pct", "armor_pct", "speed_pct", "regen_pct", "vision"):
+            d, n = day.get(stat, 0), night.get(stat, 0)
+            if stat == "vision" and (stat not in day or stat not in night):
+                continue
+            if "diurnal" in tags and n > d:
+                self.error(ent, f"circadian: diurnal unit has a higher night {stat} ({n} > {d})")
+            if "nocturnal" in tags and d > n:
+                self.error(ent, f"circadian: nocturnal unit has a higher day {stat} ({d} > {n})")
+
+    def check_rules(self, ent: Entity) -> None:
+        for err in day_night_errors(ent.obj.get("day_night"), "day_night"):
+            self.error(ent, err)
+
+    def check_pickup(self, ent: Entity) -> None:
+        obj = ent.obj
+        kind = obj["kind"]
+        if kind == "poison":
+            for key in ("hits", "duration"):
+                if key not in obj:
+                    self.error(ent, f"kind poison: needs {key!r} (attacks charged, seconds the charge lasts)")
+        else:
+            for key in POISON_ONLY_FIELDS:
+                if key in obj:
+                    self.error(ent, f"{key}: only for kind 'poison'")
+        if kind in ("resin", "spore") and obj.get("duration", 0) <= 0:
+            self.error(ent, f"kind {kind}: a buff needs a duration")
+        if "food" in obj and kind != "meat":
+            self.error(ent, "food: only meat feeds the colony")
+        if kind in ("xp", "nectar", "crystal") and ("duration" in obj or "stacks" in obj):
+            self.error(ent, f"kind {kind}: instant, no duration or stacks")
+        if "max_stacks" in obj and not obj.get("stacks"):
+            self.error(ent, "max_stacks: only with stacks")
+        if kind in ("xp", "crystal", "poison") and not float(obj["amount"]).is_integer():
+            self.error(ent, f"amount: kind {kind} needs a whole number")
+        if obj.get("max_hits", obj.get("hits", 0)) < obj.get("hits", 0):
+            self.error(ent, "max_hits: must be at least hits")
+        if ent.id in self.index["ability"]:
+            self.error(ent, f"pickup id {ent.id!r} clashes with an ability id (the sim runs pickups as hidden abilities)")
+        for name in re.findall(r"{([^{}]*)}", obj["tooltip"] + " " + obj["description"]):
+            if name not in PICKUP_PLACEHOLDERS or (name != "amount" and name not in obj):
+                self.error(ent, f"tooltip: placeholder {{{name}}} is not a field of this pickup")
+
+    def check_loot_table(self, ent: Entity) -> None:
+        obj = ent.obj
+        for i, d in enumerate(obj.get("drops", [])):
+            self.ref(ent, f"drops[{i}].pickup", "pickup", d["pickup"])
+        for i, d in enumerate(obj.get("pool", {}).get("pickups", [])):
+            self.ref(ent, f"pool.pickups[{i}].pickup", "pickup", d["pickup"])
+        for matcher in obj["for"]:
+            if ":" not in matcher and matcher not in self.index["unit"] and matcher not in self.index["hero"]:
+                self.error(ent, f"for: unknown unit id {matcher!r} (use tag:, tier:, camp: or cache: for groups)")
+            owner = self.loot_for.setdefault(matcher, ent)
+            if owner is not ent:
+                self.error(ent, f"for: {matcher!r} is already covered by loot table {owner.id!r}")
+
+    def check_glossary(self, ent: Entity) -> None:
+        for name, limit in GLOSSARY_LIMITS.items():
+            value = ent.obj[name]
+            for problem in plain_text_problems(value):
+                self.error(ent, f"glossary {ent.id!r} {name}: {problem}")
+            if len(value) > limit:
+                self.error(ent, f"glossary {ent.id!r} {name}: {len(value)} characters, at most {limit}")
+            if text_format.PLACEHOLDER.search(value):
+                self.error(ent, f"glossary {ent.id!r} {name}: placeholders need a data object; glossary text has none")
+        for other in ent.obj.get("see_also", []):
+            self.ref(ent, "see_also", "glossary", other)
+
     def check_damage_table(self, ent: Entity) -> None:
         pass  # Completeness (every damage type x armor type) is enforced by the schema.
+
+    def check_healing_rules(self, ent: Entity) -> None:
+        if len(self.index["healing_rules"]) > 1:
+            self.error(ent, "only one healing rules file is allowed")
 
     def check_faction(self, ent: Entity) -> None:
         if ent.id == NEUTRAL_FACTION:
@@ -533,6 +726,53 @@ class CrossRefChecker:
         for entry in start.get("units", []):
             self.ref(ent, "start.units", "unit", entry["id"])
         self.refs(ent, "heroes", "hero")
+
+    def check_mode(self, ent: Entity) -> None:
+        """Rules a schema subset cannot express: per-kind win condition fields and
+        references to factions, species and units (docs/MODES.md)."""
+        rules = ent.obj["rules"]
+        factions = rules.get("factions", {})
+        for fid in factions.get("allowed", []):
+            self.ref(ent, "rules.factions.allowed", "faction", fid)
+        for sid in factions.get("species", []):
+            sp = self.ref(ent, "rules.factions.species", "species", sid)
+            allowed = factions.get("allowed", [])
+            if sp and allowed and sp.obj.get("faction") not in allowed:
+                self.error(ent, f"rules.factions.species: {sid!r} belongs to a faction that is not allowed")
+        for uid in rules.get("waves", {}).get("units", []):
+            self.ref(ent, "rules.waves.units", "unit", uid)
+        for entry in rules.get("army", {}).get("units", []):
+            self.ref(ent, "rules.army.units", "unit", entry["id"])
+        heroes = rules.get("heroes", {})
+        if heroes.get("start_level", 1) > heroes.get("max_level", 10):
+            self.error(ent, "rules.heroes.start_level: must not exceed max_level")
+        maps = rules.get("maps", {})
+        if maps.get("min_players", 1) > maps.get("max_players", 16):
+            self.error(ent, "rules.maps.min_players: must not exceed max_players")
+        economy = rules.get("economy", {})
+        cap = economy.get("income_cap", 0)
+        for res, amount in economy.get("start_resources", {}).items():
+            if cap and amount > cap:
+                self.error(ent, f"rules.economy.start_resources.{res}: above income_cap ({cap})")
+        kinds = []
+        for i, cond in enumerate(rules.get("win_conditions", [])):
+            where = f"rules.win_conditions[{i}]"
+            kind = cond["kind"]
+            if kind in kinds:
+                self.error(ent, f"{where}: {kind!r} listed twice")
+            kinds.append(kind)
+            for name in WIN_CONDITION_FIELDS:
+                if name in cond and name not in WIN_CONDITION_FIELDS_BY_KIND[kind]:
+                    self.error(ent, f"{where}.{name}: not used by {kind!r}")
+            for name in WIN_CONDITION_REQUIRED.get(kind, ()):
+                if name not in cond:
+                    self.error(ent, f"{where}.{name}: required for {kind!r}")
+            if kind == "hold_points" and cond.get("count", 1) > len(cond.get("points", [None])):
+                self.error(ent, f"{where}.count: more than the number of points")
+        if rules.get("waves", {}).get("enabled") and rules.get("ai", {}).get("enabled", True):
+            self.error(ent, "rules.waves: waves are sent by the opponent slot, so set rules.ai.enabled to false")
+        if not kinds and "win_conditions" in rules:
+            self.error(ent, "rules.win_conditions: needs at least one condition")
 
     def check_species(self, ent: Entity) -> None:
         self.faction(ent, allow_neutral=False)
@@ -559,6 +799,33 @@ class CrossRefChecker:
                     patch, patch_schema, self.schemas, base, f"$.{where}", partial=True
                 ):
                     self.error(ent, err)
+
+
+def plain_text_problems(text: str) -> list[str]:
+    """Player text is plain English: printable ASCII only (no Cyrillic, smart quotes or em dashes)."""
+    for ch in text:
+        if "\u0400" <= ch <= "\u04ff":
+            return [f"Cyrillic character {ch!r}; player text is English"]
+        if not (" " <= ch <= "~"):
+            return [f"non-ASCII character {ch!r} (U+{ord(ch):04X}); use plain ASCII"]
+    return []
+
+
+def text_problems(text: str, obj: dict, parent: dict | None, limit: int) -> list[str]:
+    """What is wrong with one description/tooltip of a data object (empty list = fine)."""
+    problems = plain_text_problems(text)
+    if re.search(r"\d", text_format.PLACEHOLDER.sub("", text)):
+        problems.append("hardcodes a number; use a placeholder such as {damage} so the text follows the data")
+    try:
+        filled = text_format.render(text, obj, parent=parent)
+    except text_format.Unresolved as exc:
+        problems.append(f"placeholder {exc.args[0]}")
+        return problems
+    if "{" in filled or "}" in filled:
+        problems.append("stray brace; placeholders look like {name} or {name|pct}")
+    if len(filled) > limit:
+        problems.append(f"{len(filled)} characters once filled, at most {limit}: {filled!r}")
+    return problems
 
 
 def _patch_schema(schema: dict) -> dict:
@@ -592,7 +859,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--data", type=Path, default=REPO_ROOT / "data", help="data root (default: data/)")
     parser.add_argument("--schema", type=Path, default=REPO_ROOT / "schema", help="schema dir (default: schema/)")
+    parser.add_argument("--mod", type=Path, help="validate this mod folder merged over base (and its requirements)")
     args = parser.parse_args(argv)
+    if args.mod is not None:
+        return _main_mod(args.mod, args.schema)
 
     for label, path in (("data", args.data), ("schema", args.schema)):
         if not path.is_dir():
@@ -610,6 +880,26 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {err}")
     status = "OK" if report.ok else f"FAILED with {len(report.errors)} error(s)"
     print(f"{status}: {report.entities} entities in {report.files} file(s)")
+    return 0 if report.ok else 1
+
+
+def _main_mod(mod_dir: Path, schema_dir: Path) -> int:
+    import modkit  # noqa: PLC0415 (modkit imports this module)
+
+    if not (mod_dir / modkit.MANIFEST).is_file() or not schema_dir.is_dir():
+        print(f"error: no {modkit.MANIFEST} in {mod_dir} (or schema dir missing)", file=sys.stderr)
+        return 2
+    try:
+        report, order, mod_hash = modkit.validate_mod(mod_dir.resolve(), schema_dir)
+    except SchemaError as exc:
+        print(f"schema error: {exc}", file=sys.stderr)
+        return 2
+    for note in report.notes:
+        print(f"note: {note}")
+    for err in report.errors:
+        print(f"error: {err}")
+    status = "OK" if report.ok else f"FAILED with {len(report.errors)} error(s)"
+    print(f"{status}: load order {' > '.join(order)}; {report.entities} merged entities; mod set hash {mod_hash}")
     return 0 if report.ok else 1
 
 

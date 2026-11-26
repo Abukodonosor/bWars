@@ -7,5 +7,7 @@
     "food": 40,
     "minerals": 50
   },
-  "time": 16
+  "time": 20,
+  "description": "Worker Ant to Soldier Ant: the worker hardens its shell and grows fighting mandibles.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Chitin Forge. The worker stops gathering for good. Select a worker and right-click the forge, or press T and pick it."
 }

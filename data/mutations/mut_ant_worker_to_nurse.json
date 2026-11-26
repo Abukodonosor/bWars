@@ -1,0 +1,13 @@
+{
+  "id": "mut_ant_worker_to_nurse",
+  "from_unit": "ant_worker",
+  "building": "ant_house",
+  "to_unit": "ant_nurse",
+  "cost": {
+    "food": 40,
+    "minerals": 60
+  },
+  "time": 18,
+  "description": "Worker Ant to Nurse Ant: the worker leaves the fields to tend the brood.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Fungus Garden. The worker stops gathering for good."
+}

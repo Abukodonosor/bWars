@@ -334,6 +334,8 @@ func test_attributes_derive_stats() -> void:
 func test_mother_attributes_from_data() -> void:
 	var data = load("res://sim/data_loader.gd").load_dir(load("res://sim/data_loader.gd").default_data_dir())
 	var w := World.new(data, 1, 2)
+	# Base attribute math: no day/night bias (the queen is diurnal, the matriarch nocturnal).
+	w.configure_day_night({})
 	var q := w.spawn_unit("hero_queen_ant", 0, Vector2i.ZERO)
 	check_eq(w.heroes.stats(q).primary, "str", "queen is a strength hero")
 	check_eq(w.max_hp(q), 650, "100 + 22 str * 25")

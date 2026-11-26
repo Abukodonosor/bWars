@@ -30,7 +30,9 @@ static func ellipsoid(radii: Vector3, profile: Callable = Callable(), ao_floor :
 			ring_r *= profile.call(v)
 		var row := PackedVector3Array()
 		for j in segs + 1:
-			var phi := float(j) / segs * TAU
+			# Negative angle: rings must run this way for Godot's clockwise
+			# front faces to point outward (the other way was inside-out).
+			var phi := -float(j) / segs * TAU
 			row.append(Vector3(cos(phi) * ring_r * radii.x, sin(phi) * ring_r * radii.y, -z))
 		rows.append(row)
 	_grid(st, rows, radii.y, ao_floor)
@@ -133,10 +135,125 @@ static func crystal(radius: float, height: float, sides := 6, tip := 0.35) -> Ar
 		for s in sides:
 			var a0 := float(s) / sides * TAU
 			var a1 := float(s + 1) / sides * TAU
-			var q := [Vector3(cos(a0) * r0, y0, sin(a0) * r0), Vector3(cos(a1) * r0, y0, sin(a1) * r0),
-				Vector3(cos(a1) * r1, y1, sin(a1) * r1), Vector3(cos(a0) * r1, y1, sin(a0) * r1)]
+			# Ordered so the clockwise front faces point outward.
+			var q := [Vector3(cos(a0) * r0, y0, sin(a0) * r0), Vector3(cos(a0) * r1, y1, sin(a0) * r1),
+				Vector3(cos(a1) * r1, y1, sin(a1) * r1), Vector3(cos(a1) * r0, y0, sin(a1) * r0)]
 			var ao := lerpf(0.6, 1.0, float(l) / 2.0)
-			_quad(st, q, [Color(ao, 1, 1), Color(ao, 1, 1), Color(1, 1, 1), Color(1, 1, 1)], false)
+			_quad(st, q, [Color(ao, 1, 1), Color(1, 1, 1), Color(1, 1, 1), Color(ao, 1, 1)], false)
+	return st.commit()
+
+
+## Lofted body along a spine (spine runs back to front or front to back,
+## either works) with elliptical sections of radius rx (sideways) and ry
+## (up/down). Sections stay level, so humps and dips in the spine read as the
+## pronotum/propodeum profile of a real ant. Ends get domed caps.
+static func loft(spine: PackedVector3Array, rx: PackedFloat32Array, ry: PackedFloat32Array,
+		segs := 16, per_span := 3, ao_floor := 0.55) -> ArrayMesh:
+	var sm := smooth_path(spine, rx, per_span)
+	var sy: PackedFloat32Array = smooth_path(spine, ry, per_span)[1]
+	var pts: PackedVector3Array = sm[0]
+	var rxs: PackedFloat32Array = sm[1]
+	var rows: Array[PackedVector3Array] = []
+	var n := pts.size()
+	var max_r := 0.0
+	for i in n:
+		var t: Vector3
+		if i == 0:
+			t = pts[1] - pts[0]
+		elif i == n - 1:
+			t = pts[i] - pts[i - 1]
+		else:
+			t = pts[i + 1] - pts[i - 1]
+		t = t.normalized()
+		# Level sections; a near-vertical spine (towers) uses a fixed ref instead.
+		var ref := Vector3.UP if absf(t.dot(Vector3.UP)) < 0.9 else Vector3.BACK
+		var h := t.cross(ref).normalized()
+		var v := t.cross(h)
+		# Domed caps: shrink the first/last few rings along a quarter circle.
+		var cap := 1.0
+		var rings_in := 2
+		if i < rings_in:
+			cap = sin((float(i) + 0.5) / (rings_in + 0.5) * PI * 0.5)
+		elif i > n - 1 - rings_in:
+			cap = sin((float(n - 1 - i) + 0.5) / (rings_in + 0.5) * PI * 0.5)
+		var row := PackedVector3Array()
+		for j in segs + 1:
+			var phi := float(j) / segs * TAU
+			row.append(pts[i] + h * cos(phi) * rxs[i] * cap + v * sin(phi) * sy[i] * cap)
+		rows.append(row)
+		max_r = maxf(max_r, sy[i])
+	# Close the ends with a point so there is no hole to see into.
+	var first := PackedVector3Array()
+	var last := PackedVector3Array()
+	for j in segs + 1:
+		first.append(pts[0] - (pts[1] - pts[0]).normalized() * rxs[0] * 0.15)
+		last.append(pts[n - 1] + (pts[n - 1] - pts[n - 2]).normalized() * rxs[n - 1] * 0.15)
+	rows.push_front(first)
+	rows.append(last)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_grid_centered(st, rows, pts, max_r, ao_floor)
+	st.generate_normals()
+	return st.commit()
+
+
+## One limb segment along +X from 0 to `length`: rounded ends, radius `r0`
+## at the joint, `r1` at the far end and a muscular `bulge` (multiplier) a
+## third of the way along, like a femur.
+static func limb(length: float, r0: float, r1: float, bulge := 1.15, segs := 9, ao_floor := 0.7) -> ArrayMesh:
+	var pts := PackedVector3Array()
+	var rs := PackedFloat32Array()
+	var steps := 6
+	for i in steps + 1:
+		var t := float(i) / steps
+		pts.append(Vector3(t * length, 0, 0))
+		var r := lerpf(r0, r1, t) * (1.0 + (bulge - 1.0) * sin(clampf(t * 1.4, 0.0, 1.0) * PI))
+		rs.append(r)
+	return tube(pts, rs, segs, ao_floor)
+
+
+## Stiff hairs/spines: thin cones from `roots` along `dirs`. One mesh, so a
+## leg's worth of macrosetae costs nothing extra to draw.
+static func bristles(roots: PackedVector3Array, dirs: PackedVector3Array, length: float,
+		radius: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in roots.size():
+		var a := roots[i]
+		var b := a + dirs[i].normalized() * length
+		var cone := tube(PackedVector3Array([a, a.lerp(b, 0.5), b]),
+				PackedFloat32Array([radius, radius * 0.55, radius * 0.1]), 4, 0.85, false, false)
+		st.append_from(cone, 0, Transform3D.IDENTITY)
+	return st.commit()
+
+
+## Copy of `mesh` with vertex COLOR.g lowered where `weight(pos) > 0`
+## (0..1). The chitin shader turns that into team-coloured armour, so one
+## mesh can carry a painted plate without a seam or an extra draw call.
+static func paint_plate(mesh: ArrayMesh, weight: Callable) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for s in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(s)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var cols: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		if cols.is_empty():
+			cols.resize(verts.size())
+			cols.fill(Color(1, 1, 1))
+		for i in verts.size():
+			var w := clampf(float(weight.call(verts[i])), 0.0, 1.0)
+			if w > 0.0:
+				cols[i].g = minf(cols[i].g, 0.5 - 0.5 * w)
+		arrays[Mesh.ARRAY_COLOR] = cols
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return out
+
+
+## Merges several meshes (each with a transform) into one surface.
+static func merge(parts: Array) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for p: Array in parts:
+		st.append_from(p[0], 0, p[1] if p.size() > 1 else Transform3D.IDENTITY)
 	return st.commit()
 
 
@@ -158,15 +275,36 @@ static func _grid(st: SurfaceTool, rows: Array[PackedVector3Array], half_h: floa
 			_quad(st, quad, cols, true)
 
 
+## Like _grid but AO is measured from each ring's own centre, for lofts whose
+## spine is not at y = 0.
+static func _grid_centered(st: SurfaceTool, rows: Array[PackedVector3Array], centres: PackedVector3Array,
+		half_h: float, ao_floor: float) -> void:
+	for i in rows.size() - 1:
+		var a := rows[i]
+		var b := rows[i + 1]
+		var ca := centres[clampi(i - 1, 0, centres.size() - 1)].y
+		var cb := centres[clampi(i, 0, centres.size() - 1)].y
+		for j in a.size() - 1:
+			var quad := [a[j], a[j + 1], b[j + 1], b[j]]
+			var cy := [ca, ca, cb, cb]
+			var cols := []
+			for k in 4:
+				var q: Vector3 = quad[k]
+				var t := clampf((q.y - cy[k]) / maxf(half_h, 0.001) * 0.5 + 0.5, 0.0, 1.0)
+				cols.append(Color(lerpf(ao_floor, 1.0, smoothstep(0.0, 0.8, t)), 1, 1))
+			_quad(st, quad, cols, true)
+
+
 ## Emits a quad as two triangles with Godot's clockwise front-face winding.
 ## Smooth quads leave normals to generate_normals(); flat ones get face normals.
 static func _quad(st: SurfaceTool, q: Array, cols: Array, smooth: bool) -> void:
 	var order := [0, 2, 1, 0, 3, 2]
 	var n := Vector3.ZERO
 	if not smooth:
-		n = (q[2] - q[0]).cross(q[1] - q[0]).normalized()
+		# Normal of the clockwise front face emitted below.
+		n = (q[1] - q[0]).cross(q[2] - q[0]).normalized()
 		if n == Vector3.ZERO:
-			n = (q[3] - q[0]).cross(q[2] - q[0]).normalized()
+			n = (q[2] - q[0]).cross(q[3] - q[0]).normalized()
 	for k in order:
 		st.set_color(cols[k])
 		if not smooth:

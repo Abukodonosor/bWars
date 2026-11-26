@@ -1,7 +1,11 @@
 ## Player settings, persisted to user://settings.cfg (ConfigFile). Values
 ## are clamped on load and save, so a hand-edited or stale file can never
-## put the camera into a broken state.
+## put the camera into a broken state. The game speed lives in [game], read
+## and written by the static helpers at the bottom.
 extends RefCounted
+
+const GameSpeed = preload("res://sim/game_speed.gd")
+const GAME_SECTION := "game"
 
 const DEFAULT_PATH := "user://settings.cfg"
 const SECTION := "camera"
@@ -52,3 +56,20 @@ func save() -> Error:
 	cfg.set_value(SECTION, "edge_margin", edge_margin)
 	cfg.set_value(SECTION, "confine_mouse", confine_mouse)
 	return cfg.save(path)
+
+
+## Game speed from [game] speed; unknown or missing -> GameSpeed.DEFAULT.
+static func load_speed(file: String = "") -> int:
+	var cfg := ConfigFile.new()
+	if cfg.load(file if not file.is_empty() else path) != OK:
+		return GameSpeed.DEFAULT
+	return GameSpeed.from_name(str(cfg.get_value(GAME_SECTION, "speed", GameSpeed.name_of(GameSpeed.DEFAULT))))
+
+
+## Rewrites only [game] speed; every other section is kept.
+static func save_speed(speed: int, file: String = "") -> Error:
+	var f := file if not file.is_empty() else path
+	var cfg := ConfigFile.new()
+	cfg.load(f)
+	cfg.set_value(GAME_SECTION, "speed", GameSpeed.name_of(speed))
+	return cfg.save(f)

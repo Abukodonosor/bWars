@@ -3,23 +3,38 @@
   "name": "Soldier Ant",
   "faction": "ants",
   "tier": 1,
-  "hp": 360,
+  "hp": 180,
   "armor": 2,
   "armor_type": "medium",
-  "speed": 2.8,
+  "speed": 3.15,
+  "sight": 8,
   "attack": {
     "kind": "melee",
     "dmg": 13,
     "range": 0.9,
-    "cooldown": 1.2,
+    "cooldown": 0.95,
     "windup": 0.35,
     "can_target_ground": true,
     "can_target_air": false,
     "damage_type": "bite"
   },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
   "tags": [
     "ground",
-    "melee"
+    "melee",
+    "diurnal"
   ],
   "cost": {
     "food": 0,
@@ -29,5 +44,16 @@
   "supply": 1,
   "abilities": [
     "ant_soldier_charge"
-  ]
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.5,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Soldier Ant: a worker remade with a hardened shell and heavy mandibles. The colony's cheap, sturdy front line.",
+  "tooltip": "Melee, {damage} bite damage, {armor} armor. Charge dashes onto a target, stuns and shoves it. Good against Spiderlings, Hatchlings and light raiders. Weak against Silk Weavers and Widows that kite it. Mutate a Worker Ant in the Chitin Forge."
 }

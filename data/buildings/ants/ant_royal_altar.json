@@ -5,6 +5,7 @@
   "role": "utility",
   "tier": 1,
   "hp": 800,
+  "sight": 7,
   "armor": 3,
   "cost": {
     "food": 0,
@@ -25,5 +26,14 @@
   ],
   "tags": [
     "altar"
-  ]
+  ],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Royal Altar: a terrace of wax where the colony crowns its Queen.",
+  "tooltip": "Summons the Queen Ant hero, and revives her when she falls. Build it early: a hero grows stronger the longer she fights. One hero per army."
 }

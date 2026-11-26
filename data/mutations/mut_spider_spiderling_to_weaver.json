@@ -7,5 +7,7 @@
     "food": 50,
     "minerals": 70
   },
-  "time": 20
+  "time": 22,
+  "description": "Spiderling to Silk Weaver: the spiderling learns to spin and shoot silk darts.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Silk Loom. The Spiderling stops gathering for good. Select it and right-click the loom, or press T and pick it."
 }

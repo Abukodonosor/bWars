@@ -4,7 +4,7 @@
   "title": "Building",
   "description": "A structure. produces = unit or hero ids trained here (an altar trains its hero); mutates = mutation ids a worker can enter here for; requires = building ids that must exist first.",
   "type": "object",
-  "required": ["id", "faction", "hp", "produces", "mutates", "requires"],
+  "required": ["id", "faction", "hp", "produces", "mutates", "requires", "collision", "description", "tooltip"],
   "additionalProperties": false,
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },
@@ -15,10 +15,19 @@
     },
     "name": { "$ref": "common.schema.json#/$defs/text" },
     "description": { "$ref": "common.schema.json#/$defs/text" },
+    "tooltip": { "$ref": "common.schema.json#/$defs/text" },
     "tier": { "$ref": "common.schema.json#/$defs/tier" },
     "hp": { "$ref": "common.schema.json#/$defs/positive_int" },
     "armor": { "$ref": "common.schema.json#/$defs/non_negative_number" },
     "armor_type": { "$ref": "common.schema.json#/$defs/armor_type" },
+    "sight": {
+      "description": "Vision radius in world units (fog of war). Sim default 7, 10 for role base. Towers also see as far as they shoot.",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
+    "detection": {
+      "description": "Detector: radius in world units in which it reveals stealthed and burrowed enemies once finished. Default 0.",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
     "cost": { "$ref": "common.schema.json#/$defs/cost" },
     "build_time": {
       "description": "Legacy: seconds to build with one worker. Prefer build.time; do not set both.",
@@ -80,10 +89,7 @@
       "description": "Supply cap this building PROVIDES (e.g. a hive 10). Sim default 0. (unit.supply means supply a unit uses.)",
       "$ref": "common.schema.json#/$defs/non_negative_int"
     },
-    "radius": {
-      "description": "Footprint/contact radius in world units. Sim default 2.0.",
-      "$ref": "common.schema.json#/$defs/positive_number"
-    },
+    "collision": { "$ref": "common.schema.json#/$defs/building_collision" },
     "tags": {
       "description": "Engine-meaningful tags, e.g. \"dropoff\" marks where workers return resources.",
       "$ref": "common.schema.json#/$defs/id_list"

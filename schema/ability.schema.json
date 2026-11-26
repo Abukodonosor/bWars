@@ -4,12 +4,13 @@
   "title": "Ability",
   "description": "A hero or unit ability. Cast types: kind target + target unit (target_unit), + target point (target_ground; radius = area), + target self (no_target; radius = around the caster); toggle (flips at once, keeps the current order); kind aura (passive aura); kind passive + trigger on_attack. effects are generic engine effects (damage, heal, dot, stat_mod, stun, root, summon, spawn_eggs, knockback, dash, burrow, ground_flyer, mana, reveal, stealth): each needs a type, the remaining keys are its parameters. A numeric key may have a <key>_per_level companion. Effects may also set min_level (only from that rank), channel (pulses every channel_interval while channelling) and stacks / max_stacks (default: the same buff refreshes).",
   "type": "object",
-  "required": ["id", "kind", "effects", "cooldown", "mana"],
+  "required": ["id", "kind", "effects", "cooldown", "mana", "description", "tooltip"],
   "additionalProperties": false,
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },
     "name": { "$ref": "common.schema.json#/$defs/text" },
     "description": { "$ref": "common.schema.json#/$defs/text" },
+    "tooltip": { "$ref": "common.schema.json#/$defs/text" },
     "kind": { "enum": ["target", "aura", "passive"] },
     "ultimate": { "type": "boolean" },
     "max_level": {
@@ -72,6 +73,14 @@
     "autocast": {
       "description": "The player may switch autocast on. Autocast abilities must have no cast_time.",
       "type": "boolean"
+    },
+    "autocast_threshold": {
+      "description": "Autocast heals only allies below this percent of max HP (heroes first, then the most hurt). Default 75.",
+      "type": "integer", "minimum": 1, "maximum": 100
+    },
+    "hotkey": {
+      "description": "Fixed key on the command card for unit abilities (hero abilities use Q W E R). Must not be a command-card order key (M S X H A P G B T D K L U V); free: Q W E R (and F, Z, C, Y).",
+      "type": "string", "pattern": "^[A-Z]$"
     }
   }
 }

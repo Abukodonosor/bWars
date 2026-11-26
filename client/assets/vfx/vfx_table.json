@@ -174,7 +174,8 @@
     "ant_nurse_spit": {"color": "heal", "cast": "cast_glow", "missile": "heal_glob", "cast_anim": "spit"},
     "ant_jelly_pulse": {"color": "heal_gold", "cast": "cast_glow", "area": "heal_pulse", "cast_anim": "burst"},
     "spider_regen_cocoon": {"color": "regen", "cast": "cast_glow", "missile": "web_strand", "cast_anim": "spit"},
-    "spider_silk_wrap": {"color": "silk", "cast": "cast_glow", "missile": "web_strand", "cast_anim": "spit"}
+    "spider_silk_wrap": {"color": "silk", "cast": "cast_glow", "missile": "web_strand", "cast_anim": "spit"},
+    "spider_silk_patch": {"color": "regen", "cast": "cast_glow", "missile": "web_strand", "cast_anim": "spit"}
   },
   "generic": {
     "color": "arcane",

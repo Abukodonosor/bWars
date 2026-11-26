@@ -18,11 +18,20 @@ const SUITES := [
 	preload("test_balance.gd"),
 	preload("test_coop_build.gd"),
 	preload("test_defenses.gd"),
+	preload("test_day_night.gd"),
 	preload("test_map.gd"),
 	preload("test_terrain.gd"),
+	preload("test_movement.gd"),
+	preload("test_game_speed.gd"),
+	preload("test_separation.gd"),
 	preload("test_heroes.gd"),
 	preload("test_abilities.gd"),
 	preload("test_micro.gd"),
+	preload("test_loot.gd"),
+	preload("test_healing.gd"),
+	preload("test_fog.gd"),
+	preload("test_modes.gd"),
+	preload("test_mods.gd"),
 ]
 
 

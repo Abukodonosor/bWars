@@ -3,24 +3,39 @@
   "name": "Hatchling",
   "faction": "spiders",
   "tier": 1,
-  "hp": 120,
+  "hp": 60,
   "armor": 0,
   "armor_type": "light",
-  "speed": 2.9,
+  "speed": 3.3,
+  "sight": 8,
   "attack": {
     "kind": "melee",
     "dmg": 7,
     "range": 0.9,
-    "cooldown": 1.2,
+    "cooldown": 0.95,
     "windup": 0.3,
     "can_target_ground": true,
     "can_target_air": false,
     "damage_type": "bite"
   },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
   "tags": [
     "ground",
     "melee",
-    "summoned"
+    "summoned",
+    "nocturnal"
   ],
   "cost": {
     "food": 0,
@@ -29,5 +44,16 @@
   "build_time": 0,
   "supply": 0,
   "abilities": [],
-  "xp": 8
+  "xp": 8,
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.35,
+    "mass": 0.8,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Hatchling: a tiny spider from the Matriarch's egg sacs, born hungry and short-lived.",
+  "tooltip": "Summoned, uses no supply. A weak biter ({damage} bite damage) that blocks paths and soaks hits. Dies to any splash. Use it to body-block fleeing units or to scout."
 }

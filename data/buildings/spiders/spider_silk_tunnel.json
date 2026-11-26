@@ -4,8 +4,9 @@
   "faction": "spiders",
   "role": "utility",
   "tier": 2,
-  "description": "A silk-lined burrow pair for ambush redeployment: medium speed, room for four.",
+  "description": "Silk Tunnel: a silk-tented burrow for moving hunters unseen.",
   "hp": 500,
+  "sight": 5,
   "armor": 2,
   "cost": {
     "food": 0,
@@ -27,5 +28,13 @@
   "requires": [
     "spider_silk_loom"
   ],
-  "tags": []
+  "tags": [],
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": true
+  },
+  "tooltip": "Dig two and they link: ground units that enter one come out of the other after {travel_time}s, {capacity} at a time. Great for redeploying Trapdoor Spiders. Requires the Silk Loom."
 }

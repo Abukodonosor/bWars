@@ -4,27 +4,64 @@
 [ext_resource type="Script" path="res://scripts/rts_camera.gd" id="2_camera"]
 [ext_resource type="Script" path="res://scripts/entity_views.gd" id="3_views"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="4_hud"]
+[ext_resource type="Script" path="res://scripts/graphics_quality.gd" id="5_gfx"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_main"]
-sky_top_color = Color(0.3, 0.45, 0.7, 1)
-sky_horizon_color = Color(0.75, 0.68, 0.55, 1)
-ground_bottom_color = Color(0.16, 0.12, 0.08, 1)
-ground_horizon_color = Color(0.75, 0.68, 0.55, 1)
+sky_top_color = Color(0.32, 0.5, 0.78, 1)
+sky_horizon_color = Color(0.78, 0.74, 0.62, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.2, 0.16, 0.11, 1)
+ground_horizon_color = Color(0.62, 0.56, 0.44, 1)
+sun_angle_max = 25.0
+energy_multiplier = 1.1
 
 [sub_resource type="Sky" id="Sky_main"]
 sky_material = SubResource("SkyMaterial_main")
+radiance_size = 1
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 2
 sky = SubResource("Sky_main")
 ambient_light_source = 3
-ambient_light_color = Color(0.75, 0.65, 0.5, 1)
-ambient_light_energy = 0.6
-tonemap_mode = 2
+ambient_light_color = Color(0.62, 0.66, 0.78, 1)
+ambient_light_sky_contribution = 0.75
+ambient_light_energy = 0.55
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_exposure = 1.05
+tonemap_white = 6.0
 ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 1.8
+ssao_power = 1.4
+ssao_detail = 0.6
+ssao_light_affect = 0.15
+ssil_enabled = true
+ssil_radius = 3.0
+ssil_intensity = 0.7
 glow_enabled = true
+glow_levels/1 = 0.0
+glow_levels/2 = 0.6
+glow_levels/3 = 1.0
+glow_levels/5 = 0.6
+glow_intensity = 0.55
+glow_strength = 0.95
+glow_bloom = 0.04
+glow_blend_mode = 1
+glow_hdr_threshold = 1.0
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.66, 0.7, 0.8, 1)
+fog_sun_scatter = 0.15
+fog_density = 1.0
+fog_aerial_perspective = 0.25
+fog_sky_affect = 0.0
+fog_depth_begin = 45.0
+fog_depth_end = 160.0
+fog_depth_curve = 1.6
 adjustment_enabled = true
-adjustment_saturation = 1.0
+adjustment_contrast = 1.06
+adjustment_saturation = 1.12
 
 [sub_resource type="FastNoiseLite" id="Noise_soil"]
 frequency = 0.012
@@ -56,11 +93,25 @@ script = ExtResource("1_game")
 environment = SubResource("Environment_main")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.819152, -0.469846, 0.329141, 0, 0.573576, 0.819152, -0.573576, -0.671010, 0.470070, 0, 20, 0)
-light_color = Color(1, 0.93, 0.8, 1)
-light_energy = 1.3
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, 0)
+rotation_degrees = Vector3(-50, -48, 0)
+light_color = Color(1, 0.9, 0.76, 1)
+light_energy = 1.55
 shadow_enabled = true
-directional_shadow_max_distance = 120.0
+shadow_bias = 0.04
+shadow_normal_bias = 1.2
+shadow_blur = 1.0
+directional_shadow_max_distance = 70.0
+directional_shadow_pancake_size = 30.0
+
+[node name="Fill" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-30, 137, 0)
+light_color = Color(0.55, 0.66, 0.95, 1)
+light_energy = 0.28
+light_specular = 0.2
+
+[node name="Graphics" type="Node" parent="."]
+script = ExtResource("5_gfx")
 
 [node name="Ground" type="MeshInstance3D" parent="."]
 mesh = SubResource("PlaneMesh_ground")
