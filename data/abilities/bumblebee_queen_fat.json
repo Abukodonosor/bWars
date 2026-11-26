@@ -1,0 +1,25 @@
+{
+  "id": "bumblebee_queen_fat",
+  "name": "Winter Fat",
+  "description": "Great Bumble: stored fat: +4 armor, +4 HP/s.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 4,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 4,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Passive: very tough."
+}

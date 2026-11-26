@@ -1,0 +1,33 @@
+{
+  "id": "bumblebee_buzz_thrum",
+  "name": "Thorax Thrum",
+  "description": "Vibrates its flight muscles: enemies around are knocked back and slowed.",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.0,
+  "cast_time": 0.2,
+  "cooldown": 14,
+  "mana": 70,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 40,
+      "amount_per_level": 25,
+      "affects": "enemy"
+    },
+    {
+      "type": "knockback",
+      "distance": 1.5,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.7,
+      "duration": 3,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Peel for allies."
+}

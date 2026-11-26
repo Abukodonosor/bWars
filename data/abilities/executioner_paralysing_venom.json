@@ -1,0 +1,23 @@
+{
+  "id": "executioner_paralysing_venom",
+  "name": "Paralysing Venom",
+  "description": "Passive: her stings sap the target's attack speed (stacks up to 3).",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 0.94,
+      "mul_per_level": -0.02,
+      "duration": 3,
+      "stacks": true,
+      "max_stacks": 3,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Duel winner."
+}
