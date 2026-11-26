@@ -843,7 +843,10 @@ static func _exp(v: Variant, path: String, data: GameData) -> GameData.ExpReq:
 	r.damage_dealt = int(_num(v, "damage_dealt", 0.0, path, data))
 	r.damage_taken = int(_num(v, "damage_taken", 0.0, path, data))
 	r.heals_done = int(_num(v, "heals_done", 0.0, path, data))
-	r.time_alive = Fixed.seconds_to_ticks(_num(v, "time_alive", 0.0, path, data))
+	# seconds_to_ticks never returns 0 (it floors at one tick), which made
+	# every requirement also need "time alive"; 0 s means no requirement.
+	var alive_s := _num(v, "time_alive", 0.0, path, data)
+	r.time_alive = Fixed.seconds_to_ticks(alive_s) if alive_s > 0.0 else 0
 	return null if r.is_zero() else r
 
 
