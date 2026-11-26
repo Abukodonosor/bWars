@@ -7,6 +7,7 @@
 ##   godot --path client res://scenes/main.tscn -- --map=<map.json> --you=<faction|species>
 ##         --ai=<faction|species> [--focus=x,y] [--sandbox] [--seed=N] [--no-ai] [--smartcast]
 ##         [--difficulty=practice|passive|easy|medium|hard|brutal] [--personality=balanced|rusher|turtle|macro|harasser]
+##         [--bot-log]  (enemy bot decisions to user://bot_log.txt; also settings.cfg [bot] log=true)
 ##         [--speed=slow|normal|fast|faster]  (default: user://settings.cfg, else faster)
 ##         [--fog=normal|explored|off] (default: user://settings.cfg [fog] mode, else normal)
 ##         [--no-reveal]  (official versus: the F7 / eye toggle may not reveal the map)
@@ -71,6 +72,7 @@ const SandboxPanel = preload("res://scripts/ui/sandbox_panel.gd")
 const DemoTourPlayer = preload("res://scripts/demo_tour_player.gd")
 const ARENA_MAP := "../maps/demo_arena.json"
 const Bot = preload("res://sim/ai/bot.gd")
+const BotLogFile = preload("res://scripts/bot_log_file.gd")
 
 const FIXTURE_DIR := "res://sim/tests/fixtures"
 const DEFAULT_MAP := "../maps/twin_hollows.json"
@@ -442,6 +444,8 @@ func _setup_map_match(data: GameData, path: String) -> String:
 		var difficulty := str(opts["difficulty"]) if not str(opts["difficulty"]).is_empty() else str(world.rules.ai_difficulty)
 		ai = Playtest.make_bot(world, map, AI_PLAYER, LOCAL_PLAYER, difficulty, str(opts["personality"]),
 			str(factions[AI_PLAYER]), species[AI_PLAYER], int(opts["seed"]))
+		if BotLogFile.wanted(bool(opts["bot-log"])):
+			BotLogFile.start(ai)
 	return ""
 
 
@@ -609,6 +613,7 @@ func _step_sim() -> void:
 	views.snapshot()
 	if ai != null and ai_enabled:
 		ai.think()
+		BotLogFile.flush(ai, world.tick)
 	if tour_player != null:
 		tour_player.before_step()
 	world.step()
