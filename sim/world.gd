@@ -2510,8 +2510,8 @@ func _engage(u: Entity) -> bool:
 	# Exact shortcut: with no current target and no hostile owner within
 	# reach, combat.engage can only return false without side effects. Idle
 	# armies call this every tick, so skip the call chain.
-	var ud: GameData.UnitDef = u.def if u.def != null and u.def.id == u.type_id else data.units[u.type_id]
-	if u.attack_target < 0 and not _enemy_near(u, ud.acquire_range):
+	# Current sight, not base sight: at night some bugs see farther (day_night.gd).
+	if u.attack_target < 0 and not _enemy_near(u, vision_range(u)):
 		return false
 	return combat.engage(u)
 
