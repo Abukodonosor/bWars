@@ -6,6 +6,7 @@
 ## Launch options (the editor's "Play from here" uses the same flags):
 ##   godot --path client res://scenes/main.tscn -- --map=<map.json> --you=<faction|species>
 ##         --ai=<faction|species> [--focus=x,y] [--sandbox] [--seed=N] [--no-ai] [--smartcast]
+##         [--difficulty=practice|passive|easy|medium|hard|brutal] [--personality=balanced|rusher|turtle|macro|harasser]
 ##         [--speed=slow|normal|fast|faster]  (default: user://settings.cfg, else faster)
 ## A species id (red_ants, yellow_ants) picks its faction plus that species'
 ## buildings. Player 0 is you, player 1 the AI. The start menu
@@ -42,13 +43,12 @@ const IDLE_NOTICE_GAP := 10.0
 const HoverInfo = preload("res://scripts/hover_info.gd")
 const InputMode = preload("res://scripts/ui/input_mode.gd")
 const MinimapTerrain = preload("res://editor/map/minimap.gd")
-# Map rendering, sandbox setup and the placeholder AI come from the editor
-# (Agent E) so the editor's playtest and the game stay identical. The AI is
-# swapped for sim/ai/ (Agent F) once that lands, behind the same think().
+# Map rendering and sandbox setup come from the editor (Agent E) so the
+# editor's playtest and the game stay identical; both play the sim/ai bot.
 const TerrainRenderer = preload("res://editor/map/terrain_renderer.gd")
 const ObjectVisuals = preload("res://editor/map/object_visuals.gd")
 const Playtest = preload("res://editor/playtest/playtest.gd")
-const SkirmishAI = preload("res://editor/playtest/skirmish_ai.gd")
+const Bot = preload("res://sim/ai/bot.gd")
 
 const FIXTURE_DIR := "res://sim/tests/fixtures"
 const DEFAULT_MAP := "../maps/twin_hollows.json"
@@ -86,14 +86,15 @@ var world: World
 var selection: Selection
 ## Parsed launch options; see the header.
 var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": false,
-	"seed": MATCH_SEED, "no-ai": false, "demo": false, "smartcast": false, "speed": ""}
+	"seed": MATCH_SEED, "no-ai": false, "demo": false, "smartcast": false, "speed": "",
+	"difficulty": "medium", "personality": "balanced"}
 ## Game speed (GameSpeed.Speed) and the real seconds between sim ticks. The
 ## sim steps at a fixed rate from an accumulator, independent of frame rate.
 var game_speed: int = GameSpeed.DEFAULT
 var tick_seconds := GameSpeed.tick_seconds(GameSpeed.DEFAULT)
 ## The loaded map, or null in demo mode.
 var map: MapData
-var ai: SkirmishAI
+var ai: Bot
 var terrain: Node3D
 ## What the next left click does (ui/input_mode.gd); every button and
 ## hotkey sets it, Esc / right-click cancels. The names below are read-only
@@ -336,8 +337,8 @@ func _setup_map_match(data: GameData, path: String) -> String:
 		v.rotation.y = -deg_to_rad(float(d.get("facing", 0.0)))
 		add_child(v)
 	if not bool(opts["no-ai"]):
-		var target := Playtest.start_of(map, LOCAL_PLAYER)
-		ai = SkirmishAI.new(world, AI_PLAYER, Vector2i(Fixed.from_float(target.x), Fixed.from_float(target.y)))
+		ai = Playtest.make_bot(world, map, AI_PLAYER, LOCAL_PLAYER, str(opts["difficulty"]), str(opts["personality"]),
+			str(factions[AI_PLAYER]), species[AI_PLAYER], int(opts["seed"]))
 	return ""
 
 

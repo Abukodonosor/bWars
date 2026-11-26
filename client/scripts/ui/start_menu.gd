@@ -1,5 +1,6 @@
-## Start screen: Skirmish vs AI setup (map, side for each player, sandbox,
-## AI on/off), the map editor, and Quit. Start hands the choices to the match
+## Start screen: Skirmish vs AI setup (map, side for each player, the bot's
+## difficulty and personality from data/ai, sandbox, AI on/off), the map
+## editor, and Quit. Start hands the choices to the match
 ## scene as launch flags (game.gd documents them), so a menu start and a
 ## command-line or editor "Play from here" start run the exact same code.
 ##
@@ -11,6 +12,7 @@ const GAME_SCENE := "res://scenes/main.tscn"
 const EDITOR_SCENE := "res://editor/editor_main.tscn"
 const GameScript = preload("res://scripts/game.gd")
 const Settings = preload("res://scripts/settings.gd")
+const AiData = preload("res://sim/ai/ai_data.gd")
 
 ## Sides offered for each player: [label, --you/--ai value]. Species are
 ## read from data/factions/species so new ones show up without code.
@@ -21,6 +23,11 @@ var maps: Array = []
 var map_pick: OptionButton
 var you_pick: OptionButton
 var ai_pick: OptionButton
+var difficulty_pick: OptionButton
+var personality_pick: OptionButton
+## Bot difficulty / personality ids in menu order.
+var difficulty_ids: Array[String] = []
+var personality_ids: Array[String] = []
 var sandbox_check: CheckBox
 var ai_check: CheckBox
 var map_info: Label
@@ -147,6 +154,19 @@ func _build() -> void:
 		ai_pick.add_item(s["label"])
 	you_pick.select(_side_index("red_ants", 0))
 	ai_pick.select(_side_index("spiders", mini(1, sides.size() - 1)))
+	var ai_data = AiData.load_dir()
+	difficulty_pick = _row(grid, "AI difficulty")
+	difficulty_ids = ai_data.difficulty_ids()
+	for id in difficulty_ids:
+		difficulty_pick.add_item(str(ai_data.difficulty(id).get("name", id)))
+		difficulty_pick.set_item_tooltip(difficulty_pick.item_count - 1, str(ai_data.difficulty(id).get("description", "")))
+	difficulty_pick.select(maxi(0, difficulty_ids.find(AiData.DEFAULT_DIFFICULTY)))
+	personality_pick = _row(grid, "AI personality")
+	personality_ids = ai_data.personality_ids()
+	for id in personality_ids:
+		personality_pick.add_item(str(ai_data.personality(id).get("name", id)))
+		personality_pick.set_item_tooltip(personality_pick.item_count - 1, str(ai_data.personality(id).get("description", "")))
+	personality_pick.select(maxi(0, personality_ids.find(AiData.DEFAULT_PERSONALITY)))
 	map_info = Label.new()
 	map_info.theme_type_variation = &"MutedLabel"
 	map_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -292,6 +312,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func match_args() -> PackedStringArray:
 	var out := PackedStringArray(["--map=%s" % maps[map_pick.selected]["path"],
 		"--you=%s" % sides[you_pick.selected]["value"], "--ai=%s" % sides[ai_pick.selected]["value"]])
+	if difficulty_pick != null and difficulty_pick.selected >= 0:
+		out.append("--difficulty=%s" % difficulty_ids[difficulty_pick.selected])
+	if personality_pick != null and personality_pick.selected >= 0:
+		out.append("--personality=%s" % personality_ids[personality_pick.selected])
 	if sandbox_check.button_pressed:
 		out.append("--sandbox")
 	if not ai_check.button_pressed:
