@@ -163,6 +163,8 @@ func _finish(carrier: Entity, b: Entity, m: GameData.MutationDef) -> void:
 			if xp != null:
 				out.evo_xp = xp.consumed(m.consume_pct, world.tick)
 			outs.append(out.id)
+			# Fused units follow the building's rally route like any new unit.
+			world._send_along_rally(out, b)
 	var ids: Array[int] = []
 	for e in inputs:
 		ids.append(e.id)
