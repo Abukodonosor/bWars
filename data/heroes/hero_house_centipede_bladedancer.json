@@ -42,11 +42,11 @@
     "primary": "agi",
     "str": {
       "base": 16,
-      "per_level": 1.8
+      "per_level": 2.0
     },
     "agi": {
-      "base": 23,
-      "per_level": 3.1
+      "base": 21,
+      "per_level": 2.3
     },
     "int": {
       "base": 14,
@@ -76,7 +76,7 @@
       "speed_bonus": 0.4,
       "attributes": {
         "str": 6,
-        "agi": 12,
+        "agi": 6,
         "int": 2
       },
       "abilities": [
