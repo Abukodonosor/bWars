@@ -71,7 +71,8 @@
       },
       "abilities": [
         "bombardier_splash_shells"
-      ]
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, attack range {range}, splash radius {splash}. Gains Caustic Rounds, for good, without a skill point."
     },
     {
       "level": 10,
@@ -92,7 +93,8 @@
       },
       "abilities": [
         "bombardier_twin_glands"
-      ]
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed, attack range {range}, splash radius {splash}, a bigger body. Gains Twin Glands, for good, without a skill point."
     }
   ],
   "abilities": [
@@ -135,7 +137,7 @@
       "level": 2,
       "kind": "revive",
       "name": "Reloaded",
-      "description": "Revive costs 20% less and takes 25% less time.",
+      "description": "Revive costs {cost_percent|abs}% less and takes {time_percent|abs}% less time.",
       "cost_percent": -20,
       "time_percent": -25
     },
@@ -143,7 +145,7 @@
       "level": 3,
       "kind": "aura_radius",
       "name": "Wider Eye",
-      "description": "The hero's aura reaches 1.5 further.",
+      "description": "The hero's aura reaches {radius_bonus} further.",
       "radius_bonus": 1.5
     },
     {
@@ -171,14 +173,14 @@
       "level": 9,
       "kind": "aura_radius",
       "name": "Wider Eye II",
-      "description": "The hero's aura reaches another 1.5 further.",
+      "description": "The hero's aura reaches another {radius_bonus} further.",
       "radius_bonus": 1.5
     },
     {
       "level": 10,
       "kind": "revive",
       "name": "Reloaded II",
-      "description": "Revive costs another 20% less and takes another 25% less time.",
+      "description": "Revive costs another {cost_percent|abs}% less and takes another {time_percent|abs}% less time.",
       "cost_percent": -20,
       "time_percent": -25
     }

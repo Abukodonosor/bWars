@@ -15,7 +15,9 @@
       "dps": 8,
       "dps_per_level": 5,
       "duration": 5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Cyanide Glands: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Heal the target to outlast it. A new hit refreshes it."
     },
     {
       "type": "stat_mod",
@@ -23,7 +25,9 @@
       "mul": 0.9,
       "mul_per_level": -0.03,
       "duration": 5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Cyanide Glands: deals {mul|pct} less damage for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
     }
   ],
   "tooltip": "Punishes melee that hits him."

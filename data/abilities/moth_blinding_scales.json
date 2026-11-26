@@ -17,14 +17,18 @@
       "mul": 0.7,
       "mul_per_level": -0.05,
       "duration": 5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Blinding Scales: deals {mul|pct} less damage for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
     },
     {
       "type": "stat_mod",
       "stat": "attack_speed",
       "mul": 0.85,
       "duration": 5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Blinding Scales: attacks {mul|pct} slower for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
     }
   ],
   "tooltip": "Disarm an army."

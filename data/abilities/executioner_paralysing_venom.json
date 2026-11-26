@@ -1,7 +1,7 @@
 {
   "id": "executioner_paralysing_venom",
   "name": "Paralysing Venom",
-  "description": "Passive: her stings sap the target's attack speed (stacks up to 3).",
+  "description": "Passive: her stings sap the target's attack speed, stacking with each hit.",
   "kind": "passive",
   "trigger": "on_attack",
   "cooldown": 0,
@@ -16,8 +16,10 @@
       "duration": 3,
       "stacks": true,
       "max_stacks": 3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Paralysing Venom: attacks {mul|pct} slower for {duration}s.",
+      "tooltip": "Another hit refreshes it."
     }
   ],
-  "tooltip": "Duel winner."
+  "tooltip": "Passive. On hit: attacks {effects.0.mul|pct} slower for {effects.0.duration}s. Duel winner."
 }

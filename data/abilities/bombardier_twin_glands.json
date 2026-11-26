@@ -1,7 +1,7 @@
 {
   "id": "bombardier_twin_glands",
   "name": "Twin Glands",
-  "description": "Grand Bombardier: +15% damage and +15% attack speed.",
+  "description": "Grand Bombardier: twin glands mix the boiling spray faster and hotter.",
   "kind": "aura",
   "radius": 0.0,
   "cooldown": 0,
@@ -12,14 +12,18 @@
       "type": "stat_mod",
       "stat": "damage",
       "mul": 1.15,
-      "affects": "self"
+      "affects": "self",
+      "description": "Twin Glands: deals {mul|pct} more damage.",
+      "tooltip": "Permanent while the hero lives."
     },
     {
       "type": "stat_mod",
       "stat": "attack_speed",
       "mul": 1.15,
-      "affects": "self"
+      "affects": "self",
+      "description": "Twin Glands: attacks {mul|pct} faster.",
+      "tooltip": "Permanent while the hero lives."
     }
   ],
-  "tooltip": "Passive."
+  "tooltip": "Permanent, for the hero: deals {effects.0.mul|pct} more damage, attacks {effects.1.mul|pct} faster. Passive."
 }

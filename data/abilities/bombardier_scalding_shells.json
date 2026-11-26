@@ -13,7 +13,9 @@
       "dps": 4,
       "dps_per_level": 3,
       "duration": 3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Scalding Shells: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Heal the target to outlast it. A new hit refreshes it."
     }
   ],
   "tooltip": "More damage in long fights."

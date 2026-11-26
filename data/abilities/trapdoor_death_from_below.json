@@ -1,7 +1,7 @@
 {
   "id": "trapdoor_death_from_below",
   "name": "Death from Below",
-  "description": "Ultimate (ranks at hero levels 6, 8, 10). Vanishes into the earth and erupts under one enemy: huge spell damage and a long stun.",
+  "description": "Ultimate. Vanishes into the earth and erupts under one enemy: huge spell damage and a long stun.",
   "kind": "target",
   "ultimate": true,
   "target": "unit",
@@ -29,8 +29,10 @@
       "type": "stun",
       "duration": 2.0,
       "duration_per_level": 0.5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Death from Below: stunned, cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
     }
   ],
-  "tooltip": "Deletes a caster or finishes a hero."
+  "tooltip": "Ultimate. One target up to {range} away: {effects.1.amount} damage, a stun for {effects.2.duration}s. Cooldown {cooldown}s, {mana} mana. Deletes a caster or finishes a hero."
 }

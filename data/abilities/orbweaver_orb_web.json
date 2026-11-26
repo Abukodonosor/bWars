@@ -1,7 +1,7 @@
 {
   "id": "orbweaver_orb_web",
   "name": "Orb Web",
-  "description": "Hangs a wheel web over an area: enemies inside are slowed and attack slower for 6 seconds.",
+  "description": "Hangs a wheel web over an area: enemies inside are slowed and attack slower.",
   "kind": "target",
   "target": "point",
   "range": 7.0,
@@ -17,7 +17,9 @@
       "mul": 0.65,
       "mul_per_level": -0.05,
       "duration": 6,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Orb Web: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
     },
     {
       "type": "stat_mod",
@@ -25,8 +27,10 @@
       "mul": 0.85,
       "mul_per_level": -0.03,
       "duration": 6,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Orb Web: attacks {mul|pct} slower for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
     }
   ],
-  "tooltip": "Throw it on their army as the fight starts."
+  "tooltip": "Area of radius {radius} up to {range} away: moves {effects.0.mul|pct} slower for {effects.0.duration}s, attacks {effects.1.mul|pct} slower for {effects.1.duration}s. Cooldown {cooldown}s, {mana} mana. Throw it on their army as the fight starts."
 }

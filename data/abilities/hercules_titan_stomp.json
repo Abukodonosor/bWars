@@ -21,7 +21,9 @@
       "stat": "speed",
       "mul": 0.6,
       "duration": 3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Titan Stomp: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
     }
   ],
   "tooltip": "Area slow."

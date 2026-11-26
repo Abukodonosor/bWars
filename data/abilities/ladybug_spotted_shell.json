@@ -1,7 +1,7 @@
 {
   "id": "ladybug_spotted_shell",
   "name": "Spotted Shell",
-  "description": "Lends her warning colours to an ally: armor for 10 seconds.",
+  "description": "Lends her warning colours to an ally, hardening its shell.",
   "kind": "target",
   "target": "unit",
   "target_filter": [
@@ -18,8 +18,10 @@
       "add": 3,
       "add_per_level": 1.5,
       "duration": 10,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Spotted Shell: +{add} armor for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
     }
   ],
-  "tooltip": "Protect a target."
+  "tooltip": "One target up to {range} away: +{effects.0.add} armor for {effects.0.duration}s. Cooldown {cooldown}s, {mana} mana. Protect a target."
 }

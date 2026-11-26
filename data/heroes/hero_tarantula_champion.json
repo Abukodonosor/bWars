@@ -66,7 +66,8 @@
       },
       "abilities": [
         "tarantula_crushing_fangs"
-      ]
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, +{speed_bonus} speed, a bigger body. Gains Crushing Fangs, for good, without a skill point."
     },
     {
       "level": 10,
@@ -86,7 +87,8 @@
       },
       "abilities": [
         "tarantula_titan_hide"
-      ]
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed, splash radius {splash}, a bigger body. Gains Titan Hide, for good, without a skill point."
     }
   ],
   "abilities": [
@@ -129,7 +131,7 @@
       "level": 2,
       "kind": "revive",
       "name": "Molt Anew",
-      "description": "Revive costs 20% less and takes 25% less time.",
+      "description": "Revive costs {cost_percent|abs}% less and takes {time_percent|abs}% less time.",
       "cost_percent": -20,
       "time_percent": -25
     },
@@ -137,7 +139,7 @@
       "level": 3,
       "kind": "aura_radius",
       "name": "Wider Presence",
-      "description": "The hero's aura reaches 1.5 further.",
+      "description": "The hero's aura reaches {radius_bonus} further.",
       "radius_bonus": 1.5
     },
     {
@@ -150,7 +152,7 @@
       "level": 6,
       "kind": "mutation_speed",
       "name": "Field Nursery",
-      "description": "Workers mutating in buildings within 10 of the hero finish 20% faster.",
+      "description": "Mutations in your buildings within {radius} of the hero finish {percent}% faster.",
       "percent": 20,
       "radius": 10.0
     },
@@ -167,14 +169,14 @@
       "level": 9,
       "kind": "aura_radius",
       "name": "Wider Presence II",
-      "description": "The hero's aura reaches another 1.5 further.",
+      "description": "The hero's aura reaches another {radius_bonus} further.",
       "radius_bonus": 1.5
     },
     {
       "level": 10,
       "kind": "revive",
       "name": "Molt Anew II",
-      "description": "Revive costs another 20% less and takes another 25% less time.",
+      "description": "Revive costs another {cost_percent|abs}% less and takes another {time_percent|abs}% less time.",
       "cost_percent": -20,
       "time_percent": -25
     }

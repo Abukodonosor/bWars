@@ -13,14 +13,18 @@
       "stat": "hp_regen",
       "add": 1.0,
       "add_per_level": 0.5,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Champion's Presence: +{add} HP per second.",
+      "tooltip": "Lost when the unit leaves the aura."
     },
     {
       "type": "stat_mod",
       "stat": "damage",
       "mul": 1.03,
       "mul_per_level": 0.02,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Champion's Presence: deals {mul|pct} more damage.",
+      "tooltip": "Lost when the unit leaves the aura."
     }
   ],
   "tooltip": "Frontline aura."

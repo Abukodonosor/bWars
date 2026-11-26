@@ -24,7 +24,9 @@
       "hps": 6,
       "hps_per_level": 3,
       "duration": 5,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Aphid Feast: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks. Units hit a moment ago heal less, and heavy healing on one unit fades for a while."
     }
   ],
   "tooltip": "Single heal."

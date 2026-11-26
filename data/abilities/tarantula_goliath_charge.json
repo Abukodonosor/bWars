@@ -1,7 +1,7 @@
 {
   "id": "tarantula_goliath_charge",
   "name": "Goliath Charge",
-  "description": "Ultimate (ranks at hero levels 6, 8, 10). Charges an enemy across the field, crashing into it: heavy damage, a stun and every enemy near the impact knocked back.",
+  "description": "Ultimate. Charges an enemy across the field, crashing into it: heavy damage, a stun and every enemy near the impact knocked back.",
   "kind": "target",
   "ultimate": true,
   "target": "unit",
@@ -30,7 +30,9 @@
       "type": "stun",
       "duration": 1.5,
       "duration_per_level": 0.5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Goliath Charge: stunned, cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
     },
     {
       "type": "knockback",
@@ -38,5 +40,5 @@
       "affects": "enemy"
     }
   ],
-  "tooltip": "Breaks a line and catches a hero."
+  "tooltip": "Ultimate. One target up to {range} away: {effects.1.amount} damage, a stun for {effects.2.duration}s, a {effects.3.distance} shove. Cooldown {cooldown}s, {mana} mana. Breaks a line and catches a hero."
 }

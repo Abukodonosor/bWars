@@ -1,7 +1,7 @@
 {
   "id": "orbweaver_great_wheel",
   "name": "Great Wheel",
-  "description": "Ultimate (ranks at hero levels 6, 8, 10). Spins a huge orb web over the battlefield for 4 seconds: every pulse damages, slows and roots enemies inside.",
+  "description": "Ultimate. Spins a huge orb web over the battlefield: every pulse damages, slows and roots enemies inside.",
   "kind": "target",
   "ultimate": true,
   "target": "point",
@@ -26,15 +26,19 @@
       "type": "root",
       "duration": 1.2,
       "channel": true,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Great Wheel: rooted in place, but can still attack for {duration}s.",
+      "tooltip": "Ranged units keep shooting while rooted; melee units can only hit what is next to them."
     },
     {
       "type": "stat_mod",
       "stat": "speed",
       "mul": 0.5,
       "duration": 6,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Great Wheel: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
     }
   ],
-  "tooltip": "Locks a whole army in place."
+  "tooltip": "Ultimate. Area of radius {radius} up to {range} away: channelled for {channel_time}s, pulsing every {channel_interval}s: {effects.0.amount} damage, a root for {effects.1.duration}s, moves {effects.2.mul|pct} slower for {effects.2.duration}s. Cooldown {cooldown}s, {mana} mana. Locks a whole army in place."
 }

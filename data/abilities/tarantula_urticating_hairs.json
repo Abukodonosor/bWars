@@ -17,14 +17,18 @@
       "mul": 0.85,
       "mul_per_level": -0.04,
       "duration": 6,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Urticating Hairs: deals {mul|pct} less damage for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
     },
     {
       "type": "dot",
       "dps": 8,
       "dps_per_level": 4,
       "duration": 6,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Urticating Hairs: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Heal the target to outlast it. A new hit refreshes it."
     }
   ],
   "tooltip": "Weakens their front line."

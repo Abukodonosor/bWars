@@ -1,7 +1,7 @@
 {
   "id": "hero_choice_deep_reserves",
   "name": "Deep Reserves",
-  "description": "Level 7 choice: the hero's glands refill faster: +2 mana per second.",
+  "description": "Choice: the hero's glands refill faster, so she casts more often.",
   "kind": "aura",
   "radius": 0.0,
   "cooldown": 0,
@@ -12,8 +12,10 @@
       "type": "stat_mod",
       "stat": "mana_regen",
       "add": 2,
-      "affects": "self"
+      "affects": "self",
+      "description": "Deep Reserves: +{add} mana per second.",
+      "tooltip": "Permanent while the hero lives."
     }
   ],
-  "tooltip": "Pick to cast more often."
+  "tooltip": "Permanent, for the hero: +{effects.0.add} mana per second. Pick to cast more often."
 }

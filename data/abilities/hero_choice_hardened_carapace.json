@@ -1,7 +1,7 @@
 {
   "id": "hero_choice_hardened_carapace",
   "name": "Hardened Carapace",
-  "description": "Level 7 choice: the hero's own shell hardens: +4 armor and +3 HP per second.",
+  "description": "Choice: the hero's own shell hardens and mends faster.",
   "kind": "aura",
   "radius": 0.0,
   "cooldown": 0,
@@ -12,14 +12,18 @@
       "type": "stat_mod",
       "stat": "armor",
       "add": 4,
-      "affects": "self"
+      "affects": "self",
+      "description": "Hardened Carapace: +{add} armor.",
+      "tooltip": "Permanent while the hero lives."
     },
     {
       "type": "stat_mod",
       "stat": "hp_regen",
       "add": 3,
-      "affects": "self"
+      "affects": "self",
+      "description": "Hardened Carapace: +{add} HP per second.",
+      "tooltip": "Permanent while the hero lives."
     }
   ],
-  "tooltip": "Pick to keep the hero alive in the front line."
+  "tooltip": "Permanent, for the hero: +{effects.0.add} armor, +{effects.1.add} HP per second. Pick to keep the hero alive in the front line."
 }

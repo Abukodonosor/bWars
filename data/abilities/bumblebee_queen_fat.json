@@ -1,7 +1,7 @@
 {
   "id": "bumblebee_queen_fat",
   "name": "Winter Fat",
-  "description": "Great Bumble: stored fat: +4 armor, +4 HP/s.",
+  "description": "Great Bumble: fat stored for winter makes her hard to wear down.",
   "kind": "aura",
   "radius": 0.0,
   "cooldown": 0,
@@ -12,14 +12,18 @@
       "type": "stat_mod",
       "stat": "armor",
       "add": 4,
-      "affects": "self"
+      "affects": "self",
+      "description": "Winter Fat: +{add} armor.",
+      "tooltip": "Permanent while the hero lives."
     },
     {
       "type": "stat_mod",
       "stat": "hp_regen",
       "add": 4,
-      "affects": "self"
+      "affects": "self",
+      "description": "Winter Fat: +{add} HP per second.",
+      "tooltip": "Permanent while the hero lives."
     }
   ],
-  "tooltip": "Passive: very tough."
+  "tooltip": "Permanent, for the hero: +{effects.0.add} armor, +{effects.1.add} HP per second. Passive: very tough."
 }

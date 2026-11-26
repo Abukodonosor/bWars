@@ -1,7 +1,7 @@
 {
   "id": "hero_moth_illusionist",
   "name": "Moth Illusionist",
-  "description": "Guardian of the moth glade: blinds armies with wing scales, frightens with eye spots and fills the night with illusions. Beat her and she will fight for you once, free.",
+  "description": "Guardian of the moth glade: blinds armies with wing scales, frightens with eye spots and fills the night with illusions.",
   "faction": "neutral",
   "hire": {
     "source": "boss_camp",
@@ -70,7 +70,8 @@
       },
       "abilities": [
         "moth_drowsy_dust"
-      ]
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.int} Intelligence, +{speed_bonus} speed. Gains Drowsy Dust, for good, without a skill point."
     },
     {
       "level": 10,
@@ -90,7 +91,8 @@
       },
       "abilities": [
         "moth_night_terror"
-      ]
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed, attack range {range}, a bigger body. Gains Night Terror, for good, without a skill point."
     }
   ],
   "abilities": [
@@ -133,7 +135,7 @@
       "level": 2,
       "kind": "revive",
       "name": "Cocoon Again",
-      "description": "Revive costs 20% less and takes 25% less time.",
+      "description": "Revive costs {cost_percent|abs}% less and takes {time_percent|abs}% less time.",
       "cost_percent": -20,
       "time_percent": -25
     },
@@ -141,7 +143,7 @@
       "level": 3,
       "kind": "aura_radius",
       "name": "Wider Glow",
-      "description": "The hero's aura reaches 1.5 further.",
+      "description": "The hero's aura reaches {radius_bonus} further.",
       "radius_bonus": 1.5
     },
     {
@@ -169,14 +171,14 @@
       "level": 9,
       "kind": "aura_radius",
       "name": "Wider Glow II",
-      "description": "The hero's aura reaches another 1.5 further.",
+      "description": "The hero's aura reaches another {radius_bonus} further.",
       "radius_bonus": 1.5
     },
     {
       "level": 10,
       "kind": "revive",
       "name": "Cocoon Again II",
-      "description": "Revive costs another 20% less and takes another 25% less time.",
+      "description": "Revive costs another {cost_percent|abs}% less and takes another {time_percent|abs}% less time.",
       "cost_percent": -20,
       "time_percent": -25
     }
@@ -188,5 +190,5 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Camp boss (level 4): kill her to hire her free once."
+  "tooltip": "Neutral camp boss. Kill her at her glade and she fights for you once, free. Her scales blind and her illusions confuse: focus her quickly before the night mirage lands."
 }

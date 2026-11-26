@@ -22,7 +22,9 @@
       "dps": 8,
       "dps_per_level": 4,
       "duration": 4,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Rolling Sun: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Heal the target to outlast it. A new hit refreshes it."
     }
   ],
   "tooltip": "Area nuke."

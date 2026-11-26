@@ -13,7 +13,9 @@
       "stat": "speed",
       "mul": 0.7,
       "duration": 1.5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Paralytic Fangs: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Another hit refreshes it."
     }
   ],
   "tooltip": "Passive: her hits slow."

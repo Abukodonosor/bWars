@@ -23,7 +23,9 @@
       "add": -2,
       "add_per_level": -1,
       "duration": 6,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Boiling Blast: {add|abs} less armor for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
     }
   ],
   "tooltip": "Area nuke."

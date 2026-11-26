@@ -1,7 +1,7 @@
 {
   "id": "skyhunter_aerial_massacre",
   "name": "Aerial Massacre",
-  "description": "Ultimate (ranks at hero levels 6, 8, 10). Strafes an area for 4 seconds: every pulse hits every enemy inside.",
+  "description": "Ultimate. Strafes an area: every pulse hits every enemy inside.",
   "kind": "target",
   "ultimate": true,
   "target": "point",
@@ -23,5 +23,5 @@
       "affects": "enemy"
     }
   ],
-  "tooltip": "Shreds clumps."
+  "tooltip": "Ultimate. Area of radius {radius} up to {range} away: channelled for {channel_time}s, pulsing every {channel_interval}s: {effects.0.amount} damage. Cooldown {cooldown}s, {mana} mana. Shreds clumps."
 }

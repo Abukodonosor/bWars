@@ -1,7 +1,7 @@
 {
   "id": "scarab_rebirth",
   "name": "Rebirth of the Sun",
-  "description": "Ultimate (ranks at hero levels 6, 8, 10). Calls the sun's return: for 5 seconds every ally nearby heals every second, and allies gain armor. (True resurrection of fallen units is an engine need; see docs/HEROES.md.)",
+  "description": "Ultimate. Calls the sun's return: every ally nearby heals each pulse and gains armor. True resurrection of fallen units is planned.",
   "kind": "target",
   "ultimate": true,
   "target": "self",
@@ -27,8 +27,10 @@
       "add": 3,
       "add_per_level": 1,
       "duration": 8,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Rebirth of the Sun: +{add} armor for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
     }
   ],
-  "tooltip": "Undo the enemy's burst."
+  "tooltip": "Ultimate. Around the caster within {radius}: channelled for {channel_time}s, pulsing every {channel_interval}s: heals {effects.0.amount} HP, +{effects.1.add} armor for {effects.1.duration}s. Cooldown {cooldown}s, {mana} mana. Undo the enemy's burst."
 }

@@ -68,7 +68,8 @@
       },
       "abilities": [
         "antlion_sickle_jaws"
-      ]
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, a bigger body. Gains Hollow Jaws, for good, without a skill point."
     },
     {
       "level": 10,
@@ -88,7 +89,8 @@
       },
       "abilities": [
         "antlion_lacewing_adult"
-      ]
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed, splash radius {splash}, a bigger body. Gains Winged Adult, for good, without a skill point."
     }
   ],
   "abilities": [
@@ -131,7 +133,7 @@
       "level": 2,
       "kind": "revive",
       "name": "New Pit",
-      "description": "Revive costs 20% less and takes 25% less time.",
+      "description": "Revive costs {cost_percent|abs}% less and takes {time_percent|abs}% less time.",
       "cost_percent": -20,
       "time_percent": -25
     },
@@ -139,7 +141,7 @@
       "level": 3,
       "kind": "aura_radius",
       "name": "Wider Dread",
-      "description": "The hero's aura reaches 1.5 further.",
+      "description": "The hero's aura reaches {radius_bonus} further.",
       "radius_bonus": 1.5
     },
     {
@@ -167,14 +169,14 @@
       "level": 9,
       "kind": "aura_radius",
       "name": "Wider Dread II",
-      "description": "The hero's aura reaches another 1.5 further.",
+      "description": "The hero's aura reaches another {radius_bonus} further.",
       "radius_bonus": 1.5
     },
     {
       "level": 10,
       "kind": "revive",
       "name": "New Pit II",
-      "description": "Revive costs another 20% less and takes another 25% less time.",
+      "description": "Revive costs another {cost_percent|abs}% less and takes another {time_percent|abs}% less time.",
       "cost_percent": -20,
       "time_percent": -25
     }
@@ -186,5 +188,5 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Camp boss (level 6): kill it to hire it free once."
+  "tooltip": "Neutral camp boss, strength. Kill it at its camp and it fights for you once, free. Its pits trap and its sand blinds: bring ranged units and stay out of the funnel."
 }

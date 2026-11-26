@@ -23,7 +23,9 @@
       "type": "stun",
       "duration": 1.0,
       "duration_per_level": 0.25,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Brood Sting: stunned, cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
     }
   ],
   "tooltip": "Single stun."

@@ -15,14 +15,18 @@
       "type": "root",
       "duration": 1.2,
       "duration_per_level": 0.3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Honey Trap: rooted in place, but can still attack for {duration}s.",
+      "tooltip": "Ranged units keep shooting while rooted; melee units can only hit what is next to them."
     },
     {
       "type": "stat_mod",
       "stat": "speed",
       "mul": 0.6,
       "duration": 4,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Honey Trap: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
     }
   ],
   "tooltip": "Area hold."

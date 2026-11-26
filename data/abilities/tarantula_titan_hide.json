@@ -1,7 +1,7 @@
 {
   "id": "tarantula_titan_hide",
   "name": "Titan Hide",
-  "description": "Tarantula Titan: a hide like bark: +5 armor and +4 HP per second.",
+  "description": "Tarantula Titan: a hide like bark that blunts blows and heals fast.",
   "kind": "aura",
   "radius": 0.0,
   "cooldown": 0,
@@ -12,14 +12,18 @@
       "type": "stat_mod",
       "stat": "armor",
       "add": 5,
-      "affects": "self"
+      "affects": "self",
+      "description": "Titan Hide: +{add} armor.",
+      "tooltip": "Permanent while the hero lives."
     },
     {
       "type": "stat_mod",
       "stat": "hp_regen",
       "add": 4,
-      "affects": "self"
+      "affects": "self",
+      "description": "Titan Hide: +{add} HP per second.",
+      "tooltip": "Permanent while the hero lives."
     }
   ],
-  "tooltip": "Passive: very tough."
+  "tooltip": "Permanent, for the hero: +{effects.0.add} armor, +{effects.1.add} HP per second. Passive: very tough."
 }

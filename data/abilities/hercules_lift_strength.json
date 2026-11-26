@@ -1,7 +1,7 @@
 {
   "id": "hercules_lift_strength",
   "name": "Strength of Hercules",
-  "description": "Lifts a hundred times its weight: more damage and armor for 10 seconds.",
+  "description": "Lifts a hundred times its weight: more damage and armor.",
   "kind": "target",
   "target": "self",
   "cooldown": 20,
@@ -14,7 +14,9 @@
       "mul": 1.15,
       "mul_per_level": 0.05,
       "duration": 10,
-      "affects": "self"
+      "affects": "self",
+      "description": "Strength of Hercules: deals {mul|pct} more damage for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
     },
     {
       "type": "stat_mod",
@@ -22,8 +24,10 @@
       "add": 2,
       "add_per_level": 1,
       "duration": 10,
-      "affects": "self"
+      "affects": "self",
+      "description": "Strength of Hercules: +{add} armor for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
     }
   ],
-  "tooltip": "Self buff."
+  "tooltip": "On the caster: deals {effects.0.mul|pct} more damage for {effects.0.duration}s, +{effects.1.add} armor for {effects.1.duration}s. Cooldown {cooldown}s, {mana} mana. Self buff."
 }

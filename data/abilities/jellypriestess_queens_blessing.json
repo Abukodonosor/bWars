@@ -20,7 +20,9 @@
       "stat": "armor",
       "add": 3,
       "duration": 8,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Queen's Blessing: +{add} armor for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
     }
   ],
   "tooltip": "Group heal."

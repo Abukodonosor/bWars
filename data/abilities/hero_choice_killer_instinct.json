@@ -1,7 +1,7 @@
 {
   "id": "hero_choice_killer_instinct",
   "name": "Killer Instinct",
-  "description": "Level 7 choice: the hero's strikes find the joints: +15% attack damage.",
+  "description": "Choice: the hero's strikes find the joints between plates.",
   "kind": "aura",
   "radius": 0.0,
   "cooldown": 0,
@@ -12,8 +12,10 @@
       "type": "stat_mod",
       "stat": "damage",
       "mul": 1.15,
-      "affects": "self"
+      "affects": "self",
+      "description": "Killer Instinct: deals {mul|pct} more damage.",
+      "tooltip": "Permanent while the hero lives."
     }
   ],
-  "tooltip": "Pick for raw damage."
+  "tooltip": "Permanent, for the hero: deals {effects.0.mul|pct} more damage. Pick for raw damage."
 }

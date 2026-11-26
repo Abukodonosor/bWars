@@ -12,7 +12,9 @@
       "type": "dot",
       "dps": 8,
       "duration": 3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Sickle Jaws: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Heal the target to outlast it. A new hit refreshes it."
     }
   ],
   "tooltip": "Passive: hits bleed."

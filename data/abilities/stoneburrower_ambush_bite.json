@@ -28,14 +28,18 @@
       "dps": 8,
       "dps_per_level": 4,
       "duration": 3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Ambush Bite: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Heal the target to outlast it. A new hit refreshes it."
     },
     {
       "type": "stat_mod",
       "stat": "speed",
       "mul": 0.6,
       "duration": 2,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Ambush Bite: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
     }
   ],
   "tooltip": "Gap closer."

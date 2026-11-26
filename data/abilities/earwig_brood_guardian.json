@@ -13,14 +13,18 @@
       "stat": "armor",
       "add": 0.5,
       "add_per_level": 0.5,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Brood Guardian: +{add} armor.",
+      "tooltip": "Lost when the unit leaves the aura."
     },
     {
       "type": "stat_mod",
       "stat": "hp_regen",
       "add": 0.5,
       "add_per_level": 0.5,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Brood Guardian: +{add} HP per second.",
+      "tooltip": "Lost when the unit leaves the aura."
     }
   ],
   "tooltip": "Defensive aura."

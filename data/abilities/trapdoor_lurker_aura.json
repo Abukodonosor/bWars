@@ -13,7 +13,9 @@
       "stat": "damage",
       "mul": 1.06,
       "mul_per_level": 0.03,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Lurker Aura: deals {mul|pct} more damage.",
+      "tooltip": "Lost when the unit leaves the aura."
     }
   ],
   "tooltip": "Ambush with your whole army."

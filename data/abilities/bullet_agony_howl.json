@@ -18,7 +18,9 @@
     {
       "type": "stun",
       "duration": 1.2,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Agony Howl: stunned, cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
     }
   ],
   "tooltip": "Answer to being surrounded."

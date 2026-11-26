@@ -1,7 +1,7 @@
 {
   "id": "leafcutter_great_harvest",
   "name": "Great Harvest",
-  "description": "Ultimate (ranks at hero levels 6, 8, 10). Calls the whole caravan: for 5 seconds every nearby ally is healed each second and gains armor, while the leaf-carriers trample enemies in the area (slow).",
+  "description": "Ultimate. Calls the whole caravan: nearby allies heal each pulse and gain armor while the leaf-carriers trample and slow enemies.",
   "kind": "target",
   "ultimate": true,
   "target": "self",
@@ -27,7 +27,9 @@
       "add": 3,
       "add_per_level": 1,
       "duration": 8,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Great Harvest: +{add} armor for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
     },
     {
       "type": "stat_mod",
@@ -35,8 +37,10 @@
       "mul": 0.7,
       "duration": 3,
       "channel": true,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Great Harvest: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
     }
   ],
-  "tooltip": "Wins the long fight; channel it safely behind the line."
+  "tooltip": "Ultimate. Around the caster within {radius}: channelled for {channel_time}s, pulsing every {channel_interval}s: heals {effects.0.amount} HP, +{effects.1.add} armor for {effects.1.duration}s, moves {effects.2.mul|pct} slower for {effects.2.duration}s. Cooldown {cooldown}s, {mana} mana. Wins the long fight; channel it safely behind the line."
 }

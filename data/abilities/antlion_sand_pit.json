@@ -15,13 +15,17 @@
       "type": "root",
       "duration": 1.5,
       "duration_per_level": 0.3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Sand Pit: rooted in place, but can still attack for {duration}s.",
+      "tooltip": "Ranged units keep shooting while rooted; melee units can only hit what is next to them."
     },
     {
       "type": "ground_flyer",
       "duration": 1.5,
       "duration_per_level": 0.3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Sand Pit: pulled out of the air; ground attacks can hit it for {duration}s.",
+      "tooltip": "A grounded flyer is open to melee until it ends."
     },
     {
       "type": "damage",

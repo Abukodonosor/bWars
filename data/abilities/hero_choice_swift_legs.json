@@ -1,7 +1,7 @@
 {
   "id": "hero_choice_swift_legs",
   "name": "Swift Legs",
-  "description": "Level 7 choice: longer, faster strides: +12% move speed and +10% attack speed for the hero.",
+  "description": "Choice: longer, faster strides for the hero, in the march and in the fight.",
   "kind": "aura",
   "radius": 0.0,
   "cooldown": 0,
@@ -12,14 +12,18 @@
       "type": "stat_mod",
       "stat": "speed",
       "mul": 1.12,
-      "affects": "self"
+      "affects": "self",
+      "description": "Swift Legs: moves {mul|pct} faster.",
+      "tooltip": "Permanent while the hero lives."
     },
     {
       "type": "stat_mod",
       "stat": "attack_speed",
       "mul": 1.1,
-      "affects": "self"
+      "affects": "self",
+      "description": "Swift Legs: attacks {mul|pct} faster.",
+      "tooltip": "Permanent while the hero lives."
     }
   ],
-  "tooltip": "Pick to chase, kite and escape."
+  "tooltip": "Permanent, for the hero: moves {effects.0.mul|pct} faster, attacks {effects.1.mul|pct} faster. Pick to chase, kite and escape."
 }

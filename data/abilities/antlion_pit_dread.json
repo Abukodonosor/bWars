@@ -13,7 +13,9 @@
       "stat": "speed",
       "mul": 0.94,
       "mul_per_level": -0.02,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Pit Dread: moves {mul|pct} slower.",
+      "tooltip": "Lasts while the source is near."
     }
   ],
   "tooltip": "Enemy slow aura."

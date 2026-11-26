@@ -1,7 +1,7 @@
 {
   "id": "bulwark_plated_rings",
   "name": "Plated Rings",
-  "description": "Armoured Millipede: thick rings: +3 armor.",
+  "description": "Armoured Millipede: thick plated rings make every segment a shield.",
   "kind": "aura",
   "radius": 0.0,
   "cooldown": 0,
@@ -12,8 +12,10 @@
       "type": "stat_mod",
       "stat": "armor",
       "add": 3,
-      "affects": "self"
+      "affects": "self",
+      "description": "Plated Rings: +{add} armor.",
+      "tooltip": "Permanent while the hero lives."
     }
   ],
-  "tooltip": "Passive: tougher."
+  "tooltip": "Permanent, for the hero: +{effects.0.add} armor. Passive: tougher."
 }

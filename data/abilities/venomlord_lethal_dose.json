@@ -17,12 +17,16 @@
       "type": "dot",
       "dps": 50,
       "duration": 6,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Lethal Dose: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Heal the target to outlast it. A new hit refreshes it."
     },
     {
       "type": "stun",
       "duration": 1.0,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Lethal Dose: stunned, cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
     }
   ],
   "tooltip": "Kills a hero slowly, surely."

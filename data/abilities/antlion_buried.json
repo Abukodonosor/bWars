@@ -10,14 +10,18 @@
   "max_level": 4,
   "effects": [
     {
-      "type": "burrow"
+      "type": "burrow",
+      "description": "Buried: hidden underground; cannot move, attack or be attacked.",
+      "tooltip": "Unburrow to fight again."
     },
     {
       "type": "stat_mod",
       "stat": "damage",
       "mul": 1.6,
       "mul_per_level": 0.2,
-      "trigger": "first_attack_from_stealth"
+      "trigger": "first_attack_from_stealth",
+      "description": "Buried: deals {mul|pct} more damage.",
+      "tooltip": "Lasts while the source is near."
     }
   ],
   "tooltip": "Wait in the pit."

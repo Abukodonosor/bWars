@@ -13,7 +13,9 @@
       "stat": "mana_regen",
       "add": 0.5,
       "add_per_level": 0.25,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Lunar Glow: +{add} mana per second.",
+      "tooltip": "Lost when the unit leaves the aura."
     }
   ],
   "tooltip": "Caster aura."

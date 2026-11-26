@@ -1,7 +1,7 @@
 {
   "id": "bombardier_barrage",
   "name": "Chemical Barrage",
-  "description": "Ultimate (ranks at hero levels 6, 8, 10). Fires a long chemical barrage for 4 seconds: every pulse damages enemies in a big area.",
+  "description": "Ultimate. Fires a long chemical barrage: every pulse damages enemies in a big area.",
   "kind": "target",
   "ultimate": true,
   "target": "point",
@@ -27,8 +27,10 @@
       "stat": "armor",
       "add": -2,
       "duration": 6,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Chemical Barrage: {add|abs} less armor for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
     }
   ],
-  "tooltip": "Siege and area denial."
+  "tooltip": "Ultimate. Area of radius {radius} up to {range} away: channelled for {channel_time}s, pulsing every {channel_interval}s: {effects.0.amount} damage, {effects.1.add|abs} less armor for {effects.1.duration}s. Cooldown {cooldown}s, {mana} mana. Siege and area denial."
 }

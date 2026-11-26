@@ -1,7 +1,7 @@
 {
   "id": "hercules_colossus",
   "name": "Colossus",
-  "description": "Hercules Colossus: +5 armor, +4 HP/s.",
+  "description": "Hercules Colossus: a beetle so heavy that blows barely dent it.",
   "kind": "aura",
   "radius": 0.0,
   "cooldown": 0,
@@ -12,14 +12,18 @@
       "type": "stat_mod",
       "stat": "armor",
       "add": 5,
-      "affects": "self"
+      "affects": "self",
+      "description": "Colossus: +{add} armor.",
+      "tooltip": "Permanent while the hero lives."
     },
     {
       "type": "stat_mod",
       "stat": "hp_regen",
       "add": 4,
-      "affects": "self"
+      "affects": "self",
+      "description": "Colossus: +{add} HP per second.",
+      "tooltip": "Permanent while the hero lives."
     }
   ],
-  "tooltip": "Passive."
+  "tooltip": "Permanent, for the hero: +{effects.0.add} armor, +{effects.1.add} HP per second. Passive."
 }

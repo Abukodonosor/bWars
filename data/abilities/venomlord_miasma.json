@@ -13,14 +13,18 @@
       "stat": "speed",
       "mul": 0.95,
       "mul_per_level": -0.02,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Miasma: moves {mul|pct} slower.",
+      "tooltip": "Lasts while the source is near."
     },
     {
       "type": "stat_mod",
       "stat": "damage",
       "mul": 0.97,
       "mul_per_level": -0.01,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Miasma: deals {mul|pct} less damage.",
+      "tooltip": "Lasts while the source is near."
     }
   ],
   "tooltip": "Enemy debuff aura."

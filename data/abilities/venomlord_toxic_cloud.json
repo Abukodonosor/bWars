@@ -16,14 +16,18 @@
       "dps": 12,
       "dps_per_level": 6,
       "duration": 5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Toxic Cloud: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Heal the target to outlast it. A new hit refreshes it."
     },
     {
       "type": "stat_mod",
       "stat": "speed",
       "mul": 0.8,
       "duration": 5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Toxic Cloud: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
     }
   ],
   "tooltip": "Area denial: they must leave or melt."

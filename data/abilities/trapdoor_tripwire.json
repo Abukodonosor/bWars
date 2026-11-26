@@ -15,14 +15,18 @@
       "type": "root",
       "duration": 1.5,
       "duration_per_level": 0.25,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Tripwire Silk: rooted in place, but can still attack for {duration}s.",
+      "tooltip": "Ranged units keep shooting while rooted; melee units can only hit what is next to them."
     },
     {
       "type": "dot",
       "dps": 10,
       "dps_per_level": 6,
       "duration": 4,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Tripwire Silk: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Heal the target to outlast it. A new hit refreshes it."
     }
   ],
   "tooltip": "Lay it where the enemy must walk."

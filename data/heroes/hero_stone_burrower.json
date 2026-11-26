@@ -66,7 +66,8 @@
       },
       "abilities": [
         "stoneburrower_gravel_fangs"
-      ]
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, +{speed_bonus} speed. Gains Gravel Fangs, for good, without a skill point."
     },
     {
       "level": 10,
@@ -83,7 +84,8 @@
       },
       "abilities": [
         "stoneburrower_earthquake"
-      ]
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed, a bigger body. Gains Earthquake, for good, without a skill point."
     }
   ],
   "abilities": [
@@ -126,7 +128,7 @@
       "level": 2,
       "kind": "revive",
       "name": "Under Stones",
-      "description": "Revive costs 20% less and takes 25% less time.",
+      "description": "Revive costs {cost_percent|abs}% less and takes {time_percent|abs}% less time.",
       "cost_percent": -20,
       "time_percent": -25
     },
@@ -134,7 +136,7 @@
       "level": 3,
       "kind": "aura_radius",
       "name": "Wider Tremor",
-      "description": "The hero's aura reaches 1.5 further.",
+      "description": "The hero's aura reaches {radius_bonus} further.",
       "radius_bonus": 1.5
     },
     {
@@ -162,14 +164,14 @@
       "level": 9,
       "kind": "aura_radius",
       "name": "Wider Tremor II",
-      "description": "The hero's aura reaches another 1.5 further.",
+      "description": "The hero's aura reaches another {radius_bonus} further.",
       "radius_bonus": 1.5
     },
     {
       "level": 10,
       "kind": "revive",
       "name": "Under Stones II",
-      "description": "Revive costs another 20% less and takes another 25% less time.",
+      "description": "Revive costs another {cost_percent|abs}% less and takes another {time_percent|abs}% less time.",
       "cost_percent": -20,
       "time_percent": -25
     }

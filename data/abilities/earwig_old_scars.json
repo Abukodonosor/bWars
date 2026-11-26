@@ -1,7 +1,7 @@
 {
   "id": "earwig_old_scars",
   "name": "Old Scars",
-  "description": "Earwig Warmaster: +4 armor, +3 HP/s.",
+  "description": "Earwig Warmaster: a shell of old scars that shrugs off blows and mends fast.",
   "kind": "aura",
   "radius": 0.0,
   "cooldown": 0,
@@ -12,14 +12,18 @@
       "type": "stat_mod",
       "stat": "armor",
       "add": 4,
-      "affects": "self"
+      "affects": "self",
+      "description": "Old Scars: +{add} armor.",
+      "tooltip": "Permanent while the hero lives."
     },
     {
       "type": "stat_mod",
       "stat": "hp_regen",
       "add": 3,
-      "affects": "self"
+      "affects": "self",
+      "description": "Old Scars: +{add} HP per second.",
+      "tooltip": "Permanent while the hero lives."
     }
   ],
-  "tooltip": "Passive."
+  "tooltip": "Permanent, for the hero: +{effects.0.add} armor, +{effects.1.add} HP per second. Passive."
 }

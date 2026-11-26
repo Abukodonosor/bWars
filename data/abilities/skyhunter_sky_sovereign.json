@@ -1,7 +1,7 @@
 {
   "id": "skyhunter_sky_sovereign",
   "name": "Sky Sovereign",
-  "description": "Meganeura: +20% damage, +10% speed.",
+  "description": "Meganeura: the giant griffinfly of old rules the air, faster and deadlier.",
   "kind": "aura",
   "radius": 0.0,
   "cooldown": 0,
@@ -12,14 +12,18 @@
       "type": "stat_mod",
       "stat": "damage",
       "mul": 1.2,
-      "affects": "self"
+      "affects": "self",
+      "description": "Sky Sovereign: deals {mul|pct} more damage.",
+      "tooltip": "Permanent while the hero lives."
     },
     {
       "type": "stat_mod",
       "stat": "speed",
       "mul": 1.1,
-      "affects": "self"
+      "affects": "self",
+      "description": "Sky Sovereign: moves {mul|pct} faster.",
+      "tooltip": "Permanent while the hero lives."
     }
   ],
-  "tooltip": "Passive."
+  "tooltip": "Permanent, for the hero: deals {effects.0.mul|pct} more damage, moves {effects.1.mul|pct} faster. Passive."
 }

@@ -24,7 +24,9 @@
       "hps": 8,
       "hps_per_level": 4,
       "duration": 5,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Royal Jelly: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks. Units hit a moment ago heal less, and heavy healing on one unit fades for a while."
     }
   ],
   "tooltip": "Single-target heal."

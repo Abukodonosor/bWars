@@ -13,7 +13,9 @@
       "stat": "attack_speed",
       "mul": 1.05,
       "mul_per_level": 0.03,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Tremor Sense: attacks {mul|pct} faster.",
+      "tooltip": "Lost when the unit leaves the aura."
     }
   ],
   "tooltip": "Agility aura."

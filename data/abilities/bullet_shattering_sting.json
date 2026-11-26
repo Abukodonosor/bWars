@@ -1,7 +1,7 @@
 {
   "id": "bullet_shattering_sting",
   "name": "Shattering Sting",
-  "description": "Stinging Fury passive: her hits crack the target's shell (-1 armor for 3 s, refreshes).",
+  "description": "Stinging Fury passive: her hits crack the target's shell.",
   "kind": "passive",
   "trigger": "on_attack",
   "cooldown": 0,
@@ -13,8 +13,10 @@
       "stat": "armor",
       "add": -1,
       "duration": 3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Shattering Sting: {add|abs} less armor for {duration}s.",
+      "tooltip": "Another hit refreshes it."
     }
   ],
-  "tooltip": "Passive: softens what she hits."
+  "tooltip": "Passive. On hit: {effects.0.add|abs} less armor for {effects.0.duration}s. Passive: softens what she hits."
 }

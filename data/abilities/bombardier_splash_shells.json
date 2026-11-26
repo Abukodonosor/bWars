@@ -1,7 +1,7 @@
 {
   "id": "bombardier_splash_shells",
   "name": "Caustic Rounds",
-  "description": "Siege Bombardier passive: shells shred armor (-1 for 3 s).",
+  "description": "Siege Bombardier passive: shells shred armor.",
   "kind": "passive",
   "trigger": "on_attack",
   "cooldown": 0,
@@ -13,8 +13,10 @@
       "stat": "armor",
       "add": -1,
       "duration": 3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Caustic Rounds: {add|abs} less armor for {duration}s.",
+      "tooltip": "Another hit refreshes it."
     }
   ],
-  "tooltip": "Passive: armor shred."
+  "tooltip": "Passive. On hit: {effects.0.add|abs} less armor for {effects.0.duration}s. Passive: armor shred."
 }

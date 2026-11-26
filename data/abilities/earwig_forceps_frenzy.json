@@ -1,7 +1,7 @@
 {
   "id": "earwig_forceps_frenzy",
   "name": "Forceps Frenzy",
-  "description": "Ultimate (ranks at hero levels 6, 8, 10). Snaps in all directions for 4 seconds: every pulse damages enemies around and roots them.",
+  "description": "Ultimate. Snaps in all directions: every pulse damages enemies around and roots them.",
   "kind": "target",
   "ultimate": true,
   "target": "self",
@@ -25,8 +25,10 @@
       "type": "root",
       "duration": 1.0,
       "channel": true,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Forceps Frenzy: rooted in place, but can still attack for {duration}s.",
+      "tooltip": "Ranged units keep shooting while rooted; melee units can only hit what is next to them."
     }
   ],
-  "tooltip": "Close-range carnage."
+  "tooltip": "Ultimate. Around the caster within {radius}: channelled for {channel_time}s, pulsing every {channel_interval}s: {effects.0.amount} damage, a root for {effects.1.duration}s. Cooldown {cooldown}s, {mana} mana. Close-range carnage."
 }

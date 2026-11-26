@@ -14,7 +14,9 @@
       "type": "stun",
       "duration": 0.5,
       "duration_per_level": 0.15,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Sun Flare: stunned, cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
     },
     {
       "type": "stat_mod",
@@ -22,7 +24,9 @@
       "mul": 0.8,
       "mul_per_level": -0.04,
       "duration": 5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Sun Flare: deals {mul|pct} less damage for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
     }
   ],
   "tooltip": "Peel."

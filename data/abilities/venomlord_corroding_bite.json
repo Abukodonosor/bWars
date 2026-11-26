@@ -1,7 +1,7 @@
 {
   "id": "venomlord_corroding_bite",
   "name": "Corroding Bite",
-  "description": "Scarlet Scolopendra passive: venom eats armor (-1 for 3 s).",
+  "description": "Scarlet Scolopendra passive: venom eats armor.",
   "kind": "passive",
   "trigger": "on_attack",
   "cooldown": 0,
@@ -13,8 +13,10 @@
       "stat": "armor",
       "add": -1,
       "duration": 3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Corroding Bite: {add|abs} less armor for {duration}s.",
+      "tooltip": "Another hit refreshes it."
     }
   ],
-  "tooltip": "Passive: shreds armor."
+  "tooltip": "Passive. On hit: {effects.0.add|abs} less armor for {effects.0.duration}s. Passive: shreds armor."
 }

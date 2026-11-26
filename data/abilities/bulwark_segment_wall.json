@@ -13,7 +13,9 @@
       "stat": "armor",
       "add": 1,
       "add_per_level": 0.5,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Segment Wall: +{add} armor.",
+      "tooltip": "Lost when the unit leaves the aura."
     }
   ],
   "tooltip": "Defensive aura."

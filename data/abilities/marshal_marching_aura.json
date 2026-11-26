@@ -13,14 +13,18 @@
       "stat": "speed",
       "mul": 1.06,
       "mul_per_level": 0.02,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Marching Aura: moves {mul|pct} faster.",
+      "tooltip": "Lost when the unit leaves the aura."
     },
     {
       "type": "stat_mod",
       "stat": "damage",
       "mul": 1.04,
       "mul_per_level": 0.02,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Marching Aura: deals {mul|pct} more damage.",
+      "tooltip": "Lost when the unit leaves the aura."
     }
   ],
   "tooltip": "Move the army with him."

@@ -13,14 +13,18 @@
       "stat": "mana_regen",
       "add": 0.4,
       "add_per_level": 0.2,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Hive Mind: +{add} mana per second.",
+      "tooltip": "Lost when the unit leaves the aura."
     },
     {
       "type": "stat_mod",
       "stat": "hp_regen",
       "add": 0.5,
       "add_per_level": 0.25,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Hive Mind: +{add} HP per second.",
+      "tooltip": "Lost when the unit leaves the aura."
     }
   ],
   "tooltip": "Sustain aura for casters."

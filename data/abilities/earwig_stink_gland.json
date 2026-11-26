@@ -16,14 +16,18 @@
       "mul": 0.85,
       "mul_per_level": -0.03,
       "duration": 5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Stink Gland: deals {mul|pct} less damage for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
     },
     {
       "type": "stat_mod",
       "stat": "speed",
       "mul": 0.8,
       "duration": 5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Stink Gland: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Pull the unit back until it wears off."
     }
   ],
   "tooltip": "Weakens a group."

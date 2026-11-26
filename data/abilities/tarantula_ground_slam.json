@@ -20,7 +20,9 @@
       "type": "stun",
       "duration": 0.8,
       "duration_per_level": 0.2,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Ground Slam: stunned, cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
     }
   ],
   "tooltip": "Opens fights; stuns a whole clump."

@@ -14,7 +14,9 @@
     {
       "type": "stun",
       "duration": 1.75,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Night Terror: stunned, cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts and channels. Spread out against area stuns."
     },
     {
       "type": "damage",

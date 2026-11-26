@@ -13,7 +13,9 @@
       "stat": "attack_speed",
       "mul": 0.85,
       "duration": 2,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Drowsy Dust: attacks {mul|pct} slower for {duration}s.",
+      "tooltip": "Another hit refreshes it."
     }
   ],
   "tooltip": "Passive."

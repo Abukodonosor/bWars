@@ -27,7 +27,9 @@
       "type": "root",
       "duration": 1.0,
       "duration_per_level": 0.3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Ambush Lunge: rooted in place, but can still attack for {duration}s.",
+      "tooltip": "Ranged units keep shooting while rooted; melee units can only hit what is next to them."
     }
   ],
   "tooltip": "Gap closer; hard to escape."

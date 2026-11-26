@@ -13,7 +13,9 @@
       "stat": "hp_regen",
       "add": 1.0,
       "add_per_level": 0.6,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Warm Hive: +{add} HP per second.",
+      "tooltip": "Lost when the unit leaves the aura."
     }
   ],
   "tooltip": "Sustain aura."

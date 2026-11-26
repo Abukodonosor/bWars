@@ -16,14 +16,18 @@
       "mul": 1.1,
       "mul_per_level": 0.05,
       "duration": 8,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Waggle Dance: attacks {mul|pct} faster for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
     },
     {
       "type": "stat_mod",
       "stat": "speed",
       "mul": 1.1,
       "duration": 8,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Waggle Dance: moves {mul|pct} faster for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
     }
   ],
   "tooltip": "Before the clash."

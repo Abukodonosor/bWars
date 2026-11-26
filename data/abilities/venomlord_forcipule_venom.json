@@ -1,7 +1,7 @@
 {
   "id": "venomlord_forcipule_venom",
   "name": "Forcipule Venom",
-  "description": "Passive: every bite injects venom that stacks up to 4 times.",
+  "description": "Passive: every bite injects a venom that stacks with each bite.",
   "kind": "passive",
   "trigger": "on_attack",
   "cooldown": 0,
@@ -15,8 +15,10 @@
       "duration": 4,
       "stacks": true,
       "max_stacks": 4,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Forcipule Venom: loses {dps} HP per second for {duration}s, stacking up to {max_stacks} times.",
+      "tooltip": "Heal the target to outlast it. Each hit adds a stack, so focus breaks it."
     }
   ],
-  "tooltip": "Long fights favour him."
+  "tooltip": "Passive. On hit: loses {effects.0.dps} HP per second for {effects.0.duration}s, stacking up to {effects.0.max_stacks} times. Long fights favour him."
 }

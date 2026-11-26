@@ -1,7 +1,7 @@
 {
   "id": "ladybug_swarm_of_luck",
   "name": "Swarm of Luck",
-  "description": "Ultimate (ranks at hero levels 6, 8, 10). A cloud of ladybirds blesses the army for 12 seconds: allies heal over time and gain armor.",
+  "description": "Ultimate. A cloud of ladybirds blesses the army: allies heal over time and gain armor.",
   "kind": "target",
   "ultimate": true,
   "target": "self",
@@ -17,7 +17,9 @@
       "hps": 15,
       "hps_per_level": 8,
       "duration": 12,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Swarm of Luck: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks. Units hit a moment ago heal less, and heavy healing on one unit fades for a while."
     },
     {
       "type": "stat_mod",
@@ -25,8 +27,10 @@
       "add": 3,
       "add_per_level": 1,
       "duration": 12,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Swarm of Luck: +{add} armor for {duration}s.",
+      "tooltip": "Time it for the moment the fight starts."
     }
   ],
-  "tooltip": "Turns a fight."
+  "tooltip": "Ultimate. Around the caster within {radius}: heals {effects.0.hps} HP per second for {effects.0.duration}s, +{effects.1.add} armor for {effects.1.duration}s. Cooldown {cooldown}s, {mana} mana. Turns a fight."
 }
