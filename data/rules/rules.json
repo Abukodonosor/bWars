@@ -1,0 +1,12 @@
+{
+  "id": "rules",
+  "description": "Global match rules. Maps may override day_night field by field (see docs/DAYNIGHT.md).",
+  "day_night": {
+    "enabled": true,
+    "day_seconds": 300,
+    "night_seconds": 180,
+    "twilight_seconds": 30,
+    "start_seconds": 60,
+    "frozen": false
+  }
+}

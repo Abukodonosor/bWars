@@ -20,9 +20,23 @@
     "can_target_air": true,
     "damage_type": "acid"
   },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
   "tags": [
     "ground",
-    "ranged"
+    "ranged",
+    "diurnal"
   ],
   "cost": {
     "food": 0,

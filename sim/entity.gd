@@ -49,6 +49,9 @@ var hidden := false
 var air := false
 ## Underground (burrow tag units): cannot move, attack, or be attacked.
 var burrowed := false
+## Neutral creep asleep (day/night sleeps_at): does not acquire targets
+## until hit, or a camp-mate is hit.
+var sleeping := false
 
 # Movement (see World "Movement"). Read-only for the client.
 ## Current velocity, fixed-point units per tick (zero when standing).
@@ -255,6 +258,7 @@ func hash_into(h: StateHash) -> void:
 	h.add_int(windup_target)
 	h.add_int(1 if air else 0)
 	h.add_int(1 if burrowed else 0)
+	h.add_int(1 if sleeping else 0)
 	h.add_int(tunnel_id)
 	h.add_int(linked_to)
 	h.add_int(1 if in_tunnel else 0)
