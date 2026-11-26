@@ -30,6 +30,7 @@ const Vision = preload("vision.gd")
 const Rules = preload("rules.gd")
 const WinConditions = preload("win_conditions.gd")
 const Waves = preload("waves.gd")
+const Sandbox = preload("sandbox.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -162,6 +163,11 @@ var mutation_rules: MutationRules
 var species: Array[String] = []
 ## Research ids each player has completed (mutation requires_research).
 var research: Array[Array] = []
+## Demo / Sandbox mode (sim/sandbox.gd): set once at creation. Only then are
+## Command.debug_* applied (otherwise rejected), the cheats run, commands are
+## logged for snapshots, and the match never ends. Off for every normal match.
+var sandbox := false
+var debug: Sandbox = null
 
 ## Ascending by id; ids are never reused, so append keeps it sorted.
 var _entities: Array[Entity] = []
@@ -274,8 +280,11 @@ var prof := PackedInt64Array()
 var _prof_in_move := false
 
 
-func _init(game_data: GameData, seed_value: int, player_count: int = 2) -> void:
+func _init(game_data: GameData, seed_value: int, player_count: int = 2, sandbox_mode := false) -> void:
 	data = game_data
+	sandbox = sandbox_mode
+	if sandbox:
+		debug = Sandbox.new(self)
 	rng = Rng.new(seed_value)
 	for ud: GameData.UnitDef in data.units.values():
 		_max_unit_radius = maxi(_max_unit_radius, ud.radius)
@@ -654,6 +663,8 @@ func _has_finished_building(player: int, type_id: String) -> bool:
 func issue(cmd: Command) -> void:
 	if cmd == null:
 		return
+	if sandbox:
+		debug.record(cmd, tick)
 	queue.push(cmd)
 
 
@@ -669,6 +680,8 @@ func step() -> void:
 	nav.begin_tick()
 	for cmd in queue.pop_due(tick):
 		_apply(cmd)
+	if sandbox:
+		debug.tick()
 	combat.update_projectiles()
 	_rebuild_indices()
 	# Sight from the positions every unit acts on this tick.
@@ -695,7 +708,9 @@ func step() -> void:
 	_resolve_collisions()
 	_update_unit_nav_blocks()
 	_remove_dead()
-	_check_victory()
+	# A sandbox arena never ends: clearing the enemy is a tool, not a win.
+	if not sandbox:
+		_check_victory()
 	tick += 1
 
 
@@ -709,6 +724,8 @@ func _step_profiled() -> void:
 	nav.begin_tick()
 	for cmd in queue.pop_due(tick):
 		_apply(cmd)
+	if sandbox:
+		debug.tick()
 	t = _prof_lap(PROF_COMMANDS, t)
 	combat.update_projectiles()
 	t = _prof_lap(PROF_PROJECTILES, t)
@@ -749,7 +766,8 @@ func _step_profiled() -> void:
 	t = _prof_lap(PROF_SEPARATION, t)
 	_update_unit_nav_blocks()
 	_remove_dead()
-	_check_victory()
+	if not sandbox:
+		_check_victory()
 	tick += 1
 	_prof_lap(PROF_CLEANUP, t)
 
@@ -793,6 +811,8 @@ func state_hash() -> int:
 	rules.hash_into(h)
 	victory.hash_into(h)
 	waves.hash_into(h)
+	if sandbox:
+		debug.hash_into(h)
 	return h.value
 
 
@@ -953,6 +973,11 @@ func _apply(cmd: Command) -> void:
 		_reject(cmd, "too many units in one command")
 		return
 	match cmd.type:
+		Command.Type.DEBUG:
+			if sandbox:
+				debug.apply(cmd)
+			else:
+				_reject(cmd, "debug commands need sandbox mode")
 		Command.Type.SET_RALLY, Command.Type.CLEAR_RALLY:
 			_apply_rally(cmd)
 		Command.Type.STOP:
@@ -2708,6 +2733,8 @@ func can_attack(attacker: Entity, target: Entity) -> bool:
 		return false
 	if attacker.hidden or attacker.burrowed or attacker.constructing:
 		return false
+	if sandbox and debug.is_passive(attacker.owner):
+		return false
 	# Units, and finished buildings with a weapon (towers, traps).
 	var ad := data.attack_def(attacker.type_id)
 	if ad == null:
@@ -2779,6 +2806,8 @@ func max_hp(e: Entity) -> int:
 
 
 func _kill(t: Entity, killer_id: int) -> void:
+	if sandbox and debug.spare(t):
+		return
 	t.alive = false
 	t.hp = 0
 	if t.kind == Entity.Kind.BUILDING and _is_entrance(t):

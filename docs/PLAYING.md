@@ -12,6 +12,10 @@ Skip the menu (scripts, the editor's Play from here):
 
     godot --path client -- --map=$PWD/maps/twin_hollows.json --you=red_ants --ai=spiders [--sandbox] [--no-ai]
 
+**Demo / Sandbox** opens a small test arena with a cheat panel (Ctrl+Shift+D: spawn anything, hero
+levels, instant build, god mode, snapshots); **Watch demo** plays a captioned tour of the game. Both are
+described in [DEMO.md](DEMO.md).
+
 ![Start screen](screenshots/play_01_start_menu.jpg)
 
 ## Screen (WC3 layout)
