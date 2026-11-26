@@ -21,6 +21,8 @@ var arg := ""
 var cost: Dictionary = {}
 ## WC3-style tooltip content (see tooltip.gd), or empty.
 var tip: Dictionary = {}
+## Lit while its mode is armed (input_mode.gd).
+var active := false
 
 
 func _ready() -> void:
@@ -46,6 +48,7 @@ func configure(kind: Icon, label: String, key: String, action_id: String, action
 func clear_slot() -> void:
 	icon_kind = Icon.NONE
 	action = ""
+	active = false
 	cost = {}
 	tip = {}
 	tooltip_text = ""
@@ -133,6 +136,8 @@ func _draw() -> void:
 			draw_string(font, Vector2(0, cy), str(cost[r]), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 3, 11,
 				RESOURCE_COLORS[r] if not disabled else RESOURCE_COLORS[r].darkened(0.45))
 			cy += 11.0
+	if active:
+		draw_rect(Rect2(Vector2.ONE * 1.5, size - Vector2.ONE * 3), Color("ffd34a"), false, 3.0)
 	if not hotkey.is_empty():
 		var w := maxf(15.0, font.get_string_size(hotkey, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 6.0)
 		draw_rect(Rect2(3, 3, w, 15), Color(0, 0, 0, 0.55))

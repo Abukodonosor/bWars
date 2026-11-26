@@ -66,6 +66,23 @@ func _run() -> void:
 	g.camera_rig.focus(Vector3(home.x, 0, home.y + 2))
 	await d.frames(4)
 
+	# --- Workers heal: Healing Spit on E, energy shown ---
+	var worker: Entity = d.first_of_kind(0, Entity.Kind.UNIT, "ant_worker")
+	var patient: Entity = w.spawn_unit("ant_soldier", 0, worker.position + Vector2i(1500, 0))
+	patient.hp = 100
+	g.selection.click(worker, false)
+	await d.frames(3)
+	var wbar = g.hud.ability_bar
+	check(wbar.visible and wbar._slots[0].ability_id == "ant_healing_spit", "worker bar shows Healing Spit")
+	check(wbar._slots[0].hotkey == "E", "on E (a free card key)")
+	check(wbar._title.text.contains("Energy 45/45"), "energy shown: %s" % wbar._title.text)
+	await d.key(KEY_E)
+	check(g.ability_input.is_active(), "E arms Healing Spit")
+	await d.click(d.screen_of(patient.id))
+	await ticks(20)
+	check(saw("heal_spit") and patient.hp > 100, "worker spit heals the soldier (%d)" % patient.hp)
+	patient.alive = false
+
 	# --- Hero panel: a card per hero, click selects ---
 	var card: Control = g.hud.hero_panel.get_node_or_null("Hero0")
 	check(card != null and card.visible, "hero panel shows a card for the queen")
@@ -75,7 +92,7 @@ func _run() -> void:
 	check(g.selection.ids == ([hero.id] as Array[int]), "clicking the card selects the hero")
 	var bar = g.hud.ability_bar
 	check(bar.visible, "ability bar shows for the hero")
-	check(not g.camera_rig.letter_keys_pan, "with the hero selected, W is an ability key, not camera pan")
+	check(not "letter_keys_pan" in g.camera_rig, "W is an ability key, never camera pan")
 	await d.frames(2)
 	var hk: Array = [bar._slots[0].hotkey, bar._slots[1].hotkey, bar._slots[2].hotkey, bar._slots[3].hotkey]
 	check(hk == ["Q", "W", "E", "R"], "Q W E R are the queen's own four abilities (%s)" % [hk])
@@ -126,12 +143,9 @@ func _run() -> void:
 	await d.frames(2)
 	check(bar._slots[egg_slot].locked_level == 0 and bar._slots[egg_slot].hotkey == "T", "Soldier Egg now castable on T")
 	await d.frames(3)
-	# WC3 card: L opens Learn, the "+" buttons sit in the command card.
-	await d.key(KEY_L)
-	var plus: Variant = _card_button("learn", "queen_formic_spray")
-	check(plus != null and not plus.disabled, "learn + button for Formic Spray (card, after L)")
-	if plus != null:
-		await d.click(plus.get_global_rect().get_center())
+	var plus: Button = bar._learn[1]
+	check(plus.is_visible_in_tree() and not plus.disabled, "learn + badge on Formic Spray")
+	await d.click(plus.get_global_rect().get_center())
 	await ticks(1)
 	await d.key(KEY_W, true)
 	await ticks(1)
@@ -174,12 +188,8 @@ func _run() -> void:
 	# --- Autocast toggle (right-click the slot) ---
 	w.heroes.add_xp(hero, 1000)
 	await d.frames(2)
-	await d.key(KEY_L)
-	var jelly: Variant = _card_button("learn", "queen_royal_jelly")
-	if jelly != null:
-		await d.click(jelly.get_global_rect().get_center())
+	await d.click(bar._learn[2].get_global_rect().get_center())
 	await ticks(1)
-	g.hud.command_card.show_main_page()
 	check(w.abilities.level_of(hero, "queen_royal_jelly") == 1, "learned Royal Jelly")
 	await d.frames(2)
 	await d.click(bar._slots[2].get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)

@@ -1,0 +1,30 @@
+{
+  "id": "ant_nurse_spit",
+  "name": "Nurse Spit",
+  "description": "The Nurse Ant's strong single-target heal: a burst of brood fluid plus a short heal over time.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally",
+    "structure"
+  ],
+  "range": 5.0,
+  "cooldown": 4,
+  "mana": 25,
+  "autocast": true,
+  "autocast_threshold": 70,
+  "hotkey": "E",
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 45
+    },
+    {
+      "type": "hot",
+      "hps": 6,
+      "duration": 5
+    }
+  ],
+  "tooltip": "Strong single-target heal plus a heal over time (E)."
+}

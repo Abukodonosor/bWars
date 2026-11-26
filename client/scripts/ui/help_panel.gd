@@ -122,7 +122,7 @@ static func controls_bbcode() -> String:
 	var lines: Array[String] = ["[b]Mouse[/b]",
 		"Left-click: select (Shift adds, Ctrl or double-click: all of that type on screen). Drag: box select.",
 		"Right-click: move, attack an enemy, gather a resource, enter a mutation building, build on a site; with a building selected, set its rally point. Shift queues orders.",
-		"Screen edge, arrow keys, middle-drag (and WASD with no units selected): scroll. Wheel: zoom. Minimap: jump or order.",
+		"Camera: screen edge, arrow keys, middle-drag, minimap click; wheel zooms. Letter keys are always hotkeys, never camera movement.",
 		"", "[b]Command card[/b] (orders always in the same slot)"]
 	var names := {"move": "Move", "stop": "Stop", "hold": "Hold position", "attack": "Attack / attack-move",
 		"patrol": "Patrol", "gather": "Gather", "build_page": "Build menu", "mutate_page": "Mutate menu",
@@ -130,15 +130,14 @@ static func controls_bbcode() -> String:
 	for action: String in names:
 		lines.append("[color=#ffd34a]%s[/color]  %s" % [Hotkeys.ORDERS[action][1], names[action]])
 	lines.append("[color=#ffd34a]X[/color]  Stop (alias)")
-	lines.append("[color=#ffd34a]Q W E R[/color]  hero / caster abilities (bottom row)   [color=#ffd34a]T D F[/color]  more abilities")
-	lines.append("[color=#ffd34a]%s[/color]  Spell Book (every ability)   [color=#ffd34a]%s[/color]  Learn skill  (Ctrl + ability key also learns)" % [
-		Hotkeys.SPELLBOOK[1], Hotkeys.LEARN[1]])
+	lines.append("[color=#ffd34a]Q W E R[/color]  spells of the selected hero or caster (centre panel, beside the stats)   [color=#ffd34a]T D F[/color]  more spells")
+	lines.append("[color=#ffd34a]Ctrl[/color] + spell key, or the [color=#ffd34a]+[/color] badge on a spell: learn it (heroes with skill points)")
 	lines.append("[color=#ffd34a]%s[/color]  on a building: train / mutate options in order" % " ".join(Hotkeys.PRODUCTION_KEYS.slice(0, 4)))
 	lines.append("[color=#ffd34a]Esc[/color]  back / cancel targeting")
 	lines.append("")
 	lines.append("[b]Selection and camera[/b]")
 	lines.append("[color=#ffd34a]Ctrl+1-9[/color] set group   [color=#ffd34a]1-9[/color] recall (twice: centre)   [color=#ffd34a]Tab[/color] next type in a mixed selection")
-	lines.append("[color=#ffd34a]F1 F2 F3[/color] select hero 1-3 (twice: centre)   [color=#ffd34a]F12[/color] this help   [color=#ffd34a]F10[/color] FPS overlay   [color=#ffd34a]F9[/color] collision overlay (debug)   [color=#ffd34a]Shift+Esc[/color] main menu")
+	lines.append("[color=#ffd34a]F1 F2 F3[/color] select hero 1-3 (twice: centre)   [color=#ffd34a]F8[/color] next idle worker (Shift or twice: all)   [color=#ffd34a]F12[/color] this help   [color=#ffd34a]F10[/color] FPS overlay   [color=#ffd34a]F9[/color] collision overlay (debug)   [color=#ffd34a]Shift+Esc[/color] main menu")
 	return "\n".join(lines)
 
 

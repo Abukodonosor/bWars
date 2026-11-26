@@ -16,6 +16,10 @@
     "hp": { "$ref": "common.schema.json#/$defs/positive_int" },
     "mana": { "$ref": "common.schema.json#/$defs/non_negative_int" },
     "mana_regen": { "description": "Mana per second.", "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "energy": {
+      "description": "The mana pool is energy (workers): it refills only while the unit is idle or holding position. Shown as energy in the client.",
+      "type": "boolean"
+    },
     "hp_regen": { "description": "HP per second.", "$ref": "common.schema.json#/$defs/non_negative_number" },
     "level": {
       "description": "Level for hero XP falloff (creep camps set it). Default: tier.",
@@ -54,6 +58,11 @@
     },
     "collision": { "$ref": "common.schema.json#/$defs/unit_collision" },
     "attack": { "$ref": "common.schema.json#/$defs/attack" },
+    "circadian": { "$ref": "common.schema.json#/$defs/circadian" },
+    "sleeps_at": {
+      "description": "When this unit is a neutral creep (owner -1 in a map camp) it sleeps (does not acquire targets) during this phase until it or a camp-mate is hit. No effect on player-owned units.",
+      "enum": ["day", "night"]
+    },
     "gather": {
       "description": "Harvesting for workers: amount carried per trip, time in seconds to harvest it, resources it can gather (default: all of its faction's). Sim default for units tagged worker: 5 per 1.0s.",
       "type": "object",
