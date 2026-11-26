@@ -94,9 +94,11 @@ The bee hero ability ids use `bee_queen_*` and `bee_warlord_*` so they never col
 | undefended workers and expansions (raids over walls) | webs: Web Spire, Silk Snare and Web Snare ground them for melee |
 | static armies (they choose the fight) | splash anti-air on a clump (Spitter acid arc) |
 
-What bees must keep true (balance matrix): Stinger Archers and Hornets beat other air. Ant and spider
-anti-air (Spitters, Weavers, Alates, towers) beats bee air at equal cost. Ground melee beats the hover
-frontline, and bee air beats melee-only armies.
+What bees must keep true (balance matrix, "7b"): bee air beats melee-only armies (Wasp Raiders vs Soldiers
+and Trapdoors). The archer lines with +60% vs air (Thorn Archer, Needle Spinner) beat Wasp Raiders and
+Stinger Archers. Stinger Archers beat Balloon Bombers, and Hornets beat Alates. Plain Spitters and
+Weavers are **not** enough on their own against a wasp dive (equal-cost arithmetic: the wasps close in
+about a second and out-damage them). Ants and spiders answer bees with archers, towers and webs.
 
 ## Ids for Agent G (models) and Agent O (icons)
 
@@ -134,5 +136,33 @@ unit's x/y and the body at flight height). Hover units (`bee_guard`, `bee_bumble
 
 ## Balance
 
-Measured with `sim/tests/balance_matrix.gd` (bees added to the roster, the escort and the faction checks).
-See "Balance results" below for the final numbers.
+**Status: not measured.** The user stopped all test and balance runs on this branch, so the numbers are a
+first pass set by equal-cost arithmetic against the shipped roster:
+- T1 bees cost what the T1 ants cost (Guard Bee = Soldier 90/50, Stinger Archer 95/65, Wasp Raider
+  100/60). The Guard Bee is a Soldier with a poison sting instead of a charge.
+- Air units have about 20% less HP per cost than their ground peers, paid for by speed (3.6 to 4.5) and
+  by being out of reach of ground melee.
+- The healers sit on the ant pattern: Royal Jelly is about Nurse Spit, Pollen Cloud a little less than
+  Jelly Pulse. The Worker Bee's Nectar Dab is 43% (burst) and 45% (sustained) of the Royal Nurse, which
+  passes the 40-60% worker-heal rule.
+- The capital and siege mirror the Rhino Beetle and the Bombardier, with less range and HP on the siege
+  because it flies over walls.
+
+`sim/tests/balance_matrix.gd` now includes bees: the unit matrix (30-70% per unit), mixed-army series
+bees vs ants and bees vs spiders (35-65%), and the air counters. **Run it before merging**:
+`godot --headless --path client -s res://sim/tests/balance_matrix.gd`. Expected risk: the ant and spider
+melee rows (Soldier, Bullet Ant, Wolf, Trapdoor) lose most games against bee air, so the Bullet Ant (32%
+before bees) may drop under 30%. Likely fixes: lower Wasp Raider HP, or give the Guard Bee more of the
+bee escort.
+
+## Coordination
+
+- **Agent W (heroes, feat/heroes-roster):** owns `hero_firefly_sage` (tavern mercenary) and
+  `hero_hornet_raider` (its level 10 form is now "Hornet Marauder", so it is not confused with the bee
+  Hornet Warlord). When that branch lands, `bees.json` gets `"max_heroes": 3`, `"hero_tiers": [1, 2, 3]`
+  and `hero_firefly_sage` in `heroes`, and `bee_royal_cell.produces` lists it too. The bee heroes then
+  need `affinity` {element, time} with a level 1 `affinity_<element>` unlock (Queen Bee: earth/diurnal,
+  Hornet Warlord: metal/diurnal), and `max_level` 4 on regular abilities and 3 on the ultimate (already
+  so).
+- **Resource names:** the HUD shows food and minerals. "Nectar" and "Wax" need the engine change in
+  docs/AIR.md.
