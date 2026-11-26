@@ -26,7 +26,7 @@ const FALLBACK_DIFFICULTY := {
 const FALLBACK_PERSONALITY := {
 	"id": "balanced", "name": "Balanced", "attack_ratio": 1.25, "retreat_ratio": 0.7, "min_attack_supply": 16,
 	"workers_per_base": 14, "max_workers": 34, "min_gatherers": 8, "towers": 1, "expand_supply": 40,
-	"scout_supply": 10, "harass": false, "creep": true, "patience_seconds": 420,
+	"scout_supply": 10, "harass": false, "creep": true, "patience_seconds": 420, "first_attack_seconds": 420,
 }
 const FALLBACK_ARMY := {"melee": 50, "ranged": 40, "healer": 10}
 

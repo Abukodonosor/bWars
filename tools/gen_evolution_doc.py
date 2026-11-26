@@ -18,6 +18,7 @@ TOOLS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS_DIR))
 
 import evolution_tree  # noqa: E402
+import mutation_inputs  # noqa: E402
 import validate  # noqa: E402
 
 REPO = TOOLS_DIR.parent
@@ -68,6 +69,9 @@ def _tree_section(d: evolution_tree.Data, t: evolution_tree.Tree) -> list[str]:
             extra.append(f"hero level {m['requires_hero_level']}")
         if m.get("time_of_day"):
             extra.append(f"{m['time_of_day']} only")
+        needs = mutation_inputs.needs_text(d.units, m)
+        if needs:
+            extra.append(needs.lower())
         out.append(f"{_name(d, 'unit', m['from_unit'])} --[{_name(d, 'building', m['building'])} "
                    f"{_cost(m['cost'])}, {m['time']} s]--> {_name(d, 'unit', m['to_unit'])}"
                    + (f"   ({'; '.join(extra)})" if extra else ""))

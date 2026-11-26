@@ -14,7 +14,8 @@
     "scout_supply": 10,
     "harass": false,
     "creep": true,
-    "patience_seconds": 420
+    "patience_seconds": 420,
+    "first_attack_seconds": 420
   },
   {
     "id": "rusher",
@@ -31,7 +32,8 @@
     "scout_supply": 8,
     "harass": false,
     "creep": false,
-    "patience_seconds": 180
+    "patience_seconds": 180,
+    "first_attack_seconds": 210
   },
   {
     "id": "turtle",
@@ -48,7 +50,8 @@
     "scout_supply": 12,
     "harass": false,
     "creep": false,
-    "patience_seconds": 720
+    "patience_seconds": 720,
+    "first_attack_seconds": 720
   },
   {
     "id": "macro",
@@ -65,7 +68,8 @@
     "scout_supply": 10,
     "harass": false,
     "creep": true,
-    "patience_seconds": 600
+    "patience_seconds": 600,
+    "first_attack_seconds": 600
   },
   {
     "id": "harasser",
@@ -82,6 +86,7 @@
     "scout_supply": 9,
     "harass": true,
     "creep": true,
-    "patience_seconds": 480
+    "patience_seconds": 480,
+    "first_attack_seconds": 450
   }
 ]

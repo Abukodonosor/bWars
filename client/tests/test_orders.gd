@@ -33,10 +33,11 @@ func test_smart_on_own_forge_mutates() -> void:
 	var ws := H.ids_of(w, 0, "ant_worker")
 	var forge := w.get_entity(H.first_id(w, 0, "chitin_forge"))
 	var cmds := Orders.smart(w, 0, [ws[0], ws[1]] as Array[int], forge, forge.position)
-	check_eq(cmds.size(), 2, "one mutate per worker")
+	check_eq(cmds.size(), 1, "one group mutate (the sim spreads it over free slots)")
 	for c in cmds:
 		check_eq(c.type, Command.Type.MUTATE, "mutate")
 		check_eq(c.target_id, forge.id, "into the forge")
+		check_eq(c.unit_ids, [ws[0], ws[1]] as Array[int], "both workers")
 
 
 func test_smart_on_enemy_forge_moves() -> void:

@@ -40,6 +40,10 @@
       "minimum": 0,
       "maximum": 1000
     },
+    "preset": {
+      "description": "Listed in the Options panel's Presets dropdown (others launch only with --mode).",
+      "type": "boolean"
+    },
     "rules": {
       "$ref": "#/$defs/rules"
     }

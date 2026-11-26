@@ -671,11 +671,16 @@ class CrossRefChecker:
                 )
 
     def check_mutation(self, ent: Entity) -> None:
+        import mutation_inputs
+
         obj = ent.obj
-        src = self.ref(ent, "from_unit", "unit", obj["from_unit"])
+        mutation_inputs.check(self, ent)
         bld = self.ref(ent, "building", "building", obj["building"])
-        dst = self.ref(ent, "to_unit", "unit", obj["to_unit"])
         self.refs(ent, "requires", "building")
+        if "from_unit" not in obj or "to_unit" not in obj:
+            return
+        src = self.ref(ent, "from_unit", "unit", obj["from_unit"])
+        dst = self.ref(ent, "to_unit", "unit", obj["to_unit"])
         if obj["from_unit"] == obj["to_unit"]:
             self.error(ent, "from_unit and to_unit are the same unit")
         if src and bld and dst:

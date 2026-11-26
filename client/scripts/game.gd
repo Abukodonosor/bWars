@@ -7,10 +7,11 @@
 ##   godot --path client res://scenes/main.tscn -- --map=<map.json> --you=<faction|species>
 ##         --ai=<faction|species> [--focus=x,y] [--sandbox] [--seed=N] [--no-ai] [--smartcast]
 ##         [--difficulty=practice|passive|easy|medium|hard|brutal] [--personality=balanced|rusher|turtle|macro|harasser]
+##         [--bot-log]  (enemy bot decisions to user://bot_log.txt; also settings.cfg [bot] log=true)
 ##         [--speed=slow|normal|fast|faster]  (default: user://settings.cfg, else faster)
 ##         [--fog=normal|explored|off] (default: user://settings.cfg [fog] mode, else normal)
 ##         [--no-reveal]  (official versus: the F7 / eye toggle may not reveal the map)
-##         [--mode=<mode id>] [--rules=<json partial rules block>] [--mods=<id,id>]
+##         [--mode=<mode id>] [--rules=<json partial rules block>] [--mods=<id,id>] [--spectate]
 ## --mode picks a game mode (data/modes, docs/MODES.md); without it the
 ## match plays default Rules. Mods come from user://settings.cfg unless
 ## --mods is given (docs/MODDING.md); match_mode.gd resolves both.
@@ -60,6 +61,8 @@ const FogButton = preload("res://scripts/fog/fog_button.gd")
 const IDLE_NOTICE_GAP := 10.0
 const HoverInfo = preload("res://scripts/hover_info.gd")
 const InputMode = preload("res://scripts/ui/input_mode.gd")
+const EvolutionLogic = preload("res://scripts/ui/evolution_logic.gd")
+const EvolutionTreeView = preload("res://scripts/ui/evolution_tree_view.gd")
 const MinimapTerrain = preload("res://editor/map/minimap.gd")
 # Map rendering and sandbox setup come from the editor (Agent E) so the
 # editor's playtest and the game stay identical; both play the sim/ai bot.
@@ -71,6 +74,8 @@ const SandboxPanel = preload("res://scripts/ui/sandbox_panel.gd")
 const DemoTourPlayer = preload("res://scripts/demo_tour_player.gd")
 const ARENA_MAP := "../maps/demo_arena.json"
 const Bot = preload("res://sim/ai/bot.gd")
+const BotLogFile = preload("res://scripts/bot_log_file.gd")
+const OpponentSetup = preload("res://scripts/ui/opponent_setup.gd")
 
 const FIXTURE_DIR := "res://sim/tests/fixtures"
 const DEFAULT_MAP := "../maps/twin_hollows.json"
@@ -126,7 +131,7 @@ var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": 
 	"seed": MATCH_SEED, "no-ai": false, "demo": false, "smartcast": false, "speed": "",
 	"fog": "", "no-reveal": false,
 	"mode": "", "rules": "", "mods": "",
-	"difficulty": "", "personality": "balanced", "arena": false, "tour": false}
+	"difficulty": "", "personality": "balanced", "arena": false, "tour": false, "spectate": false}
 ## Mods and mode of this match (match_mode.gd resolve()).
 var _match := {}
 ## Game speed (GameSpeed.Speed) and the real seconds between sim ticks. The
@@ -136,6 +141,8 @@ var tick_seconds := GameSpeed.tick_seconds(GameSpeed.DEFAULT)
 ## The loaded map, or null in demo mode.
 var map: MapData
 var ai: Bot
+## --spectate (match setup "Two bots"): a second bot plays the local side.
+var ai_self: Bot
 var terrain: Node3D
 ## What the next left click does (ui/input_mode.gd); every button and
 ## hotkey sets it, Esc / right-click cancels. The names below are read-only
@@ -160,6 +167,10 @@ var placing: String:
 		return input_mode.placing()
 ## Species per player ("" = base faction); picks species-only buildings.
 var species: Array[String] = ["", ""]
+## Evolution Tree screen (T) and the element picked at a fork building for
+## the armed Evolve step ("" = the building's first element).
+var evolution_view: EvolutionTreeView
+var _mutate_aspect := ""
 
 var _accumulator := 0.0
 var _drag_start := Vector2.ZERO
@@ -288,6 +299,7 @@ func _ready() -> void:
 	_setup_fog_button()
 	hud.command_card.species = species[LOCAL_PLAYER]
 	hud.selection_panel.species = species[LOCAL_PLAYER]
+	_setup_evolution()
 	hud.action_pressed.connect(_on_card_action)
 	hud.command_card.denied.connect(hud.show_error)
 	hud.end_screen.main_menu.connect(_back_to_menu)
@@ -386,6 +398,13 @@ func _setup_map_match(data: GameData, path: String) -> String:
 		var err: String = map.errors[0] if not map.errors.is_empty() else "invalid map"
 		map = null
 		return err
+	var enemy_sides: Array[String] = []
+	for id: String in data.factions:
+		enemy_sides.append(id)
+	for id: String in data.species:
+		enemy_sides.append(id)
+	enemy_sides.sort()
+	OpponentSetup.resolve_random(opts, enemy_sides, int(opts["seed"]))
 	var factions := {LOCAL_PLAYER: str(opts["you"]), AI_PLAYER: str(opts["ai"])}
 	for p: int in factions:
 		# A species pick (red_ants) plays its faction with the species' buildings.
@@ -442,6 +461,11 @@ func _setup_map_match(data: GameData, path: String) -> String:
 		var difficulty := str(opts["difficulty"]) if not str(opts["difficulty"]).is_empty() else str(world.rules.ai_difficulty)
 		ai = Playtest.make_bot(world, map, AI_PLAYER, LOCAL_PLAYER, difficulty, str(opts["personality"]),
 			str(factions[AI_PLAYER]), species[AI_PLAYER], int(opts["seed"]))
+		if BotLogFile.wanted(bool(opts["bot-log"])):
+			BotLogFile.start(ai)
+		if bool(opts["spectate"]):
+			ai_self = Playtest.make_bot(world, map, LOCAL_PLAYER, AI_PLAYER, difficulty, str(opts["personality"]),
+				str(factions[LOCAL_PLAYER]), species[LOCAL_PLAYER], int(opts["seed"]) + 1)
 	return ""
 
 
@@ -609,11 +633,17 @@ func _step_sim() -> void:
 	views.snapshot()
 	if ai != null and ai_enabled:
 		ai.think()
+		BotLogFile.flush(ai, world.tick)
+	if ai_self != null:
+		ai_self.think()
 	if tour_player != null:
 		tour_player.before_step()
 	world.step()
 	if tour_player != null:
 		tour_player.after_step(world.events)
+	# "Ready to evolve" markers for the selection, once a second (it scans buildings).
+	if world.tick % World.TICK_RATE == 0:
+		hud.health_bars.ready_ids = EvolutionLogic.ready_ids(world, LOCAL_PLAYER, selection.ids)
 	combat_fx.on_events(world.events)
 	vfx.on_events(world.events)
 	for note in fog.on_events(world.events, func(at: Vector3) -> void: hud.minimap.ping(at, Color("ff4a3a"))):
@@ -662,19 +692,26 @@ func _step_sim() -> void:
 			"trained":
 				if ev["player"] == LOCAL_PLAYER:
 					hud.show_message("%s ready" % world.data.units[ev["unit"]].name, 2.0)
+			"fusion_waiting", "fusion_timeout":
+				if ev["player"] == LOCAL_PLAYER:
+					hud.show_message(ev["text"] if ev["type"] == "fusion_waiting" else "Fusion timed out: the unit came back out", 3.0)
 			"mutation_started":
 				if selection.has(ev["id"]):
 					_reselect_on_exit[ev["id"]] = true
 			"mutated":
+				# Same id for an infusion; a new id for a new unit type: groups
+				# and the selection follow the unit either way.
 				selection.replace_id(ev["from_id"], ev["to_id"])
 				if _reselect_on_exit.has(ev["from_id"]):
 					_reselect_on_exit.erase(ev["from_id"])
 					if selection.ids.is_empty():
 						selection.click(world.get_entity(ev["to_id"]), false)
 				hud.set_groups(selection.groups)
-				var m: GameData.MutationDef = world.data.mutations[ev["mutation"]]
-				if world.get_entity(ev["to_id"]).owner == LOCAL_PLAYER:
-					hud.show_message("%s ready" % world.data.units[m.to_unit].name)
+				var out := world.get_entity(ev["to_id"])
+				if out != null and out.owner == LOCAL_PLAYER:
+					hud.show_message("%s ready" % world.evolution.display_name(out))
+				if evolution_view.is_open():
+					evolution_view.refresh()
 			"hero_level_up", "hero_revived":
 				hud.hero_panel.flash_hero(ev["id"])
 
@@ -811,6 +848,9 @@ func _handle_key(k: InputEventKey) -> bool:
 	if code >= KEY_1 and code <= KEY_9:
 		_group_key(code - KEY_0, k.ctrl_pressed, k.shift_pressed)
 		return true
+	if evolution_view != null and evolution_view.is_open() and (code == KEY_ESCAPE or code == KEY_T):
+		evolution_view.close_panel()
+		return true
 	if code == KEY_ESCAPE and (not targeting.is_empty() or not placing.is_empty() or ability_input.is_active()):
 		_cancel_targeting()
 		return true
@@ -856,9 +896,16 @@ func _handle_key(k: InputEventKey) -> bool:
 		_back_to_menu()
 		return true
 	if selection.is_commandable():
-		return hud.command_card.handle_hotkey(k.keycode)
+		if hud.command_card.handle_hotkey(k.keycode):
+			return true
 	# Buildings selected: their card (train buttons) answers hotkeys too.
-	return hud.command_card.handle_hotkey(k.keycode) if not selection.ids.is_empty() else false
+	elif not selection.ids.is_empty() and hud.command_card.handle_hotkey(k.keycode):
+		return true
+	# T when the card does not use it: the Evolution Tree (T, T from units).
+	if code == KEY_T:
+		_toggle_evolution_tree()
+		return true
+	return false
 
 
 func _group_key(n: int, ctrl: bool, shift: bool) -> void:
@@ -940,6 +987,49 @@ func _mutate_from_building(mutation_id: String) -> void:
 	hud.show_message("%s walks into the %s" % [world.data.units[m.from_unit].name, world.data.buildings[m.building].name], 2.0)
 
 
+## Evolution Tree screen and the HUD button for it; every player's species
+## goes to the sim (evolution reads it for set bonuses and the super form).
+func _setup_evolution() -> void:
+	for p in mini(species.size(), world.species.size()):
+		world.set_species(p, species[p])
+	evolution_view = EvolutionTreeView.new()
+	evolution_view.name = "EvolutionTree"
+	evolution_view.world = world
+	evolution_view.local_player = LOCAL_PLAYER
+	evolution_view.species = species[LOCAL_PLAYER]
+	hud.help_panel.add_sibling(evolution_view)
+	var help_button: Node = hud.find_child("HelpButton", true, false)
+	if help_button != null:
+		var b := Button.new()
+		b.name = "EvolutionTreeButton"
+		b.text = "Tree"
+		b.tooltip_text = "Evolution Tree (T)"
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(_toggle_evolution_tree)
+		help_button.add_sibling(b)
+
+
+func _toggle_evolution_tree() -> void:
+	evolution_view.selection = selection.active_ids()
+	evolution_view.toggle()
+
+
+## Card and targeting label for an evolution step.
+func _step_name(m: GameData.MutationDef) -> String:
+	for id in selection.active_ids():
+		var u := world.get_entity(id)
+		if u != null and u.is_unit() and world.mutation_rules.resolve(u, _any_building(m.building), m.id) != null:
+			return EvolutionLogic.step_title(world, u, m)
+	return "Evolve"
+
+
+func _any_building(type_id: String) -> Entity:
+	for e in world.entities():
+		if e.kind == Entity.Kind.BUILDING and e.owner == LOCAL_PLAYER and e.type_id == type_id and not e.constructing:
+			return e
+	return null
+
+
 ## Rally for the selected own buildings (right-click, or Rally then
 ## click): Shift appends a waypoint to the route, otherwise it replaces it.
 ## `kind` "" picks from the target: resource -> gather, own unit -> follow,
@@ -1015,14 +1105,19 @@ func _on_card_action(action: String, arg: String) -> void:
 			_issue(Orders.hold(world, LOCAL_PLAYER, selection.ids))
 		"building_mutate":
 			_mutate_from_building(arg)
+		"evolution_tree":
+			_toggle_evolution_tree()
 		"mutate":
-			# WC3 style: pick the mutation, then click the building to enter
-			# (the buildings that offer it are highlighted).
+			# WC3 style: pick the evolution, then click the building to enter
+			# (the buildings that offer it glow). "id@element" picks at a fork.
 			_cancel_targeting()
-			var m: GameData.MutationDef = world.data.mutations[arg]
-			input_mode.enter(InputMode.Mode.MUTATE_PICK, arg, world.data.units[m.to_unit].name)
-			hud.set_targeting("Mutate into %s: left-click your %s   (right-click or Esc cancels)" % [
-				world.data.units[m.to_unit].name, world.data.buildings[m.building].name])
+			var parts := arg.split("@")
+			var m: GameData.MutationDef = world.data.any_mutation(parts[0])
+			_mutate_aspect = parts[1] if parts.size() > 1 else ""
+			var what := _step_name(m)
+			input_mode.enter(InputMode.Mode.MUTATE_PICK, parts[0], what)
+			hud.set_targeting("%s: left-click your %s   (right-click or Esc cancels)" % [
+				what, world.data.buildings[m.building].name])
 		"rally", "rally_attack":
 			_cancel_targeting()
 			input_mode.enter(InputMode.Mode.RALLY_SET, "attack" if action == "rally_attack" else "")
@@ -1076,12 +1171,14 @@ func _resolve_target(target: Entity, ground: Variant, shift := false) -> void:
 				return
 			_issue(cmds, _ground_under(target), target)
 		"mutate":
-			var m: GameData.MutationDef = world.data.mutations[targeting_arg]
-			var cmds := Orders.mutate_at(world, LOCAL_PLAYER, selection.active_ids(), targeting_arg, target, shift)
+			var m: GameData.MutationDef = world.data.any_mutation(targeting_arg)
+			var cmds := Orders.mutate_at(world, LOCAL_PLAYER, selection.active_ids(), targeting_arg, target, shift,
+				_mutate_aspect)
 			if cmds.is_empty():
 				hud.show_error("Must target your finished %s" % world.data.buildings[m.building].name)
 				return
-			var why: String = hud.command_card.shortfall_text(m.cost)
+			var why: String = hud.command_card.shortfall_text(
+				world.mutation_rules.cost_for(world.get_entity(cmds[0].unit_ids[0]), m))
 			if not why.is_empty():
 				# The sim would refuse at the door; say so now, in red.
 				hud.show_error(why)
@@ -1161,17 +1258,13 @@ func _on_mode_changed(_mode: int, _arg: String) -> void:
 ## Own finished buildings that offer the armed mutation.
 func _mutation_targets() -> Array[int]:
 	var out: Array[int] = []
-	var m: GameData.MutationDef = world.data.mutations.get(input_mode.arg)
-	if m == null:
-		return out
-	for e in world.entities():
-		if e.kind == Entity.Kind.BUILDING and e.owner == LOCAL_PLAYER and e.type_id == m.building and not e.constructing:
-			out.append(e.id)
+	out.assign(EvolutionLogic.pick_targets(world, LOCAL_PLAYER, selection.active_ids(), input_mode.arg))
 	return out
 
 
 func _cancel_targeting() -> void:
 	input_mode.cancel()
+	_mutate_aspect = ""
 	if ability_input != null:
 		ability_input.cancel()
 	if ghost != null:

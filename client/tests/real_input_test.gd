@@ -61,17 +61,23 @@ func _run() -> void:
 	# --- Start menu ---
 	change_scene_to_file("res://scenes/start_menu.tscn")
 	# Scene changes are deferred and a cold load can take a while.
-	await d.wait_until(func() -> bool: return current_scene != null and current_scene.has_method("start_match"), 10.0)
+	await d.wait_until(func() -> bool: return current_scene != null and current_scene.has_method("open_play"), 10.0)
 	var menu := current_scene
-	check(menu != null and menu.has_method("start_match"), "the start menu opens")
-	check(menu.maps.any(func(m: Dictionary) -> bool: return m["label"] == "Twin Hollows"), "map chooser lists maps/*.json")
-	var side_values: Array = menu.sides.map(func(s: Dictionary) -> String: return s["value"])
-	check(side_values.has("red_ants") and side_values.has("yellow_ants") and side_values.has("spiders"),
-		"side choice offers red ants, yellow ants and spiders (%s)" % [side_values])
+	check(menu != null and menu.has_method("open_play"), "the main menu opens")
+	check(menu.choices["maps"].any(func(m: Dictionary) -> bool: return m["label"] == "Twin Hollows"), "maps/*.json are listed")
+	var ids: Array = menu.choices["factions"].map(func(f: Dictionary) -> String: return f["id"]) \
+		+ menu.choices["species"].map(func(s: Dictionary) -> String: return s["id"])
+	check(ids.has("red_ants") and ids.has("yellow_ants") and ids.has("spiders"),
+		"red ants, yellow ants and spiders offered (%s)" % [ids])
 	await d.screenshot("01_start_menu")
-	await d.click(menu.sandbox_check.get_global_rect().get_center())
-	check(menu.sandbox_check.button_pressed, "clicking Sandbox ticks it")
-	await d.click(menu.start_button.get_global_rect().get_center())
+	await d.click(menu.play_button.get_global_rect().get_center())
+	await d.wait_until(func() -> bool: return menu.current != null, 5.0)
+	var setup = menu.current
+	check(setup != null and setup.start_button.visible, "PLAY opens match setup with START")
+	# This walkthrough needs the mutation buildings at start (the old Sandbox box).
+	var args: PackedStringArray = setup.match_args()
+	args.append("--sandbox")
+	menu._launch(args)
 	await d.wait_until(func() -> bool: return current_scene != null and current_scene.get("world") != null, 10.0)
 	await d.frames(5)
 	g = current_scene

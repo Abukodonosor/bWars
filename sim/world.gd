@@ -385,14 +385,15 @@ func spawn_resource(resource_kind: String, amount: int, pos: Vector2i, radius: i
 
 ## Puts one pickup (data/loot id) on the ground at `pos` (map items,
 ## triggers). Returns its id in loot.pickups(), or -1 for an unknown id.
+## Nothing spawns when the match rules turn loot off (Classic, docs/MODES.md).
 func spawn_pickup(pickup_id: String, pos: Vector2i, source: String = "map") -> int:
-	return loot.spawn(pickup_id, pos, source)
+	return loot.spawn(pickup_id, pos, source) if rules.loot else -1
 
 
 ## Rolls a loot table at `pos`: a table id or a matcher such as "camp:hard"
 ## (cleared creep camps) or "cache:small" (map caches). Returns pickup ids.
 func drop_loot(table_or_matcher: String, pos: Vector2i, source: String = "") -> Array[int]:
-	return loot.drop(table_or_matcher, pos, source)
+	return loot.drop(table_or_matcher, pos, source) if rules.loot else ([] as Array[int])
 
 
 func add_resources(player: int, amounts: Dictionary) -> void:
@@ -529,7 +530,7 @@ func supply_used(player: int) -> int:
 			continue
 		if e.kind == Entity.Kind.UNIT:
 			if e.mutating:
-				total += data.units[e.mutation_to].supply
+				total += mutation_rules.supply_of(e)
 			else:
 				total += data.units[e.type_id].supply
 		elif e.kind == Entity.Kind.BUILDING:
@@ -712,7 +713,8 @@ func step() -> void:
 		elif e.kind == Entity.Kind.BUILDING:
 			construction.update_site(e)
 	abilities.tick()
-	loot.tick()
+	if rules.loot:
+		loot.tick()
 	evolution.count(events)
 	_resolve_collisions()
 	_update_unit_nav_blocks()

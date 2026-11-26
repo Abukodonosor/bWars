@@ -6,6 +6,7 @@
 extends HBoxContainer
 
 const World = preload("res://sim/world.gd")
+const EvolutionText = preload("evolution_logic.gd")
 const Entity = preload("res://sim/entity.gd")
 const GameData = preload("res://sim/game_data.gd")
 const Fixed = preload("res://sim/fixed.gd")
@@ -49,6 +50,10 @@ var _hp_bar: ProgressBar
 var _hp_text: Label
 var _stats: Label
 var _status: Label
+## Evolution row under the status (evolution_logic.gd): element, traits,
+## super bug progress, the next step's experience bars or "Ready to evolve".
+var _evo: Label
+var _evo_key := ""
 var _progress_box: VBoxContainer
 var _tiles: GridContainer
 var _group_box: VBoxContainer
@@ -163,7 +168,7 @@ func _process(_delta: float) -> void:
 func _show_unit(e: Entity) -> void:
 	_name_icon.visible = false
 	var d: GameData.UnitDef = world.data.units[e.type_id]
-	_name.text = d.name
+	_name.text = world.evolution.display_name(e)
 	_subtitle.text = "%s  ·  %s" % [_owner_text(e.owner), _faction_text(d.faction)]
 	var rec = world.heroes.record_of(e)
 	if rec != null:
@@ -188,9 +193,28 @@ func _show_unit(e: Entity) -> void:
 	_stats.visible = false
 	_stats.tooltip_text = _unit_tooltip(d)
 	_status.text = _unit_status(e)
+	_set_evolution(e)
 	_set_mana(e)
 	_set_extras(e, rec)
 	_set_progress_rows([])
+
+
+func _set_evolution(e: Entity) -> void:
+	if _evo == null:
+		_evo = Label.new()
+		_evo.name = "Evolution"
+		_evo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_evo.add_theme_font_size_override("font_size", 12)
+		_status.add_sibling(_evo)
+	# The row scans buildings and requirements: twice a second is plenty.
+	var key := "%d:%d" % [e.id, world.tick / 10]
+	if key == _evo_key:
+		return
+	_evo_key = key
+	var text := EvolutionText.row_text(world, e, local_player)
+	_evo.visible = not text.is_empty()
+	_evo.text = text
+	_evo.modulate = EvolutionText.row_color(world, e)
 
 
 ## Fills the stat chips from stat_lines (modified values in green / red).
@@ -405,8 +429,10 @@ func _unit_status(e: Entity) -> String:
 					return "Returning %d %s" % [e.carry_amount, e.carry_resource]
 			return "Going to gather %s" % kind
 		Entity.Order.MUTATE:
-			var m: GameData.MutationDef = world.data.mutations.get(e.mutation_id)
-			return "Walking to mutate into %s" % world.data.units[m.to_unit].name if m != null else "Mutating"
+			if e.mutation_waiting_door:
+				return "Waiting for a free slot"
+			var to: String = e.mutation_to if not e.mutation_to.is_empty() else e.type_id
+			return "Walking in to evolve into %s" % world.data.units[to].name
 	return "Idle" if e.carry_amount == 0 else "Idle, carrying %d %s" % [e.carry_amount, e.carry_resource]
 
 

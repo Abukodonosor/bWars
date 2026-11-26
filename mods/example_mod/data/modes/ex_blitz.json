@@ -1,7 +1,7 @@
 {
   "id": "ex_blitz",
   "name": "Blitz",
-  "order": 5,
+  "order": 15,
   "icon": "lightning",
   "description": "Example mod mode: Combat Sim turned up. Workers gather twice as fast, raids come brutal, and the round ends after 20 minutes.",
   "tooltip": "Combat Sim with double gathering and brutal raids.",
@@ -37,5 +37,6 @@
       }
     ],
     "time_limit_minutes": 20
-  }
+  },
+  "preset": true
 }
