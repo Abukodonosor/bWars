@@ -3,6 +3,7 @@
 
 Usage:
     python3 tools/validate.py [--data DIR] [--schema DIR]
+    python3 tools/validate.py --mod mods/<id> [--schema DIR]   (base + that mod, merged; tools/modkit.py)
 
 Exit codes: 0 = all valid, 1 = validation errors, 2 = usage / setup error.
 
@@ -41,6 +42,7 @@ TYPE_DIRS = {
     "species": "species",
     "combat": "damage_table",
     "healing": "healing_rules",
+    "modes": "mode",
 }
 # Directories we know about but do not validate yet (no schema in v0).
 UNVALIDATED_DIRS = {"maps"}
@@ -66,6 +68,18 @@ EFFECT_TYPES = {
 # K spell book, L learn; U and V were mutate and burrow before. Unit ability hotkeys must avoid them.
 ORDER_HOTKEYS = set("MSXHAPGBTDKLUV")
 STAT_MOD_STATS = {"damage", "armor", "speed", "attack_speed", "hp_regen", "mana_regen"}
+# Win condition parameters (mode files): which kind uses which field, and which it needs.
+WIN_CONDITION_FIELDS = ("minutes", "count", "seconds", "points")
+WIN_CONDITION_FIELDS_BY_KIND = {
+    "destroy_all_buildings": (),
+    "destroy_main_base": (),
+    "kill_hero": (),
+    "eliminate_all": (),
+    "survive": ("minutes",),
+    "kill_units": ("count",),
+    "hold_points": ("count", "seconds", "points"),
+}
+WIN_CONDITION_REQUIRED = {"survive": ("minutes",), "kill_units": ("count",), "hold_points": ("seconds",)}
 # Attacks with no "kind" longer than this are ranged (matches the sim's legacy rule).
 LEGACY_MELEE_MAX_RANGE = 1.5
 # Attack fields that only make sense on a projectile.
@@ -566,6 +580,53 @@ class CrossRefChecker:
             self.ref(ent, "start.units", "unit", entry["id"])
         self.refs(ent, "heroes", "hero")
 
+    def check_mode(self, ent: Entity) -> None:
+        """Rules a schema subset cannot express: per-kind win condition fields and
+        references to factions, species and units (docs/MODES.md)."""
+        rules = ent.obj["rules"]
+        factions = rules.get("factions", {})
+        for fid in factions.get("allowed", []):
+            self.ref(ent, "rules.factions.allowed", "faction", fid)
+        for sid in factions.get("species", []):
+            sp = self.ref(ent, "rules.factions.species", "species", sid)
+            allowed = factions.get("allowed", [])
+            if sp and allowed and sp.obj.get("faction") not in allowed:
+                self.error(ent, f"rules.factions.species: {sid!r} belongs to a faction that is not allowed")
+        for uid in rules.get("waves", {}).get("units", []):
+            self.ref(ent, "rules.waves.units", "unit", uid)
+        for entry in rules.get("army", {}).get("units", []):
+            self.ref(ent, "rules.army.units", "unit", entry["id"])
+        heroes = rules.get("heroes", {})
+        if heroes.get("start_level", 1) > heroes.get("max_level", 10):
+            self.error(ent, "rules.heroes.start_level: must not exceed max_level")
+        maps = rules.get("maps", {})
+        if maps.get("min_players", 1) > maps.get("max_players", 16):
+            self.error(ent, "rules.maps.min_players: must not exceed max_players")
+        economy = rules.get("economy", {})
+        cap = economy.get("income_cap", 0)
+        for res, amount in economy.get("start_resources", {}).items():
+            if cap and amount > cap:
+                self.error(ent, f"rules.economy.start_resources.{res}: above income_cap ({cap})")
+        kinds = []
+        for i, cond in enumerate(rules.get("win_conditions", [])):
+            where = f"rules.win_conditions[{i}]"
+            kind = cond["kind"]
+            if kind in kinds:
+                self.error(ent, f"{where}: {kind!r} listed twice")
+            kinds.append(kind)
+            for name in WIN_CONDITION_FIELDS:
+                if name in cond and name not in WIN_CONDITION_FIELDS_BY_KIND[kind]:
+                    self.error(ent, f"{where}.{name}: not used by {kind!r}")
+            for name in WIN_CONDITION_REQUIRED.get(kind, ()):
+                if name not in cond:
+                    self.error(ent, f"{where}.{name}: required for {kind!r}")
+            if kind == "hold_points" and cond.get("count", 1) > len(cond.get("points", [None])):
+                self.error(ent, f"{where}.count: more than the number of points")
+        if rules.get("waves", {}).get("enabled") and rules.get("ai", {}).get("enabled", True):
+            self.error(ent, "rules.waves: waves are sent by the opponent slot, so set rules.ai.enabled to false")
+        if not kinds and "win_conditions" in rules:
+            self.error(ent, "rules.win_conditions: needs at least one condition")
+
     def check_species(self, ent: Entity) -> None:
         self.faction(ent, allow_neutral=False)
         for action in ("add", "remove"):
@@ -624,7 +685,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--data", type=Path, default=REPO_ROOT / "data", help="data root (default: data/)")
     parser.add_argument("--schema", type=Path, default=REPO_ROOT / "schema", help="schema dir (default: schema/)")
+    parser.add_argument("--mod", type=Path, help="validate this mod folder merged over base (and its requirements)")
     args = parser.parse_args(argv)
+    if args.mod is not None:
+        return _main_mod(args.mod, args.schema)
 
     for label, path in (("data", args.data), ("schema", args.schema)):
         if not path.is_dir():
@@ -642,6 +706,26 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {err}")
     status = "OK" if report.ok else f"FAILED with {len(report.errors)} error(s)"
     print(f"{status}: {report.entities} entities in {report.files} file(s)")
+    return 0 if report.ok else 1
+
+
+def _main_mod(mod_dir: Path, schema_dir: Path) -> int:
+    import modkit  # noqa: PLC0415 (modkit imports this module)
+
+    if not (mod_dir / modkit.MANIFEST).is_file() or not schema_dir.is_dir():
+        print(f"error: no {modkit.MANIFEST} in {mod_dir} (or schema dir missing)", file=sys.stderr)
+        return 2
+    try:
+        report, order, mod_hash = modkit.validate_mod(mod_dir.resolve(), schema_dir)
+    except SchemaError as exc:
+        print(f"schema error: {exc}", file=sys.stderr)
+        return 2
+    for note in report.notes:
+        print(f"note: {note}")
+    for err in report.errors:
+        print(f"error: {err}")
+    status = "OK" if report.ok else f"FAILED with {len(report.errors)} error(s)"
+    print(f"{status}: load order {' > '.join(order)}; {report.entities} merged entities; mod set hash {mod_hash}")
     return 0 if report.ok else 1
 
 
