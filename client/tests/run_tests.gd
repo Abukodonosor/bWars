@@ -7,6 +7,7 @@ const TestRunner = preload("res://sim/tests/test_runner.gd")
 const SUITES := [
 	preload("test_selection.gd"),
 	preload("test_orders.gd"),
+	preload("test_evolution_logic.gd"),
 	preload("test_paths_placement.gd"),
 	preload("test_graphics.gd"),
 	preload("test_collision_overlay.gd"),

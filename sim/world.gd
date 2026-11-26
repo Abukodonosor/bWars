@@ -525,7 +525,7 @@ func supply_used(player: int) -> int:
 			continue
 		if e.kind == Entity.Kind.UNIT:
 			if e.mutating:
-				total += data.units[e.mutation_to].supply
+				total += mutation_rules.supply_of(e)
 			else:
 				total += data.units[e.type_id].supply
 		elif e.kind == Entity.Kind.BUILDING:

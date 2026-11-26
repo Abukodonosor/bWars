@@ -24,6 +24,8 @@ const GameData = preload("game_data.gd")
 const Entity = preload("entity.gd")
 const Command = preload("command.gd")
 const EvolutionTree = preload("evolution_tree.gd")
+const Fusion = preload("mutation_fusion.gd")
+const Inputs = preload("mutation_inputs.gd")
 
 const PROGRESS_EVENT_TICKS := Fixed.TICK_RATE
 
@@ -32,10 +34,13 @@ var world:
 	get:
 		return _world_ref.get_ref()
 var _tree: EvolutionTree = null
+## Several-input mutations (worker + warrior -> one unit).
+var fusion: Fusion
 
 
 func _init(sim_world) -> void:
 	_world_ref = weakref(sim_world)
+	fusion = Fusion.new(sim_world)
 
 
 func tree() -> EvolutionTree:
@@ -77,6 +82,10 @@ func default_for(u: Entity, building: Entity) -> GameData.MutationDef:
 	var m: GameData.MutationDef = world.data.find_mutation(u.type_id, building.type_id)
 	if m != null and requirement_error(u.owner, m).is_empty() and world.evolution.experience_error(u, m).is_empty():
 		return m
+	# A fusion (or a tag-input step) this unit can feed.
+	for f in world.data.mutations_for_building(building.type_id):
+		if _takes_inputs(f) and Inputs.accepts(world.data, f, u.type_id) and requirement_error(u.owner, f).is_empty():
+			return f
 	if not _can_evolve_freely(u, building):
 		return m
 	for f: GameData.SuperFormDef in _super_forms_at(building.type_id):
@@ -98,6 +107,8 @@ func resolve(u: Entity, building: Entity, mutation_id: String) -> GameData.Mutat
 		return null
 	if m.is_any_source():
 		return m if _can_evolve_freely(u, building) else null
+	if _takes_inputs(m):
+		return m if Inputs.accepts(world.data, m, u.type_id) else null
 	return m if m.from_unit == u.type_id else null
 
 
@@ -155,7 +166,8 @@ func cost_for(u: Entity, m: GameData.MutationDef) -> Dictionary:
 func steps_at(u: Entity, b: Entity) -> Array[GameData.MutationDef]:
 	var out: Array[GameData.MutationDef] = []
 	for m in world.data.mutations_for_building(b.type_id):
-		if m.from_unit == u.type_id and world.data.available_to_species(m.id, world.species_of(u.owner)):
+		var fits: bool = Inputs.accepts(world.data, m, u.type_id) if _takes_inputs(m) else m.from_unit == u.type_id
+		if fits and world.data.available_to_species(m.id, world.species_of(u.owner)):
 			out.append(m)
 	if _can_evolve_freely(u, b):
 		for f in _super_forms_at(b.type_id):
@@ -170,14 +182,24 @@ func steps_at(u: Entity, b: Entity) -> Array[GameData.MutationDef]:
 func result_type(u: Entity, m: GameData.MutationDef) -> String:
 	if m.kind == GameData.MUTATION_ASCEND:
 		return world.evolution.super_variant(u, world.data.super_forms[m.super_form])
+	if _takes_inputs(m):
+		return m.outputs[0]["unit"]
 	return m.result_for(u.type_id)
+
+
+## Supply a mutating unit counts (supply_used): its result, or a fusion's share.
+func supply_of(e: Entity) -> int:
+	if e.fusion_group >= 0:
+		return fusion.supply_of(e, world.data.any_mutation(e.mutation_id))
+	return (world.data.units[e.mutation_to] as GameData.UnitDef).supply
 
 
 ## Units inside `building` right now.
 func occupants(building: Entity) -> int:
 	var n := 0
 	for e: Entity in world.entities():
-		if e.mutating and e.target_id == building.id:
+		# A fusion group fills one slot (its carrier).
+		if e.mutating and e.target_id == building.id and (e.fusion_group < 0 or e.fusion_group == e.id):
 			n += 1
 	return n
 
@@ -214,6 +236,10 @@ func apply_command(cmd: Command) -> void:
 	for u in units:
 		var b := _pick_building(u, anchor, candidates, load)
 		var m := resolve(u, b, cmd.mutation_id)
+		if m == null or m.is_fusion():
+			# A fusion's inputs must meet in one building: the clicked one.
+			b = anchor
+			m = resolve(u, b, cmd.mutation_id)
 		var why := order_error(u, b, m, cmd.aspect)
 		if not why.is_empty():
 			world._reject(cmd, why)
@@ -240,6 +266,12 @@ func apply_cancel(cmd: Command) -> void:
 		var building: Entity = world.get_entity(u.target_id)
 		var m: GameData.MutationDef = world.data.any_mutation(u.mutation_id)
 		var refund := {}
+		if u.fusion_held or u.fusion_group >= 0:
+			var mid: String = m.id if m != null else ""
+			refund = fusion.cancel(u, building)
+			world._event("mutation_cancelled", {"id": u.id, "player": u.owner, "mutation": mid,
+				"building": building.id if building != null else -1, "refund": refund})
+			continue
 		if u.mutating:
 			refund = u.mutation_paid.duplicate()
 			world.add_resources(u.owner, refund)
@@ -261,16 +293,25 @@ func update(u: Entity) -> void:
 	var m: GameData.MutationDef = world.data.any_mutation(u.mutation_id)
 	if building == null:
 		# Building gone: a unit inside dies with it, one outside just stops.
-		if u.mutating:
+		if u.mutating or u.fusion_held:
 			u.alive = false
 			world._event("mutation_lost", {"id": u.id, "mutation": m.id, "player": u.owner})
 		else:
 			world._clear_order(u)
 		return
 	if u.mutating:
-		_progress(u, building, m)
+		if u.fusion_group >= 0:
+			fusion.progress(u, building, m)
+		else:
+			_progress(u, building, m)
+		return
+	if u.fusion_held:
+		fusion.update_held(u, building, m)
 		return
 	if not world._approach(u, building):
+		return
+	if m.is_fusion():
+		fusion.arrive(u, building, m)
 		return
 	# At the door: wait for a slot, first come first served.
 	var first_in_line := building.mutation_waiting.is_empty() or building.mutation_waiting[0] == u.id
@@ -376,11 +417,20 @@ func _leave_line(u: Entity, building: Entity) -> void:
 func on_order_cleared(u: Entity) -> void:
 	if u.mutation_waiting_door:
 		_leave_line(u, world.get_entity(u.target_id))
+	if u.fusion_held:
+		# A new order for a held unit: it steps out of the input buffer.
+		fusion.release(u, world.get_entity(u.target_id))
 	u.mutation_to = ""
 	u.mutation_aspect = ""
 
 
 # --- Internals ---
+
+## Steps that name their inputs (fusions, or one tag such as "fighter")
+## instead of a from_unit.
+static func _takes_inputs(m: GameData.MutationDef) -> bool:
+	return m.kind == GameData.MUTATION_TYPE and (m.is_fusion() or m.from_unit.is_empty())
+
 
 ## Fighters of the building's faction may infuse and ascend; workers mutate
 ## by type only, heroes evolve by level, super forms are finished.
