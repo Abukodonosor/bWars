@@ -1,0 +1,25 @@
+{
+  "id": "bee_pheromone_banner",
+  "name": "Pheromone Banner",
+  "kind": "aura",
+  "radius": 5.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.15,
+      "affects": "ally"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.12,
+      "affects": "ally"
+    }
+  ],
+  "description": "Aura. Allies near the Banner Drone sting 15% faster and fly 12% faster: the swarm buff that keeps a bee army together.",
+  "tooltip": "Fight inside the banner; focus the drone first when you face it."
+}

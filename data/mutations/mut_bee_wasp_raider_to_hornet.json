@@ -1,0 +1,11 @@
+{
+  "id": "mut_bee_wasp_raider_to_hornet",
+  "from_unit": "bee_wasp_raider",
+  "building": "bee_royal_jelly_lab",
+  "to_unit": "bee_hornet",
+  "cost": {
+    "food": 50,
+    "minerals": 80
+  },
+  "time": 24
+}

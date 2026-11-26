@@ -1,0 +1,63 @@
+{
+  "id": "bee_hornet",
+  "name": "Hornet",
+  "faction": "bees",
+  "tier": 3,
+  "hp": 280,
+  "armor": 2,
+  "armor_type": "medium",
+  "speed": 4.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 24,
+    "range": 0.8,
+    "cooldown": 1.0,
+    "windup": 0.25,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce"
+  },
+  "tags": [
+    "air",
+    "melee",
+    "elite",
+    "diurnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 2,
+  "abilities": [
+    "bee_stinger_burst"
+  ],
+  "acceleration": 60,
+  "turn_rate": 1800,
+  "collision": {
+    "radius": 0.6,
+    "mass": 2.5,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
+  "movement": "air",
+  "flight_height": 2.2,
+  "mana": 100,
+  "mana_regen": 0.8,
+  "description": "The hive's heavy flyer, mutated from a Wasp Raider: big mandibles and a stinger that hits air and ground. Stinger Burst sprays the area around it.",
+  "tooltip": "Good against other flyers, light units and casters; bad against massed anti-air and armored tanks."
+}

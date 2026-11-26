@@ -1,0 +1,38 @@
+{
+  "id": "bee_stinger_barracks",
+  "name": "Stinger Barracks",
+  "faction": "bees",
+  "role": "mutation",
+  "tier": 1,
+  "description": "A paper nest of wasp cells: mutates Wasp Raiders, and Sting Bombers once the Upgrade Spire stands.",
+  "hp": 600,
+  "armor": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 150
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 45,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_bee_worker_to_wasp_raider",
+    "mut_bee_worker_to_sting_bomber"
+  ],
+  "requires": [
+    "bee_hive"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "tooltip": "Raiders and divers for hit and run."
+}

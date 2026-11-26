@@ -1,0 +1,32 @@
+{
+  "id": "bee_warlord_stinger_storm",
+  "name": "Stinger Storm",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.0,
+  "target_filter": [
+    "ground",
+    "air"
+  ],
+  "hotkey": "W",
+  "cooldown": 12,
+  "mana": 80,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 50,
+      "amount_per_level": 25,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.7,
+      "duration": 3,
+      "affects": "enemy"
+    }
+  ],
+  "description": "Sprays stingers all around: damages and slows every enemy close by, flyers included.",
+  "tooltip": "Area damage and a slow, air and ground."
+}

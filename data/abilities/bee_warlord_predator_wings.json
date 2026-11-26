@@ -1,0 +1,30 @@
+{
+  "id": "bee_warlord_predator_wings",
+  "name": "Predator Wings",
+  "kind": "target",
+  "target": "self",
+  "hotkey": "E",
+  "cooldown": 16,
+  "mana": 50,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.4,
+      "duration": 5,
+      "duration_per_level": 1,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.25,
+      "duration": 5,
+      "duration_per_level": 1,
+      "affects": "self"
+    }
+  ],
+  "description": "The Warlord beats its wings into a hunting blur: faster flight and faster stings for a few seconds.",
+  "tooltip": "Chase down a runner, or leave a lost fight."
+}

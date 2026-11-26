@@ -1,0 +1,30 @@
+{
+  "id": "bee_nectar_dab",
+  "name": "Nectar Dab",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally",
+    "structure"
+  ],
+  "range": 4.0,
+  "autocast": true,
+  "autocast_threshold": 60,
+  "hotkey": "E",
+  "cooldown": 3.5,
+  "mana": 12,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 22
+    },
+    {
+      "type": "hot",
+      "hps": 3,
+      "duration": 5
+    }
+  ],
+  "description": "Worker Bees dab nectar on a wounded ally, a hero or a building (repair), or on themselves. Costs energy, which refills only while the bee rests. About half a Royal Nurse's healing. Autocast heals allies below 60% while idle; it never interrupts gathering.",
+  "tooltip": "Heals one ally {amount}, then {hps} a second. Energy refills only at rest."
+}

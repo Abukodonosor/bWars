@@ -1,0 +1,11 @@
+{
+  "id": "mut_bee_worker_to_stinger_archer",
+  "from_unit": "bee_worker",
+  "building": "bee_wax_forge",
+  "to_unit": "bee_stinger_archer",
+  "cost": {
+    "food": 45,
+    "minerals": 65
+  },
+  "time": 21
+}

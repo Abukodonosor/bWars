@@ -1,0 +1,60 @@
+{
+  "id": "bee_guard",
+  "name": "Guard Bee",
+  "faction": "bees",
+  "tier": 1,
+  "hp": 175,
+  "armor": 2,
+  "armor_type": "medium",
+  "speed": 3.4,
+  "attack": {
+    "kind": "melee",
+    "dmg": 13,
+    "range": 0.9,
+    "cooldown": 0.95,
+    "windup": 0.25,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "pierce"
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "hover",
+    "diurnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "bee_guard_barbed_sting"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.45,
+    "mass": 2.0,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
+  "flight_height": 0.7,
+  "description": "The hive door guard. It hovers so low that it fights on the ground layer: the one bee that ground melee can reach, and the anchor of every bee army. Its barbed sting keeps hurting.",
+  "tooltip": "Good against ground melee, raiders and siege; bad against kiting ranged and splash."
+}

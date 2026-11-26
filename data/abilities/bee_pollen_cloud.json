@@ -1,0 +1,28 @@
+{
+  "id": "bee_pollen_cloud",
+  "name": "Pollen Cloud",
+  "kind": "target",
+  "target": "self",
+  "radius": 4.0,
+  "autocast": true,
+  "autocast_threshold": 80,
+  "hotkey": "R",
+  "cooldown": 5,
+  "mana": 40,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 42,
+      "affects": "ally"
+    },
+    {
+      "type": "hot",
+      "hps": 7,
+      "duration": 5,
+      "affects": "ally"
+    }
+  ],
+  "description": "The Pollen Drifter shakes out a cloud of healing pollen: every ally around it heals a little at once and more over 5 seconds, flyers and walkers alike.",
+  "tooltip": "Heals {amount} to every ally around it, then {hps} a second."
+}

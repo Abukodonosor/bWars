@@ -1,0 +1,11 @@
+{
+  "id": "mut_bee_worker_to_bumblebee",
+  "from_unit": "bee_worker",
+  "building": "bee_royal_jelly_lab",
+  "to_unit": "bee_bumblebee",
+  "cost": {
+    "food": 270,
+    "minerals": 420
+  },
+  "time": 70
+}

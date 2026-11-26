@@ -1,0 +1,71 @@
+{
+  "id": "bee_worker",
+  "name": "Worker Bee",
+  "faction": "bees",
+  "tier": 1,
+  "hp": 55,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.3,
+  "attack": {
+    "kind": "melee",
+    "dmg": 4,
+    "range": 0.6,
+    "cooldown": 1.2,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "pierce"
+  },
+  "tags": [
+    "air",
+    "worker",
+    "builder",
+    "gatherer",
+    "diurnal"
+  ],
+  "cost": {
+    "food": 50,
+    "minerals": 0
+  },
+  "build_time": 12,
+  "supply": 1,
+  "abilities": [
+    "bee_nectar_dab"
+  ],
+  "acceleration": 60,
+  "turn_rate": 1800,
+  "collision": {
+    "radius": 0.35,
+    "mass": 1.0,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "speed_pct": 5,
+      "vision": 8
+    },
+    "night": {
+      "speed_pct": -5,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
+  "movement": "air",
+  "flight_height": 1.2,
+  "gather": {
+    "resources": [
+      "food",
+      "minerals"
+    ],
+    "amount": 5,
+    "time": 1.5
+  },
+  "mana": 45,
+  "mana_regen": 1.0,
+  "energy": true,
+  "description": "The hive's forager. Flies nectar (food) and wax (minerals) home straight over any terrain, raises buildings, and flies into mutation buildings to become any bee warrior. Ground melee cannot reach it.",
+  "tooltip": "Safe from melee raids, not from archers and towers: guard the flower fields with anti-air."
+}

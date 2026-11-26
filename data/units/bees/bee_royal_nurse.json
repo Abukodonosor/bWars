@@ -1,0 +1,53 @@
+{
+  "id": "bee_royal_nurse",
+  "name": "Royal Jelly Nurse",
+  "faction": "bees",
+  "tier": 1,
+  "hp": 75,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.2,
+  "tags": [
+    "air",
+    "healer",
+    "support",
+    "diurnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "bee_royal_jelly"
+  ],
+  "acceleration": 60,
+  "turn_rate": 1800,
+  "collision": {
+    "radius": 0.4,
+    "mass": 1.0,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night",
+  "movement": "air",
+  "flight_height": 2.0,
+  "mana": 160,
+  "mana_regen": 2.0,
+  "description": "A pale nurse bee carrying royal jelly. It feeds one wounded ally at a time: a strong single-target heal.",
+  "tooltip": "Keep it behind the swarm; it has no attack."
+}

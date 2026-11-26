@@ -1,0 +1,27 @@
+{
+  "id": "bee_queen_hive_aura",
+  "name": "Hive Aura",
+  "kind": "aura",
+  "radius": 8.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.08,
+      "mul_per_level": 0.04,
+      "affects": "ally"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 1.0,
+      "add_per_level": 0.5,
+      "affects": "ally"
+    }
+  ],
+  "description": "Aura. The Queen's scent keeps the hive working: allies around her attack faster and regenerate.",
+  "tooltip": "Keep the swarm near the Queen."
+}

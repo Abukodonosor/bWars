@@ -1,0 +1,26 @@
+{
+  "id": "bee_warlord_hunter_aura",
+  "name": "Hunter's Hum",
+  "kind": "aura",
+  "radius": 6.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.08,
+      "mul_per_level": 0.04,
+      "affects": "ally"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.05,
+      "affects": "ally"
+    }
+  ],
+  "description": "Aura. The Warlord's war hum: allies around it hit harder and fly a little faster.",
+  "tooltip": "Hit-and-run armies hunt better beside the Warlord."
+}

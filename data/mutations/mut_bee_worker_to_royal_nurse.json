@@ -1,0 +1,11 @@
+{
+  "id": "mut_bee_worker_to_royal_nurse",
+  "from_unit": "bee_worker",
+  "building": "bee_honeycomb",
+  "to_unit": "bee_royal_nurse",
+  "cost": {
+    "food": 40,
+    "minerals": 60
+  },
+  "time": 18
+}

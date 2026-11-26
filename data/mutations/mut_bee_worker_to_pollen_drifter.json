@@ -1,0 +1,11 @@
+{
+  "id": "mut_bee_worker_to_pollen_drifter",
+  "from_unit": "bee_worker",
+  "building": "bee_upgrade_spire",
+  "to_unit": "bee_pollen_drifter",
+  "cost": {
+    "food": 50,
+    "minerals": 60
+  },
+  "time": 24
+}
