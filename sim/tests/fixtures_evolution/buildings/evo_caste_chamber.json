@@ -1,0 +1,25 @@
+{
+  "id": "evo_caste_chamber",
+  "faction": "ants",
+  "name": "Caste Chamber",
+  "role": "mutation",
+  "tier": 2,
+  "hp": 600,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "ant_hive"
+  ],
+  "cost": {
+    "minerals": 100
+  },
+  "build_time": 30,
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "mutation_slots": 1
+}

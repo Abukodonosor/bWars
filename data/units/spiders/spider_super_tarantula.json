@@ -1,0 +1,50 @@
+{
+  "id": "spider_super_tarantula",
+  "name": "Super Tarantula",
+  "faction": "spiders",
+  "tier": 3,
+  "hp": 2000,
+  "armor": 7,
+  "armor_type": "armored",
+  "speed": 2.6,
+  "attack": {
+    "kind": "melee",
+    "dmg": 80,
+    "range": 1.2,
+    "cooldown": 1.9,
+    "windup": 0.7,
+    "splash_radius": 1.25,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin"
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "armored",
+    "siege",
+    "capital",
+    "super"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 8,
+  "abilities": [
+    "spider_tarantula_stomp",
+    "spider_super_web_storm"
+  ],
+  "acceleration": 12,
+  "turn_rate": 360,
+  "collision": {
+    "radius": 1.6,
+    "mass": 24,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Elemental Apex of the Silk Court: a spider that passed through every mutation building and holds all four elements, ascended at the Evolution Spire.",
+  "tooltip": "Huge and armored; Web Storm slows and damages everything around it. Only one per player. Ascend a fighter that holds Fire, Water, Earth and Metal at the Evolution Spire."
+}

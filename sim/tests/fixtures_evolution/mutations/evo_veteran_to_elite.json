@@ -1,0 +1,14 @@
+{
+  "id": "evo_veteran_to_elite",
+  "from_unit": "evo_veteran",
+  "building": "chitin_forge",
+  "to_unit": "evo_elite",
+  "cost": {
+    "food": 60
+  },
+  "time": 2,
+  "rank": 2,
+  "experience": {
+    "hits": 6
+  }
+}

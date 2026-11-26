@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "element_matrix.schema.json",
+  "title": "Element matrix",
+  "description": "deals[attacker][target] = percent a basic attack of the attacker's element does to a unit of the target's element. hooks: named specials on such a hit (cleanse the target's buffs from those aspects' abilities, lock those abilities for lock_time seconds, apply an ability's effects).",
+  "type": "object",
+  "required": [
+    "id",
+    "deals"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "deals": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "additionalProperties": {
+          "$ref": "common.schema.json#/$defs/percent"
+        }
+      }
+    },
+    "hooks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "attacker",
+          "target"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "attacker": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "target": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "description": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "cleanse": {
+            "$ref": "common.schema.json#/$defs/id_list"
+          },
+          "lock": {
+            "$ref": "common.schema.json#/$defs/id_list"
+          },
+          "lock_time": {
+            "$ref": "common.schema.json#/$defs/non_negative_number"
+          },
+          "apply_ability": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "vfx": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        }
+      }
+    }
+  }
+}

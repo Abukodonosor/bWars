@@ -10,8 +10,9 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
   master), catapult/archer ballistics (feat/unit-roster sim + feat/visual-polish client), shift rally
   routes and instant build ghost (fix/playable), orientation and attack-animation fixes
   (feat/visual-polish), demo sandbox.
-- **In progress, nothing mergeable yet:** combat bot, perf core, beetles, bees, centipedes,
-  3 heroes per faction (feat/heroes-roster, feat/heroes-extra), evolution tree, neutrals/bigger map.
+- **Blocked on player text (game-text validator):** heroes-roster (Agent W fixing), heroes-extra.
+- **Blocked on owner merging master:** unit-roster (Agent Q); bees, beetles, centipedes follow it.
+- **In progress:** combat bot, perf core, neutrals/bigger map.
 - **Gaps with no owner:** none known. Loot pickups and glossary terms may still show stand-in
   icons until Agent O maps them. Hero item-slot unlocks (Queen L9, Matriarch L4/L9) do nothing
   since the loot pivot: needs a hero-design decision (no inventory).
@@ -38,8 +39,8 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 | Cooperative building with 2-3 workers | master cd316b7, add7879 | merged |
 | Healers single target and AoE; workers heal | master 7a4de27, 24a3395 (docs/HEALING.md) | merged |
 | Heroes level 10, attributes, hybrid forms, unlocks | master (docs/HEROES.md) | merged |
-| 3 heroes per faction | feat/heroes-roster (Agent W), feat/heroes-extra | in progress |
-| Evolution tree: traits, aspects, elements, XP gating, super forms | feat/evolution-tree (Agent S); merge parked on integration/evolution-tree waiting for player text (Agent N) | in branch (blocked on text) |
+| 3 heroes per faction | feat/heroes-roster (Agent W, 11 heroes, tavern mercenaries), feat/heroes-extra (21 more); both parked on integration/* waiting for player text | in branch (blocked on text) |
+| Evolution tree: traits, aspects, elements, XP gating, super forms | feat/evolution-tree (Agent S, docs/EVOLUTION_TREES.md) merged 766765d | merged (untested) |
 | Day and night | feat/day-night (docs/DAYNIGHT.md) | merged |
 | Fog of war with in-game toggle | feat/fog-of-war (Agent U, docs/FOG.md) merged aba01f3 | merged (untested) |
 | Neutral creeps, raids, natural enemies | feat/neutral-farming-bigmap (Agent M) | in progress |
