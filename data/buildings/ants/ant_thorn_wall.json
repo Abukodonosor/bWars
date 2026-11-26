@@ -1,0 +1,39 @@
+{
+  "id": "ant_thorn_wall",
+  "name": "Thorn Wall",
+  "faction": "ants",
+  "role": "defense",
+  "tier": 1,
+  "hp": 600,
+  "sight": 3,
+  "armor": 4,
+  "cost": {
+    "food": 0,
+    "minerals": 25
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 1,
+    "time": 8,
+    "speedup": 50
+  },
+  "supply": 0,
+  "wall": {},
+  "tags": [
+    "wall"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "ant_hive"
+  ],
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Thorn Wall: packed earth bristling with thorns. Nothing walks through it.",
+  "tooltip": "Cheap, tough wall segment that blocks every unit. Chain several to close a choke."
+}

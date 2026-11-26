@@ -1,0 +1,40 @@
+{
+  "id": "ant_healing_den",
+  "name": "Healing Den",
+  "faction": "ants",
+  "role": "utility",
+  "tier": 2,
+  "hp": 800,
+  "sight": 7,
+  "armor": 3,
+  "cost": {
+    "food": 25,
+    "minerals": 140
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 40,
+    "speedup": 35
+  },
+  "supply": 0,
+  "garrison": {
+    "capacity": 6,
+    "heal_per_second": 12
+  },
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "ant_house"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Healing Den: a deep, humid chamber where wounded ants rest and are licked clean.",
+  "tooltip": "Up to {garrison.capacity} ground units can shelter inside. Sheltered units cannot be hit and heal {garrison.heal_per_second} HP per second."
+}

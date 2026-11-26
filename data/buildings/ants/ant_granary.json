@@ -1,0 +1,39 @@
+{
+  "id": "ant_granary",
+  "name": "Granary",
+  "faction": "ants",
+  "role": "economy",
+  "tier": 1,
+  "hp": 650,
+  "sight": 7,
+  "armor": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 140
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 2,
+    "time": 35,
+    "speedup": 50
+  },
+  "supply": 0,
+  "deposit_bonus_pct": 10,
+  "tags": [
+    "dropoff"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "ant_feeder"
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Granary: deep, dry storage pits sealed with resin.",
+  "tooltip": "Drop-off for gatherers. Every load dropped off here is worth {deposit_bonus_pct}% more."
+}

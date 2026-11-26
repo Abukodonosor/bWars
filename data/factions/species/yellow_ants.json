@@ -53,6 +53,14 @@
         "requires": [
           "yellow_tunnel_network"
         ]
+      },
+      "ant_granary": {
+        "deposit_bonus_pct": 15
+      },
+      "ant_scout_post": {
+        "cost": {
+          "minerals": 35
+        }
       }
     }
   }

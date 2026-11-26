@@ -1,0 +1,14 @@
+{
+  "id": "mut_ant_worker_to_catapult_beetle",
+  "from_unit": "ant_worker",
+  "building": "ant_siege_workshop",
+  "to_unit": "ant_catapult_beetle",
+  "tier": 2,
+  "cost": {
+    "food": 90,
+    "minerals": 140
+  },
+  "time": 28,
+  "description": "Worker Ant to Catapult Beetle: a worker is fused with a Spitter's glands into a siege beetle.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Siege Workshop. Design input: a Worker Ant and a Spitter (fusion; the engine takes the worker until fusion inputs land)."
+}

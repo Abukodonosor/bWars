@@ -47,6 +47,14 @@
           "dmg": 26
         }
       }
+    },
+    "buildings": {
+      "ant_watch_tower": {
+        "attack": {
+          "damage_type": "acid",
+          "dmg": 12
+        }
+      }
     }
   }
 }
