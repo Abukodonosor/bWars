@@ -1,7 +1,7 @@
 ## Centre of the bottom HUD: a live 3D portrait of the primary selection, then
 ## an info column with either its details (WC3: name, level, HP and mana
 ## with numbers, attributes, damage/armor/speed, status, progress, and for
-## heroes the 2x3 item inventory and buff icons) or, for a group, a grid of
+## heroes buff icons; no item inventory) or, for a group, a grid of
 ## unit tiles (click = select only that, shift+click = drop).
 extends HBoxContainer
 
@@ -71,7 +71,7 @@ var _chips: HFlowContainer
 var _chip_labels := {}
 var _mana_bar: ProgressBar
 var _mana_text: Label
-## Hero inventory (2 rows x 3) and buff icons, under the stats.
+## Buff icons under the stats (no item inventory: loot is not carried).
 var _extras: HBoxContainer
 ## Evolutions (mutations) the selected units can take: one button each
 ## with cost and time, locked ones greyed with the reason.
