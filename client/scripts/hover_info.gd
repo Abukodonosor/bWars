@@ -113,6 +113,7 @@ static func detail_lines(world: World, e: Entity, player: int, creep_level := 0)
 	if max_mana > 0:
 		line += "   Mana %d / %d" % [world.abilities.mana(e), max_mana]
 	out.append(line)
+	out.append_array(preload("ui/building_notes.gd").hover_lines(world, e, kind == Kind.FRIENDLY))
 	if is_unit:
 		# Same numbers as the centre panel (stat_lines.gd).
 		var lines: PackedStringArray = preload("ui/stat_lines.gd").lines(preload("ui/stat_lines.gd").unit_stats(world, e))

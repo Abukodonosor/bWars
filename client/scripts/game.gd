@@ -37,6 +37,7 @@ const OrderPaths = preload("res://scripts/order_paths.gd")
 const RouteEdit = preload("res://scripts/route_edit.gd")
 const GameActions = preload("res://scripts/game_actions.gd")
 const EntityPicker = preload("res://scripts/entity_picker.gd")
+const BuildingNotes = preload("res://scripts/ui/building_notes.gd")
 const EntityViews = preload("res://scripts/entity_views.gd")
 const Placement = preload("res://scripts/placement.gd")
 const PlacementGhost = preload("res://scripts/placement_ghost.gd")
@@ -693,7 +694,7 @@ func _step_sim() -> void:
 						world.data.buildings[site.type_id].name, ev["active"], ev["required"]])
 			"construction_finished":
 				if ev["player"] == LOCAL_PLAYER:
-					hud.show_message("%s complete" % world.data.buildings[ev["building"]].name)
+					hud.show_message(BuildingNotes.completion_text(world, ev["building"]), 5.0)
 			"trained":
 				if ev["player"] == LOCAL_PLAYER:
 					hud.show_message("%s ready" % world.data.units[ev["unit"]].name, 2.0)
@@ -1157,6 +1158,9 @@ func _on_mode_changed(_mode: int, _arg: String) -> void:
 	hud.command_card.active_action = input_mode.button_action()
 	hud.command_card.refresh()
 	hud.health_bars.mode_label = input_mode.label()
+	# Placing: a second line under the ghost's caption says what it is for.
+	if not placing.is_empty():
+		hud.health_bars.mode_label += "\n" + BuildingNotes.placement_note(world, placing)
 	views.highlight_ids = _mutation_targets() if input_mode.mode == InputMode.Mode.MUTATE_PICK else ([] as Array[int])
 	views.highlight_color = HoverInfo.FRIEND_COLOR
 
