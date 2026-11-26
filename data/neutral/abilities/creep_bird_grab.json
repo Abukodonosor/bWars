@@ -1,7 +1,8 @@
 {
   "id": "creep_bird_grab",
   "name": "Snatch",
-  "description": "Bird autocast: grabs a unit, carries it 8 away and drops it: 90 damage, 2 s stun.",
+  "description": "The bird snatches a bug, carries it off and drops it far away.",
+  "tooltip": "Deals {damage} damage, stuns for {stun} seconds and throws the target {knockback} away.",
   "kind": "target",
   "target": "unit",
   "range": 2.0,
@@ -18,7 +19,9 @@
     {
       "type": "stun",
       "duration": 2,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Stunned.",
+      "tooltip": "Cannot act for {duration} seconds."
     },
     {
       "type": "knockback",

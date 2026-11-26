@@ -1,7 +1,8 @@
 {
   "id": "creep_vine_grasp",
   "name": "Vine Grasp",
-  "description": "Creep passive: hits root the target in place for 1 s.",
+  "description": "Living vines wrap around whatever they hit.",
+  "tooltip": "Each hit roots the target for {root} seconds.",
   "kind": "passive",
   "trigger": "on_attack",
   "cooldown": 0,
@@ -11,7 +12,9 @@
     {
       "type": "root",
       "duration": 1.0,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Rooted.",
+      "tooltip": "Cannot move for {duration} seconds."
     }
   ]
 }

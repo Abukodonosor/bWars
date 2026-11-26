@@ -1,7 +1,8 @@
 {
   "id": "creep_toad_leap",
   "name": "Leap",
-  "description": "Toad autocast: jumps onto a unit up to 8 away.",
+  "description": "The toad jumps onto its prey.",
+  "tooltip": "Leaps onto a unit up to {range} away and deals {damage} damage.",
   "kind": "target",
   "target": "unit",
   "range": 8.0,

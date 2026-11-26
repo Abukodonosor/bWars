@@ -7,5 +7,7 @@
     "food": 80,
     "minerals": 140
   },
-  "time": 28
+  "time": 32,
+  "description": "Spiderling to Widow: the spiderling's fangs fill with neurotoxin.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Venom Den. The Spiderling stops gathering for good."
 }

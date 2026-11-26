@@ -1,7 +1,7 @@
 {
   "id": "matriarch_hunting_call",
   "name": "Hunting Call",
-  "description": "Level 6 choice: allies near the Matriarch attack 10% faster.",
+  "description": "A drumming signal through the web that sends every hunter into a frenzy.",
   "kind": "aura",
   "radius": 9.0,
   "cooldown": 0,
@@ -12,7 +12,10 @@
       "type": "stat_mod",
       "stat": "attack_speed",
       "mul": 1.1,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Hunting Call: attacks {mul|pct} faster near the Matriarch.",
+      "tooltip": "Lost when the unit leaves her aura."
     }
-  ]
+  ],
+  "tooltip": "Choice: pick this or Web Skin, for good. Aura: allies within {radius} attack {effects[stat_mod:attack_speed].mul|pct} faster. Pick it for a bigger army."
 }

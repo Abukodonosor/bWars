@@ -1,0 +1,11 @@
+{
+  "id": "evo_soldier_to_major",
+  "from_unit": "ant_soldier",
+  "building": "evo_caste_chamber",
+  "to_unit": "evo_major",
+  "cost": {
+    "food": 50,
+    "minerals": 50
+  },
+  "time": 4
+}

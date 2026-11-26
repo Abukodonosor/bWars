@@ -1,0 +1,34 @@
+{
+  "id": "stag_mandible_throw",
+  "name": "Mandible Throw",
+  "description": "Hooks the target on his great mandibles and flings it.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 1.5,
+  "cast_time": 0.3,
+  "cooldown": 12,
+  "mana": 80,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 70,
+      "amount_per_level": 40
+    },
+    {
+      "type": "knockback",
+      "distance": 3.0
+    },
+    {
+      "type": "stun",
+      "duration": 0.8,
+      "duration_per_level": 0.2,
+      "description": "Stunned: cannot move, attack or cast for {duration}s.",
+      "tooltip": "Spread out so one stun cannot catch everyone."
+    }
+  ],
+  "tooltip": "Deals {damage} damage, throws the target {knockback} and stuns it for {stun}s."
+}

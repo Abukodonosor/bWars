@@ -1,0 +1,22 @@
+{
+  "id": "stag_command_aura",
+  "name": "Royal Command",
+  "description": "Lesser beetles fight harder under a king's eye.",
+  "kind": "aura",
+  "radius": 7.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.08,
+      "mul_per_level": 0.04,
+      "affects": "ally",
+      "description": "Empowered: deals {mul|pct} more damage.",
+      "tooltip": "Lasts while near the hero; pull the fight away from it or kill it first."
+    }
+  ],
+  "tooltip": "Aura: allies within {radius} deal {effects[stat_mod:damage].mul|pct} more damage."
+}

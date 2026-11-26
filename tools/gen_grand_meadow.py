@@ -190,7 +190,7 @@ def load_unit_radii() -> dict:
             continue
         d = json.loads(f.read_text(encoding="utf-8"))
         for u in d if isinstance(d, list) else [d]:
-            out[u["id"]] = float(u.get("radius", 0.5))
+            out[u["id"]] = float(u.get("collision", {}).get("radius", u.get("radius", 0.5)))
     return out
 
 
@@ -201,7 +201,8 @@ def load_building_radii() -> dict:
             continue
         d = json.loads(f.read_text(encoding="utf-8"))
         for b in d if isinstance(d, list) else [d]:
-            out[b["id"]] = float(b.get("radius", 2.0))
+            fp = b.get("collision", {}).get("footprint")
+            out[b["id"]] = max(fp) / 2.0 if fp else float(b.get("radius", 2.0))
     return out
 
 

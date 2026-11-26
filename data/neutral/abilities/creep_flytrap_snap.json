@@ -1,7 +1,8 @@
 {
   "id": "creep_flytrap_snap",
   "name": "Snap",
-  "description": "Plant passive: the jaws snap shut, stunning the victim for 0.6 s.",
+  "description": "The jaws of the trap snap shut.",
+  "tooltip": "Each hit stuns the target for {stun} seconds.",
   "kind": "passive",
   "trigger": "on_attack",
   "cooldown": 0,
@@ -11,7 +12,9 @@
     {
       "type": "stun",
       "duration": 0.6,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Stunned.",
+      "tooltip": "Cannot act for {duration} seconds."
     }
   ]
 }

@@ -1,0 +1,18 @@
+{
+  "id": "loot_cache_small",
+  "description": "A buried cache on the map (world.drop_loot with cache:small).",
+  "for": [
+    "cache:small"
+  ],
+  "drops": [
+    {
+      "pickup": "loot_crystal_shard",
+      "chance": 100,
+      "count": 2
+    },
+    {
+      "pickup": "loot_nectar_drop",
+      "chance": 50
+    }
+  ]
+}

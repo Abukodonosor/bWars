@@ -3,6 +3,7 @@
   "name": "Giant Earthworm",
   "faction": "neutral",
   "description": "Rises from the soil, swallows units whole and leaves its tunnels behind.",
+  "tooltip": "Boss: soil dweller. {hp} HP, {damage} damage per hit. Boss. Swallows a unit every few seconds (huge damage and stun). Counter: spread out, focus fire with ranged; burrowed units are not swallowed.",
   "tier": 3,
   "level": 9,
   "xp": 285,
@@ -10,7 +11,6 @@
   "armor": 2,
   "armor_type": "medium",
   "speed": 1.2,
-  "radius": 1.8,
   "sight": 9.0,
   "attack": {
     "kind": "melee",
@@ -45,23 +45,19 @@
       "food": 31,
       "minerals": 18
     },
-    "drops": [
-      {
-        "item": "loot_meat_haunch",
-        "chance": 100
-      },
-      {
-        "item": "loot_xp_core",
-        "chance": 40
-      }
-    ],
     "threat_class": "soil",
     "threat_level": 5,
     "counter": "Spread out, focus fire with ranged; burrowed units are not swallowed.",
-    "tooltip": "Boss. Swallows a unit every few seconds (huge damage and stun).",
     "boss": true
   },
   "abilities": [
     "creep_worm_swallow"
-  ]
+  ],
+  "collision": {
+    "radius": 1.8,
+    "mass": 8,
+    "layer": "ground",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  }
 }

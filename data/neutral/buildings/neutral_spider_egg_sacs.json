@@ -1,13 +1,13 @@
 {
   "id": "neutral_spider_egg_sacs",
   "name": "Spider Egg Sacs",
-  "description": "A cluster of silk egg sacs; spiderlings hatch in bursts.",
   "faction": "neutral",
+  "description": "A cluster of silk egg sacs; spiderlings hatch in bursts.",
+  "tooltip": "Raid nest. {hp} HP, {armor_type} armor. Raid nest: sends night raids at your bases until destroyed. Counter: destroy it to stop its raids (big bounty); towers and an army at home meanwhile.",
   "role": "utility",
   "hp": 450,
   "armor": 0,
   "armor_type": "fortified",
-  "radius": 1.6,
   "tags": [
     "spawner",
     "raid_nest",
@@ -17,18 +17,11 @@
   "mutates": [],
   "requires": [],
   "destructible": {
-    "blocks_pathing": true,
     "xp": 60,
     "bounty": {
       "food": 30,
       "minerals": 10
     },
-    "drops": [
-      {
-        "item": "item_silk_bundle",
-        "chance": 40
-      }
-    ],
     "spawner": {
       "unit": "creep_spiderling",
       "count": 3,
@@ -36,7 +29,14 @@
       "max_alive": 9
     },
     "threat_class": "bug",
-    "tooltip": "Raid nest: sends night raids at your bases until destroyed.",
-    "counter": "Destroy it to stop its raids (big bounty); towers and an army at home meanwhile."
+    "counter": "Destroy it to stop its raids (big bounty); towers and an army at home meanwhile.",
+    "loot": "cache:small"
+  },
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
   }
 }

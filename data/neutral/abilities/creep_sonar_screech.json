@@ -1,7 +1,8 @@
 {
   "id": "creep_sonar_screech",
   "name": "Sonar Screech",
-  "description": "Bat passive: each bite stuns for 0.5 s.",
+  "description": "A screech that rattles bug nerves.",
+  "tooltip": "Each bite stuns the target for {stun} seconds.",
   "kind": "passive",
   "trigger": "on_attack",
   "cooldown": 0,
@@ -11,7 +12,9 @@
     {
       "type": "stun",
       "duration": 0.5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Stunned.",
+      "tooltip": "Cannot act for {duration} seconds."
     }
   ]
 }

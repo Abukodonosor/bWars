@@ -3,6 +3,7 @@
   "name": "Mole",
   "faction": "neutral",
   "description": "Tunnels under the meadow and surfaces among the bugs.",
+  "tooltip": "Boss: predator. {hp} HP, {damage} damage per hit. Boss-class digger with huge claws. Counter: spread out; ranged focus.",
   "tier": 3,
   "level": 8,
   "xp": 235,
@@ -10,7 +11,6 @@
   "armor": 4,
   "armor_type": "armored",
   "speed": 2.4,
-  "radius": 1.6,
   "sight": 9.0,
   "attack": {
     "kind": "melee",
@@ -47,20 +47,16 @@
       "food": 28,
       "minerals": 16
     },
-    "drops": [
-      {
-        "item": "loot_meat_haunch",
-        "chance": 60
-      },
-      {
-        "item": "loot_xp_orb",
-        "chance": 30
-      }
-    ],
     "threat_class": "predator",
     "threat_level": 5,
     "counter": "Spread out; ranged focus.",
-    "tooltip": "Boss-class digger with huge claws.",
     "boss": true
+  },
+  "collision": {
+    "radius": 1.6,
+    "mass": 8,
+    "layer": "ground",
+    "can_be_pushed": false,
+    "blocks_pathing": false
   }
 }

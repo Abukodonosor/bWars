@@ -3,6 +3,7 @@
   "name": "Whip Scorpion",
   "faction": "neutral",
   "description": "Scorpion-like vinegaroon: crushing pedipalps, acid spray.",
+  "tooltip": "Neutral bug. {hp} HP, {damage} damage per hit. Counter: any army; heroes farm them.",
   "tier": 3,
   "level": 8,
   "xp": 235,
@@ -10,7 +11,6 @@
   "armor": 5,
   "armor_type": "armored",
   "speed": 2.6,
-  "radius": 0.95,
   "sight": 7.0,
   "attack": {
     "kind": "melee",
@@ -44,22 +44,17 @@
       "food": 28,
       "minerals": 16
     },
-    "drops": [
-      {
-        "item": "item_scorpion_tail",
-        "chance": 25
-      },
-      {
-        "item": "item_chitin_plate",
-        "chance": 15
-      }
-    ],
     "threat_class": "bug",
     "threat_level": 5,
-    "counter": "Any army; heroes farm them.",
-    "tooltip": "Scorpion-like vinegaroon: crushing pedipalps, acid spray."
+    "counter": "Any army; heroes farm them."
   },
   "abilities": [
     "creep_scorpion_venom"
-  ]
+  ],
+  "collision": {
+    "radius": 0.95,
+    "mass": 4,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
 }

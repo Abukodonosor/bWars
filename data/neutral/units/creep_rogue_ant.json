@@ -3,6 +3,7 @@
   "name": "Rogue Ant",
   "faction": "neutral",
   "description": "Ants without a queen, defending a wild mound.",
+  "tooltip": "Neutral bug. {hp} HP, {damage} damage per hit. Counter: any army; heroes farm them.",
   "tier": 1,
   "level": 2,
   "xp": 30,
@@ -10,7 +11,6 @@
   "armor": 1,
   "armor_type": "medium",
   "speed": 2.8,
-  "radius": 0.45,
   "sight": 7.0,
   "attack": {
     "kind": "melee",
@@ -44,15 +44,14 @@
       "food": 5,
       "minerals": 1
     },
-    "drops": [
-      {
-        "item": "item_formic_vial",
-        "chance": 6
-      }
-    ],
     "threat_class": "bug",
     "threat_level": 2,
-    "counter": "Any army; heroes farm them.",
-    "tooltip": "Ants without a queen, defending a wild mound."
+    "counter": "Any army; heroes farm them."
+  },
+  "collision": {
+    "radius": 0.45,
+    "mass": 1,
+    "layer": "ground",
+    "blocks_pathing": false
   }
 }

@@ -6,6 +6,8 @@ extends RefCounted
 
 const StateHash = preload("state_hash.gd")
 const AbilityState = preload("ability_state.gd")
+const EvoRecord = preload("evo_record.gd")
+const EvoExperience = preload("evo_experience.gd")
 
 enum Kind { UNIT, BUILDING, RESOURCE }
 enum Order { IDLE, MOVE, GATHER, MUTATE, ATTACK_MOVE, BUILD, ENTER_TUNNEL, ATTACK, HOLD, CAST, PATROL }
@@ -19,10 +21,27 @@ var type_id: String
 var owner: int = -1
 var position := Vector2i.ZERO
 var hp: int = 0
-## Fixed-point units per tick.
+## Its UnitDef / BuildingDef (null for resources): hot paths read it
+## instead of looking the type up by id. Not state: the data is.
+var def = null
+## Max speed, fixed-point units per tick.
 var speed: int = 0
-## Fixed-point interaction radius (how close others must get to "touch" it).
+## Fixed-point units per tick^2 and angle units per tick (from data).
+var accel: int = 1
+var turn_rate: int = 1
+## Fixed-point contact radius. Buildings are rectangles (half_extents);
+## their radius is the larger half side, for spacing and visuals.
 var radius: int = 0
+## Buildings: half width/height of the solid footprint (zero = a circle).
+var half_extents := Vector2i.ZERO
+## Collision from data: mass x100, layer (CollisionDef.LAYER_*, before
+## burrowing), pushable by others, blocks pathing while standing still.
+var mass: int = 100
+var layer: int = 0
+var pushable := true
+var blocks_pathing := false
+## True while this unit's footprint is stamped into the nav grid.
+var nav_blocked := false
 ## False once removed; the World drops dead entities at the end of a tick.
 var alive := true
 ## True while a worker is inside a building mutating or a unit travels a
@@ -32,6 +51,54 @@ var hidden := false
 var air := false
 ## Underground (burrow tag units): cannot move, attack, or be attacked.
 var burrowed := false
+## Neutral creep asleep (day/night sleeps_at): does not acquire targets
+## until hit, or a camp-mate is hit.
+var sleeping := false
+
+# Movement (see World "Movement"). Read-only for the client.
+## Current velocity, fixed-point units per tick (zero when standing).
+var velocity := Vector2i.ZERO
+## Facing in 1/Fixed.ANGLE_FULL turns: 0 = +x, ANGLE_FULL/4 = +y (client +z).
+var facing: int = 0
+## Ground path toward path_goal: waypoints, the one being steered to, and
+## the nav version it was checked against (-1 = no path yet).
+var path: Array[Vector2i] = []
+var path_index: int = 0
+var path_goal := Vector2i.ZERO
+var path_version: int = -1
+## False when the goal is unreachable and the path ends as near as it gets.
+var path_complete := true
+## Ticks without getting closer to the goal, and the closest distance so far.
+var stall_ticks: int = 0
+var best_dist: int = 0
+## Group move: speed cap (0 = none), command that formed the group, its size,
+## and the group this unit arrived with (arrived units stop later groupmates
+## that bump into them, as in SC2).
+var speed_cap: int = 0
+var move_group: int = -1
+var group_size: int = 1
+var arrived_group: int = -1
+## Soft-avoidance push gathered by the collision pass of tick sep_tick, and
+## steered with on the next tick.
+var sep_push := Vector2i.ZERO
+var sep_tick: int = -1
+## Position after the unit's last collision check, and the tick of that
+## check: a unit still standing there is asleep and costs nothing.
+var last_pos := Vector2i(-2147483648, -2147483648)  # int32 min: never a real position
+var awake_tick: int = -1
+## Per-tick caches of World._collides / _layer_of (not hashed: derived from
+## hashed state at the start of each tick and refreshed in the collision pass).
+var solid := false
+var cur_layer: int = 0
+## Tick on which the unit last steered (not hashed: only meaningful within
+## the tick it was set).
+var moved_tick: int = -1
+## Fog of war bookkeeping (vision.gd): this source's stamp record, the
+## position it was last checked at, and which players saw it at the last
+## event pass (bit per player). Derived state; vision.gd hashes the stamps.
+var vision_rec := PackedInt32Array()
+var vision_pos := Vector2i(-1, -1)
+var vision_seen := 0
 
 # Combat
 ## Enemy currently being fought (explicit ATTACK target or auto-acquired).
@@ -59,7 +126,12 @@ class QueuedOrder:
 	var target_pos := Vector2i.ZERO
 	var target_id: int = -1
 	var mutation_id: String = ""
+	var mutation_aspect: String = ""
 	var build_type: String = ""
+	## Group move fields (see Entity.speed_cap / move_group / group_size).
+	var speed_cap: int = 0
+	var group: int = -1
+	var group_size: int = 1
 	var ability_id: String = ""
 
 	func hash_into(h) -> void:
@@ -67,7 +139,11 @@ class QueuedOrder:
 		h.add_vec(target_pos)
 		h.add_int(target_id)
 		h.add_str(mutation_id)
+		h.add_str(mutation_aspect)
 		h.add_str(build_type)
+		h.add_int(speed_cap)
+		h.add_int(group)
+		h.add_int(group_size)
 		h.add_str(ability_id)
 
 
@@ -84,6 +160,10 @@ var timer: int = 0
 var gather_phase: GatherPhase = GatherPhase.TO_NODE
 var carry_resource: String = ""
 var carry_amount: int = 0
+## Harvest slot around the resource node (-1 none, -2 waiting for one).
+var gather_slot: int = -1
+## Drop-off picked for the current return trip (-1 = pick the nearest).
+var dropoff_id: int = -1
 
 ## Orders to run after the current one, oldest first.
 var queue: Array[QueuedOrder] = []
@@ -119,10 +199,27 @@ var income_acc: Dictionary = {}
 var mutation_id: String = ""
 ## True once the worker is inside the building and the cost is paid.
 var mutating := false
+## The unit type this mutation produces (resolved when the order is taken:
+## infusions keep the type, ascensions pick the super form variant).
+var mutation_to: String = ""
+## Aspect picked at a fork building ("" = the building's first aspect).
+var mutation_aspect: String = ""
+## True while standing at a full building's door (in its mutation_waiting).
+var mutation_waiting_door := false
+## What the evolution so far gave this unit (null = never evolved).
+var evolution: EvoRecord = null
+## Combat experience toward the next evolution (player units; null until spawned as one).
+var evo_xp: EvoExperience = null
+## What the mutation in progress cost (refunded exactly on cancel).
+var mutation_paid: Dictionary = {}
+## On mutation buildings: unit ids waiting for a free slot, first come first served.
+var mutation_waiting: Array[int] = []
 
 # Resource node
 var resource_kind: String = ""
 var resource_amount: int = 0
+## Amount the node started with (for "1450 / 2000" and depletion visuals).
+var resource_max: int = 0
 
 # Abilities and micro (sim/abilities.gd, sim/micro_orders.gd)
 ## CAST order: the ability being cast (target_id / target_pos hold its target).
@@ -155,14 +252,53 @@ func hash_into(h: StateHash) -> void:
 	h.add_int(carry_amount)
 	h.add_str(mutation_id)
 	h.add_int(1 if mutating else 0)
+	h.add_str(mutation_to)
+	h.add_str(mutation_aspect)
+	h.add_int(1 if mutation_waiting_door else 0)
+	h.add_int(mutation_waiting.size())
+	for w in mutation_waiting:
+		h.add_int(w)
+	if evolution != null:
+		evolution.hash_into(h)
+	if evo_xp != null:
+		evo_xp.hash_into(h)
+	var paid := mutation_paid.keys()
+	paid.sort()
+	for k: String in paid:
+		h.add_str(k)
+		h.add_int(mutation_paid[k])
 	h.add_str(resource_kind)
 	h.add_int(resource_amount)
+	h.add_int(resource_max)
 	h.add_int(attack_target)
 	h.add_int(attack_cooldown)
+	h.add_vec(velocity)
+	h.add_int(facing)
+	h.add_int(path.size())
+	for p in path:
+		h.add_vec(p)
+	h.add_int(path_index)
+	h.add_vec(path_goal)
+	h.add_int(path_version)
+	h.add_int(1 if path_complete else 0)
+	h.add_int(stall_ticks)
+	h.add_int(best_dist)
+	h.add_int(speed_cap)
+	h.add_int(move_group)
+	h.add_int(group_size)
+	h.add_int(arrived_group)
+	h.add_int(gather_slot)
+	h.add_int(dropoff_id)
+	h.add_vec(sep_push)
+	h.add_int(sep_tick)
+	h.add_vec(last_pos)
+	h.add_int(awake_tick)
+	h.add_int(1 if nav_blocked else 0)
 	h.add_int(windup_timer)
 	h.add_int(windup_target)
 	h.add_int(1 if air else 0)
 	h.add_int(1 if burrowed else 0)
+	h.add_int(1 if sleeping else 0)
 	h.add_int(tunnel_id)
 	h.add_int(linked_to)
 	h.add_int(1 if in_tunnel else 0)

@@ -9,6 +9,7 @@ signal status(text: String)
 signal tool_finished(tool: String)
 
 const MapData = preload("res://sim/map_data.gd")
+const CollisionDef = preload("res://sim/collision_def.gd")
 const MapDocument = preload("map_document.gd")
 const TerrainRenderer = preload("terrain_renderer.gd")
 const Visuals = preload("object_visuals.gd")
@@ -237,12 +238,12 @@ func _rebuild_objects() -> void:
 		_add_visual(r["id"], r, Visuals.make_resource(str(r["resource"]), int(r["amount"])), 1.2)
 	for b in m.buildings:
 		var info := _building_info(str(b["building"]))
-		var radius := float(info.get("radius", 2.0))
+		var radius := CollisionDef.footprint_radius(info)
 		var v := Visuals.make_building(radius, ETheme.player_color(int(b.get("owner", -1))), info.get("tags", []))
 		_add_visual(b["id"], b, v, radius)
 	for u in m.units:
 		var info := _unit_info(str(u["unit"]))
-		var radius := float(info.get("radius", 0.5))
+		var radius := CollisionDef.unit_radius(info)
 		var v := Visuals.make_unit(radius * 1.6, ETheme.player_color(int(u.get("owner", -1))),
 			info.get("movement", "ground") == "air", (info.get("tags", []) as Array).has("worker"))
 		_add_visual(u["id"], u, v, radius * 1.6)
@@ -531,11 +532,11 @@ func _rebuild_ghost() -> void:
 	match str(place_spec.get("list", "")):
 		"units":
 			var info := _unit_info(str(f.get("unit", "")))
-			_ghost = Visuals.make_unit(float(info.get("radius", 0.5)) * 1.6, ETheme.player_color(int(f.get("owner", -1))),
+			_ghost = Visuals.make_unit(CollisionDef.unit_radius(info) * 1.6, ETheme.player_color(int(f.get("owner", -1))),
 				info.get("movement", "ground") == "air")
 		"buildings":
 			var info := _building_info(str(f.get("building", "")))
-			_ghost = Visuals.make_building(float(info.get("radius", 2.0)), ETheme.player_color(int(f.get("owner", -1))), info.get("tags", []))
+			_ghost = Visuals.make_building(CollisionDef.footprint_radius(info), ETheme.player_color(int(f.get("owner", -1))), info.get("tags", []))
 		"resources":
 			_ghost = Visuals.make_resource(str(f.get("resource", "food")), int(f.get("amount", 1500)))
 		"doodads":
@@ -660,8 +661,8 @@ func _radius_px(sid: int, world: Vector3) -> float:
 	var o := doc.object(sid)
 	var r := 0.8
 	match doc.kind_of(sid):
-		"buildings": r = float(_building_info(str(o.get("building", ""))).get("radius", 2.0))
-		"units": r = float(_unit_info(str(o.get("unit", ""))).get("radius", 0.5)) * 1.6
+		"buildings": r = CollisionDef.footprint_radius(_building_info(str(o.get("building", ""))))
+		"units": r = CollisionDef.unit_radius(_unit_info(str(o.get("unit", "")))) * 1.6
 		"start_locations": r = 1.5
 		"resources": r = 1.2
 	var cam := rig.camera

@@ -1,0 +1,29 @@
+{
+  "id": "bladedancer_leg_whirl",
+  "name": "Leg Whirl",
+  "description": "Spins on the spot, every long leg a whip.",
+  "kind": "target",
+  "target": "self",
+  "radius": 2.5,
+  "cast_time": 0.1,
+  "cooldown": 12,
+  "mana": 80,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 60,
+      "amount_per_level": 35
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.7,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Slowed: {mul|pct} slower for {duration}s.",
+      "tooltip": "Stay out of reach or wait until it wears off."
+    }
+  ],
+  "tooltip": "Enemies within {radius} take {damage} damage and are slowed by {slow} for {duration}s."
+}

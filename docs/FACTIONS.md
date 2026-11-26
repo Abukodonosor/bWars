@@ -33,13 +33,33 @@ Identity: webs, traps, poison, burrows. Strong with micro and map control.
 Identity: the weird faction. Regeneration, drain, mutation chains, flexible units, strong
 late game. Mostly odd workers.
 - Workers: Aphid Herders / Larvae / Fungus-symbiote workers (strange organisms, not ants).
-- Heroes: Centipede Warlord (poison, fast, wall crawl), Lacewing Seraph (air healer: Chrysoperla,
-  golden eyes, glass wings), Leech Mother (drain, water maps).
+- Heroes: Centipede Warlord (poison, fast, wall crawl), House Centipede Blade-dancer (Scutigera: fastest
+  hero), Symbiote Mother (healer). Planned later: Lacewing Seraph (air healer: Chrysoperla, golden eyes,
+  glass wings), Leech Mother (drain, water maps).
 - Signature: lifesteal and drain, mutation chains (a unit can mutate twice), air support.
+
+## Healers (two kinds per faction)
+Every faction's worker can patch warriors, heroes and buildings with an energy heal at 40-60% of its
+single-target healer (ants: Healing Spit; spiderlings: Silk Patch; the pattern for new factions such as
+the centipedes' symbiote sap is in docs/HEALING.md). On top, every faction has a single-target healer
+(strong focused heal) and an area healer (heals less per target, more in total), each with its own identity, behind a building and tier, fragile and mana or
+energy limited. Numbers: docs/BALANCE_NOTES.md (Healing).
+
+| faction | single target | area | status |
+|---|---|---|---|
+| Colony | Nurse Ant: Nurse Spit, burst of brood fluid + heal over time (Fungus Garden, T1). Workers also have Healing Spit on energy, and repair buildings | Jelly Carrier: Jelly Pulse, royal jelly burst + heal over time around it (Caste Chamber, T2; Yellow Ants, who have no Caste Chamber, use their Tunnel Network) | in data and sim |
+| Silk Court | Silk Healer: Silk Wrap, heal + heal over time + 1 armor while wrapped (Cocoon Larder, T1) | Cocoon Tender: Regen Cocoon, a ground zone that heals everyone inside for 8 s (Evolution Spire, T2) | in data and sim |
+| Beetle Dominion | Alchemist Beetle: Healing Brew, a thrown flask, big heal with a short slow on the drinker (beetles stay put) | Resin Weeper: Resin Mist, area heal over time that also grants armor while inside | design only (no faction pack yet) |
+| Hollow Swarm | Symbiote Medic: Life Transfer, drains a little from an enemy and heals an ally for more (needs an enemy in range) | Lacewing Seraph (air): Golden Pulse, a flying healer's periodic heal pulse around it | design only (no faction pack yet) |
+
+All of them use the same building blocks: target_unit heal (`heal`, `hot`), target_ground area heal over
+time (`heal_zone`), self-centred pulse (no-target with radius), aura heal passive (`stat_mod hp_regen`
+aura), and toggle autocast. Events for effects: `heal_spit` and `heal_pulse`.
 
 ## Neutral and mercenary camps
 Wasps, bees, hornets, dragonflies, ladybugs, earwigs, moths: creep camps and hire-for-gold
-units usable by any faction. Bees fly. Neutral hero tavern can hire one.
+units usable by any faction. Bees fly. The neutral tavern (`neutral_tavern`) hires one mercenary hero per
+player per game: Stag Beetle King, Firefly Sage or Hornet Raider (docs/HEROES.md).
 
 ## Roles per faction (to keep them distinct)
 - Colony: best economy and tunnels, weakest single unit.

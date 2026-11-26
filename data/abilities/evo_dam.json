@@ -1,0 +1,23 @@
+{
+  "id": "evo_dam",
+  "name": "Dam",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.8,
+      "duration": 2,
+      "affects": "enemy",
+      "stacks": false,
+      "description": "Dammed: {mul|pct} slower for {duration}s.",
+      "tooltip": "Another Earth hit refreshes it. Pull the Water bug away from Earth fighters."
+    }
+  ],
+  "description": "Earth dams Water: an Earth fighter's hits pile mud on a Water bug's legs.",
+  "tooltip": "Element hook, passive. Earth hits on a Water target slow it by {slow} for {duration}s; a new hit refreshes it. Send Earth fighters at Water-aspect enemies.",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1
+}

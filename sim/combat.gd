@@ -73,6 +73,9 @@ func can_damage(owner: int, ad: GameData.UnitDef, target: Entity) -> bool:
 		return false
 	if target.hidden or target.burrowed:
 		return false
+	# Ground effects (pools, webs, traps) are summoned units nobody can hit.
+	if target.kind == Entity.Kind.UNIT and world.data.is_invulnerable_unit(target.type_id):
+		return false
 	return ad.can_target_air() if target.air else ad.can_target_ground()
 
 
@@ -80,16 +83,22 @@ func can_damage(owner: int, ad: GameData.UnitDef, target: Entity) -> bool:
 ## tags and armor points. Multipliers are combined before one division so the
 ## result does not depend on tag order. `attacker`, when still alive, adds hero
 ## level and damage buffs (abilities.gd).
-func damage_for(ad: GameData.UnitDef, target: Entity, attacker: Entity = null) -> int:
-	var base: int = ad.attack_damage if attacker == null else world.abilities.attack_damage(attacker, ad.attack_damage)
-	var num: int = base * world.data.damage_percent(ad.damage_type, armor_type_of(target))
+func damage_for(ad: GameData.UnitDef, target: Entity, attacker: Entity = null, base_override := -1) -> int:
+	var raw_base: int = ad.attack_damage if base_override < 0 else base_override
+	var base: int = raw_base if attacker == null else world.abilities.attack_damage(attacker, raw_base)
+	var armor_type := armor_type_of(target)
+	var num: int = base * world.data.damage_percent(ad.damage_type, armor_type)
 	var den := 100
 	var tags := _tags_of(target)
+	# bonus_vs keys match target tags or the target's armor type ("structure").
 	for tag: String in ad.bonus_vs:
-		if tags.has(tag):
+		if tags.has(tag) or tag == armor_type:
 			num *= int(ad.bonus_vs[tag])
 			den *= 100
 	var raw := num / den
+	# Elements and evolved resistances (sim/evolution.gd): only when a side evolved.
+	if (attacker != null and attacker.evolution != null) or target.evolution != null:
+		raw = raw * world.evolution.damage_percent(attacker, target, ad.damage_type) / 100
 	if raw <= 0:
 		return 0
 	return world.damage_against(raw, world._armor(target))
@@ -107,9 +116,21 @@ func _tags_of(e: Entity) -> Array[String]:
 	return (world.data.units[e.type_id] as GameData.UnitDef).tags
 
 
-## Edge-to-edge distance (negative when overlapping).
+## Edge-to-edge distance (negative when overlapping). Buildings are their
+## rectangular footprint, the same shape movement and collision use, so a
+## unit that walked up to a wall is in reach of it.
 static func gap(a: Entity, b: Entity) -> int:
+	if b.half_extents != Vector2i.ZERO:
+		return _rect_gap(b, a.position) - a.radius
+	if a.half_extents != Vector2i.ZERO:
+		return _rect_gap(a, b.position) - b.radius
 	return Fixed.dist(a.position, b.position) - a.radius - b.radius
+
+
+static func _rect_gap(r: Entity, p: Vector2i) -> int:
+	var dx := maxi(absi(p.x - r.position.x) - r.half_extents.x, 0)
+	var dy := maxi(absi(p.y - r.position.y) - r.half_extents.y, 0)
+	return Fixed.isqrt(dx * dx + dy * dy)
 
 
 ## Inside the attack's dead zone. Only attacks with a min_range have one:
@@ -121,19 +142,23 @@ static func _too_close(ud: GameData.UnitDef, g: int) -> bool:
 
 # --- Acquisition ---
 
+var _candidates: Array = []
+
 ## Auto-acquire for idle and attack-moving units. Keeps the current target
 ## while it stays valid, in sight and firable, unless a better-ranked enemy
 ## (see _rank) appears. Returns false when there is nothing to fight.
 func engage(u: Entity) -> bool:
-	if u.hidden or u.burrowed:
+	# One WeakRef lookup instead of one per `world.` (hot path).
+	var w = world
+	if u.hidden or u.burrowed or u.sleeping:
 		return false
-	var ud: GameData.UnitDef = world.data.attack_def(u.type_id)
+	var ud: GameData.UnitDef = w.data.attack_def(u.type_id)
 	if ud == null or ud.attack_damage <= 0:
 		return false
-	var t: Entity = world.get_entity(u.attack_target)
+	var t: Entity = w.get_entity(u.attack_target)
 	if t != null and not _acquirable(u, ud, t):
 		t = null
-	var recheck: bool = t != null and _rank(u, t) > 0 and (world.tick + u.id) % RETARGET_TICKS == 0
+	var recheck: bool = t != null and _rank(u, t) > 0 and (w.tick + u.id) % RETARGET_TICKS == 0
 	if t == null or recheck:
 		var best := acquire(u, ud)
 		if best != null and (t == null or _rank(u, best) < _rank(u, t)):
@@ -150,12 +175,18 @@ func acquire(u: Entity, ud: GameData.UnitDef) -> Entity:
 	var best: Entity = null
 	var best_rank := 0
 	var best_d := 0
-	for e: Entity in world.entities():
+	# Only enemies in sight can qualify, so scan the spatial index instead of
+	# every entity; ties go to the lowest id, as the old id-order scan did.
+	_candidates.clear()
+	# Scan as far as the unit sees now: night sight can exceed base sight
+	# (spiders), and _acquirable checks the same radius.
+	world.target_candidates(u, world.vision_range(u), _candidates)
+	for e: Entity in _candidates:
 		if not _acquirable(u, ud, e):
 			continue
 		var r := _rank(u, e)
 		var d := Fixed.dist(u.position, e.position) - e.radius
-		if best == null or r < best_rank or (r == best_rank and d < best_d):
+		if best == null or r < best_rank or (r == best_rank and (d < best_d or d == best_d and e.id < best.id)):
 			best = e
 			best_rank = r
 			best_d = d
@@ -170,7 +201,12 @@ func _acquirable(u: Entity, ud: GameData.UnitDef, e: Entity) -> bool:
 		return false
 	if not world.can_attack(u, e):
 		return false
-	if Fixed.dist(u.position, e.position) - e.radius > ud.acquire_range:
+	# Sight shrinks or grows with the time of day (day_night.gd). Cheaper than
+	# the fog lookup, so it runs first.
+	if Fixed.dist(u.position, e.position) - e.radius > world.vision_range(u):
+		return false
+	# Fog of war: only what the owner (or a vision-sharing ally) sees.
+	if not world.vision.can_see(u.owner, e):
 		return false
 	# Sleeping creeps, obstacles and caches are only fought on an explicit order (WC3).
 	if e.owner < 0 and (world.neutral.is_asleep(e) or world.neutral.only_on_order(e)):
@@ -192,19 +228,22 @@ func _rank(u: Entity, e: Entity) -> int:
 ## Close in until in range, then start an attack when off cooldown.
 ## Buildings never move: out of range they just wait.
 func fight(u: Entity, t: Entity) -> void:
-	var ud: GameData.UnitDef = world.data.attack_def(u.type_id)
+	# One WeakRef lookup instead of one per `world.` (hot path).
+	var w = world
+	var ud: GameData.UnitDef = w.data.attack_def(u.type_id)
 	var g := gap(u, t)
 	if g > ud.attack_range:
 		if u.is_unit():
-			world._step_unit(u, t.position, t.id)
+			# Stops exactly at range (world steering), no overshoot into the target.
+			w._chase(u, t, ud.attack_range)
 		return
 	if _too_close(ud, g) or u.attack_cooldown > 0:
 		return
 	# Attack-speed buffs and auras (abilities.gd) shorten the cooldown.
-	u.attack_cooldown = world.abilities.attack_cooldown(u, ud.attack_cooldown_ticks)
+	u.attack_cooldown = w.abilities.attack_cooldown(u, ud.attack_cooldown_ticks)
 	u.windup_target = t.id
 	u.windup_timer = ud.attack_windup_ticks
-	world._event("attack_windup", {"attacker": u.id, "target": t.id,
+	w._event("attack_windup", {"attacker": u.id, "target": t.id,
 		"kind": "ranged" if ud.is_ranged() else "melee", "windup_ticks": ud.attack_windup_ticks,
 		"damage_type": ud.damage_type})
 	if u.windup_timer == 0:
@@ -248,20 +287,22 @@ func cancel_windup(u: Entity) -> void:
 
 ## The windup finished: strike or launch.
 func _release(u: Entity) -> void:
-	var ud: GameData.UnitDef = world.data.attack_def(u.type_id)
-	var t: Entity = world.get_entity(u.windup_target)
+	# One WeakRef lookup instead of one per `world.` (hot path).
+	var w = world
+	var ud: GameData.UnitDef = w.data.attack_def(u.type_id)
+	var t: Entity = w.get_entity(u.windup_target)
 	u.windup_target = -1
-	if t == null or not world.can_attack(u, t):
+	if t == null or not w.can_attack(u, t):
 		u.attack_cooldown = 0
-		world._event("attack_cancelled", {"attacker": u.id, "target": t.id if t != null else -1})
+		w._event("attack_cancelled", {"attacker": u.id, "target": t.id if t != null else -1})
 		return
 	if ud.is_ranged():
 		_launch(u, ud, t)
 		return
 	var hit := gap(u, t) <= ud.attack_range + MELEE_LEEWAY
-	world._event("attack_hit", {"attacker": u.id, "target": t.id, "hit": hit, "pos": t.position})
+	w._event("attack_hit", {"attacker": u.id, "target": t.id, "hit": hit, "pos": t.position})
 	# Deprecated alias kept for client code written before windups existed.
-	world._event("attacked", {"attacker": u.id, "target": t.id, "damage": damage_for(ud, t, u) if hit else 0, "ranged": false})
+	w._event("attacked", {"attacker": u.id, "target": t.id, "damage": damage_for(ud, t, u) if hit else 0, "ranged": false})
 	if not hit:
 		return
 	_damage(u.id, ud, t, false)
@@ -283,11 +324,72 @@ func _launch(u: Entity, ud: GameData.UnitDef, t: Entity) -> void:
 	p.homing = ud.projectile_homing
 	p.target_air = t.air
 	p.ticks_left = PROJECTILE_MAX_TICKS
+	_prepare_flight(p, ud)
 	_projectiles.append(p)
-	world._event("projectile_spawned", {"projectile": p.id, "attacker": u.id, "target": t.id,
-		"pos": p.position, "aim": p.aim, "speed": p.speed, "homing": p.homing,
-		"target_air": p.target_air, "damage_type": ud.damage_type, "attacker_type": u.type_id})
+	_spawned_event(p, ud)
 	world._event("attacked", {"attacker": u.id, "target": t.id, "damage": 0, "ranged": true})
+
+
+## Flight data the client needs to draw the shot (launch point, flight time,
+## arc). A ballistic shell flies at its speed, so the flight time follows the
+## distance; it never chases.
+func _prepare_flight(p: Projectile, ud: GameData.UnitDef) -> void:
+	p.trajectory = ud.trajectory
+	p.arc_height = ud.arc_height
+	p.launch_pos = p.position
+	p.flight_ticks = maxi(1, ceili(float(Fixed.dist(p.position, p.aim)) / maxi(1, p.speed)))
+	p.elapsed = 0
+
+
+func _spawned_event(p: Projectile, ud: GameData.UnitDef) -> void:
+	world._event("projectile_spawned", {"projectile": p.id, "attacker": p.attacker_id, "target": p.target_id,
+		"pos": p.position, "aim": p.aim, "speed": p.speed, "homing": p.homing,
+		"target_air": p.target_air, "damage_type": ud.damage_type, "attacker_type": p.attacker_type,
+		"trajectory": p.trajectory, "arc_height": p.arc_height, "flight_ticks": p.flight_ticks})
+
+
+## A barrage (volley ability): `count` ballistic shells from `caster` onto
+## points spread around `aim` (deterministic ring offsets), each dealing
+## `amount` (before the damage table and armor) in `splash` radius, with the
+## caster's damage type and splash falloff. Returns the shell count.
+func launch_barrage(caster: Entity, aim: Vector2i, count: int, amount: int, spread: int, splash: int, speed: int) -> int:
+	var ud: GameData.UnitDef = world.data.attack_def(caster.type_id)
+	if ud == null:
+		return 0
+	for k in count:
+		var p := Projectile.new()
+		p.id = _next_projectile_id
+		_next_projectile_id += 1
+		p.owner = caster.owner
+		p.attacker_id = caster.id
+		p.attacker_type = caster.type_id
+		p.target_id = -1
+		p.position = caster.position
+		p.aim = aim + _spread_offset(k, count, spread)
+		p.speed = speed
+		p.homing = false
+		p.ticks_left = PROJECTILE_MAX_TICKS
+		p.damage_override = amount
+		p.splash_override = splash
+		_prepare_flight(p, ud)
+		p.trajectory = "ballistic"
+		p.arc_height = maxi(ud.arc_height, Fixed.from_float(3.0))
+		_projectiles.append(p)
+		_spawned_event(p, ud)
+	return count
+
+
+## Point k of n spread inside a circle of `spread` (centre first, then rings
+## of 6), fixed-point integer math only.
+static func _spread_offset(k: int, n: int, spread: int) -> Vector2i:
+	if k == 0 or n <= 1:
+		return Vector2i.ZERO
+	const DIRS: Array[Vector2i] = [Vector2i(1000, 0), Vector2i(500, 866), Vector2i(-500, 866),
+		Vector2i(-1000, 0), Vector2i(-500, -866), Vector2i(500, -866)]
+	var ring := 1 + (k - 1) / 6
+	var rings := 1 + (n - 2) / 6
+	var r := spread * ring / rings
+	return DIRS[(k - 1 + ring) % 6] * r / 1000
 
 
 ## An ATTACK order ends with its target; auto-acquired targets are dropped so
@@ -331,18 +433,23 @@ func _update_projectile(p: Projectile) -> bool:
 	p.velocity = next - p.position
 	p.position = next
 	p.ticks_left -= 1
+	p.elapsed += 1
 	if p.position != p.aim:
 		if p.ticks_left > 0:
 			return false
 		world._event("projectile_impact", {"projectile": p.id, "attacker": p.attacker_id,
 			"target": p.target_id, "pos": p.position, "hit": false, "expired": true})
 		return true
-	var hit := valid and Fixed.dist(p.position, t.position) <= t.radius
+	# A ballistic shell lands on the ground: it cannot hit a flyer.
+	var hit := valid and Fixed.dist(p.position, t.position) <= t.radius \
+		and not (p.trajectory == "ballistic" and t.air)
 	world._event("projectile_impact", {"projectile": p.id, "attacker": p.attacker_id,
-		"target": p.target_id, "pos": p.position, "hit": hit, "expired": false})
+		"target": p.target_id, "pos": p.position, "hit": hit, "expired": false,
+		"trajectory": p.trajectory})
 	if hit:
-		_damage(p.attacker_id, ad, t, false)
-	_splash(p.attacker_id, p.owner, ad, p.position, t if hit else null)
+		_damage(p.attacker_id, ad, t, false, p.damage_override)
+	_splash(p.attacker_id, p.owner, ad, p.position, t if hit else null, p.damage_override, p.splash_override,
+		p.trajectory == "ballistic")
 	var shooter: Entity = world.get_entity(p.attacker_id)
 	if hit and shooter != null:
 		_after_kill_check(shooter, t)
@@ -353,25 +460,49 @@ func _update_projectile(p: Projectile) -> bool:
 
 ## Full damage to every other valid enemy whose body overlaps the splash
 ## circle around `center`. `primary` (already damaged) is skipped.
-func _splash(attacker_id: int, owner: int, ad: GameData.UnitDef, center: Vector2i, primary: Entity) -> void:
-	if ad.splash_radius <= 0:
+## Splash falls off with distance when the attack sets splash_falloff: full
+## damage while the body is within half the radius, then linearly down to
+## splash_edge_pct at the edge. Ground shells (`ground_only`) skip flyers.
+func _splash(attacker_id: int, owner: int, ad: GameData.UnitDef, center: Vector2i, primary: Entity,
+		base_override := -1, radius_override := -1, ground_only := false) -> void:
+	var radius := ad.splash_radius if radius_override < 0 else radius_override
+	if radius <= 0:
 		return
 	# Snapshot first: deaths during the loop must not change who was in range.
 	var victims: Array[Entity] = []
+	var pcts: Array[int] = []
 	for e: Entity in world.entities():
-		if e != primary and can_damage(owner, ad, e) \
-				and Fixed.dist(center, e.position) <= ad.splash_radius + e.radius:
-			victims.append(e)
-	for e in victims:
-		_damage(attacker_id, ad, e, true)
+		if e == primary or not can_damage(owner, ad, e) or (ground_only and e.air):
+			continue
+		var d := Fixed.dist(center, e.position) - e.radius
+		if d > radius:
+			continue
+		victims.append(e)
+		pcts.append(falloff_pct(ad.splash_edge_pct, d, radius))
+	for i in victims.size():
+		_damage(attacker_id, ad, victims[i], true, base_override, pcts[i])
 
 
-func _damage(attacker_id: int, ad: GameData.UnitDef, t: Entity, splash: bool) -> void:
+## Percent of splash damage at edge distance `d` (fixed-point) in `radius`.
+static func falloff_pct(edge_pct: int, d: int, radius: int) -> int:
+	var core := radius / 2
+	if edge_pct >= 100 or d <= core:
+		return 100
+	return 100 - (100 - edge_pct) * (d - core) / maxi(1, radius - core)
+
+
+func _damage(attacker_id: int, ad: GameData.UnitDef, t: Entity, splash: bool, base_override := -1,
+		pct := 100) -> void:
 	if not t.alive:
 		return
-	var dmg := damage_for(ad, t, world.get_entity(attacker_id))
+	var dmg := damage_for(ad, t, world.get_entity(attacker_id), base_override)
+	if pct < 100:
+		dmg = maxi(1, dmg * pct / 100)
+	world._wake_on_hit(t)
 	t.hp -= dmg
 	world._event("damaged", {"id": t.id, "attacker": attacker_id, "amount": dmg,
 		"damage_type": ad.damage_type, "splash": splash, "hp": maxi(t.hp, 0)})
 	if t.hp <= 0:
 		world._kill(t, attacker_id)
+	elif not splash and t.evolution != null:
+		world.evolution.on_hit(world.get_entity(attacker_id), t)

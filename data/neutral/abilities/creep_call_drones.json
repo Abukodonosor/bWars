@@ -1,7 +1,8 @@
 {
   "id": "creep_call_drones",
   "name": "Call Drones",
-  "description": "Boss autocast while fighting: three Wasp Drones join her for 30 s.",
+  "description": "The queen calls her drones to her side while she fights.",
+  "tooltip": "Summons {count} Wasp Drones for {life} seconds.",
   "kind": "target",
   "target": "self",
   "radius": 8.0,

@@ -3,6 +3,7 @@
   "name": "Giant Mantis",
   "faction": "neutral",
   "description": "Camp boss. Each strike pins its prey in place.",
+  "tooltip": "Boss: predator. {hp} HP, {damage} damage per hit. Counter: group up and focus.",
   "tier": 3,
   "level": 9,
   "xp": 285,
@@ -10,7 +11,6 @@
   "armor": 5,
   "armor_type": "armored",
   "speed": 2.8,
-  "radius": 1.5,
   "sight": 8.0,
   "attack": {
     "kind": "melee",
@@ -45,23 +45,19 @@
       "food": 31,
       "minerals": 18
     },
-    "drops": [
-      {
-        "item": "item_mantis_claw",
-        "chance": 40
-      },
-      {
-        "item": "item_amber_relic",
-        "chance": 20
-      }
-    ],
     "threat_class": "predator",
     "threat_level": 5,
     "counter": "Group up and focus.",
-    "tooltip": "Camp boss. Each strike pins its prey in place.",
     "boss": true
   },
   "abilities": [
     "creep_mantis_grip"
-  ]
+  ],
+  "collision": {
+    "radius": 1.5,
+    "mass": 8,
+    "layer": "ground",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  }
 }

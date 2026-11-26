@@ -3,6 +3,7 @@
   "name": "Bristle Worm",
   "faction": "neutral",
   "description": "Segmented worm covered in poison bristles.",
+  "tooltip": "Soil dweller. {hp} HP, {damage} damage per hit. Bristles poison what bites it and what it bites. Counter: ranged units: do not trade melee hits.",
   "tier": 1,
   "level": 3,
   "xp": 60,
@@ -10,7 +11,6 @@
   "armor": 2,
   "armor_type": "medium",
   "speed": 2.0,
-  "radius": 0.45,
   "sight": 7.0,
   "attack": {
     "kind": "melee",
@@ -44,18 +44,17 @@
       "food": 13,
       "minerals": 3
     },
-    "drops": [
-      {
-        "item": "loot_poison_vial",
-        "chance": 10
-      }
-    ],
     "threat_class": "soil",
     "threat_level": 2,
-    "counter": "Ranged units: do not trade melee hits.",
-    "tooltip": "Bristles poison what bites it and what it bites."
+    "counter": "Ranged units: do not trade melee hits."
   },
   "abilities": [
     "creep_spines"
-  ]
+  ],
+  "collision": {
+    "radius": 0.45,
+    "mass": 1,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
 }

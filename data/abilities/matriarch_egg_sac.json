@@ -1,13 +1,13 @@
 {
   "id": "matriarch_egg_sac",
   "name": "Egg Sac",
-  "description": "Hides an egg sac at a spot; it hatches spiderlings a few seconds later.",
+  "description": "A silk egg sac hidden on the ground, full of hungry hatchlings.",
   "kind": "target",
   "target": "point",
   "range": 4.0,
   "cooldown": 20,
   "mana": 90,
-  "max_level": 3,
+  "max_level": 4,
   "effects": [
     {
       "type": "spawn_eggs",
@@ -18,5 +18,6 @@
       "count_per_level": 1
     }
   ],
-  "cast_time": 0.4
+  "cast_time": 0.4,
+  "tooltip": "Places a sac up to {range} away: {count} Hatchlings hatch after {hatch}s and live {life}s. Cooldown {cooldown}s, {mana} mana. Free bodies to block, scout and distract."
 }

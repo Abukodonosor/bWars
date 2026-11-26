@@ -448,7 +448,7 @@ func _refresh_palette() -> void:
 				if not d.has("destructible"):
 					continue
 				var dd: Dictionary = d["destructible"]
-				var g := "spawner" if dd.has("spawner") else ("obstacle" if dd.get("blocks_pathing", true) else "cache")
+				var g := "spawner" if dd.has("spawner") else ("obstacle" if d.get("collision", {}).get("blocks_pathing", true) else "cache")
 				if (d.get("tags", []) as Array).has("raid_nest"):
 					g = "raid_nest"
 				groups[g].append(d)

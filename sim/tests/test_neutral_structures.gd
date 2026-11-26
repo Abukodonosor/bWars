@@ -160,16 +160,16 @@ func test_destroying_an_obstacle_opens_the_path() -> void:
 	check_eq(runner.position, H.at(20, 10), "walks through the shortcut")
 
 
-func test_cache_pays_bounty_and_drops_its_item() -> void:
+func test_cache_pays_bounty_and_rolls_its_loot() -> void:
 	var w := _world()
 	var pot := w.spawn_building("neutral_crystal_cache", -1, H.at(20, 20))
 	var hero := w.spawn_unit("hero_queen_ant", 0, H.at(22, 20))
 	var minerals: int = w.players[0]["minerals"]
 	pot.hp = 1
 	w.issue(Command.attack(0, 0, _ids([hero]), pot.id))
-	var ev := H.step_until(w, "item_dropped", 200)
-	check_eq(ev.get("item"), "item_glow_crystal", "crystal item drops")
-	check_eq(w.players[0]["minerals"], minerals + 300, "mineral bounty")
+	var ev := H.step_until(w, "pickup_dropped", 200)
+	check_eq(ev.get("source"), "neutral_crystal_cache", "its loot table rolls (cache:large)")
+	check(w.players[0]["minerals"] >= minerals + 300, "mineral bounty")
 
 
 func test_caches_do_not_block_movement() -> void:
@@ -193,7 +193,7 @@ func test_spawner_structure_gives_xp_and_bounty() -> void:
 	check_eq(w.heroes.record_of(hero).xp, 100, "structure XP to the hero")
 
 
-func test_boss_drops_its_trophy_with_xp_and_bounty() -> void:
+func test_boss_drops_loot_with_xp_and_bounty() -> void:
 	var w := _world()
 	var g := _camp(w, ["creep_flytrap_behemoth"], [], {"difficulty": "boss"})
 	var boss: Entity = g["units"][0]
@@ -201,14 +201,13 @@ func test_boss_drops_its_trophy_with_xp_and_bounty() -> void:
 	var food: int = w.players[0]["food"]
 	boss.hp = 1
 	w.issue(Command.attack(0, 0, _ids([hero]), boss.id))
-	var items: Array[String] = []
+	var drops := 0
 	for t in 200:
 		w.step()
-		for ev in H.events_of(w, "item_dropped"):
-			items.append(ev["item"])
+		drops += H.events_of(w, "pickup_dropped").size()
 		if not H.events_of(w, "camp_cleared").is_empty():
 			break
-	check(items.has("item_behemoth_heart"), "guaranteed boss trophy: %s" % [items])
+	check(drops > 0, "the boss and its camp drop loot (creep_huge and camp:boss tables)")
 	check_eq(w.players[0]["food"], food + 34, "boss bounty")
 	check_eq(w.heroes.record_of(hero).xp, 340 * 120 / 100, "boss XP")
 

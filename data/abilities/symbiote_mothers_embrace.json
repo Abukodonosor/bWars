@@ -1,0 +1,42 @@
+{
+  "id": "symbiote_mothers_embrace",
+  "name": "Mother's Embrace",
+  "description": "Mycelium erupts around her and knits every nearby ally back together.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "self",
+  "radius": 8.0,
+  "cast_time": 0.4,
+  "cooldown": 120,
+  "cooldown_per_level": -15,
+  "mana": 200,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 200,
+      "amount_per_level": 100,
+      "affects": "ally"
+    },
+    {
+      "type": "hot",
+      "hps": 15,
+      "hps_per_level": 5,
+      "duration": 8,
+      "affects": "ally",
+      "description": "Mending: heals {hps} HP per second for {duration}s.",
+      "tooltip": "Finish it quickly before it recovers."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 3,
+      "add_per_level": 1,
+      "duration": 8,
+      "affects": "ally",
+      "description": "Hardened: +{add|abs} armor for {duration}s.",
+      "tooltip": "Switch targets or wait it out."
+    }
+  ],
+  "tooltip": "Allies within {radius} heal {heal}, then {effects[hot].hps} HP per second, and gain +{effects[stat_mod:armor].add} armor for {duration}s."
+}

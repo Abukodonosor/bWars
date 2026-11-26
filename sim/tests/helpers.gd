@@ -8,6 +8,8 @@ const Fixed = preload("res://sim/fixed.gd")
 
 const FIXTURES := "res://sim/tests/fixtures"
 const INVALID_FIXTURES := "res://sim/tests/fixtures_invalid"
+## Evolution fixtures (traits, aspects, super form), layered on top of FIXTURES.
+const EVOLUTION_FIXTURES := "res://sim/tests/fixtures_evolution"
 ## Hero / ability fixtures, layered on top of FIXTURES.
 const HERO_FIXTURES := "res://sim/tests/fixtures_heroes"
 
@@ -22,6 +24,29 @@ static func hero_data() -> GameData:
 	var data := DataLoader.load_dirs([ProjectSettings.globalize_path(FIXTURES), ProjectSettings.globalize_path(HERO_FIXTURES)])
 	assert(data.is_valid(), "hero fixtures invalid: %s" % [data.errors])
 	return data
+
+
+static func evolution_data() -> GameData:
+	var data := DataLoader.load_dirs([ProjectSettings.globalize_path(FIXTURES), ProjectSettings.globalize_path(EVOLUTION_FIXTURES)])
+	assert(data.is_valid(), "evolution fixtures invalid: %s" % [data.errors])
+	return data
+
+
+## The make_world layout on evolution data, plus a Venom Nest, a Caste
+## Chamber (1 slot) and a Spire for player 0, and plenty of resources.
+static func evolution_world(seed_value: int = 1) -> World:
+	var w := World.new(evolution_data(), seed_value, 2)
+	for p in 2:
+		var ox := 0.0 if p == 0 else 60.0
+		w.spawn_building("ant_hive", p, at(ox, 0))
+		w.spawn_building("chitin_forge", p, at(ox + 8, 0))
+		for i in 4:
+			w.spawn_unit("ant_worker", p, at(ox - 3 + i * 2, 4))
+	w.spawn_building("evo_venom_nest", 0, at(-8, 0))
+	w.spawn_building("evo_caste_chamber", 0, at(0, -10))
+	w.spawn_building("evo_spire", 0, at(8, -10))
+	rich(w, 0)
+	return w
 
 
 ## Open ground, no bases: player 0 and 1 with plenty of resources.

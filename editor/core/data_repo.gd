@@ -187,25 +187,34 @@ func unique_id(base: String) -> String:
 	return "%s_%d" % [base, n]
 
 
+## Player text a new record starts with; docs/TEXT_STYLE.md says how to write the real one.
+const TEXT_TODO := "To be written: see docs/TEXT_STYLE.md."
+
+
 ## Minimal valid-looking record for "Add": every required field present.
 func template(data_type: String, id: String, faction: String) -> Dictionary:
 	match data_type:
 		"unit":
 			return {"id": id, "name": id.capitalize(), "faction": faction, "tier": 1, "hp": 100, "armor": 0,
 				"speed": 2.7, "attack": {"dmg": 8, "range": 0.9, "cooldown": 1.5}, "tags": ["ground"],
-				"cost": {"food": 50, "minerals": 0}, "build_time": 20}
+				"cost": {"food": 50, "minerals": 0}, "build_time": 20, "collision": {"radius": 0.5, "mass": 1},
+				"description": TEXT_TODO, "tooltip": TEXT_TODO}
 		"building":
 			return {"id": id, "name": id.capitalize(), "faction": faction, "tier": 1, "hp": 600, "armor": 3,
-				"cost": {"food": 0, "minerals": 150}, "build_time": 40, "produces": [], "mutates": [], "requires": []}
+				"cost": {"food": 0, "minerals": 150}, "build_time": 40, "produces": [], "mutates": [], "requires": [],
+				"collision": {"footprint": [3, 3]}, "description": TEXT_TODO, "tooltip": TEXT_TODO}
 		"mutation":
-			return {"id": id, "from_unit": "", "building": "", "to_unit": "", "cost": {"food": 25, "minerals": 25}, "time": 15}
+			return {"id": id, "from_unit": "", "building": "", "to_unit": "", "cost": {"food": 25, "minerals": 25}, "time": 15,
+				"description": TEXT_TODO, "tooltip": TEXT_TODO}
 		"hero":
 			return {"id": id, "name": id.capitalize(), "faction": faction, "max_level": 10,
 				"base_stats": {"hp": 500, "mana": 200, "armor": 2, "speed": 2.8, "attack": {"dmg": 20, "range": 1.0, "cooldown": 1.7}},
-				"per_level": {"hp": 60, "mana": 20, "dmg": 3}, "abilities": [], "aura": ""}
+				"per_level": {"hp": 60, "mana": 20, "dmg": 3}, "abilities": [], "aura": "",
+				"collision": {"radius": 1.0, "mass": 10}, "description": TEXT_TODO, "tooltip": TEXT_TODO}
 		"ability":
 			return {"id": id, "name": id.capitalize(), "kind": "target", "target": "unit",
-				"effects": [{"type": "damage", "amount": 50}], "cooldown": 10, "mana": 50}
+				"effects": [{"type": "damage", "amount": 50}], "cooldown": 10, "mana": 50,
+				"description": TEXT_TODO, "tooltip": TEXT_TODO}
 	return {"id": id}
 
 

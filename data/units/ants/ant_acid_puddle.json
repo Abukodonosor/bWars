@@ -1,0 +1,33 @@
+{
+  "id": "ant_acid_puddle",
+  "name": "Acid Puddle",
+  "faction": "ants",
+  "tier": 1,
+  "hp": 1,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 0,
+  "tags": [
+    "ground_effect",
+    "invulnerable",
+    "summoned"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 0,
+  "abilities": [
+    "ant_acid_puddle_aura"
+  ],
+  "collision": {
+    "radius": 0.3,
+    "mass": 0.1,
+    "layer": "burrowed",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  },
+  "description": "Acid Puddle: a hissing puddle of formic acid on the ground.",
+  "tooltip": "Ground effect: enemies inside take damage every second. It cannot be attacked and soaks away on its own."
+}

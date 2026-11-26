@@ -3,6 +3,7 @@
   "name": "Rain Storm",
   "faction": "neutral",
   "description": "Heavy drops pound the ground; everything wades.",
+  "tooltip": "Hazard event. {hp} HP. Counter: anti-air disperses it; wait it out burrowed.",
   "tier": 2,
   "level": 6,
   "xp": 60,
@@ -10,7 +11,6 @@
   "armor": 0,
   "armor_type": "light",
   "speed": 0.0,
-  "radius": 2.0,
   "sight": 9.0,
   "tags": [
     "air",
@@ -33,19 +33,19 @@
       "food": 22,
       "minerals": 12
     },
-    "drops": [
-      {
-        "item": "loot_xp_mote",
-        "chance": 50
-      }
-    ],
     "threat_class": "hazard",
     "threat_level": 3,
     "counter": "Anti-air disperses it; wait it out burrowed.",
-    "tooltip": "Event: units within 9 move 40% and attack 10% slower for 30 s.",
     "life": 30
   },
   "abilities": [
     "hazard_downpour"
-  ]
+  ],
+  "collision": {
+    "radius": 2.0,
+    "mass": 8,
+    "layer": "air",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  }
 }

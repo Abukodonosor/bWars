@@ -1,13 +1,13 @@
 {
   "id": "neutral_crystal_cache",
   "name": "Glowing Crystal Cache",
-  "description": "Crystals that glow in the dark. Minerals and a crystal item.",
   "faction": "neutral",
+  "description": "Crystals that glow in the dark. Minerals and a crystal item.",
+  "tooltip": "Cache. {hp} HP, {armor_type} armor. Crystals that glow in the dark. Minerals and a crystal item. Counter: break it for the bounty.",
   "role": "utility",
   "hp": 900,
   "armor": 5,
   "armor_type": "fortified",
-  "radius": 1.4,
   "tags": [
     "destructible"
   ],
@@ -15,18 +15,18 @@
   "mutates": [],
   "requires": [],
   "destructible": {
-    "blocks_pathing": false,
     "bounty": {
       "minerals": 300
     },
-    "drops": [
-      {
-        "item": "item_glow_crystal",
-        "chance": 100
-      }
-    ],
     "threat_class": "bug",
-    "tooltip": "Crystals that glow in the dark. Minerals and a crystal item.",
-    "counter": "Break it for the bounty."
+    "counter": "Break it for the bounty.",
+    "loot": "cache:large"
+  },
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": false
   }
 }

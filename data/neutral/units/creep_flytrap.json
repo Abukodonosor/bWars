@@ -3,6 +3,7 @@
   "name": "Flytrap",
   "faction": "neutral",
   "description": "Rooted snapper. Its jaws clamp shut on whatever wanders in; it closes for the night.",
+  "tooltip": "Carnivorous plant. {hp} HP, {damage} damage per hit. Counter: stay out of reach or kill from range; rooted.",
   "tier": 1,
   "level": 3,
   "xp": 60,
@@ -10,7 +11,6 @@
   "armor": 2,
   "armor_type": "medium",
   "speed": 0.0,
-  "radius": 0.65,
   "sight": 7.0,
   "attack": {
     "kind": "melee",
@@ -46,18 +46,18 @@
       "food": 13,
       "minerals": 6
     },
-    "drops": [
-      {
-        "item": "item_nectar_bulb",
-        "chance": 12
-      }
-    ],
     "threat_class": "plant",
     "threat_level": 2,
-    "counter": "Stay out of reach or kill from range; rooted.",
-    "tooltip": "Rooted snapper. Its jaws clamp shut on whatever wanders in; it closes for the night."
+    "counter": "Stay out of reach or kill from range; rooted."
   },
   "abilities": [
     "creep_flytrap_snap"
-  ]
+  ],
+  "collision": {
+    "radius": 0.65,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  }
 }

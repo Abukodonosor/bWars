@@ -1,7 +1,8 @@
 {
   "id": "creep_thick_carapace",
   "name": "Thick Carapace",
-  "description": "Creep passive: layered shell plates, +3 armor and +2 HP per second.",
+  "description": "Layered shell plates and slow healing.",
+  "tooltip": "Gains armor and regenerates HP over time.",
   "kind": "aura",
   "radius": 0.0,
   "cooldown": 0,
@@ -12,13 +13,17 @@
       "type": "stat_mod",
       "stat": "armor",
       "add": 3,
-      "affects": "self"
+      "affects": "self",
+      "description": "Hard shell.",
+      "tooltip": "Gains {add} armor."
     },
     {
       "type": "stat_mod",
       "stat": "hp_regen",
       "add": 2,
-      "affects": "self"
+      "affects": "self",
+      "description": "Regenerating.",
+      "tooltip": "Regenerates {add} HP per second."
     }
   ]
 }

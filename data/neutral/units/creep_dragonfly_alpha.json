@@ -3,6 +3,7 @@
   "name": "Dragonfly Alpha",
   "faction": "neutral",
   "description": "Pond-edge apex hunter. Skims low over the ground and shreds from range.",
+  "tooltip": "Boss: predator. {hp} HP, {damage} damage per hit. Counter: group up and focus.",
   "tier": 3,
   "level": 10,
   "xp": 340,
@@ -10,7 +11,6 @@
   "armor": 4,
   "armor_type": "armored",
   "speed": 4.5,
-  "radius": 1.5,
   "sight": 8.0,
   "attack": {
     "kind": "ranged",
@@ -45,23 +45,19 @@
       "food": 34,
       "minerals": 20
     },
-    "drops": [
-      {
-        "item": "item_glass_wing",
-        "chance": 40
-      },
-      {
-        "item": "item_amber_relic",
-        "chance": 25
-      }
-    ],
     "threat_class": "predator",
     "threat_level": 5,
     "counter": "Group up and focus.",
-    "tooltip": "Pond-edge apex hunter. Skims low over the ground and shreds from range.",
     "boss": true
   },
   "abilities": [
     "creep_swarm_frenzy"
-  ]
+  ],
+  "collision": {
+    "radius": 1.5,
+    "mass": 8,
+    "layer": "ground",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  }
 }

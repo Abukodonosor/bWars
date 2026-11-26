@@ -1,13 +1,13 @@
 {
   "id": "neutral_boulder",
   "name": "Boulder",
-  "description": "A pebble the size of a hive. Very hard to break.",
   "faction": "neutral",
+  "description": "A pebble the size of a hive. Very hard to break.",
+  "tooltip": "Obstacle. {hp} HP, {armor_type} armor. A pebble the size of a hive. Very hard to break. Counter: attack it on purpose (never auto-attacked); acid and chitin beat fortified armor.",
   "role": "utility",
   "hp": 1400,
   "armor": 8,
   "armor_type": "fortified",
-  "radius": 2.0,
   "tags": [
     "destructible"
   ],
@@ -15,15 +15,15 @@
   "mutates": [],
   "requires": [],
   "destructible": {
-    "blocks_pathing": true,
-    "drops": [
-      {
-        "item": "item_glow_crystal",
-        "chance": 10
-      }
-    ],
     "threat_class": "hazard",
-    "tooltip": "A pebble the size of a hive. Very hard to break.",
-    "counter": "Attack it on purpose (never auto-attacked); acid and chitin beat fortified armor."
+    "counter": "Attack it on purpose (never auto-attacked); acid and chitin beat fortified armor.",
+    "loot": "cache:small"
+  },
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
   }
 }

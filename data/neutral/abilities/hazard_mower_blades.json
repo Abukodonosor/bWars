@@ -1,7 +1,8 @@
 {
   "id": "hazard_mower_blades",
   "name": "Spinning Blades",
-  "description": "Hazard aura: 120 damage per second to everything within 2.5 of the mower.",
+  "description": "Spinning blades cut a lane through the meadow.",
+  "tooltip": "Deals {dps} damage per second to everything within {radius}.",
   "kind": "aura",
   "radius": 2.5,
   "cooldown": 0,
@@ -11,7 +12,9 @@
     {
       "type": "dot",
       "dps": 120,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Burning.",
+      "tooltip": "Takes {dps} damage per second while nearby."
     }
   ]
 }

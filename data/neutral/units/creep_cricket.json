@@ -3,6 +3,7 @@
   "name": "Cricket",
   "faction": "neutral",
   "description": "Leaps in, chirps all night, sleeps through the day.",
+  "tooltip": "Neutral bug. {hp} HP, {damage} damage per hit. Counter: any army; heroes farm them.",
   "tier": 1,
   "level": 3,
   "xp": 60,
@@ -10,7 +11,6 @@
   "armor": 1,
   "armor_type": "medium",
   "speed": 3.4,
-  "radius": 0.65,
   "sight": 7.0,
   "attack": {
     "kind": "melee",
@@ -44,15 +44,14 @@
       "food": 13,
       "minerals": 6
     },
-    "drops": [
-      {
-        "item": "item_chirp_whistle",
-        "chance": 8
-      }
-    ],
     "threat_class": "bug",
     "threat_level": 2,
-    "counter": "Any army; heroes farm them.",
-    "tooltip": "Leaps in, chirps all night, sleeps through the day."
+    "counter": "Any army; heroes farm them."
+  },
+  "collision": {
+    "radius": 0.65,
+    "mass": 2,
+    "layer": "ground",
+    "blocks_pathing": false
   }
 }

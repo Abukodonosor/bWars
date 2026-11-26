@@ -1,7 +1,8 @@
 {
   "id": "creep_behemoth_lure",
   "name": "Devouring Lure",
-  "description": "Boss autocast: drags every enemy within 7 up to 4 toward its jaws.",
+  "description": "Sweet scent drags whole squads toward the behemoth's jaws.",
+  "tooltip": "Pulls every enemy within {radius} toward it and deals {damage} damage.",
   "kind": "target",
   "target": "self",
   "radius": 7.0,

@@ -3,6 +3,7 @@
   "name": "Giant Foot",
   "faction": "neutral",
   "description": "A shadow, then a human foot.",
+  "tooltip": "Hazard event. {hp} HP. Counter: move out of the shadow; burrow.",
   "tier": 3,
   "level": 10,
   "xp": 0,
@@ -10,7 +11,6 @@
   "armor": 30,
   "armor_type": "armored",
   "speed": 0.0,
-  "radius": 2.0,
   "sight": 0.5,
   "tags": [
     "ground",
@@ -29,12 +29,17 @@
   "creep": {
     "size": "huge",
     "bounty": {},
-    "drops": [],
     "threat_class": "hazard",
     "threat_level": 5,
     "counter": "Move out of the shadow; burrow.",
-    "tooltip": "Lands where the shadow is: 400 damage and a stun within 5.",
     "death_ability": "hazard_stomp_impact",
     "life": 1.0
+  },
+  "collision": {
+    "radius": 2.0,
+    "mass": 8,
+    "layer": "ground",
+    "can_be_pushed": false,
+    "blocks_pathing": false
   }
 }

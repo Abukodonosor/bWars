@@ -1,0 +1,24 @@
+{
+  "id": "spider_needle_barrage",
+  "name": "Needle Barrage",
+  "kind": "target",
+  "target": "point",
+  "range": 9.0,
+  "radius": 2.5,
+  "autocast": true,
+  "hotkey": "Q",
+  "cooldown": 12,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "barrage",
+      "count": 6,
+      "amount": 32,
+      "splash": 1.0,
+      "speed": 9
+    }
+  ],
+  "description": "Needle Barrage: the Needle Storm lobs a spray of venom needles.",
+  "tooltip": "Lobs {effects[barrage].count} needles over an area of radius {radius} at range {range}; each deals {effects[barrage].amount} pierce where it lands. Moving units dodge them. Cooldown {cooldown}s."
+}

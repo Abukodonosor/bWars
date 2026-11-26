@@ -1,7 +1,8 @@
 {
   "id": "creep_worm_swallow",
   "name": "Swallow",
-  "description": "Worm autocast: surfaces under a unit and swallows it: 120 damage and a 2 s stun.",
+  "description": "The worm surfaces under a bug and swallows it.",
+  "tooltip": "Deals {damage} damage and stuns the target for {stun} seconds.",
   "kind": "target",
   "target": "unit",
   "range": 1.5,
@@ -18,7 +19,9 @@
     {
       "type": "stun",
       "duration": 2,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Stunned.",
+      "tooltip": "Cannot act for {duration} seconds."
     }
   ]
 }

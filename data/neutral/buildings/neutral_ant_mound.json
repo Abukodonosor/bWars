@@ -1,13 +1,13 @@
 {
   "id": "neutral_ant_mound",
   "name": "Rogue Ant Mound",
-  "description": "A queenless mound; rogue ants keep pouring out.",
   "faction": "neutral",
+  "description": "A queenless mound; rogue ants keep pouring out.",
+  "tooltip": "Raid nest. {hp} HP, {armor_type} armor. Raid nest: sends day raids at your bases until destroyed. Counter: destroy it to stop its raids (big bounty); towers and an army at home meanwhile.",
   "role": "utility",
   "hp": 1500,
   "armor": 4,
   "armor_type": "fortified",
-  "radius": 2.2,
   "tags": [
     "spawner",
     "raid_nest",
@@ -17,7 +17,6 @@
   "mutates": [],
   "requires": [],
   "destructible": {
-    "blocks_pathing": true,
     "xp": 100,
     "bounty": {
       "food": 50,
@@ -30,7 +29,14 @@
       "max_alive": 6
     },
     "threat_class": "bug",
-    "tooltip": "Raid nest: sends day raids at your bases until destroyed.",
-    "counter": "Destroy it to stop its raids (big bounty); towers and an army at home meanwhile."
+    "counter": "Destroy it to stop its raids (big bounty); towers and an army at home meanwhile.",
+    "loot": "cache:small"
+  },
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
   }
 }

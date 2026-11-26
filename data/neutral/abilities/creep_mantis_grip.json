@@ -1,7 +1,8 @@
 {
   "id": "creep_mantis_grip",
   "name": "Mantis Grip",
-  "description": "Boss passive: each strike pins the target, slowing it by 40% for 2 seconds.",
+  "description": "The forelegs pin the prey in place.",
+  "tooltip": "Each hit slows the target by {slow} for {duration} seconds.",
   "kind": "passive",
   "trigger": "on_attack",
   "cooldown": 0,
@@ -13,7 +14,9 @@
       "stat": "speed",
       "mul": 0.6,
       "duration": 2,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Slowed.",
+      "tooltip": "Moves {mul|pct} slower for {duration} seconds."
     }
   ]
 }

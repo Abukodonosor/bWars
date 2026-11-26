@@ -3,6 +3,7 @@
   "name": "Mite Swarm",
   "faction": "neutral",
   "description": "Specks that cling and drink.",
+  "tooltip": "Parasite. {hp} HP, {damage} damage per hit. Drains and slows. Counter: healers and splash.",
   "tier": 1,
   "level": 2,
   "xp": 20,
@@ -10,7 +11,6 @@
   "armor": 0,
   "armor_type": "light",
   "speed": 2.8,
-  "radius": 0.3,
   "sight": 7.0,
   "attack": {
     "kind": "melee",
@@ -41,18 +41,17 @@
     "bounty": {
       "food": 4
     },
-    "drops": [
-      {
-        "item": "loot_meat_scrap",
-        "chance": 8
-      }
-    ],
     "threat_class": "parasite",
     "threat_level": 2,
-    "counter": "Healers and splash.",
-    "tooltip": "Drains and slows."
+    "counter": "Healers and splash."
   },
   "abilities": [
     "creep_blood_drain"
-  ]
+  ],
+  "collision": {
+    "radius": 0.3,
+    "mass": 0.5,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
 }

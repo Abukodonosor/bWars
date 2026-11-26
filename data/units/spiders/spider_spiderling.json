@@ -3,40 +3,69 @@
   "name": "Spiderling",
   "faction": "spiders",
   "tier": 1,
-  "hp": 150,
+  "hp": 75,
   "armor": 0,
   "armor_type": "light",
-  "speed": 2.5,
+  "speed": 2.85,
+  "sight": 8,
   "attack": {
     "kind": "melee",
     "dmg": 6,
     "range": 0.9,
-    "cooldown": 1.4,
+    "cooldown": 1.1,
     "windup": 0.3,
     "can_target_ground": true,
     "can_target_air": false,
     "damage_type": "bite"
   },
+  "circadian": {
+    "day": {
+      "speed_pct": -5,
+      "vision": 7
+    },
+    "night": {
+      "speed_pct": 5,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
   "tags": [
     "ground",
     "worker",
     "builder",
     "gatherer",
-    "digger"
+    "digger",
+    "nocturnal"
   ],
   "cost": {
     "food": 60,
     "minerals": 0
   },
-  "build_time": 14,
+  "build_time": 13,
   "supply": 1,
-  "abilities": [],
+  "abilities": [
+    "spider_silk_patch"
+  ],
   "gather": {
     "resources": [
       "food",
       "minerals"
     ],
     "amount": 5,
-    "time": 2.0
-  }
+    "time": 1.5
+  },
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.4,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Spiderling: a young spider that spins, gathers and builds. Every spider warrior starts as one.",
+  "tooltip": "Gathers {gather} food or minerals per trip, builds and digs tunnels. Silk Patch (E) heals allies and repairs buildings with energy that refills only at rest. Tougher than an ant worker ({hp} HP) but slower. Each mutation costs you a gatherer.",
+  "mana": 45,
+  "mana_regen": 1.0,
+  "energy": true
 }

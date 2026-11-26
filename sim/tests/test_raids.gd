@@ -39,7 +39,7 @@ static func _only_waves(ids: Array) -> Variant:
 	return d
 
 
-## Two bases on a 128x128 map with a wasp nest east of player 0.
+## Two bases on a 128x128 map (raids need one); pressure goes into world.rules.
 func _world(pressure: String = "normal", seed_value: int = 1, data = null) -> World:
 	var w := World.new(data if data != null else _real(), seed_value, 2)
 	w.neutral.set_map_size(Vector2(128, 128))
@@ -76,7 +76,7 @@ func test_off_by_default_and_when_set_off() -> void:
 	var w := World.new(_real(), 1, 2)
 	w.spawn_building("ant_hive", 0, H.at(20, 20))
 	w.spawn_building("neutral_wasp_nest", -1, H.at(60, 20))
-	check_eq(w.neutral.raids.pressure, "off", "a bare world has no raids (tests, sandbox)")
+	check(not w.neutral.raids.enabled(), "no map, no raids (bare test worlds stay quiet)")
 	check(_events(w, "raid_warning", 5 * MINUTE).is_empty(), "no raid in five minutes")
 
 

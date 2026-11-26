@@ -3,6 +3,7 @@
   "name": "Leech",
   "faction": "neutral",
   "description": "Lurks on muddy banks and drains whatever wades past.",
+  "tooltip": "Soil dweller. {hp} HP, {damage} damage per hit. Drains HP and slows. Lives by water. Counter: healers; kill it fast.",
   "tier": 1,
   "level": 2,
   "xp": 40,
@@ -10,7 +11,6 @@
   "armor": 0,
   "armor_type": "light",
   "speed": 2.2,
-  "radius": 0.45,
   "sight": 7.0,
   "attack": {
     "kind": "melee",
@@ -43,18 +43,17 @@
       "food": 10,
       "minerals": 2
     },
-    "drops": [
-      {
-        "item": "loot_meat_chunk",
-        "chance": 12
-      }
-    ],
     "threat_class": "soil",
     "threat_level": 2,
-    "counter": "Healers; kill it fast.",
-    "tooltip": "Drains HP and slows. Lives by water."
+    "counter": "Healers; kill it fast."
   },
   "abilities": [
     "creep_blood_drain"
-  ]
+  ],
+  "collision": {
+    "radius": 0.45,
+    "mass": 1,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
 }

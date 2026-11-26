@@ -13,7 +13,8 @@
       "yellow_tunnel_mouth"
     ],
     "mutations": [
-      "mut_yellow_worker_to_runner"
+      "mut_yellow_worker_to_runner",
+      "mut_yellow_worker_to_jelly_carrier"
     ]
   },
   "remove": {
@@ -25,17 +26,26 @@
       "ant_tunnel_entrance"
     ],
     "mutations": [
-      "mut_ant_soldier_to_major"
+      "mut_ant_soldier_to_major",
+      "mut_ant_worker_to_jelly_carrier"
     ]
   },
   "override": {
     "units": {
       "ant_worker": {
-        "hp": 105,
-        "speed": 3.0,
+        "hp": 55,
+        "speed": 3.3,
         "gather": {
           "amount": 6
         }
+      },
+      "ant_alate": {
+        "speed": 4.0,
+        "hp": 160
+      },
+      "ant_resin_layer": {
+        "speed": 3.3,
+        "mana": 130
       }
     },
     "buildings": {

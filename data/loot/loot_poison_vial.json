@@ -1,0 +1,17 @@
+{
+  "id": "loot_poison_vial",
+  "name": "Poison Vial",
+  "description": "A gland full of venom. The picker's next {hits} attacks (within {duration} s) poison for {amount} per second over {hit_duration} s.",
+  "tooltip": "Next {hits} hits poison ({amount}/s).",
+  "icon": "icon_loot_poison_vial",
+  "icon_color": "#7dff6a",
+  "scale": 0.7,
+  "kind": "poison",
+  "rarity": "uncommon",
+  "amount": 6,
+  "duration": 20,
+  "hits": 5,
+  "hit_duration": 3,
+  "max_hits": 10,
+  "weight": 12
+}

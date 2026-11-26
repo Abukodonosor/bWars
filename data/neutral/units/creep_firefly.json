@@ -3,6 +3,7 @@
   "name": "Firefly",
   "faction": "neutral",
   "description": "Night sentry. Blinks awake at dusk and stings from the dark.",
+  "tooltip": "Neutral bug. {hp} HP, {damage} damage per hit. Counter: any army; heroes farm them.",
   "tier": 1,
   "level": 2,
   "xp": 40,
@@ -10,7 +11,6 @@
   "armor": 0,
   "armor_type": "light",
   "speed": 3.6,
-  "radius": 0.3,
   "sight": 7.0,
   "attack": {
     "kind": "ranged",
@@ -46,15 +46,14 @@
       "food": 10,
       "minerals": 2
     },
-    "drops": [
-      {
-        "item": "item_glow_cap",
-        "chance": 10
-      }
-    ],
     "threat_class": "bug",
     "threat_level": 2,
-    "counter": "Any army; heroes farm them.",
-    "tooltip": "Night sentry. Blinks awake at dusk and stings from the dark."
+    "counter": "Any army; heroes farm them."
+  },
+  "collision": {
+    "radius": 0.3,
+    "mass": 0.5,
+    "layer": "ground",
+    "blocks_pathing": false
   }
 }

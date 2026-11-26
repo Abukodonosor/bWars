@@ -4,17 +4,22 @@
   "title": "Unit",
   "description": "A trainable or mutated unit. Neutral creeps and mercenaries use this same schema with faction \"neutral\".",
   "type": "object",
-  "required": ["id", "faction", "hp", "armor", "speed", "cost", "build_time"],
+  "required": ["id", "faction", "hp", "armor", "speed", "cost", "build_time", "collision", "description", "tooltip"],
   "additionalProperties": false,
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },
     "faction": { "$ref": "common.schema.json#/$defs/id" },
     "name": { "$ref": "common.schema.json#/$defs/text" },
     "description": { "$ref": "common.schema.json#/$defs/text" },
+    "tooltip": { "$ref": "common.schema.json#/$defs/text" },
     "tier": { "$ref": "common.schema.json#/$defs/tier" },
     "hp": { "$ref": "common.schema.json#/$defs/positive_int" },
     "mana": { "$ref": "common.schema.json#/$defs/non_negative_int" },
     "mana_regen": { "description": "Mana per second.", "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "energy": {
+      "description": "The mana pool is energy (workers): it refills only while the unit is idle or holding position. Shown as energy in the client.",
+      "type": "boolean"
+    },
     "hp_regen": { "description": "HP per second.", "$ref": "common.schema.json#/$defs/non_negative_number" },
     "level": {
       "description": "Level for hero XP falloff (creep camps set it). Default: tier.",
@@ -30,7 +35,22 @@
       "description": "World units per second.",
       "$ref": "common.schema.json#/$defs/non_negative_number"
     },
-    "sight": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "acceleration": {
+      "description": "World units per second squared, for speeding up and braking. Sim default 20 (full speed in about 0.15 s).",
+      "$ref": "common.schema.json#/$defs/positive_number"
+    },
+    "turn_rate": {
+      "description": "Degrees per second the unit can turn; it slows down while facing away from where it is going. Sim default 720.",
+      "$ref": "common.schema.json#/$defs/positive_number"
+    },
+    "sight": {
+      "description": "Vision radius in world units (fog of war) and the range at which it notices enemies. Sim default 8. Day/night may change it (circadian vision).",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
+    "detection": {
+      "description": "Detector: radius in world units in which it reveals stealthed and burrowed enemies (they must also be in vision). Default 0 = not a detector.",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
     "movement": {
       "description": "Movement layer. Default ground. Burrowing and digging are tags (\"burrow\", \"digger\"), not layers.",
       "enum": ["ground", "air"]
@@ -43,17 +63,15 @@
       "description": "Supply this unit USES. Sim default 1. (building.supply means the cap a building PROVIDES.)",
       "$ref": "common.schema.json#/$defs/non_negative_int"
     },
-    "radius": {
-      "description": "Footprint/contact radius in world units. Sim default 0.5.",
-      "$ref": "common.schema.json#/$defs/positive_number"
-    },
+    "collision": { "$ref": "common.schema.json#/$defs/unit_collision" },
     "attack": { "$ref": "common.schema.json#/$defs/attack" },
+    "circadian": { "$ref": "common.schema.json#/$defs/circadian" },
     "sleeps_at": {
-      "description": "Neutral creeps only: they sleep (do not acquire targets) during this phase until something hits them or a camp-mate.",
+      "description": "When this unit is a neutral creep (owner -1 in a map camp) it sleeps (does not acquire targets) during this phase until it or a camp-mate is hit. No effect on player-owned units.",
       "enum": ["day", "night"]
     },
     "creep": {
-      "description": "Neutral creep extras (docs/NEUTRALS.md): body size class, bounty paid to the killer's owner, and item drop table. Level and XP use the top-level level and xp fields.",
+      "description": "Neutral creep extras (docs/NEUTRALS.md): body size class, bounty paid to the killer's owner, threat class and counter. Level and XP use the top-level level and xp fields; player text is the top-level description and tooltip; loot comes from the creep_<size> loot tables (docs/LOOT.md).",
       "type": "object",
       "required": ["size", "bounty"],
       "additionalProperties": false,
@@ -71,27 +89,12 @@
           "enum": ["bug", "plant", "fungus", "swamp", "soil", "predator", "parasite", "hazard"]
         },
         "counter": { "description": "Player-facing counter hint (tooltips, bot hints).", "$ref": "common.schema.json#/$defs/text" },
-        "tooltip": { "description": "Short player-facing tooltip.", "$ref": "common.schema.json#/$defs/text" },
         "threat_level": { "description": "1-5 danger rating for the UI.", "type": "integer", "minimum": 1, "maximum": 5 },
         "boss": { "description": "Boss or event threat: UI shows a boss frame; big animals are always bosses.", "type": "boolean" },
         "life": { "description": "Seconds until it leaves or expires (hazards, sky hunters); 0 or absent = stays.", "$ref": "common.schema.json#/$defs/non_negative_number" },
         "death_ability": {
           "description": "Ability whose effects fire at the creep's position when it dies (e.g. a puffball's spore cloud). Use a kind target / target self ability with a radius.",
           "$ref": "common.schema.json#/$defs/id"
-        },
-        "drops": {
-          "description": "Each entry rolls independently on death (seeded sim RNG); a hit drops a pickup a hero can collect.",
-          "type": "array",
-          "maxItems": 8,
-          "items": {
-            "type": "object",
-            "required": ["item", "chance"],
-            "additionalProperties": false,
-            "properties": {
-              "item": { "$ref": "common.schema.json#/$defs/id" },
-              "chance": { "description": "Percent.", "type": "integer", "minimum": 1, "maximum": 100 }
-            }
-          }
         }
       }
     },

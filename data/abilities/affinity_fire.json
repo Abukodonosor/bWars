@@ -1,0 +1,21 @@
+{
+  "id": "affinity_fire",
+  "name": "Ember Blood",
+  "description": "Fire affinity: hot venom in the hero's blood keeps burning what it strikes.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 4,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Burning: takes {dps} damage per second for {duration}s.",
+      "tooltip": "Heal it or pull it back until the burn ends."
+    }
+  ],
+  "tooltip": "Passive: hits burn for {dps} damage per second for {duration}s. Planned: fire side of the element ring."
+}

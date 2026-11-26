@@ -3,6 +3,7 @@
   "name": "Pitcher Plant",
   "faction": "neutral",
   "description": "Sweet scent drags prey to its pitcher, where acid does the rest.",
+  "tooltip": "Carnivorous plant. {hp} HP, {damage} damage per hit. Counter: stay out of reach or kill from range; rooted.",
   "tier": 2,
   "level": 4,
   "xp": 85,
@@ -10,7 +11,6 @@
   "armor": 1,
   "armor_type": "medium",
   "speed": 0.0,
-  "radius": 0.65,
   "sight": 7.0,
   "attack": {
     "kind": "ranged",
@@ -47,18 +47,18 @@
       "food": 16,
       "minerals": 8
     },
-    "drops": [
-      {
-        "item": "item_digestive_nectar",
-        "chance": 15
-      }
-    ],
     "threat_class": "plant",
     "threat_level": 3,
-    "counter": "Stay out of reach or kill from range; rooted.",
-    "tooltip": "Sweet scent drags prey to its pitcher, where acid does the rest."
+    "counter": "Stay out of reach or kill from range; rooted."
   },
   "abilities": [
     "creep_pitcher_lure"
-  ]
+  ],
+  "collision": {
+    "radius": 0.65,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  }
 }

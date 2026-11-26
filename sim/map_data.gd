@@ -54,6 +54,8 @@ var creep_camps: Array[Dictionary] = []
 var doodads: Array[Dictionary] = []
 var regions: Array[Dictionary] = []
 var triggers: Array[Dictionary] = []
+## Clock overrides for this map (fields of data/rules day_night), or {}.
+var day_night: Dictionary = {}
 
 ## Problems found while loading. A non-empty list means the map must not be used.
 var errors: Array[String] = []
@@ -145,6 +147,11 @@ func _read(d: Dictionary) -> void:
 	doodads = _dict_list(d, "doodads")
 	regions = _dict_list(d, "regions")
 	triggers = _dict_list(d, "triggers")
+	var dn: Variant = d.get("day_night", {})
+	if dn is Dictionary:
+		day_night = (dn as Dictionary).duplicate()
+	else:
+		errors.append("day_night must be an object")
 	_normalise_numbers()
 	_check_objects()
 
@@ -359,6 +366,8 @@ func to_dict() -> Dictionary:
 	d["height"] = height
 	d["cell_size"] = cell_size
 	d["height_scale"] = height_scale
+	if not day_night.is_empty():
+		d["day_night"] = day_night.duplicate()
 	d["terrain_types"] = terrain_types.duplicate(true)
 	d["terrain"] = rows
 	d["heights"] = hrows
@@ -382,6 +391,7 @@ func duplicate_map():
 	m.terrain_types = terrain_types.duplicate(true)
 	m.terrain = terrain.duplicate()
 	m.heights = heights.duplicate()
+	m.day_night = day_night.duplicate()
 	for key in ["start_locations"] + OBJECT_LISTS + ["triggers"]:
 		m.set(key, (get(key) as Array).duplicate(true))
 	return m

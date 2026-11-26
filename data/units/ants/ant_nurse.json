@@ -1,0 +1,52 @@
+{
+  "id": "ant_nurse",
+  "name": "Nurse Ant",
+  "description": "Nurse Ant: one of the nurses that feed and clean the larvae all day. On the field it tends wounded nestmates.",
+  "faction": "ants",
+  "tier": 1,
+  "hp": 80,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 2.8,
+  "sight": 8,
+  "mana": 160,
+  "mana_regen": 2.0,
+  "tags": [
+    "ground",
+    "support",
+    "healer",
+    "diurnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "ant_nurse_spit"
+  ],
+  "collision": {
+    "radius": 0.4,
+    "mass": 1.5,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Healer, no attack. Nurse Spit (E) heals one ally or repairs a building, then heals over time; it autocasts on hurt allies. Fragile ({hp} HP) and limited by mana: keep it behind the line, and kill the enemy's healers first. Mutate a Worker Ant in the Fungus Garden.",
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "circadian": {
+    "day": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 8
+    },
+    "night": {
+      "damage_pct": -10,
+      "speed_pct": -10,
+      "vision": 5
+    }
+  },
+  "sleeps_at": "night"
+}

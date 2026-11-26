@@ -3,6 +3,7 @@
   "name": "Dusk Moth",
   "faction": "neutral",
   "description": "Its wing dust slows whatever it settles on. Guards at night.",
+  "tooltip": "Neutral bug. {hp} HP, {damage} damage per hit. Counter: any army; heroes farm them.",
   "tier": 1,
   "level": 3,
   "xp": 60,
@@ -10,7 +11,6 @@
   "armor": 1,
   "armor_type": "light",
   "speed": 3.4,
-  "radius": 0.45,
   "sight": 7.0,
   "attack": {
     "kind": "ranged",
@@ -46,18 +46,17 @@
       "food": 13,
       "minerals": 3
     },
-    "drops": [
-      {
-        "item": "item_moth_dust",
-        "chance": 15
-      }
-    ],
     "threat_class": "bug",
     "threat_level": 2,
-    "counter": "Any army; heroes farm them.",
-    "tooltip": "Its wing dust slows whatever it settles on. Guards at night."
+    "counter": "Any army; heroes farm them."
   },
   "abilities": [
     "creep_sticky_dew"
-  ]
+  ],
+  "collision": {
+    "radius": 0.45,
+    "mass": 1,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
 }

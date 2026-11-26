@@ -1,0 +1,22 @@
+{
+  "id": "chemist_fire_spitter_egg",
+  "name": "Ember Brood",
+  "description": "Lays a clutch of red ant eggs that hatch into Fire Spitters.",
+  "kind": "target",
+  "target": "point",
+  "range": 4.0,
+  "cast_time": 0.4,
+  "cooldown": 75,
+  "mana": 100,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "spawn_eggs",
+      "unit": "red_fire_spitter",
+      "count": 2,
+      "delay": 5,
+      "duration": 60
+    }
+  ],
+  "tooltip": "Lays {count} eggs that hatch Fire Spitters after {hatch}s; they live {life}s."
+}

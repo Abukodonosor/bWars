@@ -3,6 +3,7 @@
   "name": "Bat",
   "faction": "neutral",
   "description": "A night flyer that finds bugs by echo. Its screech stuns.",
+  "tooltip": "Predator. {hp} HP, {damage} damage per hit. Night flyer; each bite stuns briefly. Counter: anti-air at home at night.",
   "tier": 2,
   "level": 5,
   "xp": 115,
@@ -10,7 +11,6 @@
   "armor": 1,
   "armor_type": "medium",
   "speed": 5.5,
-  "radius": 0.95,
   "sight": 7.0,
   "attack": {
     "kind": "melee",
@@ -45,22 +45,17 @@
       "food": 19,
       "minerals": 10
     },
-    "drops": [
-      {
-        "item": "loot_meat_chunk",
-        "chance": 25
-      },
-      {
-        "item": "loot_xp_orb",
-        "chance": 10
-      }
-    ],
     "threat_class": "predator",
     "threat_level": 3,
-    "counter": "Anti-air at home at night.",
-    "tooltip": "Night flyer; each bite stuns briefly."
+    "counter": "Anti-air at home at night."
   },
   "abilities": [
     "creep_sonar_screech"
-  ]
+  ],
+  "collision": {
+    "radius": 0.95,
+    "mass": 4,
+    "layer": "air",
+    "blocks_pathing": false
+  }
 }

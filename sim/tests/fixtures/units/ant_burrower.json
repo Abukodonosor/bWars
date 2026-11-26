@@ -15,5 +15,12 @@
   },
   "tags": [
     "burrow"
-  ]
+  ],
+  "collision": {
+    "radius": 0.5,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  }
 }

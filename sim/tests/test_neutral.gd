@@ -218,41 +218,28 @@ func test_xp_falls_off_for_high_level_heroes() -> void:
 	check_eq(r.xp - before, 25 * 120 / 100 * 50 / 100, "falloff applies to creeps")
 
 
-func test_drops_become_pickups_heroes_collect() -> void:
-	var data = DataLoader.load_dir(DataLoader.default_data_dir())
-	data.units["creep_aphid"].creep_drops = [{"item": "item_test_charm", "chance": 100}] as Array[Dictionary]
-	var w := World.new(data, 3, 2)
-	var creeps := _camp(w, ["creep_aphid"])
-	var hero := w.spawn_unit("hero_queen_ant", 0, H.at(23, 20))
-	creeps[0].hp = 1
-	w.issue(Command.attack(0, 0, _ids([hero]), creeps[0].id))
-	var ev := _saw(w, "item_dropped", 200)
-	check_eq(ev.get("item"), "item_test_charm", "drop rolled")
-	check_eq(w.neutral.pickups().size(), 1, "pickup on the ground")
-	var p = w.neutral.pickups()[0]
-	w.issue(Command.move(w.tick, 0, _ids([hero]), p.position))
-	ev = _saw(w, "item_picked", 200)
-	check_eq(ev.get("hero"), hero.id, "hero picks it up")
-	check_eq(w.neutral.hero_items(hero), ["item_test_charm"] as Array[String], "in the hero's inventory")
-	check(w.neutral.pickups().is_empty(), "gone from the ground")
-
-
-func test_drop_rolls_are_seeded() -> void:
+## Loot is sim/loot.gd's (docs/LOOT.md): a player clearing a camp rolls its
+## camp:<difficulty> table at the camp centre, on the seeded rng.
+func test_cleared_camp_rolls_camp_loot_seeded() -> void:
 	var drops: Array = []
 	for i in 2:
 		var w := _world(77)
-		var creeps := _camp(w, ["creep_rhino_ancient", "creep_rhino_ancient", "creep_rhino_ancient", "creep_rhino_ancient"])
+		var creeps := _camp(w, ["creep_aphid", "creep_aphid"])
 		var hero := w.spawn_unit("hero_queen_ant", 0, H.at(23, 20))
 		for c in creeps:
 			c.hp = 1
 			w.issue(Command.attack(0, 0, _ids([hero]), c.id, true))
-		_saw(w, "camp_cleared", 600)
-		var items: Array[String] = []
-		for p in w.neutral.pickups():
-			items.append(p.item)
-		drops.append(items)
-	check_eq(drops[0], drops[1], "same seed, same drops")
-	check(not drops[0].is_empty(), "four bosses drop something: %s" % [drops[0]])
+		var types: Array[String] = []
+		for t in 600:
+			w.step()
+			for ev in H.events_of(w, "pickup_dropped"):
+				if ev.get("source") == "camp":
+					types.append(ev["pickup_type"])
+			if not H.events_of(w, "camp_cleared").is_empty():
+				break
+		drops.append(types)
+	check(not drops[0].is_empty(), "the cleared camp drops loot")
+	check_eq(drops[0], drops[1], "same seed, same loot")
 
 
 func test_camp_respawns_after_timer() -> void:

@@ -3,6 +3,7 @@
   "name": "Hornet Queen Guard",
   "faction": "neutral",
   "description": "Elite guard of a hornet nest; rallies the swarm around it.",
+  "tooltip": "Neutral bug. {hp} HP, {damage} damage per hit. Counter: any army; heroes farm them.",
   "tier": 3,
   "level": 7,
   "xp": 190,
@@ -10,7 +11,6 @@
   "armor": 4,
   "armor_type": "armored",
   "speed": 3.0,
-  "radius": 0.95,
   "sight": 7.0,
   "attack": {
     "kind": "melee",
@@ -44,23 +44,18 @@
       "food": 25,
       "minerals": 14
     },
-    "drops": [
-      {
-        "item": "item_royal_jelly",
-        "chance": 25
-      },
-      {
-        "item": "item_wasp_stinger",
-        "chance": 20
-      }
-    ],
     "threat_class": "bug",
     "threat_level": 4,
-    "counter": "Any army; heroes farm them.",
-    "tooltip": "Elite guard of a hornet nest; rallies the swarm around it."
+    "counter": "Any army; heroes farm them."
   },
   "abilities": [
     "creep_venom_sting",
     "creep_swarm_frenzy"
-  ]
+  ],
+  "collision": {
+    "radius": 0.95,
+    "mass": 4,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
 }

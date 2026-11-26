@@ -1,0 +1,13 @@
+{
+  "id": "loot_nectar_drop",
+  "name": "Nectar Drop",
+  "description": "A drop of flower nectar: {amount} mana for a unit that has mana.",
+  "tooltip": "+{amount} mana.",
+  "icon": "icon_loot_nectar_drop",
+  "icon_color": "#ffd84a",
+  "scale": 0.55,
+  "kind": "nectar",
+  "rarity": "common",
+  "amount": 50,
+  "weight": 15
+}

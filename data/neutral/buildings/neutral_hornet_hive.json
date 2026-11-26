@@ -1,13 +1,13 @@
 {
   "id": "neutral_hornet_hive",
   "name": "Hornet Hive",
-  "description": "A hornet fortress. Hornets keep coming until it falls.",
   "faction": "neutral",
+  "description": "A hornet fortress. Hornets keep coming until it falls.",
+  "tooltip": "Raid nest. {hp} HP, {armor_type} armor. Raid nest: sends day raids at your bases until destroyed. Counter: destroy it to stop its raids (big bounty); towers and an army at home meanwhile.",
   "role": "utility",
   "hp": 2400,
   "armor": 6,
   "armor_type": "fortified",
-  "radius": 2.2,
   "tags": [
     "spawner",
     "raid_nest",
@@ -17,22 +17,11 @@
   "mutates": [],
   "requires": [],
   "destructible": {
-    "blocks_pathing": true,
     "xp": 250,
     "bounty": {
       "food": 120,
       "minerals": 80
     },
-    "drops": [
-      {
-        "item": "item_royal_jelly",
-        "chance": 60
-      },
-      {
-        "item": "item_hive_wax",
-        "chance": 40
-      }
-    ],
     "spawner": {
       "unit": "creep_hornet",
       "count": 1,
@@ -40,7 +29,14 @@
       "max_alive": 3
     },
     "threat_class": "bug",
-    "tooltip": "Raid nest: sends day raids at your bases until destroyed.",
-    "counter": "Destroy it to stop its raids (big bounty); towers and an army at home meanwhile."
+    "counter": "Destroy it to stop its raids (big bounty); towers and an army at home meanwhile.",
+    "loot": "cache:large"
+  },
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
   }
 }

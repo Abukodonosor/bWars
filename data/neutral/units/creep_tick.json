@@ -3,6 +3,7 @@
   "name": "Tick",
   "faction": "neutral",
   "description": "Armored bloodsucker. Holds on.",
+  "tooltip": "Parasite. {hp} HP, {damage} damage per hit. Armored drainer. Counter: acid and chitin; healers.",
   "tier": 1,
   "level": 3,
   "xp": 60,
@@ -10,7 +11,6 @@
   "armor": 4,
   "armor_type": "armored",
   "speed": 1.8,
-  "radius": 0.45,
   "sight": 7.0,
   "attack": {
     "kind": "melee",
@@ -42,18 +42,17 @@
       "food": 13,
       "minerals": 3
     },
-    "drops": [
-      {
-        "item": "loot_meat_chunk",
-        "chance": 12
-      }
-    ],
     "threat_class": "parasite",
     "threat_level": 2,
-    "counter": "Acid and chitin; healers.",
-    "tooltip": "Armored drainer."
+    "counter": "Acid and chitin; healers."
   },
   "abilities": [
     "creep_blood_drain"
-  ]
+  ],
+  "collision": {
+    "radius": 0.45,
+    "mass": 1,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
 }

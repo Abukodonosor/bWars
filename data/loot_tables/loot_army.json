@@ -1,0 +1,36 @@
+{
+  "id": "loot_army",
+  "description": "Any other fallen fighter.",
+  "for": [
+    "tag:ground"
+  ],
+  "priority": 0,
+  "drops": [
+    {
+      "pickup": "loot_meat_scrap",
+      "chance": 15
+    },
+    {
+      "pickup": "loot_xp_mote",
+      "chance": 10
+    }
+  ],
+  "pool": {
+    "rolls": 1,
+    "nothing_weight": 80,
+    "pickups": [
+      {
+        "pickup": "loot_nectar_drop"
+      },
+      {
+        "pickup": "loot_spore_puff"
+      },
+      {
+        "pickup": "loot_crystal_shard"
+      },
+      {
+        "pickup": "loot_poison_vial"
+      }
+    ]
+  }
+}

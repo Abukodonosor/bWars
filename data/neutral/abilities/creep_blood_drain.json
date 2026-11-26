@@ -1,7 +1,8 @@
 {
   "id": "creep_blood_drain",
   "name": "Blood Drain",
-  "description": "Mite, tick and leech passive: drains 4 HP per second for 4 s and slows 15%.",
+  "description": "Bloodsuckers cling on and drink.",
+  "tooltip": "Each hit drains {dps} HP per second for {duration} seconds and slows the target by {slow}.",
   "kind": "passive",
   "trigger": "on_attack",
   "cooldown": 0,
@@ -12,14 +13,18 @@
       "type": "dot",
       "dps": 4,
       "duration": 4,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Burning.",
+      "tooltip": "Takes {dps} damage per second for {duration} seconds."
     },
     {
       "type": "stat_mod",
       "stat": "speed",
       "mul": 0.85,
       "duration": 4,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Slowed.",
+      "tooltip": "Moves {mul|pct} slower for {duration} seconds."
     }
   ]
 }

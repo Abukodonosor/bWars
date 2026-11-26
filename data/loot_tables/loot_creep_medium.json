@@ -1,0 +1,48 @@
+{
+  "id": "loot_creep_medium",
+  "description": "Neutral medium creeps (Agent M's creep size).",
+  "for": [
+    "tag:creep_medium"
+  ],
+  "priority": 20,
+  "drops": [
+    {
+      "pickup": "loot_meat_chunk",
+      "chance": 40
+    },
+    {
+      "pickup": "loot_xp_orb",
+      "chance": 30
+    }
+  ],
+  "pool": {
+    "rolls": 1,
+    "nothing_weight": 60,
+    "pickups": [
+      {
+        "pickup": "loot_poison_vial"
+      },
+      {
+        "pickup": "loot_venom_sac"
+      },
+      {
+        "pickup": "loot_nectar_drop"
+      },
+      {
+        "pickup": "loot_nectar_comb"
+      },
+      {
+        "pickup": "loot_resin_glob"
+      },
+      {
+        "pickup": "loot_spore_puff"
+      },
+      {
+        "pickup": "loot_crystal_shard"
+      },
+      {
+        "pickup": "loot_crystal_cluster"
+      }
+    ]
+  }
+}

@@ -8,10 +8,10 @@
 ## hit on a camp member, wakes and alerts every member, plus camps whose centres
 ## are within CALL_RADIUS.
 ##
-## Deaths pay the creep's bounty to the killer's owner and roll its drop table
-## on the seeded RNG; drops become pickups (their own id sequence, like
-## projectiles) that the nearest hero walks over to collect. Hero XP for creep
-## kills stays in heroes.gd (the unit's level and xp fields).
+## Deaths pay the creep's bounty to the killer's owner; loot comes from
+## sim/loot.gd (creep_<size> tables on kills, camp:<difficulty> on a cleared
+## camp, a structure's own loot table). Hero XP for creep kills stays in
+## heroes.gd (the unit's level and xp fields).
 ##
 ## Neutral structures are buildings with a "destructible" block: obstacles
 ## (logs, boulders, webs) that block paths until destroyed and may regrow,
@@ -25,7 +25,7 @@
 ## with a unit nearby hires from a limited, restocking stock (TRAIN command on
 ## the camp).
 ##
-## Deterministic: camps, creeps, pickups and stock are integer state iterated
+## Deterministic: camps, creeps, structures and stock are integer state iterated
 ## in id order and covered by hash_into().
 extends RefCounted
 
@@ -53,10 +53,6 @@ const RETURN_REGEN_PCT := 10
 const HOME_EPSILON := Fixed.SCALE / 4
 ## A respawn blocked by player units nearby retries after this many ticks.
 const RESPAWN_RETRY_TICKS := Fixed.TICK_RATE
-## Pickups are collected by a hero whose body is this close (edge to point).
-const PICKUP_RANGE := Fixed.SCALE
-## Inventory slots every hero has before item_slot unlocks add more.
-const BASE_ITEM_SLOTS := 2
 ## Defaults by camp difficulty: leash radius in world units.
 const LEASH_BY_DIFFICULTY := {"easy": 14.0, "medium": 16.0, "hard": 18.0, "boss": 20.0}
 const DEFAULT_LEASH := 16.0
@@ -139,18 +135,6 @@ class Structure:
 			h.add_int(s)
 
 
-class Pickup:
-	var id: int
-	var item: String
-	var position := Vector2i.ZERO
-	## Creep type that dropped it (for the client's tooltip).
-	var source_type: String = ""
-
-	func hash_into(h) -> void:
-		h.add_int(id)
-		h.add_str(item)
-		h.add_vec(position)
-
 
 ## The World (untyped: world.gd preloads this file). Weak, like combat.gd.
 var world:
@@ -162,8 +146,6 @@ var _camps: Dictionary = {}
 var _camp_ids: Array[int] = []
 ## Creep entity id -> Creep.
 var _creeps: Dictionary = {}
-var _pickups: Array[Pickup] = []
-var _next_pickup_id := 1
 ## Mercenary building entity id -> [{stock, timer}] parallel to its offers.
 var _merc: Dictionary = {}
 var _merc_ids: Array[int] = []
@@ -179,9 +161,6 @@ var raids: Raids
 var has_map := false
 var map_center := Vector2i.ZERO
 var map_size := Vector2i.ZERO
-var _night := false
-var _night_tick := -1
-var _has_clock := -1
 
 
 func _init(owner_world) -> void:
@@ -348,41 +327,23 @@ func structures() -> Array[Dictionary]:
 	return out
 
 
-## Whether this creep is sleeping right now (idle in its sleeps_at phase).
+## Whether this camp creep is sleeping right now: idle and asleep by the day/
+## night clock (world.gd sets e.sleeping from sleeps_at). night_override
+## (tests, tools) applies the sleeps_at rule directly instead.
 func is_asleep(e: Entity) -> bool:
 	var c: Creep = _creeps.get(e.id) if e != null else null
 	if c == null or c.state != State.IDLE:
 		return false
-	var phase := (world.data.units[e.type_id] as GameData.UnitDef).sleeps_at
-	return not phase.is_empty() and (phase == "night") == is_night()
+	if night_override >= 0:
+		var phase := (world.data.units[e.type_id] as GameData.UnitDef).sleeps_at
+		return not phase.is_empty() and (phase == "night") == (night_override == 1)
+	return e.sleeping
 
 
 func is_night() -> bool:
 	if night_override >= 0:
 		return night_override == 1
-	# Asked for every creep a unit considers attacking: cache per tick.
-	if _night_tick != world.tick:
-		_night_tick = world.tick
-		# The world clock (day/night) is optional; without it it is always day.
-		if _has_clock < 0:
-			_has_clock = 1 if world.has_method("is_night") else 0
-		_night = _has_clock == 1 and world.is_night()
-	return _night
-
-
-## Item pickups on the ground, in id order. Treat as read-only.
-func pickups() -> Array[Pickup]:
-	return _pickups
-
-
-## Hero inventory (item ids), via the hero record so it survives death.
-func hero_items(e: Entity) -> Array[String]:
-	var r = world.heroes.record_of(e)
-	return r.items if r != null else ([] as Array[String])
-
-
-func item_capacity(r) -> int:
-	return BASE_ITEM_SLOTS + world.heroes.item_slots(r)
+	return world.day_night.is_night()
 
 
 ## Offers of a mercenary building: [{unit, cost, stock, max, restock_left}].
@@ -558,7 +519,6 @@ func tick() -> void:
 	_spawn_waves()
 	_respawns()
 	_regrow_structures()
-	_collect_pickups()
 	_restock()
 	raids.tick()
 	_late_deaths(first_new)
@@ -627,11 +587,7 @@ func _on_creep_died(ev: Dictionary) -> void:
 		world.add_resources(player, ud.creep_bounty)
 		world._event("bounty", {"player": player, "victim": id, "type_id": ud.id, "amounts": ud.creep_bounty,
 			"pos": ev["pos"]})
-	var n := 0
-	for d: Dictionary in ud.creep_drops:
-		if world.rng.range_int(1, 100) <= int(d["chance"]):
-			_drop(str(d["item"]), ev["pos"] + Vector2i((n % 3 - 1) * Fixed.SCALE / 2, (n / 3) * Fixed.SCALE / 2), ud.id)
-			n += 1
+	# The kill's own loot rolls in sim/loot.gd (creep_<size> tables).
 	_check_cleared(camp, player)
 
 
@@ -685,6 +641,9 @@ func _check_cleared(camp: Camp, player: int) -> void:
 		camp.target = -1
 		camp.respawn_left = camp.respawn_ticks
 		world._event("camp_cleared", {"camp": camp.id, "player": player, "respawn_ticks": camp.respawn_ticks})
+		# Camp loot (docs/LOOT.md): only when a player cleared it.
+		if player >= 0:
+			world.drop_loot("camp:%s" % camp.difficulty, camp.center, "camp")
 
 
 ## A dying creep's death ability goes off where it fell (the body is still
@@ -713,11 +672,8 @@ func _on_structure_died(ev: Dictionary) -> void:
 				"pos": ev["pos"]})
 		if bd.dest_xp > 0:
 			_share_xp(player, ev["pos"], bd.dest_xp)
-	var n := 0
-	for d: Dictionary in bd.dest_drops:
-		if world.rng.range_int(1, 100) <= int(d["chance"]):
-			_drop(str(d["item"]), ev["pos"] + Vector2i((n % 3 - 1) * Fixed.SCALE / 2, (n / 3) * Fixed.SCALE / 2), bd.id)
-			n += 1
+	if not bd.dest_loot.is_empty() and player >= 0:
+		world.drop_loot(bd.dest_loot, ev["pos"], bd.id)
 	if s.camp_id >= 0:
 		var camp: Camp = _camps[s.camp_id]
 		camp.structures.erase(id)
@@ -811,17 +767,6 @@ func _regrow_structures() -> void:
 	_regrow = left
 
 
-func _drop(item: String, pos: Vector2i, source_type: String) -> void:
-	var p := Pickup.new()
-	p.id = _next_pickup_id
-	_next_pickup_id += 1
-	p.item = item
-	p.position = pos
-	p.source_type = source_type
-	_pickups.append(p)
-	world._event("item_dropped", {"pickup": p.id, "item": item, "pos": pos, "source": source_type})
-
-
 ## Alerts a camp (and the camps it calls) to `enemy`. Sleepers wake up.
 func _alert(camp: Camp, enemy: Entity, call: bool) -> void:
 	var was_calm := camp.target < 0
@@ -831,6 +776,10 @@ func _alert(camp: Camp, enemy: Entity, call: bool) -> void:
 		if c.state == State.IDLE:
 			c.state = State.FIGHT
 			c.target = enemy.id
+		var e: Entity = world.get_entity(m)
+		if e != null and e.sleeping:
+			e.sleeping = false
+			world._event("creep_awake", {"id": e.id, "woken_by": enemy.id})
 	if was_calm:
 		world._event("camp_aggro", {"camp": camp.id, "target": enemy.id, "player": enemy.owner})
 	if call:
@@ -948,36 +897,6 @@ func _player_near(camp: Camp) -> bool:
 	return false
 
 
-## Heroes walking over a pickup take it if they have a free slot; the lowest
-## hero entity id wins a tie.
-func _collect_pickups() -> void:
-	if _pickups.is_empty():
-		return
-	var heroes: Array[Entity] = []
-	for r in world.heroes.records:
-		var h: Entity = world.get_entity(r.entity_id)
-		if h != null and not h.hidden and r.items.size() < item_capacity(r):
-			heroes.append(h)
-	if heroes.is_empty():
-		return
-	heroes.sort_custom(func(a: Entity, b: Entity) -> bool: return a.id < b.id)
-	var left: Array[Pickup] = []
-	for p in _pickups:
-		var taker: Entity = null
-		for h in heroes:
-			var r = world.heroes.record_of(h)
-			if r.items.size() < item_capacity(r) and Fixed.dist(h.position, p.position) <= h.radius + PICKUP_RANGE:
-				taker = h
-				break
-		if taker == null:
-			left.append(p)
-			continue
-		var rec = world.heroes.record_of(taker)
-		rec.items.append(p.item)
-		world._event("item_picked", {"pickup": p.id, "item": p.item, "hero": taker.id, "player": taker.owner})
-	_pickups = left
-
-
 func _restock() -> void:
 	for bid in _merc_ids:
 		var b: Entity = world.get_entity(bid)
@@ -1007,10 +926,6 @@ func hash_into(h) -> void:
 	for id: int in ids:
 		h.add_int(id)
 		(_creeps[id] as Creep).hash_into(h)
-	h.add_int(_next_pickup_id)
-	h.add_int(_pickups.size())
-	for p in _pickups:
-		p.hash_into(h)
 	var sids: Array = _structs.keys()
 	sids.sort()
 	h.add_int(sids.size())

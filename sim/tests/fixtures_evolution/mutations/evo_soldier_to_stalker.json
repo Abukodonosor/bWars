@@ -1,0 +1,11 @@
+{
+  "id": "evo_soldier_to_stalker",
+  "from_unit": "ant_soldier",
+  "building": "evo_spire",
+  "to_unit": "evo_stalker",
+  "cost": {
+    "food": 10
+  },
+  "time": 2,
+  "time_of_day": "night"
+}

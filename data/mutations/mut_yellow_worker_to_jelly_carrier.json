@@ -1,0 +1,13 @@
+{
+  "id": "mut_yellow_worker_to_jelly_carrier",
+  "from_unit": "ant_worker",
+  "building": "yellow_tunnel_network",
+  "to_unit": "ant_jelly_carrier",
+  "cost": {
+    "food": 30,
+    "minerals": 50
+  },
+  "time": 24,
+  "description": "Worker Ant to Jelly Carrier: a Yellow Ant worker swells into a living jar of royal jelly.",
+  "tooltip": "Yellow Ants only. Costs {cost} and takes {time}s inside the Tunnel Network. The worker stops gathering for good."
+}

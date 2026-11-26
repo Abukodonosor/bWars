@@ -3,6 +3,7 @@
   "name": "Puffball",
   "faction": "neutral",
   "description": "Waddling fungus. Pop it and it bursts into a poison cloud.",
+  "tooltip": "Fungus. {hp} HP, {damage} damage per hit. Counter: fire (acid) and spreading out vs spore clouds.",
   "tier": 1,
   "level": 1,
   "xp": 25,
@@ -10,7 +11,6 @@
   "armor": 0,
   "armor_type": "light",
   "speed": 1.2,
-  "radius": 0.3,
   "sight": 7.0,
   "attack": {
     "kind": "melee",
@@ -45,16 +45,15 @@
       "food": 7,
       "minerals": 1
     },
-    "drops": [
-      {
-        "item": "item_spore_sac",
-        "chance": 15
-      }
-    ],
     "death_ability": "creep_spore_burst",
     "threat_class": "fungus",
     "threat_level": 1,
-    "counter": "Fire (acid) and spreading out vs spore clouds.",
-    "tooltip": "Waddling fungus. Pop it and it bursts into a poison cloud."
+    "counter": "Fire (acid) and spreading out vs spore clouds."
+  },
+  "collision": {
+    "radius": 0.3,
+    "mass": 0.5,
+    "layer": "ground",
+    "blocks_pathing": false
   }
 }

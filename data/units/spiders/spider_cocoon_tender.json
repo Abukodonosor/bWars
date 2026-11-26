@@ -1,0 +1,52 @@
+{
+  "id": "spider_cocoon_tender",
+  "name": "Cocoon Tender",
+  "description": "Cocoon Tender: spins soft healing cocoons on the ground where the brood can rest.",
+  "faction": "spiders",
+  "tier": 2,
+  "hp": 110,
+  "armor": 1,
+  "armor_type": "light",
+  "speed": 2.5,
+  "sight": 8,
+  "mana": 240,
+  "mana_regen": 2.5,
+  "tags": [
+    "ground",
+    "support",
+    "healer",
+    "nocturnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "spider_regen_cocoon"
+  ],
+  "collision": {
+    "radius": 0.5,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Area healer, no attack. Regen Cocoon (R) spins a zone that heals every ally inside each second. Fight inside it, but splash punishes the crowd. Slow and fragile. Mutate a Spiderling in the Evolution Spire.",
+  "acceleration": 30,
+  "turn_rate": 1080,
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day"
+}

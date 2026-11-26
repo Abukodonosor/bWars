@@ -3,6 +3,7 @@
   "name": "Ant-lion",
   "faction": "neutral",
   "description": "Waits at the bottom of a sand pit. Everything near the rim slides in.",
+  "tooltip": "Predator. {hp} HP, {damage} damage per hit.",
   "tier": 2,
   "level": 5,
   "xp": 115,
@@ -10,7 +11,6 @@
   "armor": 4,
   "armor_type": "armored",
   "speed": 0.0,
-  "radius": 0.65,
   "sight": 7.0,
   "attack": {
     "kind": "melee",
@@ -45,22 +45,18 @@
       "food": 19,
       "minerals": 10
     },
-    "drops": [
-      {
-        "item": "loot_venom_sac",
-        "chance": 10
-      },
-      {
-        "item": "loot_xp_orb",
-        "chance": 10
-      }
-    ],
     "threat_class": "predator",
     "threat_level": 3,
-    "counter": "Ranged from beyond 5, or avoid the pit.",
-    "tooltip": "Rooted trap: pulls everything within 5 into its jaws."
+    "counter": "Any army."
   },
   "abilities": [
     "creep_antlion_pit"
-  ]
+  ],
+  "collision": {
+    "radius": 0.65,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  }
 }

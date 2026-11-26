@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "loot_table.schema.json",
+  "title": "Loot table",
+  "description": "What drops where (docs/LOOT.md). for = unit ids, \"tag:<unit tag>\", \"tier:<n>\", or \"camp:<id or difficulty>\" / \"cache:<id>\" (rolled by world.drop_loot). On a kill the unit id wins, then the highest priority table matching a tag or tier. drops roll each entry once (same fields as Agent M's creep drops, with pickup instead of item); pool rolls weighted picks.",
+  "type": "object",
+  "required": ["id", "for"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "description": { "$ref": "common.schema.json#/$defs/text" },
+    "for": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^((tag|camp|cache):[a-z][a-z0-9_]*|tier:[1-9]|[a-z][a-z0-9_]*)$" }
+    },
+    "priority": { "description": "Higher wins between tag/tier tables. Default 0.", "type": "integer", "minimum": -100, "maximum": 100 },
+    "drops": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["pickup", "chance"], "additionalProperties": false,
+        "properties": {
+          "pickup": { "$ref": "common.schema.json#/$defs/id" },
+          "chance": { "description": "Percent.", "type": "integer", "minimum": 1, "maximum": 100 },
+          "count": { "description": "Copies when it hits. Default 1.", "type": "integer", "minimum": 1, "maximum": 10 }
+        }
+      }
+    },
+    "pool": {
+      "type": "object", "required": ["rolls", "pickups"], "additionalProperties": false,
+      "properties": {
+        "rolls": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "nothing_weight": { "description": "Weight of rolling nothing. Default 0.", "$ref": "common.schema.json#/$defs/non_negative_int" },
+        "pickups": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["pickup"], "additionalProperties": false,
+            "properties": {
+              "pickup": { "$ref": "common.schema.json#/$defs/id" },
+              "weight": { "description": "Default: the pickup's weight.", "$ref": "common.schema.json#/$defs/positive_int" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

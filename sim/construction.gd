@@ -33,6 +33,9 @@ const ARRIVE_TOLERANCE := Fixed.SCALE / 4
 ## A worker that cannot reach its exact slot (crowded, blocked) still builds
 ## once its body is this close to the footprint edge.
 const BLOCKED_REACH := Fixed.SCALE
+## Ticks without progress (1.5 s, time to sidestep) before a builder short of its slot gives up and
+## builds from where it stands.
+const BLOCKED_STALL_TICKS := 30
 ## construction_progress events are sent this often while building.
 const PROGRESS_EVENT_TICKS := Fixed.TICK_RATE
 
@@ -62,7 +65,14 @@ func init_site(b: Entity, def: GameData.BuildingDef) -> void:
 ## Where the builder in `slot` stands: on the footprint edge, spread around.
 static func slot_position(site: Entity, slot: int, worker_radius: int) -> Vector2i:
 	var d := SLOT_DIRS[slot % SLOT_DIRS.size()]
-	var r := site.radius + worker_radius + SLOT_GAP
+	# Distance from the centre to the footprint edge along d: buildings are
+	# rectangles, so diagonal slots sit further out than side ones.
+	var edge := site.radius
+	if site.half_extents != Vector2i.ZERO:
+		var tx := site.half_extents.x * 1000 / absi(d.x) if d.x != 0 else 1 << 40
+		var ty := site.half_extents.y * 1000 / absi(d.y) if d.y != 0 else 1 << 40
+		edge = mini(tx, ty)
+	var r := edge + worker_radius + SLOT_GAP
 	return site.position + Vector2i(d.x * r / 1000, d.y * r / 1000)
 
 
@@ -91,7 +101,9 @@ func update_worker(u: Entity) -> void:
 	if Fixed.dist(u.position, slot) > ARRIVE_TOLERANCE:
 		world._step_unit(u, slot, site.id)
 	var at_slot := Fixed.dist(u.position, slot) <= ARRIVE_TOLERANCE
-	var blocked := u.position == before \
+	# Blocked = really stuck next to the site (steering's stall counter), not
+	# one still tick while turning or being bumped.
+	var blocked := (u.position == before or u.stall_ticks > 0) and u.stall_ticks >= BLOCKED_STALL_TICKS \
 			and Fixed.dist(u.position, site.position) <= site.radius + u.radius + BLOCKED_REACH
 	if at_slot or blocked:
 		u.build_joined = true
@@ -112,8 +124,9 @@ func _pending_site(u: Entity) -> Entity:
 func _walk_and_place(u: Entity) -> void:
 	var def: GameData.BuildingDef = world.data.buildings[u.build_type]
 	if Fixed.dist(u.position, u.target_pos) > u.radius + def.radius:
-		u.position = Fixed.step_toward(u.position, u.target_pos, u.speed)
-		return
+		world._step_unit(u, u.target_pos, -1)
+		if Fixed.dist(u.position, u.target_pos) > u.radius + def.radius:
+			return
 	var reason: String = world._build_order_error(u, u.build_type, u.target_pos)
 	if reason.is_empty() and not world._can_afford(u.owner, def.cost):
 		reason = "not enough resources"

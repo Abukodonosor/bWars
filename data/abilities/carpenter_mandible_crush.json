@@ -1,0 +1,27 @@
+{
+  "id": "carpenter_mandible_crush",
+  "name": "Mandible Crush",
+  "description": "Clamps the target in his saw-toothed jaws: heavy damage and a stun.",
+  "kind": "target",
+  "target": "unit",
+  "range": 1.5,
+  "cast_time": 0.3,
+  "cooldown": 11,
+  "mana": 75,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 75,
+      "amount_per_level": 40
+    },
+    {
+      "type": "stun",
+      "duration": 1.0,
+      "duration_per_level": 0.25,
+      "description": "Stunned: cannot move, attack or cast for {duration}s.",
+      "tooltip": "Spread out so one stun cannot catch everyone."
+    }
+  ],
+  "tooltip": "Deals {damage} damage and stuns for {stun}s. Range {range}."
+}

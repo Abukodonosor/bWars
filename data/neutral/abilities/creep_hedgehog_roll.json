@@ -1,7 +1,8 @@
 {
   "id": "creep_hedgehog_roll",
   "name": "Spiny Roll",
-  "description": "Hedgehog autocast: rolls into a unit up to 6 away: 60 damage, 0.5 s stun.",
+  "description": "The hedgehog curls up and rolls through the squad.",
+  "tooltip": "Rolls into a unit up to {range} away for {damage} damage and a {stun} second stun.",
   "kind": "target",
   "target": "unit",
   "range": 6.0,
@@ -22,7 +23,9 @@
     {
       "type": "stun",
       "duration": 0.5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Stunned.",
+      "tooltip": "Cannot act for {duration} seconds."
     }
   ]
 }

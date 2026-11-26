@@ -55,7 +55,10 @@ def check_map(doc, schemas: validate.SchemaSet, data: DataIndex | None) -> list[
     if errors or not isinstance(doc, dict):
         # Structural checks assume a schema-valid shape.
         return errors
-    return _check_grid(doc) + _check_objects(doc) + (_check_refs(doc, data) if data else [])
+    # A map's day_night overrides data/rules field by field, so check it on top of those rules.
+    rules = next(iter(data.ids.get("rules", {}).values()), {}) if data else {}
+    clock = validate.day_night_errors(doc.get("day_night"), "day_night", rules.get("day_night"))
+    return _check_grid(doc) + _check_objects(doc) + clock + (_check_refs(doc, data) if data else [])
 
 
 def _check_grid(doc: dict) -> list[str]:

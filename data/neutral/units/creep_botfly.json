@@ -3,6 +3,7 @@
   "name": "Botfly",
   "faction": "neutral",
   "description": "A fat fly that lays eggs on whatever it lands on.",
+  "tooltip": "Parasite. {hp} HP, {damage} damage per hit. Long burn on hit. Counter: anti-air; healers.",
   "tier": 1,
   "level": 3,
   "xp": 60,
@@ -10,7 +11,6 @@
   "armor": 0,
   "armor_type": "light",
   "speed": 4.4,
-  "radius": 0.45,
   "sight": 7.0,
   "attack": {
     "kind": "melee",
@@ -45,18 +45,17 @@
       "food": 13,
       "minerals": 3
     },
-    "drops": [
-      {
-        "item": "loot_poison_vial",
-        "chance": 10
-      }
-    ],
     "threat_class": "parasite",
     "threat_level": 2,
-    "counter": "Anti-air; healers.",
-    "tooltip": "Long burn on hit."
+    "counter": "Anti-air; healers."
   },
   "abilities": [
     "creep_parasite_implant"
-  ]
+  ],
+  "collision": {
+    "radius": 0.45,
+    "mass": 1,
+    "layer": "air",
+    "blocks_pathing": false
+  }
 }

@@ -1,0 +1,19 @@
+{
+  "id": "ant_burster_death_burst",
+  "name": "Death Burst",
+  "kind": "passive",
+  "trigger": "on_death",
+  "radius": 1.8,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 25,
+      "affects": "enemy"
+    }
+  ],
+  "description": "Death Burst: the swollen gaster bursts when the Burster dies, by its own blast or shot down.",
+  "tooltip": "Passive. Deals {damage} to enemies within {radius}. Do not shoot it down next to your own line."
+}

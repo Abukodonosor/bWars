@@ -3,6 +3,7 @@
   "name": "Nematode Swarm",
   "faction": "neutral",
   "description": "A writhing knot of tiny roundworms. Poisonous, and there are always more.",
+  "tooltip": "Soil dweller. {hp} HP, {damage} damage per hit. Tiny poison swarm. Comes in numbers at night. Counter: splash and towers; any army.",
   "tier": 1,
   "level": 1,
   "xp": 12,
@@ -10,7 +11,6 @@
   "armor": 0,
   "armor_type": "light",
   "speed": 2.6,
-  "radius": 0.3,
   "sight": 7.0,
   "attack": {
     "kind": "melee",
@@ -43,15 +43,14 @@
     "bounty": {
       "food": 3
     },
-    "drops": [
-      {
-        "item": "loot_meat_scrap",
-        "chance": 8
-      }
-    ],
     "threat_class": "soil",
     "threat_level": 1,
-    "counter": "Splash and towers; any army.",
-    "tooltip": "Tiny poison swarm. Comes in numbers at night."
+    "counter": "Splash and towers; any army."
+  },
+  "collision": {
+    "radius": 0.3,
+    "mass": 0.5,
+    "layer": "ground",
+    "blocks_pathing": false
   }
 }

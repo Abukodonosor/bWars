@@ -1,7 +1,8 @@
 {
   "id": "creep_antlion_pit",
   "name": "Sand Pit",
-  "description": "Ant-lion autocast: the pit slides inward, pulling every enemy within 5 by 2 and slowing it 50% for 2 s.",
+  "description": "The sand pit slides inward and everything near the rim slips toward the jaws.",
+  "tooltip": "Pulls enemies within {radius} toward the ant-lion and slows them by {slow} for {duration} seconds.",
   "kind": "target",
   "target": "self",
   "radius": 5.0,
@@ -20,7 +21,9 @@
       "stat": "speed",
       "mul": 0.5,
       "duration": 2,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Slowed.",
+      "tooltip": "Moves {mul|pct} slower for {duration} seconds."
     }
   ]
 }

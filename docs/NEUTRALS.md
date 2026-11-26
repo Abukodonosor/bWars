@@ -1,6 +1,6 @@
 # Neutrals: creeps, camps and mercenaries
 
-WC3-style neutral camps: heroes farm them for XP, bounty and item drops; mercenary camps sell neutral
+WC3-style neutral camps: heroes farm them for XP, bounty and loot; mercenary camps sell neutral
 units to whoever stands nearby. Neutrals are bugs and other things of the meadow (insects, arachnids,
 plants, fungi, swamp and wood; no reptiles), plus structures: obstacles that block shortcuts, caches
 and nests that spawn waves. Everything is data (`data/neutral/`); the sim rules live in
@@ -10,9 +10,10 @@ and nests that spawn waves. Everything is data (`data/neutral/`); the sim rules 
 ## Data
 - **Creeps**: `data/neutral/units/*.json`, ordinary units with `faction: "neutral"` plus:
   - `level` (1-10, drives XP falloff) and `xp` (WC3 creep curve 25, 40, 60, 85, 115, 150, 190, 235, 285, 340).
-  - `creep {size, bounty, drops}`: `size` tiny / small / medium / large / huge, and `radius` must fit it
+  - `creep {size, bounty, threat_class, threat_level, counter, boss?, life?, death_ability?}`: `size` tiny / small /
+    medium / large / huge, and `collision.radius` must fit it
     (tiny 0.2-0.35, small 0.35-0.55, medium 0.55-0.8, large 0.8-1.2, huge 1.2-2.0; `tools/validate.py`).
-    `bounty` is food/minerals paid to the killer's owner. `drops` is `[{item, chance %}]`, each rolled
+    `bounty` is food/minerals paid to the killer's owner. Loot is master's (`docs/LOOT.md`): each creep is
     independently on the seeded sim RNG.
   - Day/night: tag `diurnal` or `nocturnal` (for abilities and the client), and `sleeps_at` `"day"` / `"night"`
     (same field as Agent J's day/night schema). Diurnal creeps sleep at night and nocturnal ones by day.
@@ -36,7 +37,8 @@ and nests that spawn waves. Everything is data (`data/neutral/`); the sim rules 
   `{id, name, difficulty, hero_level, units, guard_radius?, leash_radius?, respawn?}`. The editor's camp
   palette and `tools/gen_grand_meadow.py` place camps from them; maps store the result, not a reference.
 - **Neutral structures**: `data/neutral/buildings/`, neutral buildings with
-  `destructible {blocks_pathing, respawn?, xp?, bounty?, drops?, spawner?}` and armor type `fortified`
+  `destructible {respawn?, xp?, bounty?, loot?, spawner?, threat_class?, counter?}`, armor type `fortified`, and
+  `collision.blocks_pathing` (false for caches, which units walk over)
   (pierce 40%, poison 25%, bite 60%, chitin 110%, acid 125%: bring jaws and acid, not stingers).
   Three kinds, by data:
   - **Obstacles** (`blocks_pathing`, no spawner): fallen log, boulder, thorn wall, giant web (regrows 240 s),
@@ -45,77 +47,113 @@ and nests that spawn waves. Everything is data (`data/neutral/`); the sim rules 
     ant mound, termite mound, spider egg sacs. A wave of `count` every `interval` seconds while fewer than
     `max_alive` of its spawns live; spawns join the structure's camp (and its fight). Destroying it stops it.
   - **Caches** (`blocks_pathing: false`): honey pot (300 food), wild aphid farm (400 food, spawns aphids),
-    glowing crystal cache (300 minerals and a guaranteed `item_glow_crystal`).
+    glowing crystal cache (300 minerals and `cache:large` loot).
   Player units fight obstacles and caches only on an explicit order (WC3 trees); spawners are auto-acquired
   like creeps. A calm camp's spawner keeps one wave on guard; it sends waves up to `max_alive` only while
   the camp fights. Camp presets list `structures`; in maps a structure joins a camp with `buildings[].camp`.
-- **Items** are ids only for now (`item_*`); a pickup puts the id in the hero's inventory list.
+- **Text**: every neutral unit, structure and ability has a `description` and a placeholder `tooltip` (no hard
+  numbers, docs/TEXT_STYLE.md); status effects carry their own buff-bar text.
 
 ## Creeps
 
-| creep | size | lvl | hp | armor | attack | dps | speed | radius | xp | bounty f/m | sleeps | drops |
+| creep | class | size | lvl | hp | armor | attack | dps | speed | radius | xp | bounty f/m | sleeps |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Aphid | tiny | 1 | 120 | 0 light | melee 5/1.2s r0.6 | 4.2 | 2.2 | 0.3 | 25 | 7/1 | night | item_honeydew_drop 10% |
-| Gnat Swarm | tiny | 1 | 90 | 0 light | melee 6/1.0s r0.5 | 6.0 | 3.6 | 0.3 | 25 | 7/1 | day | - |
-| Puffball | tiny | 1 | 110 | 0 light | melee 4/1.5s r0.6 | 2.7 | 1.2 | 0.3 | 25 | 7/1 | day | item_spore_sac 15% |
-| Wild Spiderling | tiny | 1 | 100 | 0 light | melee 7/1.0s r0.6 | 7.0 | 3.4 | 0.3 | 10 | 2/0 | - | - |
-| Wasp Drone | tiny | 1 | 140 | 0 light | melee 8/1.1s r0.6 | 7.3 | 3.6 | 0.3 | 10 | 2/0 | - | - |
-| Bog Slime (creep_sticky_dew) | small | 2 | 280 | 0 light | melee 8/1.2s r0.7 | 6.7 | 1.6 | 0.45 | 40 | 10/2 | day | item_bog_jelly 12% |
-| Firefly | tiny | 2 | 140 | 0 light | ranged 8/1.2s r4.0 | 6.7 | 3.6 | 0.3 | 40 | 10/2 | day | item_glow_cap 10% |
-| Fruit Fly | tiny | 2 | 150 | 0 light | melee 7/1.0s r0.6 | 7.0 | 3.6 | 0.3 | 40 | 10/2 | night | item_honeydew_drop 15% |
-| Ladybug | small | 2 | 260 | 3 armored | melee 9/1.3s r0.7 | 6.9 | 2.4 | 0.45 | 40 | 10/2 | night | item_spotted_shell 12% |
-| Rogue Ant | small | 2 | 260 | 1 medium | melee 11/1.2s r0.9 | 9.2 | 2.8 | 0.45 | 30 | 5/1 | - | item_formic_vial 6% |
-| Sundew (creep_sticky_dew) | small | 2 | 240 | 0 light | ranged 6/1.4s r3.0 | 4.3 | 0.0 | 0.45 | 40 | 10/2 | night | item_sticky_dew 12% |
-| Thorn Bush | small | 2 | 300 | 3 armored | ranged 10/1.6s r4.5 | 6.2 | 0.0 | 0.45 | 40 | 10/2 | - | item_thorn_cluster 10% |
-| Cricket | medium | 3 | 380 | 1 medium | melee 12/1.1s r0.8 | 10.9 | 3.4 | 0.65 | 60 | 13/6 | day | item_chirp_whistle 8% |
-| Earwig | small | 3 | 320 | 2 medium | melee 14/1.3s r0.8 | 10.8 | 3.0 | 0.45 | 60 | 13/3 | day | item_pincer_charm 10% |
-| Flytrap (creep_flytrap_snap) | medium | 3 | 420 | 2 medium | melee 30/2.2s r1.2 | 13.6 | 0.0 | 0.65 | 60 | 13/6 | night | item_nectar_bulb 12% |
-| Mosquito | small | 3 | 220 | 0 light | ranged 12/1.4s r4.0 | 8.6 | 3.4 | 0.45 | 60 | 13/3 | day | item_blood_vial 12% |
-| Dusk Moth (creep_sticky_dew) | small | 3 | 300 | 1 light | ranged 10/1.4s r3.5 | 7.1 | 3.4 | 0.45 | 60 | 13/3 | day | item_moth_dust 15% |
-| Termite Soldier | small | 3 | 380 | 4 armored | melee 14/1.4s r0.8 | 10.0 | 2.2 | 0.45 | 40 | 4/3 | - | - |
-| Thorn Vine (creep_vine_grasp) | small | 3 | 340 | 2 medium | melee 14/1.3s r1.5 | 10.8 | 0.0 | 0.45 | 60 | 13/3 | - | item_thorn_cluster 12% |
-| Ground Beetle | medium | 4 | 600 | 4 armored | melee 16/1.5s r0.9 | 10.7 | 2.2 | 0.65 | 85 | 16/8 | day | item_acid_gland 12% |
-| Pitcher Plant (creep_pitcher_lure) | medium | 4 | 520 | 1 medium | ranged 8/2.0s r4.5 | 4.0 | 0.0 | 0.65 | 85 | 16/8 | night | item_digestive_nectar 15% |
-| Wasp (creep_venom_sting) | medium | 4 | 420 | 1 medium | ranged 16/1.3s r3.5 | 12.3 | 3.2 | 0.65 | 85 | 16/8 | night | item_wasp_stinger 15% |
-| Hornet (creep_venom_sting) | medium | 5 | 560 | 3 medium | melee 22/1.4s r0.9 | 15.7 | 3.0 | 0.65 | 115 | 19/10 | night | item_wasp_stinger 20%, item_royal_jelly 5% |
-| Mantis Nymph | medium | 5 | 450 | 1 medium | melee 26/1.6s r1.0 | 16.2 | 3.0 | 0.65 | 115 | 19/10 | night | item_mantis_claw 12% |
-| Centipede (creep_venom_sting) | large | 6 | 800 | 3 medium | melee 30/1.2s r1.0 | 25.0 | 3.4 | 0.95 | 150 | 22/12 | day | item_centipede_leg 18%, item_royal_jelly 6% |
-| Mud Elemental (creep_thick_carapace) | large | 6 | 1300 | 4 armored | melee 30/1.8s r1.2 | 16.7 | 1.8 | 0.95 | 150 | 22/12 | - | item_bog_jelly 25%, item_river_pearl 8% |
-| Mushroom Giant | large | 6 | 1200 | 3 medium | melee 32/1.8s r1.2 | 17.8 | 1.8 | 0.95 | 150 | 22/12 | day | item_spore_sac 30%, item_glow_cap 15% |
-| Hornet Queen Guard (creep_venom_sting, creep_swarm_frenzy) | large | 7 | 900 | 4 armored | melee 38/1.5s r1.0 | 25.3 | 3.0 | 0.95 | 190 | 25/14 | night | item_royal_jelly 25%, item_wasp_stinger 20% |
-| Stag Beetle (creep_thick_carapace) | large | 7 | 1100 | 6 armored | melee 34/1.8s r1.1 | 18.9 | 2.2 | 0.95 | 190 | 25/14 | day | item_stag_antler 20%, item_chitin_plate 15% |
-| Ancient Stump Guardian (creep_thick_carapace, creep_vine_grasp) | huge | 8 | 2400 | 7 armored | melee 50/2.0s r1.4 | 25.0 | 1.0 | 1.4 | 235 | 28/16 | - | item_heartwood 40%, item_amber_relic 15% |
-| Whip Scorpion (creep_scorpion_venom) | large | 8 | 1000 | 5 armored | melee 40/1.6s r1.1 | 25.0 | 2.6 | 0.95 | 235 | 28/16 | day | item_scorpion_tail 25%, item_chitin_plate 15% |
-| Giant Mantis (creep_mantis_grip) | huge | 9 | 2000 | 5 armored | melee 70/2.0s r1.4 | 35.0 | 2.8 | 1.5 | 285 | 31/18 | night | item_mantis_claw 40%, item_amber_relic 20% |
-| Dragonfly Alpha (creep_swarm_frenzy) | huge | 10 | 1800 | 4 armored | ranged 55/1.6s r5.0 | 34.4 | 4.5 | 1.5 | 340 | 34/20 | night | item_glass_wing 40%, item_amber_relic 25% |
-| Venus Flytrap Behemoth (creep_behemoth_snap, creep_behemoth_lure) | huge | 10 | 4000 | 6 armored | melee 90/2.4s r1.5 | 37.5 | 0.0 | 1.5 | 340 | 34/20 | night | item_behemoth_heart 100%, item_amber_relic 30% |
-| Queen Wasp (creep_call_drones, creep_swarm_frenzy, creep_venom_sting) | huge | 10 | 2600 | 5 armored | ranged 45/1.5s r4.0 | 30.0 | 3.0 | 1.5 | 340 | 34/20 | night | item_queen_stinger 60%, item_royal_jelly 40%, item_amber_relic 25% |
-| Ancient Rhino Beetle (creep_thick_carapace) | huge | 10 | 3000 | 8 armored | melee 80/2.2s r1.5 | 36.4 | 1.8 | 1.5 | 340 | 34/20 | day | item_rhino_horn 50%, item_amber_relic 30% |
+| Aphid | bug | tiny | 1 | 120 | 0 light | melee 5/1.2s r0.6 | 4.2 | 2.2 | 0.3 | 25 | 7/1 | night |
+| Gnat Swarm | bug | tiny | 1 | 90 | 0 light | melee 6/1.0s r0.5 | 6.0 | 3.6 | 0.3 | 25 | 7/1 | day |
+| Nematode Swarm | soil | tiny | 1 | 80 | 0 light | melee 5/1.0s r0.5 | 5.0 | 2.6 | 0.3 | 12 | 3/0 | day |
+| Puffball | fungus | tiny | 1 | 110 | 0 light | melee 4/1.5s r0.6 | 2.7 | 1.2 | 0.3 | 25 | 7/1 | day |
+| Wild Spiderling | bug | tiny | 1 | 100 | 0 light | melee 7/1.0s r0.6 | 7.0 | 3.4 | 0.3 | 10 | 2/0 | - |
+| Wasp Drone | bug | tiny | 1 | 140 | 0 light | melee 8/1.1s r0.6 | 7.3 | 3.6 | 0.3 | 10 | 2/0 | - |
+| Bog Slime (creep_sticky_dew) | swamp | small | 2 | 280 | 0 light | melee 8/1.2s r0.7 | 6.7 | 1.6 | 0.45 | 40 | 10/2 | day |
+| Bombardier Beetle | bug | small | 2 | 180 | 1 medium | melee 8/1.0s r0.6 | 8.0 | 3.8 | 0.45 | 25 | 4/2 | - |
+| Firefly | bug | tiny | 2 | 140 | 0 light | ranged 8/1.2s r4.0 | 6.7 | 3.6 | 0.3 | 40 | 10/2 | day |
+| Fly Swarm (creep_swarm_nuisance) | parasite | small | 2 | 200 | 0 light | melee 5/1.0s r0.6 | 5.0 | 4.0 | 0.45 | 40 | 10/2 | night |
+| Fruit Fly | bug | tiny | 2 | 150 | 0 light | melee 7/1.0s r0.6 | 7.0 | 3.6 | 0.3 | 40 | 10/2 | night |
+| Ladybug | bug | small | 2 | 260 | 3 armored | melee 9/1.3s r0.7 | 6.9 | 2.4 | 0.45 | 40 | 10/2 | night |
+| Leech (creep_blood_drain) | soil | small | 2 | 260 | 0 light | melee 6/1.2s r0.6 | 5.0 | 2.2 | 0.45 | 40 | 10/2 | - |
+| Mite Swarm (creep_blood_drain) | parasite | tiny | 2 | 120 | 0 light | melee 4/1.0s r0.5 | 4.0 | 2.8 | 0.3 | 20 | 4/0 | - |
+| Rogue Ant | bug | small | 2 | 260 | 1 medium | melee 11/1.2s r0.9 | 9.2 | 2.8 | 0.45 | 30 | 5/1 | - |
+| Sundew (creep_sticky_dew) | plant | small | 2 | 240 | 0 light | ranged 6/1.4s r3.0 | 4.3 | 0.0 | 0.45 | 40 | 10/2 | night |
+| Thorn Bush | plant | small | 2 | 300 | 3 armored | ranged 10/1.6s r4.5 | 6.2 | 0.0 | 0.45 | 40 | 10/2 | - |
+| Botfly (creep_parasite_implant) | parasite | small | 3 | 260 | 0 light | melee 9/1.2s r0.6 | 7.5 | 4.4 | 0.45 | 60 | 13/3 | night |
+| Bristle Worm (creep_spines) | soil | small | 3 | 320 | 2 medium | melee 12/1.3s r0.8 | 9.2 | 2.0 | 0.45 | 60 | 13/3 | day |
+| Cordyceps-Infected Ant (creep_cordyceps_infection) | parasite | small | 3 | 340 | 1 medium | melee 12/1.3s r0.9 | 9.2 | 2.4 | 0.45 | 60 | 13/3 | day |
+| Cricket | bug | medium | 3 | 380 | 1 medium | melee 12/1.1s r0.8 | 10.9 | 3.4 | 0.65 | 60 | 13/6 | day |
+| Earwig | bug | small | 3 | 320 | 2 medium | melee 14/1.3s r0.8 | 10.8 | 3.0 | 0.45 | 60 | 13/3 | day |
+| Flytrap (creep_flytrap_snap) | plant | medium | 3 | 420 | 2 medium | melee 30/2.2s r1.2 | 13.6 | 0.0 | 0.65 | 60 | 13/6 | night |
+| Mosquito | bug | small | 3 | 220 | 0 light | ranged 12/1.4s r4.0 | 8.6 | 3.4 | 0.45 | 60 | 13/3 | day |
+| Dusk Moth (creep_sticky_dew) | bug | small | 3 | 300 | 1 light | ranged 10/1.4s r3.5 | 7.1 | 3.4 | 0.45 | 60 | 13/3 | day |
+| Raider Wasp (creep_venom_sting) | bug | small | 3 | 260 | 1 medium | melee 12/1.1s r0.7 | 10.9 | 4.2 | 0.45 | 60 | 13/3 | night |
+| Rove Beetle | soil | small | 3 | 300 | 1 medium | melee 14/1.1s r0.8 | 12.7 | 3.6 | 0.45 | 60 | 13/3 | day |
+| Termite Soldier | bug | small | 3 | 380 | 4 armored | melee 14/1.4s r0.8 | 10.0 | 2.2 | 0.45 | 40 | 4/3 | - |
+| Thorn Vine (creep_vine_grasp) | plant | small | 3 | 340 | 2 medium | melee 14/1.3s r1.5 | 10.8 | 0.0 | 0.45 | 60 | 13/3 | - |
+| Tick (creep_blood_drain) | parasite | small | 3 | 380 | 4 armored | melee 8/1.4s r0.6 | 5.7 | 1.8 | 0.45 | 60 | 13/3 | - |
+| Dragonfly | predator | medium | 4 | 380 | 0 light | melee 16/0.9s r0.9 | 17.8 | 5.5 | 0.65 | 85 | 16/8 | night |
+| Ground Beetle | bug | medium | 4 | 600 | 4 armored | melee 16/1.5s r0.9 | 10.7 | 2.2 | 0.65 | 85 | 16/8 | day |
+| Mole Cricket | soil | medium | 4 | 520 | 3 armored | melee 18/1.4s r0.9 | 12.9 | 2.6 | 0.65 | 85 | 16/8 | day |
+| Parasitoid Wasp (creep_parasite_implant) | parasite | small | 4 | 300 | 0 light | melee 10/1.2s r0.7 | 8.3 | 4.0 | 0.45 | 85 | 16/4 | night |
+| Pitcher Plant (creep_pitcher_lure) | plant | medium | 4 | 520 | 1 medium | ranged 8/2.0s r4.5 | 4.0 | 0.0 | 0.65 | 85 | 16/8 | night |
+| Wasp (creep_venom_sting) | bug | medium | 4 | 420 | 1 medium | ranged 16/1.3s r3.5 | 12.3 | 3.2 | 0.65 | 85 | 16/8 | night |
+| Ant-lion (creep_antlion_pit) | predator | medium | 5 | 700 | 4 armored | melee 34/1.6s r1.5 | 21.2 | 0.0 | 0.65 | 115 | 19/10 | night |
+| Bat (creep_sonar_screech) | predator | large | 5 | 700 | 1 medium | melee 24/1.2s r1.0 | 20.0 | 5.5 | 0.95 | 115 | 19/10 | day |
+| Hornet (creep_venom_sting) | bug | medium | 5 | 560 | 3 medium | melee 22/1.4s r0.9 | 15.7 | 3.0 | 0.65 | 115 | 19/10 | night |
+| Mantis Nymph | predator | medium | 5 | 450 | 1 medium | melee 26/1.6s r1.0 | 16.2 | 3.0 | 0.65 | 115 | 19/10 | night |
+| Wolf Spider (creep_venom_sting) | predator | medium | 5 | 600 | 2 medium | melee 26/1.2s r1.0 | 21.7 | 4.2 | 0.65 | 115 | 19/10 | day |
+| Centipede (creep_venom_sting) | bug | large | 6 | 800 | 3 medium | melee 30/1.2s r1.0 | 25.0 | 3.4 | 0.95 | 150 | 22/12 | day |
+| Mud Elemental (creep_thick_carapace) | swamp | large | 6 | 1300 | 4 armored | melee 30/1.8s r1.2 | 16.7 | 1.8 | 0.95 | 150 | 22/12 | - |
+| Mushroom Giant | fungus | large | 6 | 1200 | 3 medium | melee 32/1.8s r1.2 | 17.8 | 1.8 | 0.95 | 150 | 22/12 | day |
+| Shrew | predator | large | 6 | 900 | 2 medium | melee 32/0.9s r1.0 | 35.6 | 5.0 | 1.0 | 150 | 22/12 | day |
+| Siege Beetle | bug | large | 6 | 1500 | 6 armored | melee 45/2.0s r1.0 | 22.5 | 1.8 | 1.0 | 150 | 22/12 | - |
+| Toad (creep_toad_tongue, creep_toad_leap) | predator | large | 6 | 1400 | 2 medium | melee 40/1.6s r1.2 | 25.0 | 2.0 | 1.2 | 150 | 22/12 | day |
+| Heat Wave (hazard_heat) | hazard | huge | 6 | 1800 | 0 light | none 0/1s r0 | 0.0 | 0.0 | 2.0 | 60 | 22/12 | - |
+| Rain Storm (hazard_downpour) | hazard | huge | 6 | 1800 | 0 light | none 0/1s r0 | 0.0 | 0.0 | 2.0 | 60 | 22/12 | - |
+| Hornet Queen Guard (creep_venom_sting, creep_swarm_frenzy) | bug | large | 7 | 900 | 4 armored | melee 38/1.5s r1.0 | 25.3 | 3.0 | 0.95 | 190 | 25/14 | night |
+| Stag Beetle (creep_thick_carapace) | bug | large | 7 | 1100 | 6 armored | melee 34/1.8s r1.1 | 18.9 | 2.2 | 0.95 | 190 | 25/14 | day |
+| Hedgehog (creep_hedgehog_roll, creep_spines) | predator | huge | 8 | 2400 | 8 armored | melee 45/1.5s r1.3 | 30.0 | 2.8 | 1.6 | 235 | 28/16 | day |
+| Mole | predator | huge | 8 | 2600 | 4 armored | melee 55/1.6s r1.4 | 34.4 | 2.4 | 1.6 | 235 | 28/16 | day |
+| Ancient Stump Guardian (creep_thick_carapace, creep_vine_grasp) | plant | huge | 8 | 2400 | 7 armored | melee 50/2.0s r1.4 | 25.0 | 1.0 | 1.4 | 235 | 28/16 | - |
+| Whip Scorpion (creep_scorpion_venom) | bug | large | 8 | 1000 | 5 armored | melee 40/1.6s r1.1 | 25.0 | 2.6 | 0.95 | 235 | 28/16 | day |
+| Giant Earthworm (creep_worm_swallow) | soil | huge | 9 | 3500 | 2 medium | melee 60/2.0s r1.5 | 30.0 | 1.2 | 1.8 | 285 | 31/18 | day |
+| Giant Mantis (creep_mantis_grip) | predator | huge | 9 | 2000 | 5 armored | melee 70/2.0s r1.4 | 35.0 | 2.8 | 1.5 | 285 | 31/18 | night |
+| Spray Can (hazard_spray_mist) | hazard | huge | 9 | 2500 | 6 armored | none 0/1s r0 | 0.0 | 0.0 | 1.5 | 285 | 31/18 | - |
+| Dragonfly Alpha (creep_swarm_frenzy) | predator | huge | 10 | 1800 | 4 armored | ranged 55/1.6s r5.0 | 34.4 | 4.5 | 1.5 | 340 | 34/20 | night |
+| Venus Flytrap Behemoth (creep_behemoth_snap, creep_behemoth_lure) | plant | huge | 10 | 4000 | 6 armored | melee 90/2.4s r1.5 | 37.5 | 0.0 | 1.5 | 340 | 34/20 | night |
+| Queen Wasp (creep_call_drones, creep_swarm_frenzy, creep_venom_sting) | bug | huge | 10 | 2600 | 5 armored | ranged 45/1.5s r4.0 | 30.0 | 3.0 | 1.5 | 340 | 34/20 | night |
+| Ancient Rhino Beetle (creep_thick_carapace) | bug | huge | 10 | 3000 | 8 armored | melee 80/2.2s r1.5 | 36.4 | 1.8 | 1.5 | 340 | 34/20 | day |
+| Sky Hunter (creep_bird_grab) | predator | huge | 10 | 3000 | 3 medium | melee 70/1.6s r1.5 | 43.8 | 6.0 | 2.0 | 340 | 34/20 | night |
+| Giant Foot | hazard | huge | 10 | 99999 | 30 armored | none 0/1s r0 | 0.0 | 0.0 | 2.0 | 0 | 0/0 | - |
+| Lawn Mower (hazard_mower_blades) | hazard | huge | 10 | 6000 | 10 armored | none 0/1s r0 | 0.0 | 6.0 | 2.0 | 340 | 34/20 | - |
 
 ## Neutral structures
 
-| structure | kind | hp | armor | blocks | spawns | xp | bounty f/m | drops | regrows |
+| structure | kind | hp | armor | blocks | spawns | xp | bounty f/m | loot | regrows |
 |---|---|---|---|---|---|---|---|---|---|
-| Boulder | obstacle | 1400 | 8 fortified | yes | - | 0 | 0/0 | item_glow_crystal 10% | - |
+| Boulder | obstacle | 1400 | 8 fortified | yes | - | 0 | 0/0 | cache:small | - |
 | Dense Bramble | obstacle | 700 | 3 fortified | yes | - | 0 | 0/0 | - | 180 |
 | Fallen Log | obstacle | 600 | 2 fortified | yes | - | 0 | 0/0 | - | - |
 | Giant Web | obstacle | 300 | 0 fortified | yes | - | 0 | 0/0 | - | 240 |
 | Thorn Wall | obstacle | 500 | 3 fortified | yes | - | 0 | 0/0 | - | - |
-| Glowing Crystal Cache | cache | 900 | 5 fortified | no | - | 0 | 0/300 | item_glow_crystal 100% | - |
-| Honey Pot Cache | cache | 500 | 2 fortified | no | - | 0 | 300/0 | item_royal_jelly 50% | - |
-| Rogue Ant Mound | spawner | 1500 | 4 fortified | yes | 2 creep_rogue_ant / 25s, max 6 | 100 | 50/40 | - | - |
-| Hornet Hive | spawner | 2400 | 6 fortified | yes | 1 creep_hornet / 30s, max 3 | 250 | 120/80 | item_royal_jelly 60%, item_hive_wax 40% | - |
-| Spider Egg Sacs | spawner | 450 | 0 fortified | yes | 3 creep_spiderling / 15s, max 9 | 60 | 30/10 | item_silk_bundle 40% | - |
-| Termite Mound | spawner | 2800 | 9 fortified | yes | 1 creep_termite_soldier / 20s, max 4 | 150 | 40/200 | - | - |
-| Wasp Nest | spawner | 1200 | 3 fortified | yes | 2 creep_wasp_drone / 20s, max 6 | 120 | 60/30 | item_royal_jelly 30% | - |
-| Wild Aphid Farm | spawner | 800 | 2 fortified | no | 1 creep_aphid / 30s, max 4 | 0 | 400/0 | - | - |
+| Glowing Crystal Cache | cache | 900 | 5 fortified | no | - | 0 | 0/300 | cache:large | - |
+| Honey Pot Cache | cache | 500 | 2 fortified | no | - | 0 | 300/0 | cache:large | - |
+| Rogue Ant Mound | spawner | 1500 | 4 fortified | yes | 2 creep_rogue_ant / 25s, max 6 | 100 | 50/40 | cache:small | - |
+| Bat Roost | spawner | 2000 | 4 fortified | yes | 1 creep_bat / 45s, max 2 | 200 | 90/60 | cache:large | - |
+| Bird Feeder | spawner | 3000 | 10 fortified | yes | 1 creep_dragonfly / 40s, max 2 | 250 | 150/150 | cache:large | - |
+| Hornet Hive | spawner | 2400 | 6 fortified | yes | 1 creep_hornet / 30s, max 3 | 250 | 120/80 | cache:large | - |
+| Mole Hill | spawner | 2400 | 6 fortified | yes | 1 creep_mole_cricket / 30s, max 3 | 200 | 100/80 | cache:large | - |
+| Parasite Gall | spawner | 1000 | 2 fortified | yes | 1 creep_fly_swarm / 25s, max 3 | 120 | 60/40 | cache:small | - |
+| Spider Egg Sacs | spawner | 450 | 0 fortified | yes | 3 creep_spiderling / 15s, max 9 | 60 | 30/10 | cache:small | - |
+| Spore Mound | spawner | 1200 | 2 fortified | yes | 2 creep_puffball / 20s, max 6 | 120 | 60/30 | cache:small | - |
+| Termite Mound | spawner | 2800 | 9 fortified | yes | 1 creep_termite_soldier / 20s, max 4 | 150 | 40/200 | cache:large | - |
+| Wasp Nest | spawner | 1200 | 3 fortified | yes | 2 creep_wasp_drone / 20s, max 6 | 120 | 60/30 | cache:small | - |
+| Worm Castings | spawner | 1600 | 4 fortified | yes | 3 creep_nematode_swarm / 20s, max 9 | 150 | 80/40 | cache:small | - |
+| Wild Aphid Farm | spawner | 800 | 2 fortified | no | 1 creep_aphid / 30s, max 4 | 0 | 400/0 | cache:small | - |
 
 ## Bosses (nature guardians)
 | boss | where (Grand Meadow) | abilities | trophy |
 |---|---|---|---|
-| Venus Flytrap Behemoth (L10, rooted, 4000 HP) | guards each rich centre patch | Crushing Snap (stun on bite), Devouring Lure (pull all within 7) | `item_behemoth_heart` 100% |
-| Queen Wasp (L10, 2600 HP, ranged) with a Hornet Hive | high ground between centre and east bridge | Call Drones, Swarm Frenzy, Venom Sting | `item_queen_stinger` 60% |
-| Ancient Stump Guardian (L8, 2400 HP) | above the pond stream | Thick Carapace, Vine Grasp (root on hit) | `item_heartwood` 40% |
+| Venus Flytrap Behemoth (L10, rooted, 4000 HP) | guards each rich centre patch | Crushing Snap (stun on bite), Devouring Lure (pull all within 7) | boss loot (`creep_huge`, `camp:boss`) |
+| Queen Wasp (L10, 2600 HP, ranged) with a Hornet Hive | high ground between centre and east bridge | Call Drones, Swarm Frenzy, Venom Sting | boss loot (`creep_huge`, `camp:boss`) |
+| Ancient Stump Guardian (L8, 2400 HP) | above the pond stream | Thick Carapace, Vine Grasp (root on hit) | boss loot (`creep_huge`, `camp:boss`) |
 | Giant Mantis, Ancient Rhino Beetle, Dragonfly Alpha, Hornet Queen Guards | presets for other maps | see the creep table | relics, horns, wings |
 
 Boss presets respawn after 600 s; bosses also pay the biggest bounty and XP (340 x 120% at level 10).
@@ -260,8 +298,8 @@ keep towers, an army and healers at home, and clear nests to buy quiet (each pay
   kind, level, source, target, raiders), `pending(player)` and `next_raid_in(player)` for bots and the UI.
   Events: `raid_warning`, `raid_launched`, `raid_cancelled`, `raid_defeated`, `kamikaze`.
 
-**Pressure setting** (match setup; `--pressure=` or the start menu; default Normal vs the bot, Off in
-sandbox and in bare test worlds):
+**Pressure setting**: `world.rules.pressure`, set by the game mode (Classic low, Survival normal, Combat Sim
+high, Sandbox off; `--rules` can override). Raids also need a map, so bare test worlds stay quiet:
 
 | pressure | first raid | interval | wave size |
 |---|---|---|---|
@@ -319,12 +357,10 @@ comes at 10 minutes, so you need anti-air, towers and healers at home while your
 | Drought and heat | hazard | target | day | 8 | - | 1 hazard_heat_wave |
 | Birds from the feeder | sky | nest | day | 8 | neutral_bird_feeder | 1 creep_sky_hunter |
 
-## Loot and feat/items
-`feat/items` replaces item drops with pickups (`docs/LOOT.md` there). New threats already drop pickup ids
-(`loot_meat_*`, `loot_poison_vial`, `loot_venom_sac`, `loot_xp_*`), and every creep is tagged
-`creep_<size>` so its loot tables apply. When that branch merges, its single roller (`sim/loot.gd`) replaces
-`neutral.gd`'s `_drop`, `_collect_pickups`, `hero_items` and `HeroRecord.items`, and `camp_cleared` calls
-`world.drop_loot("camp:<difficulty>", centre)`.
+## Loot
+Merged with master's loot: `neutral.gd` no longer rolls items. Creeps carry `creep_<size>` tags for the
+`loot_creep_*` tables, cleared camps call `world.drop_loot("camp:<difficulty>", centre)`, and structures name a
+`loot` table (`cache:small` / `cache:large`).
 
 ## Camps in maps
 A camp may mix bugs, plants and structures. `creep_camps[]` entries (schema/map.schema.json): `guard_radius` (aggro radius), `level` (minimap colour
@@ -346,8 +382,8 @@ Per creep: **IDLE** at home, **FIGHT**, **RETURN**.
   while its camp-mates still fight something in reach rejoins.
 - **Sleep**: an idle creep sleeps during its `sleeps_at` phase. Sleepers do not aggro on intruders and are not
   auto-acquired by player units (WC3: sleeping camps are only fought on purpose); a hit wakes the whole camp.
-  The phase comes from `world.is_night()` once the day/night clock lands (Agent J); until then it is always
-  day. Tests and tools can force it with `world.neutral.night_override` (0 day, 1 night).
+  The phase and `e.sleeping` come from master's day/night clock (`world.day_night`); a camp alert wakes every
+  member. Tests and tools can force it with `world.neutral.night_override` (0 day, 1 night).
 - **Rooted creeps** (plants, speed 0) only take targets inside their attack reach and simply stand down
   when nothing is in reach (no return walk).
 - **Structures in a camp**: a hit on one alerts the camp; spawner waves join the camp (and an ongoing
@@ -361,11 +397,10 @@ Per creep: **IDLE** at home, **FIGHT**, **RETURN**.
   heroes within the XP radius, minus 10% per hero level above the creep's `level`, never under 20%.
 - **Bounty**: the creep's `bounty` goes to the killer's owner (also for a DoT kill; event `bounty`).
 - **Structures** pay their `bounty`, share their `xp` between the killer's heroes in XP range (no falloff),
-  and roll their `drops` the same way. Obstacles outside camps regrow after `respawn` seconds (waiting while a
+  and roll their `loot` table (`world.drop_loot`). Obstacles outside camps regrow after `respawn` seconds (waiting while a
   unit stands on the spot); structures inside a camp come back with the camp instead.
-- **Drops**: each drop entry rolls once; hits become pickups on the ground (`world.neutral.pickups()`, their
-  own id sequence). A hero touching one (body + 1 world unit) picks it up if it has a free slot: 2 slots plus
-  one per `item_slot` unlock. The id goes into `HeroRecord.items` (survives death).
+- **Loot**: kills roll `loot_creep_<size>` by tag in `sim/loot.gd`; a player clearing a camp rolls
+  `camp:<difficulty>` at its centre; structures roll their `loot`. Pickups follow docs/LOOT.md.
 
 ## Camp difficulty guidelines
 
@@ -447,13 +482,11 @@ offer restocks one unit every `restock` seconds up to `stock` (event `merc_resto
 ## Sim API and events (`world.neutral`)
 Queries: `structures()` (id, type_id, camp, spawned, next_wave), `is_structure(e)`, `only_on_order(e)`,
 `camps()` (id, name, pos, difficulty, hero_level, alive, respawn_left, aggro, leash, fighting),
-`camp_of(e)`, `is_creep(e)`, `creep_state(e)`, `is_asleep(e)`, `is_night()`, `pickups()` (id, item,
-position, source_type), `hero_items(e)`, `item_capacity(record)`, `merc_offers(building)` (unit, cost,
+`camp_of(e)`, `is_creep(e)`, `creep_state(e)`, `is_asleep(e)`, `is_night()`, `merc_offers(building)` (unit, cost,
 stock, max, restock_left), `hire_error(player, building, unit)`.
 
 Events: `camp_aggro {camp, target, player}`, `creep_returning {id, camp}`, `creep_home {id, camp}`,
-`bounty {player, victim, type_id, amounts, pos}`, `item_dropped {pickup, item, pos, source}`,
-`item_picked {pickup, item, hero, player}`, `camp_cleared {camp, player, respawn_ticks}`,
+`bounty {player, victim, type_id, amounts, pos}`, `camp_cleared {camp, player, respawn_ticks}`,
 `camp_respawned {camp, units}`, `death_burst {id, ability, pos, radius}`,
 `structure_spawned {id, units}`, `structure_destroyed {id, type_id, player, pos, opens_path}`,
 `structure_regrown {id, type_id, pos}`, `hired {id, unit, building, player, cost}`,
@@ -479,7 +512,7 @@ Not drawn yet: camp markers with difficulty colour and "hero level N" on the min
   ford log on Grand Meadow), caches, structure XP/bounty, boss trophy, spore bursts, pitcher pulls, rooted
   plants, Queen Wasp's drones, bramble regrowth, camps with structures, and a determinism hash.
 - `sim/tests/test_neutral.gd`: aggro radius, group aggro and linked camps, spell aggro, leash, return
-  heal and hit immunity, sleeping, bounty, XP and falloff, drops and pickups, seeded drops, respawn (and its
+  heal and hit immunity, sleeping, bounty, XP and falloff, camp loot (seeded), respawn (and its
   block), merc hire, stock, restock and range, a determinism hash, and that shipped maps register every camp.
 - `python3 tools/neutral_report.py`: the tables above.
 - `python3 tools/gen_grand_meadow.py [--seed N] [--check]`: regenerates `maps/grand_meadow.json`.

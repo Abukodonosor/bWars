@@ -3,6 +3,7 @@
   "name": "Cordyceps-Infected Ant",
   "faction": "neutral",
   "description": "An ant walking for the fungus now. Its spores weaken whatever it touches.",
+  "tooltip": "Parasite. {hp} HP, {damage} damage per hit. Counter: fire (acid) and healers; kill from range.",
   "tier": 1,
   "level": 3,
   "xp": 60,
@@ -10,7 +11,6 @@
   "armor": 1,
   "armor_type": "medium",
   "speed": 2.4,
-  "radius": 0.45,
   "sight": 7.0,
   "attack": {
     "kind": "melee",
@@ -45,19 +45,18 @@
       "food": 13,
       "minerals": 3
     },
-    "drops": [
-      {
-        "item": "loot_xp_mote",
-        "chance": 20
-      }
-    ],
     "threat_class": "parasite",
     "threat_level": 2,
     "counter": "Fire (acid) and healers; kill from range.",
-    "tooltip": "Infects on hit: 70% damage, 80% speed for 6 s (engine need: charm turns them on allies).",
     "death_ability": "creep_spore_burst"
   },
   "abilities": [
     "creep_cordyceps_infection"
-  ]
+  ],
+  "collision": {
+    "radius": 0.45,
+    "mass": 1,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
 }

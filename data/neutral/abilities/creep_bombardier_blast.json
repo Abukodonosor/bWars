@@ -1,7 +1,8 @@
 {
   "id": "creep_bombardier_blast",
   "name": "Boiling Spray",
-  "description": "On death: a scalding blast, 70 damage to enemies within 2.5.",
+  "description": "A scalding chemical blast when the beetle bursts.",
+  "tooltip": "On death deals {damage} damage to enemies within {radius}.",
   "kind": "target",
   "target": "self",
   "radius": 2.5,

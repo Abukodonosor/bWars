@@ -1,7 +1,7 @@
 {
   "id": "matriarch_cocoon",
   "name": "Cocoon",
-  "description": "Brood Mother: wraps an enemy in silk, stunning it and draining its life.",
+  "description": "The Brood Mother wraps a victim in silk and feeds on it.",
   "kind": "target",
   "target": "unit",
   "target_filter": [
@@ -17,13 +17,18 @@
     {
       "type": "stun",
       "duration": 3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Cocooned: wrapped in silk, cannot act for {duration}s.",
+      "tooltip": "Heal it or kill the Brood Mother; the cocoon also drains HP."
     },
     {
       "type": "dot",
       "dps": 20,
       "duration": 3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Drained: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Heal it to outlast the drain."
     }
-  ]
+  ],
+  "tooltip": "Brood Mother form. Stuns an enemy up to {range} away for {stun}s and drains {dps} HP per second. Cooldown {cooldown}s, {mana} mana. Takes a key unit or hero out of the fight."
 }

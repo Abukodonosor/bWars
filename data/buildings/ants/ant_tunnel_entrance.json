@@ -4,8 +4,9 @@
   "faction": "ants",
   "role": "utility",
   "tier": 2,
-  "description": "A plain dug entrance. Slower and narrower than Yellow's tunnel network, but any ant colony can dig it.",
+  "description": "Tunnel Entrance: a plain hole into the colony's underground galleries.",
   "hp": 450,
+  "sight": 5,
   "armor": 2,
   "cost": {
     "food": 0,
@@ -27,5 +28,13 @@
   "requires": [
     "ant_chitin_forge"
   ],
-  "tags": []
+  "tags": [],
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": true
+  },
+  "tooltip": "Dig two and they link: ground units that enter one come out of the other after {travel_time}s, {capacity} at a time. Needs diggable ground. Yellow Ants dig the faster Tunnel Network instead."
 }

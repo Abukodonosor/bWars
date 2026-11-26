@@ -1,26 +1,46 @@
 {
   "id": "hero_matriarch_spider",
   "name": "Matriarch Spider",
-  "description": "Spider Matriarch. Snares and poisons from range, hides egg sacs that hatch into spiderlings, and drops a Great Web that pins whole armies for an ambush.",
+  "description": "Matriarch Spider: an old hunting spider who rules the Silk Court. Snares, poisons and ambushes from range.",
   "faction": "spiders",
+  "affinity": {
+    "element": "water",
+    "time": "nocturnal"
+  },
   "cost": {
     "food": 150,
     "minerals": 300
   },
   "build_time": 55,
   "supply": 4,
+  "tags": [
+    "nocturnal"
+  ],
+  "circadian": {
+    "day": {
+      "damage_pct": -8,
+      "regen_pct": -15,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 8,
+      "regen_pct": 15,
+      "vision": 9
+    }
+  },
   "max_level": 10,
   "base_stats": {
     "hp": 100,
     "mana": 0,
     "armor": 0,
     "armor_type": "hero",
-    "speed": 2.8,
+    "speed": 3.0,
+    "sight": 8,
     "attack": {
       "kind": "ranged",
       "dmg": 4,
       "range": 4.0,
-      "cooldown": 1.8,
+      "cooldown": 1.45,
       "windup": 0.45,
       "projectile_speed": 12.0,
       "homing": true,
@@ -54,7 +74,7 @@
       "level": 5,
       "id": "hero_matriarch_spider_hybrid",
       "name": "Silk Matriarch",
-      "description": "Spins a silk mantle: longer reach and venom that lingers.",
+      "description": "At level {level} she spins a silk mantle: longer reach and venom that lingers.",
       "speed_bonus": 0.2,
       "attack": {
         "range": 5.0
@@ -65,13 +85,14 @@
       },
       "abilities": [
         "matriarch_silk_venom"
-      ]
+      ],
+      "tooltip": "Attack range {range}, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed. Gains Silk Venom: her bites poison over time."
     },
     {
       "level": 10,
       "id": "hero_matriarch_spider_apex",
       "name": "Brood Mother",
-      "description": "The apex Matriarch: a huge web-weaver whose bolts splash and whose cocoons stun.",
+      "description": "At level {level} she becomes the Brood Mother, a huge web-weaver whose bolts splash.",
       "radius": 1.2,
       "speed_bonus": 0.3,
       "attack": {
@@ -85,7 +106,8 @@
       },
       "abilities": [
         "matriarch_cocoon"
-      ]
+      ],
+      "tooltip": "Attack range {range}, splash radius {splash}, +{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed. Gains Cocoon: stuns and drains one enemy."
     }
   ],
   "abilities": [
@@ -125,10 +147,15 @@
   },
   "unlocks": [
     {
+      "level": 1,
+      "kind": "ability",
+      "ability": "affinity_water"
+    },
+    {
       "level": 2,
       "kind": "aura_radius",
       "name": "Wider Ambush",
-      "description": "Ambush Aura reaches 1.5 further.",
+      "description": "Ambush Aura reaches {radius_bonus} further.",
       "radius_bonus": 1.5
     },
     {
@@ -140,13 +167,13 @@
       "level": 4,
       "kind": "item_slot",
       "name": "Silk Pouch",
-      "description": "An item slot."
+      "description": "One more item slot."
     },
     {
       "level": 5,
       "kind": "revive",
       "name": "Cocoon Rebirth",
-      "description": "She rebuilds in a cocoon: revive takes 40% less time.",
+      "description": "She rebuilds in a cocoon: revive takes {time_percent|abs}% less time.",
       "time_percent": -40
     },
     {
@@ -162,7 +189,7 @@
       "level": 7,
       "kind": "mutation_speed",
       "name": "Brood Chamber",
-      "description": "Spiderlings mutating in buildings within 10 of her finish 25% faster.",
+      "description": "Mutations in your buildings within {radius} of her finish {percent}% faster.",
       "percent": 25,
       "radius": 10.0
     },
@@ -175,14 +202,22 @@
       "level": 9,
       "kind": "item_slot",
       "name": "Silk Pouch II",
-      "description": "A second item slot."
+      "description": "One more item slot."
     },
     {
       "level": 10,
       "kind": "aura_radius",
       "name": "Web of the Apex",
-      "description": "Ambush Aura reaches another 2 further.",
+      "description": "Ambush Aura reaches another {radius_bonus} further.",
       "radius_bonus": 2.0
     }
-  ]
+  ],
+  "collision": {
+    "radius": 1.2,
+    "mass": 12,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Intelligence hero, ranged. Web Snare roots a runner or grounds a flyer; Venom Fang poisons and slows; Egg Sac hatches Hatchlings; Great Web (ultimate) roots and slows a whole army. Fragile up close: keep her behind your line. Evolves at levels {forms.0.level} and {forms.1.level}."
 }

@@ -1,12 +1,12 @@
 {
   "id": "neutral_beetle_merc_den",
   "name": "Beetle Mercenary Den",
-  "description": "Neutral mercenary camp. Hire earwigs, ground beetles and a stag beetle for food and minerals.",
   "faction": "neutral",
+  "description": "Neutral mercenary camp. Hire earwigs, ground beetles and a stag beetle for food and minerals.",
+  "tooltip": "Mercenary camp. Bring a unit close and hire neutral fighters for food and minerals; stock refills over time.",
   "role": "utility",
   "hp": 1500,
   "armor": 5,
-  "radius": 2.0,
   "tags": [
     "mercenary",
     "invulnerable"
@@ -44,6 +44,12 @@
         "stock": 1,
         "restock": 120
       }
+    ]
+  },
+  "collision": {
+    "footprint": [
+      4,
+      4
     ]
   }
 }

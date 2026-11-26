@@ -3,6 +3,7 @@
   "name": "Centipede",
   "faction": "neutral",
   "description": "A hundred legs and a poison bite; fast for its size.",
+  "tooltip": "Neutral bug. {hp} HP, {damage} damage per hit. Counter: any army; heroes farm them.",
   "tier": 2,
   "level": 6,
   "xp": 150,
@@ -10,7 +11,6 @@
   "armor": 3,
   "armor_type": "medium",
   "speed": 3.4,
-  "radius": 0.95,
   "sight": 7.0,
   "attack": {
     "kind": "melee",
@@ -44,22 +44,17 @@
       "food": 22,
       "minerals": 12
     },
-    "drops": [
-      {
-        "item": "item_centipede_leg",
-        "chance": 18
-      },
-      {
-        "item": "item_royal_jelly",
-        "chance": 6
-      }
-    ],
     "threat_class": "bug",
     "threat_level": 4,
-    "counter": "Any army; heroes farm them.",
-    "tooltip": "A hundred legs and a poison bite; fast for its size."
+    "counter": "Any army; heroes farm them."
   },
   "abilities": [
     "creep_venom_sting"
-  ]
+  ],
+  "collision": {
+    "radius": 0.95,
+    "mass": 4,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
 }

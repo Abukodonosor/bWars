@@ -1,7 +1,8 @@
 {
   "id": "hazard_stomp_impact",
   "name": "Stomp",
-  "description": "The foot lands: 400 damage and a 2 s stun within 5. Burrowed units are safe.",
+  "description": "A giant foot comes down.",
+  "tooltip": "Deals {damage} damage and stuns everything within {radius} for {stun} seconds. Burrowed units are safe.",
   "kind": "target",
   "target": "self",
   "radius": 5.0,
@@ -17,7 +18,9 @@
     {
       "type": "stun",
       "duration": 2,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Stunned.",
+      "tooltip": "Cannot act for {duration} seconds."
     }
   ]
 }

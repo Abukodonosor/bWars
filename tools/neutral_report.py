@@ -63,26 +63,26 @@ def main(argv=None) -> int:
     xp_rules = hero["xp"]
     table = xp_rules["table"]
 
-    print("| creep | size | lvl | hp | armor | attack | dps | speed | radius | xp | bounty f/m | sleeps | drops |")
+    print("| creep | class | size | lvl | hp | armor | attack | dps | speed | radius | xp | bounty f/m | sleeps |")
     print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for u in sorted(creeps.values(), key=lambda u: (u["level"], u["id"])):
-        a, c = u["attack"], u["creep"]
-        drops = ", ".join(f"{d['item']} {d['chance']}%" for d in c.get("drops", [])) or "-"
+        a, c = u.get("attack", {"kind": "none", "dmg": 0, "cooldown": 1, "range": 0}), u["creep"]
         abil = f" ({', '.join(u['abilities'])})" if u.get("abilities") else ""
-        print(f"| {u['name']}{abil} | {c['size']} | {u['level']} | {u['hp']} | {u['armor']} {u.get('armor_type', 'medium')} "
-              f"| {a['kind']} {a['dmg']}/{a['cooldown']}s r{a['range']} | {dps(u):.1f} | {u['speed']} | {u['radius']} "
-              f"| {u['xp']} | {c['bounty'].get('food', 0)}/{c['bounty'].get('minerals', 0)} | {u.get('sleeps_at', '-')} | {drops} |")
+        print(f"| {u['name']}{abil} | {c.get('threat_class', 'bug')} | {c['size']} | {u['level']} | {u['hp']} | {u['armor']} {u.get('armor_type', 'medium')} "
+              f"| {a['kind']} {a['dmg']}/{a['cooldown']}s r{a['range']} | {dps(u):.1f} | {u['speed']} | {u['collision']['radius']} "
+              f"| {u['xp']} | {c['bounty'].get('food', 0)}/{c['bounty'].get('minerals', 0)} | {u.get('sleeps_at', '-')} |")
     print()
-    print("| structure | kind | hp | armor | blocks | spawns | xp | bounty f/m | drops | regrows |")
+    print("| structure | kind | hp | armor | blocks | spawns | xp | bounty f/m | loot | regrows |")
     print("|---|---|---|---|---|---|---|---|---|---|")
-    for b in sorted(structs.values(), key=lambda b: ("spawner" in b["destructible"], not b["destructible"]["blocks_pathing"], b["id"])):
+    blocks = lambda b: b.get("collision", {}).get("blocks_pathing", True)
+    for b in sorted(structs.values(), key=lambda b: ("spawner" in b["destructible"], not blocks(b), b["id"])):
         d = b["destructible"]
-        kind = "spawner" if "spawner" in d else ("obstacle" if d["blocks_pathing"] else "cache")
+        kind = "spawner" if "spawner" in d else ("obstacle" if blocks(b) else "cache")
         sp = d.get("spawner")
         spawns = f"{sp['count']} {sp['unit']} / {sp['interval']}s, max {sp['max_alive']}" if sp else "-"
-        drops = ", ".join(f"{x['item']} {x['chance']}%" for x in d.get("drops", [])) or "-"
+        drops = d.get("loot", "-")
         bounty = d.get("bounty", {})
-        print(f"| {b['name']} | {kind} | {b['hp']} | {b['armor']} {b.get('armor_type', 'structure')} | {'yes' if d['blocks_pathing'] else 'no'} "
+        print(f"| {b['name']} | {kind} | {b['hp']} | {b['armor']} {b.get('armor_type', 'structure')} | {'yes' if blocks(b) else 'no'} "
               f"| {spawns} | {d.get('xp', 0)} | {bounty.get('food', 0)}/{bounty.get('minerals', 0)} | {drops} | {d.get('respawn', 0) or '-'} |")
     print()
     print("| camp preset | difficulty | hero lvl | creeps | structures | creep levels | total hp | total dps | XP at rec. level | bounty f/m | respawn |")

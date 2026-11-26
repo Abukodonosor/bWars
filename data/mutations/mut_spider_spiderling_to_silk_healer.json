@@ -1,0 +1,13 @@
+{
+  "id": "mut_spider_spiderling_to_silk_healer",
+  "from_unit": "spider_spiderling",
+  "building": "spider_house",
+  "to_unit": "spider_silk_healer",
+  "cost": {
+    "food": 40,
+    "minerals": 50
+  },
+  "time": 20,
+  "description": "Spiderling to Silk Healer: the spiderling learns to bind wounds in silk.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Cocoon Larder. The Spiderling stops gathering for good."
+}

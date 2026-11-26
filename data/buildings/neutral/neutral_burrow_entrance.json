@@ -1,12 +1,12 @@
 {
   "id": "neutral_burrow_entrance",
   "name": "Burrow Entrance",
-  "description": "Neutral tunnel mouth. Linked pairs let any ground unit travel between them.",
+  "description": "Burrow Entrance: an ancient stone-ringed burrow left by long-gone diggers.",
   "faction": "neutral",
   "role": "utility",
   "hp": 800,
+  "sight": 5,
   "armor": 5,
-  "radius": 1.5,
   "tags": [
     "tunnel",
     "invulnerable"
@@ -17,5 +17,13 @@
   "tunnel": {
     "travel_time": 3,
     "capacity": 0
-  }
+  },
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "tooltip": "Map tunnel: any player's ground units can enter and come out at its linked partner after {travel_time}s. Cannot be built or destroyed. Hold both ends to flank."
 }

@@ -75,7 +75,12 @@ var neutral:
 	get:
 		return _neutral_ref.get_ref()
 var _neutral_ref: WeakRef
-var pressure := "off"
+## The match's pressure level comes from world.rules (game modes: off, low,
+## normal, high, brutal); raids also need a map (map_setup), so bare test
+## worlds stay quiet.
+var pressure: String:
+	get:
+		return str(world.rules.pressure)
 var _clocks: Array[PlayerClock] = []
 var _raids: Array[Raid] = []
 var _raider_of: Dictionary = {}
@@ -100,12 +105,13 @@ func rules() -> Dictionary:
 ## current clocks; it applies from the next raid.
 func set_pressure(p: String) -> void:
 	if PRESSURES.has(p):
-		pressure = p
+		world.rules.pressure = p
 
 
 func enabled() -> bool:
 	var r := rules()
-	return not r.is_empty() and bool((r.get("pressure", {}) as Dictionary).get(pressure, {}).get("enabled", false))
+	return not r.is_empty() and neutral.has_map and world.rules.raids_enabled() \
+		and bool((r.get("pressure", {}) as Dictionary).get(pressure, {}).get("enabled", false))
 
 
 func _pct(key: String) -> int:
@@ -492,7 +498,6 @@ func _nearest_building(u: Entity, player: int) -> Entity:
 
 
 func hash_into(h) -> void:
-	h.add_str(pressure)
 	h.add_int(_next_raid)
 	h.add_int(_clocks.size())
 	for c in _clocks:

@@ -1,0 +1,5 @@
+{
+  "id": "ant_soldier",
+  "hp": 200,
+  "tooltip": "(Example mod: {hp} HP.) Good against light units and Spiderlings; weak to Silk Weavers and Widows kiting from range."
+}

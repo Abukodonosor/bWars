@@ -3,6 +3,7 @@
   "name": "Stag Beetle",
   "faction": "neutral",
   "description": "Mandibles that sweep everything in front of it.",
+  "tooltip": "Neutral bug. {hp} HP, {damage} damage per hit. Counter: any army; heroes farm them.",
   "tier": 3,
   "level": 7,
   "xp": 190,
@@ -10,7 +11,6 @@
   "armor": 6,
   "armor_type": "armored",
   "speed": 2.2,
-  "radius": 0.95,
   "sight": 7.0,
   "attack": {
     "kind": "melee",
@@ -45,22 +45,17 @@
       "food": 25,
       "minerals": 14
     },
-    "drops": [
-      {
-        "item": "item_stag_antler",
-        "chance": 20
-      },
-      {
-        "item": "item_chitin_plate",
-        "chance": 15
-      }
-    ],
     "threat_class": "bug",
     "threat_level": 4,
-    "counter": "Any army; heroes farm them.",
-    "tooltip": "Mandibles that sweep everything in front of it."
+    "counter": "Any army; heroes farm them."
   },
   "abilities": [
     "creep_thick_carapace"
-  ]
+  ],
+  "collision": {
+    "radius": 0.95,
+    "mass": 4,
+    "layer": "ground",
+    "blocks_pathing": false
+  }
 }
