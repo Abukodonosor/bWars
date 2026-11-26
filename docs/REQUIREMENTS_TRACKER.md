@@ -6,8 +6,8 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 
 ## Gaps (read first)
 
-- **Not on master yet:** demo sandbox (needs a master merge), heroes-extra (text done by Agent N at 7762607, merge next).
-- **Blocked on player text (game-text validator):** heroes-extra (Agent N asked).
+- **Not on master yet:** demo sandbox (needs a master merge).
+- **Blocked:** air-bees (e56cb61 has master but 118 validate errors; owner out of usage, needs a new session).
 - **Next up (owners should merge master):** bees, beetles, centipedes (unit-roster is now on master).
 - **In progress:** combat bot, perf core, neutrals/bigger map.
 - **Gaps with no owner:** none known. Loot pickups and glossary terms may still show stand-in
@@ -36,7 +36,7 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 | Cooperative building with 2-3 workers | master cd316b7, add7879 | merged |
 | Healers single target and AoE; workers heal | master 7a4de27, 24a3395 (docs/HEALING.md) | merged |
 | Heroes level 10, attributes, hybrid forms, unlocks | master (docs/HEROES.md) | merged |
-| 3 heroes per faction | feat/heroes-roster (Agent W, 11 heroes, tavern mercenaries) merged ac83443; feat/heroes-extra (21 more) parked on integration/heroes-extra waiting for player text | merged (untested) / extra blocked on text |
+| 3 heroes per faction | feat/heroes-roster (Agent W, 11 heroes, tavern mercenaries) merged ac83443; feat/heroes-extra (21 more) merged 62413b8 | merged (untested) |
 | Evolution tree: traits, aspects, elements, XP gating, super forms | feat/evolution-tree (Agent S, docs/EVOLUTION_TREES.md) merged 766765d | merged (untested) |
 | Day and night | feat/day-night (docs/DAYNIGHT.md) | merged |
 | Fog of war with in-game toggle | feat/fog-of-war (Agent U, docs/FOG.md) merged aba01f3 | merged (untested) |
