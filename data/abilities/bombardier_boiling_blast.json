@@ -1,0 +1,30 @@
+{
+  "id": "bombardier_boiling_blast",
+  "name": "Boiling Blast",
+  "description": "Fires a boiling chemical blast at an area: damage and armor corrosion.",
+  "kind": "target",
+  "target": "point",
+  "range": 8.0,
+  "radius": 2.5,
+  "cast_time": 0.4,
+  "cooldown": 10,
+  "mana": 85,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 65,
+      "amount_per_level": 35,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -2,
+      "add_per_level": -1,
+      "duration": 6,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Area nuke."
+}

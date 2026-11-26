@@ -1,0 +1,26 @@
+{
+  "id": "scarab_solar_flare",
+  "name": "Solar Eclipse",
+  "description": "Sun God Scarab: a blast of sunlight that damages and stuns an area.",
+  "kind": "target",
+  "target": "point",
+  "range": 8.0,
+  "radius": 3.5,
+  "cast_time": 0.4,
+  "cooldown": 40,
+  "mana": 130,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 150,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 1.5,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Area stun."
+}

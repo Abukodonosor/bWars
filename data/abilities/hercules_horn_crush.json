@@ -1,0 +1,20 @@
+{
+  "id": "hercules_horn_crush",
+  "name": "Horn Crush",
+  "description": "Horned Titan passive: hits crush armor (-2 for 3 s).",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -2,
+      "duration": 3,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Passive: shred."
+}

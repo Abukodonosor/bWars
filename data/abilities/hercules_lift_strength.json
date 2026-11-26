@@ -1,0 +1,29 @@
+{
+  "id": "hercules_lift_strength",
+  "name": "Strength of Hercules",
+  "description": "Lifts a hundred times its weight: more damage and armor for 10 seconds.",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 20,
+  "mana": 60,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.15,
+      "mul_per_level": 0.05,
+      "duration": 10,
+      "affects": "self"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 2,
+      "add_per_level": 1,
+      "duration": 10,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Self buff."
+}
