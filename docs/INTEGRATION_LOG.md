@@ -59,4 +59,5 @@ Rows marked "skipped" below were not suite-tested.
 - feat/demo-sandbox (Agent T): needs a master merge (game modes, bot, fog, Command fields). Asked.
 - feat/neutral-farming-bigmap (Agent M): needs a master merge. Asked.
 - feat/centipede-faction (Agent R), feat/beetle-faction (Agent AA): asked to merge master and add text.
-- feat/air-bees (Agent Z): master merged at e56cb61 but validate.py fails (118: text, 3 bee buildings without traits, no bee super form). Owner out of usage; needs a new session.
+- feat/air-bees: merged (38de43e).
+| 2026-11-26 | feat/air-bees (Agent Z) | 38de43e | a9c0271 | 667 | skipped | skipped | skipped | skipped | skipped | Tests skipped by user order. Clean merge; owner merged master 0488e5e, added text, bee evolution traits and the Sky Hornet super form. Follow-up: gen_evolution_doc.py loads every data type (crashed on glossary/AI data); EVOLUTION_TREES.md regenerated. run_tests/balance_matrix unverified for air. |
