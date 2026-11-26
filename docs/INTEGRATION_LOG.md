@@ -21,7 +21,6 @@ The integrator (Agent AB) merges feature branches into master after a trial merg
 
 ## Open issues for QA
 
-- Windowed tests menu_map_input_test, real_input_test, playthrough use the old start_menu (Agent V).
 - Hero duel matrix never run; demo tour hash changed (only intra-test mismatch fails).
 - Sim: buff events lose the buff kind; self-cast `ability_cast` reports pos (0,0) (Agent L).
 - New hero/unit ids need models (Agent G) and icons (Agent O).
