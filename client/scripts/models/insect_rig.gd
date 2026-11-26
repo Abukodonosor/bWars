@@ -31,6 +31,9 @@ const KitW := preload("res://scripts/models/mesh_kit.gd")
 @export var auto_speed := true
 ## Ground distance (model units) covered by one full gait cycle.
 @export var stride := 0.5
+## Fraction of sideways body velocity a swinging foot reaches for (1 =
+## crab walk, 0 = steps strictly along the body axis).
+const SIDE_STEP := 0.25
 @export var step_height := 0.09
 ## Speed at which the walk pose is fully blended in (model units/s).
 @export var full_walk_speed := 0.5
@@ -831,7 +834,10 @@ func _pose_legs(body_xf: Transform3D, speed: float, back: float, env: float, sty
 		if swing:
 			var s := (q - 0.5) / 0.5
 			# Ground velocity under this foot: body velocity plus turning.
-			var v := _vel + Vector3(0, _omega, 0).cross(leg.rest_foot)
+			# Steps land along the body axis: the sideways part of the body
+			# velocity (residual slide while the yaw catches up, crowd
+			# shoves) is damped so feet never reach out crabwise.
+			var v := Vector3(_vel.x * SIDE_STEP, 0.0, _vel.z) + Vector3(0, _omega, 0).cross(leg.rest_foot)
 			var ahead := v / sp * stride * ((1.0 - s) * 0.5 + 0.25)
 			var target := leg.rest_foot + Vector3(ahead.x, 0.0, ahead.z)
 			var e := s * s * (3.0 - 2.0 * s)
