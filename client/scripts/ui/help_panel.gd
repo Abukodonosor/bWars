@@ -52,6 +52,7 @@ func _ready() -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	var close := Button.new()
+	close.focus_mode = Control.FOCUS_NONE
 	close.name = "Close"
 	close.text = "  Close  "
 	close.pressed.connect(close_panel)

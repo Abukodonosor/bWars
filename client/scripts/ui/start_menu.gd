@@ -187,7 +187,6 @@ func _build() -> void:
 		map_info.text = "No maps found in %s" % _repo_dir("maps")
 	else:
 		_update_info()
-	start_button.grab_focus.call_deferred()
 
 
 ## Camera options, saved to user://settings.cfg on every change.
@@ -261,6 +260,7 @@ func _row(grid: GridContainer, label: String) -> OptionButton:
 
 func _button(parent: Control, text: String, on_press: Callable) -> Button:
 	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
 	b.name = text.replace(" ", "")
 	b.text = "  %s  " % text
 	b.custom_minimum_size = Vector2(140, 48)

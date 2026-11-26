@@ -11,6 +11,8 @@ signal action_pressed(action: String, arg: String)
 signal tile_clicked(id: int, shift: bool)
 signal minimap_ground_clicked(world_pos: Vector3, button: int)
 signal minimap_focus_requested(world_pos: Vector3)
+## Top-bar Menu button (same as Shift+Esc).
+signal menu_pressed
 
 var world: World
 var local_player := 0
@@ -117,6 +119,13 @@ func _ready() -> void:
 	help_button.focus_mode = Control.FOCUS_NONE
 	help_button.pressed.connect(func() -> void: help_panel.toggle())
 	%TopBar.get_node("Row").add_child(help_button)
+	var menu_button := Button.new()
+	menu_button.name = "MenuButton"
+	menu_button.text = "Menu"
+	menu_button.tooltip_text = "Back to the main menu (Shift+Esc)"
+	menu_button.focus_mode = Control.FOCUS_NONE
+	menu_button.pressed.connect(func() -> void: menu_pressed.emit())
+	%TopBar.get_node("Row").add_child(menu_button)
 
 
 ## Day/night clock, top centre (WC3), split out of the resource bar.
