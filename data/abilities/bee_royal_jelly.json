@@ -22,9 +22,11 @@
     {
       "type": "hot",
       "hps": 6,
-      "duration": 5
+      "duration": 5,
+      "description": "Royal Jelly: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks."
     }
   ],
-  "description": "The Royal Nurse feeds a wounded ally a bead of royal jelly: a strong heal at once, then more over 5 seconds.",
-  "tooltip": "Heals one ally {amount} at once, then {hps} a second."
+  "description": "The Royal Jelly Nurse feeds a wounded ally a bead of royal jelly, the food that turns a larva into a queen.",
+  "tooltip": "Heals one ally up to {range} away: {heal} HP at once, then {hps} per second for {duration}s. Cooldown {cooldown}s. Autocasts on allies below {threshold}% HP."
 }

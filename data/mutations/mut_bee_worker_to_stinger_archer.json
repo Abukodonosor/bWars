@@ -7,5 +7,7 @@
     "food": 45,
     "minerals": 65
   },
-  "time": 21
+  "time": 21,
+  "description": "A Worker Bee flies into the Wax Forge and comes out as a Stinger Archer.",
+  "tooltip": "Costs {cost} and takes {time}s. The Worker Bee leaves the economy for good."
 }

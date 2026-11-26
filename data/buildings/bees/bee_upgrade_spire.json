@@ -4,7 +4,7 @@
   "faction": "bees",
   "role": "upgrade",
   "tier": 2,
-  "description": "The hive's tier 2 gate: mutates Honey Drippers and Pollen Drifters, and unlocks Sting Bombers and the Royal Jelly Lab.",
+  "description": "The hive's tech gate, a spire of old comb where royal jelly is refined.",
   "hp": 700,
   "armor": 2,
   "cost": {
@@ -36,5 +36,5 @@
     ],
     "blocks_pathing": true
   },
-  "tooltip": "Opens tier 2."
+  "tooltip": "Mutates Honey Drippers and Pollen Drifters, and unlocks Sting Bombers and the Royal Jelly Lab."
 }

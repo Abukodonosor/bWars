@@ -13,9 +13,11 @@
     {
       "type": "heal_zone",
       "hps": 12,
-      "duration": 6
+      "duration": 6,
+      "description": "Nectar Rain: heals {hps} HP a second for allies standing inside.",
+      "tooltip": "Stay in the rain."
     }
   ],
-  "description": "Nectar rains over an area: allies inside heal every second for 6 seconds.",
-  "tooltip": "Allies inside heal {hps} a second."
+  "description": "Nectar rains over an area like a meadow after a storm.",
+  "tooltip": "Allies inside a radius of {radius} up to {range} away heal {hps} HP a second for {duration}s. Costs {mana} mana. Cooldown {cooldown}s."
 }

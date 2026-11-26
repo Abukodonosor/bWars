@@ -1,7 +1,7 @@
 {
   "id": "hero_hornet_warlord",
   "name": "Hornet Warlord",
-  "description": "A giant hornet that leads the hive's raids. Venom Lunge dives on a target, Stinger Storm shreds everything close by (flyers too), Predator Wings outruns anything, and Death Sting ends a hero. Flies.",
+  "description": "A giant hornet that leads the hive's raids: it dives on a target, shreds everything close by and ends heroes. It flies.",
   "faction": "bees",
   "cost": {
     "food": 150,
@@ -74,7 +74,8 @@
       "attributes": {
         "agi": 6,
         "str": 2
-      }
+      },
+      "tooltip": "Faster and deadlier: more Agility and speed while in this form."
     },
     {
       "level": 10,
@@ -86,7 +87,8 @@
       "attributes": {
         "agi": 14,
         "str": 6
-      }
+      },
+      "tooltip": "The full apex form: much more Agility and Strength, the fastest hero in the sky."
     }
   ],
   "abilities": [
@@ -129,7 +131,7 @@
       "level": 4,
       "kind": "aura_radius",
       "name": "Wider Aura",
-      "description": "The aura reaches 2 further.",
+      "description": "The aura reaches {radius_bonus} further.",
       "radius_bonus": 2.0
     }
   ],

@@ -4,7 +4,7 @@
   "faction": "bees",
   "role": "mutation",
   "tier": 3,
-  "description": "Royal jelly turns bees into giants: the tier 3 gate that mutates Hornets (from Wasp Raiders), Banner Drones, Honey Bombers and Bumblebees.",
+  "description": "Royal jelly turns bees into giants: the hive's top laboratory.",
   "hp": 1000,
   "armor": 4,
   "cost": {
@@ -36,5 +36,5 @@
     ],
     "blocks_pathing": true
   },
-  "tooltip": "Opens tier 3."
+  "tooltip": "Mutates Hornets (from Wasp Raiders), Banner Drones, Honey Bombers and Bumblebees. Requires the Upgrade Spire."
 }

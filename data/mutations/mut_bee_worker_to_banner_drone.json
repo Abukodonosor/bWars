@@ -7,5 +7,7 @@
     "food": 70,
     "minerals": 130
   },
-  "time": 24
+  "time": 24,
+  "description": "A Worker Bee flies into the Royal Jelly Lab and comes out as a Banner Drone.",
+  "tooltip": "Costs {cost} and takes {time}s. The Worker Bee leaves the economy for good."
 }

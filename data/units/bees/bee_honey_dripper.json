@@ -60,6 +60,6 @@
   "flight_height": 2.0,
   "mana": 100,
   "mana_regen": 0.6,
-  "description": "Carries a dripping honeycomb cell and drops sticky honey pools in the enemy's path; ground units wading through them move and attack slower. Each drop uses a charge that refills slowly.",
+  "description": "Carries a dripping honeycomb cell and drops sticky honey pools in the enemy's path to slow ground units.",
   "tooltip": "Drop honey in front of a melee rush; flyers ignore it."
 }

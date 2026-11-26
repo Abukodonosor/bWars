@@ -10,5 +10,7 @@
   "time": 12,
   "requires": [
     "bee_upgrade_spire"
-  ]
+  ],
+  "description": "A Worker Bee flies into the Stinger Barracks and comes out as a Sting Bomber.",
+  "tooltip": "Costs {cost} and takes {time}s. The Worker Bee leaves the economy for good."
 }

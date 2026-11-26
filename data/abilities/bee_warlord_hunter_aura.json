@@ -12,15 +12,19 @@
       "stat": "damage",
       "mul": 1.08,
       "mul_per_level": 0.04,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Hunter's Hum: dealing {mul|pct} more damage.",
+      "tooltip": "Stay near the Hornet Warlord."
     },
     {
       "type": "stat_mod",
       "stat": "speed",
       "mul": 1.05,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Hunter's Hum: moving {mul|pct} faster.",
+      "tooltip": "Stay near the Hornet Warlord."
     }
   ],
   "description": "Aura. The Warlord's war hum: allies around it hit harder and fly a little faster.",
-  "tooltip": "Hit-and-run armies hunt better beside the Warlord."
+  "tooltip": "Allies within {radius} deal more damage and move a little faster. Hit-and-run armies hunt better beside the Warlord."
 }

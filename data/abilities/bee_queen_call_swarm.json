@@ -16,6 +16,6 @@
       "duration": 25
     }
   ],
-  "description": "The Queen calls swarmlings from the comb: small fast bees that fight for 25 seconds.",
-  "tooltip": "Summons {count} swarmlings for 25 s."
+  "description": "The Queen calls swarmlings out of the comb.",
+  "tooltip": "Summons {count} Swarmlings for {life}s. Costs {mana} mana. Cooldown {cooldown}s. Swarmlings fly and sting, then return to the comb."
 }

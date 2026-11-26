@@ -14,13 +14,17 @@
       "type": "stat_mod",
       "stat": "speed",
       "mul": 0.55,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Stuck in Honey: moving {mul|pct} slower.",
+      "tooltip": "Walk out of the pool, or fly over it."
     },
     {
       "type": "stat_mod",
       "stat": "attack_speed",
       "mul": 0.8,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Stuck in Honey: attacking {mul|pct} slower.",
+      "tooltip": "Walk out of the pool, or fly over it."
     }
   ],
   "description": "Aura of the honey pool: ground enemies inside move and attack slower.",

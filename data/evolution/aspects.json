@@ -13,7 +13,8 @@
       "red_ember_nest",
       "ant_upgrade_spire",
       "spider_venom_den",
-      "spider_brood_throne"
+      "spider_brood_throne",
+      "bee_stinger_barracks"
     ],
     "stats": {
       "attack_speed_pct": 12
@@ -36,7 +37,8 @@
       "ant_upgrade_spire",
       "yellow_tunnel_network",
       "spider_venom_den",
-      "spider_upgrade_spire"
+      "spider_upgrade_spire",
+      "bee_upgrade_spire"
     ],
     "stats": {
       "hp": 35
@@ -60,7 +62,8 @@
       "ant_beetle_pen",
       "yellow_tunnel_network",
       "spider_ambush_burrow",
-      "spider_brood_throne"
+      "spider_brood_throne",
+      "bee_wax_forge"
     ],
     "stats": {
       "hp": 35,
@@ -86,7 +89,8 @@
       "ant_chitin_forge",
       "ant_beetle_pen",
       "spider_silk_loom",
-      "spider_upgrade_spire"
+      "spider_upgrade_spire",
+      "bee_royal_jelly_lab"
     ],
     "stats": {
       "armor": 1,

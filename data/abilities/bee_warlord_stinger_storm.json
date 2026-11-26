@@ -24,7 +24,9 @@
       "stat": "speed",
       "mul": 0.7,
       "duration": 3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Stinger Storm: moving {mul|pct} slower.",
+      "tooltip": "Get out of reach and wait it out."
     }
   ],
   "description": "Sprays stingers all around: damages and slows every enemy close by, flyers included.",

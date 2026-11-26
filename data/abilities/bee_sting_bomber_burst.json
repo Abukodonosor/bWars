@@ -14,6 +14,6 @@
       "affects": "enemy"
     }
   ],
-  "description": "Passive. Shot down, the Sting Bomber still bursts: 20 damage to ground enemies around where it falls.",
-  "tooltip": "Even a dead Sting Bomber hurts."
+  "description": "Passive. Shot down, the Sting Bomber still bursts its venom sac where it falls.",
+  "tooltip": "Deals {damage} damage to ground enemies within {radius} of where it dies. Shoot it far from your army."
 }

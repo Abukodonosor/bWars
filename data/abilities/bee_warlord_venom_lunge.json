@@ -26,9 +26,11 @@
       "dps": 8,
       "duration": 4,
       "affects": "enemy",
-      "stacks": false
+      "stacks": false,
+      "description": "Venom Lunge: takes {dps} poison damage a second for {duration}s.",
+      "tooltip": "Heal through it; it fades soon."
     }
   ],
-  "description": "The Hornet Warlord lunges at an enemy and stings it: damage at once and poison over 4 seconds.",
-  "tooltip": "Dash and sting for {amount}."
+  "description": "The Hornet Warlord lunges like a hornet taking a bee in flight.",
+  "tooltip": "Dashes to an enemy up to {range} away and stings it for {damage} damage, then poisons it for {dps} a second for {duration}s. Costs {mana} mana. Cooldown {cooldown}s."
 }

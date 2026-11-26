@@ -7,5 +7,7 @@
     "food": 40,
     "minerals": 60
   },
-  "time": 20
+  "time": 20,
+  "description": "A Worker Bee flies into the Upgrade Spire and comes out as a Honey Dripper.",
+  "tooltip": "Costs {cost} and takes {time}s. The Worker Bee leaves the economy for good."
 }

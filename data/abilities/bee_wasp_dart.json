@@ -13,9 +13,11 @@
       "stat": "speed",
       "mul": 1.6,
       "duration": 3,
-      "affects": "self"
+      "affects": "self",
+      "description": "Darting: moving {mul|pct} faster.",
+      "tooltip": "Catch it before it ends, or it is gone."
     }
   ],
-  "description": "The wasp folds its wings and darts: +60% speed for 3 seconds, to dive on a worker line or to get away after the hit.",
-  "tooltip": "Hit, then dart out before the anti-air answers."
+  "description": "The wasp folds its wings and darts like a hunting wasp after prey.",
+  "tooltip": "Moves {slow} faster for {duration}s. Cooldown {cooldown}s. Dive on a worker line, or get away after the hit."
 }

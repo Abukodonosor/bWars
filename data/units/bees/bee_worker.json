@@ -66,6 +66,6 @@
   "mana": 45,
   "mana_regen": 1.0,
   "energy": true,
-  "description": "The hive's forager. Flies nectar (food) and wax (minerals) home straight over any terrain, raises buildings, and flies into mutation buildings to become any bee warrior. Ground melee cannot reach it.",
+  "description": "The hive's forager. Flies nectar (food) and wax (minerals) home over any terrain, builds, and mutates into any bee warrior.",
   "tooltip": "Safe from melee raids, not from archers and towers: guard the flower fields with anti-air."
 }

@@ -20,9 +20,11 @@
       "type": "hot",
       "hps": 7,
       "duration": 5,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Pollen Cloud: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks."
     }
   ],
-  "description": "The Pollen Drifter shakes out a cloud of healing pollen: every ally around it heals a little at once and more over 5 seconds, flyers and walkers alike.",
-  "tooltip": "Heals {amount} to every ally around it, then {hps} a second."
+  "description": "The Pollen Drifter shakes out a cloud of healing pollen over the swarm around it.",
+  "tooltip": "Every ally within {radius} heals {heal} HP at once, then {hps} per second for {duration}s, flyers and walkers alike. Cooldown {cooldown}s. Best over a tight swarm."
 }

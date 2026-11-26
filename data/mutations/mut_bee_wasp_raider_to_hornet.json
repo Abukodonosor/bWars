@@ -7,5 +7,7 @@
     "food": 50,
     "minerals": 80
   },
-  "time": 24
+  "time": 24,
+  "description": "A Wasp Raider flies into the Royal Jelly Lab and comes out as a Hornet.",
+  "tooltip": "Costs {cost} and takes {time}s. The Wasp Raider leaves the economy for good."
 }

@@ -1,7 +1,7 @@
 {
   "id": "hero_queen_bee",
   "name": "Queen Bee",
-  "description": "Mother of the hive. Her Hive Aura makes every bee around her sting faster and heal; she calls swarmlings from the comb, rains nectar on the wounded and, with Hive Mind, turns the whole swarm into one fast, furious body. She flies.",
+  "description": "Mother of the hive: her aura makes every bee around her sting faster and heal, and she calls swarmlings from the comb. She flies.",
   "faction": "bees",
   "cost": {
     "food": 150,
@@ -76,7 +76,8 @@
       "attributes": {
         "int": 6,
         "agi": 2
-      }
+      },
+      "tooltip": "Faster, with a stronger mind: more Intelligence and speed while in this form."
     },
     {
       "level": 10,
@@ -89,7 +90,8 @@
         "int": 14,
         "str": 4,
         "agi": 4
-      }
+      },
+      "tooltip": "The full apex form: much more Intelligence, Strength and Agility."
     }
   ],
   "abilities": [
@@ -132,7 +134,7 @@
       "level": 4,
       "kind": "aura_radius",
       "name": "Wider Aura",
-      "description": "The aura reaches 2 further.",
+      "description": "The aura reaches {radius_bonus} further.",
       "radius_bonus": 2.0
     }
   ],

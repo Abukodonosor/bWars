@@ -22,9 +22,11 @@
       "stat": "attack_speed",
       "mul": 1.2,
       "duration": 6,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Royal Decree: attacking {mul|pct} faster.",
+      "tooltip": "Make the most of it while it lasts."
     }
   ],
-  "description": "The Queen commands one ally to fight on: a big heal and +20% attack speed for 6 seconds.",
-  "tooltip": "Heals {amount} and hastes one ally."
+  "description": "The Queen commands one ally to fight on, as a queen's scent rules the whole hive.",
+  "tooltip": "Heals one ally up to {range} away for {heal} HP and makes it attack {effects[stat_mod:attack_speed].mul|pct} faster for {duration}s. Costs {mana} mana. Cooldown {cooldown}s."
 }

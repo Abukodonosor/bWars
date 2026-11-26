@@ -25,9 +25,11 @@
       "dps": 30,
       "duration": 4,
       "affects": "enemy",
-      "stacks": false
+      "stacks": false,
+      "description": "Death Sting: takes {dps} poison damage a second for {duration}s.",
+      "tooltip": "Heal it fast or lose it."
     }
   ],
-  "description": "Ultimate. One sting with all the venom the Warlord carries: huge damage, then poison over 4 seconds.",
-  "tooltip": "Ends a hero or a capital."
+  "description": "Ultimate. One sting with all the venom the Warlord carries, like a giant hornet's killing stroke.",
+  "tooltip": "Stings an enemy in reach for {damage} damage, then poisons it for {dps} a second for {duration}s. Costs {mana} mana. Cooldown {cooldown}s. Ends a hero or a capital."
 }

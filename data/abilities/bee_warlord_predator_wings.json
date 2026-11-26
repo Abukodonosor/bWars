@@ -14,7 +14,9 @@
       "mul": 1.4,
       "duration": 5,
       "duration_per_level": 1,
-      "affects": "self"
+      "affects": "self",
+      "description": "Predator Wings: moving {mul|pct} faster.",
+      "tooltip": "It cannot be caught for a few seconds."
     },
     {
       "type": "stat_mod",
@@ -22,7 +24,9 @@
       "mul": 1.25,
       "duration": 5,
       "duration_per_level": 1,
-      "affects": "self"
+      "affects": "self",
+      "description": "Predator Wings: attacking {mul|pct} faster.",
+      "tooltip": "Back off until it ends."
     }
   ],
   "description": "The Warlord beats its wings into a hunting blur: faster flight and faster stings for a few seconds.",

@@ -55,6 +55,6 @@
   },
   "sleeps_at": "night",
   "flight_height": 0.7,
-  "description": "The hive door guard. It hovers so low that it fights on the ground layer: the one bee that ground melee can reach, and the anchor of every bee army. Its barbed sting keeps hurting.",
+  "description": "The hive door guard. It hovers so low that it fights on the ground layer: the anchor of every bee army, and its barbed sting keeps hurting.",
   "tooltip": "Good against ground melee, raiders and siege; bad against kiting ranged and splash."
 }

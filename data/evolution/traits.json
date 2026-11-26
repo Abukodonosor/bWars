@@ -234,5 +234,81 @@
     "experience": {
       "hits": 5
     }
+  },
+  {
+    "id": "trait_wax_armor",
+    "name": "Wax Armor",
+    "building": "bee_wax_forge",
+    "description": "Wax plates pressed on at the Forge: more armor per rank.",
+    "icon": "trait_wax_armor",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "armor": 1
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_barbed_stinger",
+    "name": "Barbed Stinger",
+    "building": "bee_stinger_barracks",
+    "description": "A sharper, barbed stinger from the Barracks: more damage.",
+    "icon": "trait_barbed_stinger",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "damage": 2
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_royal_growth",
+    "name": "Royal Growth",
+    "building": "bee_royal_jelly_lab",
+    "description": "Royal jelly feeding: more HP and a bigger body per rank.",
+    "icon": "trait_royal_growth",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "hp": 40,
+      "scale_pct": 10
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_hive_resonance",
+    "name": "Hive Resonance",
+    "building": "bee_upgrade_spire",
+    "description": "The Spire's hum quickens the bee: faster attacks and some regeneration.",
+    "icon": "trait_hive_resonance",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "attack_speed_pct": 10,
+      "hp_regen": 0.5
+    },
+    "experience": {
+      "hits": 5
+    }
   }
 ]

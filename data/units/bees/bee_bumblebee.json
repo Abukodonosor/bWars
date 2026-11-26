@@ -58,6 +58,6 @@
   },
   "sleeps_at": "night",
   "flight_height": 0.9,
-  "description": "A huge furry bumblebee that flies low and slow like a boulder. It anchors the swarm on the ground layer, slams clumps, and its Buzz Shield hardens the bees around it.",
+  "description": "A huge furry bumblebee that flies low and slow like a boulder, anchoring the swarm and slamming clumps.",
   "tooltip": "Good against armored fronts and clumps; bad against kiting and poison swarms."
 }

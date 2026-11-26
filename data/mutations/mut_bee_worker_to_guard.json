@@ -7,5 +7,7 @@
     "food": 40,
     "minerals": 50
   },
-  "time": 20
+  "time": 20,
+  "description": "A Worker Bee flies into the Wax Forge and comes out as a Guard Bee.",
+  "tooltip": "Costs {cost} and takes {time}s. The Worker Bee leaves the economy for good."
 }

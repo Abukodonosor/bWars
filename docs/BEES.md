@@ -104,7 +104,9 @@ about a second and out-damage them). Ants and spiders answer bees with archers, 
 
 Units: `bee_worker`, `bee_guard`, `bee_stinger_archer`, `bee_wasp_raider`, `bee_sting_bomber`,
 `bee_honey_dripper`, `bee_pollen_drifter`, `bee_royal_nurse`, `bee_banner_drone`, `bee_hornet`,
-`bee_honey_bomber`, `bee_bumblebee`, `bee_honey_pool` (ground effect), `bee_swarmling` (Queen summon).
+`bee_honey_bomber`, `bee_bumblebee`, `bee_honey_pool` (ground effect), `bee_swarmling` (Queen summon),
+`bee_super_sky_hornet` (Elemental Apex super form, flies). Traits: `trait_wax_armor`, `trait_barbed_stinger`,
+`trait_royal_growth`, `trait_hive_resonance`; super form `super_bees`.
 Buildings: `bee_hive`, `bee_honeycomb`, `bee_nectar_feeder`, `bee_wax_forge`, `bee_stinger_barracks`,
 `bee_royal_cell`, `bee_watch_tower`, `bee_upgrade_spire`, `bee_royal_jelly_lab`; plus the spider anti-air
 tower `spider_web_spire`.

@@ -137,7 +137,8 @@ func test_roster_shape() -> void:
 	var t1_aa := false
 	for id: String in data.units:
 		var u: GameData.UnitDef = data.units[id]
-		if u.faction != "bees" or u.has_tag("worker") or u.has_tag("summoned") or u.has_tag("hero"):
+		if u.faction != "bees" or u.has_tag("worker") or u.has_tag("summoned") or u.has_tag("hero") \
+				or u.has_tag("super"):
 			continue
 		if u.has_tag("healer"):
 			healers += 1
