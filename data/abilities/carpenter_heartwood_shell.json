@@ -11,13 +11,17 @@
       "type": "stat_mod",
       "stat": "armor",
       "add": 3,
-      "affects": "self"
+      "affects": "self",
+      "description": "Hardened: +{add|abs} armor.",
+      "tooltip": "Always on; it never wears off."
     },
     {
       "type": "stat_mod",
       "stat": "hp_regen",
       "add": 2,
-      "affects": "self"
+      "affects": "self",
+      "description": "Regenerating: +{add|abs} HP per second.",
+      "tooltip": "Always on; it never wears off."
     }
   ],
   "tooltip": "Passive: +{effects[stat_mod:armor].add} armor and +{effects[stat_mod:hp_regen].add} HP per second."

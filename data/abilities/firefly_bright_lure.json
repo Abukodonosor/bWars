@@ -12,7 +12,9 @@
       "type": "stat_mod",
       "stat": "speed",
       "mul": 0.9,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Slowed: {mul|pct} slower.",
+      "tooltip": "Lasts while near the hero; step out of its reach."
     }
   ],
   "tooltip": "Aura: enemies within {radius} move {effects[stat_mod:speed].mul|pct} slower."

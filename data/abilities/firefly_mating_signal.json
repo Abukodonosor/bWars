@@ -14,14 +14,18 @@
       "stat": "attack_speed",
       "mul": 1.15,
       "duration": 8,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Frenzied: attacks {mul|pct} faster for {duration}s.",
+      "tooltip": "Fight while it lasts, then pull back."
     },
     {
       "type": "stat_mod",
       "stat": "speed",
       "mul": 1.1,
       "duration": 8,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Swift: {mul|pct} faster for {duration}s.",
+      "tooltip": "Use the speed to chase or to escape."
     }
   ],
   "tooltip": "Allies within {radius} attack {effects[stat_mod:attack_speed].mul|pct} faster and move {effects[stat_mod:speed].mul|pct} faster for {duration}s."

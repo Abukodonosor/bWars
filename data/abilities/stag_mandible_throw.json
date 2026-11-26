@@ -25,7 +25,9 @@
     {
       "type": "stun",
       "duration": 0.8,
-      "duration_per_level": 0.2
+      "duration_per_level": 0.2,
+      "description": "Stunned: cannot move, attack or cast for {duration}s.",
+      "tooltip": "Spread out so one stun cannot catch everyone."
     }
   ],
   "tooltip": "Deals {damage} damage, throws the target {knockback} and stuns it for {stun}s."

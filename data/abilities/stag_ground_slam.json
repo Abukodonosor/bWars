@@ -16,7 +16,9 @@
     },
     {
       "type": "stun",
-      "duration": 1.0
+      "duration": 1.0,
+      "description": "Stunned: cannot move, attack or cast for {duration}s.",
+      "tooltip": "Spread out so one stun cannot catch everyone."
     }
   ],
   "tooltip": "Enemies within {radius} take {damage} damage and are stunned for {stun}s."

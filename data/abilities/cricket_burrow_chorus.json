@@ -13,14 +13,18 @@
       "stat": "hp_regen",
       "add": 1.0,
       "add_per_level": 0.5,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Regenerating: +{add|abs} HP per second.",
+      "tooltip": "Lasts while near the hero; pull the fight away from it or kill it first."
     },
     {
       "type": "stat_mod",
       "stat": "speed",
       "mul": 1.06,
       "mul_per_level": 0.03,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Swift: {mul|pct} faster.",
+      "tooltip": "Lasts while near the hero; pull the fight away from it or kill it first."
     }
   ],
   "tooltip": "Aura: allies within {radius} regenerate {effects[stat_mod:hp_regen].add} HP per second and move {effects[stat_mod:speed].mul|pct} faster."

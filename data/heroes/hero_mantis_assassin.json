@@ -66,7 +66,8 @@
       },
       "abilities": [
         "mantis_raptorial_grip"
-      ]
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.agi} Agility, +{speed_bonus} speed. Gains Raptorial Grip, free."
     },
     {
       "level": 10,
@@ -82,7 +83,8 @@
       },
       "abilities": [
         "mantis_threat_display"
-      ]
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed, a bigger body. Gains Threat Display, free."
     }
   ],
   "abilities": [

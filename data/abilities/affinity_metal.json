@@ -15,7 +15,9 @@
       "stacks": true,
       "max_stacks": 3,
       "duration": 4,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Shredded: {add|abs} less armor for {duration}s.",
+      "tooltip": "Focus it now: every hit lands harder."
     }
   ],
   "tooltip": "Passive: hits shred {effects[stat_mod:armor].add|abs} armor for {duration}s, stacking. Planned: metal side of the element ring."

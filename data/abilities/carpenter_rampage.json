@@ -1,7 +1,7 @@
 {
   "id": "carpenter_rampage",
   "name": "Carpenter's Rampage",
-  "description": "Ultimate (ranks at hero levels 6, 8, 10). He rears up and slams the gallery floor: nearby enemies are stunned and thrown back, and his armor hardens.",
+  "description": "He rears up and slams the gallery floor: nearby enemies are stunned and thrown back, and his armor hardens.",
   "kind": "target",
   "ultimate": true,
   "target": "self",
@@ -16,7 +16,9 @@
       "type": "stun",
       "duration": 1.0,
       "duration_per_level": 0.25,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Stunned: cannot move, attack or cast for {duration}s.",
+      "tooltip": "Spread out so one stun cannot catch everyone."
     },
     {
       "type": "knockback",
@@ -29,7 +31,9 @@
       "add": 5,
       "add_per_level": 3,
       "duration": 12,
-      "affects": "self"
+      "affects": "self",
+      "description": "Hardened: +{add|abs} armor for {duration}s.",
+      "tooltip": "Switch targets or wait it out."
     },
     {
       "type": "stat_mod",
@@ -37,7 +41,9 @@
       "mul": 1.2,
       "mul_per_level": 0.1,
       "duration": 12,
-      "affects": "self"
+      "affects": "self",
+      "description": "Empowered: deals {mul|pct} more damage for {duration}s.",
+      "tooltip": "Kite it or disable it until the boost fades."
     }
   ],
   "tooltip": "Enemies within {radius} are stunned for {stun}s and knocked back {knockback}. He gains +{effects[stat_mod:armor].add} armor and +{effects[stat_mod:damage].mul|pct} damage for {duration}s."

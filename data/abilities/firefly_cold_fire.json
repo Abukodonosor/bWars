@@ -14,7 +14,9 @@
     {
       "type": "heal_zone",
       "hps": 25,
-      "duration": 6
+      "duration": 6,
+      "description": "Healing ground: allies inside heal {hps} HP per second for {duration}s.",
+      "tooltip": "Stand inside to heal; pull enemies out of it."
     }
   ],
   "tooltip": "Allies within {radius} heal {effects[heal_zone].hps} HP per second for {duration}s."

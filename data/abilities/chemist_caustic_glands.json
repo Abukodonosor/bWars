@@ -13,7 +13,9 @@
       "dps": 5,
       "dps_per_level": 3,
       "duration": 3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Burning: takes {dps} damage per second for {duration}s.",
+      "tooltip": "Heal it or pull it back until the burn ends."
     }
   ],
   "tooltip": "Passive: hits burn for {dps} damage per second for {duration}s."

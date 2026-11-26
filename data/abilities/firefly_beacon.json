@@ -12,14 +12,18 @@
   "effects": [
     {
       "type": "reveal",
-      "duration": 10
+      "duration": 10,
+      "description": "Revealed for {duration}s.",
+      "tooltip": "Planned: does nothing until fog of war exists."
     },
     {
       "type": "stat_mod",
       "stat": "speed",
       "mul": 1.15,
       "duration": 6,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Swift: {mul|pct} faster for {duration}s.",
+      "tooltip": "Use the speed to chase or to escape."
     }
   ],
   "tooltip": "Reveals enemies within {radius} for {effects[reveal].duration}s; allies there move {effects[stat_mod:speed].mul|pct} faster for {effects[stat_mod:speed].duration}s."

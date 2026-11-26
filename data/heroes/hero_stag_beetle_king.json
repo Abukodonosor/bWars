@@ -67,7 +67,8 @@
       },
       "abilities": [
         "stag_horn_guard"
-      ]
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.agi} Agility, +{speed_bonus} speed, a bigger body. Gains Horn Guard, free."
     },
     {
       "level": 10,
@@ -86,7 +87,8 @@
       },
       "abilities": [
         "stag_ground_slam"
-      ]
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed, a bigger body, splash {attack.splash_radius}. Gains Ground Slam, free."
     }
   ],
   "abilities": [

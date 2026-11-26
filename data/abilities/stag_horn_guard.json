@@ -13,7 +13,9 @@
       "stat": "armor",
       "add": 5,
       "duration": 6,
-      "affects": "self"
+      "affects": "self",
+      "description": "Hardened: +{add|abs} armor for {duration}s.",
+      "tooltip": "Switch targets or wait it out."
     }
   ],
   "tooltip": "+{effects[stat_mod:armor].add} armor for {duration}s."

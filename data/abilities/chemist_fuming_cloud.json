@@ -13,12 +13,16 @@
   "effects": [
     {
       "type": "stun",
-      "duration": 1.2
+      "duration": 1.2,
+      "description": "Stunned: cannot move, attack or cast for {duration}s.",
+      "tooltip": "Spread out so one stun cannot catch everyone."
     },
     {
       "type": "dot",
       "dps": 25,
-      "duration": 4
+      "duration": 4,
+      "description": "Burning: takes {dps} damage per second for {duration}s.",
+      "tooltip": "Heal it or pull it back until the burn ends."
     }
   ],
   "tooltip": "Enemies within {radius} are stunned for {stun}s and burn for {dps} damage per second for {duration}s."

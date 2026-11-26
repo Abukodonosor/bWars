@@ -20,8 +20,10 @@
     },
     {
       "type": "reveal",
-      "duration": 8
+      "duration": 8,
+      "description": "Revealed for {duration}s.",
+      "tooltip": "Planned: does nothing until fog of war exists."
     }
   ],
-  "tooltip": "Deals {damage} damage to an enemy within {range} and reveals it for {duration}s."
+  "tooltip": "Deals {damage} damage to an enemy within {range} and reveals it for {effects[reveal].duration}s."
 }

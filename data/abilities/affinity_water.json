@@ -11,7 +11,9 @@
       "type": "stat_mod",
       "stat": "hp_regen",
       "add": 1.5,
-      "affects": "self"
+      "affects": "self",
+      "description": "Regenerating: +{add|abs} HP per second.",
+      "tooltip": "Always on; it never wears off."
     }
   ],
   "tooltip": "Passive: +{effects[stat_mod:hp_regen].add} HP per second. Planned: water side of the element ring."

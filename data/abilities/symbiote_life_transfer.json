@@ -22,7 +22,9 @@
       "type": "hot",
       "hps": 6,
       "hps_per_level": 3,
-      "duration": 5
+      "duration": 5,
+      "description": "Mending: heals {hps} HP per second for {duration}s.",
+      "tooltip": "Finish it quickly before it recovers."
     }
   ],
   "tooltip": "Heals an ally within {range} for {heal}, then {effects[hot].hps} HP per second for {duration}s."

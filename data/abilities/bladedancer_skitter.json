@@ -13,7 +13,9 @@
       "stat": "speed",
       "mul": 1.6,
       "duration": 3,
-      "affects": "self"
+      "affects": "self",
+      "description": "Swift: {mul|pct} faster for {duration}s.",
+      "tooltip": "Use the speed to chase or to escape."
     }
   ],
   "tooltip": "+{effects[stat_mod:speed].mul|pct} speed for {duration}s."

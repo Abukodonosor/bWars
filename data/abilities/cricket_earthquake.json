@@ -1,7 +1,7 @@
 {
   "id": "cricket_earthquake",
   "name": "Earthquake",
-  "description": "Ultimate (ranks at hero levels 6, 8, 10). Undercuts an area and makes it shake: every second the ground bucks under the enemy.",
+  "description": "Undercuts an area and makes it shake: every second the ground bucks under the enemy.",
   "kind": "target",
   "ultimate": true,
   "target": "point",
@@ -27,7 +27,9 @@
       "mul": 0.5,
       "channel": true,
       "duration": 2,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Slowed: {mul|pct} slower for {duration}s.",
+      "tooltip": "Stay out of reach or wait until it wears off."
     }
   ],
   "tooltip": "Channel up to {channel_time}s: every second enemies within {radius} take {damage} damage and are slowed by {slow}. Planned: also cracks buildings."

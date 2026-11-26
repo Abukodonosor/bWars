@@ -12,7 +12,9 @@
       "type": "stat_mod",
       "stat": "attack_speed",
       "mul": 1.1,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Frenzied: attacks {mul|pct} faster.",
+      "tooltip": "Lasts while near the hero; pull the fight away from it or kill it first."
     }
   ],
   "tooltip": "Aura: allies within {radius} attack {effects[stat_mod:attack_speed].mul|pct} faster."

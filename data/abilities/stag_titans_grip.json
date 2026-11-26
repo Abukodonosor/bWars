@@ -1,7 +1,7 @@
 {
   "id": "stag_titans_grip",
   "name": "Titan's Grip",
-  "description": "Ultimate (ranks at hero levels 6, 8, 10). He lifts a rival high in his mandibles and crushes it.",
+  "description": "He lifts a rival high in his mandibles and crushes it.",
   "kind": "target",
   "ultimate": true,
   "target": "unit",
@@ -19,7 +19,9 @@
   "effects": [
     {
       "type": "stun",
-      "duration": 2.6
+      "duration": 2.6,
+      "description": "Stunned: cannot move, attack or cast for {duration}s.",
+      "tooltip": "Spread out so one stun cannot catch everyone."
     },
     {
       "type": "damage",

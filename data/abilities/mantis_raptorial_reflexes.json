@@ -12,7 +12,9 @@
       "stat": "attack_speed",
       "mul": 1.1,
       "mul_per_level": 0.05,
-      "affects": "self"
+      "affects": "self",
+      "description": "Frenzied: attacks {mul|pct} faster.",
+      "tooltip": "Always on; it never wears off."
     }
   ],
   "tooltip": "Passive: +{effects[stat_mod:attack_speed].mul|pct} attack speed."

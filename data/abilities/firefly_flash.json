@@ -22,7 +22,9 @@
       "mul": 0.6,
       "mul_per_level": -0.05,
       "duration": 3,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Weakened: deals {mul|pct} less damage for {duration}s.",
+      "tooltip": "Push in while its strikes are weak."
     }
   ],
   "tooltip": "Enemies within {radius} take {damage} damage and deal {effects[stat_mod:damage].mul|pct} less damage for {duration}s (planned: a miss chance)."

@@ -1,7 +1,7 @@
 {
   "id": "bladedancer_thousand_cuts",
   "name": "Thousand Cuts",
-  "description": "Ultimate (ranks at hero levels 6, 8, 10). She wraps the target in legs and cuts without pause.",
+  "description": "She wraps the target in legs and cuts without pause.",
   "kind": "target",
   "ultimate": true,
   "target": "unit",
@@ -19,7 +19,9 @@
   "effects": [
     {
       "type": "root",
-      "duration": 2.2
+      "duration": 2.2,
+      "description": "Rooted: stuck in place for {duration}s, but can still attack.",
+      "tooltip": "Ranged units keep shooting while rooted; melee only hits what is next to them."
     },
     {
       "type": "damage",

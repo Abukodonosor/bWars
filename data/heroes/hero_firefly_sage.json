@@ -70,7 +70,8 @@
       },
       "abilities": [
         "firefly_beacon"
-      ]
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.int} Intelligence, range {attack.range}. Gains Beacon, free."
     },
     {
       "level": 10,
@@ -89,7 +90,8 @@
       },
       "abilities": [
         "firefly_cold_fire"
-      ]
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed, range {attack.range}, splash {attack.splash_radius}. Gains Cold Fire, free."
     }
   ],
   "abilities": [

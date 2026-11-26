@@ -22,7 +22,9 @@
       "add": -1,
       "add_per_level": -0.5,
       "duration": 6,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Shredded: {add|abs} less armor for {duration}s.",
+      "tooltip": "Focus it now: every hit lands harder."
     }
   ],
   "tooltip": "Enemies within {radius} take {damage} damage and lose {effects[stat_mod:armor].add|abs} armor for {duration}s."

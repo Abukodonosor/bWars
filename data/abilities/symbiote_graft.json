@@ -17,14 +17,18 @@
       "stat": "armor",
       "add": 4,
       "duration": 10,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Hardened: +{add|abs} armor for {duration}s.",
+      "tooltip": "Switch targets or wait it out."
     },
     {
       "type": "stat_mod",
       "stat": "hp_regen",
       "add": 5,
       "duration": 10,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Regenerating: +{add|abs} HP per second for {duration}s.",
+      "tooltip": "Burst it down; slow damage loses to the regrowth."
     }
   ],
   "tooltip": "An ally within {range} gains +{effects[stat_mod:armor].add} armor and {effects[stat_mod:hp_regen].add} HP per second for {duration}s."

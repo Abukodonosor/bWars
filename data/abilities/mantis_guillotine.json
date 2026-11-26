@@ -1,7 +1,7 @@
 {
   "id": "mantis_guillotine",
   "name": "Guillotine",
-  "description": "Ultimate (ranks at hero levels 6, 8, 10). The killing stroke: she seizes the prey and bites through the neck.",
+  "description": "The killing stroke: she seizes the prey and bites through the neck.",
   "kind": "target",
   "ultimate": true,
   "target": "unit",
@@ -25,7 +25,9 @@
     },
     {
       "type": "root",
-      "duration": 1.5
+      "duration": 1.5,
+      "description": "Rooted: stuck in place for {duration}s, but can still attack.",
+      "tooltip": "Ranged units keep shooting while rooted; melee only hits what is next to them."
     }
   ],
   "tooltip": "Leaps to an enemy within {range}: {damage} damage and roots it for {root}s."

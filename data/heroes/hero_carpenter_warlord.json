@@ -66,7 +66,8 @@
       },
       "abilities": [
         "carpenter_wood_bore"
-      ]
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.agi} Agility, +{speed_bonus} speed, a bigger body. Gains Wood-Bore, free."
     },
     {
       "level": 10,
@@ -85,7 +86,8 @@
       },
       "abilities": [
         "carpenter_gallery_collapse"
-      ]
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed, a bigger body, splash {attack.splash_radius}. Gains Gallery Collapse, free."
     }
   ],
   "abilities": [

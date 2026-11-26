@@ -13,14 +13,18 @@
       "stat": "hp_regen",
       "add": 0.75,
       "add_per_level": 0.5,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Regenerating: +{add|abs} HP per second.",
+      "tooltip": "Lasts while near the hero; pull the fight away from it or kill it first."
     },
     {
       "type": "stat_mod",
       "stat": "mana_regen",
       "add": 0.5,
       "add_per_level": 0.25,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Focused: +{add|abs} mana per second.",
+      "tooltip": "Lasts while near the hero; pull the fight away from it or kill it first."
     }
   ],
   "tooltip": "Aura: allies within {radius} regenerate {effects[stat_mod:hp_regen].add} HP and {effects[stat_mod:mana_regen].add} mana per second."

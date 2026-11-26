@@ -25,7 +25,9 @@
       "stat": "speed",
       "mul": 0.7,
       "duration": 2,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Slowed: {mul|pct} slower for {duration}s.",
+      "tooltip": "Stay out of reach or wait until it wears off."
     }
   ],
   "tooltip": "Enemies within {radius} take {damage} damage, are thrown {knockback} and slowed by {slow} for {duration}s."

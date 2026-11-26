@@ -11,13 +11,17 @@
       "type": "stat_mod",
       "stat": "mana_regen",
       "add": 1.5,
-      "affects": "self"
+      "affects": "self",
+      "description": "Focused: +{add|abs} mana per second.",
+      "tooltip": "Always on; it never wears off."
     },
     {
       "type": "stat_mod",
       "stat": "damage",
       "mul": 1.1,
-      "affects": "self"
+      "affects": "self",
+      "description": "Empowered: deals {mul|pct} more damage.",
+      "tooltip": "Always on; it never wears off."
     }
   ],
   "tooltip": "Passive: +{effects[stat_mod:mana_regen].add} mana per second and +{effects[stat_mod:damage].mul|pct} attack damage."

@@ -67,7 +67,8 @@
       },
       "abilities": [
         "symbiote_spore_cloud"
-      ]
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.int} Intelligence. Gains Spore Cloud, free."
     },
     {
       "level": 10,
@@ -83,7 +84,8 @@
       },
       "abilities": [
         "symbiote_mind_spores"
-      ]
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed, a bigger body. Gains Mind Spores, free."
     }
   ],
   "abilities": [

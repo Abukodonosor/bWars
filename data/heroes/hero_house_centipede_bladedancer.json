@@ -66,7 +66,8 @@
       },
       "abilities": [
         "bladedancer_venom_edge"
-      ]
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.agi} Agility, +{speed_bonus} speed. Gains Venom Edge, free."
     },
     {
       "level": 10,
@@ -81,7 +82,8 @@
       },
       "abilities": [
         "bladedancer_tempest"
-      ]
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed. Gains Tempest, free."
     }
   ],
   "abilities": [

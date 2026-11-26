@@ -12,14 +12,18 @@
   "effects": [
     {
       "type": "reveal",
-      "duration": 10
+      "duration": 10,
+      "description": "Revealed for {duration}s.",
+      "tooltip": "Planned: does nothing until fog of war exists."
     },
     {
       "type": "stat_mod",
       "stat": "armor",
       "add": -2,
       "duration": 8,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Shredded: {add|abs} less armor for {duration}s.",
+      "tooltip": "Focus it now: every hit lands harder."
     }
   ],
   "tooltip": "Reveals enemies within {radius} of the point for {effects[reveal].duration}s; they lose {effects[stat_mod:armor].add|abs} armor for {effects[stat_mod:armor].duration}s."

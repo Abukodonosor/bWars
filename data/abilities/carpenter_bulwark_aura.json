@@ -13,7 +13,9 @@
       "stat": "armor",
       "add": 1.0,
       "add_per_level": 0.75,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Hardened: +{add|abs} armor.",
+      "tooltip": "Lasts while near the hero; pull the fight away from it or kill it first."
     }
   ],
   "tooltip": "Aura: allies within {radius} gain +{effects[stat_mod:armor].add} armor."

@@ -11,7 +11,9 @@
       "type": "stat_mod",
       "stat": "damage",
       "mul": 1.1,
-      "affects": "self"
+      "affects": "self",
+      "description": "Empowered: deals {mul|pct} more damage.",
+      "tooltip": "Always on; it never wears off."
     }
   ],
   "tooltip": "Passive: +{effects[stat_mod:damage].mul|pct} damage."

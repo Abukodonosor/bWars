@@ -69,7 +69,8 @@
       },
       "abilities": [
         "chemist_neutralizing_spray"
-      ]
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.int} Intelligence, range {attack.range}. Gains Neutralizing Spray, free."
     },
     {
       "level": 10,
@@ -88,7 +89,8 @@
       },
       "abilities": [
         "chemist_fuming_cloud"
-      ]
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed, range {attack.range}, splash {attack.splash_radius}. Gains Fuming Cloud, free."
     }
   ],
   "abilities": [

@@ -1,7 +1,7 @@
 {
   "id": "firefly_synchronous_flash",
   "name": "Synchronous Flash",
-  "description": "Ultimate (ranks at hero levels 6, 8, 10). Every firefly in the meadow flashes at once: enemies are stunned and blinded, allies are healed.",
+  "description": "Every firefly in the meadow flashes at once: enemies are stunned and blinded, allies are healed.",
   "kind": "target",
   "ultimate": true,
   "target": "self",
@@ -16,14 +16,18 @@
       "type": "stun",
       "duration": 1.0,
       "duration_per_level": 0.25,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Stunned: cannot move, attack or cast for {duration}s.",
+      "tooltip": "Spread out so one stun cannot catch everyone."
     },
     {
       "type": "stat_mod",
       "stat": "damage",
       "mul": 0.5,
       "duration": 5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Weakened: deals {mul|pct} less damage for {duration}s.",
+      "tooltip": "Push in while its strikes are weak."
     },
     {
       "type": "heal",

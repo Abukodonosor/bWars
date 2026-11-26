@@ -12,14 +12,18 @@
       "stat": "speed",
       "mul": 1.06,
       "mul_per_level": 0.03,
-      "affects": "self"
+      "affects": "self",
+      "description": "Swift: {mul|pct} faster.",
+      "tooltip": "Always on; it never wears off."
     },
     {
       "type": "stat_mod",
       "stat": "attack_speed",
       "mul": 1.06,
       "mul_per_level": 0.04,
-      "affects": "self"
+      "affects": "self",
+      "description": "Frenzied: attacks {mul|pct} faster.",
+      "tooltip": "Always on; it never wears off."
     }
   ],
   "tooltip": "Passive: +{effects[stat_mod:speed].mul|pct} speed and +{effects[stat_mod:attack_speed].mul|pct} attack speed."

@@ -15,19 +15,25 @@
       "mul": 1.35,
       "mul_per_level": 0.05,
       "duration": 4,
-      "affects": "self"
+      "affects": "self",
+      "description": "Swift: {mul|pct} faster for {duration}s.",
+      "tooltip": "Use the speed to chase or to escape."
     },
     {
       "type": "hot",
       "hps": 10,
       "hps_per_level": 5,
       "duration": 4,
-      "affects": "self"
+      "affects": "self",
+      "description": "Mending: heals {hps} HP per second for {duration}s.",
+      "tooltip": "Finish it quickly before it recovers."
     },
     {
       "type": "stealth",
       "duration": 2,
-      "affects": "self"
+      "affects": "self",
+      "description": "Hidden for {duration}s.",
+      "tooltip": "Planned: does nothing until fog of war exists."
     }
   ],
   "tooltip": "For {effects[stat_mod:speed].duration}s: +{effects[stat_mod:speed].mul|pct} speed and {effects[hot].hps} HP per second; stealth for {effects[stealth].duration}s (planned: hidden in fog)."

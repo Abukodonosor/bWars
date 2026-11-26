@@ -12,14 +12,18 @@
   "effects": [
     {
       "type": "stun",
-      "duration": 0.8
+      "duration": 0.8,
+      "description": "Stunned: cannot move, attack or cast for {duration}s.",
+      "tooltip": "Spread out so one stun cannot catch everyone."
     },
     {
       "type": "stat_mod",
       "stat": "damage",
       "mul": 0.7,
       "duration": 5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Weakened: deals {mul|pct} less damage for {duration}s.",
+      "tooltip": "Push in while its strikes are weak."
     }
   ],
   "tooltip": "Enemies within {radius} are stunned for {stun}s and deal {effects[stat_mod:damage].mul|pct} less damage for {duration}s."

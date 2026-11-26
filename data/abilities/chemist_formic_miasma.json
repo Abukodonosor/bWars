@@ -13,7 +13,9 @@
       "stat": "armor",
       "add": -1,
       "add_per_level": -0.5,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Shredded: {add|abs} less armor.",
+      "tooltip": "Lasts while near the hero; step out of its reach."
     }
   ],
   "tooltip": "Aura: enemies within {radius} lose {effects[stat_mod:armor].add|abs} armor."

@@ -1,7 +1,7 @@
 {
   "id": "symbiote_mothers_embrace",
   "name": "Mother's Embrace",
-  "description": "Ultimate (ranks at hero levels 6, 8, 10). Mycelium erupts around her and knits every nearby ally back together.",
+  "description": "Mycelium erupts around her and knits every nearby ally back together.",
   "kind": "target",
   "ultimate": true,
   "target": "self",
@@ -23,7 +23,9 @@
       "hps": 15,
       "hps_per_level": 5,
       "duration": 8,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Mending: heals {hps} HP per second for {duration}s.",
+      "tooltip": "Finish it quickly before it recovers."
     },
     {
       "type": "stat_mod",
@@ -31,7 +33,9 @@
       "add": 3,
       "add_per_level": 1,
       "duration": 8,
-      "affects": "ally"
+      "affects": "ally",
+      "description": "Hardened: +{add|abs} armor for {duration}s.",
+      "tooltip": "Switch targets or wait it out."
     }
   ],
   "tooltip": "Allies within {radius} heal {heal}, then {effects[hot].hps} HP per second, and gain +{effects[stat_mod:armor].add} armor for {duration}s."

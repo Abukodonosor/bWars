@@ -68,7 +68,8 @@
       },
       "abilities": [
         "hornet_mandible_rend"
-      ]
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.agi} Agility, +{speed_bonus} speed. Gains Mandible Rend, free."
     },
     {
       "level": 10,
@@ -87,7 +88,8 @@
       },
       "abilities": [
         "hornet_raid_call"
-      ]
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed, a bigger body, range {attack.range}. Gains Raid Call, free."
     }
   ],
   "abilities": [

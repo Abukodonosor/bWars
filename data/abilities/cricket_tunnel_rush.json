@@ -22,7 +22,9 @@
     },
     {
       "type": "stun",
-      "duration": 0.6
+      "duration": 0.6,
+      "description": "Stunned: cannot move, attack or cast for {duration}s.",
+      "tooltip": "Spread out so one stun cannot catch everyone."
     }
   ],
   "tooltip": "Rushes to an enemy within {range}: {damage} damage and a {stun}s stun."

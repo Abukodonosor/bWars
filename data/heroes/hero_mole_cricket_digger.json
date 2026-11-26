@@ -65,7 +65,8 @@
       },
       "abilities": [
         "cricket_tunnel_rush"
-      ]
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.agi} Agility, +{speed_bonus} speed. Gains Tunnel Rush, free."
     },
     {
       "level": 10,
@@ -80,7 +81,8 @@
       },
       "abilities": [
         "cricket_seismic_chirp"
-      ]
+      ],
+      "tooltip": "Reached at hero level {level}: +{attributes.str} Strength, +{attributes.agi} Agility, +{speed_bonus} speed, a bigger body. Gains Seismic Chirp, free."
     }
   ],
   "abilities": [

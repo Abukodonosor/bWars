@@ -10,14 +10,18 @@
   "max_level": 4,
   "effects": [
     {
-      "type": "burrow"
+      "type": "burrow",
+      "description": "Burrowed: hidden underground, cannot attack or be attacked.",
+      "tooltip": "Wait above the hole; it must surface to fight."
     },
     {
       "type": "stat_mod",
       "stat": "hp_regen",
       "add": 3,
       "add_per_level": 2,
-      "affects": "self"
+      "affects": "self",
+      "description": "Regenerating: +{add|abs} HP per second.",
+      "tooltip": "Burst it down; slow damage loses to the regrowth."
     }
   ],
   "tooltip": "Toggle: burrows (untargetable, cannot attack) and regenerates {effects[stat_mod:hp_regen].add} HP per second underground."

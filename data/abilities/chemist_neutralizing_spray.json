@@ -18,7 +18,9 @@
     {
       "type": "hot",
       "hps": 8,
-      "duration": 4
+      "duration": 4,
+      "description": "Mending: heals {hps} HP per second for {duration}s.",
+      "tooltip": "Finish it quickly before it recovers."
     }
   ],
   "tooltip": "Allies within {radius} heal {heal} and then {effects[hot].hps} HP per second for {duration}s."

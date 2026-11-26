@@ -1,7 +1,7 @@
 {
   "id": "hornet_death_sting",
   "name": "Death Sting",
-  "description": "Ultimate (ranks at hero levels 6, 8, 10). The full venom load in one sting: the target withers for seconds.",
+  "description": "The full venom load in one sting: the target withers for seconds.",
   "kind": "target",
   "ultimate": true,
   "target": "unit",
@@ -23,14 +23,18 @@
       "type": "dot",
       "dps": 45,
       "dps_per_level": 20,
-      "duration": 6
+      "duration": 6,
+      "description": "Burning: takes {dps} damage per second for {duration}s.",
+      "tooltip": "Heal it or pull it back until the burn ends."
     },
     {
       "type": "stat_mod",
       "stat": "speed",
       "mul": 0.5,
       "duration": 6,
-      "affects": "enemy"
+      "affects": "enemy",
+      "description": "Slowed: {mul|pct} slower for {duration}s.",
+      "tooltip": "Stay out of reach or wait until it wears off."
     }
   ],
   "tooltip": "Deals {damage} damage, then {dps} per second for {duration}s, and slows by {slow}."
