@@ -1,8 +1,9 @@
 ## What the bot is allowed to know: vision and memory, as a player has.
 ##
-## Fog of war: when the sim offers it (`world.fog.is_visible(player, pos)`)
-## the bot asks the sim, so it sees exactly what a human would. Until then it
-## plays fair on its own: an enemy is visible only within sight of one of its
+## Fog of war: when the match runs it (`world.vision`, sim/vision.gd,
+## enabled) the bot asks the sim (`is_visible`, `can_see` for stealth and
+## burrow), so it sees exactly what a human would. With the shroud off it
+## still plays fair on its own: an enemy is visible only within sight of one of its
 ## units or buildings (the same radius the sim uses for target acquisition,
 ## or `world.vision_range(e)` once day/night exists). Only a difficulty with
 ## reveal_map (Brutal) sees everything.
@@ -72,10 +73,17 @@ func _init(w, p: int, reveal_map: bool) -> void:
 	_grid.resize(_w * _h)
 
 
-## Whether the sim itself runs fog of war (then it is the authority).
+## The sim's fog of war when it is on (then it is the authority), else null.
 func _sim_fog():
-	var f = world.get("fog")
-	return f if f != null and f.has_method("is_visible") else null
+	var f = world.get("vision")
+	if f == null or not f.has_method("is_visible") or not bool(f.get("enabled")):
+		return null
+	# A match-wide reveal (the human's vs-bot reveal toggle) shows the sim
+	# everything; the bot keeps to its own sight then, unless its difficulty
+	# reveals (handled by `reveal`).
+	if bool(f.get("reveal_map")):
+		return null
+	return f
 
 
 ## Rebuilds the vision grid from own units and buildings.
@@ -131,7 +139,14 @@ func sees(pos: Vector2i) -> bool:
 
 
 func sees_entity(e: Entity) -> bool:
-	return not e.hidden and sees(e.position)
+	if e.hidden:
+		return false
+	if reveal:
+		return true
+	var f = _sim_fog()
+	if f != null and f.has_method("can_see"):
+		return f.can_see(player, e)
+	return sees(e.position)
 
 
 ## Records what is visible now; forgets what is seen to be gone.

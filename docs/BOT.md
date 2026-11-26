@@ -16,15 +16,16 @@ practise against.
 - **Deterministic.** Integer math, id order, the bot's own seeded `Rng`. It never uses the World's RNG
   and never feeds wall-clock time into a decision. Same seed and same options give the same commands
   and the same `state_hash`.
-- **Fair vision.** `Perception` only shows the bot what its units and buildings can see. When the sim
-  gets fog of war (`world.fog.is_visible(player, pos)`), the bot asks the sim instead. Until then it uses
-  the sight radius the sim uses to acquire targets, or `world.vision_range(e)` once day/night lands.
+- **Fair vision.** `Perception` only shows the bot what its units and buildings can see. When the match
+  runs fog of war (`world.vision`, sim/vision.gd), the bot asks the sim (`is_visible`, and `can_see` so
+  stealth and burrow apply). With the shroud off, or with the human's match-wide reveal on, it keeps its
+  own vision grid from the sight radius the sim uses to acquire targets (or `world.vision_range(e)`).
   Only a difficulty with `reveal_map` (Brutal) sees everything. The map's start locations and resource
   nodes are public knowledge, like a WC3/SC2 minimap.
 - **Engine-free.** The only Godot types it uses are core types (`Vector2i`, `Callable`, `Dictionary`).
   Loading `data/ai` uses `FileAccess`, like the sim's own data loader.
 - **Degrades gracefully.** Every system it touches that is still on a branch is looked up by duck
-  typing: `world.day_night`, `world.fog`, `world.vision_range`, and evolution mutations from fighters.
+  typing: `world.day_night`, `world.vision`, `world.vision_range`, and evolution mutations from fighters.
   When one is missing, that feature turns off. With no `data/ai` at all, built-in Medium/Balanced
   values are used.
 
