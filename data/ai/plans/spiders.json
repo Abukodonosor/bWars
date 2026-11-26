@@ -1,0 +1,74 @@
+{
+  "id": "spiders",
+  "faction": "spiders",
+  "description": "Silk Court bot plans: weavers and widows behind trapdoor spiders, silk healers and cocoon tenders, giant tarantulas for siege.",
+  "hero_skills": [
+    "matriarch_web_snare", "matriarch_venom_fang", "matriarch_web_snare", "matriarch_venom_fang", "matriarch_web_snare",
+    "matriarch_great_web", "matriarch_venom_fang", "matriarch_great_web", "matriarch_egg_sac", "matriarch_great_web"
+  ],
+  "hero_choices": ["matriarch_hunting_call"],
+  "personalities": {
+    "balanced": {
+      "build_order": [
+        {"build": "spider_house", "supply": 8},
+        {"build": "spider_silk_loom", "supply": 10, "crew": 3},
+        {"build": "spider_shrine", "supply": 13, "crew": 2},
+        {"hero": true, "supply": 14},
+        {"build": "spider_house", "supply": 16},
+        {"build": "spider_ambush_burrow", "supply": 18, "crew": 3},
+        {"build": "spider_upgrade_spire", "supply": 26, "crew": 3},
+        {"build": "spider_venom_den", "supply": 30, "crew": 3},
+        {"build": "spider_brood_throne", "supply": 44, "crew": 3}
+      ],
+      "army": {"melee": 30, "ranged": 45, "healer": 12, "siege": 13},
+      "prefer": {
+        "melee": ["spider_trapdoor"],
+        "ranged": ["spider_widow", "spider_weaver"],
+        "healer": ["spider_silk_healer", "spider_cocoon_tender"],
+        "siege": ["spider_giant_tarantula"]
+      }
+    },
+    "rusher": {
+      "build_order": [
+        {"build": "spider_silk_loom", "supply": 7, "crew": 4},
+        {"build": "spider_house", "supply": 8},
+        {"build": "spider_ambush_burrow", "supply": 10, "crew": 3},
+        {"build": "spider_house", "supply": 13},
+        {"build": "spider_silk_loom", "supply": 15, "crew": 3},
+        {"build": "spider_shrine", "supply": 20, "crew": 2},
+        {"hero": true, "supply": 22}
+      ],
+      "army": {"melee": 45, "ranged": 45, "healer": 10}
+    },
+    "turtle": {
+      "build_order": [
+        {"build": "spider_house", "supply": 8},
+        {"build": "spider_silk_loom", "supply": 10, "crew": 3},
+        {"build": "spider_ambush_burrow", "supply": 12, "crew": 3},
+        {"build": "spider_web_trap", "supply": 13},
+        {"build": "spider_shrine", "supply": 14, "crew": 2},
+        {"hero": true, "supply": 15},
+        {"build": "spider_upgrade_spire", "supply": 24, "crew": 3},
+        {"build": "spider_venom_den", "supply": 28, "crew": 3},
+        {"build": "spider_brood_throne", "supply": 40, "crew": 3}
+      ],
+      "army": {"melee": 30, "ranged": 45, "healer": 12, "siege": 13}
+    },
+    "macro": {
+      "build_order": [
+        {"build": "spider_house", "supply": 8},
+        {"build": "spider_silk_loom", "supply": 12, "crew": 3},
+        {"build": "spider_shrine", "supply": 15, "crew": 2},
+        {"hero": true, "supply": 16},
+        {"build": "spider_ambush_burrow", "supply": 20, "crew": 3},
+        {"build": "spider_upgrade_spire", "supply": 24, "crew": 3},
+        {"build": "spider_venom_den", "supply": 28, "crew": 3},
+        {"build": "spider_brood_throne", "supply": 38, "crew": 3}
+      ],
+      "army": {"melee": 25, "ranged": 45, "healer": 12, "siege": 18}
+    },
+    "harasser": {
+      "army": {"melee": 45, "ranged": 40, "healer": 10, "siege": 5}
+    }
+  }
+}
