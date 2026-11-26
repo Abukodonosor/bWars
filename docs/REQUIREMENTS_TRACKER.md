@@ -6,7 +6,7 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 
 ## Gaps (read first)
 
-- **Not on master yet, branch ready or nearly:** fog of war (feat/fog-of-war), game modes
+- **Not on master yet, branch ready or nearly:** game modes
   (feat/game-modes), spell VFX (feat/spell-vfx, 100+ commits behind master), catapult/archer
   ballistics (feat/unit-roster sim + feat/visual-polish client), shift rally routes and instant build
   ghost (fix/playable), orientation and attack-animation fixes (feat/visual-polish), demo sandbox.
@@ -41,7 +41,7 @@ Kept by the integrator (Agent AB); updated after each merge. Status: **merged** 
 | 3 heroes per faction | feat/heroes-roster (Agent W), feat/heroes-extra | in progress |
 | Evolution tree: traits, aspects, elements, XP gating, super forms | feat/evolution-tree (Agent S) | in progress |
 | Day and night | feat/day-night (docs/DAYNIGHT.md) | merged |
-| Fog of war with in-game toggle | feat/fog-of-war (Agent U) | in branch |
+| Fog of war with in-game toggle | feat/fog-of-war (Agent U, docs/FOG.md) merged aba01f3 | merged (untested) |
 | Neutral creeps, raids, natural enemies | feat/neutral-farming-bigmap (Agent M) | in progress |
 | Bigger map | feat/neutral-farming-bigmap | in progress |
 | Bot that fights | feat/combat-bot (Agent X) | in progress |
