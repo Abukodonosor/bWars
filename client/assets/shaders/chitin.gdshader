@@ -46,6 +46,9 @@ uniform float fuzz : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 fuzz_color : source_color = vec4(1.0, 0.85, 0.6, 1.0);
 // Light through thin chitin (legs, antennae, wing bases, silk).
 uniform float translucency : hint_range(0.0, 1.0) = 0.0;
+// Silhouette edge darkening (a soft outline): separates units from ground
+// of the same colour. 0 for props.
+uniform float outline : hint_range(0.0, 1.0) = 0.0;
 // Vertex-colour green channel marks team-plate areas painted by the builder
 // (1 = plate). Lets one mesh carry both body chitin and team armour.
 uniform float team_plate_mix : hint_range(0.0, 1.0) = 0.0;
@@ -190,6 +193,7 @@ void fragment() {
 	}
 
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
+	col *= 1.0 - outline * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * 0.7;
 	vec3 emit = emission_color.rgb * (emission_energy + fres * fresnel_glow);
 	if (fuzz > 0.0) {
 		// Velvet: hair scatters light at grazing angles and never looks wet.

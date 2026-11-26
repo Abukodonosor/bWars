@@ -245,6 +245,26 @@ func test_ballistic_arc_math() -> void:
 	check(float(B.call("arc_height", "", 0.0, 9.0, "barb")) < 1.0, "barbs fly a shallow arc")
 
 
+## Yellow ants must read against the ground: their head and legs differ in
+## luminance from every land terrain colour of the shipped map by a clear
+## margin (the screenshot showed yellow ants melting into sand).
+func test_yellow_ants_contrast_with_the_ground() -> void:
+	var Ant: GDScript = load("res://scripts/models/ant_anatomy.gd")
+	var pal: Dictionary = (Ant.get("PALETTES") as Dictionary)["yellow_ants"]
+	var map: Variant = JSON.parse_string(FileAccess.get_file_as_string(
+			ProjectSettings.globalize_path("res://").path_join("../maps/twin_hollows.json").simplify_path()))
+	var lands := 0
+	for t: Dictionary in (map as Dictionary).get("terrain_types", []):
+		if not (t.get("pathing", ["ground"]) as Array).has("ground"):
+			continue
+		lands += 1
+		var g := Color(str(t.color)).get_luminance()
+		for part in ["head", "leg"]:
+			var l: float = (pal[part] as Color).get_luminance()
+			check(absf(l - g) >= 0.15, "yellow %s (lum %.2f) too close to %s ground (lum %.2f)" % [part, l, t.id, g])
+	check(lands >= 3, "map terrain types read")
+
+
 static func _frames(ms: float, n: int) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
 	out.resize(n)

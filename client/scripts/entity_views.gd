@@ -71,6 +71,11 @@ var _statue_rigs: Array[Node3D] = []
 ## Statue mesh -> MultiMeshInstance3D, and instances used this frame.
 var _statues: Dictionary = {}
 var _statue_used: Dictionary = {}
+## Team colour -> MultiMeshInstance3D of ground discs under units.
+var _discs: Dictionary = {}
+var _disc_used: Dictionary = {}
+static var _disc_mesh: QuadMesh
+const DiscShader := preload("res://assets/shaders/unit_disc.gdshader")
 
 
 static func player_color(owner: int) -> Color:
@@ -106,6 +111,8 @@ func sync(alpha: float, selected: Array[int]) -> void:
 		_selected[id] = true
 	for key in _ring_used:
 		_ring_used[key] = 0
+	for key in _disc_used:
+		_disc_used[key] = 0
 	var units := 0
 	for e in world.entities():
 		_live[e.id] = true
@@ -130,6 +137,8 @@ func sync(alpha: float, selected: Array[int]) -> void:
 		root.visible = not e.hidden
 		if _selected.has(e.id) and not e.hidden:
 			_ring(v, root.position)
+		if e.is_unit() and not e.hidden and not v.get("air", false):
+			_disc(v, root.position, player_color(e.owner))
 		if e.id == hovered and not e.hidden:
 			_ring(v, root.position, hover_color)
 		elif not highlight_ids.is_empty() and highlight_ids.has(e.id):
@@ -146,6 +155,8 @@ func sync(alpha: float, selected: Array[int]) -> void:
 		_update_lod()
 	_draw_statues()
 	_finish_rings()
+	for c in _discs:
+		(_discs[c] as MultiMeshInstance3D).multimesh.visible_instance_count = _disc_used[c]
 	PerfStats.units = units
 	_warm_next()
 
@@ -293,6 +304,37 @@ static func _ensure_capacity(mm: MultiMesh, needed: int) -> void:
 	for i in old.size():
 		grown[i] = old[i]
 	mm.buffer = grown
+
+
+## Contact disc under a ground unit: dark core plus a team-colour ring.
+func _disc(v: Dictionary, at: Vector3, team: Color) -> void:
+	var mmi: MultiMeshInstance3D = _discs.get(team)
+	if mmi == null:
+		if _disc_mesh == null:
+			_disc_mesh = QuadMesh.new()
+			_disc_mesh.orientation = PlaneMesh.FACE_Y
+			_disc_mesh.size = Vector2.ONE
+		mmi = MultiMeshInstance3D.new()
+		mmi.name = "UnitDiscs"
+		mmi.set_meta("discs", true)
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.multimesh = MultiMesh.new()
+		mmi.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		mmi.multimesh.mesh = _disc_mesh
+		mmi.multimesh.instance_count = 32
+		mmi.multimesh.visible_instance_count = 0
+		var mat := ShaderMaterial.new()
+		mat.shader = DiscShader
+		mat.set_shader_parameter("team", team)
+		mmi.material_override = mat
+		add_child(mmi)
+		_discs[team] = mmi
+		_disc_used[team] = 0
+	var n: int = _disc_used[team]
+	_ensure_capacity(mmi.multimesh, n + 1)
+	var d: float = maxf(v["radius"], 0.35) * 2.3
+	mmi.multimesh.set_instance_transform(n, Transform3D(Basis.from_scale(Vector3(d, 1.0, d)), at + Vector3(0, 0.025, 0)))
+	_disc_used[team] = n + 1
 
 
 func _finish_rings() -> void:
