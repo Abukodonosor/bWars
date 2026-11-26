@@ -38,9 +38,10 @@ checks it against data.
 ## Mutation input rules
 
 Each mutation output has its own input rule: worker only (Soldier and Spitter lines, support castes),
-warrior only (veteran ranks) or a worker AND a warrior fused (elite and capital units). This is design data
-in Agent S's `inputs` format (docs/EVOLUTION_TREES.md on feat/evolution-tree). Until it lands in
-`data/mutations`, the engine takes `from_unit` only.
+warrior only (veteran ranks) or a worker AND a warrior fused (elite and capital units). Format: Agent S's
+`inputs` / `outputs` / `combine` (docs/evolution/FUSION.md, branch feat/evolution-tree at f205e25; `match`
+may also be `worker`, `fighter`, `ranged`, `melee` or a tag). The mutation files switch to it once that
+branch is on master; until then the engine takes `from_unit` only.
 
 | building | output | inputs (`inputs: [{match, count}]`, Agent S format) | rule |
 |---|---|---|---|
