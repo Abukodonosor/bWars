@@ -20,7 +20,7 @@ var opponent := "bot"
 ## data/ai difficulty id ("medium" is shown as Normal) and personality id.
 var difficulty := "medium"
 var personality := "balanced"
-## Preset mode (data/modes) and the option values that differ from it.
+## Baseline ruleset id (always Classic) and the option values that differ from it.
 var mode_id := MatchOptions.PRIMARY
 var options := {}
 ## Extra raw flags (--sandbox, ...), kept for callers that need them.
@@ -54,11 +54,12 @@ static func from_dict(d: Dictionary) -> RefCounted:
 func to_args(modes: Array) -> PackedStringArray:
 	var out := PackedStringArray(["--map=%s" % map_path, "--you=%s" % you, "--ai=%s" % ai,
 		"--difficulty=%s" % difficulty, "--personality=%s" % personality])
-	var mode := MatchOptions.find_mode(modes, mode_id)
-	if mode.is_empty():
-		mode = MatchOptions.find_mode(modes, MatchOptions.PRIMARY)
-	if not mode.is_empty():
-		out.append_array(MatchOptions.flags(mode, options))
+	# The Classic ruleset (or {} if its file is gone) is the options' baseline.
+	var mode := MatchOptions.find_mode(modes, MatchOptions.PRIMARY)
+	# Only the option flags: the menu has no modes, so no --mode is sent.
+	for f in MatchOptions.flags(mode, options):
+		if not f.begins_with("--mode="):
+			out.append(f)
 	match opponent:
 		"none":
 			out.append("--no-ai")

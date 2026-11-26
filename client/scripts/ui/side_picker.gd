@@ -1,6 +1,6 @@
 ## "Your faction": one toggle tile per playable side (each species, plus
 ## factions without species) with its colour swatch, and the picked side's
-## description below. Sides the current rules forbid are disabled.
+## description below.
 extends VBoxContainer
 
 const Style = preload("res://scripts/ui/menu_style.gd")
@@ -24,6 +24,8 @@ func setup(all_sides: Array[Dictionary], prefer: String) -> void:
 	add_child(g)
 	for i in sides.size():
 		g.add_child(_tile(i))
+	if sides.is_empty():
+		g.add_child(Style.text("No factions found", false, 17))
 	desc = Style.text("", true, 15)
 	desc.name = "SideInfo"
 	desc.custom_minimum_size = Vector2(0, 44)
@@ -78,14 +80,6 @@ func value() -> String:
 
 func picked() -> Dictionary:
 	return sides[_pick] if _pick < sides.size() else {}
-
-
-## Disables tiles not in `allowed` (side values); moves off a disabled pick.
-func set_allowed(allowed: Array) -> void:
-	for i in _tiles.size():
-		_tiles[i].disabled = not allowed.has(sides[i]["value"])
-	if _pick < _tiles.size() and _tiles[_pick].disabled and not allowed.is_empty():
-		select(str(allowed[0]))
 
 
 func _show() -> void:

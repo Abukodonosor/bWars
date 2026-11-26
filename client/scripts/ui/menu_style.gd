@@ -71,18 +71,31 @@ static func screen(owner: Control, max_width: float = 1100.0, bg := true) -> VBo
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 24)
+		margin.add_theme_constant_override("margin_" + side, 32 if side == "top" else 24)
 	owner.add_child(margin)
-	var center := CenterContainer.new()
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.add_child(center)
+	# Vertical centring by two expanding spacers (not a CenterContainer): when
+	# the content is taller than the window the spacers shrink to zero and
+	# the title stays inside the top margin instead of being pushed off.
+	var outer := VBoxContainer.new()
+	outer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	outer.add_theme_constant_override("separation", 0)
+	margin.add_child(outer)
+	outer.add_child(_spacer())
 	var col := VBoxContainer.new()
 	col.name = "Column"
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", 14)
 	col.custom_minimum_size.x = minf(max_width, 1200.0)
-	center.add_child(col)
+	col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	outer.add_child(col)
+	outer.add_child(_spacer())
 	return col
+
+
+static func _spacer() -> Control:
+	var c := Control.new()
+	c.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c
 
 
 static func title(text: String, size: int = TITLE_SIZE) -> Label:

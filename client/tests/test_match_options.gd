@@ -1,11 +1,8 @@
 ## Match setup logic (no Controls): Classic defaults, options -> rules
-## overrides and back, presets, flags, filters, saved choice, custom games
-## list, and the mods screen's enable / reorder rules.
+## overrides and back, presets, flags, filters and the saved choice.
 extends "res://sim/tests/test_case.gd"
 
 const MatchOptions = preload("res://scripts/ui/match_options.gd")
-const CustomGames = preload("res://scripts/ui/custom_games.gd")
-const ModsScreen = preload("res://scripts/ui/mods_screen.gd")
 const Choices = preload("res://scripts/ui/menu_choices.gd")
 const Rules = preload("res://sim/rules.gd")
 
@@ -57,22 +54,9 @@ func test_options_to_rules() -> void:
 	check(not MatchOptions.to_overrides(m, v).has("raids"), "back to default drops it")
 
 
-func test_presets_and_flags() -> void:
-	var ids := MatchOptions.presets(_modes()).map(func(p: Dictionary) -> String: return p["id"])
-	check_eq(ids[0], "classic", "Classic first")
-	check(ids.has("combat_sim") and ids.has("skirmish_sandbox"), "presets: %s" % [ids])
-	check(not ids.has("survival"), "custom-only modes are not presets")
+func test_flags_without_changes() -> void:
 	var f := MatchOptions.flags(_classic(), MatchOptions.defaults(_classic()))
-	check(Array(f).has("--mode=classic"), "mode flag: %s" % [f])
-	check(not Array(f).any(func(a: String) -> bool: return a.begins_with("--rules=")), "no overrides flag")
-
-
-func test_custom_games_list() -> void:
-	var ids := CustomGames.extra_modes(_modes()).map(func(m: Dictionary) -> String: return m["id"])
-	check(not ids.has("classic"), "Classic is PLAY, not a custom game")
-	for id in ["combat_sim", "skirmish_sandbox", "survival", "arena_duel", "gauntlet"]:
-		check(ids.has(id), "custom game %s" % id)
-	check(CustomGames.tags(MatchOptions.find_mode(_modes(), "survival")).has("Waves"), "tags")
+	check(not Array(f).any(func(a: String) -> bool: return a.begins_with("--rules=")), "no overrides flag: %s" % [f])
 
 
 func test_saved_choice() -> void:
@@ -88,13 +72,3 @@ func test_side_helpers() -> void:
 	check_eq(Choices.species_of(species, "ants").size(), 1, "species of a faction")
 	check_eq(Choices.side_value("ants", "red_ants"), "red_ants", "species pick")
 	check_eq(Choices.side_value("ants", ""), "ants", "base faction")
-
-
-func test_mods_screen_order_rules() -> void:
-	var mods := {"base": {"load_order": 0}, "a": {"load_order": 50}, "b": {"load_order": 100}}
-	var on: Array[String] = []
-	on = ModsScreen.toggle(on, mods, "b", true)
-	on = ModsScreen.toggle(on, mods, "a", true)
-	check_eq(on, ["a", "b"] as Array[String], "inserted by load_order")
-	check_eq(ModsScreen.move(on, "b", -1), ["b", "a"] as Array[String], "move up")
-	check_eq(ModsScreen.toggle(on, mods, "a", false), ["b"] as Array[String], "disable")

@@ -1,10 +1,8 @@
 ## Match setup "Game options" foldout: a dimmed overlay over the setup with
-## a Preset dropdown (Classic Strategy by default, Combat Sim, Sandbox,
-## mods' presets) and every option of match_options.gd (game speed, fog,
-## day/night, raids, creeps, heroes, loot, starting resources, win, ...) as
-## a toggle, dropdown or spin box in two pairs per row, so it never needs a
-## scroll at 1280x720. "Reset to Classic" restores the default game.
-## Emits changed() whenever the preset or a value changes.
+## game speed, fog, day/night, raids, heroes, loot and starting resources
+## (match_options.gd) as toggles, dropdowns and spin boxes, two per row, so
+## it never needs a scroll at 1280x720. "Reset to Classic" restores the
+## standard game. No presets or modes. Emits changed() on every edit.
 extends Control
 
 const MatchOptions = preload("res://scripts/ui/match_options.gd")
@@ -12,12 +10,13 @@ const Style = preload("res://scripts/ui/menu_style.gd")
 
 signal changed
 
+## The options offered (ids of MatchOptions.OPTIONS), in this order.
+const SHOWN: Array[String] = ["speed", "fog", "day_night", "raids", "heroes", "loot", "resources"]
+
 var modes: Array = []
 var mode: Dictionary = {}
 ## Current option values ({id: value}).
 var values := {}
-var _preset_pick: OptionButton
-var _presets: Array[Dictionary] = []
 var _controls := {}
 var _syncing := false
 var _done: Button
@@ -38,19 +37,15 @@ func setup(all_modes: Array, mode_id: String, saved: Dictionary = {}) -> void:
 	add_child(center)
 	var holder := VBoxContainer.new()
 	center.add_child(holder)
-	var box := Style.panel(holder, 1000.0)
+	var box := Style.panel(holder, 900.0)
 	box.add_theme_constant_override("separation", 10)
 	box.add_child(Style.heading("Game options"))
 	var g := Style.grid(4)
 	box.add_child(g)
-	_presets = MatchOptions.presets(modes)
-	_preset_pick = Style.options(_presets.map(func(m: Dictionary) -> String: return str(m["id"])),
-		_presets.map(func(m: Dictionary) -> String: return str(m.get("name", m["id"]))))
-	_preset_pick.name = "Presets"
-	_preset_pick.item_selected.connect(func(i: int) -> void: use_mode(str(_presets[i]["id"])))
-	Style.row(g, "Preset", _preset_pick, "Start from a ruleset; every option can still be changed.")
-	for o: Array in MatchOptions.OPTIONS:
-		Style.row(g, _short(o[1]), _make(o), o[4] if not str(o[4]).is_empty() else o[1])
+	for id in SHOWN:
+		var o := MatchOptions.option(id)
+		if not o.is_empty():
+			Style.row(g, _short(o[1]), _make(o), o[4] if not str(o[4]).is_empty() else o[1])
 	var row := Style.button_row(box)
 	var reset := Style.button("Reset to Classic", func() -> void: use_mode(MatchOptions.PRIMARY))
 	reset.name = "ResetToClassic"
@@ -63,9 +58,7 @@ func setup(all_modes: Array, mode_id: String, saved: Dictionary = {}) -> void:
 
 ## Labels short enough for a four-column grid (the tooltip keeps the long one).
 static func _short(label: String) -> String:
-	return label.replace("Evolution needs combat experience", "XP-gated evolution") \
-		.replace("Raids and neutral pressure", "Raids").replace("Time limit (minutes, 0 = none)", "Time limit (min)") \
-		.replace("Starting resources (%)", "Start resources %")
+	return label.replace("Raids and neutral pressure", "Raids").replace("Starting resources (%)", "Start resources %")
 
 
 func open() -> void:
@@ -77,19 +70,14 @@ func close() -> void:
 	visible = false
 
 
-## Switches to a mode's defaults (plus `saved` values on top).
-func use_mode(mode_id: String, saved: Dictionary = {}) -> void:
-	mode = MatchOptions.find_mode(modes, mode_id)
-	if mode.is_empty():
-		mode = MatchOptions.find_mode(modes, MatchOptions.PRIMARY)
+## Classic defaults (plus `saved` values on top); only shown options are kept.
+func use_mode(_mode_id: String, saved: Dictionary = {}) -> void:
+	mode = MatchOptions.find_mode(modes, MatchOptions.PRIMARY)
 	values = MatchOptions.defaults(mode)
-	values.merge(saved, true)
-	var i := -1
-	for k in _presets.size():
-		if _presets[k]["id"] == mode.get("id"):
-			i = k
+	for k: String in saved:
+		if SHOWN.has(k):
+			values[k] = saved[k]
 	_syncing = true
-	_preset_pick.select(i)
 	for id: String in _controls:
 		_show(id)
 	_syncing = false
@@ -118,9 +106,9 @@ func changed_values() -> Dictionary:
 	return out
 
 
-## One line for the setup screen: "Classic Strategy · Fog: Normal · ...".
+## One line for the setup screen: "Speed Normal · Fog Off · ...".
 func summary() -> String:
-	var bits: Array[String] = [str(mode.get("name", mode_id()))]
+	var bits: Array[String] = []
 	bits.append("Speed " + MatchOptions.label_of(str(values.get("speed", ""))))
 	bits.append("Fog " + MatchOptions.label_of(str(values.get("fog", ""))))
 	bits.append("Day/night " + ("on" if bool(values.get("day_night", false)) else "off"))
@@ -135,7 +123,6 @@ func set_value(id: String, v: Variant) -> void:
 	if _syncing:
 		return
 	values[id] = v
-	_controls_enable()
 	changed.emit()
 
 
@@ -173,14 +160,7 @@ func _show(id: String) -> void:
 		(c as CheckButton).button_pressed = bool(v)
 	elif c is SpinBox:
 		(c as SpinBox).value = float(v) if v != null else 0.0
-	_controls_enable()
 
-
-func _controls_enable() -> void:
-	if _controls.has("hero_level"):
-		(_controls["hero_level"] as SpinBox).editable = bool(values.get("heroes", true))
-	if _controls.has("survive_minutes"):
-		(_controls["survive_minutes"] as SpinBox).editable = values.get("win") == "survive"
 
 
 func _unhandled_input(event: InputEvent) -> void:

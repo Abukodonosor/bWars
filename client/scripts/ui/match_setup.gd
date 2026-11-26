@@ -1,4 +1,4 @@
-## Match setup (PLAY, or a custom game): a centred two-column card. Left:
+## Match setup (PLAY): a centred two-column card. Left:
 ## the map list with a drawn minimap (map_picker.gd). Right: your faction
 ## (side_picker.gd), the opponent (opponent_setup.gd) and the "Game options"
 ## foldout (match_options_panel.gd, an overlay). Back sits bottom-left and
@@ -18,7 +18,6 @@ const OptionsPanel = preload("res://scripts/ui/match_options_panel.gd")
 const OpponentSetup = preload("res://scripts/ui/opponent_setup.gd")
 const MapPicker = preload("res://scripts/ui/map_picker.gd")
 const SidePicker = preload("res://scripts/ui/side_picker.gd")
-const Rules = preload("res://sim/rules.gd")
 
 signal settings_ready(settings: RefCounted)
 signal back_requested
@@ -31,12 +30,15 @@ var opponent: OpponentSetup
 var options: OptionsPanel
 var options_summary: Label
 var start_button: Button
+## Why START is disabled ("" when it is not).
+var start_reason: Label
 
 
-func setup(menu_choices: Dictionary, mode_id: String = MatchOptions.PRIMARY) -> void:
+func setup(menu_choices: Dictionary) -> void:
 	choices = menu_choices
 	name = "MatchSetup"
 	sides = Choices.sides(choices)
+	_log_missing()
 	var last := load_last()
 	var col := Style.screen(self, 1180.0)
 	col.add_child(Style.title("Match setup", 48))
@@ -56,12 +58,14 @@ func setup(menu_choices: Dictionary, mode_id: String = MatchOptions.PRIMARY) -> 
 	_restore_opponent(last)
 	right.add_child(_options_row())
 	options = OptionsPanel.new()
-	var saved := MatchOptions.load_saved()
-	options.setup(choices["modes"], mode_id, saved["values"] if saved["mode"] == mode_id else {})
-	options.changed.connect(_refilter)
+	options.setup(choices["modes"], MatchOptions.PRIMARY, MatchOptions.load_saved()["values"])
 	col.add_child(_bottom_bar())
 	add_child(options)
-	_refilter(str(last.get("map_id", "")))
+	var prefer := str(last.get("map_id", ""))
+	map_picker.set_maps(choices["maps"], prefer if not prefer.is_empty() else "twin_hollows")
+	map_picker.changed.connect(_refresh)
+	options.changed.connect(_refresh)
+	_refresh()
 	start_button.grab_focus.call_deferred()
 
 
@@ -95,9 +99,13 @@ func _bottom_bar() -> Control:
 	start_button = Style.button("START", start, true, "Start the match (Enter)")
 	start_button.name = "Start"
 	bar.add_child(start_button)
-	var r := Control.new()
-	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.add_child(r)
+	start_reason = Style.text("", false, 16)
+	start_reason.name = "StartReason"
+	start_reason.add_theme_color_override("font_color", Color("ff8a6a"))
+	start_reason.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	start_reason.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	start_reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bar.add_child(start_reason)
 	var pad := Control.new()
 	pad.custom_minimum_size = back.custom_minimum_size
 	bar.add_child(pad)
@@ -115,14 +123,26 @@ func _restore_opponent(last: Dictionary) -> void:
 	opponent._changed()
 
 
-## Maps and sides the current rules allow.
-func _refilter(prefer_map: String = "") -> void:
-	var rules = Rules.from_mode(options.mode, options.overrides())
-	map_picker.set_maps(MatchOptions.filter_maps(choices["maps"], rules), prefer_map)
-	var allowed: Array = MatchOptions.filter_sides(sides, rules).map(func(s: Dictionary) -> String: return s["value"])
-	side_picker.set_allowed(allowed)
+## Refreshes the options line and START's state (with the reason it is off).
+func _refresh() -> void:
 	options_summary.text = options.summary()
-	start_button.disabled = map_picker.selected().is_empty() or sides.is_empty()
+	var reason := ""
+	if (choices["maps"] as Array).is_empty():
+		reason = "No maps found"
+	elif map_picker.selected().is_empty():
+		reason = "Pick a map"
+	elif sides.is_empty():
+		reason = "No factions found"
+	start_button.disabled = not reason.is_empty()
+	start_button.tooltip_text = reason if not reason.is_empty() else "Start the match (Enter)"
+	start_reason.text = reason
+
+
+## Empty data lists are a load problem upstream: say so in the console.
+func _log_missing() -> void:
+	for k in ["maps", "factions"]:
+		if (choices.get(k, []) as Array).is_empty():
+			print_rich("[color=red][b]match setup:[/b] no %s found[/color] (data errors: %s)" % [k, choices.get("errors", [])])
 
 
 ## The one settings object every widget feeds.

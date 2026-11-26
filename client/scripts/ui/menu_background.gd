@@ -16,6 +16,12 @@ func _ready() -> void:
 	name = "Background"
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Opaque base: nothing behind the window may ever show through.
+	var base := ColorRect.new()
+	base.color = Color("0c0805")
+	base.set_anchors_preset(Control.PRESET_FULL_RECT)
+	base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(base)
 	add_child(_gradient_rect(_floor_gradient(), GradientTexture2D.FILL_LINEAR))
 	add_child(_gradient_rect(_vignette(), GradientTexture2D.FILL_RADIAL))
 	_tint = ColorRect.new()

@@ -1,6 +1,6 @@
 ## Main menu (the project's start scene): the BUG WARS title over the forest
-## backdrop and a centred stack: PLAY (match setup), Custom Games, Watch
-## Demo, Sandbox, Mods, Options, Quit. Each opens a full screen with Back /
+## backdrop and a centred stack: PLAY (match setup), Watch Demo, Sandbox,
+## Options, Quit. No modes or mods. Each opens a full screen with Back /
 ## Esc. Every match goes through the MatchLauncher autoload, which owns the
 ## settings the match scene reads (scripts/match_launcher.gd).
 ##
@@ -13,20 +13,17 @@ const EDITOR_SCENE := "res://editor/editor_main.tscn"
 const Style = preload("res://scripts/ui/menu_style.gd")
 const Background = preload("res://scripts/ui/menu_background.gd")
 const Choices = preload("res://scripts/ui/menu_choices.gd")
-const MatchOptions = preload("res://scripts/ui/match_options.gd")
 const MatchSetup = preload("res://scripts/ui/match_setup.gd")
-const CustomGames = preload("res://scripts/ui/custom_games.gd")
 const OptionsPanel = preload("res://scripts/ui/options_panel.gd")
-const ModsScreen = preload("res://scripts/ui/mods_screen.gd")
 const DisplaySettings = preload("res://scripts/ui/display_settings.gd")
 
 const MIN_WINDOW := Vector2i(1280, 720)
 
-## What the menus offer (menu_choices.gd): maps, factions, species, modes.
+## What the menus offer (menu_choices.gd): maps, factions, species.
 var choices: Dictionary = {}
 var play_button: Button
 var home: Control
-## The open sub-screen (setup, custom games, options, mods) or null.
+## The open sub-screen (match setup, options) or null.
 var current: Control
 var _stack: Array[Button] = []
 
@@ -47,7 +44,7 @@ func _ready() -> void:
 func reload_choices() -> void:
 	choices = Choices.load_all()
 	for e: String in choices["errors"]:
-		push_warning("mods: %s" % e)
+		push_warning("menu data: %s" % e)
 
 
 func _build_home() -> void:
@@ -67,14 +64,12 @@ func _build_home() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 18)
 	col.add_child(gap)
-	play_button = _add(col, Style.button("PLAY", func() -> void: open_play(), true,
-		"Classic Strategy against the bot: pick map, faction and opponent"))
+	play_button = _add(col, Style.button("PLAY", open_play, true,
+		"Pick map, faction and opponent, then START"))
 	play_button.name = "Play"
-	_add(col, Style.button("Custom Games", open_custom, false, "Combat Sim, Survival, Arena Duel, Gauntlet, mods' modes"))
 	_add(col, Style.button("Watch Demo", func() -> void: _launch(PackedStringArray(["--tour"])), false,
 		"A guided, hands-off tour of the game (Esc skips)"))
 	_add(col, Style.button("Sandbox", start_arena, false, "An arena with every unit, hero and building on tap"))
-	_add(col, Style.button("Mods", open_mods, false, "Enable mods and set their load order"))
 	_add(col, Style.button("Options", open_options, false, "Graphics, game, audio and controls"))
 	_add(col, Style.button("Quit", func() -> void: get_tree().quit()))
 	_link_focus()
@@ -142,37 +137,19 @@ func close_screen() -> void:
 		play_button.grab_focus.call_deferred()
 
 
-func open_play(mode_id: String = MatchOptions.PRIMARY) -> void:
+func open_play() -> void:
 	var s := MatchSetup.new()
 	_open(s)
-	s.setup(choices, mode_id)
+	s.setup(choices)
 	s.settings_ready.connect(func(ms: RefCounted) -> void:
 		Launcher.set_settings(ms, choices["modes"])
 		_go())
-
-
-func open_custom() -> void:
-	var c := CustomGames.new()
-	_open(c)
-	c.setup(choices["modes"])
-	c.play_requested.connect(func(id: String) -> void: open_play(id))
 
 
 func open_options() -> void:
 	var o := OptionsPanel.new()
 	_open(o)
 	o.setup()
-
-
-func open_mods() -> void:
-	var m := ModsScreen.new()
-	_open(m)
-	m.setup()
-	m.closed.connect(func(changed: bool) -> void:
-		current = null
-		if changed:
-			reload_choices()
-		close_screen())
 
 
 ## Raw flags (Watch Demo, Sandbox, tests).

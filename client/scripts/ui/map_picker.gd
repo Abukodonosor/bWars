@@ -61,6 +61,10 @@ func set_maps(entries: Array, prefer_id: String = "") -> void:
 			pick = i
 	if not maps.is_empty():
 		list.select(pick)
+	else:
+		list.add_item("No maps found")
+		list.set_item_disabled(0, true)
+		list.set_item_selectable(0, false)
 	_show()
 
 
@@ -75,7 +79,7 @@ func _show() -> void:
 	var m := selected()
 	if m.is_empty():
 		preview.texture = null
-		info.text = "No map fits these options."
+		info.text = "No maps found (or none fits these options)."
 	else:
 		preview.texture = MapPreview.texture(str(m["path"]))
 		info.text = str(m["info"])
