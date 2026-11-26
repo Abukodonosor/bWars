@@ -24,6 +24,7 @@ const _CATEGORY_BY_DIR := {
 	"factions": "faction",
 	"species": "species",
 	"combat": "damage_table",
+	"raids": "raid_rules",
 	"maps": "",
 }
 
@@ -152,6 +153,10 @@ static func _load_def(item: Variant, category: String, path: String, data: GameD
 			_add_hero(d, id, path, data)
 		"damage_table":
 			_add_damage_table(d, path, data)
+		"raid_rules":
+			if not data.raid_rules.is_empty():
+				data.errors.append("%s: only one raid rules file" % path)
+			data.raid_rules = d.duplicate(true)
 		"species":
 			# Only the add lists matter to the sim for now (species-only
 			# content); overrides apply when species are picked in matches.
@@ -226,6 +231,10 @@ static func _load_creep(u: GameData.UnitDef, d: Dictionary, path: String, data: 
 		return
 	u.creep_size = str(creep.get("size", ""))
 	u.death_ability = str(creep.get("death_ability", ""))
+	u.threat_class = str(creep.get("threat_class", ""))
+	u.boss = bool(creep.get("boss", false))
+	var life := _num(creep, "life", 0.0, path, data)
+	u.creep_life_ticks = Fixed.seconds_to_ticks(life) if life > 0.0 else 0
 	u.creep_bounty = _cost(creep.get("bounty", {}), path, data)
 	var drops: Variant = creep.get("drops", [])
 	u.creep_drops = _drops(drops)

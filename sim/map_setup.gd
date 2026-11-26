@@ -44,6 +44,7 @@ static func populate(world, map: MapData, faction_by_player: Dictionary, faction
 		var e = world.spawn_resource(str(r["resource"]), int(r["amount"]), to_fixed(r),
 				Fixed.from_float(float(r.get("radius", 1.0))))
 		ids[r["id"]] = e.id
+	world.neutral.set_map_size(map.world_size())
 	# Camps first, so structures and creeps join their camp as they spawn.
 	for c in map.creep_camps:
 		world.neutral.add_camp(c)

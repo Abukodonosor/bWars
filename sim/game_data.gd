@@ -78,6 +78,11 @@ class UnitDef:
 	var sleeps_at: String = ""
 	## Ability fired at the creep's position when it dies ("" = none).
 	var death_ability: String = ""
+	## Threat class (bug, plant, fungus, swamp, soil, predator, parasite,
+	## hazard), boss flag, and life in ticks for hazards that leave (0 = stays).
+	var threat_class: String = ""
+	var boss := false
+	var creep_life_ticks: int = 0
 
 	func has_tag(tag: String) -> bool:
 		return tags.has(tag)
@@ -424,6 +429,8 @@ var species_removed: Dictionary = {}
 ## damage_type -> armor_type -> percent (data/combat/damage_table.json).
 ## Missing pairs (or no table at all) mean 100%.
 var damage_table: Dictionary = {}
+## Neutral raid schedule and wave table (data/neutral/raids, sim/raids.gd), raw.
+var raid_rules: Dictionary = {}
 ## Load/validation problems. A non-empty list means the data must not be used.
 var errors: Array[String] = []
 ## Files skipped because their type is not simulated yet (maps, ...).

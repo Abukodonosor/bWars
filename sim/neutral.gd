@@ -32,12 +32,19 @@ extends RefCounted
 const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
 const Entity = preload("entity.gd")
+const Raids = preload("raids.gd")
 
 enum State { IDLE, FIGHT, RETURN }
 
 const NEUTRAL := -1
 ## Idle camps look for intruders this often (staggered by camp id).
 const SCAN_TICKS := 5
+## Nocturnal creeps see this much further at night (percent of guard radius).
+const NIGHT_AGGRO_PCT := 150
+## Hunting roamers ignore units with a friend this close (they want stragglers)...
+const LONE_RADIUS := 6 * Fixed.SCALE
+## ...unless it is a worker this far from its owner's buildings.
+const WORKER_SAFE_RADIUS := 12 * Fixed.SCALE
 ## Camps whose centres are this close answer each other's call (world units).
 const CALL_RADIUS := 8 * Fixed.SCALE
 ## Returning creeps regenerate this percent of max HP per second.
@@ -78,6 +85,12 @@ class Camp:
 	var linked: Array[int] = []
 	## Live neutral structure entity ids in this camp, ascending.
 	var structures: Array[int] = []
+	## Roaming camps: the loop walked (spawn centre first), the waypoint walked
+	## to, and whether they hunt only stragglers and workers.
+	var patrol: Array[Vector2i] = []
+	var patrol_index: int = 0
+	var hunt := false
+	var origin := Vector2i.ZERO
 
 	func hash_into(h) -> void:
 		h.add_int(id)
@@ -89,11 +102,15 @@ class Camp:
 		h.add_int(structures.size())
 		for s in structures:
 			h.add_int(s)
+		h.add_vec(center)
+		h.add_int(patrol_index)
 
 
 class Creep:
 	var camp_id: int
 	var home := Vector2i.ZERO
+	## Home relative to the camp centre (roaming camps move their centre).
+	var offset := Vector2i.ZERO
 	var state: int = State.IDLE
 	var target: int = -1
 	## Milli-HP banked by return regeneration.
@@ -156,6 +173,12 @@ var _structs: Dictionary = {}
 var _regrow: Array[Dictionary] = []
 ## Tests and tools: -1 = follow the world clock, 0 = force day, 1 = force night.
 var night_override: int = -1
+## Raid clocks and waves (sim/raids.gd). Off until the match sets a pressure.
+var raids: Raids
+## Map centre and size (fixed-point), set by map_setup; raids use them.
+var has_map := false
+var map_center := Vector2i.ZERO
+var map_size := Vector2i.ZERO
 var _night := false
 var _night_tick := -1
 var _has_clock := -1
@@ -163,6 +186,23 @@ var _has_clock := -1
 
 func _init(owner_world) -> void:
 	_world_ref = weakref(owner_world)
+	raids = Raids.new(self)
+
+
+func set_map_size(size: Vector2) -> void:
+	has_map = true
+	map_size = Vector2i(Fixed.from_float(size.x), Fixed.from_float(size.y))
+	map_center = map_size / 2
+
+
+## Spawns a neutral unit that is not a camp member (raiders, hazards). Units
+## with a creep life (hazards, sky hunters) leave or expire after it.
+func spawn_neutral(type_id: String, pos: Vector2i) -> Entity:
+	var e: Entity = world.spawn_unit(type_id, NEUTRAL, pos)
+	var life: int = (world.data.units[type_id] as GameData.UnitDef).creep_life_ticks
+	if life > 0:
+		world.abilities._state(e).life_left = life
+	return e
 
 
 # --- Setup ---
@@ -180,6 +220,15 @@ func add_camp(c: Dictionary) -> void:
 	camp.leash = Fixed.from_float(maxf(guard, float(c.get("leash_radius", LEASH_BY_DIFFICULTY.get(camp.difficulty, DEFAULT_LEASH)))))
 	var respawn := float(c.get("respawn", 0.0))
 	camp.respawn_ticks = Fixed.seconds_to_ticks(respawn) if respawn > 0.0 else 0
+	camp.origin = camp.center
+	camp.hunt = bool(c.get("hunt", false))
+	var route: Variant = c.get("patrol", [])
+	if route is Array and not (route as Array).is_empty():
+		camp.patrol.append(camp.center)
+		for wp: Variant in route:
+			if wp is Dictionary:
+				camp.patrol.append(Vector2i(Fixed.from_float(float(wp.get("x", 0.0))), Fixed.from_float(float(wp.get("y", 0.0)))))
+		camp.patrol_index = 1
 	_camps[camp.id] = camp
 	_camp_ids.append(camp.id)
 	_camp_ids.sort()
@@ -194,6 +243,7 @@ func add_creep(e: Entity, camp_id: int, record_spawn: bool = true) -> void:
 	var c := Creep.new()
 	c.camp_id = camp_id
 	c.home = e.position
+	c.offset = e.position - camp.center
 	_creeps[e.id] = c
 	camp.members.append(e.id)
 	if record_spawn:
@@ -242,6 +292,10 @@ static func _difficulty_from_level(level: int) -> String:
 
 
 # --- Queries (client, editor, tests) ---
+
+func is_raider(e: Entity) -> bool:
+	return raids.is_raider(e)
+
 
 func is_creep(e: Entity) -> bool:
 	return e != null and _creeps.has(e.id)
@@ -497,13 +551,38 @@ func _update_return(u: Entity, c: Creep) -> void:
 # --- Per-tick (called from World.step after abilities) ---
 
 func tick() -> void:
+	var first_new: int = world.events.size()
 	_scan_events()
+	_roam()
 	_scan_camps()
 	_spawn_waves()
 	_respawns()
 	_regrow_structures()
 	_collect_pickups()
 	_restock()
+	raids.tick()
+	_late_deaths(first_new)
+
+
+## Deaths caused during this pass (death bursts, kamikazes) come after the
+## ability pass already handled XP and hero deaths: finish them here.
+func _late_deaths(from: int) -> void:
+	var i := from
+	while i < world.events.size():
+		var ev: Dictionary = world.events[i]
+		i += 1
+		if ev["type"] != "died":
+			continue
+		var victim: Entity = world._by_id.get(ev["id"])
+		var killer: Entity = world._by_id.get(ev["killer"])
+		if victim != null:
+			world.heroes.on_death(victim, killer.owner if killer != null else -1)
+		if _creeps.has(ev["id"]):
+			_on_creep_died(ev)
+		elif _structs.has(ev["id"]):
+			_on_structure_died(ev)
+		elif int(ev["owner"]) == NEUTRAL and int(ev["kind"]) == Entity.Kind.UNIT:
+			_on_neutral_unit_died(ev)
 
 
 ## This tick's deaths (bounty, drops, cleared camps) and hits on creeps (aggro).
@@ -515,6 +594,8 @@ func _scan_events() -> void:
 					_on_creep_died(ev)
 				elif _structs.has(ev["id"]):
 					_on_structure_died(ev)
+				elif int(ev["owner"]) == NEUTRAL and int(ev["kind"]) == Entity.Kind.UNIT:
+					_on_neutral_unit_died(ev)
 			"damaged", "ability_damage":
 				var camp_id := -1
 				var c: Creep = _creeps.get(ev["id"])
@@ -552,6 +633,51 @@ func _on_creep_died(ev: Dictionary) -> void:
 			_drop(str(d["item"]), ev["pos"] + Vector2i((n % 3 - 1) * Fixed.SCALE / 2, (n / 3) * Fixed.SCALE / 2), ud.id)
 			n += 1
 	_check_cleared(camp, player)
+
+
+## Raiders, summons and hazards: bounty to the killer's owner (defending pays),
+## death abilities go off. Hero XP for them comes from heroes.gd as for creeps.
+func _on_neutral_unit_died(ev: Dictionary) -> void:
+	var id: int = ev["id"]
+	var ud: GameData.UnitDef = world.data.units[ev["type_id"]]
+	for sid in _structs:
+		(_structs[sid] as Structure).spawned.erase(id)
+	if not ud.death_ability.is_empty():
+		_death_burst(world._by_id.get(id), ud.death_ability)
+	var killer: Entity = world._by_id.get(ev["killer"])
+	var player: int = killer.owner if killer != null else NEUTRAL
+	if player >= 0 and not ud.creep_bounty.is_empty():
+		world.add_resources(player, ud.creep_bounty)
+		world._event("bounty", {"player": player, "victim": id, "type_id": ud.id, "amounts": ud.creep_bounty, "pos": ev["pos"]})
+
+
+## Roaming camps walk their patrol loop while calm, carrying their creeps'
+## home spots along (so leash and return work wherever they are).
+func _roam() -> void:
+	for id in _camp_ids:
+		var camp: Camp = _camps[id]
+		if camp.patrol.is_empty() or camp.members.is_empty() or camp.target >= 0 or not _all_home(camp):
+			continue
+		var speed := 0
+		for m in camp.members:
+			var u: Entity = world.get_entity(m)
+			if u != null and (speed == 0 or u.speed < speed):
+				speed = u.speed
+		# Wait for stragglers so the pack stays together.
+		var lagging := false
+		for m in camp.members:
+			var u: Entity = world.get_entity(m)
+			if u != null and Fixed.dist(u.position, (_creeps[m] as Creep).home) > Fixed.SCALE:
+				lagging = true
+		if lagging or speed <= 0:
+			continue
+		var goal: Vector2i = camp.patrol[camp.patrol_index]
+		camp.center = Fixed.step_toward(camp.center, goal, speed)
+		if camp.center == goal:
+			camp.patrol_index = (camp.patrol_index + 1) % camp.patrol.size()
+		for m in camp.members:
+			var c: Creep = _creeps[m]
+			c.home = camp.center + c.offset
 
 
 func _check_cleared(camp: Camp, player: int) -> void:
@@ -752,11 +878,20 @@ func _all_asleep(camp: Camp) -> bool:
 func _intruder(camp: Camp) -> Entity:
 	var best: Entity = null
 	var best_d := 0
+	var reach := camp.aggro
+	if is_night():
+		for m in camp.members:
+			var u: Entity = world.get_entity(m)
+			if u != null and (world.data.units[u.type_id] as GameData.UnitDef).sleeps_at == "day":
+				reach = camp.aggro * NIGHT_AGGRO_PCT / 100
+				break
 	for e: Entity in world.entities():
 		if not e.alive or e.kind != Entity.Kind.UNIT or e.owner < 0 or e.hidden or e.burrowed:
 			continue
 		var d := Fixed.dist(e.position, camp.center) - e.radius
-		if d > camp.aggro or (best != null and d >= best_d):
+		if d > reach or (best != null and d >= best_d):
+			continue
+		if camp.hunt and not _prey(e):
 			continue
 		for m in camp.members:
 			if world.can_attack(world.get_entity(m), e):
@@ -764,6 +899,24 @@ func _intruder(camp: Camp) -> Entity:
 				best_d = d
 				break
 	return best
+
+
+## Hunters want stragglers: a unit with no friend within LONE_RADIUS, or a
+## worker away from its owner's buildings.
+func _prey(e: Entity) -> bool:
+	if (world.data.units[e.type_id] as GameData.UnitDef).has_tag(GameData.TAG_WORKER):
+		var safe := false
+		for b: Entity in world.entities():
+			if b.alive and b.kind == Entity.Kind.BUILDING and b.owner == e.owner \
+					and Fixed.dist(b.position, e.position) <= WORKER_SAFE_RADIUS + b.radius:
+				safe = true
+				break
+		if not safe:
+			return true
+	for f: Entity in world.entities():
+		if f != e and f.alive and f.kind == Entity.Kind.UNIT and f.owner == e.owner and Fixed.dist(f.position, e.position) <= LONE_RADIUS:
+			return false
+	return true
 
 
 func _respawns() -> void:
@@ -777,6 +930,8 @@ func _respawns() -> void:
 		if _player_near(camp):
 			camp.respawn_left = RESPAWN_RETRY_TICKS
 			continue
+		camp.center = camp.origin
+		camp.patrol_index = 1 if not camp.patrol.is_empty() else 0
 		for s: Dictionary in camp.spawns:
 			if s.has("building"):
 				add_structure(world.spawn_building(s["building"], NEUTRAL, s["pos"]), camp.id, false)
@@ -862,6 +1017,7 @@ func hash_into(h) -> void:
 	for id: int in sids:
 		h.add_int(id)
 		(_structs[id] as Structure).hash_into(h)
+	raids.hash_into(h)
 	h.add_int(_regrow.size())
 	for g: Dictionary in _regrow:
 		h.add_str(g["type"])
