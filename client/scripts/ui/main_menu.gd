@@ -11,7 +11,7 @@ extends Control
 
 const GAME_SCENE := "res://scenes/main.tscn"
 const EDITOR_SCENE := "res://editor/editor_main.tscn"
-const GameScript = preload("res://scripts/game.gd")
+const Launcher = preload("res://scripts/match_launcher.gd")
 const Style = preload("res://scripts/ui/menu_style.gd")
 const Choices = preload("res://scripts/ui/menu_choices.gd")
 const MatchOptions = preload("res://scripts/ui/match_options.gd")
@@ -34,7 +34,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var args := OS.get_cmdline_user_args()
 	if Array(args).any(func(a: String) -> bool: return a.begins_with("--map") or a in ["--demo", "--arena", "--tour"]):
-		GameScript.launch_args = args
+		Launcher.set_args(args)
 		get_tree().change_scene_to_file.call_deferred(GAME_SCENE)
 		return
 	reload_choices()
@@ -146,7 +146,7 @@ func open_help() -> void:
 
 
 func _launch(args: PackedStringArray) -> void:
-	GameScript.launch_args = args
+	Launcher.set_args(args)
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 

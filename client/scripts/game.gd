@@ -20,7 +20,8 @@
 ##         [--tour]   Watch demo: plays tools/demo_script.json, Esc skips
 ## A species id (red_ants, yellow_ants) picks its faction plus that species'
 ## buildings. Player 0 is you, player 1 the AI. The start menu
-## (scenes/start_menu.tscn, the project's main scene) fills `launch_args`.
+## (scenes/start_menu.tscn) hands its MatchSettings to the MatchLauncher autoload
+## (scripts/match_launcher.gd), which owns the flags read here.
 ## Without --map the game opens maps/twin_hollows.json in sandbox mode, or the
 ## built-in demo base if no map is found (--demo forces it).
 extends Node3D
@@ -48,6 +49,8 @@ const AbilityOrders = preload("res://scripts/ability_orders.gd")
 const MapData = preload("res://sim/map_data.gd")
 const MapSetup = preload("res://sim/map_setup.gd")
 const MatchMode = preload("res://scripts/match_mode.gd")
+const Launcher = preload("res://scripts/match_launcher.gd")
+const MatchReport = preload("res://scripts/match_report.gd")
 const Settings = preload("res://scripts/settings.gd")
 const ResourceInfo = preload("res://scripts/resource_info.gd")
 const HoverFeedback = preload("res://scripts/hover_feedback.gd")
@@ -101,8 +104,6 @@ const GROUP_DOUBLE_TAP := 0.35
 static var force_demo := false
 ## Tests set this instead of real command-line flags (same syntax).
 static var test_args: PackedStringArray = []
-## The start menu's choices (same syntax); used when there are no test args.
-static var launch_args: PackedStringArray = []
 ## Demo / Sandbox: a snapshot to replay into the next arena start (Load
 ## snapshot reloads the scene with it), or {} for a fresh arena.
 static var pending_snapshot: Dictionary = {}
@@ -131,7 +132,8 @@ var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": 
 	"seed": MATCH_SEED, "no-ai": false, "demo": false, "smartcast": false, "speed": "",
 	"fog": "", "no-reveal": false,
 	"mode": "", "rules": "", "mods": "",
-	"difficulty": "", "personality": "balanced", "arena": false, "tour": false, "spectate": false}
+	"difficulty": "", "personality": "balanced", "arena": false, "tour": false, "spectate": false,
+	"bot-log": false}
 ## Mods and mode of this match (match_mode.gd resolve()).
 var _match := {}
 ## Game speed (GameSpeed.Speed) and the real seconds between sim ticks. The
@@ -330,6 +332,9 @@ func _ready() -> void:
 			"" if ai != null else " (no AI)"], 5.0)
 	else:
 		hud.show_message("Demo base (data: %s)" % _data_source, 4.0)
+	# One console line with every applied option, and the top-left banner.
+	print(MatchReport.line(self))
+	MatchReport.show_banner(hud, MatchReport.banner_text(self))
 	if world.sandbox:
 		_setup_sandbox_ui()
 	_on_selection_changed()
@@ -337,7 +342,7 @@ func _ready() -> void:
 
 func _parse_args() -> void:
 	var args := test_args if not test_args.is_empty() else (
-		launch_args if not launch_args.is_empty() else OS.get_cmdline_user_args())
+		Launcher.args() if not Launcher.args().is_empty() else OS.get_cmdline_user_args())
 	_args = args
 	for a in args:
 		var kv := a.trim_prefix("--").split("=", true, 1)
@@ -1519,9 +1524,9 @@ func arena_setup() -> Dictionary:
 func restart_arena(snap: Dictionary) -> void:
 	pending_snapshot = snap
 	if snap.has("setup") and snap["setup"].has("args"):
-		launch_args = PackedStringArray(snap["setup"]["args"])
+		Launcher.set_args(PackedStringArray(snap["setup"]["args"]))
 	else:
-		launch_args = _args
+		Launcher.set_args(_args)
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 
