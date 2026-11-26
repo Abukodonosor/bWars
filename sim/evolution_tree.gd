@@ -267,16 +267,33 @@ func combos(faction: String, species: String = "") -> Array[GameData.ComboDef]:
 ## {"nodes": {unit_id: {"row", "col"}}, "rows": [[unit ids]], "edges": [edge],
 ##  "super": {"id", "units", "building", "row", "col"} or {}, "width": n}
 func layout(faction: String, species: String = "") -> Dictionary:
-	var depth := {}
-	for r in roots(faction, species):
-		depth[r] = 0
 	var edges: Array[Dictionary] = []
 	for m in mutations(faction, species):
 		edges.append(edge(m))
-	# Longest-path depth (relaxation; data has no cycles, the validator says so).
+	var lay := rows_for(roots(faction, species), edges)
+	var rows: Array = lay["rows"]
+	var width: int = lay["width"]
+	var nodes: Dictionary = lay["nodes"]
+	var sup := {}
+	var f := data.super_form_for(faction, species)
+	if f != null:
+		sup = {"id": f.id, "name": f.name, "units": f.units(), "building": f.building, "row": rows.size(),
+			"col": maxi(0, (width - 1) / 2), "cap": f.cap, "cost": f.cost.duplicate(), "ticks": f.ticks}
+	return {"nodes": nodes, "rows": rows, "edges": edges, "super": sup, "width": maxi(width, 1)}
+
+
+## The shared layout rule on plain ids (the editor's graph calls this on its
+## unsaved records): rows by longest-path depth from `root_ids`, columns by
+## the mean column of the parents, then id. edges: [{"from", "to"}].
+## Returns {"nodes": {id: {"row", "col"}}, "rows": [[ids]], "width": n}.
+static func rows_for(root_ids: Array, edges: Array) -> Dictionary:
+	var depth := {}
+	for r: String in root_ids:
+		depth[r] = 0
+	# Longest-path depth (relaxation, bounded so a cycle cannot loop forever).
 	for i in MAX_DEPTH * 2:
 		var changed := false
-		for e in edges:
+		for e: Dictionary in edges:
 			var f: String = e["from"]
 			if not depth.has(f):
 				continue
@@ -302,7 +319,7 @@ func layout(faction: String, species: String = "") -> Dictionary:
 		for id: String in row:
 			var sum := 0.0
 			var n := 0
-			for e in edges:
+			for e: Dictionary in edges:
 				if e["to"] == id and col.has(e["from"]):
 					sum += col[e["from"]]
 					n += 1
@@ -316,12 +333,7 @@ func layout(faction: String, species: String = "") -> Dictionary:
 	for r in rows.size():
 		for id: String in rows[r]:
 			nodes[id] = {"row": r, "col": col[id]}
-	var sup := {}
-	var f := data.super_form_for(faction, species)
-	if f != null:
-		sup = {"id": f.id, "name": f.name, "units": f.units(), "building": f.building, "row": rows.size(),
-			"col": maxi(0, (width - 1) / 2), "cap": f.cap, "cost": f.cost.duplicate(), "ticks": f.ticks}
-	return {"nodes": nodes, "rows": rows, "edges": edges, "super": sup, "width": maxi(width, 1)}
+	return {"nodes": nodes, "rows": rows, "width": maxi(width, 1)}
 
 
 # --- Checks (the sim-side mirror of tools/validate.py's tree rules) ---

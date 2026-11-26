@@ -392,6 +392,15 @@ func test_same_building_rank_ladder() -> void:
 	check_eq(food - w.players[0]["food"], first * 2, "rank 2 costs double")
 
 
+func test_rows_for_is_the_shared_layout() -> void:
+	var lay := EvolutionTree.rows_for(["w"], [{"from": "w", "to": "b"}, {"from": "w", "to": "a"}, {"from": "a", "to": "c"},
+		{"from": "b", "to": "c"}])
+	check_eq(lay["rows"], [["w"], ["a", "b"], ["c"]], "rows by longest depth, ids sorted")
+	check_eq(lay["nodes"]["c"], {"row": 2, "col": 0}, "c under its parents")
+	var cyc := EvolutionTree.rows_for(["x"], [{"from": "x", "to": "y"}, {"from": "y", "to": "x"}])
+	check(cyc["rows"].size() <= EvolutionTree.MAX_DEPTH * 2 + 1, "a cycle stays bounded")
+
+
 func test_determinism_hash() -> void:
 	var a := _scripted_game()
 	var b := _scripted_game()
