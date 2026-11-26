@@ -135,6 +135,41 @@ static func work(kind: String, at: Vector3) -> Node3D:
 	return b
 
 
+## Expanding shockwave ring on the ground (catapult impacts).
+static func shockwave(at: Vector3, radius: float, color: Color) -> Node3D:
+	var ring := MeshInstance3D.new()
+	ring.name = "Shockwave"
+	var t := TorusMesh.new()
+	t.inner_radius = 0.9
+	t.outer_radius = 1.0
+	t.rings = 40
+	ring.mesh = t
+	ring.material_override = _material("shock_%s" % color.to_html(), Color(color.lightened(0.4), 0.7), 3.0)
+	(ring.material_override as StandardMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	(ring.material_override as StandardMaterial3D).shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.top_level = true
+	ring.ready.connect(func() -> void:
+		ring.global_position = at + Vector3(0, 0.08, 0)
+		ring.scale = Vector3(0.2, 1.0, 0.2)
+		var tw := ring.create_tween().set_parallel(true)
+		var r := radius * 1.35
+		tw.tween_property(ring, "scale", Vector3(r, 1.0, r), 0.35).set_ease(Tween.EASE_OUT)
+		tw.tween_property(ring, "transparency", 1.0, 0.35)
+		tw.chain().tween_callback(ring.queue_free))
+	return ring
+
+
+## Scorch / acid burn left on the ground by a siege shell; fades slowly.
+static func scorch(at: Vector3, radius: float, style: String) -> Node3D:
+	var b := new()
+	b._setup(at, 0, _material("scorch", Color.BLACK, 0.0), _shape("sphere"), 0.0, 0.0, 0.0)
+	var c := Color(0.08, 0.1, 0.03) if style == "acid_shell" else (Color(0.75, 0.78, 0.8) if style == "silk_ball" else Color(0.1, 0.08, 0.06))
+	b._add_splat(at, c, radius * 0.9)
+	b._t = -4.0   # keep the (empty) burst alive while the scorch fades
+	return b
+
+
 ## White impact star: a bright cross flash that pops and fades in 0.15 s,
 ## readable at RTS distance. Always faces the camera.
 static func star(at: Vector3, size := 0.5) -> Node3D:
