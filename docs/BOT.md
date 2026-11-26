@@ -32,22 +32,25 @@ practise against.
 ## Architecture
 
 ```
-bot.gd            entry: think() once per tick before world.step(); scheduler, command budget,
-                  money/supply ledger, checked command helpers
+bot.gd            entry: think() once per tick before world.step(); scheduler
+bot_orders.gd     checked command helpers (base of bot.gd)
+bot_ledger.gd     shared state, money/supply ledger (base of bot_orders.gd)
+bot_log.gd        debug log; watchdog.gd: idle watchdog
 ai_data.gd        loads data/ai (personalities, difficulties, plans) with fallbacks; unit roles
 snapshot.gd       one pass over the world per tick: own workers/fighters/heroes/buildings,
                   visible hostiles bucketed on an 8-unit grid (hostiles_near)
 perception.gd     vision grid (2-unit cells) and memory: enemy buildings, enemy units (45 s),
                   creep camps
 metrics.gd        integer DPS vs armor, effective HP, Lanchester power (sqrt(eHP x DPS))
-economy.gd        worker target, gathering split, build order, supply, tech requests, towers,
-                  expansions, crews for cooperative building
+economy_workers.gd  worker target, gathering split, fields, lending workers
+economy.gd        (extends it) build order, supply, feeders, tech, towers, expansions, crews
 placement.gd      ring search around a base, avoiding mining lanes, with walking gaps
 terrain.gd        choke on the way to the enemy (narrowest walkable width) and high ground
 production.gd     army composition by role, worker mutations, fighter evolutions, hero train/revive
-army.gd           strategy states: rally / defend / attack / retreat / creep, plus the harass squad
-micro.gd          focus fire, stutter step and kiting, wounded retreat, spreading, healers,
-                  abilities (pure scoring functions are static and unit-tested)
+army_base.gd      army state, queries, movement helpers
+army.gd           (extends it) decisions: rally / defend / attack / retreat / creep, harass
+micro.gd          (extends micro_casts.gd < micro_score.gd) focus fire, stutter step, kiting,
+                  retreat, spreading; micro_casts: healers, abilities; micro_score: pure rules
 hero_control.gd   skill order, cast priority with mana reserve, hero retreat and rejoin
 scouting.gd       opening scout and re-scouts
 bot_match.gd      headless match runner (tests, reports)
@@ -190,96 +193,34 @@ Micro runs every `micro_ticks` for units with a hostile in sight.
   - Retreats at 35% HP and rejoins at 75%.
   - When it dies, Production revives it.
 
-## Difficulties (`data/ai/difficulties/difficulties.json`)
+## Data
 
-| | Practice | Passive | Easy | Medium | Hard | Brutal |
-|---|---|---|---|---|---|---|
-| plays / attacks | no / no | yes / no | yes / yes | yes / yes | yes / yes | yes / yes |
-| economy, production every (ticks) | - | 10 | 40 | 16 | 8 | 4 |
-| army every (ticks) | - | 20 | 60 | 30 | 16 | 8 |
-| micro every (ticks) | - | 10 | off | 10 | 4 | 2 |
-| commands per tick | 0 | 8 | 3 | 6 | 12 | 24 |
-| economy % | - | 100 | 65 | 90 | 100 | 105 |
-| supply margin | - | 3 | 1 | 3 | 4 | 5 |
-| reaction (ticks) | - | 20 | 100 | 40 | 10 | 2 |
-| retreat below HP % | - | 25 | never | 25 | 30 | 30 |
-| focus fire / kiting / spread | - | yes / no / no | no / no / no | yes / no / no | yes / yes / yes | yes / yes / yes |
-| abilities, healers, hero micro | - | yes | no | yes | yes | yes |
-| re-scouting | - | no | no | yes | yes | yes |
-| sees the whole map | no | no | no | no | no | **yes** |
+Difficulties, personalities and the build-order format are in docs/BOT_DATA.md.
 
-Game modes (feat/game-modes) say `ai.difficulty: "normal"`. The bot reads that as Medium
-(`AiData.DIFFICULTY_ALIASES`). `ai.enabled: false` is the client's `--no-ai`, or the Practice dummy.
+## Never idle
 
-## Personalities (`data/ai/personalities/personalities.json`)
-
-| | attack at ratio | first attack supply | workers per base / max | towers per base | expands at | other |
-|---|---|---|---|---|---|---|
-| Balanced | 1.25 | 16 | 14 / 34 | 1 | 40 | creeps |
-| Rusher | 0.9 | 9 | 11 / 22 | 0 | 70 | early second production building, patience 3 min |
-| Turtle | 1.7 | 34 | 14 / 32 | 3 | 50 | tower in the build order, patience 12 min |
-| Macro | 1.45 | 30 | 16 / 44 | 1 | 24 | creeps, big late army |
-| Harasser | 1.3 | 18 | 13 / 30 | 1 | 44 | harass squad on enemy workers |
-
-## How to add or change build orders
-
-A plan lives in `data/ai/plans/<faction>.json`. There is one file per faction, and species use their
-faction's plan: Red Ants get Fire Spitters because `prefer` falls back to any unit of the role the
-species can make.
-
-```json
-{
-  "id": "ants", "faction": "ants", "description": "...",
-  "hero_skills": ["queen_formic_spray", "queen_royal_jelly", "..."],
-  "hero_choices": ["queen_pheromone_trail"],
-  "personalities": {
-    "balanced": {
-      "build_order": [
-        {"build": "ant_house", "supply": 8},
-        {"build": "ant_chitin_forge", "supply": 10, "crew": 3},
-        {"hero": true, "supply": 14},
-        {"expand": true, "supply": 30}
-      ],
-      "army": {"melee": 45, "ranged": 35, "healer": 10, "siege": 10},
-      "prefer": {"melee": ["ant_soldier"], "ranged": ["ant_spitter", "red_fire_spitter"]},
-      "evolve": {"mut_ant_soldier_to_major": 40}
-    },
-    "rusher": {"build_order": ["..."], "army": {"melee": 60, "ranged": 30, "healer": 10}}
-  }
-}
-```
-
-- **Steps** have exactly one of `build`, `hero` or `expand`.
-  - A step starts once `supply` is in use. It then blocks later steps until it is placed, saving money
-    for itself if needed.
-  - `count` is how many of that building to own. The default is how often the building has appeared in
-    the list so far, so listing `ant_house` twice means two houses.
-  - `crew` is how many workers build it together, clamped to the building's `workers_required` to
-    `workers_max`.
-  - Supply buildings, towers, tech for the army plan, expansions and extra production are also added
-    on their own, so a build order only needs the opening and the tech path.
-- **Personalities** other than `balanced` only list what they change. Missing fields come from the
-  faction's `balanced` entry, and a missing personality uses `balanced` whole.
-- **`army`** weights are per role (the role table above). **`prefer`** lists units per role, best first.
-  **`evolve`** maps a fighter mutation id to the percent of eligible fighters to evolve.
-- **New personality:** add an object to `data/ai/personalities/personalities.json`. Every field is
-  required (schema `ai_personality.schema.json`). Then optionally add an entry under `personalities` in
-  each plan. **New difficulty:** the same in `data/ai/difficulties/`.
-- `python3 tools/validate.py` checks bot data against `schema/ai_*.schema.json` and also checks:
-  - buildings and units belong to the plan's faction;
-  - hero skills belong to the faction's hero;
-  - evolutions start from fighters, not workers;
-  - crews fit the building's slots;
-  - personality ids exist and every plan has `balanced`;
-  - map reveal is only on the hardest difficulty.
-
-  Bot data only loads from `data/ai/personalities`, `data/ai/difficulties` and `data/ai/plans`. The
-  sim's data loader skips `data/ai`.
+- **Fields.** Resource nodes up to 30 units from an own drop-off count as the base's, unless they are
+  closer to the enemy start. With none in range, the nearest field is used and a feeder goes up next
+  to it. Feeders also go next to any gathered field more than 10 units from a drop-off.
+- **Mutations** use the sim's own checks and costs (`world.mutation_rules`: tier gates, experience,
+  building slots, rank costs). Gated units make the economy build the missing tier.
+- **Watchdog** (`sim/ai/watchdog.gd`, every 5 s):
+  - workers idle twice in a row are sent to the nearest field;
+  - money floating with nothing in production is spent on a worker, any fighter, or a building;
+  - the army attacks by the personality's `first_attack_seconds` (Balanced: 7 minutes), or as soon as
+    it reaches twice `min_attack_supply`;
+  - an attack that hasn't moved for 30 s takes the next target.
+- **Debug log** (`sim/ai/bot_log.gd`). Off by default; turn it on with the bot option `log`, the client
+  flag `--bot-log`, or `settings.cfg` `[bot] log=true`. The game writes it to `user://bot_log.txt`. It
+  holds every decision, command and rejection, plus a heartbeat every 10 s (bank, supply, workers and
+  idle workers, army, state, current build step).
 
 ## Wiring
 
-- **Client.** The start menu lists the difficulties and personalities from `data/ai` and passes
-  `--difficulty=` and `--personality=` to the match. `game.gd` builds the bot through
+- **Client.** In match setup (`client/scripts/ui/opponent_setup.gd`) the enemy's difficulty defaults to
+  the mode's `rules.ai_difficulty`; Classic is Normal (`medium`). The personality defaults to Balanced
+  and can be Random, and the enemy faction or species can be Random. Random is resolved from the match
+  seed, so a replay gets the same pick. The menu passes `--difficulty=`, `--personality=` and `--ai=`. `game.gd` builds the bot through
   `Playtest.make_bot`.
 - **Editor.** "Play from here" (`editor/playtest/playtest.gd`) uses the same helper with the same flags,
   and `--spectate` puts a bot on both sides.

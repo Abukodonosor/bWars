@@ -81,7 +81,13 @@ func build(world, player: int, perception) -> void:
 				continue
 			var t := e.type_id
 			if e.mutating:
-				t = (data.mutations[e.mutation_id] as GameData.MutationDef).to_unit
+				# What it becomes: the sim's own record (evolution steps are not
+				# all in data.mutations), else the plain mutation's target.
+				var to: Variant = e.get("mutation_to")
+				if to != null and not str(to).is_empty():
+					t = str(to)
+				elif data.mutations.has(e.mutation_id):
+					t = (data.mutations[e.mutation_id] as GameData.MutationDef).to_unit
 			var ud: GameData.UnitDef = data.units[t]
 			supply_used += ud.supply
 			unit_count[t] = int(unit_count.get(t, 0)) + 1
