@@ -108,7 +108,7 @@ func def_of(r: HeroRecord) -> GameData.HeroDef:
 	return world.data.heroes[r.type_id]
 
 
-## Highest level a hero can reach: its data, capped by the mode (World.rules).
+## Highest level a hero can reach: its data, capped by the match options.
 func level_cap(h: GameData.HeroDef) -> int:
 	return mini(h.max_level, world.rules.hero_max_level)
 
@@ -469,12 +469,10 @@ func _faction_def(player: int, hero_type: String) -> GameData.FactionDef:
 
 
 ## Hero limit for `player`: the faction's max_heroes (1 without a faction),
-## unless the mode (World.rules) bans heroes or sets one.
+## or none when the match options turn heroes off.
 func max_heroes(player: int, hero_type: String) -> int:
 	if not world.rules.heroes_allowed:
 		return 0
-	if world.rules.max_heroes > 0:
-		return world.rules.max_heroes
 	var f := _faction_def(player, hero_type)
 	return f.max_heroes if f != null else 1
 

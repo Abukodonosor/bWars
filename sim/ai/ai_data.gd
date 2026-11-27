@@ -11,7 +11,7 @@ const GameData = preload("../game_data.gd")
 
 const DEFAULT_DIFFICULTY := "medium"
 const DEFAULT_PERSONALITY := "balanced"
-## Other names for difficulties: game modes (data/modes, feat/game-modes) say "normal".
+## Other names for difficulties: the menu and match options say "normal".
 const DIFFICULTY_ALIASES := {"normal": "medium"}
 
 ## Roles a unit can fill in an army plan (schema ai_plan role enum).

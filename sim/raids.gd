@@ -75,8 +75,8 @@ var neutral:
 	get:
 		return _neutral_ref.get_ref()
 var _neutral_ref: WeakRef
-## The match's pressure level comes from world.rules (game modes: off, low,
-## normal, high, brutal); raids also need a map (map_setup), so bare test
+## The match's pressure level comes from world.rules (match options: off,
+## low, normal, high, brutal); raids also need a map (map_setup), so bare test
 ## worlds stay quiet.
 var pressure: String:
 	get:

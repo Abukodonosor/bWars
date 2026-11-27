@@ -30,7 +30,6 @@ const Loot = preload("loot.gd")
 const Vision = preload("vision.gd")
 const Rules = preload("rules.gd")
 const WinConditions = preload("win_conditions.gd")
-const Waves = preload("waves.gd")
 const Sandbox = preload("sandbox.gd")
 const Neutral = preload("neutral.gd")
 
@@ -121,15 +120,14 @@ var defense: Defender
 var construction: Construction
 ## World clock and day/night stat bias (day_night.gd).
 var day_night: DayNight
-## Match rules of the game mode (sim/rules.gd), fixed at creation by
-## set_rules; the defaults play as before modes existed.
+## Match options (sim/rules.gd), fixed at creation by set_rules; a bare
+## World keeps the engine defaults (every system on).
 var rules: Rules
-## Win conditions of the rules (win_conditions.gd) and mode waves (waves.gd).
+## The rules' win condition (win_conditions.gd).
 var victory: WinConditions
-var waves: Waves
-## Match result: game_over turns true once the rules' win conditions are met
+## Match result: game_over turns true once the win condition is met
 ## (default: at most one player still has buildings); winner is that player,
-## or -1 for a draw. victory.winners lists every winner (co-op survival).
+## or -1 for a draw. victory.winners lists every winner (survive).
 var game_over := false
 var winner: int = -1
 ## Players knocked out (had buildings, now have none).
@@ -310,7 +308,6 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2, sandbox_
 	loot = Loot.new(self)
 	rules = Rules.new()
 	victory = WinConditions.new(self)
-	waves = Waves.new(self)
 	neutral = Neutral.new(self)
 	for i in player_count:
 		species.append("")
@@ -385,7 +382,7 @@ func spawn_resource(resource_kind: String, amount: int, pos: Vector2i, radius: i
 
 ## Puts one pickup (data/loot id) on the ground at `pos` (map items,
 ## triggers). Returns its id in loot.pickups(), or -1 for an unknown id.
-## Nothing spawns when the match rules turn loot off (Classic, docs/MODES.md).
+## Nothing spawns when the match rules turn loot off (Classic, docs/OPTIONS.md).
 func spawn_pickup(pickup_id: String, pos: Vector2i, source: String = "map") -> int:
 	return loot.spawn(pickup_id, pos, source) if rules.loot else -1
 
@@ -398,23 +395,16 @@ func drop_loot(table_or_matcher: String, pos: Vector2i, source: String = "") -> 
 
 func add_resources(player: int, amounts: Dictionary) -> void:
 	for k: String in amounts:
-		var have: int = players[player].get(k, 0)
-		players[player][k] = have + rules.capped_gain(have, int(amounts[k]))
+		players[player][k] = players[player].get(k, 0) + int(amounts[k])
 
 
-## Installs the match rules (sim/rules.gd). Call once, right after creation
-## and before spawning anything: start content, supply and every system's
-## switches read them. Systems from other branches are configured when they
-## exist (day/night clock, fog of war); docs/MODES.md lists the hooks.
+## Installs the match options (sim/rules.gd, docs/OPTIONS.md). Call once,
+## right after creation and before spawning anything: the start block, the
+## clock, fog, raids, loot, heroes and the win condition read them.
 func set_rules(r: Rules) -> void:
 	rules = r
-	max_supply = r.supply_cap
-	if has_method("configure_day_night"):
-		var base: Variant = data.get("day_night")
-		call("configure_day_night", r.day_night_settings(base if base is Dictionary else {}))
-	var vision: Variant = get("vision")
-	if vision != null and vision.has_method("configure"):
-		vision.configure(r.fog_settings())
+	configure_day_night(r.day_night_settings(data.day_night))
+	configure_fog({"mode": r.fog})
 
 
 ## Spawns a faction's start block around `origin`: buildings in a row east of
@@ -823,7 +813,6 @@ func state_hash() -> int:
 	vision.hash_into(h)
 	rules.hash_into(h)
 	victory.hash_into(h)
-	waves.hash_into(h)
 	neutral.hash_into(h)
 	if sandbox:
 		debug.hash_into(h)
@@ -1279,8 +1268,6 @@ func _gather_error(u: Entity, node: Entity) -> String:
 		return "target is not a resource node"
 	if not (data.units[u.type_id] as GameData.UnitDef).can_gather(node.resource_kind):
 		return "this unit cannot gather %s" % node.resource_kind
-	if rules.gather_amount(1) <= 0:
-		return "gathering is off in this mode"
 	return ""
 
 
@@ -2665,7 +2652,7 @@ func _update_gather(u: Entity) -> void:
 			u.timer -= 1
 			if u.timer > 0:
 				return
-			var amount := mini(rules.gather_amount(def.gather_amount), node.resource_amount)
+			var amount := mini(def.gather_amount, node.resource_amount)
 			node.resource_amount -= amount
 			if node.resource_amount <= 0:
 				node.alive = false
@@ -2845,17 +2832,12 @@ func _kill(t: Entity, killer_id: int) -> void:
 		if partner != null:
 			partner.linked_to = -1
 			partner.tunnel_id = -1
-	var killer := get_entity(killer_id)
-	var killer_owner := killer.owner if killer != null else -1
-	victory.on_died(t, killer_owner)
 	_event("died", {"id": t.id, "type_id": t.type_id, "kind": t.kind, "owner": t.owner,
-		"killer": killer_id, "killer_owner": killer_owner, "pos": t.position})
+		"killer": killer_id, "pos": t.position})
 
 
-## Mode waves spawn after the tick's fights (they act next tick), then the
-## rules' win conditions are checked (win_conditions.gd).
+## The rules' win condition (win_conditions.gd).
 func _check_victory() -> void:
-	waves.tick()
 	victory.check()
 
 
