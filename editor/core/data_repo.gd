@@ -8,6 +8,7 @@ signal changed(data_type: String, id: String)
 
 const JsonIO = preload("json_io.gd")
 const JsonSchema = preload("json_schema.gd")
+const RecordCheck = preload("record_check.gd")
 ## Typed self-reference so `var repo := DataRepo.open(...)` infers its type.
 const DataRepo = preload("data_repo.gd")
 
@@ -276,49 +277,9 @@ func _ordered_multi(file: String, recs: Array) -> Array:
 # --- Validation ---
 
 ## Schema errors plus cross-reference errors for one record, as
-## [{"path", "message"}] with paths like "$.attack.dmg".
+## [{"path", "message"}] with paths like "$.attack.dmg" (record_check.gd).
 func validate_record(data_type: String, data: Dictionary) -> Array[Dictionary]:
-	var out := schema.validate(data, data_type)
-	if not out.is_empty():
-		# Cross-refs on a schema-broken record would only add noise.
-		return out
-	var refs: Dictionary = REFS.get(data_type, {})
-	for field: String in refs:
-		if not data.has(field):
-			continue
-		var targets: Array = refs[field]
-		var values: Array = data[field] if data[field] is Array else [data[field]]
-		for i in values.size():
-			var v := str(values[i])
-			if field == "faction" and v == NEUTRAL and data_type != "hero":
-				continue
-			var found := false
-			for t: String in targets:
-				found = found or has(t, v)
-			if not found:
-				var p := "$.%s" % field if not data[field] is Array else "$.%s[%d]" % [field, i]
-				out.append({"path": p, "message": "unknown %s id '%s'" % [" or ".join(PackedStringArray(targets)), v]})
-	match data_type:
-		"mutation":
-			if data.get("from_unit") == data.get("to_unit"):
-				out.append({"path": "$.to_unit", "message": "from_unit and to_unit are the same unit"})
-		"building":
-			for i in data.get("mutates", []).size():
-				var mid: String = data["mutates"][i]
-				var m := get_data("mutation", mid)
-				if not m.is_empty() and m.get("building") != data.get("id"):
-					out.append({"path": "$.mutates[%d]" % i, "message": "mutation '%s' happens in '%s'" % [mid, m.get("building")]})
-		"hero":
-			var aura := get_data("ability", str(data.get("aura", "")))
-			if not aura.is_empty() and aura.get("kind") != "aura":
-				out.append({"path": "$.aura", "message": "ability '%s' is not kind aura" % data["aura"]})
-		"ability":
-			var kind: String = data.get("kind", "")
-			if data.has("target") and kind != "target":
-				out.append({"path": "$.target", "message": "only allowed for kind 'target'"})
-			if data.has("trigger") and kind != "passive":
-				out.append({"path": "$.trigger", "message": "only allowed for kind 'passive'"})
-	return out
+	return RecordCheck.check(self, data_type, data)
 
 
 ## Record ids of `data_type` that fail validation, with their first error.
