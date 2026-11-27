@@ -123,19 +123,18 @@ static func _add_unit(g: Dictionary, data: GameData, id: String, band: String) -
 
 
 static func _add_heroes(g: Dictionary, data: GameData, f: GameData.FactionDef, bids: Array) -> void:
-	var altar := ""
+	# FactionDef has no hero list: the altar's produces list is the roster.
+	var tiers := ", ".join(f.hero_tiers.map(func(t: int) -> String: return "T%d" % t))
 	for b: GameData.BuildingDef in bids:
-		if b.has_tag(GameData.TAG_ALTAR):
-			altar = b.id
-	for i in f.heroes.size():
-		var h: String = f.heroes[i]
-		_add_unit(g, data, h, BAND_HERO)
-		if not (g["nodes"] as Dictionary).has(h):
+		if not b.has_tag(GameData.TAG_ALTAR):
 			continue
-		var slot := "Hero slot %d needs a tier %d building" % [i + 1, f.hero_tiers[mini(i, f.hero_tiers.size() - 1)]]
-		g["nodes"][h]["slot"] = slot
-		if not altar.is_empty():
-			_edge(g, altar, h, "hire", "Hire · %s" % cost_text(_unit_cost(data, h)))
+		for h in b.produces:
+			if not data.heroes.has(h):
+				continue
+			_add_unit(g, data, h, BAND_HERO)
+			if (g["nodes"] as Dictionary).has(h):
+				g["nodes"][h]["slot"] = "Up to %d heroes; slots need buildings of tier %s" % [f.max_heroes, tiers]
+				_edge(g, b.id, h, "hire", "Hire · %s" % cost_text(_unit_cost(data, h)))
 
 
 static func _add_upgrades(g: Dictionary, bids: Array, upgrades: Array) -> void:
