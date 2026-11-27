@@ -9,11 +9,13 @@
 ## A match only ends once someone was knocked out (or survive's time is up),
 ## so a World set up without buildings (tests, sandboxes) never ends by itself.
 ## Players that never had a building (empty map slots) do not count.
+## Allied players (World.teams) win or lose together.
 extends RefCounted
 
 const Fixed = preload("fixed.gd")
 const Entity = preload("entity.gd")
 const StateHash = preload("state_hash.gd")
+const Teams = preload("teams.gd")
 
 ## Weak: the World owns this object (see combat.gd).
 var world:
@@ -52,8 +54,10 @@ func check() -> void:
 		_eliminate(func(p: int) -> bool: return w._building_count.get(p, 0) <= 0 and w._ever_had_building(p))
 	if kind == "survive" and w.tick + 1 >= w.rules.survive_minutes * 60 * Fixed.TICK_RATE:
 		_end(_standing())
-	elif not w.defeated.is_empty() and _standing().size() <= 1:
-		_end(_standing())
+	elif not w.defeated.is_empty() and Teams.ids(w, _standing()).size() <= 1:
+		# Teams (lobby alliances) share victory: every member of the last team
+		# standing wins, knocked-out allies included. No teams = one each.
+		_end(Teams.members(w, Teams.ids(w, _standing()), _took_part()))
 
 
 func _eliminate(out: Callable) -> void:
@@ -69,6 +73,15 @@ func _standing() -> Array[int]:
 	var out: Array[int] = []
 	for p in world.players.size():
 		if not world.defeated.has(p) and world._ever_had_building(p):
+			out.append(p)
+	return out
+
+
+## Players that ever had a building (in the match), knocked out or not.
+func _took_part() -> Array[int]:
+	var out: Array[int] = []
+	for p in world.players.size():
+		if world._ever_had_building(p):
 			out.append(p)
 	return out
 

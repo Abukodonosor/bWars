@@ -686,7 +686,7 @@ func on_death(victim: Entity, killer_owner: int) -> void:
 		r.dead = true
 		r.entity_id = -1
 		world._event("hero_died", {"player": r.player, "hero": r.type_id, "level": r.level})
-	if killer_owner < 0 or killer_owner == victim.owner:
+	if killer_owner < 0 or world.allied(killer_owner, victim.owner):
 		return
 	var takers: Array[Entity] = []
 	for e: Entity in world.entities():

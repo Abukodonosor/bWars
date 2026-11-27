@@ -143,6 +143,8 @@ var vision: Vision
 ## Team per player (player -> team id) for shared vision. Empty = every
 ## player on their own team.
 var teams: Array = []
+## Lobby handicap per player: max HP percent (100 = none). Empty = none.
+var handicap: Array[int] = []
 
 ## Shroud on/off (match setting). Setting it re-applies the fog settings.
 var fog_enabled: bool:
@@ -319,6 +321,18 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2, sandbox_
 	vision = Vision.new(self)
 
 
+## Same player or same team (World.teams, set by vision.set_teams). Allies
+## never fight, shove each other like their own units and share victory.
+## Neutral creeps (-1) have no allies.
+func allied(a: int, b: int) -> bool:
+	return vision.allied(a, b)
+
+
+## Player -> team id for alliances and shared vision (lobby teams).
+func set_teams(team_of: Array) -> void:
+	vision.set_teams(team_of)
+
+
 # --- Setup ---
 
 func spawn_unit(type_id: String, owner: int, pos: Vector2i) -> Entity:
@@ -326,7 +340,7 @@ func spawn_unit(type_id: String, owner: int, pos: Vector2i) -> Entity:
 	assert(def != null, "unknown unit '%s'" % type_id)
 	var e := _new_entity(Entity.Kind.UNIT, type_id, owner, pos)
 	e.def = def
-	e.hp = def.hp
+	e.hp = handicapped(owner, def.hp)
 	# Time-of-day speed bias from birth (day_night.gd).
 	e.speed = DayNight.scaled(def.speed, day_night.stat_pct(e, "speed"))
 	e.accel = def.acceleration
@@ -359,11 +373,11 @@ func spawn_building(type_id: String, owner: int, pos: Vector2i, constructing: bo
 	e.pushable = false
 	e.blocks_pathing = def.blocks_pathing
 	_add_obstacle(e)
-	e.hp = def.hp
+	e.hp = handicapped(owner, def.hp)
 	if constructing:
 		e.constructing = true
 		construction.init_site(e, def)
-		e.hp = maxi(1, def.hp * BUILD_START_HP_PERCENT / 100)
+		e.hp = maxi(1, handicapped(owner, def.hp) * BUILD_START_HP_PERCENT / 100)
 	neutral.on_building_spawned(e)
 	return e
 
@@ -799,6 +813,8 @@ func state_hash() -> int:
 			h.add_int(p[k])
 	for e in _entities:
 		e.hash_into(h)
+	for v in handicap:
+		h.add_int(v)
 	for i in species.size():
 		h.add_str(species[i])
 		h.add_int(research[i].size())
@@ -1451,7 +1467,7 @@ func target_candidates(u: Entity, r: int, out: Array) -> void:
 	var p := u.position
 	_ensure_target_index()
 	for q in range(-1, players.size()):
-		if q == u.owner:
+		if q == u.owner or allied(q, u.owner):
 			continue
 		_target_idx.query(p, r + _max_unit_radius + INDEX_PAD, q + 2, out)
 		_btarget_idx.query(p, r + _max_building_radius + INDEX_PAD, q + 2, out)
@@ -1537,7 +1553,7 @@ func _rebuild_indices() -> void:
 	for o in owners:
 		_enemy_has[o] = false
 		for q in owners:
-			if q == o or not _owner_has[q]:
+			if q == o or not _owner_has[q] or allied(q - 1, o - 1):
 				continue
 			if not _enemy_has[o]:
 				_enemy_has[o] = true
@@ -2260,7 +2276,7 @@ func _pair(i: int, j: int, ox: int, oy: int, dd: int, reach: int, soft: int) -> 
 		overlap = clampi(maxi(soft_push, hard_push), 1, overlap)
 	var wu := _cw[i]
 	var wn := _cw[j]
-	var same_owner := _cown[i] == _cown[j]
+	var same_owner := _cown[i] == _cown[j] or allied(_cown[i], _cown[j])
 	# Enemies shove by raw mass only (no "make way"), and arrived
 	# groupmates are bumped, not bulldozed, by the rest of the group.
 	if not same_owner or _cag[i] >= 0 and _cag[i] == _cmg[j] or _cag[j] >= 0 and _cag[j] == _cmg[i]:
@@ -2819,7 +2835,14 @@ func _armor(e: Entity) -> int:
 
 ## Current max HP (heroes grow per level; the client's bars use this).
 func max_hp(e: Entity) -> int:
-	return abilities.max_hp(e)
+	return handicapped(e.owner, abilities.max_hp(e))
+
+
+## `hp` scaled by `owner`'s lobby handicap (integer, at least 1).
+func handicapped(owner: int, hp: int) -> int:
+	if owner < 0 or owner >= handicap.size() or handicap[owner] >= 100:
+		return hp
+	return maxi(1, hp * handicap[owner] / 100)
 
 
 func _kill(t: Entity, killer_id: int) -> void:
