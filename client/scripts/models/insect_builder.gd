@@ -52,11 +52,11 @@ static func _chitin(c: Color, team: Color, extra := {}) -> ShaderMaterial:
 	return Mat.chitin(c, team, 0.0, p)
 
 
-static func _eye(team: Color, glint := 0.0) -> ShaderMaterial:
-	return Mat.chitin(EYE_DARK, team, 0.0, {"roughness": 0.12, "clearcoat": 1.0, "clearcoat_roughness": 0.03,
+static func _eye(team: Color, glint := 0.0, extra := {}) -> ShaderMaterial:
+	return Mat.chitin(EYE_DARK, team, 0.0, extra.merged({"roughness": 0.12, "clearcoat": 1.0, "clearcoat_roughness": 0.03,
 		"specular": 1.0, "rim": 0.35, "rim_tint": 0.1, "mottling": 0.0, "facets": 0.8, "facet_scale": 150.0,
 		"paint_gradient": 0.0, "pitting": 0.0, "skinned": true, "emission_color": team, "fresnel_glow": glint,
-		"team_glow": "emission" if glint > 0.0 else ""})
+		"team_glow": "emission" if glint > 0.0 else ""}))
 
 
 ## Mandible blade in pivot space: wide and flat, curving in to a sharp tip,
@@ -233,7 +233,9 @@ static func _leg_spines(length: float, r: float, rows: int, seed: int) -> ArrayM
 static func _instance(spec: Dictionary, tmpl: Dictionary, mats: Dictionary) -> Node3D:
 	var root: Node3D = Rig.new()
 	root.name = String(spec.get("key", "Insect")).to_pascal_case()
-	root.scale = Vector3.ONE * float(spec.get("scale", 1.0))
+	# Each evolution tier stands a little taller (tier_finish.gd).
+	var tier_size: float = [1.0, 1.0, 1.05, 1.1][clampi(int(spec.get("tier", 1)), 1, 3)]
+	root.scale = Vector3.ONE * float(spec.get("scale", 1.0)) * tier_size
 	var rig := root as Rig
 	rig.mesh = SkinB.instance(tmpl, root, mats)
 	rig.skeleton = rig.mesh.get_parent() as Skeleton3D

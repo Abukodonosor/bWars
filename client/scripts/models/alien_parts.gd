@@ -39,22 +39,31 @@ static func mats(team: Color, role: String) -> Dictionary:
 static func ant(b: Object, sp: Dictionary, body: int, head: int, abd: int, hc: Vector3, hr: Vector3, gr: Vector3,
 		tl: float) -> void:
 	var tank: bool = sp.get("tank", false)
-	helmet(b, head, hc + Vector3(0, hr.y * 0.45, hr.z * 0.05), hr * (Vector3(1.35, 0.7, 1.15) if tank else Vector3(1.12, 0.55, 1.0)), tank)
-	maw(b, head, hc + Vector3(0, -hr.y * 0.5, -hr.z * 0.8), hr.x * 0.55, hr.y * 0.38)
-	hood(b, body, Vector3(0, 0.08, -0.2 * tl), 0.13 * float(sp.get("thorax", 1.0)))
-	spine_row(b, abd, Vector3(0, 0.02, gr.z * 0.95), gr)
+	var g := grow(sp)
+	helmet(b, head, hc + Vector3(0, hr.y * 0.45, hr.z * 0.05), hr * (Vector3(1.35, 0.7, 1.15) if tank else Vector3(1.12, 0.55, 1.0)),
+			tank or g >= 1.5)
+	maw(b, head, hc + Vector3(0, -hr.y * 0.5, -hr.z * 0.8), hr.x * 0.55, hr.y * 0.38 * g)
+	hood(b, body, Vector3(0, 0.08, -0.2 * tl), 0.13 * float(sp.get("thorax", 1.0)) * g)
+	spine_row(b, abd, Vector3(0, 0.02, gr.z * 0.95), gr, g)
 	role_sac(b, abd, Vector3(0, 0.02, gr.z * 0.95), gr, str(sp.get("role_sac", "")))
 
 
 ## Spider overlay. `ps`: prosoma scale; `ar`/`ac`: abdomen radii and centre.
 static func spider(b: Object, sp: Dictionary, body: int, head: int, abd: int, ps: Vector3, ar: Vector3, ac: Vector3) -> void:
 	var tank: bool = sp.get("tank", false)
+	var g := grow(sp)
 	var hr := Vector3(0.085, 0.05, 0.075) * ps
-	helmet(b, head, Vector3(0, 0.05 * ps.y, 0.0), hr * (Vector3(1.4, 1.1, 1.3) if tank else Vector3.ONE), tank)
-	maw(b, head, Vector3(0, -0.025 * ps.y, -0.06 * ps.z), hr.x * 0.6, hr.y * 0.6)
-	hood(b, body, Vector3(0, 0.07 * ps.y, -0.06 * ps.z), 0.1 * ps.x)
-	spine_row(b, abd, ac, ar)
+	helmet(b, head, Vector3(0, 0.05 * ps.y, 0.0), hr * (Vector3(1.4, 1.1, 1.3) if tank else Vector3.ONE), tank or g >= 1.5)
+	maw(b, head, Vector3(0, -0.025 * ps.y, -0.06 * ps.z), hr.x * 0.6, hr.y * 0.6 * g)
+	hood(b, body, Vector3(0, 0.07 * ps.y, -0.06 * ps.z), 0.1 * ps.x * g)
+	spine_row(b, abd, ac, ar, g)
 	role_sac(b, abd, ac, ar, str(sp.get("role_sac", "")))
+
+
+## Evolution growth of the alien parts: T1 1.0, T2 1.25 (bigger hood,
+## longer teeth and spines), T3 1.5 (also the horned helmet).
+static func grow(sp: Dictionary) -> float:
+	return [1.0, 1.0, 1.25, 1.5][clampi(int(sp.get("tier", 1)), 1, 3)]
 
 
 ## Armoured head shell with a brow ridge of forward spikes; tanks get a
@@ -107,8 +116,8 @@ static func hood(b: Object, bone: int, at: Vector3, w: float) -> void:
 
 
 ## Segment spikes along the abdomen top and flanks, swept back.
-static func spine_row(b: Object, bone: int, c: Vector3, r: Vector3) -> void:
-	b.add(bone, I._cached("al_spines|%s" % r, func() -> Mesh:
+static func spine_row(b: Object, bone: int, c: Vector3, r: Vector3, g := 1.0) -> void:
+	b.add(bone, I._cached("al_spines|%s|%s" % [r, g], func() -> Mesh:
 		var roots := PackedVector3Array()
 		var dirs := PackedVector3Array()
 		for i in 5:
@@ -119,7 +128,7 @@ static func spine_row(b: Object, bone: int, c: Vector3, r: Vector3) -> void:
 			for sx in [-1.0, 1.0]:
 				roots.append(Vector3(sx * r.x * ring * 0.8, r.y * ring * 0.55, u * r.z))
 				dirs.append(Vector3(sx, 0.6, 0.5))
-		return Kit.bristles(roots, dirs, r.y * 0.45, r.x * 0.07)), "dark", Transform3D(Basis.IDENTITY, c))
+		return Kit.bristles(roots, dirs, r.y * 0.45 * g, r.x * 0.07)), "dark", Transform3D(Basis.IDENTITY, c))
 
 
 ## Role sac on the abdomen: one big sac on top (acid adds drips under it,

@@ -24,9 +24,10 @@ const SkinB := preload("res://scripts/models/skin_builder.gd")
 const I := preload("res://scripts/models/insect_builder.gd")
 const Alien := preload("res://scripts/models/alien_parts.gd")
 
-# Reference image: bronze carapace, olive abdomen, dark glossy legs.
-const DEFAULT_PALETTE := {"body": Color(0.22, 0.14, 0.07), "abdomen": Color(0.15, 0.16, 0.07),
-	"leg": Color(0.17, 0.12, 0.07), "band": Color(0.55, 0.45, 0.36), "fang": Color(0.04, 0.03, 0.03)}
+## Metal palette (gunmetal, violet, bone) in faction_palettes.gd; tier
+## finish (T1 dull, T2 polished, T3 chrome and runes) in tier_finish.gd.
+const FP := preload("res://scripts/models/faction_palettes.gd")
+const T := preload("res://scripts/models/tier_finish.gd")
 const GOLD := Color(0.85, 0.63, 0.22)
 const SHAPE_KEYS := ["pro", "abd", "abd_shape", "humps", "pattern", "legs", "leg_thick", "knee", "hair", "fang", "rake",
 	"eyes", "spinnerets", "silk_trail", "tier", "veil", "crown", "stance", "sling", "role_sac", "tank"]
@@ -38,28 +39,30 @@ static func build(spec: Dictionary, team: Color) -> Node3D:
 	if tmpl.is_empty():
 		tmpl = _template(spec)
 		I._templates[key] = tmpl
-	var pal: Dictionary = DEFAULT_PALETTE.duplicate()
+	var pal: Dictionary = FP.spider()
 	pal.merge(spec.get("palette", {}), true)
 	var hair: float = spec.get("hair", 1.0)
 	var glossy: bool = spec.get("abd_shape", "oval") == "round"
+	var tier := T.tier_of(spec)
+	var plate := T.plate(tier, pal.seam)
+	var runes := T.plate(tier, pal.seam, true)
 	var mats := {
 		"body": I._chitin(pal.body, team, {"fuzz": 0.15 * hair, "fuzz_color": Color(0.7, 0.6, 0.5), "clearcoat": 0.8 if glossy else 0.45,
-			"roughness": 0.3 if glossy else 0.5, "striae": 0.4, "striae_freq": 60.0, "pitting": 0.2}),
+			"roughness": 0.3 if glossy else 0.5, "striae": 0.4, "striae_freq": 60.0, "pitting": 0.2}.merged(runes, true)),
 		"abdomen": I._chitin(pal.abdomen, team, {"fuzz": 0.0 if glossy else 0.25 * hair, "fuzz_color": Color(0.75, 0.62, 0.5),
 			"clearcoat": 1.0 if glossy else 0.2, "roughness": 0.12 if glossy else 0.7, "mottling": 0.05 if glossy else 0.25,
-			"mottle_scale": 10.0, "pitting": 0.0, "team_plate_mix": 0.9, "specular": 0.8 if glossy else 0.5}),
+			"mottle_scale": 10.0, "pitting": 0.0, "team_plate_mix": 0.9}.merged(plate, true)),
 		"leg": I._chitin(pal.leg, team, {"fuzz": 0.18 * hair, "fuzz_color": Color(0.7, 0.6, 0.5), "band_freq": 4.0,
 			"band_axis": Vector3(1, 0, 0), "band_strength": 0.6 if spec.get("pattern", "") != "none" else 0.0,
 			"band_color": pal.band, "roughness": 0.3 if glossy else 0.55, "clearcoat": 0.8 if glossy else 0.25,
-			"pitting": 0.0, "translucency": 0.25}),
-		"dark": I._chitin(pal.fang, team, {"roughness": 0.15, "clearcoat": 1.0, "pitting": 0.0}),
+			"pitting": 0.0, "translucency": 0.25}.merged(T.joint(), true)),
+		"dark": I._chitin(pal.fang, team, T.mix({"pitting": 0.0}, plate)),
 		"bristle": I._chitin(pal.body.darkened(0.3), team, {"roughness": 0.4, "pitting": 0.0, "rim": 0.5,
 			"rim_tint": 0.8, "translucency": 0.5}),
-		"eye": I._eye(team, float(spec.get("eye_glow", 0.9))),
+		"eye": I._eye(team, float(spec.get("eye_glow", 0.9)) * T.GLOW_GAIN[tier], T.pulse(tier)),
 		"armor": I._chitin(pal.body.lerp(Color(0.2, 0.2, 0.22), 0.3), team, {"team_plate_mix": 0.9, "clearcoat": 1.0,
-			"roughness": 0.3, "pitting": 0.1, "rim": 0.35}),
-		"trim": I._chitin(GOLD, team, {"roughness": 0.2, "clearcoat": 1.0, "specular": 0.9, "pitting": 0.0, "rim": 0.5,
-			"rim_tint": 0.9, "team_plate_mix": 0.0}),
+			"pitting": 0.1}.merged(runes, true)),
+		"trim": I._chitin(GOLD, team, T.mix({"pitting": 0.0, "rim_tint": 0.9, "team_plate_mix": 0.0}, plate)),
 		"mark": Mat.glow(Color(0.95, 0.12, 0.06), 0.6, {"base_color": Color(0.8, 0.08, 0.04), "skinned": true,
 			"roughness": 0.15, "clearcoat": 1.0}),
 		"rune": Mat.glow(team, 1.2, {"team_glow": "full", "skinned": true, "roughness": 0.3}),

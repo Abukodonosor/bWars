@@ -4,7 +4,8 @@
 // compound eyes, velvety hair sheen and light bleeding through thin parts.
 // Vertex COLOR.r carries baked AO from mesh_kit.gd.
 //
-// Per-instance (set on the MeshInstance, not the shared material):
+// Per-model effects (fx_params.gd gives the model private material copies
+// while they are non-zero; no instance uniforms, for GLES3 Compatibility):
 //   hit_flash  0..1  brief bright flash when struck
 //   dissolve   0..1  death fade; noisy discard so it reads as crumbling away
 shader_type spatial;
@@ -64,6 +65,14 @@ global uniform float night_glow;
 uniform float dissolve = 0.0;
 // Buildings: 0..1 battle damage (cracks, soot, embers in the cracks).
 uniform float damage = 0.0;
+// Metal finish and evolution (tier_finish.gd): metallic plates, a slow pulse
+// on emissive accents, twinkling specular sparkle, glowing seams (T3 runes).
+uniform float metallic : hint_range(0.0, 1.0) = 0.0;
+uniform float glow_pulse : hint_range(0.0, 1.0) = 0.0;
+uniform float pulse_speed = 1.3;
+uniform float sparkle : hint_range(0.0, 1.0) = 0.0;
+uniform float seams : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 seam_color : source_color = vec4(1.0, 0.6, 0.2, 1.0);
 
 varying vec3 local_pos;
 varying vec3 world_normal;
@@ -204,11 +213,30 @@ void fragment() {
 		col = mix(col, col * 0.75 + fuzz_color.rgb * 0.25, fuzz * 0.5);
 		emit += fuzz_color.rgb * v * fuzz * 0.12 * up;
 	}
+	emit *= 1.0 + glow_pulse * sin(TIME * pulse_speed + local_pos.x * 4.0 + local_pos.z * 3.0);
+	float glint = 0.0;
+	if (sparkle > 0.0) {
+		// Tiny facets that catch the light and twinkle; faded with distance
+		// so they never shimmer at RTS zoom-out.
+		vec3 cell = floor(local_pos * 70.0);
+		float h = hash(cell);
+		glint = step(1.0 - 0.04 * sparkle, h) * (0.5 + 0.5 * sin(TIME * 3.0 + h * 40.0));
+		glint *= (1.0 - smoothstep(14.0, 45.0, length(VERTEX))) * up;
+		emit += vec3(1.0, 0.95, 0.85) * glint * 0.5;
+	}
+	if (seams > 0.0) {
+		// Glowing seams between armour cells (the T3 runes): cracks lit from
+		// inside, breathing slowly; stronger at night through night_glow.
+		float seam = (1.0 - smoothstep(0.015, 0.06, cell_edge(local_pos * 5.0))) * seams;
+		col *= 1.0 - seam * 0.6;
+		emit += seam_color.rgb * seam * (1.1 + 0.5 * sin(TIME * 1.6)) * (1.0 + night_glow);
+	}
 	emit += vec3(1.0, 0.9, 0.8) * hit_flash * 0.9 + ember;
 
 	ALBEDO = col;
-	ROUGHNESS = clamp(roughness * (0.8 + 0.4 * n) * rough_mod + fuzz * 0.5, 0.04, 1.0);
-	SPECULAR = specular * (1.0 - fuzz * 0.6);
+	ROUGHNESS = clamp(roughness * (0.8 + 0.4 * n) * rough_mod * (1.0 - glint * 0.8) + fuzz * 0.5, 0.04, 1.0);
+	SPECULAR = min(specular * (1.0 - fuzz * 0.6) * (1.0 + glint), 1.0);
+	METALLIC = metallic * (1.0 - fuzz);
 	CLEARCOAT = clearcoat * (1.0 - fuzz) * (1.0 - facet_edge * 0.5);
 	CLEARCOAT_ROUGHNESS = clearcoat_roughness;
 	RIM = rim;
