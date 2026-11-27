@@ -18,6 +18,8 @@ made from these files. `data/buildings/` holds the numbers. Per-faction catalogs
 - **`role`** is one of `base`, `supply`, `economy`, `mutation`, `upgrade`, `defense`, `utility`.
 - **Workers** are `build.workers_required`-`build.workers_max` (docs/CONSTRUCTION.md). **Time** is in
   seconds with the required crew. **Cost** is food/minerals.
+- **Two key towers per race:** an upgrade tower (`*_upgrade_spire`: research in levels) and a mutation
+  tower (`*_mutation_tower`: mutations unlocked by the tower's tier). Each catalog has a "Key towers" section.
 - **Mutation buildings** state an input rule per output: worker only, warrior only, or worker + warrior
   fusion (see the Ant catalog).
 - **Renamed once** (before the catalog existed): `ant_fungus_garden` -> `ant_house`,
@@ -46,7 +48,7 @@ silk sheets and guy-lines. Forms are tall, angular, tented and suspended, the op
 | base | Hive | Nest |
 | supply | Fungus Garden | Cocoon Larder |
 | economy | Feeder, Nursery, Granary, Fungus Farm | Feeder |
-| mutation | Chitin Forge, Venom/Ember Nest, Caste Chamber, Tunnel Network (Yellow), Siege Workshop, Beetle Pen | Silk Loom, Ambush Burrow, Venom Den, Brood Throne |
-| upgrade | Evolution Spire, Chitin Lab | Evolution Spire |
+| mutation | Mutation Tower, Chitin Forge, Venom/Ember Nest, Caste Chamber, Tunnel Network (Yellow), Siege Workshop, Beetle Pen | Mutation Tower, Silk Loom, Ambush Burrow, Venom Den, Brood Throne |
+| upgrade | Evolution Spire (upgrade tower) | Evolution Spire (upgrade tower) |
 | defense | Spitter Mound, Skyguard Tower, Watch Tower, Thorn Wall, Thorn Gate | Web Trap, Web Spire |
 | utility | Royal Altar, Tunnel Entrance, Tunnel Mouth (Yellow), Healing Den, Pheromone Spire, Scout Post | Shrine, Silk Tunnel |

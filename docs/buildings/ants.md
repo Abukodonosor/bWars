@@ -12,6 +12,7 @@ checks it against data.
 | ant_granary | ants |  | economy | 1 | 1-2 | 0/140 | 35 | ant_feeder | - |
 | ant_hive | ants |  | base | 1 | 3-6 | 0/350 | 90 | - | ant_worker |
 | ant_house | ants |  | supply | 1 | 1-2 | 0/100 | 25 | ant_hive | ant_worker > ant_nurse |
+| ant_mutation_tower | ants |  | mutation | 1 | 2-4 | 50/160 | 45 | ant_chitin_forge | ant_worker > ant_thorn_archer; ant_worker > ant_resin_layer; ant_thorn_archer > ant_thorn_marksman; ant_thorn_archer > ant_thorn_volleyer |
 | ant_nursery | ants |  | economy | 1 | 2-3 | 0/150 | 40 | ant_hive | ant_worker |
 | ant_royal_altar | ants |  | utility | 1 | 2-4 | 0/180 | 50 | ant_hive | hero_queen_ant; hero_carpenter_warlord; hero_wood_ant_chemist; ant_worker > ant_alate; ant_worker > ant_herald |
 | ant_scout_post | ants |  | utility | 1 | 1-1 | 0/50 | 15 | ant_hive | - |
@@ -22,18 +23,33 @@ checks it against data.
 | ant_watch_tower | ants |  | defense | 1 | 1-2 | 25/110 | 30 | ant_hive | - |
 | red_ember_nest | ants | +red_ants | mutation | 1 | 2-4 | 0/160 | 45 | ant_hive | ant_worker > red_fire_spitter |
 | ant_caste_chamber | ants | -yellow_ants | mutation | 2 | 2-4 | 50/220 | 60 | ant_upgrade_spire | ant_soldier > ant_major; ant_worker > ant_jelly_carrier |
-| ant_chitin_lab | ants |  | upgrade | 2 | 2-4 | 50/175 | 50 | ant_chitin_forge | - |
 | ant_fungus_farm | ants |  | economy | 2 | 2-3 | 0/200 | 45 | ant_granary | - |
 | ant_healing_den | ants |  | utility | 2 | 2-3 | 25/140 | 40 | ant_house | - |
 | ant_pheromone_spire | ants |  | utility | 2 | 2-3 | 50/180 | 45 | ant_upgrade_spire | - |
-| ant_siege_workshop | ants |  | mutation | 2 | 2-4 | 75/200 | 55 | ant_chitin_lab | ant_worker > ant_catapult_beetle |
+| ant_siege_workshop | ants |  | mutation | 2 | 2-4 | 75/200 | 55 | ant_upgrade_spire | ant_worker > ant_catapult_beetle |
 | ant_skyguard_tower | ants |  | defense | 2 | 2-3 | 40/160 | 35 | ant_upgrade_spire | - |
 | ant_tunnel_entrance | ants | -yellow_ants | utility | 2 | 1-2 | 0/100 | 25 | ant_chitin_forge | - |
-| ant_upgrade_spire | ants |  | upgrade | 2 | 3-5 | 50/150 | 45 | ant_chitin_forge | ant_worker > ant_resin_layer; ant_worker > ant_thorn_archer; ant_thorn_archer > ant_thorn_marksman; ant_thorn_archer > ant_thorn_volleyer |
+| ant_upgrade_spire | ants |  | upgrade | 2 | 3-5 | 50/150 | 45 | ant_chitin_forge | - |
 | yellow_tunnel_mouth | ants | +yellow_ants | utility | 2 | 1-2 | 0/75 | 20 | yellow_tunnel_network | - |
 | yellow_tunnel_network | ants | +yellow_ants | mutation | 2 | 2-4 | 50/200 | 55 | ant_upgrade_spire | ant_worker > yellow_runner; ant_worker > ant_jelly_carrier |
 | ant_beetle_pen | ants |  | mutation | 3 | 2-4 | 100/320 | 80 | ant_caste_chamber | ant_worker > ant_rhino_beetle; ant_worker > ant_bombardier_beetle |
 <!-- catalog:end -->
+
+## Key towers
+
+| tower | id | role | what it does |
+|---|---|---|---|
+| Upgrade tower | `ant_upgrade_spire` (Evolution Spire) | upgrade | Research in three levels: `ant_upgrade_carapace` (armor), `ant_upgrade_mandibles` (melee damage), `ant_upgrade_acid_glands` (ranged damage), `ant_upgrade_swift_legs` (speed), `ant_upgrade_royal_glands` (ability mana). Level 2 needs the Mutation Tower, level 3 the Beetle Pen. |
+| Mutation tower | `ant_mutation_tower` | mutation | Mutations by tower tier (below). The tier is research at the tower itself: `ant_mutation_tower_tiers`. |
+
+| tower tier | how to reach it | mutations it unlocks (input rule below) |
+|---|---|---|
+| 1 | build it (needs Chitin Forge) | Worker -> Thorn Archer, Worker -> Resin Layer |
+| 2 | research tier 2 (needs Evolution Spire) | Thorn Archer -> Thorn Marksman |
+| 3 | research tier 3 (needs Beetle Pen) | Thorn Archer -> Thorn Volleyer |
+
+**Tech requirements:** Hive -> Chitin Forge -> {Mutation Tower, Evolution Spire} -> Caste Chamber (Yellow:
+Tunnel Network) -> Beetle Pen. The Siege Workshop, Skyguard Tower and Pheromone Spire need the Evolution Spire.
 
 ## Mutation input rules
 
@@ -54,10 +70,10 @@ branch is on master; until then the engine takes `from_unit` only.
 | yellow_tunnel_network | ant_jelly_carrier | `[{match: "ant_worker", count: 1}, {match: "ant_nurse", count: 1}]` | fusion (elite support) |
 | ant_caste_chamber | ant_major | `[{match: "ant_soldier", count: 1}]` | warrior only (veteran) |
 | ant_caste_chamber | ant_jelly_carrier | `[{match: "ant_worker", count: 1}, {match: "ant_nurse", count: 1}]` | fusion (elite support) |
-| ant_upgrade_spire | ant_thorn_archer | `[{match: "ant_worker", count: 1}]` | worker only |
-| ant_upgrade_spire | ant_resin_layer | `[{match: "ant_worker", count: 1}]` | worker only |
-| ant_upgrade_spire | ant_thorn_marksman | `[{match: "ant_thorn_archer", count: 1}]` | warrior only (veteran) |
-| ant_upgrade_spire | ant_thorn_volleyer | `[{match: "ant_thorn_archer", count: 1}]` | warrior only (veteran) |
+| ant_mutation_tower | ant_thorn_archer | `[{match: "ant_worker", count: 1}]` | worker only |
+| ant_mutation_tower | ant_resin_layer | `[{match: "ant_worker", count: 1}]` | worker only |
+| ant_mutation_tower | ant_thorn_marksman | `[{match: "ant_thorn_archer", count: 1}]` | warrior only (veteran) |
+| ant_mutation_tower | ant_thorn_volleyer | `[{match: "ant_thorn_archer", count: 1}]` | warrior only (veteran) |
 | ant_house | ant_nurse | `[{match: "ant_worker", count: 1}]` | worker only |
 | ant_royal_altar | ant_alate | `[{match: "ant_worker", count: 1}]` | worker only |
 | ant_royal_altar | ant_herald | `[{match: "ant_worker", count: 1}, {match: "ant_alate", count: 1}]` | fusion (elite) |
@@ -77,14 +93,14 @@ branch is on master; until then the engine takes `from_unit` only.
 | red_ember_nest | Ember Nest | Red Ants' ranged mutation: Worker -> Fire Spitter. Replaces the Venom Nest. | A cracked kiln-like cone of scorched clay with ember fissures and a thin smoke plume. Ember red-orange glow through the cracks. Same height as the Venom Nest but cone-shaped and charred, not dripping. |
 | ant_royal_altar | Royal Altar | Utility: trains and revives the Queen Ant hero. | Raised terrace of honeycomb wax tiles with a carved resin crown or queen effigy on a pedestal at the centre. Gold-amber glow from the crown. Ceremonial and symmetrical, the only ant building with straight terraces. |
 | ant_spitter_mound | Spitter Mound | Defense: a stationary acid tower (range 6, hits air) that holds a choke. | Compact round mound with a crenellated rim and three spout holes facing outward, with spitter heads peeking out. Acid-green muzzle glow in the holes. Smaller footprint (radius 1.5). |
-| ant_upgrade_spire | Evolution Spire | Upgrade: the tier-2 gate (unlocks the Caste Chamber and Tunnel Network), and future research. 3 workers. | The tallest ant structure: a slender twisted earthen spire wrapped in stacked resin rings, with a glowing amber orb at the tip that pulses slowly. Visible from across the map as "this player teched". |
+| ant_upgrade_spire | Evolution Spire | **Upgrade tower**: researches armor, melee, ranged, speed and ability (mana) upgrades in three levels, and is the tier-2 gate. 3 workers. | The tallest ant structure: a slender twisted earthen spire wrapped in stacked resin rings, with a glowing amber orb at the tip that pulses slowly. Visible from across the map as "this player teched". |
+| ant_mutation_tower | Mutation Tower | **Mutation tower**: workers and warriors mutate into specialist castes; its own tier (1-3, by research) unlocks the higher mutations. | A squat, broad brood tower of stacked clay rings, each ring a band of glowing egg cells (one more lit band per tier), with a wide open hatch at the base. Amber-orange glow; never thin like the spire. |
 | ant_tunnel_entrance | Tunnel Entrance | Utility: a plain tunnel pair (4 s, 3 at a time) that any ant colony can dig. | Minimal: a low dirt ring around a dark round hole, with two small spoil heaps beside it. Only a faint amber glow deep inside. Deliberately humble next to Yellow's tunnels. |
 | ant_caste_chamber | Caste Chamber | Mutation, elite T2: Soldier -> Major. | A domed chamber ringed by a colonnade of standing chitin pillars, with team-colour plates on the pillar tops. Amber light inside the arches. Reads as a barracks or temple for elites. |
 | yellow_tunnel_network | Tunnel Network | Yellow's T2 mutation (Worker -> Runner) and a fast tunnel hub (2 s, 6 at a time). | A broad ring-mound hub with three tunnel arches radiating outward, each sealed with yellow wax rings. Sulphur-yellow glow from every arch. |
 | yellow_tunnel_mouth | Tunnel Mouth | Yellow utility: a cheap extra entrance on the network. | A single reinforced shaft with a raised wax-ringed collar and a small glowing lantern beetle perched on the rim. Sulphur-yellow glow. Clearly a "network node", tidier than the plain Tunnel Entrance. |
 | ant_beetle_pen | Beetle Pen | Mutation, capital T3: Worker -> Rhino Beetle. | A big open corral of curved horn-like ribs arching over a sunken pit, heavy and low. Deep amber glow rising from the pit. The widest ant building after the Hive. |
 | ant_nursery | Nursery | Economy: a second worker trainer that trains faster, with a warmth aura that heals nearby ants. | Low, wide warm dome with egg cells visible through translucent resin windows, nurse ants carrying white eggs. Soft peach-amber glow. |
-| ant_chitin_lab | Chitin Lab | Upgrade: researches Hardened Carapace, Sharpened Mandibles and Potent Acid Glands, three levels each. | Squat mound ringed by resin frames with shed shells and jaws pinned on them, a central bubbling resin dome. Cold white study glow. |
 | ant_healing_den | Healing Den | Utility: up to 6 ground units shelter inside and heal. | A sunken burrow mouth under a dew-wet canopy of moss and leaves, mist inside. Soft green-teal glow. Low and damp. |
 | ant_siege_workshop | Siege Workshop | Mutation, fusion siege: Worker + Soldier -> Catapult Beetle (T2, earlier and cheaper than the Bombardier). | Horseshoe mound with pebble piles, seed husks and a big curved sling arm of bent grass stalk. Dusty brown, faint amber pit. |
 | ant_skyguard_tower | Skyguard Tower | Defense: anti-air only, homing thorn darts. | Very thin, tall spire with a crown of upward thorns and guard ants on top. Pale sky-blue tips glow. Never confused with the squat Spitter Mound. |
@@ -98,12 +114,14 @@ branch is on master; until then the engine takes `from_unit` only.
 
 ## New in this pass (for models: Agent G, Agent AD; icons: Agent O)
 
-- Buildings: `ant_nursery`, `ant_chitin_lab`, `ant_healing_den`, `ant_siege_workshop`, `ant_skyguard_tower`,
+- Buildings: `ant_mutation_tower`, `ant_nursery`, `ant_healing_den`, `ant_siege_workshop`, `ant_skyguard_tower`,
   `ant_watch_tower`, `ant_thorn_wall`, `ant_thorn_gate`, `ant_granary`, `ant_fungus_farm`,
   `ant_pheromone_spire`, `ant_scout_post`.
 - Unit: `ant_catapult_beetle` (broad beetle with a pebble sling on its back; lighter than the Bombardier).
 - Icons only: abilities `ant_nursery_warmth`, `ant_pheromone_haste`; upgrades `ant_upgrade_carapace`,
-  `ant_upgrade_mandibles`, `ant_upgrade_acid_glands`; trait `trait_siege_bracing`.
+  `ant_upgrade_mandibles`, `ant_upgrade_acid_glands`, `ant_upgrade_swift_legs`, `ant_upgrade_royal_glands`,
+  `ant_mutation_tower_tiers`; traits `trait_siege_bracing`, `trait_brood_tempering`.
+- Removed before merge: `ant_chitin_lab` (the Evolution Spire took over research).
 - Not done: Trap Workshop (the trap/pool units are free summons, so it needs a trap unit type first),
   Alate Nest (air already comes from the Royal Altar).
 
