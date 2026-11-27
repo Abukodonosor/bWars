@@ -211,7 +211,10 @@ func test_shipped_healers() -> void:
 	for id: String in expect:
 		var u = data.units.get(id)
 		check(u != null and u.has_tag("healer"), "%s is a healer" % id)
-		check(u != null and u.attack_damage == 0, "%s has no attack (focus it, it cannot fight back)" % id)
+		# Every unit can attack (user rule), but a healer only weakly: below a worker's bite.
+		var bite: int = data.units["ant_worker"].attack_damage
+		check(u != null and u.attack_damage > 0 and u.attack_damage < bite,
+			"%s has a weak attack (%d, worker %d)" % [id, u.attack_damage if u != null else -1, bite])
 		var m = null
 		for mm in data.mutations.values():
 			if mm.to_unit == id:
