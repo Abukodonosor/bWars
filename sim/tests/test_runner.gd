@@ -16,7 +16,8 @@ class ErrorCounter extends Logger:
 
 
 ## Returns the number of failed tests.
-static func run(suites: Array) -> int:
+## `only`: run just the test methods whose name contains it (empty = all).
+static func run(suites: Array, only: String = "") -> int:
 	var errors := ErrorCounter.new()
 	OS.add_logger(errors)
 	var passed := 0
@@ -31,7 +32,7 @@ static func run(suites: Array) -> int:
 			continue
 		for m in suite.get_script_method_list():
 			var method: String = m["name"]
-			if not method.begins_with("test_"):
+			if not method.begins_with("test_") or (not only.is_empty() and not method.contains(only)):
 				continue
 			var t: RefCounted = suite.new()
 			var errors_before := errors.count
