@@ -23,3 +23,11 @@ red, yellow ants sulphur gold, spiders violet and bone, centipedes sickly green 
 with team-colour accents. Avoid flat single-colour scenes: keep ground and units separable.
 Lighting: dramatic, rim light, glowing eyes, night with moonlight blue and bioluminescent accents.
 Animation: aggressive, heavy and quick, exaggerated attacks (see attack animation notes).
+
+## Reference image (user): the alien bug look
+A dark alien scorpion-spider: bronze and olive chitin, a big armoured head with a wide toothed maw,
+bony forelimbs like pincers, long thin jointed legs with spines, a segmented spiked neck or tail with
+a flared hood, moody low-key light with a warm rim. Every bug should read like this: armoured,
+spiny, glossy, aggressive, with unique silhouette per role. Roles are visible on the body: acid
+spreaders have dripping acid sacs, healers a soft glowing sac, fire droppers a flame sac, oil and
+mud throwers heavy dark sacs, big tank bugs huge plated heads (they taunt).
