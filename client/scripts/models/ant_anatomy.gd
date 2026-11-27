@@ -22,10 +22,12 @@ const Mat := preload("res://scripts/models/chitin_materials.gd")
 const Rig := preload("res://scripts/models/insect_rig.gd")
 const SkinB := preload("res://scripts/models/skin_builder.gd")
 const I := preload("res://scripts/models/insect_builder.gd")
+const Alien := preload("res://scripts/models/alien_parts.gd")
 
 const PALETTES := {
-	"": {"body": Color(0.1, 0.07, 0.055), "head": Color(0.085, 0.06, 0.05),
-		"gaster": Color(0.09, 0.065, 0.05), "leg": Color(0.12, 0.085, 0.065)},
+	# Reference image: bronze armour over olive, glossy and dark.
+	"": {"body": Color(0.24, 0.15, 0.07), "head": Color(0.19, 0.12, 0.06),
+		"gaster": Color(0.15, 0.16, 0.07), "leg": Color(0.2, 0.14, 0.07)},
 	"red_ants": {"body": Color(0.55, 0.14, 0.06), "head": Color(0.45, 0.1, 0.05),
 		"gaster": Color(0.2, 0.05, 0.03), "leg": Color(0.45, 0.13, 0.06)},
 	# Yellow ants: amber body, but dark brown head and legs and a banded
@@ -38,7 +40,7 @@ const GOLD := Color(0.85, 0.63, 0.22)
 ## Keys that change geometry (scale and naming do not).
 const SHAPE_KEYS := ["head", "head_shape", "mandible", "jaws", "thorax", "thorax_len", "gaster", "gaster_style",
 	"glow", "legs", "leg_thick", "antenna", "spikes", "spike_len", "tier", "wings", "crown", "egg_sac", "stance",
-	"head_pitch", "species", "eyes", "head_horns", "leg_spines"]
+	"head_pitch", "species", "eyes", "head_horns", "leg_spines", "role_sac", "tank"]
 
 
 static func build(spec: Dictionary, team: Color) -> Node3D:
@@ -86,6 +88,7 @@ static func build(spec: Dictionary, team: Color) -> Node3D:
 		mats.gaster = Mat.glow(Color(1.0, 0.85, 0.6), 0.12, {"base_color": Color(0.9, 0.8, 0.62), "translucency": 0.9,
 			"roughness": 0.35, "clearcoat": 0.6, "skinned": true, "team_plate_mix": 0.85, "team_color": team,
 			"fresnel_glow": 0.5, "mottling": 0.2, "mottle_scale": 5.0})
+	mats.merge(Alien.mats(team, str(sp.get("role_sac", ""))), true)
 	var root := I._instance(sp, tmpl, mats)
 	var rig := root as Rig
 	var legs: float = sp.get("legs", 1.0)
@@ -106,6 +109,8 @@ static func build(spec: Dictionary, team: Color) -> Node3D:
 ## yellow ants are slimmer with longer legs and antennae.
 static func _with_species(spec: Dictionary) -> Dictionary:
 	var sp := spec.duplicate()
+	# Alien warriors: every leg carries spines (reference image).
+	sp.leg_spines = maxi(int(sp.get("leg_spines", 0)), 2)
 	match sp.get("species", ""):
 		"red_ants":
 			# Aggressive: dorsal spikes, back-swept head horns, a broader
@@ -302,6 +307,7 @@ static func _template(sp: Dictionary) -> Dictionary:
 				"l1": l1[pair] * legs_f, "l2": l2[pair] * legs_f, "l3": l3[pair] * legs_f, "r": 0.022 * thick,
 				"ta": 0.45, "reach": 0.64, "side": sx, "pair": pair, "offset": 0.0 if (pair + side_i) % 2 == 0 else 0.5,
 				"spur": pair > 0, "spines": maxi(2 if tier >= 3 else 0, int(sp.get("leg_spines", 0))), "body_y": hip_h, "kind": "ant%s|%s|%s" % [thick, legs_f, sp.get("leg_spines", 0)]}))
+	Alien.ant(b, sp, body, head, abd, hc, hr, gr, tl)
 	var tmpl := b.commit()
 	tmpl.rig = {"body": body, "head": head, "abdomen": abd, "mandibles": mands, "antennae": ants, "funiculi": funs,
 		"legs": legs}

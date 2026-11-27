@@ -22,12 +22,14 @@ const Mat := preload("res://scripts/models/chitin_materials.gd")
 const Rig := preload("res://scripts/models/insect_rig.gd")
 const SkinB := preload("res://scripts/models/skin_builder.gd")
 const I := preload("res://scripts/models/insect_builder.gd")
+const Alien := preload("res://scripts/models/alien_parts.gd")
 
-const DEFAULT_PALETTE := {"body": Color(0.16, 0.11, 0.09), "abdomen": Color(0.2, 0.14, 0.11),
-	"leg": Color(0.15, 0.1, 0.085), "band": Color(0.55, 0.45, 0.36), "fang": Color(0.04, 0.03, 0.03)}
+# Reference image: bronze carapace, olive abdomen, dark glossy legs.
+const DEFAULT_PALETTE := {"body": Color(0.22, 0.14, 0.07), "abdomen": Color(0.15, 0.16, 0.07),
+	"leg": Color(0.17, 0.12, 0.07), "band": Color(0.55, 0.45, 0.36), "fang": Color(0.04, 0.03, 0.03)}
 const GOLD := Color(0.85, 0.63, 0.22)
 const SHAPE_KEYS := ["pro", "abd", "abd_shape", "humps", "pattern", "legs", "leg_thick", "knee", "hair", "fang", "rake",
-	"eyes", "spinnerets", "silk_trail", "tier", "veil", "crown", "stance", "sling"]
+	"eyes", "spinnerets", "silk_trail", "tier", "veil", "crown", "stance", "sling", "role_sac", "tank"]
 
 
 static func build(spec: Dictionary, team: Color) -> Node3D:
@@ -63,6 +65,7 @@ static func build(spec: Dictionary, team: Color) -> Node3D:
 		"rune": Mat.glow(team, 1.2, {"team_glow": "full", "skinned": true, "roughness": 0.3}),
 		"silk": Mat.matte(Color(0.85, 0.85, 0.9), {"skinned": true, "translucency": 0.7, "rim": 0.4, "roughness": 0.7}),
 	}
+	mats.merge(Alien.mats(team, str(spec.get("role_sac", ""))), true)
 	var root := I._instance(spec, tmpl, mats)
 	var rig := root as Rig
 	var lf := _leg_factors(spec)
@@ -265,7 +268,8 @@ static func _template(sp: Dictionary) -> Dictionary:
 	var l2 := [0.38, 0.33, 0.3, 0.37]
 	var l3 := [0.3, 0.27, 0.25, 0.31]
 	var thick: float = sp.get("leg_thick", 1.0)
-	var spines := int(clampf(hair * 1.5, 0.0, 4.0))
+	# Alien warriors: never fewer than two spine rows per leg.
+	var spines := maxi(2, int(clampf(hair * 1.5, 0.0, 4.0)))
 	var legs := []
 	for pair in 4:
 		for side_i in 2:
@@ -277,6 +281,7 @@ static func _template(sp: Dictionary) -> Dictionary:
 				"r": 0.022 * thick, "ta": lerpf(0.7, 1.25, clampf(knee - 0.5, 0.0, 1.0)), "reach": lerpf(0.68, 0.56, clampf(knee - 0.5, 0.0, 1.0)),
 				"side": sx, "pair": pair, "offset": 0.0 if (pair + side_i) % 2 == 0 else 0.5, "spur": false, "spines": spines,
 				"body_y": hip_h, "kind": "sp%s|%s|%s" % [thick, f, hair], "knee_cap": true}))
+	Alien.spider(b, sp, body, head, abd, ps, ar, ac)
 	var tmpl := b.commit()
 	tmpl.rig = {"body": body, "head": head, "abdomen": abd, "mandibles": fangs, "antennae": palps, "funiculi": [], "legs": legs}
 	tmpl.veil_at = Vector3(0, hip_h + 0.08 * ps.y, -0.12 * ps.z)
