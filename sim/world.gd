@@ -1578,7 +1578,9 @@ func _ensure_static_index() -> void:
 		return
 	_static_idx.clear()
 	for e in _entities:
-		if e.alive and e.kind != Entity.Kind.UNIT:
+		# Statics with blocks_pathing false (neutral caches) are walked over,
+		# so they are not solid to units either.
+		if e.alive and e.kind != Entity.Kind.UNIT and e.blocks_pathing:
 			_static_idx.insert_area(e, e.radius + _max_unit_radius + INDEX_PAD)
 	_static_dirty = false
 
