@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "client" / "scripts"
 HOTKEYS = SCRIPTS / "ui" / "hotkeys.gd"
 CARD = SCRIPTS / "ui" / "command_card.gd"
+BUILD_MENU = SCRIPTS / "ui" / "build_menu.gd"
 ACTIONS = SCRIPTS / "game_actions.gd"
 GAME = SCRIPTS / "game.gd"
 
@@ -73,7 +74,9 @@ def check_hotkey_table(errors: list[str]) -> None:
         for action in ("train", "building_mutate"):
             if f'"{action}"' not in card or action not in dispatch:
                 errors.append(f"hotkeys.PRODUCTION_KEYS: '{action}' needs a card button and a dispatch arm")
-    if "const BUILD :=" in hk and ('Hotkeys.pick(Hotkeys.BUILD' not in card or dispatch.get("build") != "enter_build_place"):
+    # The build menu (build_menu.gd, opened from the card's Build page) owns the build buttons.
+    build_menu = read(BUILD_MENU)
+    if "const BUILD :=" in hk and ('Hotkeys.pick(Hotkeys.BUILD' not in build_menu or dispatch.get("build") != "enter_build_place"):
         errors.append("hotkeys.BUILD: build menu buttons must dispatch to enter_build_place")
     if "IDLE_WORKERS" in hk:
         game = read(GAME)
