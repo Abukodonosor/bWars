@@ -9,7 +9,8 @@
 ##
 ## Resolution is a pure function of (slots, start count, seed): the first
 ## human becomes player 0 (the local player), the rest follow in slot order,
-## so every peer of a later LAN match builds the same World.
+## so every peer of a later LAN match builds the same World. Further humans
+## are local seats with no controller yet (the network seam fills them).
 extends RefCounted
 
 const Rng = preload("rng.gd")
@@ -72,9 +73,7 @@ static func validate(slots: Array, start_count: int, spectate := false) -> Strin
 		return "This map has only %d start locations" % start_count
 	var humans := act.filter(func(s: Dictionary) -> bool: return s["kind"] == "human").size()
 	if humans == 0 and not spectate:
-		return "Add a human player (or choose spectate)"
-	if humans > 1:
-		return "Only one human seat is local; set others to Bot"
+		return "Needs a human player (or choose spectate)"
 	var teams := {}
 	for s: Dictionary in act:
 		teams[team_key(s)] = true
