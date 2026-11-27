@@ -32,7 +32,8 @@ func setup(n: Dictionary, picture: Texture2D) -> void:
 	_tex = picture
 	custom_minimum_size = SIZE
 	size = SIZE
-	mouse_filter = Control.MOUSE_FILTER_STOP
+	# PASS: wheel and middle drag reach the map under the node.
+	mouse_filter = Control.MOUSE_FILTER_PASS
 	tooltip_text = n["name"]
 	_name = Label.new()
 	_name.text = n["name"]
@@ -56,7 +57,7 @@ func set_state(s: Dictionary, path: bool, sel: bool, match_ok: bool) -> void:
 	on_path = path
 	selected = sel
 	matched = match_ok
-	var dim := s["state"] == "locked" or not match_ok
+	var dim: bool = s["state"] == "locked" or not match_ok
 	modulate = Color(1, 1, 1, 0.45 if dim and not path else 1.0)
 	queue_redraw()
 
@@ -79,7 +80,7 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 func _draw() -> void:
 	var st: String = state.get("state", "static")
 	var col: Color = COLORS.get(st, COLORS["static"])
-	var round_step := node.get("kind", "") in ["step", "upgrade"]
+	var round_step: bool = node.get("kind", "") in ["step", "upgrade"]
 	var box := Rect2(Vector2.ZERO, SIZE)
 	draw_rect(box, BG)
 	var pic := Rect2(Vector2((SIZE.x - PIC) / 2.0, 4), Vector2(PIC, PIC))
