@@ -24,12 +24,19 @@ var personality := "balanced"
 var options := {}
 ## Extra raw flags (--sandbox, ...), kept for callers that need them.
 var extra := PackedStringArray()
+## Lobby slots (sim/match_slots.gd documents the dict); empty = the 1v1
+## setup above. When set, `you`/`ai` mirror the first human and first enemy
+## for summaries, and the match is built from the slots (--lobby).
+var players: Array = []
+## Lobby with no human: every slot is a bot and the local view spectates.
+var spectate := false
 
 
 func to_dict() -> Dictionary:
 	return {"map_path": map_path, "map_name": map_name, "you": you, "ai": ai, "opponent": opponent,
 		"difficulty": difficulty, "personality": personality,
-		"options": options.duplicate(true), "extra": Array(extra)}
+		"options": options.duplicate(true), "extra": Array(extra),
+		"players": players.duplicate(true), "spectate": spectate}
 
 
 static func from_dict(d: Dictionary) -> RefCounted:
@@ -45,6 +52,9 @@ static func from_dict(d: Dictionary) -> RefCounted:
 	s.options = (o as Dictionary).duplicate(true) if o is Dictionary else {}
 	var e: Variant = d.get("extra", [])
 	s.extra = PackedStringArray(e) if e is Array or e is PackedStringArray else PackedStringArray()
+	var ps: Variant = d.get("players", [])
+	s.players = (ps as Array).duplicate(true) if ps is Array else []
+	s.spectate = bool(d.get("spectate", false))
 	return s
 
 
@@ -58,6 +68,9 @@ func to_args() -> PackedStringArray:
 			out.append("--no-ai")
 		"two_bots":
 			out.append("--spectate")
+	if not players.is_empty():
+		# One flag carries every slot, so a command line can start a lobby match too.
+		out.append("--lobby=" + JSON.stringify({"players": players, "spectate": spectate}))
 	out.append_array(extra)
 	return out
 

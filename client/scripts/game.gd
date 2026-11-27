@@ -77,6 +77,8 @@ const MinimapTerrain = preload("res://editor/map/minimap.gd")
 const TerrainRenderer = preload("res://editor/map/terrain_renderer.gd")
 const ObjectVisuals = preload("res://editor/map/object_visuals.gd")
 const Playtest = preload("res://editor/playtest/playtest.gd")
+const LobbyGame = preload("res://scripts/lobby_game.gd")
+const PlayerList = preload("res://scripts/ui/lobby/player_list_panel.gd")
 const Sandbox = preload("res://sim/sandbox.gd")
 const SandboxPanel = preload("res://scripts/ui/sandbox_panel.gd")
 const DemoTourPlayer = preload("res://scripts/demo_tour_player.gd")
@@ -136,7 +138,7 @@ var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": 
 	"fog": "", "no-reveal": false,
 	"rules": "",
 	"difficulty": "", "personality": "balanced", "arena": false, "tour": false, "spectate": false,
-	"bot-log": false}
+	"bot-log": false, "lobby": ""}
 ## Watch demo and Demo / Sandbox ignore --rules: their own fixed settings.
 const SANDBOX_RULES := {"raids": "off"}
 ## Game speed (GameSpeed.Speed) and the real seconds between sim ticks. The
@@ -148,6 +150,10 @@ var map: MapData
 var ai: Bot
 ## --spectate (match setup "Two bots"): a second bot plays the local side.
 var ai_self: Bot
+## Lobby match (--lobby): resolved players (lobby_game.gd) and the one
+## round-robin scheduler for all their bots; empty / null for a 1v1.
+var lobby: Array = []
+var bot_scheduler: RefCounted
 var terrain: Node3D
 ## What the next left click does (ui/input_mode.gd); every button and
 ## hotkey sets it, Esc / right-click cancels. The names below are read-only
@@ -308,6 +314,7 @@ func _ready() -> void:
 	camera_rig.apply_settings(_settings)
 	hud.setup(world, LOCAL_PLAYER, views, camera_rig)
 	MatchRulesView.decorate_hud(hud, world.rules)
+	PlayerList.attach(hud, world, LOCAL_PLAYER, LobbyGame.names(lobby))
 	# Focus lands in the middle of the ground left visible between the HUD bars.
 	camera_rig.focus_anchor = Vector2(0.5, hud.free_view_center_y())
 	camera_rig.focus(start_focus)
@@ -432,6 +439,9 @@ func _setup_map_match(data: GameData, path: String) -> String:
 	enemy_sides.sort()
 	OpponentSetup.resolve_random(opts, enemy_sides, int(opts["seed"]))
 	var factions := {LOCAL_PLAYER: str(opts["you"]), AI_PLAYER: str(opts["ai"])}
+	lobby = LobbyGame.resolve(str(opts["lobby"]), data, map, int(opts["seed"]))
+	if not lobby.is_empty():
+		factions = LobbyGame.factions(lobby, species)
 	for p: int in factions:
 		# A species pick (red_ants) plays its faction with the species' buildings.
 		if data.species.has(factions[p]):
@@ -440,8 +450,10 @@ func _setup_map_match(data: GameData, path: String) -> String:
 		if not data.factions.has(factions[p]):
 			map = null
 			return "unknown faction '%s'" % factions[p]
-	world = World.new(data, int(opts["seed"]), maxi(map.players, 2), bool(opts["arena"]) or bool(opts["tour"]))
+	world = World.new(data, int(opts["seed"]), maxi(map.players, 2) if lobby.is_empty() else lobby.size(),
+		bool(opts["arena"]) or bool(opts["tour"]))
 	world.set_rules(_match_rules())
+	LobbyGame.apply(world, lobby)
 	# populate() also installs the terrain grid (water/cliffs, diggable).
 	var res := MapSetup.populate(world, map, factions, MapSetup.read_faction_starts(DataLoader.default_data_dir()))
 	for e: String in res["errors"]:
@@ -480,6 +492,9 @@ func _setup_map_match(data: GameData, path: String) -> String:
 			push_warning("sandbox snapshot: %s" % err)
 		_restore_message = "Snapshot loaded (%d:%02d)" % [world.tick / World.TICK_RATE / 60, world.tick / World.TICK_RATE % 60] \
 			if err.is_empty() else "Snapshot did not match this arena: %s" % err
+	if not lobby.is_empty():
+		bot_scheduler = LobbyGame.make_bots(world, map, lobby, int(opts["seed"]))
+		return ""
 	# No --difficulty: the bot's default (Medium, shown as Normal).
 	if not bool(opts["no-ai"]):
 		var difficulty := str(opts["difficulty"])
@@ -665,6 +680,8 @@ func _step_sim() -> void:
 		BotLogFile.flush(ai, world.tick)
 	if ai_self != null:
 		ai_self.think()
+	if bot_scheduler != null and ai_enabled:
+		bot_scheduler.think(world.tick)
 	if tour_player != null:
 		tour_player.before_step()
 	world.step()
