@@ -44,7 +44,6 @@ func setup(menu_choices: Dictionary) -> void:
 	choices = menu_choices
 	name = "Lobby"
 	races = Choices.sides(choices)
-	host.modes = choices.get("modes", [])
 	client.connect_to(host)
 	var col := Style.screen(self, 1232.0)
 	col.add_child(Style.title("Custom Game", 40))
@@ -60,7 +59,7 @@ func setup(menu_choices: Dictionary) -> void:
 	centre.add_child(rows)
 	_slot_buttons(centre)
 	options = OptionsPanel.new()
-	options.setup(choices.get("modes", []), MatchOptions.PRIMARY, MatchOptions.load_saved()["values"])
+	options.setup(MatchOptions.load_saved())
 	side = SidePanel.new()
 	Style.panel(cols).add_child(side)
 	side.setup(options)
@@ -209,7 +208,6 @@ func settings() -> RefCounted:
 			s.difficulty = str(x.get("difficulty", "medium"))
 			break
 	s.spectate = me.is_empty()
-	s.mode_id = options.mode_id()
 	s.options = options.changed_values()
 	return s
 
@@ -218,7 +216,7 @@ func start() -> void:
 	if start_button.disabled:
 		return
 	var s := settings()
-	MatchOptions.save(s.mode_id, s.options)
+	MatchOptions.save(s.options)
 	client.send(s)
 	host.start()
 	settings_ready.emit(s)

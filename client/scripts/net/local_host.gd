@@ -6,10 +6,6 @@ extends "res://scripts/net/lobby_host.gd"
 
 const Launcher = preload("res://scripts/match_launcher.gd")
 
-## The menu's loaded modes (MatchSettings.to_args needs them).
-var modes: Array = []
-
-
 func start() -> void:
-	Launcher.set_settings(settings, modes)
+	Launcher.set_settings(settings)
 	match_starting.emit(settings)

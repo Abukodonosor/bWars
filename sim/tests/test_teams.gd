@@ -10,7 +10,6 @@ const MatchSlots = preload("res://sim/match_slots.gd")
 
 func _world4() -> World:
 	var w := World.new(H.fixture_data(), 7, 4)
-	w.rules.win_conditions = [{"kind": "destroy_all_buildings"}] as Array[Dictionary]
 	w.set_teams([1, 1, 2, 2])
 	return w
 

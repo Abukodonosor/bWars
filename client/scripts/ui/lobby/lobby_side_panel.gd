@@ -7,7 +7,7 @@ const MatchOptions = preload("res://scripts/ui/match_options.gd")
 const Style = preload("res://scripts/ui/menu_style.gd")
 
 ## [option id, label, values (enum) or [] for on/off, value labels].
-const SHOWN := [["speed", "Speed", ["slow", "normal", "fast", "faster"], []],
+const SHOWN := [["speed", "Speed", ["", "slow", "normal", "fast", "faster"], ["Default", "Slow", "Normal", "Fast", "Faster"]],
 	["fog", "Fog", ["normal", "off"], ["Standard", "Always visible"]],
 	["heroes", "Heroes", [], []], ["day_night", "Day/Night", [], []],
 	["raids", "Raids", ["off", "low", "normal", "high"], []]]

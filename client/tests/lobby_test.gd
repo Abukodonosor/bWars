@@ -41,7 +41,7 @@ func _init() -> void:
 	var back = MatchSettings.from_dict(s.to_dict())
 	check(back.players == s.players, "settings round trip")
 	var flag := ""
-	for a in s.to_args([]):
+	for a in s.to_args():
 		if a.begins_with("--lobby="):
 			flag = a.trim_prefix("--lobby=")
 	var data = DataLoader.load_dir(ProjectSettings.globalize_path("res://").path_join("../data").simplify_path())
