@@ -11,7 +11,7 @@ signal action_pressed(action: String, arg: String)
 signal tile_clicked(id: int, shift: bool)
 signal minimap_ground_clicked(world_pos: Vector3, button: int)
 signal minimap_focus_requested(world_pos: Vector3)
-## Top-bar Menu button (same as Shift+Esc).
+## Top-bar Menu button: opens the game menu (same as Esc).
 signal menu_pressed
 
 var world: World
@@ -120,7 +120,7 @@ func _ready() -> void:
 	var menu_button := Button.new()
 	menu_button.name = "MenuButton"
 	menu_button.text = "Menu"
-	menu_button.tooltip_text = "Back to the main menu (Shift+Esc)"
+	menu_button.tooltip_text = "Game menu (Esc). Shift+Esc: straight to the main menu"
 	menu_button.focus_mode = Control.FOCUS_NONE
 	menu_button.pressed.connect(func() -> void: menu_pressed.emit())
 	top_strip.left.add_child(menu_button)

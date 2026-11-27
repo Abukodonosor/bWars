@@ -50,6 +50,8 @@ func _ready() -> void:
 
 func _item(t: String, on_press: Callable) -> Button:
 	var b := Style.button(t, on_press)
+	# HUD rule (tools/check_cta.py): HUD buttons never take keyboard focus.
+	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(320, 48)
 	_box.add_child(b)
 	return b
@@ -65,7 +67,6 @@ func open() -> void:
 	_was_paused = get_tree().paused
 	get_tree().paused = true
 	visible = true
-	_resume.grab_focus.call_deferred()
 	toggled.emit(true)
 
 
@@ -89,7 +90,6 @@ func _close_options() -> void:
 	if _options != null:
 		_options.queue_free()
 		_options = null
-		_resume.grab_focus.call_deferred()
 
 
 ## Restart (same MatchLauncher settings) or back to the menu.
