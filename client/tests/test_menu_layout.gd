@@ -1,12 +1,11 @@
 ## Menu layout at 1280x720, 1600x900 and 1920x1080: no visible control of
-## the main menu, match setup, custom games or options leaves the screen,
+## the main menu, match setup or options leaves the screen,
 ## and START is inside it. Screens are laid out in a holder of each size
 ## (containers are sorted by hand, so no frame or window is needed).
 extends "res://sim/tests/test_case.gd"
 
 const MainMenu = preload("res://scripts/ui/main_menu.gd")
 const MatchSetup = preload("res://scripts/ui/match_setup.gd")
-const CustomGames = preload("res://scripts/ui/custom_games.gd")
 const OptionsPanel = preload("res://scripts/ui/options_panel.gd")
 const Choices = preload("res://scripts/ui/menu_choices.gd")
 const Settings = preload("res://scripts/settings.gd")
@@ -84,16 +83,6 @@ func test_match_setup_fits_and_start_is_visible() -> void:
 		m.setup(choices)
 		return m
 	_check_screen(make, "match setup")
-
-
-func test_custom_games_fit() -> void:
-	var modes: Array = Choices.load_all()["modes"]
-	var make := func(h: Control) -> Control:
-		var c := CustomGames.new()
-		h.add_child(c)
-		c.setup(modes)
-		return c
-	_check_screen(make, "custom games")
 
 
 func test_options_fit() -> void:

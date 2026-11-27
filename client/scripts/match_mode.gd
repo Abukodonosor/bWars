@@ -1,5 +1,5 @@
 ## Match setup for modes and mods, kept out of game.gd: resolves the active
-## mods (user://settings.cfg [mods], or --mods=a,b) into GameData, the
+## mods (--mods=a,b only; the menu has no mods screen) into GameData, the
 ## picked mode (--mode=<id>, customized by --rules=<json>) into sim Rules
 ## stamped with the mod set, and adds the mode line to the HUD top bar and a
 ## "Mode" tab to the F12 help.
@@ -13,7 +13,6 @@ const Mods = preload("res://sim/mods.gd")
 const Rules = preload("res://sim/rules.gd")
 const GameData = preload("res://sim/game_data.gd")
 const MatchOptions = preload("res://scripts/ui/match_options.gd")
-const ModsScreen = preload("res://scripts/ui/mods_screen.gd")
 
 
 ## {data (GameData or null when unusable), rules, mode (file dict or {}),
@@ -21,9 +20,8 @@ const ModsScreen = preload("res://scripts/ui/mods_screen.gd")
 static func resolve(opts: Dictionary) -> Dictionary:
 	var enabled: Array[String] = []
 	var flag := str(opts.get("mods", ""))
-	if flag.is_empty():
-		enabled = ModsScreen.load_enabled()
-	else:
+	# The menu no longer offers mods: only an explicit --mods flag enables any.
+	if not flag.is_empty():
 		for id in flag.split(",", false):
 			enabled.append(id.strip_edges())
 	var active := Mods.load_active(enabled)
@@ -80,7 +78,9 @@ static func help_bbcode(rules) -> String:
 ## Adds the mode line to the HUD top bar and the Mode page to the F12 help.
 ## Contained here so the HUD (Agent I) only exposes help_panel.extra_pages.
 static func decorate_hud(hud: Node, world) -> void:
-	var row: Node = hud.get_node_or_null("%TopBar/Row")
+	# Top-left of the HUD strip (top_strip.gd), away from the resources.
+	var strip: Variant = hud.get("top_strip")
+	var row: Node = strip.left if strip != null else hud.get_node_or_null("%TopBar/Row")
 	if row != null:
 		var label := Label.new()
 		label.name = "ModeLabel"

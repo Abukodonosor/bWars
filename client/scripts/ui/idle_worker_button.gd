@@ -2,7 +2,7 @@
 ## Agent O's icon when the library has one) with a count badge, pulsing
 ## while anyone is idle and hidden at zero. Click: the next idle worker
 ## (and the camera follows); double-click or Shift+click: all of them.
-extends Control
+extends Button
 
 const StatLines = preload("stat_lines.gd")
 const Tooltip = preload("tooltip.gd")
@@ -18,13 +18,21 @@ var worker_type := "ant_worker"
 var hotkey := "F8"
 var _icon: Texture2D
 var _phase := 0.0
+var _last_press := -10.0
+## Two presses closer than this select all (double-click).
+const DOUBLE := 0.35
 
 
 func _ready() -> void:
 	custom_minimum_size = SIZE
+	# A real Button: pressed signal, no keyboard focus (Space / Enter never
+	# re-trigger it), mouse stops here (never reaches the world).
+	flat = true
+	focus_mode = Control.FOCUS_NONE
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	tooltip_text = " "
 	visible = false
+	pressed.connect(_on_pressed)
 
 
 func set_count(n: int, unit_type: String) -> void:
@@ -42,13 +50,15 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.double_click or event.shift_pressed:
-			select_all.emit()
-		else:
-			select_next.emit()
-		accept_event()
+## Same functions as F8 (game.select_next_idle_worker / select_all_...).
+func _on_pressed() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	var all := Input.is_key_pressed(KEY_SHIFT) or now - _last_press < DOUBLE
+	_last_press = now
+	if all:
+		select_all.emit()
+	else:
+		select_next.emit()
 
 
 func _make_custom_tooltip(_for_text: String) -> Object:

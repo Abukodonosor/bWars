@@ -124,3 +124,12 @@ polling.
 - **Agent I (HUD clock).** Show a sun or moon icon from `day_phase()` (sun for day, moon for night,
   half for dusk and dawn), a ring filled by `day_progress()`, and a tooltip with the time to the next
   phase from `ticks_to_next_phase()`. Flash a message on `night_begins` / `day_begins`.
+
+## Client lighting (wired)
+
+`client/scripts/daynight/sky_cycle.gd`, called by `game.gd::_process` every frame right after
+`views.sync()`. It reads `world.day_phase()`, `world.day_progress()` and `day_night.phase_progress()`;
+the main DirectionalLight is the sun by day and a blue moon (floor energy `MIN_MOON_ENERGY`) by night,
+so shadows follow whichever body is up. Phase colours live in `daynight/daynight_palette.gd`. The
+`night_glow` shader global (project.godot) brightens chitin-shader emission (eyes, sacs) at night;
+`daynight/fireflies.gd` adds fireflies (not on the Low tier). Sky colours re-bake only per visible step.

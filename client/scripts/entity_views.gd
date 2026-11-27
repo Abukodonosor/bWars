@@ -46,6 +46,10 @@ var _fogged: Dictionary = {}
 ## SC2 units snap round quickly but never pop: a capped, eased turn.
 const TURN_RATE := 9.0
 const TURN_EASE := 14.0
+## desired_yaw: a tick's step counts as the walking direction when it is at
+## least this fraction of the velocity, or MIN_STEP metres when standing.
+const STEP_TRUST := 0.4
+const MIN_STEP := 0.02
 
 ## id -> {"root": Node3D, "ring": MeshInstance3D, "height": float, "yaw": float}
 var _views: Dictionary = {}
@@ -439,16 +443,25 @@ func _turn(e: Entity, v: Dictionary, root: Node3D, from: Vector3, target: Vector
 
 
 ## The yaw a unit should face (models face -Z), or null to hold the last one:
-## 1. moving: the direction it moves (sim velocity, else this tick's step),
-##    so the body always walks head first, never crabwise;
+## 1. moving: the direction it actually moves on screen (this tick's step),
+##    so the body always walks head first, never crabwise. The sim's
+##    collision pass and terrain push-out move units without touching
+##    `velocity`, so in a crowd velocity can point 90 degrees off the real
+##    motion (the user's askew screenshot); velocity is only the fallback
+##    when the step is too small to trust;
 ## 2. attacking or casting: toward the target;
 ## 3. otherwise the sim's facing (it keeps turning a standing unit).
 func desired_yaw(e: Entity, from: Vector3, target: Vector3, at: Vector3) -> Variant:
+	var step := Vector2(target.x - from.x, target.z - from.z)
 	var vel: Variant = e.get("velocity")
-	if vel is Vector2i and (vel as Vector2i) != Vector2i.ZERO:
+	var moving: bool = vel is Vector2i and (vel as Vector2i) != Vector2i.ZERO
+	var vel_len := Vector2(vel).length() / Fixed.SCALE if moving else 0.0
+	# A real walk step: a good fraction of the sim's speed, or clearly moving
+	# while velocity is zero (pushed along a wall, tunnel exit, knockback).
+	if step.length() >= maxf(vel_len * STEP_TRUST, MIN_STEP):
+		return dir_to_yaw(step)
+	if moving:
 		return dir_to_yaw(Vector2(vel))
-	if from.distance_squared_to(target) > 0.000025:
-		return dir_to_yaw(Vector2(target.x - from.x, target.z - from.z))
 	var tid := e.attack_target if e.attack_target >= 0 else (e.target_id if e.order == Entity.Order.CAST else -1)
 	var t: Entity = world.get_entity(tid) if tid >= 0 else null
 	if t != null:

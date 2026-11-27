@@ -31,3 +31,10 @@ workers), the original pace, a match against the bot, no forced raids or pressur
 day/night, loot or evolution gating unless the player turns them on in match setup Options.
 Modes (Combat Sim, Survival, Arena Duel, Gauntlet, Sandbox) and mods are optional: Custom Games,
 the Options presets and the Mods screen only, never the default.
+
+## Stage 1 (user decision): SIMPLE GAME, like it was, with races, without game modes
+Master is a simple classic RTS: workers gather, buildings, mutation into fighters, heroes, races
+(ants red and yellow, spiders), a normal bot opponent, a clean menu. No game modes, no mods.
+Everything else (new races, evolution tree, raids, loot, fog, day and night, items) is added
+LATER, one piece at a time, only when the simple game is solid. Tag classic-stable = 5ea9133 is the
+last build the user liked.

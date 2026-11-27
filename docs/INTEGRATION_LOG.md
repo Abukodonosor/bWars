@@ -4,6 +4,11 @@ The integrator (Agent AB) merges feature branches into master after a trial merg
 `.worktrees/integration`. Per-merge history lives in `docs/log/<date>.md` (newest:
 [2026-11-26](log/2026-11-26.md)). Requirement status: [REQUIREMENTS_TRACKER.md](REQUIREMENTS_TRACKER.md).
 
+## Stage 1 policy (user decision)
+
+Master stays a simple classic RTS (reference tag classic-stable). Merge only fixes and what the
+simple game needs; feature branches are parked in [ROADMAP.md](ROADMAP.md).
+
 ## Checks per merge
 
 - Since 2026-11-26 (user order, rapid development): no test suites. Only `python3 tools/validate.py`,

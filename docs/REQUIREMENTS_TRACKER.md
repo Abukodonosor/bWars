@@ -1,7 +1,8 @@
 # Requirements tracker
 
 User requirements and where they stand. Merge details: [log/](log/). "untested" = merged under the
-no-tests order. **Gaps:** centipedes, beetles (owners merging master); QA pass pending.
+no-tests order. **Stage 1** = simple classic game; parked features are listed in [ROADMAP.md](ROADMAP.md).
+**Gaps:** QA pass pending; centipedes, beetles and more buildings are parked.
 
 | Requirement | Branch | Status |
 |---|---|---|
@@ -24,17 +25,17 @@ no-tests order. **Gaps:** centipedes, beetles (owners merging master); QA pass p
 | Heroes L10, attributes, forms | master | merged |
 | 3 heroes per faction | feat/heroes-roster, feat/heroes-extra | merged, untested |
 | Evolution tree (traits, elements, XP, super) | feat/evolution-tree | merged, untested |
-| Day and night | feat/day-night | merged |
-| Fog of war + toggle | feat/fog-of-war | merged, untested |
-| Neutral creeps, raids | feat/neutral-farming-bigmap | merged, untested |
+| Day and night | feat/day-night | on master, off (stage 1) |
+| Fog of war + toggle | feat/fog-of-war | on master, off (stage 1) |
+| Neutral creeps, raids | feat/neutral-farming-bigmap | on master, off (stage 1) |
 | Bigger map (Grand Meadow) | feat/neutral-farming-bigmap | merged, untested |
 | Bot that fights | feat/combat-bot | merged, untested |
-| Game modes, mods, combat sim | feat/game-modes | merged, untested |
+| Game modes, mods, combat sim | feat/game-modes | on master, off (stage 1) |
 | Demo sandbox | feat/demo-sandbox | merged, untested |
-| Loot pickups (meat, poison, XP) | feat/loot | merged |
+| Loot pickups (meat, poison, XP) | feat/loot | on master, off (stage 1) |
 | Spell VFX | feat/spell-vfx | merged, untested |
 | Factions: ants, spiders | master | merged |
-| Faction: bees (air) | feat/air-bees | merged, untested |
-| Faction: centipedes | feat/centipede-faction | in branch |
-| Faction: beetles | feat/beetle-faction | in branch |
+| Faction: bees (air) | feat/air-bees | on master, parked for stage 2 |
+| Faction: centipedes | feat/centipede-faction | parked |
+| Faction: beetles | feat/beetle-faction | parked |
 | Performance | feat/perf-core | partial, in progress |

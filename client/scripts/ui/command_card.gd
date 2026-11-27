@@ -20,6 +20,7 @@ const Hotkeys = preload("hotkeys.gd")
 const UnitInfo = preload("unit_info.gd")
 const EvolutionLogic = preload("evolution_logic.gd")
 const FusionLogic = preload("fusion_logic.gd")
+const BuildMenu = preload("build_menu.gd")
 
 ## action: move | stop | hold | attack | patrol | gather | mutate(arg=mutation id) |
 ## build(arg=building type) | train(arg=unit type) | burrow | unburrow |
@@ -40,6 +41,8 @@ var selected: Array[int] = []
 var active: Array[int] = []
 
 var _page := "main"
+## Build page role tab (build_menu.gd): 0 Basic, 1 Advanced.
+var _build_tab := 0
 ## Action of the button whose mode is armed (input_mode.gd): drawn lit.
 var active_action := ""
 var _buttons: Array[CommandButton] = []
@@ -86,20 +89,26 @@ func visible_keys() -> Array[Dictionary]:
 func refresh() -> void:
 	for b in _buttons:
 		b.clear_slot()
-	if world == null:
-		return
+	if world != null:
+		_fill_pages()
+	for b in _buttons:
+		if b.action.is_empty() and b.icon_kind == CommandButton.Icon.NONE:
+			b.disabled = true
+
+
+func _fill_pages() -> void:
 	var units := Orders.own_units(world, local_player, selected, true)
 	if units.is_empty():
 		_page = "main"
 		_fill_building_page()
-		return
-	match _page:
-		"build":
-			_fill_build_page()
-		"mutate":
-			_fill_mutate_page()
-		_:
-			_fill_unit_page(units)
+	else:
+		match _page:
+			"build":
+				_fill_build_page()
+			"mutate":
+				_fill_mutate_page()
+			_:
+				_fill_unit_page(units)
 
 
 ## Returns true when the key was a command card hotkey.
@@ -167,27 +176,7 @@ func _fill_unit_page(units: Array[int]) -> void:
 
 
 func _fill_build_page() -> void:
-	var used: Array = ["Esc"]
-	var i := 0
-	for b in _buildable():
-		if i >= SLOTS - 1:
-			break
-		var key := Hotkeys.pick(Hotkeys.BUILD, b.id, b.name, used)
-		used.append(key)
-		var missing := world.missing_requirements(local_player, b.id)
-		var why := ""
-		if not missing.is_empty():
-			why = "Requires %s" % ", ".join(missing.map(func(m: String) -> String: return world.data.buildings[m].name))
-		elif not _affordable(b.cost):
-			why = shortfall_text(b.cost)
-		var lines: Array = [UnitInfo.description(b), _role_text(b)]
-		if b.workers_required > 1:
-			lines.append("Needs %d workers to build (up to %d speed it up)." % [b.workers_required, b.workers_max])
-		_slot(i, CommandButton.Icon.STRUCTURE, _short(b.name), "build", b.id, key,
-			{"title": b.name, "cost": b.cost, "time": UnitInfo.secs(b.build_ticks), "lines": lines, "why": why},
-			why.is_empty(), _initials(b.name), why, b.cost)
-		i += 1
-	_back()
+	BuildMenu.fill(self, _build_tab)
 
 
 func _fill_mutate_page() -> void:
@@ -227,8 +216,8 @@ func _evolve_slot(cell: int, opt: Dictionary, key: String, aspect: String) -> vo
 	var lines: Array = ["%s%s in the %s" % [from_def.name, "" if opt["count"] <= 1 else " x%d" % opt["count"], opt["building_name"]]]
 	if opt["to_type"] != opt["from_type"]:
 		lines.append_array([UnitInfo.description(to_def), "Change: " + UnitInfo.diff_line(from_def, to_def)])
+	lines.insert(0, opt["needs"] if not String(opt["needs"]).is_empty() else FusionLogic.needs_label(world.data, opt["mutation"]))
 	if not String(opt["needs"]).is_empty():
-		lines.append(opt["needs"])
 		var short := FusionLogic.missing_for(world, local_player, active, opt["mutation"])
 		if not short.is_empty():
 			lines.append(short + " (the others wait inside)")
@@ -302,8 +291,11 @@ func _mutation_slot(cell: int, m: GameData.MutationDef, action: String, key: Str
 	var lines: Array = ["%s → %s in the %s" % [from_def.name, to_def.name, world.data.buildings[m.building].name],
 		UnitInfo.description(to_def), UnitInfo.tooltip_line(to_def), "Change: " + UnitInfo.diff_line(from_def, to_def),
 		UnitInfo.stats_line(to_def)]
-	if action == "building_mutate":
-		lines.append("Sends the nearest %s in." % from_def.name)
+	lines.insert(0, FusionLogic.needs_label(world.data, m))
+	if action == "building_mutate" and m.is_fusion():
+		lines.append("Select those units and right-click this building to feed them in.")
+	elif action == "building_mutate":
+		lines.append("Sends the nearest %s in (or right-click here with units selected)." % from_def.name)
 	_slot(cell, CommandButton.Icon.UNIT, _short(to_def.name), action, m.id, key,
 		{"title": "Mutate into %s" % to_def.name, "cost": m.cost, "supply": to_def.supply - from_def.supply,
 		"time": UnitInfo.secs(m.ticks), "lines": lines, "why": why},
@@ -390,6 +382,10 @@ func _on_slot_pressed(b: CommandButton) -> void:
 			refresh()
 		"build_page":
 			_page = "build"
+			_build_tab = 0
+			refresh()
+		"build_tab":
+			_build_tab = int(b.arg)
 			refresh()
 		"back":
 			show_main_page()

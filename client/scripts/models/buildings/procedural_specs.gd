@@ -1,0 +1,85 @@
+## Spec table for buildings that have no hand-made model script: id ->
+## [shape, palette, glow, size]. procedural_building.gd turns a row into a
+## distinct model (shape from the role, materials from the faction), so no
+## building id ever falls back to the generic red-cylinder placeholder.
+## A hand-made script in model_registry wins; delete the row when one lands.
+## Ids not listed here are inferred from id keywords (see infer()).
+extends RefCounted
+
+## Shapes: spire, cluster, chimney, hole, thorn_wall, paper_nest, mound, hollow_log,
+## boulder, crystals, sacs, web, cup, camp, comb_block.
+const SPECS := {
+	# Bees: wax and honey (bee_hive has its own model).
+	"bee_honeycomb": ["comb_block", "bees", Color("ffb000"), 0.9],
+	"bee_nectar_feeder": ["cup", "bees", Color("ffd84a"), 0.85],
+	"bee_royal_cell": ["sacs", "bees", Color("ff9a2a"), 0.9],
+	"bee_royal_jelly_lab": ["sacs", "bees", Color("fff0a0"), 0.95],
+	"bee_stinger_barracks": ["paper_nest", "bees", Color("ff6a1a"), 0.95],
+	"bee_upgrade_spire": ["spire", "bees", Color("ffcf40"), 0.9],
+	"bee_watch_tower": ["spire", "bees", Color("ff8a2a"), 0.75],
+	"bee_wax_forge": ["chimney", "bees", Color("ff7a10"), 0.9],
+	# Spiders.
+	"spider_web_spire": ["spire", "spiders", Color("4fe3d0"), 0.8],
+	# Neutrals (map camps, creeps, obstacles).
+	"neutral_tavern": ["hollow_log", "neutral", Color("ffb347"), 1.0],
+	"neutral_ant_mound": ["mound", "neutral", Color("ff5a1f"), 0.95],
+	"neutral_aphid_farm": ["sacs", "neutral", Color("9dff6a"), 0.85],
+	"neutral_bat_roost": ["hollow_log", "neutral", Color("9b7bff"), 0.9],
+	"neutral_beetle_merc_den": ["camp", "neutral", Color("4fe3d0"), 1.0],
+	"neutral_bird_feeder": ["cup", "neutral", Color("e8d26a"), 0.9],
+	"neutral_boulder": ["boulder", "neutral", Color(0, 0, 0, 0), 1.0],
+	"neutral_bramble": ["thorn_wall", "neutral", Color("b23a5a"), 0.85],
+	"neutral_crystal_cache": ["crystals", "neutral", Color("5ab8ff"), 0.85],
+	"neutral_fallen_log": ["hollow_log", "neutral", Color(0, 0, 0, 0), 1.0],
+	"neutral_giant_web": ["web", "neutral", Color("cfe8ff"), 1.0],
+	"neutral_honey_pot": ["cup", "neutral", Color("ffa020"), 0.9],
+	"neutral_hornet_hive": ["paper_nest", "neutral", Color("ff3b1a"), 1.0],
+	"neutral_mole_hill": ["hole", "neutral", Color(0, 0, 0, 0), 1.0],
+	"neutral_parasite_gall": ["sacs", "neutral", Color("c06aff"), 0.85],
+	"neutral_spider_egg_sacs": ["sacs", "neutral", Color("e0f0ff"), 0.85],
+	"neutral_spore_mound": ["mound", "neutral", Color("e8d26a"), 0.9],
+	"neutral_termite_mound": ["mound", "neutral", Color("ff9040"), 1.0],
+	"neutral_thorn_wall": ["thorn_wall", "neutral", Color(0, 0, 0, 0), 1.0],
+	"neutral_wasp_merc_nest": ["camp", "neutral", Color("ffd84a"), 1.0],
+	"neutral_wasp_nest": ["paper_nest", "neutral", Color("ffcf40"), 0.9],
+	"neutral_worm_castings": ["hole", "neutral", Color("d07a9a"), 0.9],
+}
+
+## Keyword -> shape, first hit wins; used for ids with no row.
+const KEYWORDS := [
+	["tower", "spire"], ["spire", "spire"], ["turret", "spire"], ["house", "cluster"], ["larder", "cluster"],
+	["comb", "comb_block"], ["forge", "chimney"], ["smelt", "chimney"], ["tunnel", "hole"], ["burrow", "hole"],
+	["mouth", "hole"], ["pit", "hole"], ["wall", "thorn_wall"], ["thorn", "thorn_wall"], ["bramble", "thorn_wall"],
+	["nest", "paper_nest"], ["hive", "paper_nest"], ["barracks", "paper_nest"], ["mound", "mound"],
+	["den", "camp"], ["camp", "camp"], ["tavern", "hollow_log"], ["log", "hollow_log"], ["boulder", "boulder"], ["rock", "boulder"],
+	["crystal", "crystals"], ["cache", "crystals"], ["web", "web"], ["feeder", "cup"], ["pot", "cup"],
+	["altar", "sacs"], ["shrine", "sacs"], ["lab", "sacs"], ["cell", "sacs"], ["egg", "sacs"], ["chamber", "cluster"],
+]
+
+const PALETTE_PREFIX := {"bee_": "bees", "spider_": "spiders", "ant_": "ants", "red_": "ants", "yellow_": "ants",
+	"centipede_": "centipedes", "neutral_": "neutral"}
+
+
+static func has(id: String) -> bool:
+	return SPECS.has(id)
+
+
+## [shape, palette, glow, size] for any id: the table row, else inferred.
+static func spec_for(id: String) -> Array:
+	if SPECS.has(id):
+		return SPECS[id]
+	return [infer(id), palette_of(id), Color(0, 0, 0, 0), 0.9]
+
+
+static func infer(id: String) -> String:
+	for kw: Array in KEYWORDS:
+		if id.contains(kw[0]):
+			return kw[1]
+	return "cluster"
+
+
+static func palette_of(id: String) -> String:
+	for prefix: String in PALETTE_PREFIX:
+		if id.begins_with(prefix):
+			return PALETTE_PREFIX[prefix]
+	return "neutral"
