@@ -72,9 +72,11 @@ func test_defaults_match_the_sim_before_modes() -> void:
 	check_eq(r.supply_cap, 100, "supply cap")
 	check_eq(r.gather_amount(5), 5, "gather unchanged")
 	check_eq(r.capped_gain(10_000, 50), 50, "no income cap")
-	check_eq(r.fog, "normal", "fog")
-	check(r.day_night, "day/night on")
-	check_eq(r.pressure, "normal", "pressure")
+	# Stage 1 (7158df7): fog, day/night, raids and loot are parked off by default.
+	check_eq(r.fog, "off", "fog off")
+	check(not r.day_night, "day/night off")
+	check_eq(r.pressure, "off", "no raids")
+	check(not r.loot, "no loot")
 	check_eq(r.neutral_copies(0) + r.neutral_copies(1) + r.neutral_copies(2), 3, "every creep spawns")
 	check_eq(r.win_conditions, [{"kind": "destroy_all_buildings"}] as Array[Dictionary], "win condition")
 	check_eq(r.start_block({"units": [{"id": "w", "count": 5}]}, "w"), {"units": [{"id": "w", "count": 5}]}, "start untouched")
@@ -98,7 +100,7 @@ func test_mode_rules_and_overrides() -> void:
 	check_eq(custom.diff_from(r), {"fog": "off", "raids": {"pressure": "low"}}, "diff is the customization")
 	check(r.diff_from(Rules.from_mode(mode("combat_sim"))).is_empty(), "reset = no diff")
 	var junk = Rules.from_dict({"fog": "purple", "supply_cap": 9999, "win_conditions": [{"kind": "nope"}]})
-	check_eq(junk.fog, "normal", "bad enum falls back")
+	check_eq(junk.fog, Rules.new().fog, "bad enum falls back to the default")
 	check_eq(junk.supply_cap, 400, "clamped")
 	check_eq(junk.win_conditions.size(), 1, "unknown kinds dropped, default kept")
 
@@ -118,7 +120,7 @@ func test_rules_change_the_hash() -> void:
 
 
 func test_day_night_settings() -> void:
-	var r = Rules.from_dict({"day_night": {"cycle_seconds": 240}})
+	var r = Rules.from_dict({"day_night": {"enabled": true, "cycle_seconds": 240}})
 	var s: Dictionary = r.day_night_settings({"day_seconds": 300.0, "night_seconds": 180.0, "twilight_seconds": 30.0})
 	check(is_equal_approx(s["day_seconds"] + s["night_seconds"], 240.0), "cycle rescaled: %s" % [s])
 	check(is_equal_approx(s["day_seconds"] / s["night_seconds"], 300.0 / 180.0), "ratio kept")

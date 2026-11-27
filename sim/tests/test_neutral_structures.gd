@@ -161,7 +161,7 @@ func test_destroying_an_obstacle_opens_the_path() -> void:
 
 
 func test_cache_pays_bounty_and_rolls_its_loot() -> void:
-	var w := _world()
+	var w := H.with_rules(_world(), {"loot": true})
 	var pot := w.spawn_building("neutral_crystal_cache", -1, H.at(20, 20))
 	var hero := w.spawn_unit("hero_queen_ant", 0, H.at(22, 20))
 	var minerals: int = w.players[0]["minerals"]
@@ -194,7 +194,7 @@ func test_spawner_structure_gives_xp_and_bounty() -> void:
 
 
 func test_boss_drops_loot_with_xp_and_bounty() -> void:
-	var w := _world()
+	var w := H.with_rules(_world(), {"loot": true})
 	var g := _camp(w, ["creep_flytrap_behemoth"], [], {"difficulty": "boss"})
 	var boss: Entity = g["units"][0]
 	var hero := w.spawn_unit("hero_queen_ant", 0, boss.position + H.at(2.5, 0))

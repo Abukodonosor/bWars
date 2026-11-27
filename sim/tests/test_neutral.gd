@@ -223,7 +223,7 @@ func test_xp_falls_off_for_high_level_heroes() -> void:
 func test_cleared_camp_rolls_camp_loot_seeded() -> void:
 	var drops: Array = []
 	for i in 2:
-		var w := _world(77)
+		var w := H.with_rules(_world(77), {"loot": true})
 		var creeps := _camp(w, ["creep_aphid", "creep_aphid"])
 		var hero := w.spawn_unit("hero_queen_ant", 0, H.at(23, 20))
 		for c in creeps:
