@@ -239,11 +239,14 @@ func _add_splat(at: Vector3, color: Color, radius: float) -> void:
 	var s := MeshInstance3D.new()
 	s.name = "Splat"
 	s.mesh = _splat_mesh
-	s.material_override = _splat_mat
+	# Own material per splat (few, short-lived): no instance uniforms, which
+	# the GLES3 Compatibility renderer rejects.
+	var sm := _splat_mat.duplicate() as ShaderMaterial
+	s.material_override = sm
 	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	s.set_instance_shader_parameter("splat_color", color.darkened(0.2))
-	s.set_instance_shader_parameter("seed", randf() * 10.0)
-	s.set_instance_shader_parameter("fade", 1.0)
+	sm.set_shader_parameter("splat_color", color.darkened(0.2))
+	sm.set_shader_parameter("seed", randf() * 10.0)
+	sm.set_shader_parameter("fade", 1.0)
 	_splats.append(s)
 	# Parent to the burst's parent once we are in the tree, so the splat
 	# outlives the burst.
@@ -255,7 +258,7 @@ func _add_splat(at: Vector3, color: Color, radius: float) -> void:
 			s.scale = Vector3.ONE * radius * 2.0
 			var tw := s.create_tween()
 			tw.tween_interval(2.5)
-			tw.tween_method(func(f: float) -> void: s.set_instance_shader_parameter("fade", f), 1.0, 0.0, 1.5)
+			tw.tween_method(func(f: float) -> void: sm.set_shader_parameter("fade", f), 1.0, 0.0, 1.5)
 			tw.tween_callback(s.queue_free)), CONNECT_ONE_SHOT)
 
 

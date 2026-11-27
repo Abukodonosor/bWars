@@ -3,9 +3,9 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back, shadows_disabled, specular_schlick_ggx;
 
-instance uniform vec4 splat_color : source_color = vec4(0.6, 0.8, 0.2, 1.0);
-instance uniform float fade = 1.0;
-instance uniform float seed = 0.0;
+uniform vec4 splat_color : source_color = vec4(0.6, 0.8, 0.2, 1.0);
+uniform float fade = 1.0;
+uniform float seed = 0.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7)) + seed * 17.0) * 43758.5453);

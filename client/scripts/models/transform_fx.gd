@@ -5,6 +5,7 @@
 ##   TransformFx.play(old_node, new_node)   # both already in the tree
 extends RefCounted
 
+const FxParams := preload("res://scripts/models/fx_params.gd")
 const FADE_TIME := 0.8
 const GROW_TIME := 0.9
 
@@ -41,4 +42,4 @@ static func _set_param(node: Node, param: String, value: float) -> void:
 	if not is_instance_valid(node):
 		return
 	for gi in node.find_children("*", "GeometryInstance3D", true, false):
-		(gi as GeometryInstance3D).set_instance_shader_parameter(param, value)
+		FxParams.set_param(gi as GeometryInstance3D, param, value)

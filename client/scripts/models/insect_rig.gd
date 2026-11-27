@@ -22,6 +22,7 @@
 extends Node3D
 
 const Mat := preload("res://scripts/models/chitin_materials.gd")
+const FxParams := preload("res://scripts/models/fx_params.gd")
 const Anims := preload("res://scripts/models/attack_anims.gd")
 const WorkAnims := preload("res://scripts/models/work_anims.gd")
 const KitW := preload("res://scripts/models/mesh_kit.gd")
@@ -942,11 +943,11 @@ func _update_shader_fx() -> void:
 		return
 	if absf(_flash - _flash_shown) > 0.01:
 		_flash_shown = _flash
-		mesh.set_instance_shader_parameter("hit_flash", _flash)
+		FxParams.set_param(mesh, "hit_flash", _flash)
 	var dis := smoothstep(2.0, 3.3, _death_t) if _dead else 0.0
 	if absf(dis - _dissolve_shown) > 0.005:
 		_dissolve_shown = dis
-		mesh.set_instance_shader_parameter("dissolve", dis)
+		FxParams.set_param(mesh, "dissolve", dis)
 
 
 # --- idle fidgets ---
