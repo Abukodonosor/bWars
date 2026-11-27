@@ -6,6 +6,7 @@ extends RefCounted
 
 const GameData = preload("res://sim/game_data.gd")
 const TechMapView = preload("techmap_view.gd")
+const Sources = preload("techmap_sources.gd")
 
 
 static func attach(hud: Node, world, player: int, species: String) -> TechMapView:
@@ -15,7 +16,7 @@ static func attach(hud: Node, world, player: int, species: String) -> TechMapVie
 	v.world = world
 	v.local_player = player
 	var faction := _faction_of(world.data, species, world, player)
-	v.sides = TechMapView.sides_for(world.data, faction)
+	v.sides = Sources.sides_for(world.data, faction)
 	for i in v.sides.size():
 		if v.sides[i]["species"] == species:
 			v.side = i

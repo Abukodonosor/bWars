@@ -5,14 +5,13 @@
 ## and species switch, wheel zoom and middle-drag pan.
 ##
 ##   var v := TechMapView.new(); v.data = data; v.world = world (or null)
-##   v.sides = TechMapView.sides_for(data, "ants"); add_child(v); v.open()
+##   v.sides = Sources.sides_for(data, "ants"); add_child(v); v.open()
 extends Control
 
 signal closed
 
 const GameData = preload("res://sim/game_data.gd")
 const Fixed = preload("res://sim/fixed.gd")
-const DataLoader = preload("res://sim/data_loader.gd")
 const Style = preload("res://scripts/ui/menu_style.gd")
 const GraphModel = preload("graph_model.gd")
 const Layout = preload("layout.gd")
@@ -22,13 +21,12 @@ const NodeView = preload("node_view.gd")
 const EdgeCanvas = preload("edge_canvas.gd")
 const TooltipText = preload("tooltip_text.gd")
 const Legend = preload("legend.gd")
+const Sources = preload("techmap_sources.gd")
 
 const CELL := Vector2(180, 150)
 const MARGIN := Vector2(30, 40)
 const ZOOM_MIN := 0.35
 const ZOOM_MAX := 1.8
-## Stage 1 races (bees are parked for stage 2).
-const PARKED_FACTIONS: Array[String] = ["bees"]
 
 var data: GameData
 ## null in the main menu: no live states.
@@ -55,40 +53,6 @@ var _search: LineEdit
 var _portraits: PortraitCache
 var _timer: Timer
 var _dragging := false
-
-
-## Playable sides of a faction ("" = every stage 1 race): its species, or
-## the faction itself when it has none.
-static func sides_for(d: GameData, faction := "") -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	var fids := d.factions.keys()
-	fids.sort()
-	for f: String in fids:
-		if (not faction.is_empty() and f != faction) or (faction.is_empty() and PARKED_FACTIONS.has(f)):
-			continue
-		var sp: Array = d.species.keys().filter(func(s: String) -> bool: return d.species[s] == f)
-		sp.sort()
-		if sp.is_empty():
-			out.append({"faction": f, "species": "", "name": (d.factions[f] as GameData.FactionDef).name})
-		for s: String in sp:
-			out.append({"faction": f, "species": s, "name": s.capitalize()})
-	return out
-
-
-## data/upgrades/*.json when present, else [] (the model shows the planned set).
-static func load_upgrades() -> Array:
-	var out: Array = []
-	var dir := DataLoader.default_data_dir().path_join("upgrades")
-	if not DirAccess.dir_exists_absolute(dir):
-		return out
-	var files := Array(DirAccess.get_files_at(dir))
-	files.sort()
-	for f: String in files:
-		if f.ends_with(".json"):
-			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join(f)))
-			if d is Dictionary:
-				out.append(d)
-	return out
 
 
 func _ready() -> void:
@@ -185,7 +149,7 @@ func close_panel() -> void:
 func show_side(i: int) -> void:
 	side = clampi(i, 0, sides.size() - 1)
 	var s: Dictionary = sides[side]
-	graph = GraphModel.build(data, s["faction"], s["species"], load_upgrades())
+	graph = GraphModel.build(data, s["faction"], s["species"], Sources.load_upgrades())
 	focus = ""
 	_path = []
 	_rebuild()
@@ -221,7 +185,8 @@ func _rebuild() -> void:
 		var cb := func(t: Texture2D) -> void:
 			if is_instance_valid(v):
 				v.set_picture(t)
-		v.setup(n, _portraits.request(_model_id(n), n["kind"], _radius(id), sp, cb))
+		var mid := _model_id(n)
+		v.setup(n, _portraits.request(mid, n["kind"], _radius(mid), sp, cb))
 		v.position = MARGIN + (lay["pos"][id] as Vector2) * CELL
 		v.picked.connect(select)
 		_content.add_child(v)

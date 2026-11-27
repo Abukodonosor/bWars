@@ -7,6 +7,7 @@ signal back_requested
 
 const DataLoader = preload("res://sim/data_loader.gd")
 const TechMapView = preload("techmap_view.gd")
+const Sources = preload("techmap_sources.gd")
 
 
 func _ready() -> void:
@@ -16,7 +17,7 @@ func _ready() -> void:
 	v.name = "TechMap"
 	v.data = data
 	v.standalone = true
-	v.sides = TechMapView.sides_for(data)
+	v.sides = Sources.sides_for(data)
 	add_child(v)
 	v.closed.connect(func() -> void: back_requested.emit())
 	v.open()

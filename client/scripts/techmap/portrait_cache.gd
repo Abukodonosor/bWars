@@ -74,7 +74,8 @@ func _render(q: Dictionary) -> Texture2D:
 	vp.msaa_3d = Viewport.MSAA_2X
 	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	add_child(vp)
-	var cat := ModelFactory.Category.BUILDING if q["kind"] == "building" else ModelFactory.Category.UNIT
+	var cat := ModelFactory.Category.BUILDING if q["kind"] in ["building", "step", "upgrade"] \
+		else ModelFactory.Category.UNIT
 	var model := ModelFactory.create(q["id"], cat, TEAM, maxf(0.3, q["radius"]), q["kind"] == "worker", 0.0,
 		q["species"])
 	if model == null:
