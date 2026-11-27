@@ -20,8 +20,7 @@ var opponent := "bot"
 ## data/ai difficulty id ("medium" is shown as Normal) and personality id.
 var difficulty := "medium"
 var personality := "balanced"
-## Baseline ruleset id (always Classic) and the option values that differ from it.
-var mode_id := MatchOptions.PRIMARY
+## Match option values that differ from the classic game (match_options.gd).
 var options := {}
 ## Extra raw flags (--sandbox, ...), kept for callers that need them.
 var extra := PackedStringArray()
@@ -29,7 +28,7 @@ var extra := PackedStringArray()
 
 func to_dict() -> Dictionary:
 	return {"map_path": map_path, "map_name": map_name, "you": you, "ai": ai, "opponent": opponent,
-		"difficulty": difficulty, "personality": personality, "mode_id": mode_id,
+		"difficulty": difficulty, "personality": personality,
 		"options": options.duplicate(true), "extra": Array(extra)}
 
 
@@ -42,7 +41,6 @@ static func from_dict(d: Dictionary) -> RefCounted:
 	s.opponent = str(d.get("opponent", s.opponent)) if OPPONENTS.has(str(d.get("opponent", ""))) else "bot"
 	s.difficulty = str(d.get("difficulty", s.difficulty))
 	s.personality = str(d.get("personality", s.personality))
-	s.mode_id = str(d.get("mode_id", s.mode_id))
 	var o: Variant = d.get("options", {})
 	s.options = (o as Dictionary).duplicate(true) if o is Dictionary else {}
 	var e: Variant = d.get("extra", [])
@@ -50,16 +48,11 @@ static func from_dict(d: Dictionary) -> RefCounted:
 	return s
 
 
-## Launch flags for game.gd. `modes`: every loaded mode (menu_choices.gd).
-func to_args(modes: Array) -> PackedStringArray:
+## Launch flags for game.gd.
+func to_args() -> PackedStringArray:
 	var out := PackedStringArray(["--map=%s" % map_path, "--you=%s" % you, "--ai=%s" % ai,
 		"--difficulty=%s" % difficulty, "--personality=%s" % personality])
-	# The Classic ruleset (or {} if its file is gone) is the options' baseline.
-	var mode := MatchOptions.find_mode(modes, MatchOptions.PRIMARY)
-	# Only the option flags: the menu has no modes, so no --mode is sent.
-	for f in MatchOptions.flags(mode, options):
-		if not f.begins_with("--mode="):
-			out.append(f)
+	out.append_array(MatchOptions.flags(options))
 	match opponent:
 		"none":
 			out.append("--no-ai")

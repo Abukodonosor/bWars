@@ -1,15 +1,12 @@
 ## What the menus offer, read straight from the repo: maps (maps/*.json),
-## factions (data/factions/*.json) and species (data/factions/species/*.json),
-## plus the Classic ruleset the Game options start from (data/modes/
-## classic.json, if present). Static and Control-free; no mods.
+## factions (data/factions/*.json) and species (data/factions/species/*.json).
+## Static and Control-free.
 extends RefCounted
 
-const CLASSIC_MODE := "classic"
-
 ## {maps: [{id, label, path, players, info}], factions: [{id, name, description, color}],
-##  species: [{id, name, faction, description, color}], modes: [classic mode dict] or [], errors}
+##  species: [{id, name, faction, description, color}], errors}
 static func load_all() -> Dictionary:
-	var out := {"maps": [], "factions": [], "species": [], "modes": [], "errors": []}
+	var out := {"maps": [], "factions": [], "species": [], "errors": []}
 	var root := ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
 	for path in _json_files(root.path_join("maps"), out["errors"]):
 		var j: Variant = _read(path, out["errors"])
@@ -28,11 +25,6 @@ static func load_all() -> Dictionary:
 			var id := str(d.get("id", path.get_file().get_basename()))
 			out["species"].append({"id": id, "name": str(d.get("name", id)), "faction": str(d.get("faction", "")),
 				"description": str(d.get("description", "")), "color": str(d.get("color", ""))})
-	var classic := root.path_join("data/modes/%s.json" % CLASSIC_MODE)
-	if FileAccess.file_exists(classic):
-		var m: Variant = _read(classic, out["errors"])
-		if m is Dictionary:
-			out["modes"].append(m)
 	for k in ["factions", "species"]:
 		(out[k] as Array).sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["id"] < b["id"])
 	return out

@@ -142,7 +142,7 @@ func open_play() -> void:
 	_open(s)
 	s.setup(choices)
 	s.settings_ready.connect(func(ms: RefCounted) -> void:
-		Launcher.set_settings(ms, choices["modes"])
+		Launcher.set_settings(ms)
 		_go())
 
 

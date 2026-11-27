@@ -11,10 +11,9 @@
 ##         [--speed=slow|normal|fast|faster]  (default: user://settings.cfg, else faster)
 ##         [--fog=normal|explored|off] (default: user://settings.cfg [fog] mode, else normal)
 ##         [--no-reveal]  (official versus: the F7 / eye toggle may not reveal the map)
-##         [--mode=<mode id>] [--rules=<json partial rules block>] [--mods=<id,id>] [--spectate]
-## --mode picks a game mode (data/modes, docs/MODES.md); without it the
-## match plays default Rules. Mods come from user://settings.cfg unless
-## --mods is given (docs/MODDING.md); match_mode.gd resolves both.
+##         [--rules=<json match options>] [--spectate]
+## --rules overrides the classic match options (sim/rules.gd, docs/OPTIONS.md);
+## --spectate lets a second bot play your side.
 ##         [--arena]  Demo / Sandbox: maps/demo_arena.json (unless --map), a sandbox
 ##                    World (debug commands on) and the sandbox panel (Ctrl+Shift+D)
 ##         [--tour]   Watch demo: plays tools/demo_script.json, Esc skips
@@ -52,7 +51,8 @@ const AbilityInput = preload("res://scripts/ability_input.gd")
 const AbilityOrders = preload("res://scripts/ability_orders.gd")
 const MapData = preload("res://sim/map_data.gd")
 const MapSetup = preload("res://sim/map_setup.gd")
-const MatchMode = preload("res://scripts/match_mode.gd")
+const Rules = preload("res://sim/rules.gd")
+const MatchRulesView = preload("res://scripts/match_rules_view.gd")
 const Launcher = preload("res://scripts/match_launcher.gd")
 const MatchReport = preload("res://scripts/match_report.gd")
 const Settings = preload("res://scripts/settings.gd")
@@ -133,11 +133,11 @@ var selection: Selection
 var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": false,
 	"seed": MATCH_SEED, "no-ai": false, "demo": false, "smartcast": false, "speed": "",
 	"fog": "", "no-reveal": false,
-	"mode": "", "rules": "", "mods": "",
+	"rules": "",
 	"difficulty": "", "personality": "balanced", "arena": false, "tour": false, "spectate": false,
 	"bot-log": false}
-## Mods and mode of this match (match_mode.gd resolve()).
-var _match := {}
+## Watch demo and Demo / Sandbox ignore --rules: their own fixed settings.
+const SANDBOX_RULES := {"raids": "off"}
 ## Game speed (GameSpeed.Speed) and the real seconds between sim ticks. The
 ## sim steps at a fixed rate from an accumulator, independent of frame rate.
 var game_speed: int = GameSpeed.DEFAULT
@@ -304,7 +304,7 @@ func _ready() -> void:
 	_settings = Settings.load_settings()
 	camera_rig.apply_settings(_settings)
 	hud.setup(world, LOCAL_PLAYER, views, camera_rig)
-	MatchMode.decorate_hud(hud, world)
+	MatchRulesView.decorate_hud(hud, world.rules)
 	# Focus lands in the middle of the ground left visible between the HUD bars.
 	camera_rig.focus_anchor = Vector2(0.5, hud.free_view_center_y())
 	camera_rig.focus(start_focus)
@@ -340,8 +340,7 @@ func _ready() -> void:
 	if not map_error.is_empty():
 		hud.show_message("Map failed, playing the demo base: %s" % map_error, 8.0)
 	elif map != null:
-		hud.show_message("%s%s: %s vs %s%s" % [
-			(world.rules.mode_name + " on ") if not world.rules.mode_name.is_empty() else "", map.name, str(opts["you"]).capitalize(), str(opts["ai"]).capitalize(),
+		hud.show_message("%s: %s vs %s%s" % [map.name, str(opts["you"]).capitalize(), str(opts["ai"]).capitalize(),
 			"" if ai != null else " (no AI)"], 5.0)
 	else:
 		hud.show_message("Demo base (data: %s)" % _data_source, 4.0)
@@ -433,11 +432,9 @@ func _setup_map_match(data: GameData, path: String) -> String:
 			map = null
 			return "unknown faction '%s'" % factions[p]
 	world = World.new(data, int(opts["seed"]), maxi(map.players, 2), bool(opts["arena"]) or bool(opts["tour"]))
-	world.set_rules(_match["rules"])
+	world.set_rules(_match_rules())
 	# populate() also installs the terrain grid (water/cliffs, diggable).
-	# Wave modes hand the AI slot to the waves (no base, no AI).
-	var res := MapSetup.populate(world, map, factions, MatchMode.faction_starts(data),
-		{LOCAL_PLAYER: species[LOCAL_PLAYER], AI_PLAYER: species[AI_PLAYER]}, AI_PLAYER)
+	var res := MapSetup.populate(world, map, factions, MapSetup.read_faction_starts(DataLoader.default_data_dir()))
 	for e: String in res["errors"]:
 		push_warning("map: %s" % e)
 	_link_map_tunnels(res["entity_ids"])
@@ -447,7 +444,7 @@ func _setup_map_match(data: GameData, path: String) -> String:
 	for u in map.units:
 		if u.has("camp") and res["entity_ids"].has(u["id"]):
 			_creep_levels[int(res["entity_ids"][u["id"]])] = camp_level.get(u["camp"], 1)
-	if bool(opts["sandbox"]) or world.rules.sandbox:
+	if bool(opts["sandbox"]):
 		Playtest.add_sandbox_buildings(world, map, factions)
 	var size := map.world_size()
 	world.map_bounds = Rect2i(0, 0, Fixed.from_float(size.x), Fixed.from_float(size.y))
@@ -474,9 +471,9 @@ func _setup_map_match(data: GameData, path: String) -> String:
 			push_warning("sandbox snapshot: %s" % err)
 		_restore_message = "Snapshot loaded (%d:%02d)" % [world.tick / World.TICK_RATE / 60, world.tick / World.TICK_RATE % 60] \
 			if err.is_empty() else "Snapshot did not match this arena: %s" % err
-	# --difficulty overrides the mode's rules.ai_difficulty ("normal" = Medium).
-	if not bool(opts["no-ai"]) and world.rules.ai_enabled:
-		var difficulty := str(opts["difficulty"]) if not str(opts["difficulty"]).is_empty() else str(world.rules.ai_difficulty)
+	# No --difficulty: the bot's default (Medium, shown as Normal).
+	if not bool(opts["no-ai"]):
+		var difficulty := str(opts["difficulty"])
 		ai = Playtest.make_bot(world, map, AI_PLAYER, LOCAL_PLAYER, difficulty, str(opts["personality"]),
 			str(factions[AI_PLAYER]), species[AI_PLAYER], int(opts["seed"]))
 		if BotLogFile.wanted(bool(opts["bot-log"])):
@@ -515,7 +512,7 @@ func _setup_demo_world(data: GameData) -> void:
 	map = null
 	EntityViews.height_at = Callable()
 	world = World.new(data, int(opts["seed"]), 2)
-	world.set_rules(_match["rules"])
+	world.set_rules(_match_rules())
 	_setup_match()
 	camera_rig.bounds = Rect2(-MAP_HALF, -MAP_HALF, MAP_HALF * 2, MAP_HALF * 2)
 	var half := Fixed.from_float(MAP_HALF)
@@ -588,12 +585,6 @@ func set_game_speed(speed: int, persist: bool = true) -> void:
 ## Prefers the shared data/ folder; falls back to test fixtures when it is
 ## missing or invalid so the client always starts.
 func _load_data() -> GameData:
-	_match = MatchMode.resolve(opts)
-	for e: String in _match["errors"]:
-		push_warning("mods/mode: %s" % e)
-	if _match["data"] != null:
-		_data_source = "mods: " + " > ".join(_match["rules"].mods)
-		return _match["data"]
 	var dir := DataLoader.default_data_dir()
 	var data := DataLoader.load_dir(dir)
 	if data.is_valid() and not data.factions.is_empty():
@@ -603,6 +594,16 @@ func _load_data() -> GameData:
 		data.errors[0] if not data.errors.is_empty() else "no factions"])
 	_data_source = "test fixtures"
 	return DataLoader.load_dir(ProjectSettings.globalize_path(FIXTURE_DIR))
+
+
+## Match options: --rules over the classic game; Watch demo and Demo /
+## Sandbox use their own fixed settings.
+func _match_rules() -> Rules:
+	if bool(opts["tour"]):
+		return Rules.new()
+	if bool(opts["arena"]):
+		return Rules.from_dict(SANDBOX_RULES)
+	return Rules.from_flag(str(opts["rules"]))
 
 
 ## Each player gets their faction's start block, resource fields, and (until
