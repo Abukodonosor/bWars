@@ -4,7 +4,7 @@
 Usage:
     python3 tools/gen_map.py [--check]
 
-Writes maps/four_corners.json (4 starts) and maps/six_clearing.json (6 starts). Every base is
+Writes maps/four_corners.json (4 starts), maps/six_clearing.json (6) and maps/eight_ring.json (8). Every base is
 the same layout rotated about the map centre, so the maps are fair for any slot. Each base has
 two food and two mineral patches like Twin Hollows; each also owns a rich mineral patch on the contested centre ring.
 Creep camps are off (an empty list); add them later in the editor if wanted.
@@ -46,6 +46,8 @@ MAPS = [
      "description": "Four hollows around a mossy middle. Two-versus-two or a four-way brawl."},
     {"id": "six_clearing", "name": "Six Clearing", "players": 6, "cells": 112, "radius": 0.38, "angle0": 270.0,
      "description": "Six bases ringed around a rock clearing. Three-versus-three or free-for-all."},
+    {"id": "eight_ring", "name": "Eight Ring", "players": 8, "cells": 128, "radius": 0.40, "angle0": 247.5,
+     "description": "Eight bases on a ring around shared rich patches. Four-versus-four or an eight-way war."},
 ]
 
 
@@ -112,7 +114,9 @@ def build(spec: dict) -> dict:
         "height_scale": 0.1, "terrain_types": TERRAIN_TYPES,
         "terrain": ["".join(B36[v] for v in row) for row in terrain],
         "heights": heights,
-        "start_locations": [{"player": i, "x": s[0], "y": s[1]} for i, s in enumerate(starts)],
+        # Team hint: the two halves of the ring (the lobby's "Balance" default).
+        "start_locations": [{"player": i, "x": s[0], "y": s[1], "team": 1 + (2 * i) // n}
+                            for i, s in enumerate(starts)],
         "resources": resources, "buildings": [], "units": [], "creep_camps": [], "doodads": doodads,
         "regions": [{"id": oid, "name": "center", "x": c - 12, "y": c - 12, "w": 24.0, "h": 24.0}],
         "triggers": [],
