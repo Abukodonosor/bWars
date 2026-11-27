@@ -98,7 +98,8 @@ static func detail_lines(world: World, e: Entity, player: int, creep_level := 0)
 	if e.kind == Entity.Kind.RESOURCE:
 		return out
 	var is_unit := e.is_unit()
-	var name: String = world.data.units[e.type_id].name if is_unit else world.data.buildings[e.type_id].name
+	# Evolved units go by their element name ("Fire Soldier Ant"): scouting.
+	var name: String = world.evolution.display_name(e) if is_unit else world.data.buildings[e.type_id].name
 	var rec = world.heroes.record_of(e) if is_unit else null
 	var title := name
 	if rec != null:
@@ -112,10 +113,15 @@ static func detail_lines(world: World, e: Entity, player: int, creep_level := 0)
 	if max_mana > 0:
 		line += "   Mana %d / %d" % [world.abilities.mana(e), max_mana]
 	out.append(line)
+	out.append_array(preload("ui/building_notes.gd").hover_lines(world, e, kind == Kind.FRIENDLY))
 	if is_unit:
 		# Same numbers as the centre panel (stat_lines.gd).
 		var lines: PackedStringArray = preload("ui/stat_lines.gd").lines(preload("ui/stat_lines.gd").unit_stats(world, e))
 		out.append_array(lines)
+		var scout: Dictionary = preload("ui/evolution_logic.gd").scout_aspect(world, e.id)
+		if not scout.is_empty():
+			var vs := preload("ui/evolution_logic.gd").matchup_lines(world.data, world.evolution.element_of(e))
+			out.append("Element: %s%s" % [scout["name"], ("  (" + "; ".join(vs) + ")") if not vs.is_empty() else ""])
 	if kind == Kind.FRIENDLY:
 		out.append("Doing: " + order_text(world, e))
 		if e.carry_amount > 0:

@@ -30,13 +30,13 @@ const DEFAULTS := {
 	"economy": {"enabled": true, "start_resources": {}, "start_workers": -1, "gather_rate_percent": 100,
 		"income_cap": 0, "start_buildings": true},
 	"supply_cap": 100,
-	"fog": "normal",
-	"day_night": {"enabled": true, "cycle_seconds": 0},
-	"raids": {"pressure": "normal"},
+	"fog": "off",
+	"day_night": {"enabled": false, "cycle_seconds": 0},
+	"raids": {"pressure": "off"},
 	"neutrals": {"density_percent": 100},
 	"heroes": {"allowed": true, "max_level": 10, "start_level": 1, "max_heroes": 0, "start_with_hero": false},
 	"evolution": {"xp_gating": false, "super_forms": true, "elements": true},
-	"loot": true,
+	"loot": false,
 	"game_speed": "faster",
 	"win_conditions": [{"kind": "destroy_all_buildings"}],
 	"time_limit_minutes": 0,
@@ -63,11 +63,13 @@ var gather_rate_pct := 100
 var income_cap := 0
 var start_buildings := true
 var supply_cap := 100
-var fog := "normal"
-var day_night := true
+# Stage 1 (user decision): the simple classic game. Fog, day/night, raids and loot are
+# off unless a mode turns them on; docs/ROADMAP.md lists when they come back.
+var fog := "off"
+var day_night := false
 ## 0 = the data's cycle length.
 var day_night_cycle_seconds := 0.0
-var pressure := "normal"
+var pressure := "off"
 var neutral_density_pct := 100
 var heroes_allowed := true
 var hero_max_level := 10
@@ -78,7 +80,7 @@ var start_with_hero := false
 var evo_xp_gating := false
 var evo_super_forms := true
 var evo_elements := true
-var loot := true
+var loot := false
 var game_speed := "faster"
 var win_conditions: Array[Dictionary] = []
 var time_limit_minutes := 0.0
@@ -193,11 +195,11 @@ func _set_from(d: Dictionary) -> void:
 	income_cap = maxi(0, int(eco.get("income_cap", 0)))
 	start_buildings = bool(eco.get("start_buildings", true))
 	supply_cap = clampi(int(d.get("supply_cap", 100)), 1, 400)
-	fog = _pick(str(d.get("fog", "normal")), FOG_MODES, "normal")
+	fog = _pick(str(d.get("fog", "off")), FOG_MODES, "off")
 	var dn: Dictionary = _obj(d, "day_night")
-	day_night = bool(dn.get("enabled", true))
+	day_night = bool(dn.get("enabled", false))
 	day_night_cycle_seconds = maxf(0.0, float(dn.get("cycle_seconds", 0)))
-	pressure = _pick(str(_obj(d, "raids").get("pressure", "normal")), PRESSURE_LEVELS, "normal")
+	pressure = _pick(str(_obj(d, "raids").get("pressure", "off")), PRESSURE_LEVELS, "off")
 	neutral_density_pct = clampi(int(_obj(d, "neutrals").get("density_percent", 100)), 0, 200)
 	var h: Dictionary = _obj(d, "heroes")
 	heroes_allowed = bool(h.get("allowed", true))
@@ -209,7 +211,7 @@ func _set_from(d: Dictionary) -> void:
 	evo_xp_gating = bool(evo.get("xp_gating", false))
 	evo_super_forms = bool(evo.get("super_forms", true))
 	evo_elements = bool(evo.get("elements", true))
-	loot = bool(d.get("loot", true))
+	loot = bool(d.get("loot", false))
 	game_speed = _pick(str(d.get("game_speed", "faster")), SPEEDS, "faster")
 	win_conditions = []
 	var wc: Variant = d.get("win_conditions", [])

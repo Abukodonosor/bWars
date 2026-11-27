@@ -2,7 +2,8 @@
 ## the same slot with the same key (hotkeys.gd holds the table). Pages:
 ##   main      unit orders (heroes: no gather / build / mutate)
 ##   build     buildings the active builder can place
-##   mutate    mutations the selection can start
+##   mutate    Evolve: every step the selection can take (type mutations,
+##             infusions, ascension), locked ones with the reason; Tree (T)
 ##   building  trains (W E R ...) and the mutations a building offers
 ## Spells are not here: they sit in the centre panel beside the stats
 ## (ability_bar.gd), and their hotkeys work from there.
@@ -17,6 +18,9 @@ const Orders = preload("res://scripts/orders.gd")
 const CommandButton = preload("command_button.gd")
 const Hotkeys = preload("hotkeys.gd")
 const UnitInfo = preload("unit_info.gd")
+const EvolutionLogic = preload("evolution_logic.gd")
+const FusionLogic = preload("fusion_logic.gd")
+const BuildMenu = preload("build_menu.gd")
 
 ## action: move | stop | hold | attack | patrol | gather | mutate(arg=mutation id) |
 ## build(arg=building type) | train(arg=unit type) | burrow | unburrow |
@@ -37,6 +41,8 @@ var selected: Array[int] = []
 var active: Array[int] = []
 
 var _page := "main"
+## Build page role tab (build_menu.gd): 0 Basic, 1 Advanced.
+var _build_tab := 0
 ## Action of the button whose mode is armed (input_mode.gd): drawn lit.
 var active_action := ""
 var _buttons: Array[CommandButton] = []
@@ -83,20 +89,26 @@ func visible_keys() -> Array[Dictionary]:
 func refresh() -> void:
 	for b in _buttons:
 		b.clear_slot()
-	if world == null:
-		return
+	if world != null:
+		_fill_pages()
+	for b in _buttons:
+		if b.action.is_empty() and b.icon_kind == CommandButton.Icon.NONE:
+			b.disabled = true
+
+
+func _fill_pages() -> void:
 	var units := Orders.own_units(world, local_player, selected, true)
 	if units.is_empty():
 		_page = "main"
 		_fill_building_page()
-		return
-	match _page:
-		"build":
-			_fill_build_page()
-		"mutate":
-			_fill_mutate_page()
-		_:
-			_fill_unit_page(units)
+	else:
+		match _page:
+			"build":
+				_fill_build_page()
+			"mutate":
+				_fill_mutate_page()
+			_:
+				_fill_unit_page(units)
 
 
 ## Returns true when the key was a command card hotkey.
@@ -148,10 +160,12 @@ func _fill_unit_page(units: Array[int]) -> void:
 		var buildable := _buildable()
 		if not buildable.is_empty():
 			_order("build_page", CommandButton.Icon.BUILD, "Build", ["Open the build menu and place a new building."], true)
-		var options := Orders.mutation_options(world, local_player, active, species)
+		var options := EvolutionLogic.options(world, local_player, active, species)
 		if not options.is_empty():
-			_order("mutate_page", CommandButton.Icon.MUTATE, "Mutate", ["Pick a mutation, then click the building:",
-				"the worker walks in and comes out as the new unit.", "Shortcut: right-click a mutation building."], true)
+			var ready := options.any(func(o: Dictionary) -> bool: return o["ready"])
+			_order("mutate_page", CommandButton.Icon.MUTATE, "Evolve", ["Pick an evolution, then click the building:",
+				"the unit walks in and comes out evolved (workers and fighters alike).",
+				"Shortcut: right-click a mutation building.", "Ready to evolve now." if ready else ""], true)
 		elif burrowers > 0:
 			var down := burrowed < burrowers
 			_order("burrow" if down else "unburrow", CommandButton.Icon.BURROW, "Burrow" if down else "Unburrow",
@@ -162,42 +176,70 @@ func _fill_unit_page(units: Array[int]) -> void:
 
 
 func _fill_build_page() -> void:
-	var used: Array = ["Esc"]
-	var i := 0
-	for b in _buildable():
-		if i >= SLOTS - 1:
-			break
-		var key := Hotkeys.pick(Hotkeys.BUILD, b.id, b.name, used)
-		used.append(key)
-		var missing := world.missing_requirements(local_player, b.id)
-		var why := ""
-		if not missing.is_empty():
-			why = "Requires %s" % ", ".join(missing.map(func(m: String) -> String: return world.data.buildings[m].name))
-		elif not _affordable(b.cost):
-			why = shortfall_text(b.cost)
-		var lines: Array = [UnitInfo.description(b), _role_text(b)]
-		if b.workers_required > 1:
-			lines.append("Needs %d workers to build (up to %d speed it up)." % [b.workers_required, b.workers_max])
-		_slot(i, CommandButton.Icon.STRUCTURE, _short(b.name), "build", b.id, key,
-			{"title": b.name, "cost": b.cost, "time": UnitInfo.secs(b.build_ticks), "lines": lines, "why": why},
-			why.is_empty(), _initials(b.name), why, b.cost)
-		i += 1
-	_back()
+	BuildMenu.fill(self, _build_tab)
 
 
 func _fill_mutate_page() -> void:
-	var used: Array = ["Esc"]
+	# T opens the Evolution Tree from this page (T then T from the main card).
+	var used: Array = ["Esc", Hotkeys.EVOLUTION_TREE]
 	var i := 0
-	for opt in Orders.mutation_options(world, local_player, active, species):
-		if i >= SLOTS - 1:
-			break
-		var m: GameData.MutationDef = opt["mutation"]
-		var why := _mutation_why(m, opt["available"], opt["affordable"])
-		var key := Hotkeys.pick({}, "", world.data.units[m.to_unit].name, used)
-		used.append(key)
-		_mutation_slot(i, m, "mutate", key, why)
-		i += 1
+	for opt in EvolutionLogic.options(world, local_player, active, species):
+		# A fork building on a first visit: one button per element to pick.
+		var picks: Array = [""]
+		if (opt["aspects"] as Array).size() > 1 and _first_visit(opt):
+			picks = opt["aspects"]
+		for pick: String in picks:
+			if i >= SLOTS - 2:
+				break
+			var label: String = opt["short"] if pick.is_empty() else "%s %s" % [world.data.aspects[pick].name, opt["short"]]
+			var key := Hotkeys.pick({}, "", label, used)
+			used.append(key)
+			_evolve_slot(i, opt, key, pick)
+			i += 1
+	_slot(SLOTS - 2, CommandButton.Icon.MUTATE, "Tree", "evolution_tree", "", Hotkeys.EVOLUTION_TREE,
+		{"title": "Evolution Tree", "lines": ["Every evolution of your faction: paths, buildings, elements, the super form."]}, true)
 	_back()
+
+
+func _first_visit(opt: Dictionary) -> bool:
+	for id in active:
+		var e := world.get_entity(id)
+		if e != null and e.type_id == opt["from_type"]:
+			return e.evolution == null or not e.evolution.visited.has(opt["building"])
+	return true
+
+
+## One Evolve button: arg "mutation_id" or "mutation_id@aspect" (a fork pick).
+func _evolve_slot(cell: int, opt: Dictionary, key: String, aspect: String) -> void:
+	var from_def: GameData.UnitDef = world.data.units[opt["from_type"]]
+	var to_def: GameData.UnitDef = world.data.units[opt["to_type"]]
+	var lines: Array = ["%s%s in the %s" % [from_def.name, "" if opt["count"] <= 1 else " x%d" % opt["count"], opt["building_name"]]]
+	if opt["to_type"] != opt["from_type"]:
+		lines.append_array([UnitInfo.description(to_def), "Change: " + UnitInfo.diff_line(from_def, to_def)])
+	lines.insert(0, opt["needs"] if not String(opt["needs"]).is_empty() else FusionLogic.needs_label(world.data, opt["mutation"]))
+	if not String(opt["needs"]).is_empty():
+		var short := FusionLogic.missing_for(world, local_player, active, opt["mutation"])
+		if not short.is_empty():
+			lines.append(short + " (the others wait inside)")
+	var gains: Array[String] = []
+	for t: String in opt["traits"]:
+		gains.append(world.data.traits[t].name)
+	if not gains.is_empty():
+		lines.append("Gains: " + ", ".join(gains))
+	if not aspect.is_empty():
+		lines.append("Element: %s" % world.data.aspects[aspect].name)
+		lines.append_array(EvolutionLogic.matchup_lines(world.data, aspect))
+	elif (opt["aspects"] as Array).size() == 1:
+		lines.append("Element: %s" % world.data.aspects[opt["aspects"][0]].name)
+	for row: Dictionary in opt["rows"]:
+		lines.append("%s %d/%d%s" % [row["label"], row["have"], row["need"], "  ✓" if row["done"] else ""])
+	var why: String = opt["why"]
+	var title: String = opt["title"] + ("" if aspect.is_empty() else " (%s)" % world.data.aspects[aspect].name)
+	_slot(cell, CommandButton.Icon.UNIT, _short(opt["short"]) if aspect.is_empty() else _short(world.data.aspects[aspect].name),
+		"mutate", opt["id"] + ("" if aspect.is_empty() else "@" + aspect), key,
+		{"title": title, "cost": opt["cost"], "supply": to_def.supply - from_def.supply,
+		"time": UnitInfo.secs(opt["ticks"]), "lines": lines, "why": why},
+		why.is_empty(), _initials(opt["short"]), why, opt["cost"])
 
 
 ## A selected building: what it trains (W E R ...), then the mutations it
@@ -249,8 +291,11 @@ func _mutation_slot(cell: int, m: GameData.MutationDef, action: String, key: Str
 	var lines: Array = ["%s → %s in the %s" % [from_def.name, to_def.name, world.data.buildings[m.building].name],
 		UnitInfo.description(to_def), UnitInfo.tooltip_line(to_def), "Change: " + UnitInfo.diff_line(from_def, to_def),
 		UnitInfo.stats_line(to_def)]
-	if action == "building_mutate":
-		lines.append("Sends the nearest %s in." % from_def.name)
+	lines.insert(0, FusionLogic.needs_label(world.data, m))
+	if action == "building_mutate" and m.is_fusion():
+		lines.append("Select those units and right-click this building to feed them in.")
+	elif action == "building_mutate":
+		lines.append("Sends the nearest %s in (or right-click here with units selected)." % from_def.name)
 	_slot(cell, CommandButton.Icon.UNIT, _short(to_def.name), action, m.id, key,
 		{"title": "Mutate into %s" % to_def.name, "cost": m.cost, "supply": to_def.supply - from_def.supply,
 		"time": UnitInfo.secs(m.ticks), "lines": lines, "why": why},
@@ -337,6 +382,10 @@ func _on_slot_pressed(b: CommandButton) -> void:
 			refresh()
 		"build_page":
 			_page = "build"
+			_build_tab = 0
+			refresh()
+		"build_tab":
+			_build_tab = int(b.arg)
 			refresh()
 		"back":
 			show_main_page()
@@ -344,7 +393,7 @@ func _on_slot_pressed(b: CommandButton) -> void:
 			pass
 		_:
 			action_pressed.emit(b.action, b.arg)
-			if b.action == "mutate" or b.action == "build":
+			if b.action == "mutate" or b.action == "build" or b.action == "evolution_tree":
 				show_main_page()
 
 

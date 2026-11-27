@@ -29,6 +29,8 @@ func _ready() -> void:
 	theme_type_variation = &"CommandButton"
 	custom_minimum_size = Vector2(66, 66)
 	focus_mode = Control.FOCUS_NONE
+	# WC3: a slot acts on mouse-down, so a refresh can never eat the click.
+	action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	vertical_icon_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	alignment = HORIZONTAL_ALIGNMENT_CENTER
 
@@ -52,7 +54,10 @@ func clear_slot() -> void:
 	cost = {}
 	tip = {}
 	tooltip_text = ""
-	disabled = true
+	# `disabled` is NOT touched here: the card rebuilds every 0.25 s, and
+	# flipping a button to disabled mid-click cancels the press (Godot resets
+	# press state), so mouse clicks were lost and only hotkeys worked.
+	# command_card.refresh() disables slots left empty after the rebuild.
 	queue_redraw()
 
 

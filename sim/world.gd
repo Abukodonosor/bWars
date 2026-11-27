@@ -20,6 +20,7 @@ const Abilities = preload("abilities.gd")
 const Heroes = preload("heroes.gd")
 const MicroOrders = preload("micro_orders.gd")
 const Combat = preload("combat.gd")
+const Defender = preload("defender.gd")
 const Projectile = preload("projectile.gd")
 const Construction = preload("construction.gd")
 const Evolution = preload("evolution.gd")
@@ -114,6 +115,8 @@ var players: Array[Dictionary] = []
 var events: Array[Dictionary] = []
 ## Combat rules and projectiles in flight (combat.gd).
 var combat: Combat
+## Self-defence of idle workers and healers (defender.gd).
+var defense: Defender
 ## Cooperative construction rules (construction.gd).
 var construction: Construction
 ## World clock and day/night stat bias (day_night.gd).
@@ -298,6 +301,7 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2, sandbox_
 	abilities = Abilities.new(self)
 	heroes = Heroes.new(self)
 	combat = Combat.new(self)
+	defense = Defender.new(self)
 	construction = Construction.new(self)
 	evolution = Evolution.new(self)
 	mutation_rules = MutationRules.new(self)
@@ -381,14 +385,15 @@ func spawn_resource(resource_kind: String, amount: int, pos: Vector2i, radius: i
 
 ## Puts one pickup (data/loot id) on the ground at `pos` (map items,
 ## triggers). Returns its id in loot.pickups(), or -1 for an unknown id.
+## Nothing spawns when the match rules turn loot off (Classic, docs/MODES.md).
 func spawn_pickup(pickup_id: String, pos: Vector2i, source: String = "map") -> int:
-	return loot.spawn(pickup_id, pos, source)
+	return loot.spawn(pickup_id, pos, source) if rules.loot else -1
 
 
 ## Rolls a loot table at `pos`: a table id or a matcher such as "camp:hard"
 ## (cleared creep camps) or "cache:small" (map caches). Returns pickup ids.
 func drop_loot(table_or_matcher: String, pos: Vector2i, source: String = "") -> Array[int]:
-	return loot.drop(table_or_matcher, pos, source)
+	return loot.drop(table_or_matcher, pos, source) if rules.loot else ([] as Array[int])
 
 
 func add_resources(player: int, amounts: Dictionary) -> void:
@@ -525,7 +530,7 @@ func supply_used(player: int) -> int:
 			continue
 		if e.kind == Entity.Kind.UNIT:
 			if e.mutating:
-				total += data.units[e.mutation_to].supply
+				total += mutation_rules.supply_of(e)
 			else:
 				total += data.units[e.type_id].supply
 		elif e.kind == Entity.Kind.BUILDING:
@@ -708,7 +713,8 @@ func step() -> void:
 		elif e.kind == Entity.Kind.BUILDING:
 			construction.update_site(e)
 	abilities.tick()
-	loot.tick()
+	if rules.loot:
+		loot.tick()
 	evolution.count(events)
 	_resolve_collisions()
 	_update_unit_nav_blocks()
@@ -811,6 +817,7 @@ func state_hash() -> int:
 	abilities.hash_into(h)
 	heroes.hash_into(h)
 	combat.hash_into(h)
+	defense.hash_into(h)
 	day_night.hash_into(h)
 	loot.hash_into(h)
 	vision.hash_into(h)
@@ -938,6 +945,7 @@ func _remove_dead() -> void:
 			kept.append(e)
 		else:
 			_by_id.erase(e.id)
+			defense.forget(e.id)
 			if e.kind == Entity.Kind.BUILDING:
 				_building_count[e.owner] = _building_count.get(e.owner, 0) - 1
 			if e.kind != Entity.Kind.UNIT:
@@ -1161,7 +1169,14 @@ func _apply_rally(cmd: Command) -> void:
 				continue
 			var q := Entity.QueuedOrder.new()
 			q.order = RALLY_KINDS[kind]
-			q.target_pos = p.get("pos", b.position)
+			# Rally points arrive in an untyped Dictionary from the client or
+			# the network: a non-Vector2i would raise mid-tick, and an
+			# off-map point would send every new unit off the map.
+			var pos: Variant = p.get("pos", b.position)
+			if typeof(pos) != TYPE_VECTOR2I:
+				_reject(cmd, "bad rally point")
+				continue
+			q.target_pos = clamp_to_map(pos)
 			q.target_id = int(p.get("target_id", -1)) if kind == "gather" or kind == "follow" else -1
 			b.rally_queue.append(q)
 
@@ -1307,12 +1322,14 @@ func _apply_train(cmd: Command) -> void:
 		_reject(cmd, "%s cannot train %s" % [bd.name, cmd.type_id])
 	elif b.production.size() >= MAX_PRODUCTION:
 		_reject(cmd, "production queue is full")
+	# Hero rules first: "requires a tier 3 building" is the real blocker, not
+	# the supply or the bank that may also be short.
+	elif not heroes.train_error(cmd.player, ud.id).is_empty():
+		_reject(cmd, heroes.train_error(cmd.player, ud.id))
 	elif not _can_afford(cmd.player, ud.cost):
 		_reject(cmd, "not enough resources")
 	elif not has_supply_for(cmd.player, ud.supply):
 		_reject(cmd, "not enough supply")
-	elif not heroes.train_error(cmd.player, ud.id).is_empty():
-		_reject(cmd, heroes.train_error(cmd.player, ud.id))
 	else:
 		_pay(cmd.player, ud.cost)
 		b.production.append(ud.id)

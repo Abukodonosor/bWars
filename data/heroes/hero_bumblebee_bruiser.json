@@ -28,7 +28,7 @@
       "cooldown": 1.4,
       "windup": 0.4,
       "can_target_ground": true,
-      "can_target_air": true,
+      "can_target_air": false,
       "damage_type": "bite"
     },
     "mana_regen": 0,

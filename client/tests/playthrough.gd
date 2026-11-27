@@ -43,8 +43,11 @@ func _run() -> void:
 	d = RealInput.new(self)
 	change_scene_to_file("res://scenes/start_menu.tscn")
 	# Scene changes are deferred and a cold load can take a while.
-	await d.wait_until(func() -> bool: return current_scene != null and current_scene.has_method("start_match"), 10.0)
-	await d.click(current_scene.start_button.get_global_rect().get_center())
+	await d.wait_until(func() -> bool: return current_scene != null and current_scene.has_method("open_play"), 10.0)
+	# Main menu PLAY, then START in match setup (ui/main_menu.gd, ui/match_setup.gd).
+	await d.click(current_scene.play_button.get_global_rect().get_center())
+	await d.wait_until(func() -> bool: return current_scene.current != null, 5.0)
+	await d.click(current_scene.current.start_button.get_global_rect().get_center())
 	await d.wait_until(func() -> bool: return current_scene != null and current_scene.get("world") != null, 10.0)
 	await d.frames(5)
 	g = current_scene

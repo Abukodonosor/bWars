@@ -217,6 +217,13 @@ var evolution: EvoRecord = null
 var evo_xp: EvoExperience = null
 ## What the mutation in progress cost (refunded exactly on cancel).
 var mutation_paid: Dictionary = {}
+## Fusion (sim/mutation_fusion.gd): held inside the building waiting for the
+## other inputs (since tick), and the carrier id of a running fusion (-1 = none).
+var fusion_held := false
+var fusion_since: int = 0
+var fusion_group: int = -1
+## On fusion buildings: unit ids held for their partners, in arrival order.
+var fusion_buffer: Array[int] = []
 ## On mutation buildings: unit ids waiting for a free slot, first come first served.
 var mutation_waiting: Array[int] = []
 
@@ -267,6 +274,12 @@ func hash_into(h: StateHash) -> void:
 		evolution.hash_into(h)
 	if evo_xp != null:
 		evo_xp.hash_into(h)
+	h.add_int(1 if fusion_held else 0)
+	h.add_int(fusion_since)
+	h.add_int(fusion_group)
+	h.add_int(fusion_buffer.size())
+	for f in fusion_buffer:
+		h.add_int(f)
 	var paid := mutation_paid.keys()
 	paid.sort()
 	for k: String in paid:

@@ -1,10 +1,10 @@
 {
   "id": "combat_sim",
   "name": "Combat Sim",
-  "order": 0,
+  "order": 10,
   "icon": "crossed_mandibles",
   "description": "The Bug Wars vision: a small economy that only feeds the fight, an army from the first second, and raids that never let up. Fog and the day/night clock shape every engagement; units evolve through combat experience and heroes climb to level 10.",
-  "tooltip": "Fight from minute one under constant raid pressure. Recommended.",
+  "tooltip": "Opt-in combat focus: fight from minute one under constant raids.",
   "rules": {
     "economy": {
       "enabled": true,
@@ -55,5 +55,6 @@
       "enabled": true,
       "difficulty": "hard"
     }
-  }
+  },
+  "preset": true
 }

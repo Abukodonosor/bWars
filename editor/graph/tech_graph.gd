@@ -18,6 +18,9 @@ const W = preload("res://editor/ui/widgets.gd")
 const Balance = preload("res://editor/core/balance.gd")
 const JsonIO = preload("res://editor/core/json_io.gd")
 const Paths = preload("res://editor/core/paths.gd")
+## The game's tree layout (rows = mutation depth, columns by parents), so the
+## editor and the in-game Evolution Tree arrange a faction the same way.
+const EvolutionTree = preload("res://sim/evolution_tree.gd")
 
 const COL_W := 300.0
 const ROW_H := 150.0
@@ -165,34 +168,30 @@ func _faction_mutations(units: Array[String]) -> Array[String]:
 	return out
 
 
-## Saved positions where known; otherwise columns by mutation depth.
+## Saved positions where known; otherwise EvolutionTree.rows_for, the
+## layout the in-game tree uses, turned sideways: depth runs left to right
+## (a unit column, then its mutations' column), siblings top to bottom.
+## Any unit may be a source, so units nothing mutates into are roots.
 func _positions(units: Array[String], muts: Array[String]) -> Dictionary:
 	var saved: Dictionary = _layout.get(faction, {})
-	var depth := {}
+	var edges: Array = []
+	var has_parent := {}
+	for mid in muts:
+		var m: Dictionary = repo.get_data("mutation", mid)
+		if units.has(m.get("from_unit")) and units.has(m.get("to_unit")):
+			edges.append({"from": str(m["from_unit"]), "to": str(m["to_unit"])})
+			has_parent[str(m["to_unit"])] = true
+	var roots: Array = []
 	for uid in units:
-		depth[uid] = 0
-	# Longest-path depth, bounded so a cycle cannot loop forever.
-	for i in 8:
-		for mid in muts:
-			var m: Dictionary = repo.get_data("mutation", mid)
-			var a: Variant = m.get("from_unit")
-			var b: Variant = m.get("to_unit")
-			if depth.has(a) and depth.has(b) and depth[b] < depth[a] + 1:
-				depth[b] = depth[a] + 1
-	var columns := {}
+		if not has_parent.has(uid):
+			roots.append(uid)
+	var lay := EvolutionTree.rows_for(roots, edges)
+	var depth := {}
 	var out := {}
-	var order := units.duplicate()
-	order.sort_custom(func(a: String, b: String) -> bool:
-		if depth[a] != depth[b]:
-			return depth[a] < depth[b]
-		var ta := int(repo.get_data("unit", a).get("tier", 1))
-		var tb := int(repo.get_data("unit", b).get("tier", 1))
-		return ta < tb if ta != tb else a < b)
-	for uid in order:
-		var col: int = depth[uid] * 2
-		var row: int = columns.get(col, 0)
-		columns[col] = row + 1
-		out["u:" + uid] = Vector2(col * COL_W, row * ROW_H)
+	for uid in units:
+		var n: Dictionary = lay["nodes"].get(uid, {"row": 0, "col": 0})
+		depth[uid] = n["row"]
+		out["u:" + uid] = Vector2(int(n["row"]) * 2 * COL_W, int(n["col"]) * ROW_H)
 	var mut_rows := {}
 	for mid in muts:
 		var m: Dictionary = repo.get_data("mutation", mid)
@@ -287,7 +286,7 @@ func _mutation_node(mid: String, at: Vector2) -> GraphNode:
 	for bid in bids:
 		bopt.add_item(str(repo.get_data("building", bid).get("name", bid)))
 	bopt.select(maxi(bids.find(str(m.get("building", ""))), 0))
-	bopt.tooltip_text = "Building the worker enters"
+	bopt.tooltip_text = "Building the unit enters (a worker, or any fighter for chains)"
 	bopt.item_selected.connect(func(i: int) -> void: _set_building(mid, bids[i]))
 	bopt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var brow := HBoxContainer.new()

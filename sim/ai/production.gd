@@ -74,8 +74,11 @@ func role_supply() -> Dictionary:
 		out[r] = int(out.get(r, 0)) + ud.supply * int(bot.snap.unit_count[t])
 	for j: Dictionary in bot.jobs_of_kind("mutate"):
 		var u: Entity = w.get_entity(j["units"][0])
-		if u != null and not u.mutation_id.is_empty() and w.data.mutations.has(u.mutation_id):
-			var to: GameData.UnitDef = w.data.units[(w.data.mutations[u.mutation_id] as GameData.MutationDef).to_unit]
+		var to_id: String = str(u.get("mutation_to")) if u != null and u.get("mutation_to") != null else ""
+		if to_id.is_empty() and u != null and w.data.mutations.has(u.mutation_id):
+			to_id = (w.data.mutations[u.mutation_id] as GameData.MutationDef).to_unit
+		if u != null and w.data.units.has(to_id):
+			var to: GameData.UnitDef = w.data.units[to_id]
 			var r := AiData.role_of(to)
 			out[r] = int(out.get(r, 0)) + to.supply
 	return out
@@ -134,6 +137,10 @@ func _free_building(type_id: String) -> Entity:
 			var u: Entity = w.get_entity(j["units"][0])
 			if u != null and u.target_id == b.id:
 				n += 1
+		var slots: int = int((w.data.buildings[b.type_id] as GameData.BuildingDef).get("mutation_slots")) \
+			if (w.data.buildings[b.type_id] as GameData.BuildingDef).get("mutation_slots") != null else 0
+		if slots > 0 and n >= slots:
+			continue
 		if n < best_n:
 			best_n = n
 			best = b
@@ -163,11 +170,21 @@ func _mutate_workers() -> void:
 				var b := _free_building(m.building)
 				if b == null:
 					continue
-				picked = true
-				if not bot.can_afford(m.cost):
-					return  # save up for the unit the army needs most
+				var gates: Array[String] = bot.mutation_missing(m)
+				if not gates.is_empty():
+					# Tier gate (roster requires): build it, try another unit now.
+					for g: String in gates:
+						bot.economy.request_tech(g)
+					continue
 				var workers: Array[Entity] = bot.economy.pick_workers(1, b.position)
-				if workers.is_empty() or not bot.mutate(workers[0], b, m):
+				if workers.is_empty():
+					return
+				if not bot.mutation_error(workers[0], b, m).is_empty():
+					continue
+				picked = true
+				if not bot.can_afford(bot.mutation_cost(workers[0], m)):
+					return  # save up for the unit the army needs most
+				if not bot.mutate(workers[0], b, m):
 					return
 				bot.snap.workers.erase(workers[0])
 				done = true
@@ -222,11 +239,11 @@ func _evolve_fighters() -> void:
 		if b == null:
 			bot.economy.request_tech(m.building)
 			continue
-		if not bot.can_afford(m.cost):
-			continue
 		for u: Entity in bot.snap.fighters:
 			if u.type_id == m.from_unit and not bot.army.is_reserved(u) and Fixed.dist(u.position, home) <= EVOLVE_RANGE \
-					and u.hp * 100 >= bot.world.max_hp(u) * 60:
+					and u.hp * 100 >= bot.world.max_hp(u) * 60 and bot.mutation_error(u, b, m).is_empty():
+				if not bot.can_afford(bot.mutation_cost(u, m)):
+					break
 				if bot.mutate(u, b, m):
 					bot.army.release(u)
 					return
@@ -267,3 +284,33 @@ func _revive_hero() -> void:
 				# Revive comes before new units: hold the money for it.
 				bot.soft_reserve = cost.duplicate()
 			return
+
+
+## Watchdog: spend floating money on anything useful right now (a worker,
+## else any fighter a finished building can make). True if it spent.
+func spend_any() -> bool:
+	for hall: Entity in bot.economy._finished_halls():
+		if hall.production.is_empty() and bot.train(hall, bot.economy.worker_type, true):
+			return true
+	if bot.snap.workers.size() <= 3:
+		return false
+	for role: String in _by_role:
+		for m: GameData.MutationDef in options_for(role):
+			var b := _free_building(m.building)
+			if b == null or not bot.mutation_missing(m).is_empty():
+				continue
+			for u: Entity in bot.economy.pick_workers(1, b.position):
+				if bot.mutate(u, b, m):
+					return true
+	return false
+
+
+## Every building that makes a unit for the plan's roles, sorted.
+func all_buildings() -> Array[String]:
+	var out: Array[String] = []
+	for role: String in _by_role:
+		for m: GameData.MutationDef in _by_role[role]:
+			if not out.has(m.building):
+				out.append(m.building)
+	out.sort()
+	return out

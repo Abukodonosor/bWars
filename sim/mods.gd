@@ -20,6 +20,8 @@ extends RefCounted
 const DataLoader = preload("data_loader.gd")
 const GameData = preload("game_data.gd")
 const Rules = preload("rules.gd")
+const BaseData = preload("base_data.gd")
+const ModHash = preload("mod_hash.gd")
 
 const BASE_MOD := "base"
 const MANIFEST := "mod.json"
@@ -277,7 +279,11 @@ static func modes(merged: Dictionary) -> Array[Dictionary]:
 
 ## Everything a match needs from the active mods in one call:
 ## {order, merged, data (GameData), modes, maps, hash, errors, notes}.
+## With no mod enabled this is a no-op over the base game (base_data.gd):
+## no discovery, no merge, data straight from data/.
 static func load_active(enabled: Array, mods_dir: String = "") -> Dictionary:
+	if enabled.all(func(id: Variant) -> bool: return str(id) == BASE_MOD):
+		return BaseData.load_base()
 	var dir := mods_dir if not mods_dir.is_empty() else default_mods_dir()
 	var errors: Array = []
 	var mods := discover(dir, errors)
@@ -288,29 +294,8 @@ static func load_active(enabled: Array, mods_dir: String = "") -> Dictionary:
 		"maps": merged["maps"], "hash": set_hash(order, mods), "errors": errors, "notes": merged["notes"]}
 
 
-# --- Hash ---
-
-static func content_hash(mod: Dictionary) -> String:
-	var files := {}
-	for pair in [["data", mod["data_dir"]], ["maps", mod["maps_dir"]]]:
-		var listed: Array[String] = []
-		_collect_json(pair[1], listed)
-		for f in listed:
-			if pair[0] == "maps" and _inside(f, mod["data_dir"]):
-				continue
-			var rel := f.trim_prefix(str(pair[1]) + "/")
-			files["%s/%s" % [pair[0], rel]] = f
-	var lines := "%s\t%s\n" % [MANIFEST, FileAccess.get_sha256(str(mod["root"]).path_join(MANIFEST))]
-	var keys := files.keys()
-	keys.sort()
-	for k: String in keys:
-		lines += "%s\t%s\n" % [k, FileAccess.get_sha256(files[k])]
-	return lines.sha256_text()
-
+# --- Hash (mod_hash.gd) ---
 
 ## The mod set hash a match stores (16 hex digits); same as tools/modkit.py.
 static func set_hash(order: Array[String], mods: Dictionary) -> String:
-	var lines := ""
-	for mid in order:
-		lines += "%s\t%s\t%s\n" % [mid, mods[mid]["version"], content_hash(mods[mid])]
-	return lines.sha256_text().substr(0, 16)
+	return ModHash.set_hash(order, mods)

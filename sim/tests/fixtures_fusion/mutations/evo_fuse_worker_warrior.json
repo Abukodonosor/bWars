@@ -1,0 +1,27 @@
+{
+  "id": "evo_fuse_worker_warrior",
+  "building": "evo_fusion_pit",
+  "inputs": [
+    {
+      "match": "worker",
+      "count": 1
+    },
+    {
+      "match": "fighter",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "unit": "evo_titan",
+      "count": 1
+    }
+  ],
+  "cost": {
+    "food": 40,
+    "minerals": 40
+  },
+  "time": 3,
+  "combine": "warrior",
+  "input_timeout": 10
+}

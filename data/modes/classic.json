@@ -1,46 +1,32 @@
 {
   "id": "classic",
-  "name": "Classic",
-  "order": 10,
+  "name": "Classic Strategy",
+  "order": 0,
   "icon": "hive",
-  "description": "Economy first, as in WC3 and SC2: a bigger start, quiet early minutes, raids only now and then. Build up, tech, then take the fight to the enemy base.",
-  "tooltip": "Macro-first melee with a big starting economy and light raids.",
+  "description": "The game as it was: the normal start (faction resources and workers), the original pace, and a match against the bot. Nothing is forced: no raids, no clock, no fog, no loot, no evolution gating. Turn any of them on in Options, or try the Custom Games.",
+  "tooltip": "The normal game against the bot.",
   "rules": {
     "economy": {
-      "enabled": true,
-      "start_resources": {
-        "food": 500,
-        "minerals": 300
-      },
-      "start_workers": 8,
-      "gather_rate_percent": 100,
-      "income_cap": 0
-    },
-    "supply_cap": 100,
-    "fog": "normal",
-    "day_night": {
       "enabled": true
     },
+    "fog": "off",
+    "day_night": {
+      "enabled": false
+    },
     "raids": {
-      "pressure": "low"
+      "pressure": "off"
     },
     "neutrals": {
       "density_percent": 100
     },
     "heroes": {
       "allowed": true,
-      "max_level": 10,
-      "start_level": 1,
-      "max_heroes": 1,
       "start_with_hero": false
     },
     "evolution": {
-      "xp_gating": false,
-      "super_forms": true,
-      "elements": true
+      "xp_gating": false
     },
-    "loot": true,
-    "game_speed": "fast",
+    "loot": false,
     "win_conditions": [
       {
         "kind": "destroy_all_buildings"
@@ -50,5 +36,6 @@
       "enabled": true,
       "difficulty": "normal"
     }
-  }
+  },
+  "preset": true
 }

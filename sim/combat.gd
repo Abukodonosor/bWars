@@ -159,6 +159,14 @@ func engage(u: Entity) -> bool:
 	var ud: GameData.UnitDef = w.data.attack_def(u.type_id)
 	if ud == null or ud.attack_damage <= 0:
 		return false
+	# Idle workers and healers only answer whoever hit them.
+	if u.order == Entity.Order.IDLE and u.is_unit() and w.defense.is_passive(w.data.units[u.type_id]):
+		u.attack_target = w.defense.idle_target(u, ud)
+		var foe: Entity = w.get_entity(u.attack_target)
+		if foe == null:
+			return false
+		fight(u, foe)
+		return true
 	var t: Entity = w.get_entity(u.attack_target)
 	if t != null and not _acquirable(u, ud, t):
 		t = null
@@ -503,6 +511,7 @@ func _damage(attacker_id: int, ad: GameData.UnitDef, t: Entity, splash: bool, ba
 	if pct < 100:
 		dmg = maxi(1, dmg * pct / 100)
 	world._wake_on_hit(t)
+	world.defense.on_hit(t, attacker_id)
 	t.hp -= dmg
 	world._event("damaged", {"id": t.id, "attacker": attacker_id, "amount": dmg,
 		"damage_type": ad.damage_type, "splash": splash, "hp": maxi(t.hp, 0)})

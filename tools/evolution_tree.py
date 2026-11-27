@@ -72,11 +72,17 @@ class Tree:
     # --- nodes and edges --------------------------------------------------------------
 
     def mutations(self) -> list[dict]:
+        import mutation_inputs
+
         d, sp = self.data, self.species
+        worker = d.factions.get(self.faction, {}).get("worker", "")
         out = []
         for mid in sorted(d.mutations):
-            m = d.mutations[mid]
-            if d.units.get(m["from_unit"], {}).get("faction") != self.faction:
+            if d.buildings.get(d.mutations[mid].get("building"), {}).get("faction") != self.faction:
+                continue
+            # Fusions and tag inputs become one edge from their primary source.
+            m = mutation_inputs.normalized(d.units, worker, self.faction, d.mutations[mid])
+            if not m["from_unit"] or not m["to_unit"]:
                 continue
             if all(d.available(x, sp) for x in (mid, m["from_unit"], m["to_unit"], m["building"])):
                 out.append(m)

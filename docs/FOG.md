@@ -4,7 +4,7 @@ What each player can see, and what that changes. Sim: `sim/vision.gd` (rules and
 hooks in `sim/world.gd` (API, step, `SET_FOG`), `sim/combat.gd` (acquisition),
 `sim/abilities.gd` (unit targets) and `sim/terrain_grid.gd` (heights). Client:
 `client/scripts/fog/` (mask, toggle, ghosts, vision ring), with small hooks in `game.gd`,
-`entity_views.gd`, `selection.gd`, `ui/minimap.gd` and `ui/start_menu.gd`.
+`entity_views.gd`, `selection.gd`, `ui/minimap.gd` and `ui/match_setup.gd`.
 
 ## Rules
 
