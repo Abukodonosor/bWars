@@ -18,6 +18,9 @@ const OptionsPanel = preload("res://scripts/ui/options_panel.gd")
 const DisplaySettings = preload("res://scripts/ui/display_settings.gd")
 
 const MIN_WINDOW := Vector2i(1280, 720)
+## The lobby screen PLAY prefers (feat/lobby); loaded by path so this file
+## parses before it merges.
+const LOBBY_SCREEN := "res://scripts/ui/lobby/lobby_screen.gd"
 
 ## What the menus offer (menu_choices.gd): maps, factions, species.
 var choices: Dictionary = {}
@@ -137,8 +140,11 @@ func close_screen() -> void:
 		play_button.grab_focus.call_deferred()
 
 
+## PLAY: Agent AJ's Warcraft-style lobby (feat/lobby) once it exists, else
+## the built-in match setup. Both follow one contract: a Control with
+## setup(choices), signal settings_ready(MatchSettings) and back_requested.
 func open_play() -> void:
-	var s := MatchSetup.new()
+	var s: Control = load(LOBBY_SCREEN).new() if ResourceLoader.exists(LOBBY_SCREEN) else MatchSetup.new()
 	_open(s)
 	s.setup(choices)
 	s.settings_ready.connect(func(ms: RefCounted) -> void:
