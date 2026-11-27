@@ -1,0 +1,32 @@
+{
+  "id": "spider_mutation_tower_tiers",
+  "faction": "spiders",
+  "name": "Mutation Tower Tiers",
+  "researched_at": "spider_mutation_tower",
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 150
+      },
+      "time": 40,
+      "requires": [
+        "spider_upgrade_spire"
+      ],
+      "unlocks": "spider_mutation_tower_tier_2"
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 250
+      },
+      "time": 60,
+      "requires": [
+        "spider_brood_throne"
+      ],
+      "unlocks": "spider_mutation_tower_tier_3"
+    }
+  ],
+  "description": "Mutation Tower Tiers: more cocoons, older silk.",
+  "tooltip": "Raises the Mutation Tower to tier 2 (needs the Evolution Spire), then tier 3 (needs the Brood Throne). Each tier unlocks its mutations."
+}

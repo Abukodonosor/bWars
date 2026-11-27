@@ -23,7 +23,7 @@
   ],
   "produces": [],
   "requires": [
-    "ant_chitin_lab"
+    "ant_upgrade_spire"
   ],
   "tags": [],
   "collision": {

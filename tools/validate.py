@@ -896,6 +896,8 @@ class CrossRefChecker:
         for i, level in enumerate(ent.obj["levels"]):
             for bid in level.get("requires", []):
                 self.ref(ent, f"levels[{i}].requires", "building", bid)
+            if not level.get("effects") and "unlocks" not in level:
+                self.error(ent, f"levels[{i}]: needs effects, unlocks, or both")
 
     def check_damage_table(self, ent: Entity) -> None:
         pass  # Completeness (every damage type x armor type) is enforced by the schema.

@@ -23,12 +23,16 @@
       "maxItems": 5,
       "items": {
         "type": "object",
-        "required": ["cost", "time", "effects"],
+        "required": ["cost", "time"],
         "additionalProperties": false,
         "properties": {
           "cost": { "$ref": "common.schema.json#/$defs/cost" },
           "time": { "description": "Seconds.", "$ref": "common.schema.json#/$defs/positive_number" },
           "requires": { "description": "Building ids needed for this level.", "$ref": "common.schema.json#/$defs/id_list" },
+          "unlocks": {
+            "description": "Research id completed by this level (mutation.requires_research names it), e.g. a mutation tower tier. A level needs effects, unlocks, or both.",
+            "$ref": "common.schema.json#/$defs/id"
+          },
           "effects": {
             "type": "array",
             "minItems": 1,
@@ -38,7 +42,7 @@
               "additionalProperties": false,
               "properties": {
                 "type": { "const": "stat_mod" },
-                "stat": { "enum": ["damage", "armor", "attack_speed", "speed", "hp_regen", "max_hp"] },
+                "stat": { "enum": ["damage", "armor", "attack_speed", "speed", "hp_regen", "max_hp", "mana_regen"] },
                 "mul": { "description": "Multiplier, e.g. 1.1 = +10%.", "$ref": "common.schema.json#/$defs/positive_number" },
                 "add": { "description": "Flat amount added.", "type": "number" }
               }

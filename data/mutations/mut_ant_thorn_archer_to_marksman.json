@@ -1,7 +1,7 @@
 {
   "id": "mut_ant_thorn_archer_to_marksman",
   "from_unit": "ant_thorn_archer",
-  "building": "ant_upgrade_spire",
+  "building": "ant_mutation_tower",
   "to_unit": "ant_thorn_marksman",
   "tier": 3,
   "cost": {
@@ -12,6 +12,9 @@
   "requires": [
     "ant_beetle_pen"
   ],
-  "description": "Thorn Archer to Thorn Marksman: the Thorn Archer is reshaped inside the Evolution Spire.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Evolution Spire. The Thorn Archer is gone for good. Requires the Beetle Pen. Select it and right-click the building, or press T and pick it."
+  "description": "Thorn Archer to Thorn Marksman: the Thorn Archer is reshaped inside the Mutation Tower.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Mutation Tower. The Thorn Archer is gone for good. Requires the Beetle Pen. Select it and right-click the building, or press T and pick it.",
+  "requires_research": [
+    "ant_mutation_tower_tier_2"
+  ]
 }

@@ -1,0 +1,32 @@
+{
+  "id": "ant_mutation_tower_tiers",
+  "faction": "ants",
+  "name": "Mutation Tower Tiers",
+  "researched_at": "ant_mutation_tower",
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 150
+      },
+      "time": 40,
+      "requires": [
+        "ant_upgrade_spire"
+      ],
+      "unlocks": "ant_mutation_tower_tier_2"
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 250
+      },
+      "time": 60,
+      "requires": [
+        "ant_beetle_pen"
+      ],
+      "unlocks": "ant_mutation_tower_tier_3"
+    }
+  ],
+  "description": "Mutation Tower Tiers: deeper brood chambers for stranger castes.",
+  "tooltip": "Raises the Mutation Tower to tier 2 (needs the Evolution Spire), then tier 3 (needs the Beetle Pen). Each tier unlocks its mutations."
+}

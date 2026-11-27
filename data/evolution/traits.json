@@ -329,5 +329,43 @@
     "experience": {
       "hits": 5
     }
+  },
+  {
+    "id": "trait_brood_tempering",
+    "name": "Brood Tempering",
+    "building": "ant_mutation_tower",
+    "description": "Tempered in the Mutation Tower's brood chambers: a little tougher per rank.",
+    "icon": "trait_brood_tempering",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "hp": 30
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_cocoon_hardening",
+    "name": "Cocoon Hardening",
+    "building": "spider_mutation_tower",
+    "description": "A second cocoon in the Mutation Tower hardens the shell: more armor per rank.",
+    "icon": "trait_cocoon_hardening",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "armor": 1
+    },
+    "experience": {
+      "hits": 5
+    }
   }
 ]
