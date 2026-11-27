@@ -18,14 +18,14 @@ classic** restores them. The last values are saved in `user://settings.cfg` `[ma
 | Win condition | Destroy all buildings, Destroy the main base, Survive N minutes | `win`, `survive_minutes` |
 
 ## How it flows
-- `client/scripts/ui/match_options.gd` turns the values into launch flags: `--fog`, `--speed`
+- `client/scripts/ui/match_options.gd` turns the values (`MatchSettings.options`) into launch flags: `--fog`, `--speed`
   when picked, and `--rules=<json>` with only the fields that differ from Classic.
-- `game.gd` builds `Rules.from_flag(--rules)` (Classic plus the overrides) and calls
-  `World.set_rules` right after creating the World. The rules are part of the state hash.
-- Watch demo uses the engine defaults (like its headless test) and Demo / Sandbox uses its own
-  fixed settings (raids off); both ignore `--rules`.
-- `Rules.new()` (a bare World, tests) is the engine default with every system on; only
-  `Rules.classic()` is the menu's game.
+- `game.gd` builds `Rules.from_flag(--rules)` (the classic defaults plus the overrides) and
+  calls `World.set_rules` right after creating the World. The rules are part of the state hash.
+- `Rules.DEFAULTS` in `sim/rules.gd` is the classic game, the only built-in ruleset; a bare
+  World (tests) uses it too.
+- Watch demo plays `Rules.new()` and Demo / Sandbox its own fixed settings (raids off); both
+  ignore `--rules`.
 
 ## Who reads what
 - `sim/map_setup.gd`: start resources; the per-map clock only when day/night is on.
