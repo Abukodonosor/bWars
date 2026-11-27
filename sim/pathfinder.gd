@@ -62,7 +62,8 @@ var _terrain := PackedByteArray()  # bounded: 1 = terrain lets ground units in
 var _block := PackedInt32Array()   # bounded: footprints covering each cell
 var _walk := PackedByteArray()     # bounded: terrain and no footprint
 var _block_open := {}              # open: cell key -> footprint count
-## [[version, Rect2i in fixed-point]] of cells that became blocked.
+## [[version, Rect2i in fixed-point, opened]] of cells that became blocked
+## (opened false) or that a removed building freed (opened true).
 var _changes: Array = []
 var _cache := {}
 var _shared := {}
@@ -134,6 +135,15 @@ func walkable_at(p: Vector2i) -> bool:
 	return walkable(c.x, c.y)
 
 
+## A removed building or resource freed its cells: paths planned before it
+## may now have a much shorter way (a log across a ford), so they replan.
+## Not used for unit footprints, which come and go every tick.
+func opened(pos: Vector2i, radius: int, half: Vector2i) -> void:
+	var ext := Vector2i(radius, radius) if half == Vector2i.ZERO else half
+	var r := ext + Vector2i(CLEARANCE, CLEARANCE)
+	_changed(Rect2i(pos - r, r * 2), true)
+
+
 ## Adds (delta 1) or removes (delta -1) a circular footprint.
 func block_circle(pos: Vector2i, radius: int, delta: int) -> void:
 	block_shape(pos, radius, Vector2i.ZERO, delta)
@@ -182,9 +192,9 @@ func block_shape(pos: Vector2i, radius: int, half: Vector2i, delta: int) -> void
 		_changed(Rect2i(pos - r, r * 2))
 
 
-func _changed(r: Rect2i) -> void:
+func _changed(r: Rect2i, opened := false) -> void:
 	version += 1
-	_changes.append([version, r])
+	_changes.append([version, r, opened])
 	if _changes.size() > _CHANGE_LOG:
 		_changes.pop_front()
 	_cache.clear()
@@ -247,6 +257,8 @@ func path_still_clear(since: int, pos: Vector2i, pts: Array[Vector2i], from_inde
 		var b := pts[i]
 		var seg := Rect2i(mini(a.x, b.x), mini(a.y, b.y), absi(a.x - b.x) + 1, absi(a.y - b.y) + 1)
 		for ch: Array in _changes:
+			if ch[0] > since and ch[2]:
+				return false
 			if ch[0] > since and seg.intersects(ch[1]):
 				if not los(a, b):
 					return false

@@ -963,6 +963,7 @@ func _remove_dead() -> void:
 			if e.kind != Entity.Kind.UNIT:
 				if e.blocks_pathing:
 					nav.block_shape(e.position, e.radius, e.half_extents, -1)
+					nav.opened(e.position, e.radius, e.half_extents)
 				_static_dirty = true
 				_wake_all = true
 			elif e.nav_blocked:
