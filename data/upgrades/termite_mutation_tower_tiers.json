@@ -1,0 +1,32 @@
+{
+  "id": "termite_mutation_tower_tiers",
+  "faction": "termites",
+  "name": "Mutation Tower Tiers",
+  "researched_at": "termite_mutation_tower",
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 150
+      },
+      "time": 40,
+      "requires": [
+        "termite_upgrade_spire"
+      ],
+      "unlocks": "termite_mutation_tower_tier_2"
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 250
+      },
+      "time": 60,
+      "requires": [
+        "termite_cocoon_chamber"
+      ],
+      "unlocks": "termite_mutation_tower_tier_3"
+    }
+  ],
+  "description": "Mutation Tower Tiers: deeper fungus, older brood.",
+  "tooltip": "Raises the Mutation Tower to tier two (needs the Clay Spire), then tier three (needs the Cocoon Chamber). Each tier unlocks its mutations."
+}

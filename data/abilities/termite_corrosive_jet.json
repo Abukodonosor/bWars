@@ -1,0 +1,22 @@
+{
+  "id": "termite_corrosive_jet",
+  "name": "Corrosive Jet",
+  "description": "The acid eats wood, clay and chitin alike.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "affects": "enemy",
+      "add": -2,
+      "duration": 6,
+      "description": "Corroded: {add|abs} less armour for {duration}s.",
+      "tooltip": "Pull back until the acid wears off."
+    }
+  ],
+  "tooltip": "Passive. Each hit strips {effects.0.add|abs} armour from the target for {duration}s."
+}

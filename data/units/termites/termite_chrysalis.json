@@ -1,0 +1,39 @@
+{
+  "id": "termite_chrysalis",
+  "name": "Moth Chrysalis",
+  "faction": "termites",
+  "tier": 2,
+  "hp": 240,
+  "armor": 3,
+  "armor_type": "armored",
+  "speed": 0,
+  "sight": 5,
+  "tags": [
+    "ground",
+    "pupa",
+    "flammable"
+  ],
+  "cost": {
+    "food": 80,
+    "minerals": 90
+  },
+  "build_time": 0,
+  "supply": 3,
+  "abilities": [],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.55,
+    "mass": 6,
+    "layer": "ground",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  },
+  "description": "Moth Chrysalis: a spine caterpillar wrapped in silk and saliva, slowly becoming a Dust Moth.",
+  "tooltip": "Pupa: cannot move or attack. The adult comes out when the cocoon opens. Guard it: if it dies, the adult is lost. Cancel turns it back into the larva and refunds {cost}.",
+  "metamorphosis": {
+    "into": "termite_dust_moth",
+    "time": 22,
+    "cancel_to": "termite_spine_caterpillar"
+  }
+}

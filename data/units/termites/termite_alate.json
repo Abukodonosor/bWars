@@ -1,0 +1,54 @@
+{
+  "id": "termite_alate",
+  "name": "Alate",
+  "faction": "termites",
+  "tier": 2,
+  "hp": 110,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.6,
+  "sight": 10,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 10,
+    "range": 3.0,
+    "cooldown": 1.0,
+    "windup": 0.45,
+    "projectile_speed": 14.0,
+    "homing": true,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce",
+    "bonus_vs": {
+      "air": 140
+    }
+  },
+  "tags": [
+    "air",
+    "ranged",
+    "anti_air",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "termite_bloodlust"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.45,
+    "mass": 1,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Alate: a winged termite of the nuptial flight; clouds of them blot out the sky.",
+  "tooltip": "Flies over terrain. Bites from the air for {damage} pierce and hits flyers. Cheap, fragile, best in big swarms. Weak against anti-air towers and splash. Mutate a Worker at the Nuptial Spire.",
+  "movement": "air",
+  "flight_height": 2.0
+}

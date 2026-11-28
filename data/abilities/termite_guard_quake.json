@@ -1,0 +1,28 @@
+{
+  "id": "termite_guard_quake",
+  "name": "Guard Quake",
+  "description": "The colossus slams its head into the ground and the earth jumps.",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.0,
+  "cooldown": 18,
+  "autocast": true,
+  "hotkey": "R",
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 60,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 1.2,
+      "affects": "enemy",
+      "description": "Guard Quake: stunned for {duration}s.",
+      "tooltip": "Spread out around the Queen's Guard."
+    }
+  ],
+  "tooltip": "Deals {damage} and stuns for {stun}s every enemy within {radius}. Cooldown {cooldown}s. Autocasts when enemies close in."
+}

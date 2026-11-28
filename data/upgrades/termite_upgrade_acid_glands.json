@@ -1,0 +1,61 @@
+{
+  "id": "termite_upgrade_acid_glands",
+  "faction": "termites",
+  "name": "Acid Glands",
+  "researched_at": "termite_upgrade_spire",
+  "affects_tags": [
+    "ranged"
+  ],
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 100
+      },
+      "time": 45,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "damage",
+          "mul": 1.06
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 175
+      },
+      "time": 60,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "damage",
+          "mul": 1.06
+        }
+      ],
+      "requires": [
+        "termite_mutation_tower"
+      ]
+    },
+    {
+      "cost": {
+        "food": 200,
+        "minerals": 250
+      },
+      "time": 75,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "damage",
+          "mul": 1.06
+        }
+      ],
+      "requires": [
+        "termite_royal_cell"
+      ]
+    }
+  ],
+  "description": "Acid Glands: richer, hotter acid in every nozzle.",
+  "tooltip": "More damage per level for ranged termites and flyers. Level two needs the Mutation Tower, level three the Royal Cell."
+}

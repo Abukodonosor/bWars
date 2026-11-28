@@ -1,0 +1,31 @@
+{
+  "id": "termite_berserk",
+  "name": "Berserk",
+  "description": "Wounded termites do not retreat; they bite harder.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "affects": "self",
+      "mul": 1.25,
+      "below_hp_pct": 50,
+      "description": "Berserk: attacking {mul|pct} faster while badly hurt.",
+      "tooltip": "Finish it off fast."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "affects": "self",
+      "mul": 1.15,
+      "below_hp_pct": 50,
+      "description": "Berserk: {mul|pct} more damage while badly hurt.",
+      "tooltip": "Finish it off fast."
+    }
+  ],
+  "tooltip": "Passive. Below half HP it attacks {effects.0.mul|pct} faster and deals {effects.1.mul|pct} more damage."
+}

@@ -1,0 +1,61 @@
+{
+  "id": "termite_upgrade_carapace",
+  "faction": "termites",
+  "name": "Clay Carapace",
+  "researched_at": "termite_upgrade_spire",
+  "affects_tags": [
+    "ground"
+  ],
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 100
+      },
+      "time": 45,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "armor",
+          "add": 1
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 175
+      },
+      "time": 60,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "armor",
+          "add": 1
+        }
+      ],
+      "requires": [
+        "termite_mutation_tower"
+      ]
+    },
+    {
+      "cost": {
+        "food": 200,
+        "minerals": 250
+      },
+      "time": 75,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "armor",
+          "add": 1
+        }
+      ],
+      "requires": [
+        "termite_royal_cell"
+      ]
+    }
+  ],
+  "description": "Clay Carapace: shells plastered with baked clay.",
+  "tooltip": "More armour per level for ground termites. Level two needs the Mutation Tower, level three the Royal Cell."
+}

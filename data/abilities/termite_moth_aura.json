@@ -1,0 +1,21 @@
+{
+  "id": "termite_moth_aura",
+  "name": "Gleaming Wings",
+  "description": "The moth's shimmering wings whip the colony into a frenzy.",
+  "kind": "aura",
+  "radius": 5.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "affects": "ally",
+      "mul": 1.1,
+      "description": "Gleaming Wings: {mul|pct} more damage near a Dust Moth.",
+      "tooltip": "Lost outside the aura."
+    }
+  ],
+  "tooltip": "Aura: allies within {radius} deal {effects.0.mul|pct} more damage."
+}

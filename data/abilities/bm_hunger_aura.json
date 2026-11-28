@@ -1,0 +1,22 @@
+{
+  "id": "bm_hunger_aura",
+  "name": "Hunger Aura",
+  "description": "Her hunger spreads to every larva around her.",
+  "kind": "aura",
+  "radius": 7.0,
+  "max_level": 3,
+  "cooldown": 0,
+  "mana": 0,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "affects": "ally",
+      "mul": 1.08,
+      "mul_per_level": 0.04,
+      "description": "Hunger Aura: {mul|pct} more damage near the Matriarch.",
+      "tooltip": "Lost outside the aura."
+    }
+  ],
+  "tooltip": "Aura: allies within {radius} deal {effects.0.mul|pct} more damage."
+}

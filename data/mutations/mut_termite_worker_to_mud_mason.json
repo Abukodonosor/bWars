@@ -1,0 +1,13 @@
+{
+  "id": "mut_termite_worker_to_mud_mason",
+  "from_unit": "termite_worker",
+  "building": "termite_soldier_gallery",
+  "to_unit": "termite_mud_mason",
+  "cost": {
+    "food": 40,
+    "minerals": 90
+  },
+  "time": 26,
+  "description": "Worker to Mud Mason: the crop fills with wet clay and resin.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Soldier Gallery. The Worker stops gathering for good."
+}

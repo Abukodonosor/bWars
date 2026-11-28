@@ -1,0 +1,45 @@
+{
+  "id": "termite_mutation_tower",
+  "name": "Mutation Tower",
+  "faction": "termites",
+  "role": "mutation",
+  "slot": "mutation_tower",
+  "tier": 1,
+  "hp": 900,
+  "sight": 8,
+  "armor": 3,
+  "cost": {
+    "food": 50,
+    "minerals": 160
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 45,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_termite_worker_to_earthworm",
+    "mut_termite_nasute_to_bombardier"
+  ],
+  "requires": [
+    "termite_nursery"
+  ],
+  "tags": [
+    "mutation_tower"
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Mutation Tower: a fungus-veined tower where castes are chewed apart and remade.",
+  "tooltip": "Mutation tower: a Worker becomes a Burrow Worm; at higher tiers a Nasute becomes a Bombardier Termite. Raise its tier to unlock the higher mutations.",
+  "researches": [
+    "termite_mutation_tower_tiers"
+  ]
+}

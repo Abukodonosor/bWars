@@ -1,0 +1,24 @@
+{
+  "id": "tq_lay_brood",
+  "name": "Lay Brood",
+  "description": "The Queen pumps out a clutch of eggs that hatch into hungry bloodworms.",
+  "kind": "target",
+  "target": "point",
+  "range": 5.0,
+  "cast_time": 0.5,
+  "cooldown": 14,
+  "mana": 60,
+  "max_level": 4,
+  "hotkey": "Q",
+  "effects": [
+    {
+      "type": "spawn_eggs",
+      "unit": "termite_bloodworm",
+      "count": 2,
+      "count_per_level": 1,
+      "delay": 5,
+      "duration": 45
+    }
+  ],
+  "tooltip": "Lays {count} eggs up to {range} away: Bloodworms hatch after {hatch}s and live {life}s. Costs {mana} mana; cooldown {cooldown}s."
+}

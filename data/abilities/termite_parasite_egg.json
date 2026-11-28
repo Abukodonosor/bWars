@@ -1,0 +1,21 @@
+{
+  "id": "termite_parasite_egg",
+  "name": "Parasite Egg",
+  "description": "The wasp injects an egg that hatches inside its prey.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 7,
+      "duration": 5,
+      "affects": "enemy",
+      "description": "Parasite Egg: a larva eats it from inside, {dps} HP per second for {duration}s.",
+      "tooltip": "Heal it away or kill the wasp."
+    }
+  ],
+  "tooltip": "Passive. Each sting plants an egg: {dps} damage per second for {duration}s."
+}

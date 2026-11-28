@@ -1,0 +1,42 @@
+{
+  "id": "bm_crimson_tide",
+  "name": "Crimson Tide",
+  "description": "The Matriarch opens every vein on the field.",
+  "kind": "target",
+  "ultimate": true,
+  "max_level": 3,
+  "cooldown_per_level": -15,
+  "target": "self",
+  "radius": 7.0,
+  "hotkey": "R",
+  "cooldown": 140,
+  "mana": 200,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "affects": "ally",
+      "mul": 1.35,
+      "mul_per_level": 0.1,
+      "duration": 12,
+      "description": "Crimson Tide: attacking {mul|pct} faster for {duration}s.",
+      "tooltip": "Fight while it lasts."
+    },
+    {
+      "type": "hot",
+      "hps": 10,
+      "duration": 12,
+      "description": "Crimson Tide: drinking {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks."
+    },
+    {
+      "type": "dot",
+      "dps": 12,
+      "duration": 6,
+      "affects": "enemy",
+      "description": "Crimson Tide: bleeding {dps} HP per second for {duration}s.",
+      "tooltip": "Get out of the tide."
+    }
+  ],
+  "tooltip": "Ultimate. Within {radius}: allies attack {effects.0.mul|pct} faster and heal {hps} HP per second; enemies bleed {dps} per second. Cooldown {cooldown}s, {mana} mana."
+}

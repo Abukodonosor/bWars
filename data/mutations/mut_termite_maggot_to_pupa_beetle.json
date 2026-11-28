@@ -1,0 +1,17 @@
+{
+  "id": "mut_termite_maggot_to_pupa_beetle",
+  "from_unit": "termite_maggot",
+  "building": "termite_cocoon_chamber",
+  "to_unit": "termite_pupa_beetle",
+  "cost": {
+    "food": 90,
+    "minerals": 140
+  },
+  "time": 14,
+  "tier": 3,
+  "requires_research": [
+    "termite_mutation_tower_tier_3"
+  ],
+  "description": "Flesh Maggot to Beetle Pupa: the maggot seals itself in mud and silk.",
+  "tooltip": "Costs {cost} and takes {time}s to spin. Out comes a pupa that cannot move; guard it until the adult emerges. Needs Mutation Tower tier three."
+}

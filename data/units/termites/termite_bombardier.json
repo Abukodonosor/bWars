@@ -1,0 +1,49 @@
+{
+  "id": "termite_bombardier",
+  "name": "Bombardier Termite",
+  "faction": "termites",
+  "tier": 2,
+  "hp": 150,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.2,
+  "sight": 8,
+  "attack": {
+    "kind": "melee",
+    "dmg": 45,
+    "range": 0.3,
+    "cooldown": 1.0,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "acid",
+    "splash_radius": 2.2
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "kamikaze",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "termite_bombardier_detonate",
+    "termite_bombardier_burst"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.4,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Bombardier Termite: an old worker that ruptures its own gut glands in a spray of corrosive goo.",
+  "tooltip": "Kamikaze. Bursts for {damage} acid in a {splash} splash on its first bite and dies; also bursts when killed. Good against clumps, walls and towers. Weak against ranged units that shoot it first. Mutate a Nasute in the Mutation Tower."
+}

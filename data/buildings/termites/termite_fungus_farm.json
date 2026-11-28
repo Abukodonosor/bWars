@@ -1,0 +1,42 @@
+{
+  "id": "termite_fungus_farm",
+  "name": "Fungus Farm",
+  "faction": "termites",
+  "role": "economy",
+  "slot": "feeder",
+  "tier": 1,
+  "hp": 600,
+  "sight": 10,
+  "armor": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 130
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 2,
+    "time": 30,
+    "speedup": 40
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "termite_mound_cathedral"
+  ],
+  "tags": [
+    "dropoff"
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Fungus Farm: a humid comb of chewed wood where the colony grows its fungus gardens.",
+  "tooltip": "Drop-off for gatherers, and +{income} wood pulp per minute from the fungus. Place it next to a far resource field.",
+  "income": {
+    "food": 30
+  }
+}

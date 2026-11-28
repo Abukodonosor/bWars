@@ -1,0 +1,27 @@
+{
+  "id": "mut_termite_fusion_queens_guard",
+  "building": "termite_royal_cell",
+  "cost": {
+    "food": 150,
+    "minerals": 300
+  },
+  "time": 50,
+  "inputs": [
+    {
+      "match": "termite_soldier",
+      "count": 2
+    },
+    {
+      "match": "termite_worker"
+    }
+  ],
+  "outputs": [
+    {
+      "unit": "termite_queens_guard"
+    }
+  ],
+  "combine": "max",
+  "input_timeout": 40,
+  "description": "Two Soldiers and a Worker to Queen's Guard: the royal colossus is grown from three bodies.",
+  "tooltip": "Two Soldier Termites and a Worker go in together; costs {cost} and takes {time}s. All are used up."
+}

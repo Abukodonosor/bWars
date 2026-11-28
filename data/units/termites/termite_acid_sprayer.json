@@ -1,0 +1,57 @@
+{
+  "id": "termite_acid_sprayer",
+  "name": "Acid Sprayer",
+  "faction": "termites",
+  "tier": 2,
+  "hp": 280,
+  "armor": 1,
+  "armor_type": "medium",
+  "speed": 2.1,
+  "sight": 10,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 42,
+    "range": 8.5,
+    "cooldown": 3.6,
+    "windup": 0.45,
+    "projectile_speed": 8.0,
+    "homing": false,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "acid",
+    "splash_radius": 1.6,
+    "min_range": 3.0,
+    "trajectory": "ballistic",
+    "arc_height": 3.5,
+    "splash_falloff": 50,
+    "bonus_vs": {
+      "structure": 160
+    }
+  },
+  "tags": [
+    "ground",
+    "ranged",
+    "siege",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 3,
+  "abilities": [
+    "termite_corrosive_jet"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.7,
+    "mass": 4,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Acid Sprayer: a bloated siege caste that lobs streams of wood-dissolving acid over walls.",
+  "tooltip": "Siege, range {range}: {damage} acid in a {splash} splash, extra against buildings, and strips armour. Cannot hit air or targets too close. Fuse a Worker and a Nasute in the Acid Cannon Mound."
+}

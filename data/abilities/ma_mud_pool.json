@@ -1,0 +1,21 @@
+{
+  "id": "ma_mud_pool",
+  "name": "Mud Flood",
+  "description": "The Architect opens a buried clay cistern.",
+  "kind": "target",
+  "target": "point",
+  "range": 7.0,
+  "radius": 2.5,
+  "cooldown": 25,
+  "mana": 70,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "termite_mud_pool",
+      "count": 3,
+      "duration": 14
+    }
+  ],
+  "tooltip": "Summons {count} Mud Pools around a point up to {range} away for {life}s; enemies inside move much slower. Cooldown {cooldown}s, {mana} mana."
+}

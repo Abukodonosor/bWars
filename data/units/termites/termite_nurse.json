@@ -1,0 +1,48 @@
+{
+  "id": "termite_nurse",
+  "name": "Saliva Nurse",
+  "faction": "termites",
+  "tier": 1,
+  "hp": 140,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 2.6,
+  "sight": 8,
+  "attack": {
+    "kind": "melee",
+    "dmg": 4,
+    "range": 0.9,
+    "cooldown": 1.2,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "healer",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "termite_saliva_spit"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.4,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Saliva Nurse: a soft nurse caste that feeds the brood and seals wounds with saliva.",
+  "tooltip": "Healer. Saliva Spit (E) heals one ally or repairs a building. Melee {damage}. Keep it behind the soldiers. Mutate a Worker in the Clay Chamber.",
+  "mana": 120,
+  "mana_regen": 1.3
+}

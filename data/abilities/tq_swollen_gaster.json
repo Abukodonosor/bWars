@@ -1,0 +1,22 @@
+{
+  "id": "tq_swollen_gaster",
+  "name": "Swollen Gaster",
+  "description": "Her vast egg-heavy body crushes whatever she strikes.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "affects": "enemy",
+      "mul": 0.8,
+      "duration": 1.5,
+      "description": "Crushed: {mul|pct} slower for {duration}s.",
+      "tooltip": "Keep away from the swollen Queen."
+    }
+  ],
+  "tooltip": "Swollen Queen form, passive. Each hit slows the target by {slow} for {duration}s."
+}

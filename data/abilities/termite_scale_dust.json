@@ -1,0 +1,38 @@
+{
+  "id": "termite_scale_dust",
+  "name": "Scale Dust",
+  "description": "A choking cloud of wing scales that fills eyes and spiracles.",
+  "kind": "target",
+  "target": "point",
+  "range": 5.0,
+  "radius": 2.5,
+  "cooldown": 14,
+  "mana": 50,
+  "hotkey": "W",
+  "target_filter": [
+    "ground",
+    "air"
+  ],
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "affects": "enemy",
+      "mul": 0.65,
+      "duration": 4,
+      "description": "Blinded: dealing {mul|pct} less damage for {duration}s.",
+      "tooltip": "Step out of the cloud."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "affects": "enemy",
+      "mul": 0.8,
+      "duration": 4,
+      "description": "Choking: attacking {mul|pct} slower for {duration}s.",
+      "tooltip": "Step out of the cloud."
+    }
+  ],
+  "tooltip": "Blinds enemies within {radius} up to {range} away: {effects.0.mul|pct} less damage and {effects.1.mul|pct} slower attacks for {duration}s. Cooldown {cooldown}s, {mana} mana."
+}

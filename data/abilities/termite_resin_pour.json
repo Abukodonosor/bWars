@@ -1,0 +1,22 @@
+{
+  "id": "termite_resin_pour",
+  "name": "Resin Pour",
+  "description": "The mason drools a sheet of saliva resin that hardens around jaws and joints.",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 2.0,
+  "cooldown": 10,
+  "mana": 40,
+  "hotkey": "W",
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "termite_resin_pool",
+      "count": 1,
+      "duration": 12
+    }
+  ],
+  "tooltip": "Summons a Resin Pool up to {range} away that lasts {life}s; enemies inside attack and move slower. Costs {mana} mana; cooldown {cooldown}s."
+}

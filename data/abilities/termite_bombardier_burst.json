@@ -1,0 +1,19 @@
+{
+  "id": "termite_bombardier_burst",
+  "name": "Gut Burst",
+  "description": "Gut Burst: killed, the bombardier still sprays its corrosive glands.",
+  "kind": "passive",
+  "trigger": "on_death",
+  "radius": 2.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 30,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Passive. On death it deals {damage} to enemies within {radius}."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "ma_fortified_shell",
+  "name": "Fortified Shell",
+  "description": "Layer on layer of fired clay.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "affects": "self",
+      "add": 5,
+      "description": "Fortified Shell: +{add} armour.",
+      "tooltip": "Permanent."
+    }
+  ],
+  "tooltip": "Choice: for the Architect alone, +{effects.0.add} armour for good."
+}

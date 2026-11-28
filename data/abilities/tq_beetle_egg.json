@@ -1,0 +1,25 @@
+{
+  "id": "tq_beetle_egg",
+  "name": "Beetle Egg",
+  "description": "A great clay-sealed egg from which a Mound Beetle breaks free.",
+  "kind": "target",
+  "target": "point",
+  "range": 4.0,
+  "cast_time": 0.5,
+  "cooldown": 90,
+  "mana": 150,
+  "cost": {
+    "food": 100,
+    "minerals": 100
+  },
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "spawn_eggs",
+      "unit": "termite_mound_beetle",
+      "count": 1,
+      "delay": 12
+    }
+  ],
+  "tooltip": "Places an egg up to {range} away: a Mound Beetle hatches after {hatch}s and stays. Costs {cost} and {mana} mana; cooldown {cooldown}s."
+}

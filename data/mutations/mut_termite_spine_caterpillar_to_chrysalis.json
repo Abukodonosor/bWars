@@ -1,0 +1,14 @@
+{
+  "id": "mut_termite_spine_caterpillar_to_chrysalis",
+  "from_unit": "termite_spine_caterpillar",
+  "building": "termite_cocoon_chamber",
+  "to_unit": "termite_chrysalis",
+  "cost": {
+    "food": 80,
+    "minerals": 90
+  },
+  "time": 12,
+  "tier": 2,
+  "description": "Spine Caterpillar to Moth Chrysalis: the caterpillar hangs and hardens into a chrysalis.",
+  "tooltip": "Costs {cost} and takes {time}s to spin. Out comes a pupa that cannot move; guard it until the adult emerges."
+}

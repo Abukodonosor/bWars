@@ -1,0 +1,22 @@
+{
+  "id": "ma_acid_cannonade",
+  "name": "Acid Cannonade",
+  "description": "The Architect calls the cannon mounds to fire together.",
+  "kind": "target",
+  "target": "point",
+  "range": 11.0,
+  "radius": 3.5,
+  "cooldown": 60,
+  "mana": 150,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "barrage",
+      "count": 8,
+      "amount": 45,
+      "splash": 1.5,
+      "speed": 8.0
+    }
+  ],
+  "tooltip": "Lobs a heavy volley of acid shells over an area of radius {radius} up to {range} away. Cooldown {cooldown}s, {mana} mana."
+}

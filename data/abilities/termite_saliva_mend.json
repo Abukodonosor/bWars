@@ -1,0 +1,28 @@
+{
+  "id": "termite_saliva_mend",
+  "name": "Saliva Mend",
+  "description": "The worker smears saliva and chewed pulp over a wound.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally",
+    "structure"
+  ],
+  "range": 3.0,
+  "cooldown": 4,
+  "mana": 15,
+  "autocast": true,
+  "autocast_threshold": 60,
+  "hotkey": "E",
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "hot",
+      "hps": 5,
+      "duration": 8,
+      "description": "Saliva Mend: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks. Units hit a moment ago heal less."
+    }
+  ],
+  "tooltip": "Mends an ally or your building up to {range} away: {hps} HP per second for {duration}s. Costs {mana} energy, which refills only at rest. Autocasts on allies below {threshold}% HP."
+}

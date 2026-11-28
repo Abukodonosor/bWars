@@ -386,5 +386,163 @@
     "experience": {
       "hits": 5
     }
+  },
+  {
+    "id": "trait_mud_plating",
+    "name": "Mud Plating",
+    "building": "termite_soldier_gallery",
+    "description": "Baked clay packed over the shell in the Gallery: +1 armor per rank.",
+    "icon": "trait_mud_plating",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "armor": 1
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_blood_feeding",
+    "name": "Blood Feeding",
+    "building": "termite_nursery",
+    "description": "Fed on blood in the Nursery: attacks drain HP back.",
+    "icon": "trait_blood_feeding",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "damage": 1
+    },
+    "abilities": [
+      "termite_blood_drain"
+    ],
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_acid_crop",
+    "name": "Acid Crop",
+    "building": "termite_acid_vault",
+    "description": "A crop of acid from the Vault: +2 damage and poisoned bites.",
+    "icon": "trait_acid_crop",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "damage": 2
+    },
+    "abilities": [
+      "evo_venom_bite"
+    ],
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_fungus_veins",
+    "name": "Fungus Veins",
+    "building": "termite_mutation_tower",
+    "description": "Fungus threads grown through the body: +30 HP per rank.",
+    "icon": "trait_fungus_veins",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "hp": 30
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_silk_molt",
+    "name": "Silk Molt",
+    "building": "termite_cocoon_chamber",
+    "description": "A molt inside silk: +40 HP and a bigger body per rank.",
+    "icon": "trait_silk_molt",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "hp": 40,
+      "scale_pct": 10
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_cistern_bracing",
+    "name": "Cistern Bracing",
+    "building": "termite_acid_cannon_mound",
+    "description": "Braced acid cisterns: +40 HP per rank.",
+    "icon": "trait_cistern_bracing",
+    "cost": {
+      "food": 40,
+      "minerals": 60
+    },
+    "time": 14,
+    "max_rank": 2,
+    "stats": {
+      "hp": 40
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_royal_bulk",
+    "name": "Royal Bulk",
+    "building": "termite_royal_cell",
+    "description": "Fed royal saliva in the Cell: +50 HP and a bigger body per rank.",
+    "icon": "trait_royal_bulk",
+    "cost": {
+      "food": 60,
+      "minerals": 60
+    },
+    "time": 16,
+    "max_rank": 2,
+    "stats": {
+      "hp": 50,
+      "scale_pct": 10
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_clay_resonance",
+    "name": "Clay Resonance",
+    "building": "termite_upgrade_spire",
+    "description": "Tuned in the Clay Spire: faster attacks and regeneration.",
+    "icon": "trait_clay_resonance",
+    "cost": {
+      "food": 50,
+      "minerals": 70
+    },
+    "time": 14,
+    "stats": {
+      "attack_speed_pct": 10,
+      "hp_regen": 0.5
+    },
+    "experience": {
+      "hits": 5
+    }
   }
 ]

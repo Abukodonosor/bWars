@@ -1,0 +1,27 @@
+{
+  "id": "bm_burrow",
+  "name": "Deep Burrow",
+  "description": "The Matriarch sinks into the soil to feed in safety.",
+  "kind": "target",
+  "target": "self",
+  "toggle": true,
+  "cooldown": 6,
+  "mana": 30,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "burrow",
+      "description": "Burrowed: hidden underground, cannot attack or be attacked.",
+      "tooltip": "Wait above the hole; she must surface to fight."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "affects": "self",
+      "add": 8,
+      "description": "Regenerating: +{add|abs} HP per second underground.",
+      "tooltip": "Burst her as she surfaces."
+    }
+  ],
+  "tooltip": "Toggle: burrows (untargetable, cannot attack) and regenerates {effects[stat_mod:hp_regen].add} HP per second. Costs {mana} mana."
+}

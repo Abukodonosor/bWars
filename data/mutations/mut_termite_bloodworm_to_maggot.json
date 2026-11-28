@@ -1,0 +1,26 @@
+{
+  "id": "mut_termite_bloodworm_to_maggot",
+  "building": "termite_nursery",
+  "cost": {
+    "food": 30,
+    "minerals": 60
+  },
+  "time": 24,
+  "inputs": [
+    {
+      "match": "termite_bloodworm"
+    },
+    {
+      "match": "termite_worker"
+    }
+  ],
+  "outputs": [
+    {
+      "unit": "termite_maggot"
+    }
+  ],
+  "combine": "max",
+  "input_timeout": 30,
+  "description": "Feeding: a Bloodworm is fed a living Worker and swells into a Flesh Maggot.",
+  "tooltip": "A Bloodworm and a Worker go into the Nursery together; costs {cost} and takes {time}s. Both are used up."
+}

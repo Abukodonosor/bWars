@@ -1,0 +1,21 @@
+{
+  "id": "bm_endless_hunger",
+  "name": "Endless Hunger",
+  "description": "She is never full.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "affects": "self",
+      "mul": 1.15,
+      "description": "Endless Hunger: attacking {mul|pct} faster.",
+      "tooltip": "Permanent."
+    }
+  ],
+  "tooltip": "Choice: for the Matriarch alone, attacks {effects.0.mul|pct} faster for good."
+}

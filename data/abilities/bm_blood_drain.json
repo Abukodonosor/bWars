@@ -1,0 +1,30 @@
+{
+  "id": "bm_blood_drain",
+  "name": "Blood Drain",
+  "description": "The Matriarch sinks her mouth in and drinks deep.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 3.0,
+  "cooldown": 9,
+  "mana": 60,
+  "max_level": 4,
+  "hotkey": "Q",
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 60,
+      "amount_per_level": 30,
+      "affects": "enemy"
+    },
+    {
+      "type": "heal",
+      "amount": 60,
+      "amount_per_level": 30,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Drains an enemy up to {range} away: {damage} damage and she heals {heal} HP. Cooldown {cooldown}s, {mana} mana."
+}

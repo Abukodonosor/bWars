@@ -1,0 +1,26 @@
+{
+  "id": "termite_flesh_drain",
+  "name": "Flesh Drain",
+  "description": "The maggot rasps flesh away and swallows it whole.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 8,
+      "affects": "self"
+    },
+    {
+      "type": "dot",
+      "dps": 4,
+      "duration": 4,
+      "affects": "enemy",
+      "description": "Torn: bleeding {dps} HP per second for {duration}s.",
+      "tooltip": "Another bite refreshes it."
+    }
+  ],
+  "tooltip": "Passive. Each bite heals it {heal} HP and makes the target bleed {dps} HP per second for {duration}s."
+}

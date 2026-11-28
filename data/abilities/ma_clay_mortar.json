@@ -1,0 +1,25 @@
+{
+  "id": "ma_clay_mortar",
+  "name": "Clay Mortar",
+  "description": "The Architect hurls fired clay balls in a high arc.",
+  "kind": "target",
+  "target": "point",
+  "range": 9.0,
+  "radius": 2.5,
+  "cooldown": 12,
+  "mana": 75,
+  "max_level": 4,
+  "hotkey": "Q",
+  "effects": [
+    {
+      "type": "barrage",
+      "count": 4,
+      "count_per_level": 1,
+      "amount": 30,
+      "amount_per_level": 10,
+      "splash": 1.2,
+      "speed": 9.0
+    }
+  ],
+  "tooltip": "Lobs a volley of clay shells over an area of radius {radius} up to {range} away. Good against buildings and clumps. Cooldown {cooldown}s, {mana} mana."
+}

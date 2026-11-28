@@ -1,0 +1,32 @@
+{
+  "id": "termite_blood_frenzy",
+  "name": "Blood Frenzy",
+  "description": "When a termite dies its kin smell the blood and go wild.",
+  "kind": "passive",
+  "trigger": "on_death",
+  "radius": 4.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "affects": "ally",
+      "mul": 1.15,
+      "duration": 6,
+      "description": "Blood Frenzy: a kin fell nearby; attacking {mul|pct} faster.",
+      "tooltip": "Short-lived. Kill the swarm in one burst so it cannot snowball."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "affects": "ally",
+      "mul": 1.1,
+      "duration": 6,
+      "description": "Blood Frenzy: {mul|pct} more damage.",
+      "tooltip": "Short-lived."
+    }
+  ],
+  "tooltip": "Passive. When it dies, allies within {radius} attack {effects.0.mul|pct} faster and deal {effects.1.mul|pct} more damage for {duration}s."
+}

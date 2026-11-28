@@ -1,0 +1,18 @@
+{
+  "id": "bm_leech_mouth",
+  "name": "Leech Mouth",
+  "description": "A ring of teeth that drinks with every bite.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 12,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Leech Matriarch form, passive. Each hit heals her {heal} HP."
+}

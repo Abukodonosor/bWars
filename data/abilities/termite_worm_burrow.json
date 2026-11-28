@@ -1,0 +1,28 @@
+{
+  "id": "termite_worm_burrow",
+  "name": "Burrow",
+  "description": "The worm pours itself into the soil and seals the tunnel behind it.",
+  "kind": "target",
+  "target": "self",
+  "toggle": true,
+  "cooldown": 4,
+  "mana": 20,
+  "hotkey": "Q",
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "burrow",
+      "description": "Burrowed: hidden underground, cannot attack or be attacked.",
+      "tooltip": "Wait above the hole; it must surface to fight."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "affects": "self",
+      "add": 4,
+      "description": "Regenerating: +{add|abs} HP per second underground.",
+      "tooltip": "Burst it as it surfaces."
+    }
+  ],
+  "tooltip": "Toggle: burrows (untargetable, cannot attack) and regenerates {effects[stat_mod:hp_regen].add} HP per second underground. Costs {mana} mana."
+}

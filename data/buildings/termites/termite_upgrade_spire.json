@@ -1,0 +1,46 @@
+{
+  "id": "termite_upgrade_spire",
+  "name": "Clay Spire",
+  "faction": "termites",
+  "role": "upgrade",
+  "slot": "upgrade_tower",
+  "tier": 2,
+  "hp": 850,
+  "sight": 12,
+  "armor": 3,
+  "cost": {
+    "food": 50,
+    "minerals": 160
+  },
+  "build": {
+    "workers_required": 3,
+    "workers_max": 5,
+    "time": 45,
+    "speedup": 30
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "termite_soldier_gallery"
+  ],
+  "tags": [
+    "upgrade"
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Clay Spire: the colony's research spire, where mandible, carapace and acid are refined.",
+  "tooltip": "Upgrade tower: researches armour, damage, acid, bloodlust and masonry upgrades, level by level. Also the gate to the next tech tier.",
+  "researches": [
+    "termite_upgrade_carapace",
+    "termite_upgrade_mandibles",
+    "termite_upgrade_acid_glands",
+    "termite_upgrade_bloodlust",
+    "termite_upgrade_masonry"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "mut_termite_worker_to_soldier",
+  "from_unit": "termite_worker",
+  "building": "termite_soldier_gallery",
+  "to_unit": "termite_soldier",
+  "cost": {
+    "food": 50,
+    "minerals": 75
+  },
+  "time": 26,
+  "description": "Worker to Soldier Termite: the head swells into an armoured battering ram.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Soldier Gallery. The Worker stops gathering for good."
+}

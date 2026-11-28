@@ -1,0 +1,21 @@
+{
+  "id": "ma_clay_skin",
+  "name": "Clay Skin",
+  "description": "The Architect's body is half mound now, and mends like one.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "affects": "self",
+      "add": 4,
+      "description": "Clay Skin: +{add} HP per second.",
+      "tooltip": "Permanent."
+    }
+  ],
+  "tooltip": "Clay Colossus form, passive: +{effects.0.add} HP per second."
+}

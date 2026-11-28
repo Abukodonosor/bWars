@@ -1,0 +1,50 @@
+{
+  "id": "termite_earthworm",
+  "name": "Burrow Worm",
+  "faction": "termites",
+  "tier": 1,
+  "hp": 230,
+  "armor": 0,
+  "armor_type": "medium",
+  "speed": 2.8,
+  "sight": 8,
+  "attack": {
+    "kind": "melee",
+    "dmg": 12,
+    "range": 0.9,
+    "cooldown": 1.2,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "burrower",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 2,
+  "abilities": [
+    "termite_worm_burrow",
+    "termite_blood_drain"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.45,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Burrow Worm: a blind ringed worm that tunnels under the field and erupts beneath its prey.",
+  "tooltip": "Melee {damage}. Burrow (Q) hides it underground where it regenerates; surface under a passing army. Drains blood on each bite. Mutate a Worker in the Mutation Tower.",
+  "mana": 50,
+  "mana_regen": 1.0
+}
