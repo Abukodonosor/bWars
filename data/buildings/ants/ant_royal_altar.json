@@ -3,6 +3,7 @@
   "name": "Royal Altar",
   "faction": "ants",
   "role": "utility",
+  "slot": "flyer_special",
   "tier": 1,
   "hp": 800,
   "sight": 12,

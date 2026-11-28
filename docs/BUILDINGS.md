@@ -13,6 +13,12 @@ document. `data/buildings/` holds the numbers; the files in [buildings/](buildin
   faction's material language.
 - **`role` in data** is one of `base`, `supply`, `economy`, `mutation`, `upgrade`, `defense`, `utility`.
   See the schema for what each means.
+- **Roster per race (user rule): 12-18 buildings, ants and spiders 15-18.** About six core (base,
+  house, feeder, mutation tower, upgrade tower, healer), 5-7 mutation / soldier buildings that each make a
+  different fighter class (one of them siege), and 2-3 defense or utility buildings (at least 2 defense).
+  `slot` in data says which; the catalog counts them per race. Today: ants 15, spiders 15.
+- **Two key towers:** the upgrade tower (`*_upgrade_spire`, research in levels) and the mutation tower
+  (`*_mutation_tower`, mutations unlocked by its tier). See [buildings/towers.md](buildings/towers.md).
 - **Workers** are `build.workers_required`-`build.workers_max` (docs/CONSTRUCTION.md). **Time** is in
   seconds with the required crew. **Cost** is food/minerals.
 
@@ -20,6 +26,10 @@ document. `data/buildings/` holds the numbers; the files in [buildings/](buildin
 
 - [buildings/catalog.md](buildings/catalog.md): every building's numbers (faction, role, tier, workers,
   cost, time, requires, produces / mutates), generated from data by `python3 tools/gen_buildings_catalog.py`.
+- [buildings/towers.md](buildings/towers.md): upgrade and mutation towers, tiers, soldier inputs.
+- Client hooks per id: model (`client/scripts/models/model_registry.gd`, else a spec row in
+  `models/buildings/procedural_specs.gd`, shape by role), icon (`python3 tools/icons/generate.py`, role
+  glyph fallback), build hotkey (`client/scripts/ui/hotkeys.gd`, unique per race).
 - Purpose and visual brief per building: [ants](buildings/ants.md), [spiders](buildings/spiders.md),
   [bees](buildings/bees.md), [neutral](buildings/neutral.md).
 
@@ -52,10 +62,10 @@ silk sheets and guy-lines. Forms are tall, angular, tented and suspended, the op
 | base | Hive (tiered dome) | Nest (anchored funnel) | Hive (hanging comb) |
 | supply | Fungus Garden (flat mushroom farm) | Cocoon Larder (hanging cocoons) | Honeycomb House (open cells) |
 | economy | Feeder (nectar trough mound) | Feeder (prey sheet web) | Nectar Feeder (wax cup) |
-| mutation | Forge (plated vent), Venom/Ember Nest (spout / kiln), Caste Chamber (colonnade dome), Tunnel Network (Yellow, arch hub), Beetle Pen (horn corral) | Silk Loom (harp frame), Ambush Burrow (trapdoor pit), Venom Den (sac den), Brood Throne (rock throne) | Wax Forge (wax kiln), Stinger Barracks (paper nest), Royal Jelly Lab (jelly vats) |
+| mutation | Forge (plated vent), Venom/Ember Nest (spout / kiln), Caste Chamber (colonnade dome), Tunnel Network (Yellow, arch hub), Beetle Pen (horn corral), Mutation Tower (ringed brood tower), Siege Workshop (sling horseshoe) | Silk Loom (harp frame), Ambush Burrow (trapdoor pit), Venom Den (sac den), Brood Throne (rock throne), Mutation Tower (cocoon tripod), Siege Loom (A-frame sling) | Wax Forge (wax kiln), Stinger Barracks (paper nest), Royal Jelly Lab (jelly vats) |
 | upgrade | Evolution Spire (earthen ringed spire) | Evolution Spire (silk-wrapped needle) | Upgrade Spire (twisted comb) |
-| defense | Spitter Mound (crenellated spout tower) | Web Trap (flat ground web), Web Spire (anti-air spike) | Watch Tower (comb pillar) |
-| utility | Royal Altar (wax terrace), Tunnel Entrance (dirt hole), Tunnel Mouth (Yellow, wax shaft) | Shrine (standing stones), Silk Tunnel (silk dome hole) | Royal Cell (upright royal cell) |
+| defense | Spitter Mound (crenellated spout tower), Skyguard Tower (thin thorn spire) | Web Trap (flat ground web), Web Spire (anti-air spike) | Watch Tower (comb pillar) |
+| utility | Royal Altar (wax terrace), Tunnel Entrance (dirt hole), Tunnel Mouth (Yellow, wax shaft), Healing Den (mossy sunken burrow) | Shrine (standing stones), Silk Tunnel (silk dome hole), Healing Cocoon (single hanging cocoon) | Royal Cell (upright royal cell) |
 
 Each mutation building turns a different unit into a different role (frontline, ranged, elite, raider,
 capital), so even within the `mutation` role no two buildings share a purpose.

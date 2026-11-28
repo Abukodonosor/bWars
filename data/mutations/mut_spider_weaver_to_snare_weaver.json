@@ -1,7 +1,7 @@
 {
   "id": "mut_spider_weaver_to_snare_weaver",
   "from_unit": "spider_weaver",
-  "building": "spider_silk_loom",
+  "building": "spider_mutation_tower",
   "to_unit": "spider_snare_weaver",
   "tier": 2,
   "cost": {
@@ -12,6 +12,9 @@
   "requires": [
     "spider_upgrade_spire"
   ],
-  "description": "Silk Weaver to Snare Weaver: the Silk Weaver is reshaped inside the Silk Loom.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Silk Loom. The Silk Weaver is gone for good. Requires the Evolution Spire. Select it and right-click the building, or press T and pick it."
+  "description": "Silk Weaver to Snare Weaver: the Silk Weaver is reshaped inside the Mutation Tower.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Mutation Tower. The Silk Weaver is gone for good. Requires the Mutation Tower. Select it and right-click the building, or press T and pick it.",
+  "requires_research": [
+    "spider_mutation_tower_tier_2"
+  ]
 }

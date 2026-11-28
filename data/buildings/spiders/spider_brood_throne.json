@@ -3,6 +3,7 @@
   "name": "Brood Throne",
   "faction": "spiders",
   "role": "mutation",
+  "slot": "capital",
   "tier": 3,
   "hp": 1250,
   "sight": 12,
@@ -19,8 +20,7 @@
   },
   "produces": [],
   "mutates": [
-    "mut_spider_spiderling_to_giant_tarantula",
-    "mut_spider_spiderling_to_silk_slinger"
+    "mut_spider_spiderling_to_giant_tarantula"
   ],
   "requires": [
     "spider_venom_den"

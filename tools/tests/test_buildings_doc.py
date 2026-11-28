@@ -60,6 +60,7 @@ def _expected(d: dict, mutations: dict, marks: dict) -> dict[str, str]:
         "faction": d["faction"],
         "species": " ".join(sorted(marks.get(d["id"], []))),
         "role": d.get("role", ""),
+        "slot": d.get("slot", "-"),
         "tier": str(d["tier"]) if "tier" in d else "-",
         "workers": f"{build['workers_required']}-{build.get('workers_max', build['workers_required'])}" if build else "-",
         "cost": f"{cost.get('food', 0)}/{cost.get('minerals', 0)}" if cost else "-",

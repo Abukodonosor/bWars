@@ -1,7 +1,7 @@
 {
   "id": "mut_ant_worker_to_thorn_archer",
   "from_unit": "ant_worker",
-  "building": "ant_upgrade_spire",
+  "building": "ant_mutation_tower",
   "to_unit": "ant_thorn_archer",
   "tier": 2,
   "cost": {
@@ -9,6 +9,6 @@
     "minerals": 50
   },
   "time": 18,
-  "description": "Worker Ant to Thorn Archer: the Worker Ant is reshaped inside the Evolution Spire.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Evolution Spire. The Worker Ant is gone for good. Select it and right-click the building, or press T and pick it."
+  "description": "Worker Ant to Thorn Archer: the Worker Ant is reshaped inside the Mutation Tower.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Mutation Tower. The Worker Ant is gone for good. Select it and right-click the building, or press T and pick it."
 }

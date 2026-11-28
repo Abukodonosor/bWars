@@ -1,0 +1,61 @@
+{
+  "id": "spider_upgrade_venom_sacs",
+  "faction": "spiders",
+  "name": "Swollen Venom Sacs",
+  "researched_at": "spider_upgrade_spire",
+  "affects_tags": [
+    "ranged"
+  ],
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 100
+      },
+      "time": 45,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "damage",
+          "mul": 1.05
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 175
+      },
+      "time": 60,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "damage",
+          "mul": 1.05
+        }
+      ],
+      "requires": [
+        "spider_mutation_tower"
+      ]
+    },
+    {
+      "cost": {
+        "food": 200,
+        "minerals": 250
+      },
+      "time": 75,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "damage",
+          "mul": 1.05
+        }
+      ],
+      "requires": [
+        "spider_brood_throne"
+      ]
+    }
+  ],
+  "description": "Swollen Venom Sacs: stronger venom for every spitter and shooter.",
+  "tooltip": "More damage per level for ranged spiders. Level 2 needs the Mutation Tower, level 3 the Brood Throne."
+}

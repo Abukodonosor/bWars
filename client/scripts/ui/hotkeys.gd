@@ -51,12 +51,14 @@ const BUILD := {
 	"ant_venom_nest": "N", "red_ember_nest": "N", "ant_spitter_mound": "S",
 	"ant_caste_chamber": "A", "ant_beetle_pen": "B", "ant_royal_altar": "R",
 	"ant_upgrade_spire": "E", "ant_tunnel_entrance": "T", "yellow_tunnel_mouth": "M",
-	"yellow_tunnel_network": "K",
+	"yellow_tunnel_network": "K", "ant_healing_den": "D", "ant_mutation_tower": "U",
+	"ant_siege_workshop": "W", "ant_skyguard_tower": "G",
 	# Spiders
 	"spider_nest": "N", "spider_house": "H", "spider_feeder": "F", "spider_silk_loom": "L",
 	"spider_venom_den": "V", "spider_ambush_burrow": "A", "spider_brood_throne": "B",
 	"spider_shrine": "R", "spider_upgrade_spire": "E", "spider_silk_tunnel": "T",
-	"spider_web_trap": "W",
+	"spider_web_trap": "W", "spider_healing_cocoon": "C", "spider_mutation_tower": "U",
+	"spider_siege_loom": "S", "spider_web_spire": "P",
 	# Bees
 	"bee_hive": "V", "bee_honeycomb": "H", "bee_nectar_feeder": "F", "bee_royal_cell": "R",
 	"bee_royal_jelly_lab": "J", "bee_stinger_barracks": "B", "bee_upgrade_spire": "E",

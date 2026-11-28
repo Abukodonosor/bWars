@@ -14,7 +14,11 @@ REPO = Path(__file__).resolve().parents[1]
 DATA = REPO / "data"
 OUT = REPO / "docs" / "buildings" / "catalog.md"
 FACTION_ORDER = ["ants", "spiders", "bees", "neutral"]
-COLUMNS = ["id", "faction", "species", "role", "tier", "workers", "cost", "time", "requires", "produces / mutates"]
+# slot groups (schema/building.schema.json "slot"): the user's 14-18 per race rule.
+CORE = ["base", "house", "feeder", "mutation_tower", "upgrade_tower", "healer"]
+SOLDIER = ["melee_tank", "skirmisher", "ranged", "siege", "trap_layer", "flyer_special", "capital"]
+ROSTERS = {"ants": ["", "red_ants", "yellow_ants"], "spiders": [""]}
+COLUMNS = ["id", "faction", "species", "role", "slot", "tier", "workers", "cost", "time", "requires", "produces / mutates"]
 
 HEADER = """# Buildings: catalog (generated)
 
@@ -54,7 +58,7 @@ def row(d: dict, mutations: dict, marks: dict) -> list[str]:
     build, cost = d.get("build"), d.get("cost")
     outputs = list(d["produces"]) + [f"{mutations[m]['from_unit']} > {mutations[m]['to_unit']}" for m in d["mutates"]]
     return [
-        d["id"], d["faction"], " ".join(sorted(marks.get(d["id"], []))), d.get("role", ""),
+        d["id"], d["faction"], " ".join(sorted(marks.get(d["id"], []))), d.get("role", ""), d.get("slot", "-"),
         str(d["tier"]) if "tier" in d else "-",
         f"{build['workers_required']}-{build.get('workers_max', build['workers_required'])}" if build else "-",
         f"{cost.get('food', 0)}/{cost.get('minerals', 0)}" if cost else "-",
@@ -72,7 +76,42 @@ def render() -> str:
     for bid in ids:
         lines.append("| " + " | ".join(row(buildings[bid], mutations, marks)) + " |")
     lines.append("<!-- catalog:end -->")
-    return HEADER + "\n" + "\n".join(lines) + "\n"
+    return HEADER + "\n" + "\n".join(lines) + "\n" + rosters(buildings, mutations, marks)
+
+
+def _in_roster(bid: str, species: str, marks: dict) -> bool:
+    m = marks.get(bid, [])
+    if species and "-" + species in m:
+        return False
+    adds = [x for x in m if x.startswith("+")]
+    return not adds or ("+" + species) in adds
+
+
+def rosters(buildings: dict, mutations: dict, marks: dict) -> str:
+    """Per race and species: how many core, soldier and defense/utility buildings, and what each
+    soldier building makes."""
+    units = {**_load("units"), **_load("heroes")}
+    name = lambda uid: units.get(uid, {}).get("name", uid)  # noqa: E731
+    out = ["", "## Roster per race", "",
+           "| race | core (6) | soldier (5-7) | defense / utility (2-3) | total (14-18) |", "|---|---|---|---|---|"]
+    soldiers = []
+    for faction, species_list in ROSTERS.items():
+        for sp in species_list:
+            ids = [b for b, d in buildings.items() if d["faction"] == faction and _in_roster(b, sp, marks)]
+            slots = [buildings[b].get("slot", "") for b in ids]
+            core = sum(s in CORE for s in slots)
+            sold = sum(s in SOLDIER for s in slots)
+            out.append(f"| {sp or faction + ' (base)'} | {core} | {sold} | {len(ids) - core - sold} | {len(ids)} |")
+            if not sp:
+                for b in sorted(ids, key=lambda b: SOLDIER.index(buildings[b]["slot"]) if buildings[b].get("slot") in SOLDIER else 99):
+                    d = buildings[b]
+                    if d.get("slot") not in SOLDIER:
+                        continue
+                    made = [name(u) for u in d["produces"]] + [name(mutations[m]["to_unit"]) for m in d["mutates"]]
+                    soldiers.append(f"| {faction} | {d.get('name', b)} (`{b}`) | {d['slot']} | {', '.join(made) or '-'} |")
+    out += ["", "## Soldier buildings: what each makes", "", "| race | building | fighter class | makes |",
+            "|---|---|---|---|"] + soldiers
+    return "\n".join(out) + "\n"
 
 
 def main(argv=None) -> int:

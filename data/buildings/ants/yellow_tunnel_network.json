@@ -3,6 +3,7 @@
   "name": "Tunnel Network",
   "faction": "ants",
   "role": "mutation",
+  "slot": "skirmisher",
   "tier": 2,
   "hp": 850,
   "sight": 12,

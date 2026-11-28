@@ -3,6 +3,7 @@
   "name": "Evolution Spire",
   "faction": "ants",
   "role": "upgrade",
+  "slot": "upgrade_tower",
   "tier": 2,
   "hp": 750,
   "sight": 12,
@@ -19,12 +20,7 @@
   },
   "supply": 0,
   "produces": [],
-  "mutates": [
-    "mut_ant_worker_to_resin_layer",
-    "mut_ant_worker_to_thorn_archer",
-    "mut_ant_thorn_archer_to_marksman",
-    "mut_ant_thorn_archer_to_volleyer"
-  ],
+  "mutates": [],
   "requires": [
     "ant_chitin_forge"
   ],
@@ -38,6 +34,13 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Evolution Spire: a towering resin spire where the colony breeds its future castes.",
-  "tooltip": "Tier {tier} gate: unlocks the Caste Chamber (Yellow Ants: the Tunnel Network) and the road to the Beetle Pen. Researching upgrades here is planned. Needs {workers} workers to build."
+  "description": "Evolution Spire: the colony's research tower, where shell, jaw, gland, leg and jelly are improved generation by generation.",
+  "tooltip": "Upgrade tower: researches armor, damage, speed and ability upgrades, level by level. Also the gate to the next tech tier.",
+  "researches": [
+    "ant_upgrade_carapace",
+    "ant_upgrade_mandibles",
+    "ant_upgrade_acid_glands",
+    "ant_upgrade_swift_legs",
+    "ant_upgrade_royal_glands"
+  ]
 }

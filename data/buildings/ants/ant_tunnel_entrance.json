@@ -3,6 +3,7 @@
   "name": "Tunnel Entrance",
   "faction": "ants",
   "role": "utility",
+  "slot": "utility",
   "tier": 2,
   "description": "Tunnel Entrance: a plain hole into the colony's underground galleries.",
   "hp": 450,

@@ -3,6 +3,7 @@
   "name": "Venom Den",
   "faction": "spiders",
   "role": "mutation",
+  "slot": "ranged",
   "tier": 2,
   "hp": 900,
   "sight": 12,
@@ -20,8 +21,7 @@
   "produces": [],
   "mutates": [
     "mut_spider_spiderling_to_widow",
-    "mut_spider_spiderling_to_balloon_bomber",
-    "mut_spider_widow_to_spitting_sniper"
+    "mut_spider_spiderling_to_balloon_bomber"
   ],
   "requires": [
     "spider_upgrade_spire"

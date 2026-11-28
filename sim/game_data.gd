@@ -236,6 +236,8 @@ class BuildingDef:
 
 class MutationDef:
 	var id: String
+	## Flavour text for tooltips (tech map); no sim effect.
+	var description: String = ""
 	## A unit type, or ANY_UNIT for infusions and ascensions (any non-worker
 	## fighter of the building's faction may enter).
 	var from_unit: String

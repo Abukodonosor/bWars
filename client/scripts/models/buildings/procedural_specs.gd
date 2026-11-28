@@ -18,8 +18,16 @@ const SPECS := {
 	"bee_upgrade_spire": ["spire", "bees", Color("ffcf40"), 0.9],
 	"bee_watch_tower": ["spire", "bees", Color("ff8a2a"), 0.75],
 	"bee_wax_forge": ["chimney", "bees", Color("ff7a10"), 0.9],
+	# Ants (curated roster: towers, healer, siege).
+	"ant_mutation_tower": ["spire", "ants", Color("c06aff"), 1.0],
+	"ant_skyguard_tower": ["spire", "ants", Color("5ab8ff"), 0.72],
+	"ant_healing_den": ["hole", "ants", Color("9dff6a"), 0.85],
+	"ant_siege_workshop": ["chimney", "ants", Color("ff9040"), 0.95],
 	# Spiders.
 	"spider_web_spire": ["spire", "spiders", Color("4fe3d0"), 0.8],
+	"spider_mutation_tower": ["spire", "spiders", Color("c06aff"), 1.0],
+	"spider_healing_cocoon": ["sacs", "spiders", Color("9dff6a"), 0.85],
+	"spider_siege_loom": ["chimney", "spiders", Color("ff9040"), 0.95],
 	# Neutrals (map camps, creeps, obstacles).
 	"neutral_tavern": ["hollow_log", "neutral", Color("ffb347"), 1.0],
 	"neutral_ant_mound": ["mound", "neutral", Color("ff5a1f"), 0.95],

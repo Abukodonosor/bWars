@@ -1,0 +1,47 @@
+{
+  "id": "ant_mutation_tower",
+  "name": "Mutation Tower",
+  "faction": "ants",
+  "role": "mutation",
+  "slot": "mutation_tower",
+  "tier": 1,
+  "hp": 850,
+  "sight": 8,
+  "armor": 3,
+  "cost": {
+    "food": 50,
+    "minerals": 160
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 45,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_ant_worker_to_thorn_archer",
+    "mut_ant_worker_to_resin_layer",
+    "mut_ant_thorn_archer_to_marksman",
+    "mut_ant_thorn_archer_to_volleyer"
+  ],
+  "researches": [
+    "ant_mutation_tower_tiers"
+  ],
+  "requires": [
+    "ant_chitin_forge"
+  ],
+  "tags": [
+    "mutation_tower"
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Mutation Tower: a tall brood tower where workers and warriors are remade into specialist castes.",
+  "tooltip": "Mutation tower: workers and warriors mutate here into upgraded units. Raise its tier to unlock the higher mutations."
+}

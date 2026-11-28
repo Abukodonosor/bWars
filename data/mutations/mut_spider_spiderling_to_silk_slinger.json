@@ -1,7 +1,7 @@
 {
   "id": "mut_spider_spiderling_to_silk_slinger",
   "from_unit": "spider_spiderling",
-  "building": "spider_brood_throne",
+  "building": "spider_siege_loom",
   "to_unit": "spider_silk_slinger",
   "tier": 3,
   "cost": {
@@ -9,6 +9,6 @@
     "minerals": 190
   },
   "time": 32,
-  "description": "Spiderling to Silk Slinger: the Spiderling is reshaped inside the Brood Throne.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Brood Throne. The Spiderling is gone for good. Select it and right-click the building, or press T and pick it."
+  "description": "Spiderling to Silk Slinger: the Spiderling is reshaped inside the Siege Loom.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Siege Loom. The Spiderling is gone for good. Select it and right-click the building, or press T and pick it."
 }

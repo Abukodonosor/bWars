@@ -1,0 +1,39 @@
+{
+  "id": "ant_siege_workshop",
+  "name": "Siege Workshop",
+  "faction": "ants",
+  "role": "mutation",
+  "slot": "siege",
+  "tier": 2,
+  "hp": 900,
+  "sight": 8,
+  "armor": 3,
+  "cost": {
+    "food": 75,
+    "minerals": 200
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 55,
+    "speedup": 35
+  },
+  "supply": 0,
+  "mutates": [
+    "mut_ant_worker_to_catapult_beetle"
+  ],
+  "produces": [],
+  "requires": [
+    "ant_upgrade_spire"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Siege Workshop: a mound of pebble heaps and seed husks where beetles learn to sling stones.",
+  "tooltip": "Fuses a Worker Ant and a Soldier Ant into a Catapult Beetle: long-range siege that cracks buildings and towers."
+}

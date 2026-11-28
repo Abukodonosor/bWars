@@ -3,6 +3,7 @@
   "name": "Fungus Garden",
   "faction": "ants",
   "role": "supply",
+  "slot": "house",
   "tier": 1,
   "hp": 450,
   "sight": 12,

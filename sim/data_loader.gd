@@ -102,7 +102,7 @@ static func load_dirs(dir_paths: Array) -> GameData:
 		_collect_json(dir_path, files)
 		files.sort()
 		for f in files:
-			_load_file(f, data)
+			_load_file(f, data, dir_path)
 	_validate_refs(data)
 	return data
 
@@ -116,7 +116,7 @@ static func _collect_json(dir_path: String, out: Array[String]) -> void:
 			_collect_json(dir_path.path_join(sub), out)
 
 
-static func _load_file(path: String, data: GameData) -> void:
+static func _load_file(path: String, data: GameData, root_dir: String = "") -> void:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		data.errors.append("%s: cannot open (%s)" % [path, error_string(FileAccess.get_open_error())])
@@ -128,7 +128,10 @@ static func _load_file(path: String, data: GameData) -> void:
 	if json.parse(file.get_as_text()) != OK:
 		data.errors.append("%s:%d: %s" % [path, json.get_error_line(), json.get_error_message()])
 		return
-	var category := _category_from_path(path)
+	# Category comes from folders below the data root only, so a checkout
+	# under e.g. .worktrees/buildings/ does not turn every file into a building.
+	var rel := path.trim_prefix(root_dir) if root_dir != "" else path
+	var category := _category_from_path(rel)
 	if category == "evolution":
 		category = _EVOLUTION_FILES.get(path.get_file().get_basename(), "")
 	if category == "":
@@ -774,6 +777,7 @@ static func _add_mutation(d: Dictionary, id: String, path: String, data: GameDat
 	m.from_unit = str(d.get("from_unit", ""))
 	m.building = str(d.get("building", ""))
 	m.to_unit = str(d.get("to_unit", ""))
+	m.description = str(d.get("description", ""))
 	m.cost = _cost(d.get("cost", {}), path, data)
 	if not d.has("time"):
 		data.errors.append("%s: mutation '%s' needs 'time' (seconds)" % [path, id])
