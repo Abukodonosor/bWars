@@ -12,7 +12,7 @@
     "name": { "$ref": "common.schema.json#/$defs/text" },
     "description": { "$ref": "common.schema.json#/$defs/text" },
     "author": { "$ref": "common.schema.json#/$defs/text" },
-    "players": { "type": "integer", "minimum": 1, "maximum": 8 },
+    "players": { "description": "Player count = number of start locations (lobby slots), 2 to 8.", "type": "integer", "minimum": 2, "maximum": 8 },
     "width": { "description": "Cells.", "type": "integer", "minimum": 8, "maximum": 256 },
     "height": { "description": "Cells.", "type": "integer", "minimum": 8, "maximum": 256 },
     "cell_size": {
@@ -64,6 +64,10 @@
           "faction": {
             "description": "Fixed faction for this slot; omitted = the player's choice.",
             "$ref": "common.schema.json#/$defs/id"
+          },
+          "team": {
+            "description": "Team hint for team presets (1-4); the lobby may override it.",
+            "type": "integer", "minimum": 1, "maximum": 4
           }
         }
       }

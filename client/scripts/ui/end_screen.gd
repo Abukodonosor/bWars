@@ -1,79 +1,78 @@
-## Victory / Defeat overlay: dims the game and shows the result with match
-## stats. "Keep watching" closes it (the sim stays stopped), "Quit" exits.
+## Victory / Defeat overlay: dims the game and shows the result with the
+## match stats (time, enemies killed, units lost, buildings built and razed,
+## resources gathered). Play Again restarts with the same MatchLauncher
+## settings, Menu returns to the start screen, Keep watching closes it (the
+## sim stays stopped).
 extends Control
+
+const Style = preload("res://scripts/ui/menu_style.gd")
 
 signal keep_watching
 signal main_menu
+signal play_again
 
 const WIN := Color("ffcf5a")
 const LOSE := Color("e8473a")
+## [stats key, label] in display order.
+const ROWS := [["time", "Match time"], ["killed", "Enemies killed"], ["lost", "Units lost"],
+	["built", "Buildings built"], ["razed", "Buildings razed"], ["gathered", "Resources gathered"]]
 
 var _title: Label
 var _subtitle: Label
-var _stats: Label
+var _grid: GridContainer
+var _play_again: Button
 
 
 func _ready() -> void:
+	theme = Style.menu_theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.6)
+	dim.color = Color(0, 0, 0, 0.65)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
-	var panel := PanelContainer.new()
-	panel.theme_type_variation = &"HudFrame"
-	panel.custom_minimum_size = Vector2(520, 0)
-	center.add_child(panel)
-	var box := VBoxContainer.new()
+	var holder := VBoxContainer.new()
+	center.add_child(holder)
+	var box := Style.panel(holder, 560.0)
 	box.add_theme_constant_override("separation", 14)
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	panel.add_child(box)
-	_title = Label.new()
-	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title.add_theme_font_size_override("font_size", 64)
-	_title.add_theme_constant_override("outline_size", 8)
-	_title.add_theme_color_override("font_outline_color", Color.BLACK)
+	_title = Style.title("", 72)
 	box.add_child(_title)
-	_subtitle = Label.new()
-	_subtitle.theme_type_variation = &"MutedLabel"
+	_subtitle = Style.text("", true, 18)
 	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_subtitle.add_theme_font_size_override("font_size", 16)
 	box.add_child(_subtitle)
-	_stats = Label.new()
-	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_stats.add_theme_font_size_override("font_size", 17)
-	box.add_child(_stats)
-	var buttons := HBoxContainer.new()
-	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	buttons.add_theme_constant_override("separation", 16)
-	box.add_child(buttons)
-	var watch := Button.new()
-	watch.focus_mode = Control.FOCUS_NONE
-	watch.name = "KeepWatching"
-	watch.text = "  Keep watching  "
-	watch.pressed.connect(func() -> void:
+	_grid = Style.grid()
+	_grid.name = "Stats"
+	_grid.add_theme_constant_override("h_separation", 40)
+	var gc := CenterContainer.new()
+	gc.add_child(_grid)
+	box.add_child(gc)
+	var buttons := Style.button_row(box)
+	_play_again = Style.button("Play Again", func() -> void: play_again.emit(), true)
+	_play_again.name = "PlayAgain"
+	# HUD rule (tools/check_cta.py): no HUD button takes keyboard focus, so
+	# Space / Enter in the match can never press one by accident.
+	_play_again.focus_mode = Control.FOCUS_NONE
+	_play_again.custom_minimum_size = Vector2(220, 56)
+	buttons.add_child(_play_again)
+	var menu := Style.button("Menu", func() -> void: main_menu.emit())
+	menu.name = "MainMenu"
+	menu.focus_mode = Control.FOCUS_NONE
+	buttons.add_child(menu)
+	var row2 := Style.button_row(box)
+	var watch := Style.button("Keep watching", func() -> void:
 		visible = false
 		keep_watching.emit())
-	buttons.add_child(watch)
-	var menu := Button.new()
-	menu.focus_mode = Control.FOCUS_NONE
-	menu.name = "MainMenu"
-	menu.text = "  Main menu  "
-	menu.pressed.connect(func() -> void: main_menu.emit())
-	buttons.add_child(menu)
-	var quit := Button.new()
-	quit.focus_mode = Control.FOCUS_NONE
-	quit.name = "Quit"
-	quit.text = "  Quit  "
-	quit.pressed.connect(func() -> void: get_tree().quit())
-	buttons.add_child(quit)
+	watch.name = "KeepWatching"
+	watch.focus_mode = Control.FOCUS_NONE
+	watch.custom_minimum_size = Vector2(180, 40)
+	row2.add_child(watch)
 
 
-## result: "victory" | "defeat" | "draw"; stats: {"time", "killed", "lost", "razed"}.
+## result: "victory" | "defeat" | "draw"; stats: {time, killed, lost, razed, built, gathered}.
 func show_result(result: String, stats: Dictionary) -> void:
 	match result:
 		"victory":
@@ -86,9 +85,20 @@ func show_result(result: String, stats: Dictionary) -> void:
 			_subtitle.text = "Your colony has been destroyed."
 		_:
 			_title.text = "DRAW"
-			_title.add_theme_color_override("font_color", Color("f2dcae"))
+			_title.add_theme_color_override("font_color", Style.TEXT)
 			_subtitle.text = "No colony survived."
-	var secs: int = stats.get("time", 0)
-	_stats.text = "Match time %02d:%02d\nEnemies killed %d     Units lost %d     Buildings razed %d" % [
-		secs / 60, secs % 60, stats.get("killed", 0), stats.get("lost", 0), stats.get("razed", 0)]
+	for c in _grid.get_children():
+		_grid.remove_child(c)
+		c.queue_free()
+	for r: Array in ROWS:
+		var v := int(stats.get(r[0], 0))
+		var value := "%02d:%02d" % [v / 60, v % 60] if r[0] == "time" else str(v)
+		var k := Style.text(r[1], true, 18)
+		k.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_grid.add_child(k)
+		var l := Style.text(value, false, 20)
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		l.add_theme_color_override("font_color", Style.GOLD)
+		_grid.add_child(l)
 	visible = true

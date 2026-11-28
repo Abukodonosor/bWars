@@ -135,7 +135,7 @@ func _add_ids(label: String, ids: Array) -> void:
 static func make_world(data: GameData, map: MapData, factions: Dictionary, faction_starts: Dictionary,
 		seed_value: int, species_by_player: Dictionary = {}) -> World:
 	var w := World.new(data, seed_value, maxi(map.players, 2), true)
-	MapSetup.populate(w, map, factions, faction_starts, species_by_player)
+	MapSetup.populate(w, map, factions, faction_starts)
 	var size := map.world_size()
 	w.map_bounds = Rect2i(0, 0, Fixed.from_float(size.x), Fixed.from_float(size.y))
 	return w
