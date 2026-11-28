@@ -2,6 +2,7 @@
   "id": "ant_alate",
   "name": "Alate",
   "faction": "ants",
+  "sight": 10,
   "tier": 2,
   "hp": 120,
   "armor": 0,

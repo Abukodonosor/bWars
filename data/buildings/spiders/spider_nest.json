@@ -5,7 +5,7 @@
   "role": "base",
   "tier": 1,
   "hp": 1700,
-  "sight": 10,
+  "sight": 14,
   "armor": 5,
   "cost": {
     "food": 0,

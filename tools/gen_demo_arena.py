@@ -17,10 +17,11 @@ python3 tools/validate_maps.py.
 from __future__ import annotations
 
 import argparse
-import json
 import math
 import random
 from pathlib import Path
+
+from map_json import dumps
 
 REPO = Path(__file__).resolve().parent.parent
 W, H = 56, 40  # cells
@@ -152,7 +153,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=REPO / "maps" / "demo_arena.json")
     args = ap.parse_args()
     doc = build(args.seed)
-    args.out.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    args.out.write_text(dumps(doc), encoding="utf-8")
     print(f"wrote {args.out} (seed {args.seed})")
 
 

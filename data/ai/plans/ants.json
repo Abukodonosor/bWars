@@ -3,78 +3,255 @@
   "faction": "ants",
   "description": "Colony bot plans: soldiers up front, spitters behind, nurses and jelly carriers healing, rhino beetles for siege.",
   "hero_skills": [
-    "queen_formic_spray", "queen_royal_jelly", "queen_formic_spray", "queen_lay_eggs", "queen_formic_spray",
-    "queen_swarm_call", "queen_royal_jelly", "queen_swarm_call", "queen_royal_jelly", "queen_swarm_call"
+    "queen_formic_spray",
+    "queen_royal_jelly",
+    "queen_formic_spray",
+    "queen_lay_eggs",
+    "queen_formic_spray",
+    "queen_swarm_call",
+    "queen_royal_jelly",
+    "queen_swarm_call",
+    "queen_royal_jelly",
+    "queen_swarm_call"
   ],
-  "hero_choices": ["queen_pheromone_trail"],
+  "hero_choices": [
+    "queen_pheromone_trail"
+  ],
   "personalities": {
     "balanced": {
       "build_order": [
-        {"build": "ant_house", "supply": 8},
-        {"build": "ant_chitin_forge", "supply": 10, "crew": 3},
-        {"build": "ant_royal_altar", "supply": 13, "crew": 2},
-        {"hero": true, "supply": 14},
-        {"build": "ant_house", "supply": 15},
-        {"build": "ant_venom_nest", "supply": 18, "crew": 3},
-        {"build": "ant_upgrade_spire", "supply": 26, "crew": 3},
-        {"build": "ant_caste_chamber", "supply": 32, "crew": 3},
-        {"build": "ant_beetle_pen", "supply": 44, "crew": 3}
+        {
+          "build": "ant_house",
+          "supply": 8
+        },
+        {
+          "build": "ant_chitin_forge",
+          "supply": 10,
+          "crew": 3
+        },
+        {
+          "build": "ant_royal_altar",
+          "supply": 13,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 14
+        },
+        {
+          "build": "ant_house",
+          "supply": 15
+        },
+        {
+          "build": "ant_venom_nest",
+          "supply": 18,
+          "crew": 3
+        },
+        {
+          "build": "ant_upgrade_spire",
+          "supply": 26,
+          "crew": 3
+        },
+        {
+          "build": "ant_caste_chamber",
+          "supply": 32,
+          "crew": 3
+        },
+        {
+          "build": "ant_beetle_pen",
+          "supply": 44,
+          "crew": 3
+        }
       ],
-      "army": {"melee": 45, "ranged": 35, "healer": 10, "siege": 10},
-      "prefer": {
-        "melee": ["ant_soldier"],
-        "ranged": ["ant_spitter", "red_fire_spitter"],
-        "healer": ["ant_nurse", "ant_jelly_carrier"],
-        "siege": ["ant_rhino_beetle"]
+      "army": {
+        "melee": 45,
+        "ranged": 35,
+        "healer": 10,
+        "siege": 10
       },
-      "evolve": {"mut_ant_soldier_to_major": 40}
+      "prefer": {
+        "melee": [
+          "ant_soldier"
+        ],
+        "ranged": [
+          "ant_spitter",
+          "red_fire_spitter"
+        ],
+        "healer": [
+          "ant_nurse",
+          "ant_jelly_carrier"
+        ],
+        "siege": [
+          "ant_rhino_beetle"
+        ]
+      },
+      "evolve": {
+        "mut_ant_soldier_to_major": 40
+      }
     },
     "rusher": {
       "build_order": [
-        {"build": "ant_chitin_forge", "supply": 7, "crew": 4},
-        {"build": "ant_house", "supply": 8},
-        {"build": "ant_chitin_forge", "supply": 10, "crew": 3},
-        {"build": "ant_house", "supply": 12},
-        {"build": "ant_venom_nest", "supply": 16, "crew": 3},
-        {"build": "ant_royal_altar", "supply": 20, "crew": 2},
-        {"hero": true, "supply": 22}
+        {
+          "build": "ant_chitin_forge",
+          "supply": 7,
+          "crew": 4
+        },
+        {
+          "build": "ant_house",
+          "supply": 8
+        },
+        {
+          "build": "ant_chitin_forge",
+          "supply": 10,
+          "crew": 3
+        },
+        {
+          "build": "ant_house",
+          "supply": 12
+        },
+        {
+          "build": "ant_venom_nest",
+          "supply": 16,
+          "crew": 3
+        },
+        {
+          "build": "ant_royal_altar",
+          "supply": 20,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 22
+        }
       ],
-      "army": {"melee": 60, "ranged": 30, "healer": 10},
-      "evolve": {"mut_ant_soldier_to_major": 20}
+      "army": {
+        "melee": 60,
+        "ranged": 30,
+        "healer": 10
+      },
+      "evolve": {
+        "mut_ant_soldier_to_major": 20
+      }
     },
     "turtle": {
       "build_order": [
-        {"build": "ant_house", "supply": 8},
-        {"build": "ant_chitin_forge", "supply": 10, "crew": 3},
-        {"build": "ant_spitter_mound", "supply": 12, "crew": 2},
-        {"build": "ant_royal_altar", "supply": 14, "crew": 2},
-        {"hero": true, "supply": 15},
-        {"build": "ant_venom_nest", "supply": 17, "crew": 3},
-        {"build": "ant_upgrade_spire", "supply": 24, "crew": 3},
-        {"build": "ant_caste_chamber", "supply": 30, "crew": 3},
-        {"build": "ant_beetle_pen", "supply": 40, "crew": 3}
+        {
+          "build": "ant_house",
+          "supply": 8
+        },
+        {
+          "build": "ant_chitin_forge",
+          "supply": 10,
+          "crew": 3
+        },
+        {
+          "build": "ant_spitter_mound",
+          "supply": 12,
+          "crew": 2
+        },
+        {
+          "build": "ant_royal_altar",
+          "supply": 14,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 15
+        },
+        {
+          "build": "ant_venom_nest",
+          "supply": 17,
+          "crew": 3
+        },
+        {
+          "build": "ant_upgrade_spire",
+          "supply": 24,
+          "crew": 3
+        },
+        {
+          "build": "ant_caste_chamber",
+          "supply": 30,
+          "crew": 3
+        },
+        {
+          "build": "ant_beetle_pen",
+          "supply": 40,
+          "crew": 3
+        }
       ],
-      "army": {"melee": 40, "ranged": 40, "healer": 10, "siege": 10},
-      "evolve": {"mut_ant_soldier_to_major": 60}
+      "army": {
+        "melee": 40,
+        "ranged": 40,
+        "healer": 10,
+        "siege": 10
+      },
+      "evolve": {
+        "mut_ant_soldier_to_major": 60
+      }
     },
     "macro": {
       "build_order": [
-        {"build": "ant_house", "supply": 8},
-        {"build": "ant_chitin_forge", "supply": 12, "crew": 3},
-        {"build": "ant_royal_altar", "supply": 15, "crew": 2},
-        {"hero": true, "supply": 16},
-        {"build": "ant_venom_nest", "supply": 20, "crew": 3},
-        {"build": "ant_upgrade_spire", "supply": 24, "crew": 3},
-        {"build": "ant_caste_chamber", "supply": 30, "crew": 3},
-        {"build": "ant_beetle_pen", "supply": 38, "crew": 3}
+        {
+          "build": "ant_house",
+          "supply": 8
+        },
+        {
+          "build": "ant_chitin_forge",
+          "supply": 12,
+          "crew": 3
+        },
+        {
+          "build": "ant_royal_altar",
+          "supply": 15,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 16
+        },
+        {
+          "build": "ant_venom_nest",
+          "supply": 20,
+          "crew": 3
+        },
+        {
+          "build": "ant_upgrade_spire",
+          "supply": 24,
+          "crew": 3
+        },
+        {
+          "build": "ant_caste_chamber",
+          "supply": 30,
+          "crew": 3
+        },
+        {
+          "build": "ant_beetle_pen",
+          "supply": 38,
+          "crew": 3
+        }
       ],
-      "army": {"melee": 40, "ranged": 35, "healer": 10, "siege": 15},
-      "evolve": {"mut_ant_soldier_to_major": 50}
+      "army": {
+        "melee": 40,
+        "ranged": 35,
+        "healer": 10,
+        "siege": 15
+      },
+      "evolve": {
+        "mut_ant_soldier_to_major": 50
+      }
     },
     "harasser": {
-      "army": {"melee": 55, "ranged": 30, "healer": 10, "siege": 5},
+      "army": {
+        "melee": 55,
+        "ranged": 30,
+        "healer": 10,
+        "siege": 5
+      },
       "prefer": {
-        "melee": ["yellow_runner", "ant_soldier"]
+        "melee": [
+          "yellow_runner",
+          "ant_soldier"
+        ]
       }
     }
   }

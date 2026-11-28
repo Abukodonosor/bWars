@@ -36,3 +36,28 @@ night_glow={
 "type": "float",
 "value": 0.0
 }
+
+env_sky={
+"type": "color",
+"value": Color(0.4, 0.58, 0.85, 1)
+}
+env_horizon={
+"type": "color",
+"value": Color(0.95, 0.88, 0.72, 1)
+}
+env_ground={
+"type": "color",
+"value": Color(0.34, 0.28, 0.2, 1)
+}
+env_sun_dir={
+"type": "vec3",
+"value": Vector3(0.4, 0.75, 0.5)
+}
+env_sun_color={
+"type": "color",
+"value": Color(1, 0.92, 0.78, 1)
+}
+fake_env={
+"type": "float",
+"value": 0.6
+}

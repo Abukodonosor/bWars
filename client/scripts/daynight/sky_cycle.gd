@@ -16,6 +16,7 @@ extends Node
 
 const Palette := preload("res://scripts/daynight/daynight_palette.gd")
 const Fireflies := preload("res://scripts/daynight/fireflies.gd")
+const EnvReflect := preload("res://scripts/daynight/env_reflect.gd")
 const RenderSettings := preload("res://scripts/render_settings.gd")
 
 ## Azimuth (deg) at noon: the authored sun in main.tscn, so midday looks as
@@ -51,6 +52,7 @@ func setup(scene: Node, follow: Node3D) -> void:
 		env = we.environment
 		if env.sky != null:
 			sky_mat = env.sky.sky_material as ProceduralSkyMaterial
+	EnvReflect.setup(env, sky_mat)
 	if fill != null:
 		fill.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	if sky_mat != null:
@@ -83,6 +85,7 @@ func update(world: Object, _delta: float) -> void:
 		env.fog_light_color = key.fog_color
 		env.tonemap_exposure = key.exposure
 	_update_sky(progress, key)
+	EnvReflect.update(key, sun)
 	RenderingServer.global_shader_parameter_set("night_glow", night)
 	if fireflies != null:
 		fireflies.set("strength", smoothstep(0.45, 0.9, night))

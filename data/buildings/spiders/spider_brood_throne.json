@@ -5,7 +5,7 @@
   "role": "mutation",
   "tier": 3,
   "hp": 1250,
-  "sight": 7,
+  "sight": 12,
   "armor": 5,
   "cost": {
     "food": 100,

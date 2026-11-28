@@ -2,6 +2,7 @@
   "id": "ant_resin_layer",
   "name": "Resin Layer",
   "faction": "ants",
+  "sight": 10,
   "tier": 2,
   "hp": 130,
   "armor": 0,

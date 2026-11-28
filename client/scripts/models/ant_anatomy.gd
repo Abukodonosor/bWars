@@ -22,23 +22,18 @@ const Mat := preload("res://scripts/models/chitin_materials.gd")
 const Rig := preload("res://scripts/models/insect_rig.gd")
 const SkinB := preload("res://scripts/models/skin_builder.gd")
 const I := preload("res://scripts/models/insect_builder.gd")
+const Alien := preload("res://scripts/models/alien_parts.gd")
 
-const PALETTES := {
-	"": {"body": Color(0.1, 0.07, 0.055), "head": Color(0.085, 0.06, 0.05),
-		"gaster": Color(0.09, 0.065, 0.05), "leg": Color(0.12, 0.085, 0.065)},
-	"red_ants": {"body": Color(0.55, 0.14, 0.06), "head": Color(0.45, 0.1, 0.05),
-		"gaster": Color(0.2, 0.05, 0.03), "leg": Color(0.45, 0.13, 0.06)},
-	# Yellow ants: amber body, but dark brown head and legs and a banded
-	# gaster, so the silhouette never melts into sand or dry leaves.
-	"yellow_ants": {"body": Color(0.8, 0.56, 0.13), "head": Color(0.36, 0.2, 0.06),
-		"gaster": Color(0.88, 0.66, 0.18), "leg": Color(0.3, 0.18, 0.06), "band": Color(0.25, 0.14, 0.04)},
-}
+## Faction metal palettes live in faction_palettes.gd; tier finish in
+## tier_finish.gd (T1 dull bronze, T2 polished plates, T3 chrome and runes).
+const FP := preload("res://scripts/models/faction_palettes.gd")
+const T := preload("res://scripts/models/tier_finish.gd")
 const GOLD := Color(0.85, 0.63, 0.22)
 
 ## Keys that change geometry (scale and naming do not).
 const SHAPE_KEYS := ["head", "head_shape", "mandible", "jaws", "thorax", "thorax_len", "gaster", "gaster_style",
 	"glow", "legs", "leg_thick", "antenna", "spikes", "spike_len", "tier", "wings", "crown", "egg_sac", "stance",
-	"head_pitch", "species", "eyes", "head_horns", "leg_spines"]
+	"head_pitch", "species", "eyes", "head_horns", "leg_spines", "role_sac", "tank"]
 
 
 static func build(spec: Dictionary, team: Color) -> Node3D:
@@ -49,7 +44,7 @@ static func build(spec: Dictionary, team: Color) -> Node3D:
 		tmpl = _template(sp)
 		I._templates[key] = tmpl
 	var species: String = sp.get("species", "")
-	var pal: Dictionary = (PALETTES.get(species, PALETTES[""]) as Dictionary).duplicate()
+	var pal: Dictionary = FP.ant(species)
 	pal.merge(sp.get("palette", {}), true)
 	var ember := species == "red_ants"
 	var sleek := species == "yellow_ants"
@@ -59,26 +54,30 @@ static func build(spec: Dictionary, team: Color) -> Node3D:
 	var head_x := {"striae": 0.35, "striae_freq": 140.0, "pitting": 0.12 if sleek else 0.35}
 	head_x.merge(rim, true)
 	var glow: Variant = sp.get("glow")
+	var tier := T.tier_of(sp)
+	var plate := T.plate(tier, pal.seam)
+	var runes := T.plate(tier, pal.seam, true)
+	body_x.merge(runes, true)
+	head_x.merge(runes, true)
 	var mats := {
 		"body": I._chitin(pal.body, team, body_x),
 		"head": I._chitin(pal.head, team, head_x),
 		"gaster": I._chitin(pal.gaster, team, {"clearcoat": 1.0, "roughness": 0.28, "pitting": 0.15,
 			"band_freq": 9.0 if pal.has("band") else 0.0, "band_axis": Vector3(0, 0, 1), "band_strength": 0.75,
-			"band_color": pal.get("band", Color.BLACK)}),
-		"leg": I._chitin(pal.leg, team, {"translucency": 0.35, "pitting": 0.1, "rim": 0.3}),
-		"dark": I._chitin(pal.head.darkened(0.45), team, {"roughness": 0.25, "pitting": 0.0}),
-		"eye": I._eye(team, 0.6 if ember else 0.0),
+			"band_color": pal.get("band", Color.BLACK)}.merged(plate, true)),
+		"leg": I._chitin(pal.leg, team, T.mix({"translucency": 0.35, "pitting": 0.1}, T.joint())),
+		"dark": I._chitin(pal.head.darkened(0.45), team, T.mix({"pitting": 0.0}, plate)),
+		"eye": I._eye(team, (0.6 if ember else 0.25) * T.GLOW_GAIN[tier], T.pulse(tier)),
 		"armor": I._chitin(pal.body.lerp(Color(0.2, 0.2, 0.22), 0.4), team, {"team_plate_mix": 0.9, "clearcoat": 1.0,
-			"roughness": 0.3, "pitting": 0.15, "rim": 0.35}),
-		"trim": I._chitin(GOLD, team, {"roughness": 0.2, "clearcoat": 1.0, "specular": 0.9, "pitting": 0.0,
-			"team_plate_mix": 0.0, "rim": 0.5, "rim_tint": 0.9, "mottling": 0.05}),
+			"pitting": 0.15}.merged(runes, true)),
+		"trim": I._chitin(GOLD, team, T.mix({"pitting": 0.0, "team_plate_mix": 0.0, "rim_tint": 0.9, "mottling": 0.05}, plate)),
 		"egg": Mat.glow(Color(1.0, 0.92, 0.7), 0.25, {"base_color": Color(0.95, 0.9, 0.75), "translucency": 0.9,
 			"roughness": 0.3, "skinned": true, "fresnel_glow": 0.8}),
 		"wing": Mat.wing(Color(0.85, 0.85, 0.8), 0.35, 0.8),
 	}
 	if glow != null:
 		# Acid / fire filled sac: lit from inside, veined.
-		mats.gaster = Mat.glow(glow, 0.45, {"base_color": pal.gaster.lerp(glow, 0.6), "fresnel_glow": 1.6,
+		mats.gaster = Mat.glow(glow, 0.45 * T.GLOW_GAIN[tier], {"glow_pulse": T.PULSE[tier],"base_color": pal.gaster.lerp(glow, 0.6), "fresnel_glow": 1.6,
 			"clearcoat": 1.0, "roughness": 0.2, "translucency": 0.9, "pitting": 0.0, "team_plate_mix": 0.85,
 			"team_color": team, "skinned": true, "band_freq": 9.0, "band_axis": Vector3(1, 0.3, 0),
 			"band_strength": 0.25, "band_color": glow.darkened(0.5)})
@@ -86,6 +85,7 @@ static func build(spec: Dictionary, team: Color) -> Node3D:
 		mats.gaster = Mat.glow(Color(1.0, 0.85, 0.6), 0.12, {"base_color": Color(0.9, 0.8, 0.62), "translucency": 0.9,
 			"roughness": 0.35, "clearcoat": 0.6, "skinned": true, "team_plate_mix": 0.85, "team_color": team,
 			"fresnel_glow": 0.5, "mottling": 0.2, "mottle_scale": 5.0})
+	mats.merge(Alien.mats(team, str(sp.get("role_sac", ""))), true)
 	var root := I._instance(sp, tmpl, mats)
 	var rig := root as Rig
 	var legs: float = sp.get("legs", 1.0)
@@ -106,6 +106,8 @@ static func build(spec: Dictionary, team: Color) -> Node3D:
 ## yellow ants are slimmer with longer legs and antennae.
 static func _with_species(spec: Dictionary) -> Dictionary:
 	var sp := spec.duplicate()
+	# Alien warriors: every leg carries spines (reference image).
+	sp.leg_spines = maxi(int(sp.get("leg_spines", 0)), 2)
 	match sp.get("species", ""):
 		"red_ants":
 			# Aggressive: dorsal spikes, back-swept head horns, a broader
@@ -302,6 +304,7 @@ static func _template(sp: Dictionary) -> Dictionary:
 				"l1": l1[pair] * legs_f, "l2": l2[pair] * legs_f, "l3": l3[pair] * legs_f, "r": 0.022 * thick,
 				"ta": 0.45, "reach": 0.64, "side": sx, "pair": pair, "offset": 0.0 if (pair + side_i) % 2 == 0 else 0.5,
 				"spur": pair > 0, "spines": maxi(2 if tier >= 3 else 0, int(sp.get("leg_spines", 0))), "body_y": hip_h, "kind": "ant%s|%s|%s" % [thick, legs_f, sp.get("leg_spines", 0)]}))
+	Alien.ant(b, sp, body, head, abd, hc, hr, gr, tl)
 	var tmpl := b.commit()
 	tmpl.rig = {"body": body, "head": head, "abdomen": abd, "mandibles": mands, "antennae": ants, "funiculi": funs,
 		"legs": legs}

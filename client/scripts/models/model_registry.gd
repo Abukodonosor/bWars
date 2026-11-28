@@ -63,6 +63,8 @@ const PREFIX_SPECIES := {"red_": "red_ants", "yellow_": "yellow_ants"}
 ## Ids modelled by the second modeler (Agent AD) live in their own list so
 ## both modelers append without touching each other's entries.
 const Extra := preload("res://scripts/models/model_registry_extra.gd")
+## Body role parts (acid/heal/fire/oil/mud sacs, tank heads) per unit id.
+const Roles := preload("res://scripts/models/alien_roles.gd")
 
 static var _scripts: Dictionary = {}
 
@@ -105,6 +107,7 @@ static func unit_spec(unit_id: String, species := "") -> Dictionary:
 	if not UNIT_IDS.has(unit_id) and not Extra.UNIT_IDS.has(unit_id):
 		return {}
 	var spec: Dictionary = (_script(UNIT_DIR % unit_id).get("SPEC") as Dictionary).duplicate()
+	spec.merge(Roles.for_id(unit_id), false)
 	if species == "":
 		for prefix: String in PREFIX_SPECIES:
 			if unit_id.begins_with(prefix):

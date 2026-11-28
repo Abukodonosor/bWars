@@ -20,17 +20,23 @@ var opponent := "bot"
 ## data/ai difficulty id ("medium" is shown as Normal) and personality id.
 var difficulty := "medium"
 var personality := "balanced"
-## Baseline ruleset id (always Classic) and the option values that differ from it.
-var mode_id := MatchOptions.PRIMARY
+## Match option values that differ from the classic game (match_options.gd).
 var options := {}
 ## Extra raw flags (--sandbox, ...), kept for callers that need them.
 var extra := PackedStringArray()
+## Lobby slots (sim/match_slots.gd documents the dict); empty = the 1v1
+## setup above. When set, `you`/`ai` mirror the first human and first enemy
+## for summaries, and the match is built from the slots (--lobby).
+var players: Array = []
+## Lobby with no human: every slot is a bot and the local view spectates.
+var spectate := false
 
 
 func to_dict() -> Dictionary:
 	return {"map_path": map_path, "map_name": map_name, "you": you, "ai": ai, "opponent": opponent,
-		"difficulty": difficulty, "personality": personality, "mode_id": mode_id,
-		"options": options.duplicate(true), "extra": Array(extra)}
+		"difficulty": difficulty, "personality": personality,
+		"options": options.duplicate(true), "extra": Array(extra),
+		"players": players.duplicate(true), "spectate": spectate}
 
 
 static func from_dict(d: Dictionary) -> RefCounted:
@@ -42,29 +48,29 @@ static func from_dict(d: Dictionary) -> RefCounted:
 	s.opponent = str(d.get("opponent", s.opponent)) if OPPONENTS.has(str(d.get("opponent", ""))) else "bot"
 	s.difficulty = str(d.get("difficulty", s.difficulty))
 	s.personality = str(d.get("personality", s.personality))
-	s.mode_id = str(d.get("mode_id", s.mode_id))
 	var o: Variant = d.get("options", {})
 	s.options = (o as Dictionary).duplicate(true) if o is Dictionary else {}
 	var e: Variant = d.get("extra", [])
 	s.extra = PackedStringArray(e) if e is Array or e is PackedStringArray else PackedStringArray()
+	var ps: Variant = d.get("players", [])
+	s.players = (ps as Array).duplicate(true) if ps is Array else []
+	s.spectate = bool(d.get("spectate", false))
 	return s
 
 
-## Launch flags for game.gd. `modes`: every loaded mode (menu_choices.gd).
-func to_args(modes: Array) -> PackedStringArray:
+## Launch flags for game.gd.
+func to_args() -> PackedStringArray:
 	var out := PackedStringArray(["--map=%s" % map_path, "--you=%s" % you, "--ai=%s" % ai,
 		"--difficulty=%s" % difficulty, "--personality=%s" % personality])
-	# The Classic ruleset (or {} if its file is gone) is the options' baseline.
-	var mode := MatchOptions.find_mode(modes, MatchOptions.PRIMARY)
-	# Only the option flags: the menu has no modes, so no --mode is sent.
-	for f in MatchOptions.flags(mode, options):
-		if not f.begins_with("--mode="):
-			out.append(f)
+	out.append_array(MatchOptions.flags(options))
 	match opponent:
 		"none":
 			out.append("--no-ai")
 		"two_bots":
 			out.append("--spectate")
+	if not players.is_empty():
+		# One flag carries every slot, so a command line can start a lobby match too.
+		out.append("--lobby=" + JSON.stringify({"players": players, "spectate": spectate}))
 	out.append_array(extra)
 	return out
 

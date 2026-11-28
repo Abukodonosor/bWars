@@ -2,6 +2,7 @@
   "id": "spider_needle_spinner",
   "name": "Needle Spinner",
   "faction": "spiders",
+  "sight": 10,
   "tier": 2,
   "hp": 150,
   "armor": 0,

@@ -22,12 +22,15 @@ const Mat := preload("res://scripts/models/chitin_materials.gd")
 const Rig := preload("res://scripts/models/insect_rig.gd")
 const SkinB := preload("res://scripts/models/skin_builder.gd")
 const I := preload("res://scripts/models/insect_builder.gd")
+const Alien := preload("res://scripts/models/alien_parts.gd")
 
-const DEFAULT_PALETTE := {"body": Color(0.16, 0.11, 0.09), "abdomen": Color(0.2, 0.14, 0.11),
-	"leg": Color(0.15, 0.1, 0.085), "band": Color(0.55, 0.45, 0.36), "fang": Color(0.04, 0.03, 0.03)}
+## Metal palette (gunmetal, violet, bone) in faction_palettes.gd; tier
+## finish (T1 dull, T2 polished, T3 chrome and runes) in tier_finish.gd.
+const FP := preload("res://scripts/models/faction_palettes.gd")
+const T := preload("res://scripts/models/tier_finish.gd")
 const GOLD := Color(0.85, 0.63, 0.22)
 const SHAPE_KEYS := ["pro", "abd", "abd_shape", "humps", "pattern", "legs", "leg_thick", "knee", "hair", "fang", "rake",
-	"eyes", "spinnerets", "silk_trail", "tier", "veil", "crown", "stance", "sling"]
+	"eyes", "spinnerets", "silk_trail", "tier", "veil", "crown", "stance", "sling", "role_sac", "tank"]
 
 
 static func build(spec: Dictionary, team: Color) -> Node3D:
@@ -36,33 +39,36 @@ static func build(spec: Dictionary, team: Color) -> Node3D:
 	if tmpl.is_empty():
 		tmpl = _template(spec)
 		I._templates[key] = tmpl
-	var pal: Dictionary = DEFAULT_PALETTE.duplicate()
+	var pal: Dictionary = FP.spider()
 	pal.merge(spec.get("palette", {}), true)
 	var hair: float = spec.get("hair", 1.0)
 	var glossy: bool = spec.get("abd_shape", "oval") == "round"
+	var tier := T.tier_of(spec)
+	var plate := T.plate(tier, pal.seam)
+	var runes := T.plate(tier, pal.seam, true)
 	var mats := {
 		"body": I._chitin(pal.body, team, {"fuzz": 0.15 * hair, "fuzz_color": Color(0.7, 0.6, 0.5), "clearcoat": 0.8 if glossy else 0.45,
-			"roughness": 0.3 if glossy else 0.5, "striae": 0.4, "striae_freq": 60.0, "pitting": 0.2}),
+			"roughness": 0.3 if glossy else 0.5, "striae": 0.4, "striae_freq": 60.0, "pitting": 0.2}.merged(runes, true)),
 		"abdomen": I._chitin(pal.abdomen, team, {"fuzz": 0.0 if glossy else 0.25 * hair, "fuzz_color": Color(0.75, 0.62, 0.5),
 			"clearcoat": 1.0 if glossy else 0.2, "roughness": 0.12 if glossy else 0.7, "mottling": 0.05 if glossy else 0.25,
-			"mottle_scale": 10.0, "pitting": 0.0, "team_plate_mix": 0.9, "specular": 0.8 if glossy else 0.5}),
+			"mottle_scale": 10.0, "pitting": 0.0, "team_plate_mix": 0.9}.merged(plate, true)),
 		"leg": I._chitin(pal.leg, team, {"fuzz": 0.18 * hair, "fuzz_color": Color(0.7, 0.6, 0.5), "band_freq": 4.0,
 			"band_axis": Vector3(1, 0, 0), "band_strength": 0.6 if spec.get("pattern", "") != "none" else 0.0,
 			"band_color": pal.band, "roughness": 0.3 if glossy else 0.55, "clearcoat": 0.8 if glossy else 0.25,
-			"pitting": 0.0, "translucency": 0.25}),
-		"dark": I._chitin(pal.fang, team, {"roughness": 0.15, "clearcoat": 1.0, "pitting": 0.0}),
+			"pitting": 0.0, "translucency": 0.25}.merged(T.joint(), true)),
+		"dark": I._chitin(pal.fang, team, T.mix({"pitting": 0.0}, plate)),
 		"bristle": I._chitin(pal.body.darkened(0.3), team, {"roughness": 0.4, "pitting": 0.0, "rim": 0.5,
 			"rim_tint": 0.8, "translucency": 0.5}),
-		"eye": I._eye(team, float(spec.get("eye_glow", 0.9))),
+		"eye": I._eye(team, float(spec.get("eye_glow", 0.9)) * T.GLOW_GAIN[tier], T.pulse(tier)),
 		"armor": I._chitin(pal.body.lerp(Color(0.2, 0.2, 0.22), 0.3), team, {"team_plate_mix": 0.9, "clearcoat": 1.0,
-			"roughness": 0.3, "pitting": 0.1, "rim": 0.35}),
-		"trim": I._chitin(GOLD, team, {"roughness": 0.2, "clearcoat": 1.0, "specular": 0.9, "pitting": 0.0, "rim": 0.5,
-			"rim_tint": 0.9, "team_plate_mix": 0.0}),
+			"pitting": 0.1}.merged(runes, true)),
+		"trim": I._chitin(GOLD, team, T.mix({"pitting": 0.0, "rim_tint": 0.9, "team_plate_mix": 0.0}, plate)),
 		"mark": Mat.glow(Color(0.95, 0.12, 0.06), 0.6, {"base_color": Color(0.8, 0.08, 0.04), "skinned": true,
 			"roughness": 0.15, "clearcoat": 1.0}),
 		"rune": Mat.glow(team, 1.2, {"team_glow": "full", "skinned": true, "roughness": 0.3}),
 		"silk": Mat.matte(Color(0.85, 0.85, 0.9), {"skinned": true, "translucency": 0.7, "rim": 0.4, "roughness": 0.7}),
 	}
+	mats.merge(Alien.mats(team, str(spec.get("role_sac", ""))), true)
 	var root := I._instance(spec, tmpl, mats)
 	var rig := root as Rig
 	var lf := _leg_factors(spec)
@@ -265,7 +271,8 @@ static func _template(sp: Dictionary) -> Dictionary:
 	var l2 := [0.38, 0.33, 0.3, 0.37]
 	var l3 := [0.3, 0.27, 0.25, 0.31]
 	var thick: float = sp.get("leg_thick", 1.0)
-	var spines := int(clampf(hair * 1.5, 0.0, 4.0))
+	# Alien warriors: never fewer than two spine rows per leg.
+	var spines := maxi(2, int(clampf(hair * 1.5, 0.0, 4.0)))
 	var legs := []
 	for pair in 4:
 		for side_i in 2:
@@ -277,6 +284,7 @@ static func _template(sp: Dictionary) -> Dictionary:
 				"r": 0.022 * thick, "ta": lerpf(0.7, 1.25, clampf(knee - 0.5, 0.0, 1.0)), "reach": lerpf(0.68, 0.56, clampf(knee - 0.5, 0.0, 1.0)),
 				"side": sx, "pair": pair, "offset": 0.0 if (pair + side_i) % 2 == 0 else 0.5, "spur": false, "spines": spines,
 				"body_y": hip_h, "kind": "sp%s|%s|%s" % [thick, f, hair], "knee_cap": true}))
+	Alien.spider(b, sp, body, head, abd, ps, ar, ac)
 	var tmpl := b.commit()
 	tmpl.rig = {"body": body, "head": head, "abdomen": abd, "mandibles": fangs, "antennae": palps, "funiculi": [], "legs": legs}
 	tmpl.veil_at = Vector3(0, hip_h + 0.08 * ps.y, -0.12 * ps.z)

@@ -7,7 +7,7 @@
   "armor": 2,
   "armor_type": "medium",
   "speed": 3.15,
-  "sight": 8,
+  "sight": 10,
   "attack": {
     "kind": "melee",
     "dmg": 13,

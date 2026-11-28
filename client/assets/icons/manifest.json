@@ -22,6 +22,69 @@
   "ui"
  ],
  "icons": {
+  "affinity_earth": {
+   "kind": "abilities",
+   "name": "Loam Hide",
+   "file": "abilities/affinity_earth.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "affinity_fire": {
+   "kind": "abilities",
+   "name": "Ember Blood",
+   "file": "abilities/affinity_fire.svg",
+   "states": {},
+   "school": "fire"
+  },
+  "affinity_metal": {
+   "kind": "abilities",
+   "name": "Iron Edge",
+   "file": "abilities/affinity_metal.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "affinity_water": {
+   "kind": "abilities",
+   "name": "Dew Shell",
+   "file": "abilities/affinity_water.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "ant_acid_pool": {
+   "kind": "abilities",
+   "name": "Acid Pool",
+   "file": "abilities/ant_acid_pool.svg",
+   "states": {},
+   "school": "acid"
+  },
+  "ant_acid_puddle": {
+   "kind": "units",
+   "name": "Acid Puddle",
+   "file": "units/ant_acid_puddle.svg",
+   "states": {},
+   "minimap": "minimap/ant_acid_puddle.svg"
+  },
+  "ant_acid_puddle_aura": {
+   "kind": "abilities",
+   "name": "Burning Acid",
+   "file": "abilities/ant_acid_puddle_aura.svg",
+   "states": {},
+   "school": "acid"
+  },
+  "ant_alarm_pheromone": {
+   "kind": "abilities",
+   "name": "Alarm Pheromone",
+   "file": "abilities/ant_alarm_pheromone.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "ant_alate": {
+   "kind": "units",
+   "name": "Alate",
+   "file": "units/ant_alate.svg",
+   "states": {},
+   "minimap": "minimap/ant_alate.svg"
+  },
   "ant_beetle_charge": {
    "kind": "abilities",
    "name": "Beetle Charge",
@@ -46,6 +109,20 @@
    },
    "minimap": "minimap/ant_beetle_pen.svg"
   },
+  "ant_boiling_spray": {
+   "kind": "abilities",
+   "name": "Boiling Spray",
+   "file": "abilities/ant_boiling_spray.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "ant_bombardier_beetle": {
+   "kind": "units",
+   "name": "Bombardier Beetle",
+   "file": "units/ant_bombardier_beetle.svg",
+   "states": {},
+   "minimap": "minimap/ant_bombardier_beetle.svg"
+  },
   "ant_broodling": {
    "kind": "units",
    "name": "Broodling",
@@ -57,6 +134,48 @@
     "locked": "units/locked/ant_broodling.svg"
    },
    "minimap": "minimap/ant_broodling.svg"
+  },
+  "ant_bullet_ant": {
+   "kind": "units",
+   "name": "Bullet Ant",
+   "file": "units/ant_bullet_ant.svg",
+   "states": {},
+   "minimap": "minimap/ant_bullet_ant.svg"
+  },
+  "ant_bullet_frenzy": {
+   "kind": "abilities",
+   "name": "Frenzy",
+   "file": "abilities/ant_bullet_frenzy.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "ant_bullet_last_stand": {
+   "kind": "abilities",
+   "name": "Last Stand",
+   "file": "abilities/ant_bullet_last_stand.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "ant_burster": {
+   "kind": "units",
+   "name": "Burster",
+   "file": "units/ant_burster.svg",
+   "states": {},
+   "minimap": "minimap/ant_burster.svg"
+  },
+  "ant_burster_death_burst": {
+   "kind": "abilities",
+   "name": "Death Burst",
+   "file": "abilities/ant_burster_death_burst.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "ant_burster_detonate": {
+   "kind": "abilities",
+   "name": "Detonate",
+   "file": "abilities/ant_burster_detonate.svg",
+   "states": {},
+   "school": "physical"
   },
   "ant_caste_chamber": {
    "kind": "buildings",
@@ -105,6 +224,13 @@
     "locked": "abilities/locked/ant_healing_spit.svg"
    },
    "school": "heal"
+  },
+  "ant_herald": {
+   "kind": "units",
+   "name": "Herald",
+   "file": "units/ant_herald.svg",
+   "states": {},
+   "minimap": "minimap/ant_herald.svg"
   },
   "ant_hive": {
    "kind": "buildings",
@@ -178,6 +304,13 @@
    },
    "school": "physical"
   },
+  "ant_nuptial_flight": {
+   "kind": "abilities",
+   "name": "Nuptial Flight",
+   "file": "abilities/ant_nuptial_flight.svg",
+   "states": {},
+   "school": "physical"
+  },
   "ant_nurse": {
    "kind": "units",
    "name": "Nurse Ant",
@@ -201,6 +334,27 @@
     "locked": "abilities/locked/ant_nurse_spit.svg"
    },
    "school": "heal"
+  },
+  "ant_resin_layer": {
+   "kind": "units",
+   "name": "Resin Layer",
+   "file": "units/ant_resin_layer.svg",
+   "states": {},
+   "minimap": "minimap/ant_resin_layer.svg"
+  },
+  "ant_resin_pool": {
+   "kind": "units",
+   "name": "Resin Pool",
+   "file": "units/ant_resin_pool.svg",
+   "states": {},
+   "minimap": "minimap/ant_resin_pool.svg"
+  },
+  "ant_resin_pool_aura": {
+   "kind": "abilities",
+   "name": "Sticky",
+   "file": "abilities/ant_resin_pool_aura.svg",
+   "states": {},
+   "school": "physical"
   },
   "ant_rhino_beetle": {
    "kind": "units",
@@ -286,6 +440,62 @@
    },
    "minimap": "minimap/ant_spitter_mound.svg"
   },
+  "ant_sticky_resin": {
+   "kind": "abilities",
+   "name": "Sticky Resin",
+   "file": "abilities/ant_sticky_resin.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "ant_super_beetle": {
+   "kind": "units",
+   "name": "Super Beetle",
+   "file": "units/ant_super_beetle.svg",
+   "states": {},
+   "minimap": "minimap/ant_super_beetle.svg"
+  },
+  "ant_super_magma_beetle": {
+   "kind": "units",
+   "name": "Magma Beetle",
+   "file": "units/ant_super_magma_beetle.svg",
+   "states": {},
+   "minimap": "minimap/ant_super_magma_beetle.svg"
+  },
+  "ant_super_quake": {
+   "kind": "abilities",
+   "name": "Elemental Quake",
+   "file": "abilities/ant_super_quake.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "ant_thorn_archer": {
+   "kind": "units",
+   "name": "Thorn Archer",
+   "file": "units/ant_thorn_archer.svg",
+   "states": {},
+   "minimap": "minimap/ant_thorn_archer.svg"
+  },
+  "ant_thorn_barrage": {
+   "kind": "abilities",
+   "name": "Thorn Barrage",
+   "file": "abilities/ant_thorn_barrage.svg",
+   "states": {},
+   "school": "fire"
+  },
+  "ant_thorn_marksman": {
+   "kind": "units",
+   "name": "Thorn Marksman",
+   "file": "units/ant_thorn_marksman.svg",
+   "states": {},
+   "minimap": "minimap/ant_thorn_marksman.svg"
+  },
+  "ant_thorn_volleyer": {
+   "kind": "units",
+   "name": "Thorn Volleyer",
+   "file": "units/ant_thorn_volleyer.svg",
+   "states": {},
+   "minimap": "minimap/ant_thorn_volleyer.svg"
+  },
   "ant_tunnel_entrance": {
    "kind": "buildings",
    "name": "Tunnel Entrance",
@@ -322,6 +532,13 @@
    },
    "minimap": "minimap/ant_venom_nest.svg"
   },
+  "ant_war_pheromone": {
+   "kind": "abilities",
+   "name": "War Pheromone",
+   "file": "abilities/ant_war_pheromone.svg",
+   "states": {},
+   "school": "physical"
+  },
   "ant_worker": {
    "kind": "units",
    "name": "Worker Ant",
@@ -333,6 +550,55 @@
     "locked": "units/locked/ant_worker.svg"
    },
    "minimap": "minimap/ant_worker.svg"
+  },
+  "antlion_buried": {
+   "kind": "abilities",
+   "name": "Buried",
+   "file": "abilities/antlion_buried.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "antlion_death_funnel": {
+   "kind": "abilities",
+   "name": "Death Funnel",
+   "file": "abilities/antlion_death_funnel.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "antlion_lacewing_adult": {
+   "kind": "abilities",
+   "name": "Winged Adult",
+   "file": "abilities/antlion_lacewing_adult.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "antlion_pit_dread": {
+   "kind": "abilities",
+   "name": "Pit Dread",
+   "file": "abilities/antlion_pit_dread.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "antlion_sand_flick": {
+   "kind": "abilities",
+   "name": "Sand Flick",
+   "file": "abilities/antlion_sand_flick.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "antlion_sand_pit": {
+   "kind": "abilities",
+   "name": "Sand Pit",
+   "file": "abilities/antlion_sand_pit.svg",
+   "states": {},
+   "school": "silk"
+  },
+  "antlion_sickle_jaws": {
+   "kind": "abilities",
+   "name": "Hollow Jaws",
+   "file": "abilities/antlion_sickle_jaws.svg",
+   "states": {},
+   "school": "poison"
   },
   "armor_down": {
    "kind": "buffs",
@@ -392,6 +658,230 @@
     "disabled": "orders/disabled/back.svg"
    }
   },
+  "bee_banner_drone": {
+   "kind": "units",
+   "name": "Banner Drone",
+   "file": "units/bee_banner_drone.svg",
+   "states": {},
+   "minimap": "minimap/bee_banner_drone.svg"
+  },
+  "bee_bumblebee": {
+   "kind": "units",
+   "name": "Bumblebee",
+   "file": "units/bee_bumblebee.svg",
+   "states": {},
+   "minimap": "minimap/bee_bumblebee.svg"
+  },
+  "bee_buzz_shield": {
+   "kind": "abilities",
+   "name": "Buzz Shield",
+   "file": "abilities/bee_buzz_shield.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bee_guard": {
+   "kind": "units",
+   "name": "Guard Bee",
+   "file": "units/bee_guard.svg",
+   "states": {},
+   "minimap": "minimap/bee_guard.svg"
+  },
+  "bee_guard_barbed_sting": {
+   "kind": "abilities",
+   "name": "Barbed Sting",
+   "file": "abilities/bee_guard_barbed_sting.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "bee_hive": {
+   "kind": "buildings",
+   "name": "Hive",
+   "file": "buildings/bee_hive.svg",
+   "states": {},
+   "minimap": "minimap/bee_hive.svg"
+  },
+  "bee_honey_bomber": {
+   "kind": "units",
+   "name": "Honey Bomber",
+   "file": "units/bee_honey_bomber.svg",
+   "states": {},
+   "minimap": "minimap/bee_honey_bomber.svg"
+  },
+  "bee_honey_dripper": {
+   "kind": "units",
+   "name": "Honey Dripper",
+   "file": "units/bee_honey_dripper.svg",
+   "states": {},
+   "minimap": "minimap/bee_honey_dripper.svg"
+  },
+  "bee_honey_drop": {
+   "kind": "abilities",
+   "name": "Honey Drop",
+   "file": "abilities/bee_honey_drop.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "bee_honey_pool": {
+   "kind": "units",
+   "name": "Honey Pool",
+   "file": "units/bee_honey_pool.svg",
+   "states": {},
+   "minimap": "minimap/bee_honey_pool.svg"
+  },
+  "bee_honey_pool_aura": {
+   "kind": "abilities",
+   "name": "Sticky Honey",
+   "file": "abilities/bee_honey_pool_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bee_honeycomb": {
+   "kind": "buildings",
+   "name": "Honeycomb House",
+   "file": "buildings/bee_honeycomb.svg",
+   "states": {},
+   "minimap": "minimap/bee_honeycomb.svg"
+  },
+  "bee_hornet": {
+   "kind": "units",
+   "name": "Hornet",
+   "file": "units/bee_hornet.svg",
+   "states": {},
+   "minimap": "minimap/bee_hornet.svg"
+  },
+  "bee_nectar_dab": {
+   "kind": "abilities",
+   "name": "Nectar Dab",
+   "file": "abilities/bee_nectar_dab.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "bee_nectar_feeder": {
+   "kind": "buildings",
+   "name": "Nectar Feeder",
+   "file": "buildings/bee_nectar_feeder.svg",
+   "states": {},
+   "minimap": "minimap/bee_nectar_feeder.svg"
+  },
+  "bee_pheromone_banner": {
+   "kind": "abilities",
+   "name": "Pheromone Banner",
+   "file": "abilities/bee_pheromone_banner.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bee_pollen_cloud": {
+   "kind": "abilities",
+   "name": "Pollen Cloud",
+   "file": "abilities/bee_pollen_cloud.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "bee_pollen_drifter": {
+   "kind": "units",
+   "name": "Pollen Drifter",
+   "file": "units/bee_pollen_drifter.svg",
+   "states": {},
+   "minimap": "minimap/bee_pollen_drifter.svg"
+  },
+  "bee_queen_call_swarm": {
+   "kind": "abilities",
+   "name": "Call the Swarm",
+   "file": "abilities/bee_queen_call_swarm.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "bee_queen_hive_aura": {
+   "kind": "abilities",
+   "name": "Hive Aura",
+   "file": "abilities/bee_queen_hive_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bee_queen_hive_mind": {
+   "kind": "abilities",
+   "name": "Hive Mind",
+   "file": "abilities/bee_queen_hive_mind.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bee_queen_nectar_rain": {
+   "kind": "abilities",
+   "name": "Nectar Rain",
+   "file": "abilities/bee_queen_nectar_rain.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "bee_queen_royal_decree": {
+   "kind": "abilities",
+   "name": "Royal Decree",
+   "file": "abilities/bee_queen_royal_decree.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "bee_royal_cell": {
+   "kind": "buildings",
+   "name": "Royal Cell",
+   "file": "buildings/bee_royal_cell.svg",
+   "states": {},
+   "minimap": "minimap/bee_royal_cell.svg"
+  },
+  "bee_royal_jelly": {
+   "kind": "abilities",
+   "name": "Royal Jelly",
+   "file": "abilities/bee_royal_jelly.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "bee_royal_jelly_lab": {
+   "kind": "buildings",
+   "name": "Royal Jelly Lab",
+   "file": "buildings/bee_royal_jelly_lab.svg",
+   "states": {},
+   "minimap": "minimap/bee_royal_jelly_lab.svg"
+  },
+  "bee_royal_nurse": {
+   "kind": "units",
+   "name": "Royal Jelly Nurse",
+   "file": "units/bee_royal_nurse.svg",
+   "states": {},
+   "minimap": "minimap/bee_royal_nurse.svg"
+  },
+  "bee_sting_bomber": {
+   "kind": "units",
+   "name": "Sting Bomber",
+   "file": "units/bee_sting_bomber.svg",
+   "states": {},
+   "minimap": "minimap/bee_sting_bomber.svg"
+  },
+  "bee_sting_bomber_burst": {
+   "kind": "abilities",
+   "name": "Venom Spray",
+   "file": "abilities/bee_sting_bomber_burst.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bee_sting_bomber_dive": {
+   "kind": "abilities",
+   "name": "Dive",
+   "file": "abilities/bee_sting_bomber_dive.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bee_stinger_archer": {
+   "kind": "units",
+   "name": "Stinger Archer",
+   "file": "units/bee_stinger_archer.svg",
+   "states": {},
+   "minimap": "minimap/bee_stinger_archer.svg"
+  },
+  "bee_stinger_barracks": {
+   "kind": "buildings",
+   "name": "Stinger Barracks",
+   "file": "buildings/bee_stinger_barracks.svg",
+   "states": {},
+   "minimap": "minimap/bee_stinger_barracks.svg"
+  },
   "bee_stinger_burst": {
    "kind": "abilities",
    "name": "Stinger Burst",
@@ -404,6 +894,216 @@
    },
    "school": "physical"
   },
+  "bee_super_sky_hornet": {
+   "kind": "units",
+   "name": "Sky Hornet",
+   "file": "units/bee_super_sky_hornet.svg",
+   "states": {},
+   "minimap": "minimap/bee_super_sky_hornet.svg"
+  },
+  "bee_swarmling": {
+   "kind": "units",
+   "name": "Swarmling",
+   "file": "units/bee_swarmling.svg",
+   "states": {},
+   "minimap": "minimap/bee_swarmling.svg"
+  },
+  "bee_upgrade_spire": {
+   "kind": "buildings",
+   "name": "Upgrade Spire",
+   "file": "buildings/bee_upgrade_spire.svg",
+   "states": {},
+   "minimap": "minimap/bee_upgrade_spire.svg"
+  },
+  "bee_warlord_death_sting": {
+   "kind": "abilities",
+   "name": "Death Sting",
+   "file": "abilities/bee_warlord_death_sting.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bee_warlord_hunter_aura": {
+   "kind": "abilities",
+   "name": "Hunter's Hum",
+   "file": "abilities/bee_warlord_hunter_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bee_warlord_predator_wings": {
+   "kind": "abilities",
+   "name": "Predator Wings",
+   "file": "abilities/bee_warlord_predator_wings.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bee_warlord_stinger_storm": {
+   "kind": "abilities",
+   "name": "Stinger Storm",
+   "file": "abilities/bee_warlord_stinger_storm.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bee_warlord_venom_lunge": {
+   "kind": "abilities",
+   "name": "Venom Lunge",
+   "file": "abilities/bee_warlord_venom_lunge.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bee_wasp_dart": {
+   "kind": "abilities",
+   "name": "Wasp Dart",
+   "file": "abilities/bee_wasp_dart.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bee_wasp_raider": {
+   "kind": "units",
+   "name": "Wasp Raider",
+   "file": "units/bee_wasp_raider.svg",
+   "states": {},
+   "minimap": "minimap/bee_wasp_raider.svg"
+  },
+  "bee_watch_tower": {
+   "kind": "buildings",
+   "name": "Watch Tower",
+   "file": "buildings/bee_watch_tower.svg",
+   "states": {},
+   "minimap": "minimap/bee_watch_tower.svg"
+  },
+  "bee_wax_forge": {
+   "kind": "buildings",
+   "name": "Wax Forge",
+   "file": "buildings/bee_wax_forge.svg",
+   "states": {},
+   "minimap": "minimap/bee_wax_forge.svg"
+  },
+  "bee_worker": {
+   "kind": "units",
+   "name": "Worker Bee",
+   "file": "units/bee_worker.svg",
+   "states": {},
+   "minimap": "minimap/bee_worker.svg"
+  },
+  "bladedancer_flicker_strike": {
+   "kind": "abilities",
+   "name": "Flicker Strike",
+   "file": "abilities/bladedancer_flicker_strike.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bladedancer_hunting_feint": {
+   "kind": "abilities",
+   "name": "Hunting Feint",
+   "file": "abilities/bladedancer_hunting_feint.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bladedancer_leg_whirl": {
+   "kind": "abilities",
+   "name": "Leg Whirl",
+   "file": "abilities/bladedancer_leg_whirl.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bladedancer_many_legs": {
+   "kind": "abilities",
+   "name": "Many Legs",
+   "file": "abilities/bladedancer_many_legs.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bladedancer_quickened": {
+   "kind": "abilities",
+   "name": "Quickened",
+   "file": "abilities/bladedancer_quickened.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bladedancer_shed_leg": {
+   "kind": "abilities",
+   "name": "Shed Leg",
+   "file": "abilities/bladedancer_shed_leg.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bladedancer_skitter": {
+   "kind": "abilities",
+   "name": "Skitter",
+   "file": "abilities/bladedancer_skitter.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bladedancer_tempest": {
+   "kind": "abilities",
+   "name": "Tempest",
+   "file": "abilities/bladedancer_tempest.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bladedancer_thousand_cuts": {
+   "kind": "abilities",
+   "name": "Thousand Cuts",
+   "file": "abilities/bladedancer_thousand_cuts.svg",
+   "states": {},
+   "school": "silk"
+  },
+  "bladedancer_venom_edge": {
+   "kind": "abilities",
+   "name": "Venom Edge",
+   "file": "abilities/bladedancer_venom_edge.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "bombardier_barrage": {
+   "kind": "abilities",
+   "name": "Chemical Barrage",
+   "file": "abilities/bombardier_barrage.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bombardier_boiling_blast": {
+   "kind": "abilities",
+   "name": "Boiling Blast",
+   "file": "abilities/bombardier_boiling_blast.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bombardier_gunners_eye": {
+   "kind": "abilities",
+   "name": "Gunner's Eye",
+   "file": "abilities/bombardier_gunners_eye.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bombardier_scalding_shells": {
+   "kind": "abilities",
+   "name": "Scalding Shells",
+   "file": "abilities/bombardier_scalding_shells.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "bombardier_smoke_screen": {
+   "kind": "abilities",
+   "name": "Smoke Screen",
+   "file": "abilities/bombardier_smoke_screen.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bombardier_splash_shells": {
+   "kind": "abilities",
+   "name": "Caustic Rounds",
+   "file": "abilities/bombardier_splash_shells.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bombardier_twin_glands": {
+   "kind": "abilities",
+   "name": "Twin Glands",
+   "file": "abilities/bombardier_twin_glands.svg",
+   "states": {},
+   "school": "physical"
+  },
   "build_page": {
    "kind": "orders",
    "name": "Build",
@@ -413,6 +1113,153 @@
     "pressed": "orders/pressed/build_page.svg",
     "disabled": "orders/disabled/build_page.svg"
    }
+  },
+  "bullet_agony_howl": {
+   "kind": "abilities",
+   "name": "Agony Howl",
+   "file": "abilities/bullet_agony_howl.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bullet_agony_sting": {
+   "kind": "abilities",
+   "name": "Agony Sting",
+   "file": "abilities/bullet_agony_sting.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bullet_lingering_venom": {
+   "kind": "abilities",
+   "name": "Lingering Venom",
+   "file": "abilities/bullet_lingering_venom.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "bullet_pain_chorus": {
+   "kind": "abilities",
+   "name": "Pain Chorus",
+   "file": "abilities/bullet_pain_chorus.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bullet_paraponera_frenzy": {
+   "kind": "abilities",
+   "name": "Paraponera Frenzy",
+   "file": "abilities/bullet_paraponera_frenzy.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bullet_rage": {
+   "kind": "abilities",
+   "name": "Rage",
+   "file": "abilities/bullet_rage.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bullet_shattering_sting": {
+   "kind": "abilities",
+   "name": "Shattering Sting",
+   "file": "abilities/bullet_shattering_sting.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bulwark_coil": {
+   "kind": "abilities",
+   "name": "Defensive Coil",
+   "file": "abilities/bulwark_coil.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bulwark_cyanide_glands": {
+   "kind": "abilities",
+   "name": "Cyanide Glands",
+   "file": "abilities/bulwark_cyanide_glands.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "bulwark_iron_procession": {
+   "kind": "abilities",
+   "name": "Iron Procession",
+   "file": "abilities/bulwark_iron_procession.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bulwark_plated_rings": {
+   "kind": "abilities",
+   "name": "Plated Rings",
+   "file": "abilities/bulwark_plated_rings.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bulwark_rolling_charge": {
+   "kind": "abilities",
+   "name": "Rolling Charge",
+   "file": "abilities/bulwark_rolling_charge.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bulwark_segment_wall": {
+   "kind": "abilities",
+   "name": "Segment Wall",
+   "file": "abilities/bulwark_segment_wall.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bulwark_thousand_legs": {
+   "kind": "abilities",
+   "name": "Thousand Legs",
+   "file": "abilities/bulwark_thousand_legs.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bumblebee_body_slam": {
+   "kind": "abilities",
+   "name": "Body Slam",
+   "file": "abilities/bumblebee_body_slam.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bumblebee_buzz_thrum": {
+   "kind": "abilities",
+   "name": "Thorax Thrum",
+   "file": "abilities/bumblebee_buzz_thrum.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bumblebee_fur_coat": {
+   "kind": "abilities",
+   "name": "Fur Coat",
+   "file": "abilities/bumblebee_fur_coat.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bumblebee_heavy_drone": {
+   "kind": "abilities",
+   "name": "Heavy Drone",
+   "file": "abilities/bumblebee_heavy_drone.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bumblebee_pollen_dust": {
+   "kind": "abilities",
+   "name": "Pollen Dust",
+   "file": "abilities/bumblebee_pollen_dust.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bumblebee_queen_fat": {
+   "kind": "abilities",
+   "name": "Winter Fat",
+   "file": "abilities/bumblebee_queen_fat.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bumblebee_warm_hive": {
+   "kind": "abilities",
+   "name": "Warm Hive",
+   "file": "abilities/bumblebee_warm_hive.svg",
+   "states": {},
+   "school": "physical"
   },
   "burn": {
    "kind": "buffs",
@@ -448,6 +1295,825 @@
     "disabled": "orders/disabled/cancel.svg"
    }
   },
+  "carpenter_bore_charge": {
+   "kind": "abilities",
+   "name": "Bore Charge",
+   "file": "abilities/carpenter_bore_charge.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "carpenter_bulwark_aura": {
+   "kind": "abilities",
+   "name": "Bulwark Aura",
+   "file": "abilities/carpenter_bulwark_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "carpenter_gallery_collapse": {
+   "kind": "abilities",
+   "name": "Gallery Collapse",
+   "file": "abilities/carpenter_gallery_collapse.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "carpenter_heartwood_shell": {
+   "kind": "abilities",
+   "name": "Heartwood Shell",
+   "file": "abilities/carpenter_heartwood_shell.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "carpenter_major_egg": {
+   "kind": "abilities",
+   "name": "Major Brood",
+   "file": "abilities/carpenter_major_egg.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "carpenter_mandible_crush": {
+   "kind": "abilities",
+   "name": "Mandible Crush",
+   "file": "abilities/carpenter_mandible_crush.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "carpenter_rampage": {
+   "kind": "abilities",
+   "name": "Carpenter's Rampage",
+   "file": "abilities/carpenter_rampage.svg",
+   "states": {},
+   "school": "silk"
+  },
+  "carpenter_sapper_drill": {
+   "kind": "abilities",
+   "name": "Sapper Drill",
+   "file": "abilities/carpenter_sapper_drill.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "carpenter_siege_jaws": {
+   "kind": "abilities",
+   "name": "Siege Jaws",
+   "file": "abilities/carpenter_siege_jaws.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "carpenter_wood_bore": {
+   "kind": "abilities",
+   "name": "Wood-Bore",
+   "file": "abilities/carpenter_wood_bore.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "chemist_acid_fog": {
+   "kind": "abilities",
+   "name": "Acid Fog",
+   "file": "abilities/chemist_acid_fog.svg",
+   "states": {},
+   "school": "acid"
+  },
+  "chemist_acid_rain": {
+   "kind": "abilities",
+   "name": "Acid Rain",
+   "file": "abilities/chemist_acid_rain.svg",
+   "states": {},
+   "school": "acid"
+  },
+  "chemist_acid_volley": {
+   "kind": "abilities",
+   "name": "Acid Volley",
+   "file": "abilities/chemist_acid_volley.svg",
+   "states": {},
+   "school": "acid"
+  },
+  "chemist_caustic_glands": {
+   "kind": "abilities",
+   "name": "Caustic Glands",
+   "file": "abilities/chemist_caustic_glands.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "chemist_dome_mound": {
+   "kind": "abilities",
+   "name": "Dome Mound",
+   "file": "abilities/chemist_dome_mound.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "chemist_fire_spitter_egg": {
+   "kind": "abilities",
+   "name": "Ember Brood",
+   "file": "abilities/chemist_fire_spitter_egg.svg",
+   "states": {},
+   "school": "fire"
+  },
+  "chemist_formic_miasma": {
+   "kind": "abilities",
+   "name": "Formic Miasma",
+   "file": "abilities/chemist_formic_miasma.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "chemist_fuming_cloud": {
+   "kind": "abilities",
+   "name": "Fuming Cloud",
+   "file": "abilities/chemist_fuming_cloud.svg",
+   "states": {},
+   "school": "silk"
+  },
+  "chemist_neutralizing_spray": {
+   "kind": "abilities",
+   "name": "Neutralizing Spray",
+   "file": "abilities/chemist_neutralizing_spray.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "chemist_volatile_reserves": {
+   "kind": "abilities",
+   "name": "Volatile Reserves",
+   "file": "abilities/chemist_volatile_reserves.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "creep_antlion": {
+   "kind": "units",
+   "name": "Ant-lion",
+   "file": "units/creep_antlion.svg",
+   "states": {},
+   "minimap": "minimap/creep_antlion.svg"
+  },
+  "creep_antlion_pit": {
+   "kind": "abilities",
+   "name": "Sand Pit",
+   "file": "abilities/creep_antlion_pit.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "creep_aphid": {
+   "kind": "units",
+   "name": "Aphid",
+   "file": "units/creep_aphid.svg",
+   "states": {},
+   "minimap": "minimap/creep_aphid.svg"
+  },
+  "creep_bat": {
+   "kind": "units",
+   "name": "Bat",
+   "file": "units/creep_bat.svg",
+   "states": {},
+   "minimap": "minimap/creep_bat.svg"
+  },
+  "creep_behemoth_lure": {
+   "kind": "abilities",
+   "name": "Devouring Lure",
+   "file": "abilities/creep_behemoth_lure.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "creep_behemoth_snap": {
+   "kind": "abilities",
+   "name": "Crushing Snap",
+   "file": "abilities/creep_behemoth_snap.svg",
+   "states": {},
+   "school": "silk"
+  },
+  "creep_bird_grab": {
+   "kind": "abilities",
+   "name": "Snatch",
+   "file": "abilities/creep_bird_grab.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "creep_blood_drain": {
+   "kind": "abilities",
+   "name": "Blood Drain",
+   "file": "abilities/creep_blood_drain.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "creep_bog_slime": {
+   "kind": "units",
+   "name": "Bog Slime",
+   "file": "units/creep_bog_slime.svg",
+   "states": {},
+   "minimap": "minimap/creep_bog_slime.svg"
+  },
+  "creep_bombardier_beetle": {
+   "kind": "units",
+   "name": "Bombardier Beetle",
+   "file": "units/creep_bombardier_beetle.svg",
+   "states": {},
+   "minimap": "minimap/creep_bombardier_beetle.svg"
+  },
+  "creep_bombardier_blast": {
+   "kind": "abilities",
+   "name": "Boiling Spray",
+   "file": "abilities/creep_bombardier_blast.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "creep_botfly": {
+   "kind": "units",
+   "name": "Botfly",
+   "file": "units/creep_botfly.svg",
+   "states": {},
+   "minimap": "minimap/creep_botfly.svg"
+  },
+  "creep_bristle_worm": {
+   "kind": "units",
+   "name": "Bristle Worm",
+   "file": "units/creep_bristle_worm.svg",
+   "states": {},
+   "minimap": "minimap/creep_bristle_worm.svg"
+  },
+  "creep_call_drones": {
+   "kind": "abilities",
+   "name": "Call Drones",
+   "file": "abilities/creep_call_drones.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "creep_centipede": {
+   "kind": "units",
+   "name": "Centipede",
+   "file": "units/creep_centipede.svg",
+   "states": {},
+   "minimap": "minimap/creep_centipede.svg"
+  },
+  "creep_cordyceps_ant": {
+   "kind": "units",
+   "name": "Cordyceps-Infected Ant",
+   "file": "units/creep_cordyceps_ant.svg",
+   "states": {},
+   "minimap": "minimap/creep_cordyceps_ant.svg"
+  },
+  "creep_cordyceps_infection": {
+   "kind": "abilities",
+   "name": "Cordyceps Infection",
+   "file": "abilities/creep_cordyceps_infection.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "creep_cricket": {
+   "kind": "units",
+   "name": "Cricket",
+   "file": "units/creep_cricket.svg",
+   "states": {},
+   "minimap": "minimap/creep_cricket.svg"
+  },
+  "creep_dragonfly": {
+   "kind": "units",
+   "name": "Dragonfly",
+   "file": "units/creep_dragonfly.svg",
+   "states": {},
+   "minimap": "minimap/creep_dragonfly.svg"
+  },
+  "creep_dragonfly_alpha": {
+   "kind": "units",
+   "name": "Dragonfly Alpha",
+   "file": "units/creep_dragonfly_alpha.svg",
+   "states": {},
+   "minimap": "minimap/creep_dragonfly_alpha.svg"
+  },
+  "creep_earwig": {
+   "kind": "units",
+   "name": "Earwig",
+   "file": "units/creep_earwig.svg",
+   "states": {},
+   "minimap": "minimap/creep_earwig.svg"
+  },
+  "creep_firefly": {
+   "kind": "units",
+   "name": "Firefly",
+   "file": "units/creep_firefly.svg",
+   "states": {},
+   "minimap": "minimap/creep_firefly.svg"
+  },
+  "creep_fly_swarm": {
+   "kind": "units",
+   "name": "Fly Swarm",
+   "file": "units/creep_fly_swarm.svg",
+   "states": {},
+   "minimap": "minimap/creep_fly_swarm.svg"
+  },
+  "creep_flytrap": {
+   "kind": "units",
+   "name": "Flytrap",
+   "file": "units/creep_flytrap.svg",
+   "states": {},
+   "minimap": "minimap/creep_flytrap.svg"
+  },
+  "creep_flytrap_behemoth": {
+   "kind": "units",
+   "name": "Venus Flytrap Behemoth",
+   "file": "units/creep_flytrap_behemoth.svg",
+   "states": {},
+   "minimap": "minimap/creep_flytrap_behemoth.svg"
+  },
+  "creep_flytrap_snap": {
+   "kind": "abilities",
+   "name": "Snap",
+   "file": "abilities/creep_flytrap_snap.svg",
+   "states": {},
+   "school": "silk"
+  },
+  "creep_fruit_fly": {
+   "kind": "units",
+   "name": "Fruit Fly",
+   "file": "units/creep_fruit_fly.svg",
+   "states": {},
+   "minimap": "minimap/creep_fruit_fly.svg"
+  },
+  "creep_giant_earthworm": {
+   "kind": "units",
+   "name": "Giant Earthworm",
+   "file": "units/creep_giant_earthworm.svg",
+   "states": {},
+   "minimap": "minimap/creep_giant_earthworm.svg"
+  },
+  "creep_giant_mantis": {
+   "kind": "units",
+   "name": "Giant Mantis",
+   "file": "units/creep_giant_mantis.svg",
+   "states": {},
+   "minimap": "minimap/creep_giant_mantis.svg"
+  },
+  "creep_gnat": {
+   "kind": "units",
+   "name": "Gnat Swarm",
+   "file": "units/creep_gnat.svg",
+   "states": {},
+   "minimap": "minimap/creep_gnat.svg"
+  },
+  "creep_ground_beetle": {
+   "kind": "units",
+   "name": "Ground Beetle",
+   "file": "units/creep_ground_beetle.svg",
+   "states": {},
+   "minimap": "minimap/creep_ground_beetle.svg"
+  },
+  "creep_hedgehog": {
+   "kind": "units",
+   "name": "Hedgehog",
+   "file": "units/creep_hedgehog.svg",
+   "states": {},
+   "minimap": "minimap/creep_hedgehog.svg"
+  },
+  "creep_hedgehog_roll": {
+   "kind": "abilities",
+   "name": "Spiny Roll",
+   "file": "abilities/creep_hedgehog_roll.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "creep_hornet": {
+   "kind": "units",
+   "name": "Hornet",
+   "file": "units/creep_hornet.svg",
+   "states": {},
+   "minimap": "minimap/creep_hornet.svg"
+  },
+  "creep_hornet_guard": {
+   "kind": "units",
+   "name": "Hornet Queen Guard",
+   "file": "units/creep_hornet_guard.svg",
+   "states": {},
+   "minimap": "minimap/creep_hornet_guard.svg"
+  },
+  "creep_ladybug": {
+   "kind": "units",
+   "name": "Ladybug",
+   "file": "units/creep_ladybug.svg",
+   "states": {},
+   "minimap": "minimap/creep_ladybug.svg"
+  },
+  "creep_leech": {
+   "kind": "units",
+   "name": "Leech",
+   "file": "units/creep_leech.svg",
+   "states": {},
+   "minimap": "minimap/creep_leech.svg"
+  },
+  "creep_mantis_grip": {
+   "kind": "abilities",
+   "name": "Mantis Grip",
+   "file": "abilities/creep_mantis_grip.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "creep_mantis_nymph": {
+   "kind": "units",
+   "name": "Mantis Nymph",
+   "file": "units/creep_mantis_nymph.svg",
+   "states": {},
+   "minimap": "minimap/creep_mantis_nymph.svg"
+  },
+  "creep_mite_swarm": {
+   "kind": "units",
+   "name": "Mite Swarm",
+   "file": "units/creep_mite_swarm.svg",
+   "states": {},
+   "minimap": "minimap/creep_mite_swarm.svg"
+  },
+  "creep_mole": {
+   "kind": "units",
+   "name": "Mole",
+   "file": "units/creep_mole.svg",
+   "states": {},
+   "minimap": "minimap/creep_mole.svg"
+  },
+  "creep_mole_cricket": {
+   "kind": "units",
+   "name": "Mole Cricket",
+   "file": "units/creep_mole_cricket.svg",
+   "states": {},
+   "minimap": "minimap/creep_mole_cricket.svg"
+  },
+  "creep_mosquito": {
+   "kind": "units",
+   "name": "Mosquito",
+   "file": "units/creep_mosquito.svg",
+   "states": {},
+   "minimap": "minimap/creep_mosquito.svg"
+  },
+  "creep_moth": {
+   "kind": "units",
+   "name": "Dusk Moth",
+   "file": "units/creep_moth.svg",
+   "states": {},
+   "minimap": "minimap/creep_moth.svg"
+  },
+  "creep_mud_elemental": {
+   "kind": "units",
+   "name": "Mud Elemental",
+   "file": "units/creep_mud_elemental.svg",
+   "states": {},
+   "minimap": "minimap/creep_mud_elemental.svg"
+  },
+  "creep_mushroom_giant": {
+   "kind": "units",
+   "name": "Mushroom Giant",
+   "file": "units/creep_mushroom_giant.svg",
+   "states": {},
+   "minimap": "minimap/creep_mushroom_giant.svg"
+  },
+  "creep_nematode_swarm": {
+   "kind": "units",
+   "name": "Nematode Swarm",
+   "file": "units/creep_nematode_swarm.svg",
+   "states": {},
+   "minimap": "minimap/creep_nematode_swarm.svg"
+  },
+  "creep_parasite_implant": {
+   "kind": "abilities",
+   "name": "Implant",
+   "file": "abilities/creep_parasite_implant.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "creep_parasitoid_wasp": {
+   "kind": "units",
+   "name": "Parasitoid Wasp",
+   "file": "units/creep_parasitoid_wasp.svg",
+   "states": {},
+   "minimap": "minimap/creep_parasitoid_wasp.svg"
+  },
+  "creep_pitcher_lure": {
+   "kind": "abilities",
+   "name": "Sweet Lure",
+   "file": "abilities/creep_pitcher_lure.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "creep_pitcher_plant": {
+   "kind": "units",
+   "name": "Pitcher Plant",
+   "file": "units/creep_pitcher_plant.svg",
+   "states": {},
+   "minimap": "minimap/creep_pitcher_plant.svg"
+  },
+  "creep_puffball": {
+   "kind": "units",
+   "name": "Puffball",
+   "file": "units/creep_puffball.svg",
+   "states": {},
+   "minimap": "minimap/creep_puffball.svg"
+  },
+  "creep_queen_wasp": {
+   "kind": "units",
+   "name": "Queen Wasp",
+   "file": "units/creep_queen_wasp.svg",
+   "states": {},
+   "minimap": "minimap/creep_queen_wasp.svg"
+  },
+  "creep_raider_wasp": {
+   "kind": "units",
+   "name": "Raider Wasp",
+   "file": "units/creep_raider_wasp.svg",
+   "states": {},
+   "minimap": "minimap/creep_raider_wasp.svg"
+  },
+  "creep_rhino_ancient": {
+   "kind": "units",
+   "name": "Ancient Rhino Beetle",
+   "file": "units/creep_rhino_ancient.svg",
+   "states": {},
+   "minimap": "minimap/creep_rhino_ancient.svg"
+  },
+  "creep_rogue_ant": {
+   "kind": "units",
+   "name": "Rogue Ant",
+   "file": "units/creep_rogue_ant.svg",
+   "states": {},
+   "minimap": "minimap/creep_rogue_ant.svg"
+  },
+  "creep_rove_beetle": {
+   "kind": "units",
+   "name": "Rove Beetle",
+   "file": "units/creep_rove_beetle.svg",
+   "states": {},
+   "minimap": "minimap/creep_rove_beetle.svg"
+  },
+  "creep_scorpion_venom": {
+   "kind": "abilities",
+   "name": "Vinegar Spray",
+   "file": "abilities/creep_scorpion_venom.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "creep_shrew": {
+   "kind": "units",
+   "name": "Shrew",
+   "file": "units/creep_shrew.svg",
+   "states": {},
+   "minimap": "minimap/creep_shrew.svg"
+  },
+  "creep_siege_beetle": {
+   "kind": "units",
+   "name": "Siege Beetle",
+   "file": "units/creep_siege_beetle.svg",
+   "states": {},
+   "minimap": "minimap/creep_siege_beetle.svg"
+  },
+  "creep_sky_hunter": {
+   "kind": "units",
+   "name": "Sky Hunter",
+   "file": "units/creep_sky_hunter.svg",
+   "states": {},
+   "minimap": "minimap/creep_sky_hunter.svg"
+  },
+  "creep_sonar_screech": {
+   "kind": "abilities",
+   "name": "Sonar Screech",
+   "file": "abilities/creep_sonar_screech.svg",
+   "states": {},
+   "school": "silk"
+  },
+  "creep_spiderling": {
+   "kind": "units",
+   "name": "Wild Spiderling",
+   "file": "units/creep_spiderling.svg",
+   "states": {},
+   "minimap": "minimap/creep_spiderling.svg"
+  },
+  "creep_spines": {
+   "kind": "abilities",
+   "name": "Spines",
+   "file": "abilities/creep_spines.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "creep_spore_burst": {
+   "kind": "abilities",
+   "name": "Spore Burst",
+   "file": "abilities/creep_spore_burst.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "creep_spore_burst_large": {
+   "kind": "abilities",
+   "name": "Choking Spores",
+   "file": "abilities/creep_spore_burst_large.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "creep_stag_beetle": {
+   "kind": "units",
+   "name": "Stag Beetle",
+   "file": "units/creep_stag_beetle.svg",
+   "states": {},
+   "minimap": "minimap/creep_stag_beetle.svg"
+  },
+  "creep_sticky_dew": {
+   "kind": "abilities",
+   "name": "Sticky",
+   "file": "abilities/creep_sticky_dew.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "creep_sundew": {
+   "kind": "units",
+   "name": "Sundew",
+   "file": "units/creep_sundew.svg",
+   "states": {},
+   "minimap": "minimap/creep_sundew.svg"
+  },
+  "creep_swarm_frenzy": {
+   "kind": "abilities",
+   "name": "Swarm Frenzy",
+   "file": "abilities/creep_swarm_frenzy.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "creep_swarm_nuisance": {
+   "kind": "abilities",
+   "name": "Buzzing Swarm",
+   "file": "abilities/creep_swarm_nuisance.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "creep_termite_soldier": {
+   "kind": "units",
+   "name": "Termite Soldier",
+   "file": "units/creep_termite_soldier.svg",
+   "states": {},
+   "minimap": "minimap/creep_termite_soldier.svg"
+  },
+  "creep_thick_carapace": {
+   "kind": "abilities",
+   "name": "Thick Carapace",
+   "file": "abilities/creep_thick_carapace.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "creep_thorn_bush": {
+   "kind": "units",
+   "name": "Thorn Bush",
+   "file": "units/creep_thorn_bush.svg",
+   "states": {},
+   "minimap": "minimap/creep_thorn_bush.svg"
+  },
+  "creep_thorn_vine": {
+   "kind": "units",
+   "name": "Thorn Vine",
+   "file": "units/creep_thorn_vine.svg",
+   "states": {},
+   "minimap": "minimap/creep_thorn_vine.svg"
+  },
+  "creep_tick": {
+   "kind": "units",
+   "name": "Tick",
+   "file": "units/creep_tick.svg",
+   "states": {},
+   "minimap": "minimap/creep_tick.svg"
+  },
+  "creep_toad": {
+   "kind": "units",
+   "name": "Toad",
+   "file": "units/creep_toad.svg",
+   "states": {},
+   "minimap": "minimap/creep_toad.svg"
+  },
+  "creep_toad_leap": {
+   "kind": "abilities",
+   "name": "Leap",
+   "file": "abilities/creep_toad_leap.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "creep_toad_tongue": {
+   "kind": "abilities",
+   "name": "Long Tongue",
+   "file": "abilities/creep_toad_tongue.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "creep_treant_stump": {
+   "kind": "units",
+   "name": "Ancient Stump Guardian",
+   "file": "units/creep_treant_stump.svg",
+   "states": {},
+   "minimap": "minimap/creep_treant_stump.svg"
+  },
+  "creep_venom_sting": {
+   "kind": "abilities",
+   "name": "Venom Sting",
+   "file": "abilities/creep_venom_sting.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "creep_vine_grasp": {
+   "kind": "abilities",
+   "name": "Vine Grasp",
+   "file": "abilities/creep_vine_grasp.svg",
+   "states": {},
+   "school": "silk"
+  },
+  "creep_wasp": {
+   "kind": "units",
+   "name": "Wasp",
+   "file": "units/creep_wasp.svg",
+   "states": {},
+   "minimap": "minimap/creep_wasp.svg"
+  },
+  "creep_wasp_drone": {
+   "kind": "units",
+   "name": "Wasp Drone",
+   "file": "units/creep_wasp_drone.svg",
+   "states": {},
+   "minimap": "minimap/creep_wasp_drone.svg"
+  },
+  "creep_whip_scorpion": {
+   "kind": "units",
+   "name": "Whip Scorpion",
+   "file": "units/creep_whip_scorpion.svg",
+   "states": {},
+   "minimap": "minimap/creep_whip_scorpion.svg"
+  },
+  "creep_wolf_spider": {
+   "kind": "units",
+   "name": "Wolf Spider",
+   "file": "units/creep_wolf_spider.svg",
+   "states": {},
+   "minimap": "minimap/creep_wolf_spider.svg"
+  },
+  "creep_worm_swallow": {
+   "kind": "abilities",
+   "name": "Swallow",
+   "file": "abilities/creep_worm_swallow.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "cricket_burrow": {
+   "kind": "abilities",
+   "name": "Burrow",
+   "file": "abilities/cricket_burrow.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "cricket_burrow_chorus": {
+   "kind": "abilities",
+   "name": "Burrow Chorus",
+   "file": "abilities/cricket_burrow_chorus.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "cricket_deep_hide": {
+   "kind": "abilities",
+   "name": "Deep Hide",
+   "file": "abilities/cricket_deep_hide.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "cricket_earthquake": {
+   "kind": "abilities",
+   "name": "Earthquake",
+   "file": "abilities/cricket_earthquake.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "cricket_loose_soil": {
+   "kind": "abilities",
+   "name": "Loose Soil",
+   "file": "abilities/cricket_loose_soil.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "cricket_seismic_chirp": {
+   "kind": "abilities",
+   "name": "Seismic Chirp",
+   "file": "abilities/cricket_seismic_chirp.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "cricket_shovel_claws": {
+   "kind": "abilities",
+   "name": "Shovel Claws",
+   "file": "abilities/cricket_shovel_claws.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "cricket_trapdoor_brood": {
+   "kind": "abilities",
+   "name": "Trapdoor Brood",
+   "file": "abilities/cricket_trapdoor_brood.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "cricket_tunnel_rush": {
+   "kind": "abilities",
+   "name": "Tunnel Rush",
+   "file": "abilities/cricket_tunnel_rush.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "cricket_undermine": {
+   "kind": "abilities",
+   "name": "Undermine",
+   "file": "abilities/cricket_undermine.svg",
+   "states": {},
+   "school": "physical"
+  },
   "damage_down": {
    "kind": "buffs",
    "name": "Damage Down",
@@ -462,6 +2128,55 @@
    "states": {},
    "harmful": false
   },
+  "earwig_brood_guardian": {
+   "kind": "abilities",
+   "name": "Brood Guardian",
+   "file": "abilities/earwig_brood_guardian.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "earwig_forceps_frenzy": {
+   "kind": "abilities",
+   "name": "Forceps Frenzy",
+   "file": "abilities/earwig_forceps_frenzy.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "earwig_old_scars": {
+   "kind": "abilities",
+   "name": "Old Scars",
+   "file": "abilities/earwig_old_scars.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "earwig_pincer_grip": {
+   "kind": "abilities",
+   "name": "Pincer Grip",
+   "file": "abilities/earwig_pincer_grip.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "earwig_riposte": {
+   "kind": "abilities",
+   "name": "Riposte Stance",
+   "file": "abilities/earwig_riposte.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "earwig_serrated_forceps": {
+   "kind": "abilities",
+   "name": "Serrated Forceps",
+   "file": "abilities/earwig_serrated_forceps.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "earwig_stink_gland": {
+   "kind": "abilities",
+   "name": "Stink Gland",
+   "file": "abilities/earwig_stink_gland.svg",
+   "states": {},
+   "school": "physical"
+  },
   "empty": {
    "kind": "ui",
    "name": "Empty",
@@ -471,6 +2186,181 @@
     "pressed": "ui/pressed/empty.svg",
     "disabled": "ui/disabled/empty.svg"
    }
+  },
+  "evo_dam": {
+   "kind": "abilities",
+   "name": "Dam",
+   "file": "abilities/evo_dam.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "evo_earth_tremor": {
+   "kind": "abilities",
+   "name": "Tremor Stomp",
+   "file": "abilities/evo_earth_tremor.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "evo_fire_burn": {
+   "kind": "abilities",
+   "name": "Burn",
+   "file": "abilities/evo_fire_burn.svg",
+   "states": {},
+   "school": "fire"
+  },
+  "evo_melt": {
+   "kind": "abilities",
+   "name": "Melt",
+   "file": "abilities/evo_melt.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "evo_metal_mandibles": {
+   "kind": "abilities",
+   "name": "Steel Mandibles",
+   "file": "abilities/evo_metal_mandibles.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "evo_venom_bite": {
+   "kind": "abilities",
+   "name": "Venom Bite",
+   "file": "abilities/evo_venom_bite.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "evo_water_chill": {
+   "kind": "abilities",
+   "name": "Chill",
+   "file": "abilities/evo_water_chill.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "evo_water_mist": {
+   "kind": "abilities",
+   "name": "Healing Mist",
+   "file": "abilities/evo_water_mist.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "executioner_apex_predator": {
+   "kind": "abilities",
+   "name": "Apex Predator",
+   "file": "abilities/executioner_apex_predator.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "executioner_barbed_sting": {
+   "kind": "abilities",
+   "name": "Barbed Sting",
+   "file": "abilities/executioner_barbed_sting.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "executioner_death_mark": {
+   "kind": "abilities",
+   "name": "Death Mark",
+   "file": "abilities/executioner_death_mark.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "executioner_execute": {
+   "kind": "abilities",
+   "name": "Execution Sting",
+   "file": "abilities/executioner_execute.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "executioner_paralysing_venom": {
+   "kind": "abilities",
+   "name": "Paralysing Venom",
+   "file": "abilities/executioner_paralysing_venom.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "executioner_predator_aura": {
+   "kind": "abilities",
+   "name": "Predator's Aura",
+   "file": "abilities/executioner_predator_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "executioner_strafing_run": {
+   "kind": "abilities",
+   "name": "Strafing Run",
+   "file": "abilities/executioner_strafing_run.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "firefly_beacon": {
+   "kind": "abilities",
+   "name": "Beacon",
+   "file": "abilities/firefly_beacon.svg",
+   "states": {},
+   "school": "fire"
+  },
+  "firefly_bright_lure": {
+   "kind": "abilities",
+   "name": "Bright Lure",
+   "file": "abilities/firefly_bright_lure.svg",
+   "states": {},
+   "school": "fire"
+  },
+  "firefly_cold_fire": {
+   "kind": "abilities",
+   "name": "Cold Fire",
+   "file": "abilities/firefly_cold_fire.svg",
+   "states": {},
+   "school": "fire"
+  },
+  "firefly_flash": {
+   "kind": "abilities",
+   "name": "Blinding Flash",
+   "file": "abilities/firefly_flash.svg",
+   "states": {},
+   "school": "fire"
+  },
+  "firefly_glow_mend": {
+   "kind": "abilities",
+   "name": "Glow Mend",
+   "file": "abilities/firefly_glow_mend.svg",
+   "states": {},
+   "school": "fire"
+  },
+  "firefly_lantern_bolt": {
+   "kind": "abilities",
+   "name": "Lantern Bolt",
+   "file": "abilities/firefly_lantern_bolt.svg",
+   "states": {},
+   "school": "fire"
+  },
+  "firefly_lantern_light": {
+   "kind": "abilities",
+   "name": "Lantern Light",
+   "file": "abilities/firefly_lantern_light.svg",
+   "states": {},
+   "school": "fire"
+  },
+  "firefly_mating_signal": {
+   "kind": "abilities",
+   "name": "Mating Signal",
+   "file": "abilities/firefly_mating_signal.svg",
+   "states": {},
+   "school": "fire"
+  },
+  "firefly_soft_glow": {
+   "kind": "abilities",
+   "name": "Soft Glow",
+   "file": "abilities/firefly_soft_glow.svg",
+   "states": {},
+   "school": "fire"
+  },
+  "firefly_synchronous_flash": {
+   "kind": "abilities",
+   "name": "Synchronous Flash",
+   "file": "abilities/firefly_synchronous_flash.svg",
+   "states": {},
+   "school": "fire"
   },
   "food": {
    "kind": "resources",
@@ -501,6 +2391,483 @@
    "file": "buffs/haste.svg",
    "states": {},
    "harmful": false
+  },
+  "hazard_downpour": {
+   "kind": "abilities",
+   "name": "Downpour",
+   "file": "abilities/hazard_downpour.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hazard_foot_stomp": {
+   "kind": "units",
+   "name": "Giant Foot",
+   "file": "units/hazard_foot_stomp.svg",
+   "states": {},
+   "minimap": "minimap/hazard_foot_stomp.svg"
+  },
+  "hazard_heat": {
+   "kind": "abilities",
+   "name": "Scorching Heat",
+   "file": "abilities/hazard_heat.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "hazard_heat_wave": {
+   "kind": "units",
+   "name": "Heat Wave",
+   "file": "units/hazard_heat_wave.svg",
+   "states": {},
+   "minimap": "minimap/hazard_heat_wave.svg"
+  },
+  "hazard_lawn_mower": {
+   "kind": "units",
+   "name": "Lawn Mower",
+   "file": "units/hazard_lawn_mower.svg",
+   "states": {},
+   "minimap": "minimap/hazard_lawn_mower.svg"
+  },
+  "hazard_mower_blades": {
+   "kind": "abilities",
+   "name": "Spinning Blades",
+   "file": "abilities/hazard_mower_blades.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "hazard_rain_cloud": {
+   "kind": "units",
+   "name": "Rain Storm",
+   "file": "units/hazard_rain_cloud.svg",
+   "states": {},
+   "minimap": "minimap/hazard_rain_cloud.svg"
+  },
+  "hazard_spray_can": {
+   "kind": "units",
+   "name": "Spray Can",
+   "file": "units/hazard_spray_can.svg",
+   "states": {},
+   "minimap": "minimap/hazard_spray_can.svg"
+  },
+  "hazard_spray_mist": {
+   "kind": "abilities",
+   "name": "Poison Mist",
+   "file": "abilities/hazard_spray_mist.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "hazard_stomp_impact": {
+   "kind": "abilities",
+   "name": "Stomp",
+   "file": "abilities/hazard_stomp_impact.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hercules_colossus": {
+   "kind": "abilities",
+   "name": "Colossus",
+   "file": "abilities/hercules_colossus.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hercules_horn_crush": {
+   "kind": "abilities",
+   "name": "Horn Crush",
+   "file": "abilities/hercules_horn_crush.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hercules_horn_toss": {
+   "kind": "abilities",
+   "name": "Horn Toss",
+   "file": "abilities/hercules_horn_toss.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hercules_lift_strength": {
+   "kind": "abilities",
+   "name": "Strength of Hercules",
+   "file": "abilities/hercules_lift_strength.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hercules_titan_aura": {
+   "kind": "abilities",
+   "name": "Titan's Bulk",
+   "file": "abilities/hercules_titan_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hercules_titan_charge": {
+   "kind": "abilities",
+   "name": "Titan's Charge",
+   "file": "abilities/hercules_titan_charge.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hercules_titan_stomp": {
+   "kind": "abilities",
+   "name": "Titan Stomp",
+   "file": "abilities/hercules_titan_stomp.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hero_antlion_trapper": {
+   "kind": "heroes",
+   "name": "Antlion Trapper",
+   "file": "heroes/hero_antlion_trapper.svg",
+   "states": {},
+   "minimap": "minimap/hero_antlion_trapper.svg"
+  },
+  "hero_antlion_trapper_apex": {
+   "kind": "heroes",
+   "name": "Antlion Imago",
+   "file": "heroes/hero_antlion_trapper_apex.svg",
+   "states": {}
+  },
+  "hero_antlion_trapper_hybrid": {
+   "kind": "heroes",
+   "name": "Pit Tyrant",
+   "file": "heroes/hero_antlion_trapper_hybrid.svg",
+   "states": {}
+  },
+  "hero_army_ant_marshal": {
+   "kind": "heroes",
+   "name": "Army Ant Marshal",
+   "file": "heroes/hero_army_ant_marshal.svg",
+   "states": {},
+   "minimap": "minimap/hero_army_ant_marshal.svg"
+  },
+  "hero_army_ant_marshal_apex": {
+   "kind": "heroes",
+   "name": "Lord of the Endless March",
+   "file": "heroes/hero_army_ant_marshal_apex.svg",
+   "states": {}
+  },
+  "hero_army_ant_marshal_hybrid": {
+   "kind": "heroes",
+   "name": "Soldier of the Column",
+   "file": "heroes/hero_army_ant_marshal_hybrid.svg",
+   "states": {}
+  },
+  "hero_bombardier_artillerist": {
+   "kind": "heroes",
+   "name": "Bombardier Artillerist",
+   "file": "heroes/hero_bombardier_artillerist.svg",
+   "states": {},
+   "minimap": "minimap/hero_bombardier_artillerist.svg"
+  },
+  "hero_bombardier_artillerist_apex": {
+   "kind": "heroes",
+   "name": "Grand Bombardier",
+   "file": "heroes/hero_bombardier_artillerist_apex.svg",
+   "states": {}
+  },
+  "hero_bombardier_artillerist_hybrid": {
+   "kind": "heroes",
+   "name": "Siege Bombardier",
+   "file": "heroes/hero_bombardier_artillerist_hybrid.svg",
+   "states": {}
+  },
+  "hero_bullet_ant": {
+   "kind": "heroes",
+   "name": "Bullet Ant Berserker",
+   "file": "heroes/hero_bullet_ant.svg",
+   "states": {},
+   "minimap": "minimap/hero_bullet_ant.svg"
+  },
+  "hero_bullet_ant_apex": {
+   "kind": "heroes",
+   "name": "Agony Incarnate",
+   "file": "heroes/hero_bullet_ant_apex.svg",
+   "states": {}
+  },
+  "hero_bullet_ant_hybrid": {
+   "kind": "heroes",
+   "name": "Stinging Fury",
+   "file": "heroes/hero_bullet_ant_hybrid.svg",
+   "states": {}
+  },
+  "hero_bumblebee_bruiser": {
+   "kind": "heroes",
+   "name": "Bumblebee Bruiser",
+   "file": "heroes/hero_bumblebee_bruiser.svg",
+   "states": {},
+   "minimap": "minimap/hero_bumblebee_bruiser.svg"
+  },
+  "hero_bumblebee_bruiser_apex": {
+   "kind": "heroes",
+   "name": "Great Bumble",
+   "file": "heroes/hero_bumblebee_bruiser_apex.svg",
+   "states": {}
+  },
+  "hero_bumblebee_bruiser_hybrid": {
+   "kind": "heroes",
+   "name": "Pollen Brute",
+   "file": "heroes/hero_bumblebee_bruiser_hybrid.svg",
+   "states": {}
+  },
+  "hero_carpenter_warlord": {
+   "kind": "heroes",
+   "name": "Carpenter Warlord",
+   "file": "heroes/hero_carpenter_warlord.svg",
+   "states": {},
+   "minimap": "minimap/hero_carpenter_warlord.svg"
+  },
+  "hero_carpenter_warlord_apex": {
+   "kind": "heroes",
+   "name": "Heartwood Colossus",
+   "file": "heroes/hero_carpenter_warlord_apex.svg",
+   "states": {}
+  },
+  "hero_carpenter_warlord_hybrid": {
+   "kind": "heroes",
+   "name": "Major Carpenter",
+   "file": "heroes/hero_carpenter_warlord_hybrid.svg",
+   "states": {}
+  },
+  "hero_choice_deep_reserves": {
+   "kind": "abilities",
+   "name": "Deep Reserves",
+   "file": "abilities/hero_choice_deep_reserves.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hero_choice_hardened_carapace": {
+   "kind": "abilities",
+   "name": "Hardened Carapace",
+   "file": "abilities/hero_choice_hardened_carapace.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hero_choice_killer_instinct": {
+   "kind": "abilities",
+   "name": "Killer Instinct",
+   "file": "abilities/hero_choice_killer_instinct.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hero_choice_rally_pheromone": {
+   "kind": "abilities",
+   "name": "Rally Pheromone",
+   "file": "abilities/hero_choice_rally_pheromone.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hero_choice_swift_legs": {
+   "kind": "abilities",
+   "name": "Swift Legs",
+   "file": "abilities/hero_choice_swift_legs.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hero_dragonfly_skyhunter": {
+   "kind": "heroes",
+   "name": "Dragonfly Skyhunter",
+   "file": "heroes/hero_dragonfly_skyhunter.svg",
+   "states": {},
+   "minimap": "minimap/hero_dragonfly_skyhunter.svg"
+  },
+  "hero_dragonfly_skyhunter_apex": {
+   "kind": "heroes",
+   "name": "Meganeura",
+   "file": "heroes/hero_dragonfly_skyhunter_apex.svg",
+   "states": {}
+  },
+  "hero_dragonfly_skyhunter_hybrid": {
+   "kind": "heroes",
+   "name": "Emperor Darter",
+   "file": "heroes/hero_dragonfly_skyhunter_hybrid.svg",
+   "states": {}
+  },
+  "hero_earwig_duelist": {
+   "kind": "heroes",
+   "name": "Earwig Duelist",
+   "file": "heroes/hero_earwig_duelist.svg",
+   "states": {},
+   "minimap": "minimap/hero_earwig_duelist.svg"
+  },
+  "hero_earwig_duelist_apex": {
+   "kind": "heroes",
+   "name": "Earwig Warmaster",
+   "file": "heroes/hero_earwig_duelist_apex.svg",
+   "states": {}
+  },
+  "hero_earwig_duelist_hybrid": {
+   "kind": "heroes",
+   "name": "Forked Duelist",
+   "file": "heroes/hero_earwig_duelist_hybrid.svg",
+   "states": {}
+  },
+  "hero_firefly_sage": {
+   "kind": "heroes",
+   "name": "Firefly Sage",
+   "file": "heroes/hero_firefly_sage.svg",
+   "states": {},
+   "minimap": "minimap/hero_firefly_sage.svg"
+  },
+  "hero_firefly_sage_apex": {
+   "kind": "heroes",
+   "name": "Aurora Sage",
+   "file": "heroes/hero_firefly_sage_apex.svg",
+   "states": {}
+  },
+  "hero_firefly_sage_hybrid": {
+   "kind": "heroes",
+   "name": "Lampyris Sage",
+   "file": "heroes/hero_firefly_sage_hybrid.svg",
+   "states": {}
+  },
+  "hero_giant_wasp_queen": {
+   "kind": "heroes",
+   "name": "Giant Wasp Queen",
+   "file": "heroes/hero_giant_wasp_queen.svg",
+   "states": {},
+   "minimap": "minimap/hero_giant_wasp_queen.svg"
+  },
+  "hero_giant_wasp_queen_apex": {
+   "kind": "heroes",
+   "name": "Vespa Mandarinia Rex",
+   "file": "heroes/hero_giant_wasp_queen_apex.svg",
+   "states": {}
+  },
+  "hero_giant_wasp_queen_hybrid": {
+   "kind": "heroes",
+   "name": "Hornet Empress",
+   "file": "heroes/hero_giant_wasp_queen_hybrid.svg",
+   "states": {}
+  },
+  "hero_hercules_titan": {
+   "kind": "heroes",
+   "name": "Hercules Beetle Titan",
+   "file": "heroes/hero_hercules_titan.svg",
+   "states": {},
+   "minimap": "minimap/hero_hercules_titan.svg"
+  },
+  "hero_hercules_titan_apex": {
+   "kind": "heroes",
+   "name": "Hercules Colossus",
+   "file": "heroes/hero_hercules_titan_apex.svg",
+   "states": {}
+  },
+  "hero_hercules_titan_hybrid": {
+   "kind": "heroes",
+   "name": "Horned Titan",
+   "file": "heroes/hero_hercules_titan_hybrid.svg",
+   "states": {}
+  },
+  "hero_hornet_raider": {
+   "kind": "heroes",
+   "name": "Hornet Raider",
+   "file": "heroes/hero_hornet_raider.svg",
+   "states": {},
+   "minimap": "minimap/hero_hornet_raider.svg"
+  },
+  "hero_hornet_raider_apex": {
+   "kind": "heroes",
+   "name": "Hornet Marauder",
+   "file": "heroes/hero_hornet_raider_apex.svg",
+   "states": {}
+  },
+  "hero_hornet_raider_hybrid": {
+   "kind": "heroes",
+   "name": "Giant Hornet",
+   "file": "heroes/hero_hornet_raider_hybrid.svg",
+   "states": {}
+  },
+  "hero_hornet_warlord": {
+   "kind": "heroes",
+   "name": "Hornet Warlord",
+   "file": "heroes/hero_hornet_warlord.svg",
+   "states": {},
+   "minimap": "minimap/hero_hornet_warlord.svg"
+  },
+  "hero_hornet_warlord_apex": {
+   "kind": "heroes",
+   "name": "Sky Tyrant",
+   "file": "heroes/hero_hornet_warlord_apex.svg",
+   "states": {}
+  },
+  "hero_hornet_warlord_hybrid": {
+   "kind": "heroes",
+   "name": "Hornet Reaver",
+   "file": "heroes/hero_hornet_warlord_hybrid.svg",
+   "states": {}
+  },
+  "hero_house_centipede_bladedancer": {
+   "kind": "heroes",
+   "name": "House Centipede Blade-dancer",
+   "file": "heroes/hero_house_centipede_bladedancer.svg",
+   "states": {},
+   "minimap": "minimap/hero_house_centipede_bladedancer.svg"
+  },
+  "hero_house_centipede_bladedancer_apex": {
+   "kind": "heroes",
+   "name": "Thousand-leg Tempest",
+   "file": "heroes/hero_house_centipede_bladedancer_apex.svg",
+   "states": {}
+  },
+  "hero_house_centipede_bladedancer_hybrid": {
+   "kind": "heroes",
+   "name": "Long-legged Dancer",
+   "file": "heroes/hero_house_centipede_bladedancer_hybrid.svg",
+   "states": {}
+  },
+  "hero_ladybug_warden": {
+   "kind": "heroes",
+   "name": "Ladybug Warden",
+   "file": "heroes/hero_ladybug_warden.svg",
+   "states": {},
+   "minimap": "minimap/hero_ladybug_warden.svg"
+  },
+  "hero_ladybug_warden_apex": {
+   "kind": "heroes",
+   "name": "Harlequin Matriarch",
+   "file": "heroes/hero_ladybug_warden_apex.svg",
+   "states": {}
+  },
+  "hero_ladybug_warden_hybrid": {
+   "kind": "heroes",
+   "name": "Seven-Spot Matron",
+   "file": "heroes/hero_ladybug_warden_hybrid.svg",
+   "states": {}
+  },
+  "hero_leafcutter_quartermaster": {
+   "kind": "heroes",
+   "name": "Leafcutter Quartermaster",
+   "file": "heroes/hero_leafcutter_quartermaster.svg",
+   "states": {},
+   "minimap": "minimap/hero_leafcutter_quartermaster.svg"
+  },
+  "hero_leafcutter_quartermaster_apex": {
+   "kind": "heroes",
+   "name": "Queen of the Gardens",
+   "file": "heroes/hero_leafcutter_quartermaster_apex.svg",
+   "states": {}
+  },
+  "hero_leafcutter_quartermaster_hybrid": {
+   "kind": "heroes",
+   "name": "Leaf Mantle",
+   "file": "heroes/hero_leafcutter_quartermaster_hybrid.svg",
+   "states": {}
+  },
+  "hero_mantis_assassin": {
+   "kind": "heroes",
+   "name": "Praying Mantis Assassin",
+   "file": "heroes/hero_mantis_assassin.svg",
+   "states": {},
+   "minimap": "minimap/hero_mantis_assassin.svg"
+  },
+  "hero_mantis_assassin_apex": {
+   "kind": "heroes",
+   "name": "Devil's Flower Mantis",
+   "file": "heroes/hero_mantis_assassin_apex.svg",
+   "states": {}
+  },
+  "hero_mantis_assassin_hybrid": {
+   "kind": "heroes",
+   "name": "Ghost Mantis",
+   "file": "heroes/hero_mantis_assassin_hybrid.svg",
+   "states": {}
   },
   "hero_matriarch_spider": {
    "kind": "heroes",
@@ -536,6 +2903,82 @@
     "locked": "heroes/locked/hero_matriarch_spider_hybrid.svg"
    }
   },
+  "hero_millipede_bulwark": {
+   "kind": "heroes",
+   "name": "Millipede Bulwark",
+   "file": "heroes/hero_millipede_bulwark.svg",
+   "states": {},
+   "minimap": "minimap/hero_millipede_bulwark.svg"
+  },
+  "hero_millipede_bulwark_apex": {
+   "kind": "heroes",
+   "name": "Colossal Millipede",
+   "file": "heroes/hero_millipede_bulwark_apex.svg",
+   "states": {}
+  },
+  "hero_millipede_bulwark_hybrid": {
+   "kind": "heroes",
+   "name": "Armoured Millipede",
+   "file": "heroes/hero_millipede_bulwark_hybrid.svg",
+   "states": {}
+  },
+  "hero_mole_cricket_digger": {
+   "kind": "heroes",
+   "name": "Mole Cricket Digger",
+   "file": "heroes/hero_mole_cricket_digger.svg",
+   "states": {},
+   "minimap": "minimap/hero_mole_cricket_digger.svg"
+  },
+  "hero_mole_cricket_digger_apex": {
+   "kind": "heroes",
+   "name": "Earthshaker",
+   "file": "heroes/hero_mole_cricket_digger_apex.svg",
+   "states": {}
+  },
+  "hero_mole_cricket_digger_hybrid": {
+   "kind": "heroes",
+   "name": "Tunnel Cricket",
+   "file": "heroes/hero_mole_cricket_digger_hybrid.svg",
+   "states": {}
+  },
+  "hero_moth_illusionist": {
+   "kind": "heroes",
+   "name": "Moth Illusionist",
+   "file": "heroes/hero_moth_illusionist.svg",
+   "states": {},
+   "minimap": "minimap/hero_moth_illusionist.svg"
+  },
+  "hero_moth_illusionist_apex": {
+   "kind": "heroes",
+   "name": "Atlas Specter",
+   "file": "heroes/hero_moth_illusionist_apex.svg",
+   "states": {}
+  },
+  "hero_moth_illusionist_hybrid": {
+   "kind": "heroes",
+   "name": "Luna Phantom",
+   "file": "heroes/hero_moth_illusionist_hybrid.svg",
+   "states": {}
+  },
+  "hero_orb_weaver_enchantress": {
+   "kind": "heroes",
+   "name": "Orb Weaver Enchantress",
+   "file": "heroes/hero_orb_weaver_enchantress.svg",
+   "states": {},
+   "minimap": "minimap/hero_orb_weaver_enchantress.svg"
+  },
+  "hero_orb_weaver_enchantress_apex": {
+   "kind": "heroes",
+   "name": "Queen of the Wheel",
+   "file": "heroes/hero_orb_weaver_enchantress_apex.svg",
+   "states": {}
+  },
+  "hero_orb_weaver_enchantress_hybrid": {
+   "kind": "heroes",
+   "name": "Golden Weaver",
+   "file": "heroes/hero_orb_weaver_enchantress_hybrid.svg",
+   "states": {}
+  },
   "hero_queen_ant": {
    "kind": "heroes",
    "name": "Queen Ant",
@@ -570,6 +3013,215 @@
     "locked": "heroes/locked/hero_queen_ant_hybrid.svg"
    }
   },
+  "hero_queen_bee": {
+   "kind": "heroes",
+   "name": "Queen Bee",
+   "file": "heroes/hero_queen_bee.svg",
+   "states": {},
+   "minimap": "minimap/hero_queen_bee.svg"
+  },
+  "hero_queen_bee_apex": {
+   "kind": "heroes",
+   "name": "Empress of the Meadow",
+   "file": "heroes/hero_queen_bee_apex.svg",
+   "states": {}
+  },
+  "hero_queen_bee_hybrid": {
+   "kind": "heroes",
+   "name": "Golden Queen",
+   "file": "heroes/hero_queen_bee_hybrid.svg",
+   "states": {}
+  },
+  "hero_royal_jelly_priestess": {
+   "kind": "heroes",
+   "name": "Royal Jelly Priestess",
+   "file": "heroes/hero_royal_jelly_priestess.svg",
+   "states": {},
+   "minimap": "minimap/hero_royal_jelly_priestess.svg"
+  },
+  "hero_royal_jelly_priestess_apex": {
+   "kind": "heroes",
+   "name": "Royal Priestess",
+   "file": "heroes/hero_royal_jelly_priestess_apex.svg",
+   "states": {}
+  },
+  "hero_royal_jelly_priestess_hybrid": {
+   "kind": "heroes",
+   "name": "Wax Acolyte",
+   "file": "heroes/hero_royal_jelly_priestess_hybrid.svg",
+   "states": {}
+  },
+  "hero_scarab_sorcerer": {
+   "kind": "heroes",
+   "name": "Scarab Sorcerer",
+   "file": "heroes/hero_scarab_sorcerer.svg",
+   "states": {},
+   "minimap": "minimap/hero_scarab_sorcerer.svg"
+  },
+  "hero_scarab_sorcerer_apex": {
+   "kind": "heroes",
+   "name": "Sun God Scarab",
+   "file": "heroes/hero_scarab_sorcerer_apex.svg",
+   "states": {}
+  },
+  "hero_scarab_sorcerer_hybrid": {
+   "kind": "heroes",
+   "name": "Gilded Scarab",
+   "file": "heroes/hero_scarab_sorcerer_hybrid.svg",
+   "states": {}
+  },
+  "hero_stag_beetle_king": {
+   "kind": "heroes",
+   "name": "Stag Beetle King",
+   "file": "heroes/hero_stag_beetle_king.svg",
+   "states": {},
+   "minimap": "minimap/hero_stag_beetle_king.svg"
+  },
+  "hero_stag_beetle_king_apex": {
+   "kind": "heroes",
+   "name": "Lucanus Rex",
+   "file": "heroes/hero_stag_beetle_king_apex.svg",
+   "states": {}
+  },
+  "hero_stag_beetle_king_hybrid": {
+   "kind": "heroes",
+   "name": "Antlered Lord",
+   "file": "heroes/hero_stag_beetle_king_hybrid.svg",
+   "states": {}
+  },
+  "hero_stone_burrower": {
+   "kind": "heroes",
+   "name": "Stone Centipede Burrower",
+   "file": "heroes/hero_stone_burrower.svg",
+   "states": {},
+   "minimap": "minimap/hero_stone_burrower.svg"
+  },
+  "hero_stone_burrower_apex": {
+   "kind": "heroes",
+   "name": "Bedrock Burrower",
+   "file": "heroes/hero_stone_burrower_apex.svg",
+   "states": {}
+  },
+  "hero_stone_burrower_hybrid": {
+   "kind": "heroes",
+   "name": "Stone Lithobius",
+   "file": "heroes/hero_stone_burrower_hybrid.svg",
+   "states": {}
+  },
+  "hero_symbiote_mother": {
+   "kind": "heroes",
+   "name": "Symbiote Mother",
+   "file": "heroes/hero_symbiote_mother.svg",
+   "states": {},
+   "minimap": "minimap/hero_symbiote_mother.svg"
+  },
+  "hero_symbiote_mother_apex": {
+   "kind": "heroes",
+   "name": "Hive Symbiont",
+   "file": "heroes/hero_symbiote_mother_apex.svg",
+   "states": {}
+  },
+  "hero_symbiote_mother_hybrid": {
+   "kind": "heroes",
+   "name": "Mycelial Mother",
+   "file": "heroes/hero_symbiote_mother_hybrid.svg",
+   "states": {}
+  },
+  "hero_tarantula_champion": {
+   "kind": "heroes",
+   "name": "Tarantula Champion",
+   "file": "heroes/hero_tarantula_champion.svg",
+   "states": {},
+   "minimap": "minimap/hero_tarantula_champion.svg"
+  },
+  "hero_tarantula_champion_apex": {
+   "kind": "heroes",
+   "name": "Tarantula Titan",
+   "file": "heroes/hero_tarantula_champion_apex.svg",
+   "states": {}
+  },
+  "hero_tarantula_champion_hybrid": {
+   "kind": "heroes",
+   "name": "Goliath Bird-Eater",
+   "file": "heroes/hero_tarantula_champion_hybrid.svg",
+   "states": {}
+  },
+  "hero_trapdoor_ambusher": {
+   "kind": "heroes",
+   "name": "Trapdoor Ambusher",
+   "file": "heroes/hero_trapdoor_ambusher.svg",
+   "states": {},
+   "minimap": "minimap/hero_trapdoor_ambusher.svg"
+  },
+  "hero_trapdoor_ambusher_apex": {
+   "kind": "heroes",
+   "name": "Abyssal Ambusher",
+   "file": "heroes/hero_trapdoor_ambusher_apex.svg",
+   "states": {}
+  },
+  "hero_trapdoor_ambusher_hybrid": {
+   "kind": "heroes",
+   "name": "Silk Door Hunter",
+   "file": "heroes/hero_trapdoor_ambusher_hybrid.svg",
+   "states": {}
+  },
+  "hero_venom_lord": {
+   "kind": "heroes",
+   "name": "Giant Redhead Venom Lord",
+   "file": "heroes/hero_venom_lord.svg",
+   "states": {},
+   "minimap": "minimap/hero_venom_lord.svg"
+  },
+  "hero_venom_lord_apex": {
+   "kind": "heroes",
+   "name": "Venom Sovereign",
+   "file": "heroes/hero_venom_lord_apex.svg",
+   "states": {}
+  },
+  "hero_venom_lord_hybrid": {
+   "kind": "heroes",
+   "name": "Scarlet Scolopendra",
+   "file": "heroes/hero_venom_lord_hybrid.svg",
+   "states": {}
+  },
+  "hero_wasp_executioner": {
+   "kind": "heroes",
+   "name": "Wasp Executioner",
+   "file": "heroes/hero_wasp_executioner.svg",
+   "states": {},
+   "minimap": "minimap/hero_wasp_executioner.svg"
+  },
+  "hero_wasp_executioner_apex": {
+   "kind": "heroes",
+   "name": "Headsman Wasp",
+   "file": "heroes/hero_wasp_executioner_apex.svg",
+   "states": {}
+  },
+  "hero_wasp_executioner_hybrid": {
+   "kind": "heroes",
+   "name": "Paper Hunter",
+   "file": "heroes/hero_wasp_executioner_hybrid.svg",
+   "states": {}
+  },
+  "hero_wood_ant_chemist": {
+   "kind": "heroes",
+   "name": "Wood Ant Chemist",
+   "file": "heroes/hero_wood_ant_chemist.svg",
+   "states": {},
+   "minimap": "minimap/hero_wood_ant_chemist.svg"
+  },
+  "hero_wood_ant_chemist_apex": {
+   "kind": "heroes",
+   "name": "Formic Archon",
+   "file": "heroes/hero_wood_ant_chemist_apex.svg",
+   "states": {}
+  },
+  "hero_wood_ant_chemist_hybrid": {
+   "kind": "heroes",
+   "name": "Mound Alchemist",
+   "file": "heroes/hero_wood_ant_chemist_hybrid.svg",
+   "states": {}
+  },
   "hold": {
    "kind": "orders",
    "name": "Hold",
@@ -579,6 +3231,223 @@
     "pressed": "orders/pressed/hold.svg",
     "disabled": "orders/disabled/hold.svg"
    }
+  },
+  "hornet_alarm_pheromone": {
+   "kind": "abilities",
+   "name": "Alarm Pheromone",
+   "file": "abilities/hornet_alarm_pheromone.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hornet_barbed_stinger": {
+   "kind": "abilities",
+   "name": "Barbed Stinger",
+   "file": "abilities/hornet_barbed_stinger.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hornet_death_sting": {
+   "kind": "abilities",
+   "name": "Death Sting",
+   "file": "abilities/hornet_death_sting.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hornet_hit_and_run": {
+   "kind": "abilities",
+   "name": "Hit and Run",
+   "file": "abilities/hornet_hit_and_run.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hornet_hunter_wings": {
+   "kind": "abilities",
+   "name": "Hunter's Wings",
+   "file": "abilities/hornet_hunter_wings.svg",
+   "states": {},
+   "school": "silk"
+  },
+  "hornet_mandible_rend": {
+   "kind": "abilities",
+   "name": "Mandible Rend",
+   "file": "abilities/hornet_mandible_rend.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "hornet_pheromone_mark": {
+   "kind": "abilities",
+   "name": "Pheromone Mark",
+   "file": "abilities/hornet_pheromone_mark.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hornet_raid_call": {
+   "kind": "abilities",
+   "name": "Raid Call",
+   "file": "abilities/hornet_raid_call.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hornet_thin_wings": {
+   "kind": "abilities",
+   "name": "Thin Wings",
+   "file": "abilities/hornet_thin_wings.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "hornet_venom_sting": {
+   "kind": "abilities",
+   "name": "Venom Sting",
+   "file": "abilities/hornet_venom_sting.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "jellypriestess_hive_mind": {
+   "kind": "abilities",
+   "name": "Hive Mind",
+   "file": "abilities/jellypriestess_hive_mind.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "jellypriestess_honey_trap": {
+   "kind": "abilities",
+   "name": "Honey Trap",
+   "file": "abilities/jellypriestess_honey_trap.svg",
+   "states": {},
+   "school": "silk"
+  },
+  "jellypriestess_nectar_rain": {
+   "kind": "abilities",
+   "name": "Nectar Rain",
+   "file": "abilities/jellypriestess_nectar_rain.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "jellypriestess_queens_blessing": {
+   "kind": "abilities",
+   "name": "Queen's Blessing",
+   "file": "abilities/jellypriestess_queens_blessing.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "jellypriestess_royal_jelly": {
+   "kind": "abilities",
+   "name": "Royal Jelly",
+   "file": "abilities/jellypriestess_royal_jelly.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "jellypriestess_waggle_dance": {
+   "kind": "abilities",
+   "name": "Waggle Dance",
+   "file": "abilities/jellypriestess_waggle_dance.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "jellypriestess_wax_sting": {
+   "kind": "abilities",
+   "name": "Wax Sting",
+   "file": "abilities/jellypriestess_wax_sting.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "ladybug_aphid_feast": {
+   "kind": "abilities",
+   "name": "Aphid Feast",
+   "file": "abilities/ladybug_aphid_feast.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "ladybug_bitter_shell": {
+   "kind": "abilities",
+   "name": "Bitter Taste",
+   "file": "abilities/ladybug_bitter_shell.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "ladybug_good_omen": {
+   "kind": "abilities",
+   "name": "Good Omen",
+   "file": "abilities/ladybug_good_omen.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "ladybug_grand_blessing": {
+   "kind": "abilities",
+   "name": "Grand Blessing",
+   "file": "abilities/ladybug_grand_blessing.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "ladybug_reflex_bleed": {
+   "kind": "abilities",
+   "name": "Reflex Bleed",
+   "file": "abilities/ladybug_reflex_bleed.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "ladybug_spotted_shell": {
+   "kind": "abilities",
+   "name": "Spotted Shell",
+   "file": "abilities/ladybug_spotted_shell.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "ladybug_swarm_of_luck": {
+   "kind": "abilities",
+   "name": "Swarm of Luck",
+   "file": "abilities/ladybug_swarm_of_luck.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "leafcutter_cutting_jaws": {
+   "kind": "abilities",
+   "name": "Cutting Jaws",
+   "file": "abilities/leafcutter_cutting_jaws.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "leafcutter_fungus_garden": {
+   "kind": "abilities",
+   "name": "Fungus Garden",
+   "file": "abilities/leafcutter_fungus_garden.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "leafcutter_garden_bloom": {
+   "kind": "abilities",
+   "name": "Garden Bloom",
+   "file": "abilities/leafcutter_garden_bloom.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "leafcutter_great_harvest": {
+   "kind": "abilities",
+   "name": "Great Harvest",
+   "file": "abilities/leafcutter_great_harvest.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "leafcutter_leaf_shield": {
+   "kind": "abilities",
+   "name": "Leaf Shield",
+   "file": "abilities/leafcutter_leaf_shield.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "leafcutter_provision_aura": {
+   "kind": "abilities",
+   "name": "Provision Aura",
+   "file": "abilities/leafcutter_provision_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "leafcutter_supply_drop": {
+   "kind": "abilities",
+   "name": "Supply Drop",
+   "file": "abilities/leafcutter_supply_drop.svg",
+   "states": {},
+   "school": "heal"
   },
   "learn": {
    "kind": "ui",
@@ -609,6 +3478,223 @@
     "pressed": "ui/pressed/lock.svg",
     "disabled": "ui/disabled/lock.svg"
    }
+  },
+  "loot_crystal_cluster": {
+   "kind": "abilities",
+   "name": "Crystal Cluster",
+   "file": "abilities/loot_crystal_cluster.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "loot_crystal_shard": {
+   "kind": "abilities",
+   "name": "Crystal Shard",
+   "file": "abilities/loot_crystal_shard.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "loot_meat_chunk": {
+   "kind": "abilities",
+   "name": "Meat Chunk",
+   "file": "abilities/loot_meat_chunk.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "loot_meat_haunch": {
+   "kind": "abilities",
+   "name": "Meat Haunch",
+   "file": "abilities/loot_meat_haunch.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "loot_meat_scrap": {
+   "kind": "abilities",
+   "name": "Meat Scrap",
+   "file": "abilities/loot_meat_scrap.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "loot_nectar_comb": {
+   "kind": "abilities",
+   "name": "Nectar Comb",
+   "file": "abilities/loot_nectar_comb.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "loot_nectar_drop": {
+   "kind": "abilities",
+   "name": "Nectar Drop",
+   "file": "abilities/loot_nectar_drop.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "loot_poison_vial": {
+   "kind": "abilities",
+   "name": "Poison Vial",
+   "file": "abilities/loot_poison_vial.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "loot_resin_glob": {
+   "kind": "abilities",
+   "name": "Resin Glob",
+   "file": "abilities/loot_resin_glob.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "loot_spore_puff": {
+   "kind": "abilities",
+   "name": "Spore Puff",
+   "file": "abilities/loot_spore_puff.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "loot_venom_sac": {
+   "kind": "abilities",
+   "name": "Venom Sac",
+   "file": "abilities/loot_venom_sac.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "loot_xp_core": {
+   "kind": "abilities",
+   "name": "Essence Core",
+   "file": "abilities/loot_xp_core.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "loot_xp_mote": {
+   "kind": "abilities",
+   "name": "Essence Mote",
+   "file": "abilities/loot_xp_mote.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "loot_xp_orb": {
+   "kind": "abilities",
+   "name": "Essence Orb",
+   "file": "abilities/loot_xp_orb.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "mantis_ambush_strike": {
+   "kind": "abilities",
+   "name": "Ambush Strike",
+   "file": "abilities/mantis_ambush_strike.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "mantis_blade_flurry": {
+   "kind": "abilities",
+   "name": "Blade Flurry",
+   "file": "abilities/mantis_blade_flurry.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "mantis_camouflage": {
+   "kind": "abilities",
+   "name": "Camouflage",
+   "file": "abilities/mantis_camouflage.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "mantis_guillotine": {
+   "kind": "abilities",
+   "name": "Guillotine",
+   "file": "abilities/mantis_guillotine.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "mantis_hunting_pair": {
+   "kind": "abilities",
+   "name": "Hunting Pair",
+   "file": "abilities/mantis_hunting_pair.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "mantis_patient_stalker": {
+   "kind": "abilities",
+   "name": "Patient Stalker",
+   "file": "abilities/mantis_patient_stalker.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "mantis_predator_sense": {
+   "kind": "abilities",
+   "name": "Predator Sense",
+   "file": "abilities/mantis_predator_sense.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "mantis_raptorial_grip": {
+   "kind": "abilities",
+   "name": "Raptorial Grip",
+   "file": "abilities/mantis_raptorial_grip.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "mantis_raptorial_reflexes": {
+   "kind": "abilities",
+   "name": "Raptorial Reflexes",
+   "file": "abilities/mantis_raptorial_reflexes.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "mantis_threat_display": {
+   "kind": "abilities",
+   "name": "Threat Display",
+   "file": "abilities/mantis_threat_display.svg",
+   "states": {},
+   "school": "silk"
+  },
+  "marshal_bivouac": {
+   "kind": "abilities",
+   "name": "Living Bivouac",
+   "file": "abilities/marshal_bivouac.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "marshal_endless_column": {
+   "kind": "abilities",
+   "name": "Endless Column",
+   "file": "abilities/marshal_endless_column.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "marshal_mandible_sweep": {
+   "kind": "abilities",
+   "name": "Mandible Sweep",
+   "file": "abilities/marshal_mandible_sweep.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "marshal_marching_aura": {
+   "kind": "abilities",
+   "name": "Marching Aura",
+   "file": "abilities/marshal_marching_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "marshal_raid_column": {
+   "kind": "abilities",
+   "name": "Raid Column",
+   "file": "abilities/marshal_raid_column.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "marshal_sickle_jaws": {
+   "kind": "abilities",
+   "name": "Sickle Jaws",
+   "file": "abilities/marshal_sickle_jaws.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "marshal_swarm_raid": {
+   "kind": "abilities",
+   "name": "Swarm Raid",
+   "file": "abilities/marshal_swarm_raid.svg",
+   "states": {},
+   "school": "earth"
   },
   "matriarch_ambush_aura": {
    "kind": "abilities",
@@ -748,6 +3834,55 @@
    "file": "resources/minerals.svg",
    "states": {}
   },
+  "moth_blinding_scales": {
+   "kind": "abilities",
+   "name": "Blinding Scales",
+   "file": "abilities/moth_blinding_scales.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "moth_drowsy_dust": {
+   "kind": "abilities",
+   "name": "Drowsy Dust",
+   "file": "abilities/moth_drowsy_dust.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "moth_dust_veil": {
+   "kind": "abilities",
+   "name": "Dust Veil",
+   "file": "abilities/moth_dust_veil.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "moth_eye_spots": {
+   "kind": "abilities",
+   "name": "Eye Spots",
+   "file": "abilities/moth_eye_spots.svg",
+   "states": {},
+   "school": "silk"
+  },
+  "moth_lunar_glow": {
+   "kind": "abilities",
+   "name": "Lunar Glow",
+   "file": "abilities/moth_lunar_glow.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "moth_moonlit_mirage": {
+   "kind": "abilities",
+   "name": "Moonlit Mirage",
+   "file": "abilities/moth_moonlit_mirage.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "moth_night_terror": {
+   "kind": "abilities",
+   "name": "Night Terror",
+   "file": "abilities/moth_night_terror.svg",
+   "states": {},
+   "school": "silk"
+  },
   "move": {
    "kind": "orders",
    "name": "Move",
@@ -757,6 +3892,12 @@
     "pressed": "orders/pressed/move.svg",
     "disabled": "orders/disabled/move.svg"
    }
+  },
+  "mut_ant_soldier_to_bullet_ant": {
+   "kind": "mutations",
+   "name": "Mutate into Bullet Ant",
+   "file": "mutations/mut_ant_soldier_to_bullet_ant.svg",
+   "states": {}
   },
   "mut_ant_soldier_to_major": {
    "kind": "mutations",
@@ -768,6 +3909,42 @@
     "disabled": "mutations/disabled/mut_ant_soldier_to_major.svg",
     "locked": "mutations/locked/mut_ant_soldier_to_major.svg"
    }
+  },
+  "mut_ant_thorn_archer_to_marksman": {
+   "kind": "mutations",
+   "name": "Mutate into Thorn Marksman",
+   "file": "mutations/mut_ant_thorn_archer_to_marksman.svg",
+   "states": {}
+  },
+  "mut_ant_thorn_archer_to_volleyer": {
+   "kind": "mutations",
+   "name": "Mutate into Thorn Volleyer",
+   "file": "mutations/mut_ant_thorn_archer_to_volleyer.svg",
+   "states": {}
+  },
+  "mut_ant_worker_to_alate": {
+   "kind": "mutations",
+   "name": "Mutate into Alate",
+   "file": "mutations/mut_ant_worker_to_alate.svg",
+   "states": {}
+  },
+  "mut_ant_worker_to_bombardier_beetle": {
+   "kind": "mutations",
+   "name": "Mutate into Bombardier Beetle",
+   "file": "mutations/mut_ant_worker_to_bombardier_beetle.svg",
+   "states": {}
+  },
+  "mut_ant_worker_to_burster": {
+   "kind": "mutations",
+   "name": "Mutate into Burster",
+   "file": "mutations/mut_ant_worker_to_burster.svg",
+   "states": {}
+  },
+  "mut_ant_worker_to_herald": {
+   "kind": "mutations",
+   "name": "Mutate into Herald",
+   "file": "mutations/mut_ant_worker_to_herald.svg",
+   "states": {}
   },
   "mut_ant_worker_to_jelly_carrier": {
    "kind": "mutations",
@@ -790,6 +3967,12 @@
     "disabled": "mutations/disabled/mut_ant_worker_to_nurse.svg",
     "locked": "mutations/locked/mut_ant_worker_to_nurse.svg"
    }
+  },
+  "mut_ant_worker_to_resin_layer": {
+   "kind": "mutations",
+   "name": "Mutate into Resin Layer",
+   "file": "mutations/mut_ant_worker_to_resin_layer.svg",
+   "states": {}
   },
   "mut_ant_worker_to_rhino_beetle": {
    "kind": "mutations",
@@ -824,6 +4007,78 @@
     "locked": "mutations/locked/mut_ant_worker_to_spitter.svg"
    }
   },
+  "mut_ant_worker_to_thorn_archer": {
+   "kind": "mutations",
+   "name": "Mutate into Thorn Archer",
+   "file": "mutations/mut_ant_worker_to_thorn_archer.svg",
+   "states": {}
+  },
+  "mut_bee_wasp_raider_to_hornet": {
+   "kind": "mutations",
+   "name": "Mutate into Hornet",
+   "file": "mutations/mut_bee_wasp_raider_to_hornet.svg",
+   "states": {}
+  },
+  "mut_bee_worker_to_banner_drone": {
+   "kind": "mutations",
+   "name": "Mutate into Banner Drone",
+   "file": "mutations/mut_bee_worker_to_banner_drone.svg",
+   "states": {}
+  },
+  "mut_bee_worker_to_bumblebee": {
+   "kind": "mutations",
+   "name": "Mutate into Bumblebee",
+   "file": "mutations/mut_bee_worker_to_bumblebee.svg",
+   "states": {}
+  },
+  "mut_bee_worker_to_guard": {
+   "kind": "mutations",
+   "name": "Mutate into Guard Bee",
+   "file": "mutations/mut_bee_worker_to_guard.svg",
+   "states": {}
+  },
+  "mut_bee_worker_to_honey_bomber": {
+   "kind": "mutations",
+   "name": "Mutate into Honey Bomber",
+   "file": "mutations/mut_bee_worker_to_honey_bomber.svg",
+   "states": {}
+  },
+  "mut_bee_worker_to_honey_dripper": {
+   "kind": "mutations",
+   "name": "Mutate into Honey Dripper",
+   "file": "mutations/mut_bee_worker_to_honey_dripper.svg",
+   "states": {}
+  },
+  "mut_bee_worker_to_pollen_drifter": {
+   "kind": "mutations",
+   "name": "Mutate into Pollen Drifter",
+   "file": "mutations/mut_bee_worker_to_pollen_drifter.svg",
+   "states": {}
+  },
+  "mut_bee_worker_to_royal_nurse": {
+   "kind": "mutations",
+   "name": "Mutate into Royal Jelly Nurse",
+   "file": "mutations/mut_bee_worker_to_royal_nurse.svg",
+   "states": {}
+  },
+  "mut_bee_worker_to_sting_bomber": {
+   "kind": "mutations",
+   "name": "Mutate into Sting Bomber",
+   "file": "mutations/mut_bee_worker_to_sting_bomber.svg",
+   "states": {}
+  },
+  "mut_bee_worker_to_stinger_archer": {
+   "kind": "mutations",
+   "name": "Mutate into Stinger Archer",
+   "file": "mutations/mut_bee_worker_to_stinger_archer.svg",
+   "states": {}
+  },
+  "mut_bee_worker_to_wasp_raider": {
+   "kind": "mutations",
+   "name": "Mutate into Wasp Raider",
+   "file": "mutations/mut_bee_worker_to_wasp_raider.svg",
+   "states": {}
+  },
   "mut_red_worker_to_fire_spitter": {
    "kind": "mutations",
    "name": "Mutate into Fire Spitter",
@@ -834,6 +4089,18 @@
     "disabled": "mutations/disabled/mut_red_worker_to_fire_spitter.svg",
     "locked": "mutations/locked/mut_red_worker_to_fire_spitter.svg"
    }
+  },
+  "mut_spider_needle_spinner_to_needle_storm": {
+   "kind": "mutations",
+   "name": "Mutate into Needle Storm",
+   "file": "mutations/mut_spider_needle_spinner_to_needle_storm.svg",
+   "states": {}
+  },
+  "mut_spider_spiderling_to_balloon_bomber": {
+   "kind": "mutations",
+   "name": "Mutate into Balloon Bomber",
+   "file": "mutations/mut_spider_spiderling_to_balloon_bomber.svg",
+   "states": {}
   },
   "mut_spider_spiderling_to_cocoon_tender": {
    "kind": "mutations",
@@ -857,6 +4124,18 @@
     "locked": "mutations/locked/mut_spider_spiderling_to_giant_tarantula.svg"
    }
   },
+  "mut_spider_spiderling_to_needle_spinner": {
+   "kind": "mutations",
+   "name": "Mutate into Needle Spinner",
+   "file": "mutations/mut_spider_spiderling_to_needle_spinner.svg",
+   "states": {}
+  },
+  "mut_spider_spiderling_to_orb_weaver": {
+   "kind": "mutations",
+   "name": "Mutate into Orb Weaver",
+   "file": "mutations/mut_spider_spiderling_to_orb_weaver.svg",
+   "states": {}
+  },
   "mut_spider_spiderling_to_silk_healer": {
    "kind": "mutations",
    "name": "Mutate into Silk Healer",
@@ -867,6 +4146,12 @@
     "disabled": "mutations/disabled/mut_spider_spiderling_to_silk_healer.svg",
     "locked": "mutations/locked/mut_spider_spiderling_to_silk_healer.svg"
    }
+  },
+  "mut_spider_spiderling_to_silk_slinger": {
+   "kind": "mutations",
+   "name": "Mutate into Silk Slinger",
+   "file": "mutations/mut_spider_spiderling_to_silk_slinger.svg",
+   "states": {}
   },
   "mut_spider_spiderling_to_trapdoor": {
    "kind": "mutations",
@@ -901,6 +4186,24 @@
     "locked": "mutations/locked/mut_spider_spiderling_to_widow.svg"
    }
   },
+  "mut_spider_spiderling_to_wolf": {
+   "kind": "mutations",
+   "name": "Mutate into Wolf Spider",
+   "file": "mutations/mut_spider_spiderling_to_wolf.svg",
+   "states": {}
+  },
+  "mut_spider_weaver_to_snare_weaver": {
+   "kind": "mutations",
+   "name": "Mutate into Snare Weaver",
+   "file": "mutations/mut_spider_weaver_to_snare_weaver.svg",
+   "states": {}
+  },
+  "mut_spider_widow_to_spitting_sniper": {
+   "kind": "mutations",
+   "name": "Mutate into Spitting Spider",
+   "file": "mutations/mut_spider_widow_to_spitting_sniper.svg",
+   "states": {}
+  },
   "mut_yellow_worker_to_jelly_carrier": {
    "kind": "mutations",
    "name": "Mutate into Jelly Carrier",
@@ -933,6 +4236,55 @@
     "disabled": "orders/disabled/mutate_page.svg"
    }
   },
+  "neutral_ant_mound": {
+   "kind": "buildings",
+   "name": "Rogue Ant Mound",
+   "file": "buildings/neutral_ant_mound.svg",
+   "states": {},
+   "minimap": "minimap/neutral_ant_mound.svg"
+  },
+  "neutral_aphid_farm": {
+   "kind": "buildings",
+   "name": "Wild Aphid Farm",
+   "file": "buildings/neutral_aphid_farm.svg",
+   "states": {},
+   "minimap": "minimap/neutral_aphid_farm.svg"
+  },
+  "neutral_bat_roost": {
+   "kind": "buildings",
+   "name": "Bat Roost",
+   "file": "buildings/neutral_bat_roost.svg",
+   "states": {},
+   "minimap": "minimap/neutral_bat_roost.svg"
+  },
+  "neutral_beetle_merc_den": {
+   "kind": "buildings",
+   "name": "Beetle Mercenary Den",
+   "file": "buildings/neutral_beetle_merc_den.svg",
+   "states": {},
+   "minimap": "minimap/neutral_beetle_merc_den.svg"
+  },
+  "neutral_bird_feeder": {
+   "kind": "buildings",
+   "name": "Bird Feeder",
+   "file": "buildings/neutral_bird_feeder.svg",
+   "states": {},
+   "minimap": "minimap/neutral_bird_feeder.svg"
+  },
+  "neutral_boulder": {
+   "kind": "buildings",
+   "name": "Boulder",
+   "file": "buildings/neutral_boulder.svg",
+   "states": {},
+   "minimap": "minimap/neutral_boulder.svg"
+  },
+  "neutral_bramble": {
+   "kind": "buildings",
+   "name": "Dense Bramble",
+   "file": "buildings/neutral_bramble.svg",
+   "states": {},
+   "minimap": "minimap/neutral_bramble.svg"
+  },
   "neutral_burrow_entrance": {
    "kind": "buildings",
    "name": "Burrow Entrance",
@@ -944,6 +4296,160 @@
     "locked": "buildings/locked/neutral_burrow_entrance.svg"
    },
    "minimap": "minimap/neutral_burrow_entrance.svg"
+  },
+  "neutral_crystal_cache": {
+   "kind": "buildings",
+   "name": "Glowing Crystal Cache",
+   "file": "buildings/neutral_crystal_cache.svg",
+   "states": {},
+   "minimap": "minimap/neutral_crystal_cache.svg"
+  },
+  "neutral_fallen_log": {
+   "kind": "buildings",
+   "name": "Fallen Log",
+   "file": "buildings/neutral_fallen_log.svg",
+   "states": {},
+   "minimap": "minimap/neutral_fallen_log.svg"
+  },
+  "neutral_giant_web": {
+   "kind": "buildings",
+   "name": "Giant Web",
+   "file": "buildings/neutral_giant_web.svg",
+   "states": {},
+   "minimap": "minimap/neutral_giant_web.svg"
+  },
+  "neutral_honey_pot": {
+   "kind": "buildings",
+   "name": "Honey Pot Cache",
+   "file": "buildings/neutral_honey_pot.svg",
+   "states": {},
+   "minimap": "minimap/neutral_honey_pot.svg"
+  },
+  "neutral_hornet_hive": {
+   "kind": "buildings",
+   "name": "Hornet Hive",
+   "file": "buildings/neutral_hornet_hive.svg",
+   "states": {},
+   "minimap": "minimap/neutral_hornet_hive.svg"
+  },
+  "neutral_mole_hill": {
+   "kind": "buildings",
+   "name": "Mole Hill",
+   "file": "buildings/neutral_mole_hill.svg",
+   "states": {},
+   "minimap": "minimap/neutral_mole_hill.svg"
+  },
+  "neutral_parasite_gall": {
+   "kind": "buildings",
+   "name": "Parasite Gall",
+   "file": "buildings/neutral_parasite_gall.svg",
+   "states": {},
+   "minimap": "minimap/neutral_parasite_gall.svg"
+  },
+  "neutral_spider_egg_sacs": {
+   "kind": "buildings",
+   "name": "Spider Egg Sacs",
+   "file": "buildings/neutral_spider_egg_sacs.svg",
+   "states": {},
+   "minimap": "minimap/neutral_spider_egg_sacs.svg"
+  },
+  "neutral_spore_mound": {
+   "kind": "buildings",
+   "name": "Spore Mound",
+   "file": "buildings/neutral_spore_mound.svg",
+   "states": {},
+   "minimap": "minimap/neutral_spore_mound.svg"
+  },
+  "neutral_tavern": {
+   "kind": "buildings",
+   "name": "Rotting Log Tavern",
+   "file": "buildings/neutral_tavern.svg",
+   "states": {},
+   "minimap": "minimap/neutral_tavern.svg"
+  },
+  "neutral_termite_mound": {
+   "kind": "buildings",
+   "name": "Termite Mound",
+   "file": "buildings/neutral_termite_mound.svg",
+   "states": {},
+   "minimap": "minimap/neutral_termite_mound.svg"
+  },
+  "neutral_thorn_wall": {
+   "kind": "buildings",
+   "name": "Thorn Wall",
+   "file": "buildings/neutral_thorn_wall.svg",
+   "states": {},
+   "minimap": "minimap/neutral_thorn_wall.svg"
+  },
+  "neutral_wasp_merc_nest": {
+   "kind": "buildings",
+   "name": "Wasp Mercenary Nest",
+   "file": "buildings/neutral_wasp_merc_nest.svg",
+   "states": {},
+   "minimap": "minimap/neutral_wasp_merc_nest.svg"
+  },
+  "neutral_wasp_nest": {
+   "kind": "buildings",
+   "name": "Wasp Nest",
+   "file": "buildings/neutral_wasp_nest.svg",
+   "states": {},
+   "minimap": "minimap/neutral_wasp_nest.svg"
+  },
+  "neutral_worm_castings": {
+   "kind": "buildings",
+   "name": "Worm Castings",
+   "file": "buildings/neutral_worm_castings.svg",
+   "states": {},
+   "minimap": "minimap/neutral_worm_castings.svg"
+  },
+  "orbweaver_dew_drop": {
+   "kind": "abilities",
+   "name": "Dew Drop Lens",
+   "file": "abilities/orbweaver_dew_drop.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "orbweaver_great_wheel": {
+   "kind": "abilities",
+   "name": "Great Wheel",
+   "file": "abilities/orbweaver_great_wheel.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "orbweaver_orb_web": {
+   "kind": "abilities",
+   "name": "Orb Web",
+   "file": "abilities/orbweaver_orb_web.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "orbweaver_silk_bind": {
+   "kind": "abilities",
+   "name": "Silk Bind",
+   "file": "abilities/orbweaver_silk_bind.svg",
+   "states": {},
+   "school": "silk"
+  },
+  "orbweaver_silk_sense": {
+   "kind": "abilities",
+   "name": "Silk Sense",
+   "file": "abilities/orbweaver_silk_sense.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "orbweaver_sticky_bolts": {
+   "kind": "abilities",
+   "name": "Sticky Bolts",
+   "file": "abilities/orbweaver_sticky_bolts.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "orbweaver_web_of_fate": {
+   "kind": "abilities",
+   "name": "Web of Fate",
+   "file": "abilities/orbweaver_web_of_fate.svg",
+   "states": {},
+   "school": "silk"
   },
   "patrol": {
    "kind": "orders",
@@ -1128,6 +4634,13 @@
    },
    "school": "fire"
   },
+  "red_burster_ember_burst": {
+   "kind": "abilities",
+   "name": "Ember Burst",
+   "file": "abilities/red_burster_ember_burst.svg",
+   "states": {},
+   "school": "fire"
+  },
   "red_ember_nest": {
    "kind": "buildings",
    "name": "Ember Nest",
@@ -1180,6 +4693,55 @@
    "states": {},
    "harmful": true
   },
+  "scarab_rebirth": {
+   "kind": "abilities",
+   "name": "Rebirth of the Sun",
+   "file": "abilities/scarab_rebirth.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "scarab_rolling_sun": {
+   "kind": "abilities",
+   "name": "Rolling Sun",
+   "file": "abilities/scarab_rolling_sun.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "scarab_sacred_ward": {
+   "kind": "abilities",
+   "name": "Sacred Ward",
+   "file": "abilities/scarab_sacred_ward.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "scarab_solar_aura": {
+   "kind": "abilities",
+   "name": "Solar Aura",
+   "file": "abilities/scarab_solar_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "scarab_solar_flare": {
+   "kind": "abilities",
+   "name": "Solar Eclipse",
+   "file": "abilities/scarab_solar_flare.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "scarab_sun_flare": {
+   "kind": "abilities",
+   "name": "Sun Flare",
+   "file": "abilities/scarab_sun_flare.svg",
+   "states": {},
+   "school": "silk"
+  },
+  "scarab_sun_scorch": {
+   "kind": "abilities",
+   "name": "Sun Scorch",
+   "file": "abilities/scarab_sun_scorch.svg",
+   "states": {},
+   "school": "poison"
+  },
   "skill_point": {
    "kind": "ui",
    "name": "Skill Point",
@@ -1189,6 +4751,55 @@
     "pressed": "ui/pressed/skill_point.svg",
     "disabled": "ui/disabled/skill_point.svg"
    }
+  },
+  "skyhunter_aerial_massacre": {
+   "kind": "abilities",
+   "name": "Aerial Massacre",
+   "file": "abilities/skyhunter_aerial_massacre.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "skyhunter_compound_eyes": {
+   "kind": "abilities",
+   "name": "Compound Eyes",
+   "file": "abilities/skyhunter_compound_eyes.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "skyhunter_dive": {
+   "kind": "abilities",
+   "name": "Hawking Dive",
+   "file": "abilities/skyhunter_dive.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "skyhunter_hunters_wind": {
+   "kind": "abilities",
+   "name": "Hunter's Wind",
+   "file": "abilities/skyhunter_hunters_wind.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "skyhunter_raptor_grip": {
+   "kind": "abilities",
+   "name": "Raptor Grip",
+   "file": "abilities/skyhunter_raptor_grip.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "skyhunter_sky_sovereign": {
+   "kind": "abilities",
+   "name": "Sky Sovereign",
+   "file": "abilities/skyhunter_sky_sovereign.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "skyhunter_wing_blur": {
+   "kind": "abilities",
+   "name": "Wing Blur",
+   "file": "abilities/skyhunter_wing_blur.svg",
+   "states": {},
+   "school": "physical"
   },
   "slow": {
    "kind": "buffs",
@@ -1218,6 +4829,27 @@
     "locked": "buildings/locked/spider_ambush_burrow.svg"
    },
    "minimap": "minimap/spider_ambush_burrow.svg"
+  },
+  "spider_balloon_bomber": {
+   "kind": "units",
+   "name": "Balloon Bomber",
+   "file": "units/spider_balloon_bomber.svg",
+   "states": {},
+   "minimap": "minimap/spider_balloon_bomber.svg"
+  },
+  "spider_balloon_detonate": {
+   "kind": "abilities",
+   "name": "Drop",
+   "file": "abilities/spider_balloon_detonate.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "spider_balloon_web_burst": {
+   "kind": "abilities",
+   "name": "Web Burst",
+   "file": "abilities/spider_balloon_web_burst.svg",
+   "states": {},
+   "school": "physical"
   },
   "spider_brood_throne": {
    "kind": "buildings",
@@ -1279,6 +4911,13 @@
    },
    "minimap": "minimap/spider_giant_tarantula.svg"
   },
+  "spider_glue_spit": {
+   "kind": "abilities",
+   "name": "Glue Spit",
+   "file": "abilities/spider_glue_spit.svg",
+   "states": {},
+   "school": "silk"
+  },
   "spider_hatchling": {
    "kind": "units",
    "name": "Hatchling",
@@ -1303,6 +4942,34 @@
    },
    "minimap": "minimap/spider_house.svg"
   },
+  "spider_lay_web_trap": {
+   "kind": "abilities",
+   "name": "Web Trap",
+   "file": "abilities/spider_lay_web_trap.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "spider_needle_barrage": {
+   "kind": "abilities",
+   "name": "Needle Barrage",
+   "file": "abilities/spider_needle_barrage.svg",
+   "states": {},
+   "school": "fire"
+  },
+  "spider_needle_spinner": {
+   "kind": "units",
+   "name": "Needle Spinner",
+   "file": "units/spider_needle_spinner.svg",
+   "states": {},
+   "minimap": "minimap/spider_needle_spinner.svg"
+  },
+  "spider_needle_storm": {
+   "kind": "units",
+   "name": "Needle Storm",
+   "file": "units/spider_needle_storm.svg",
+   "states": {},
+   "minimap": "minimap/spider_needle_storm.svg"
+  },
   "spider_nest": {
    "kind": "buildings",
    "name": "Nest",
@@ -1326,6 +4993,20 @@
     "locked": "abilities/locked/spider_neurotoxin.svg"
    },
    "school": "poison"
+  },
+  "spider_orb_weaver": {
+   "kind": "units",
+   "name": "Orb Weaver",
+   "file": "units/spider_orb_weaver.svg",
+   "states": {},
+   "minimap": "minimap/spider_orb_weaver.svg"
+  },
+  "spider_orb_web": {
+   "kind": "abilities",
+   "name": "Orb Web",
+   "file": "abilities/spider_orb_web.svg",
+   "states": {},
+   "school": "physical"
   },
   "spider_regen_cocoon": {
    "kind": "abilities",
@@ -1387,6 +5068,20 @@
    },
    "school": "silk"
   },
+  "spider_silk_slinger": {
+   "kind": "units",
+   "name": "Silk Slinger",
+   "file": "units/spider_silk_slinger.svg",
+   "states": {},
+   "minimap": "minimap/spider_silk_slinger.svg"
+  },
+  "spider_silk_snare": {
+   "kind": "abilities",
+   "name": "Silk Snare",
+   "file": "abilities/spider_silk_snare.svg",
+   "states": {},
+   "school": "silk"
+  },
   "spider_silk_tunnel": {
    "kind": "buildings",
    "name": "Silk Tunnel",
@@ -1411,6 +5106,27 @@
    },
    "school": "heal"
   },
+  "spider_snare_trap": {
+   "kind": "units",
+   "name": "Web Trap",
+   "file": "units/spider_snare_trap.svg",
+   "states": {},
+   "minimap": "minimap/spider_snare_trap.svg"
+  },
+  "spider_snare_trap_bite": {
+   "kind": "abilities",
+   "name": "Spring",
+   "file": "abilities/spider_snare_trap_bite.svg",
+   "states": {},
+   "school": "silk"
+  },
+  "spider_snare_weaver": {
+   "kind": "units",
+   "name": "Snare Weaver",
+   "file": "units/spider_snare_weaver.svg",
+   "states": {},
+   "minimap": "minimap/spider_snare_weaver.svg"
+  },
   "spider_spiderling": {
    "kind": "units",
    "name": "Spiderling",
@@ -1422,6 +5138,41 @@
     "locked": "units/locked/spider_spiderling.svg"
    },
    "minimap": "minimap/spider_spiderling.svg"
+  },
+  "spider_spitting_sniper": {
+   "kind": "units",
+   "name": "Spitting Spider",
+   "file": "units/spider_spitting_sniper.svg",
+   "states": {},
+   "minimap": "minimap/spider_spitting_sniper.svg"
+  },
+  "spider_sticky_payload": {
+   "kind": "abilities",
+   "name": "Sticky Payload",
+   "file": "abilities/spider_sticky_payload.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "spider_super_tarantula": {
+   "kind": "units",
+   "name": "Super Tarantula",
+   "file": "units/spider_super_tarantula.svg",
+   "states": {},
+   "minimap": "minimap/spider_super_tarantula.svg"
+  },
+  "spider_super_tide_widow": {
+   "kind": "units",
+   "name": "Tide Widow",
+   "file": "units/spider_super_tide_widow.svg",
+   "states": {},
+   "minimap": "minimap/spider_super_tide_widow.svg"
+  },
+  "spider_super_web_storm": {
+   "kind": "abilities",
+   "name": "Web Storm",
+   "file": "abilities/spider_super_web_storm.svg",
+   "states": {},
+   "school": "physical"
   },
   "spider_tarantula_stomp": {
    "kind": "abilities",
@@ -1495,6 +5246,13 @@
    },
    "school": "silk"
   },
+  "spider_web_spire": {
+   "kind": "buildings",
+   "name": "Web Spire",
+   "file": "buildings/spider_web_spire.svg",
+   "states": {},
+   "minimap": "minimap/spider_web_spire.svg"
+  },
   "spider_web_trap": {
    "kind": "buildings",
    "name": "Web Trap",
@@ -1519,12 +5277,145 @@
    },
    "minimap": "minimap/spider_widow.svg"
   },
+  "spider_wolf": {
+   "kind": "units",
+   "name": "Wolf Spider",
+   "file": "units/spider_wolf.svg",
+   "states": {},
+   "minimap": "minimap/spider_wolf.svg"
+  },
+  "spider_wolf_pounce": {
+   "kind": "abilities",
+   "name": "Pounce",
+   "file": "abilities/spider_wolf_pounce.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "stag_challenge": {
+   "kind": "abilities",
+   "name": "Royal Challenge",
+   "file": "abilities/stag_challenge.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "stag_command_aura": {
+   "kind": "abilities",
+   "name": "Royal Command",
+   "file": "abilities/stag_command_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "stag_great_cleave": {
+   "kind": "abilities",
+   "name": "Great Cleave",
+   "file": "abilities/stag_great_cleave.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "stag_ground_slam": {
+   "kind": "abilities",
+   "name": "Ground Slam",
+   "file": "abilities/stag_ground_slam.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "stag_horn_guard": {
+   "kind": "abilities",
+   "name": "Horn Guard",
+   "file": "abilities/stag_horn_guard.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "stag_lordly_bellow": {
+   "kind": "abilities",
+   "name": "Lordly Bellow",
+   "file": "abilities/stag_lordly_bellow.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "stag_mandible_throw": {
+   "kind": "abilities",
+   "name": "Mandible Throw",
+   "file": "abilities/stag_mandible_throw.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "stag_royal_hide": {
+   "kind": "abilities",
+   "name": "Royal Hide",
+   "file": "abilities/stag_royal_hide.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "stag_titans_grip": {
+   "kind": "abilities",
+   "name": "Titan's Grip",
+   "file": "abilities/stag_titans_grip.svg",
+   "states": {},
+   "school": "silk"
+  },
+  "stag_war_banner": {
+   "kind": "abilities",
+   "name": "War Banner",
+   "file": "abilities/stag_war_banner.svg",
+   "states": {},
+   "school": "physical"
+  },
   "stealth": {
    "kind": "buffs",
    "name": "Stealth",
    "file": "buffs/stealth.svg",
    "states": {},
    "harmful": false
+  },
+  "stoneburrower_ambush_bite": {
+   "kind": "abilities",
+   "name": "Ambush Bite",
+   "file": "abilities/stoneburrower_ambush_bite.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "stoneburrower_earthquake": {
+   "kind": "abilities",
+   "name": "Earthquake",
+   "file": "abilities/stoneburrower_earthquake.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "stoneburrower_gravel_fangs": {
+   "kind": "abilities",
+   "name": "Gravel Fangs",
+   "file": "abilities/stoneburrower_gravel_fangs.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "stoneburrower_rockslide": {
+   "kind": "abilities",
+   "name": "Rockslide",
+   "file": "abilities/stoneburrower_rockslide.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "stoneburrower_stone_storm": {
+   "kind": "abilities",
+   "name": "Stone Storm",
+   "file": "abilities/stoneburrower_stone_storm.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "stoneburrower_tremor_sense": {
+   "kind": "abilities",
+   "name": "Tremor Sense",
+   "file": "abilities/stoneburrower_tremor_sense.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "stoneburrower_undermine": {
+   "kind": "abilities",
+   "name": "Undermine",
+   "file": "abilities/stoneburrower_undermine.svg",
+   "states": {},
+   "school": "earth"
   },
   "stop": {
    "kind": "orders",
@@ -1549,11 +5440,179 @@
    "file": "resources/supply.svg",
    "states": {}
   },
+  "symbiote_deep_roots": {
+   "kind": "abilities",
+   "name": "Deep Roots",
+   "file": "abilities/symbiote_deep_roots.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "symbiote_graft": {
+   "kind": "abilities",
+   "name": "Graft",
+   "file": "abilities/symbiote_graft.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "symbiote_life_transfer": {
+   "kind": "abilities",
+   "name": "Life Transfer",
+   "file": "abilities/symbiote_life_transfer.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "symbiote_mind_spores": {
+   "kind": "abilities",
+   "name": "Mind Spores",
+   "file": "abilities/symbiote_mind_spores.svg",
+   "states": {},
+   "school": "silk"
+  },
+  "symbiote_mothers_embrace": {
+   "kind": "abilities",
+   "name": "Mother's Embrace",
+   "file": "abilities/symbiote_mothers_embrace.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "symbiote_parasite_leech": {
+   "kind": "abilities",
+   "name": "Parasite Leech",
+   "file": "abilities/symbiote_parasite_leech.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "symbiote_shared_vitality": {
+   "kind": "abilities",
+   "name": "Shared Vitality",
+   "file": "abilities/symbiote_shared_vitality.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "symbiote_spore_bloom": {
+   "kind": "abilities",
+   "name": "Spore Bloom",
+   "file": "abilities/symbiote_spore_bloom.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "symbiote_spore_cloud": {
+   "kind": "abilities",
+   "name": "Spore Cloud",
+   "file": "abilities/symbiote_spore_cloud.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "symbiote_symbiosis": {
+   "kind": "abilities",
+   "name": "Symbiosis",
+   "file": "abilities/symbiote_symbiosis.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "tarantula_champions_presence": {
+   "kind": "abilities",
+   "name": "Champion's Presence",
+   "file": "abilities/tarantula_champions_presence.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "tarantula_crushing_fangs": {
+   "kind": "abilities",
+   "name": "Crushing Fangs",
+   "file": "abilities/tarantula_crushing_fangs.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "tarantula_goliath_charge": {
+   "kind": "abilities",
+   "name": "Goliath Charge",
+   "file": "abilities/tarantula_goliath_charge.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "tarantula_ground_slam": {
+   "kind": "abilities",
+   "name": "Ground Slam",
+   "file": "abilities/tarantula_ground_slam.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "tarantula_thick_hide": {
+   "kind": "abilities",
+   "name": "Thick Hide",
+   "file": "abilities/tarantula_thick_hide.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "tarantula_titan_hide": {
+   "kind": "abilities",
+   "name": "Titan Hide",
+   "file": "abilities/tarantula_titan_hide.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "tarantula_urticating_hairs": {
+   "kind": "abilities",
+   "name": "Urticating Hairs",
+   "file": "abilities/tarantula_urticating_hairs.svg",
+   "states": {},
+   "school": "physical"
+  },
   "time": {
    "kind": "resources",
    "name": "Time",
    "file": "resources/time.svg",
    "states": {}
+  },
+  "trapdoor_death_from_below": {
+   "kind": "abilities",
+   "name": "Death from Below",
+   "file": "abilities/trapdoor_death_from_below.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "trapdoor_hidden_door": {
+   "kind": "abilities",
+   "name": "Hidden Door",
+   "file": "abilities/trapdoor_hidden_door.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "trapdoor_living_trap": {
+   "kind": "abilities",
+   "name": "Living Trap",
+   "file": "abilities/trapdoor_living_trap.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "trapdoor_lunge": {
+   "kind": "abilities",
+   "name": "Ambush Lunge",
+   "file": "abilities/trapdoor_lunge.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "trapdoor_lurker_aura": {
+   "kind": "abilities",
+   "name": "Lurker Aura",
+   "file": "abilities/trapdoor_lurker_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "trapdoor_paralytic_fangs": {
+   "kind": "abilities",
+   "name": "Paralytic Fangs",
+   "file": "abilities/trapdoor_paralytic_fangs.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "trapdoor_tripwire": {
+   "kind": "abilities",
+   "name": "Tripwire Silk",
+   "file": "abilities/trapdoor_tripwire.svg",
+   "states": {},
+   "school": "silk"
   },
   "unburrow": {
    "kind": "orders",
@@ -1574,6 +5633,104 @@
     "pressed": "ui/pressed/unknown.svg",
     "disabled": "ui/disabled/unknown.svg"
    }
+  },
+  "venomlord_corroding_bite": {
+   "kind": "abilities",
+   "name": "Corroding Bite",
+   "file": "abilities/venomlord_corroding_bite.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "venomlord_forcipule_venom": {
+   "kind": "abilities",
+   "name": "Forcipule Venom",
+   "file": "abilities/venomlord_forcipule_venom.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "venomlord_lethal_dose": {
+   "kind": "abilities",
+   "name": "Lethal Dose",
+   "file": "abilities/venomlord_lethal_dose.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "venomlord_miasma": {
+   "kind": "abilities",
+   "name": "Miasma",
+   "file": "abilities/venomlord_miasma.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "venomlord_toxic_cloud": {
+   "kind": "abilities",
+   "name": "Toxic Cloud",
+   "file": "abilities/venomlord_toxic_cloud.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "venomlord_venom_spit": {
+   "kind": "abilities",
+   "name": "Venom Spit",
+   "file": "abilities/venomlord_venom_spit.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "venomlord_venom_tide": {
+   "kind": "abilities",
+   "name": "Venom Tide",
+   "file": "abilities/venomlord_venom_tide.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "waspqueen_brood_sting": {
+   "kind": "abilities",
+   "name": "Brood Sting",
+   "file": "abilities/waspqueen_brood_sting.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "waspqueen_empress_carapace": {
+   "kind": "abilities",
+   "name": "Empress Carapace",
+   "file": "abilities/waspqueen_empress_carapace.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "waspqueen_nest_call": {
+   "kind": "abilities",
+   "name": "Nest Call",
+   "file": "abilities/waspqueen_nest_call.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "waspqueen_paper_armor": {
+   "kind": "abilities",
+   "name": "Paper Armor",
+   "file": "abilities/waspqueen_paper_armor.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "waspqueen_queens_wrath": {
+   "kind": "abilities",
+   "name": "Queen's Wrath",
+   "file": "abilities/waspqueen_queens_wrath.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "waspqueen_royal_pheromone": {
+   "kind": "abilities",
+   "name": "Royal Pheromone",
+   "file": "abilities/waspqueen_royal_pheromone.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "waspqueen_venom_sac": {
+   "kind": "abilities",
+   "name": "Venom Sac",
+   "file": "abilities/waspqueen_venom_sac.svg",
+   "states": {},
+   "school": "poison"
   },
   "yellow_runner": {
    "kind": "units",

@@ -161,7 +161,7 @@ func test_destroying_an_obstacle_opens_the_path() -> void:
 
 
 func test_cache_pays_bounty_and_rolls_its_loot() -> void:
-	var w := _world()
+	var w := H.with_rules(_world(), {"loot": true})
 	var pot := w.spawn_building("neutral_crystal_cache", -1, H.at(20, 20))
 	var hero := w.spawn_unit("hero_queen_ant", 0, H.at(22, 20))
 	var minerals: int = w.players[0]["minerals"]
@@ -194,7 +194,7 @@ func test_spawner_structure_gives_xp_and_bounty() -> void:
 
 
 func test_boss_drops_loot_with_xp_and_bounty() -> void:
-	var w := _world()
+	var w := H.with_rules(_world(), {"loot": true})
 	var g := _camp(w, ["creep_flytrap_behemoth"], [], {"difficulty": "boss"})
 	var boss: Entity = g["units"][0]
 	var hero := w.spawn_unit("hero_queen_ant", 0, boss.position + H.at(2.5, 0))
@@ -326,13 +326,17 @@ func test_grand_meadow_ford_log_blocks_until_destroyed() -> void:
 	check(log != null, "ford log placed")
 	# Straight across the ford, perpendicular to the stream.
 	var a := H.at(79.0, 146.2)
-	var b := H.at(82.0, 155.8)
+	# (82, 155.8) is water: the far bank is x 74..82 at this row.
+	var b := H.at(80.0, 155.8)
 	var u := w.spawn_unit("ant_worker", 0, a)
 	w.issue(Command.move(0, 0, _ids([u]), b))
 	w.run(150)
 	check(u.position.y < Fixed.from_float(151), "the log blocks the ford (at %s)" % u.position)
 	w._kill(log, u.id)
 	w.step()
-	w.issue(Command.move(w.tick, 0, _ids([u]), b))
+	# A fresh worker: the blocked one may have gone round the lake through a
+	# creep camp (a real detour, and often a death).
+	var v := w.spawn_unit("ant_worker", 0, a)
+	w.issue(Command.move(w.tick, 0, _ids([v]), b))
 	w.run(150)
-	check(Fixed.dist(u.position, b) <= Fixed.SCALE / 10, "across once the log is gone (at %s)" % u.position)
+	check(Fixed.dist(v.position, b) <= Fixed.SCALE / 10, "across once the log is gone (at %s)" % v.position)

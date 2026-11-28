@@ -2,6 +2,7 @@
   "id": "spider_spitting_sniper",
   "name": "Spitting Spider",
   "faction": "spiders",
+  "sight": 12,
   "tier": 3,
   "hp": 240,
   "armor": 0,

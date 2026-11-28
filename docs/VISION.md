@@ -26,11 +26,9 @@ Prove the fight: one excellent 1v1 versus a bot that fights well, with raids and
 then widen (more factions, heroes, maps).
 
 ## Default game: the original Classic (user)
-PLAY is the game as it was before modes and mods: the normal start (faction resources and
-workers), the original pace, a match against the bot, no forced raids or pressure, no fog,
-day/night, loot or evolution gating unless the player turns them on in match setup Options.
-Modes (Combat Sim, Survival, Arena Duel, Gauntlet, Sandbox) and mods are optional: Custom Games,
-the Options presets and the Mods screen only, never the default.
+PLAY is the original game: the normal start (faction resources and workers), the original pace,
+a match against the bot, no forced raids or pressure, no fog, day/night, loot or evolution gating.
+Match setup Options can turn these on (docs/OPTIONS.md). Game modes and mods were removed.
 
 ## Stage 1 (user decision): SIMPLE GAME, like it was, with races, without game modes
 Master is a simple classic RTS: workers gather, buildings, mutation into fighters, heroes, races

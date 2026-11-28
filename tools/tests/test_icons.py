@@ -68,12 +68,23 @@ class GeneratorTest(unittest.TestCase):
         with self.assertRaises(generate.DuplicateGlyph):
             generate.check_distinct(specs + [dup])
 
-    def test_unmapped_data_id_fails_loudly(self) -> None:
+    def test_unmapped_data_id_gets_a_default_icon(self) -> None:
+        # No hand-made entry: the data decides the look (defaults.py), normal state only.
         with tempfile.TemporaryDirectory() as tmp:
             shutil.copytree(DATA, Path(tmp, "data"))
             unit = json.loads((DATA / "units/ants/ant_worker.json").read_text())
             unit["id"] = "ant_brand_new"
             Path(tmp, "data/units/ants/ant_brand_new.json").write_text(json.dumps(unit))
+            spec = {s.id: s for s in catalog.build(Path(tmp, "data"))}["ant_brand_new"]
+            self.assertTrue(spec.default)
+            self.assertEqual(spec.glyph, "marked")
+
+    def test_reference_to_a_missing_unit_fails_loudly(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copytree(DATA, Path(tmp, "data"))
+            m = {"id": "mut_ghost", "from_unit": "ant_worker", "building": "ant_chitin_forge", "to_unit": "nope",
+                 "cost": {"food": 1}, "time": 1}
+            Path(tmp, "data/mutations/mut_ghost.json").write_text(json.dumps(m))
             with self.assertRaises(catalog.MissingIcon):
                 catalog.build(Path(tmp, "data"))
 

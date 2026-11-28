@@ -2,6 +2,7 @@
   "id": "ant_herald",
   "name": "Herald",
   "faction": "ants",
+  "sight": 10,
   "tier": 3,
   "hp": 200,
   "armor": 1,

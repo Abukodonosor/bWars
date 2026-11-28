@@ -127,8 +127,8 @@ second. Attack: kind, damage type, damage / cooldown. Armor type in brackets.
 | ant_thorn_marksman | archer, heavy | 3 | ant_upgrade_spire | ant_thorn_archer | 120/100 | 2 | 22 | 160 | 0 (light) | ranged pierce 66/3, direct | 8 | 2.9 | - | catapults, casters, healers | fast melee, swarms |
 | ant_thorn_volleyer | archer, volley | 3 | ant_upgrade_spire | ant_thorn_archer | 140/130 | 2 | 22 | 150 | 0 (light) | ranged pierce 9/1.1, direct | 5.5 | 3 | ant_thorn_barrage | clumps, slow and holding groups | units that keep moving, divers |
 | ant_rhino_beetle | capital, siege | 3 | ant_beetle_pen | ant_worker | 320/440 | 6 | 70 | 540 | 5 (armored) | melee chitin 45/2, splash 1 | 1.5 | 2.5 | ant_beetle_charge | armored, buildings, clumps | kiting, poison swarms |
-| ant_nurse | healer, single | 1 | ant_house | ant_worker | 90/60 | 1 | 18 | 80 | 0 (light) | - | - | 2.8 | ant_nurse_spit | rewards focus fire on one tank | being focused |
-| ant_jelly_carrier | healer, area | 2 | ant_caste_chamber | ant_worker | 80/50 | 1 | 24 | 100 | 1 (light) | - | - | 2.6 | ant_jelly_pulse | clumped armies | splash, Bursters |
+| ant_nurse | healer, single | 1 | ant_house | ant_worker | 90/60 | 1 | 18 | 80 | 0 (light) | melee bite 3/1.5 | 0.8 | 2.8 | ant_nurse_spit | rewards focus fire on one tank | being focused |
+| ant_jelly_carrier | healer, area | 2 | ant_caste_chamber | ant_worker | 80/50 | 1 | 24 | 100 | 1 (light) | melee bite 3/1.5 | 0.8 | 2.6 | ant_jelly_pulse | clumped armies | splash, Bursters |
 <!-- roster:ants:end -->
 
 Summoned ground effects (no cost or supply, `invulnerable`, `ground_effect`, timed life):
@@ -167,8 +167,8 @@ Summoned ground effects (no cost or supply, `invulnerable`, `ground_effect`, tim
 | spider_needle_spinner | archer, rapid, anti-air | 2 | spider_silk_loom | spider_spiderling | 110/60 | 2 | 20 | 150 | 0 (light) | ranged pierce 9/0.6, x2 vs air, direct | 6 | 2.95 | - | air, light units, raiders | armored units, splash |
 | spider_needle_storm | archer, volley | 3 | spider_silk_loom | spider_needle_spinner | 150/120 | 3 | 22 | 200 | 1 (medium) | ranged pierce 10/1.2, direct | 5.5 | 2.8 | spider_needle_barrage | clumps, slow and holding groups | units that keep moving, divers |
 | spider_giant_tarantula | capital | 3 | spider_brood_throne | spider_spiderling | 300/400 | 7 | 75 | 600 | 4 (armored) | melee chitin 50/1.9, splash 0.9 | 1.2 | 2.6 | spider_tarantula_stomp | armored, clumps | kiting, poison swarms |
-| spider_silk_healer | healer, single | 1 | spider_house | spider_spiderling | 100/50 | 1 | 20 | 90 | 0 (light) | - | - | 2.8 | spider_silk_wrap | rewards focus fire | being focused |
-| spider_cocoon_tender | healer, area | 2 | spider_upgrade_spire | spider_spiderling | 110/70 | 1 | 26 | 110 | 1 (light) | - | - | 2.5 | spider_regen_cocoon | clumped armies | splash, Balloon Bombers |
+| spider_silk_healer | healer, single | 1 | spider_house | spider_spiderling | 100/50 | 1 | 20 | 90 | 0 (light) | melee bite 3/1.5 | 0.8 | 2.8 | spider_silk_wrap | rewards focus fire | being focused |
+| spider_cocoon_tender | healer, area | 2 | spider_upgrade_spire | spider_spiderling | 110/70 | 1 | 26 | 110 | 1 (light) | melee bite 3/1.5 | 0.8 | 2.5 | spider_regen_cocoon | clumped armies | splash, Balloon Bombers |
 <!-- roster:spiders:end -->
 
 Summoned ground effect: `spider_snare_trap` (Web Trap: a hidden web on the ground that bites the first

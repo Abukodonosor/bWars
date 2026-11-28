@@ -2,6 +2,7 @@
   "id": "spider_super_tide_widow",
   "name": "Tide Widow",
   "faction": "spiders",
+  "sight": 10,
   "tier": 3,
   "hp": 1800,
   "armor": 7,

@@ -23,12 +23,10 @@ static func line(g: Node) -> String:
 		"speed=%s" % GameSpeed.name_of(g.game_speed), "seed=%d" % int(o["seed"]),
 		"sandbox=%s" % o["sandbox"]]
 	if r != null:
-		parts.append_array(["mode=%s" % (r.mode_id if not r.mode_id.is_empty() else "classic"),
-			"fog=%s" % (str(o["fog"]) if not str(o["fog"]).is_empty() else r.fog),
-			"day_night=%s" % r.day_night, "raids=%s" % r.pressure, "creeps=%d%%" % r.neutral_density_pct,
+		parts.append_array(["fog=%s" % (str(o["fog"]) if not str(o["fog"]).is_empty() else r.fog),
+			"day_night=%s" % r.day_night, "raids=%s" % r.pressure,
 			"heroes=%s" % r.heroes_allowed, "hero_max_level=%d" % r.hero_max_level, "loot=%s" % r.loot,
-			"xp_gating=%s" % r.evo_xp_gating, "start_resources=%s" % _resources(r),
-			"win=%s" % "|".join(r.win_lines()), "time_limit=%d" % int(r.time_limit_minutes)])
+			"start_resources=%d%%" % r.start_resources_pct, "win=%s" % r.win_text()])
 	return "[match] " + " ".join(parts)
 
 
@@ -68,15 +66,4 @@ static func _opponent(g: Node) -> String:
 
 static func _difficulty(g: Node) -> String:
 	var d := str(g.opts["difficulty"])
-	if d.is_empty() and g.world != null:
-		d = str(g.world.rules.ai_difficulty)
-	return d
-
-
-static func _resources(r) -> String:
-	if r.start_resources.is_empty():
-		return "faction"
-	var bits: Array[String] = []
-	for k: String in r.start_resources:
-		bits.append("%s:%d" % [k, int(r.start_resources[k])])
-	return ",".join(bits)
+	return d if not d.is_empty() else "medium"

@@ -35,6 +35,7 @@ import catalog  # noqa: E402
 import glyphs_buildings  # noqa: E402,F401  (registers glyphs)
 import glyphs_creatures  # noqa: E402,F401
 import glyphs_symbols  # noqa: E402,F401
+import glyphs_marked  # noqa: E402,F401
 import style  # noqa: E402
 from glyphs_common import GLYPHS  # noqa: E402
 from svg import Doc, Painter  # noqa: E402
@@ -124,7 +125,8 @@ def build_files(data: Path) -> tuple[dict[str, str], dict]:
         normal = render_icon(s)
         entry = {"kind": s.kind, "name": s.name, "file": f"{s.kind}/{s.id}.svg", "states": {}}
         files[entry["file"]] = normal
-        for st in STATES_FOR[s.kind]:
+        # Default icons ship the normal state only; the client derives the rest.
+        for st in () if s.default else STATES_FOR[s.kind]:
             if st == "normal":
                 continue
             rel = f"{s.kind}/{st}/{s.id}.svg"

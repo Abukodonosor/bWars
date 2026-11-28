@@ -2,6 +2,7 @@
   "id": "ant_thorn_volleyer",
   "name": "Thorn Volleyer",
   "faction": "ants",
+  "sight": 10,
   "tier": 3,
   "hp": 150,
   "armor": 0,

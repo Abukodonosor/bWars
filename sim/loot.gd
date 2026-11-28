@@ -211,7 +211,7 @@ func _on_death(ev: Dictionary) -> void:
 	var killer: Entity = world._by_id.get(ev["killer"])
 	# Only kills by another player's units drop loot (no loot from own or
 	# expired units, or from creeps killing players).
-	if killer == null or killer.owner < 0 or killer.owner == ev["owner"]:
+	if killer == null or killer.owner < 0 or world.allied(killer.owner, int(ev["owner"])):
 		return
 	var table := table_for_unit(ev["type_id"])
 	if not table.is_empty():

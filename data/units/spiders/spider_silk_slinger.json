@@ -2,6 +2,7 @@
   "id": "spider_silk_slinger",
   "name": "Silk Slinger",
   "faction": "spiders",
+  "sight": 12,
   "tier": 3,
   "hp": 190,
   "armor": 0,

@@ -58,7 +58,7 @@ func setup(menu_choices: Dictionary) -> void:
 	_restore_opponent(last)
 	right.add_child(_options_row())
 	options = OptionsPanel.new()
-	options.setup(choices["modes"], MatchOptions.PRIMARY, MatchOptions.load_saved()["values"])
+	options.setup(MatchOptions.load_saved())
 	col.add_child(_bottom_bar())
 	add_child(options)
 	var prefer := str(last.get("map_id", ""))
@@ -156,21 +156,20 @@ func settings() -> RefCounted:
 	s.opponent = opponent.opponent()
 	s.difficulty = opponent.difficulty()
 	s.personality = opponent.personality()
-	s.mode_id = options.mode_id()
 	s.options = options.changed_values()
 	return s
 
 
 ## The flags START passes to the match (game.gd documents them).
 func match_args() -> PackedStringArray:
-	return settings().to_args(choices["modes"])
+	return settings().to_args()
 
 
 func start() -> void:
 	if start_button.disabled:
 		return
 	var s := settings()
-	MatchOptions.save(s.mode_id, s.options)
+	MatchOptions.save(s.options)
 	save_last(s, str(map_picker.selected().get("id", "")))
 	settings_ready.emit(s)
 

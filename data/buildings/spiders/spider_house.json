@@ -5,7 +5,7 @@
   "role": "supply",
   "tier": 1,
   "hp": 550,
-  "sight": 7,
+  "sight": 12,
   "armor": 2,
   "cost": {
     "food": 0,

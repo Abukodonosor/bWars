@@ -2,7 +2,7 @@
 ## game speed, fog, day/night, raids, heroes, loot and starting resources
 ## (match_options.gd) as toggles, dropdowns and spin boxes, two per row, so
 ## it never needs a scroll at 1280x720. "Reset to Classic" restores the
-## standard game. No presets or modes. Emits changed() on every edit.
+## standard game. Emits changed() on every edit.
 extends Control
 
 const MatchOptions = preload("res://scripts/ui/match_options.gd")
@@ -11,10 +11,8 @@ const Style = preload("res://scripts/ui/menu_style.gd")
 signal changed
 
 ## The options offered (ids of MatchOptions.OPTIONS), in this order.
-const SHOWN: Array[String] = ["speed", "fog", "day_night", "raids", "heroes", "loot", "resources"]
+const SHOWN: Array[String] = ["speed", "day_night", "raids", "heroes", "loot", "resources"]
 
-var modes: Array = []
-var mode: Dictionary = {}
 ## Current option values ({id: value}).
 var values := {}
 var _controls := {}
@@ -22,8 +20,7 @@ var _syncing := false
 var _done: Button
 
 
-func setup(all_modes: Array, mode_id: String, saved: Dictionary = {}) -> void:
-	modes = all_modes
+func setup(saved: Dictionary = {}) -> void:
 	name = "MatchOptions"
 	visible = false
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -47,13 +44,13 @@ func setup(all_modes: Array, mode_id: String, saved: Dictionary = {}) -> void:
 		if not o.is_empty():
 			Style.row(g, _short(o[1]), _make(o), o[4] if not str(o[4]).is_empty() else o[1])
 	var row := Style.button_row(box)
-	var reset := Style.button("Reset to Classic", func() -> void: use_mode(MatchOptions.PRIMARY))
+	var reset := Style.button("Reset to Classic", func() -> void: reset_values())
 	reset.name = "ResetToClassic"
 	row.add_child(reset)
 	_done = Style.button("Done", close)
 	_done.name = "Done"
 	row.add_child(_done)
-	use_mode(mode_id, saved)
+	reset_values(saved)
 
 
 ## Labels short enough for a four-column grid (the tooltip keeps the long one).
@@ -71,9 +68,8 @@ func close() -> void:
 
 
 ## Classic defaults (plus `saved` values on top); only shown options are kept.
-func use_mode(_mode_id: String, saved: Dictionary = {}) -> void:
-	mode = MatchOptions.find_mode(modes, MatchOptions.PRIMARY)
-	values = MatchOptions.defaults(mode)
+func reset_values(saved: Dictionary = {}) -> void:
+	values = MatchOptions.defaults()
 	for k: String in saved:
 		if SHOWN.has(k):
 			values[k] = saved[k]
@@ -84,24 +80,16 @@ func use_mode(_mode_id: String, saved: Dictionary = {}) -> void:
 	changed.emit()
 
 
-func mode_id() -> String:
-	return str(mode.get("id", MatchOptions.PRIMARY))
-
-
-func overrides() -> Dictionary:
-	return MatchOptions.to_overrides(mode, values)
-
-
 func flags() -> PackedStringArray:
-	return MatchOptions.flags(mode, values)
+	return MatchOptions.flags(values)
 
 
-## Values that differ from the mode (what is saved and launched).
+## Values that differ from the classic game (what is saved and launched).
 func changed_values() -> Dictionary:
-	var base := MatchOptions.defaults(mode)
+	var base := MatchOptions.defaults()
 	var out := {}
 	for k: String in values:
-		if not MatchOptions.Rules._same(base.get(k), values[k]):
+		if not MatchOptions.Rules.same(base.get(k), values[k]):
 			out[k] = values[k]
 	return out
 
@@ -110,7 +98,7 @@ func changed_values() -> Dictionary:
 func summary() -> String:
 	var bits: Array[String] = []
 	bits.append("Speed " + MatchOptions.label_of(str(values.get("speed", ""))))
-	bits.append("Fog " + MatchOptions.label_of(str(values.get("fog", ""))))
+	bits.append("Fog Standard")
 	bits.append("Day/night " + ("on" if bool(values.get("day_night", false)) else "off"))
 	bits.append("Raids " + MatchOptions.label_of(str(values.get("raids", ""))))
 	var n := changed_values().size()

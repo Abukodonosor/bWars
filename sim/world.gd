@@ -30,7 +30,6 @@ const Loot = preload("loot.gd")
 const Vision = preload("vision.gd")
 const Rules = preload("rules.gd")
 const WinConditions = preload("win_conditions.gd")
-const Waves = preload("waves.gd")
 const Sandbox = preload("sandbox.gd")
 const Neutral = preload("neutral.gd")
 
@@ -113,6 +112,10 @@ var players: Array[Dictionary] = []
 ## Combat events (attack_windup, attack_hit, projectile_spawned, ...) are
 ## listed in docs/COMBAT.md.
 var events: Array[Dictionary] = []
+## Events of the last step; anything appended after it (a test or a debug
+## tool calling _kill / _damage between ticks) is kept for the next step,
+## so deaths, experience and hero records still see it.
+var _events_seen := 0
 ## Combat rules and projectiles in flight (combat.gd).
 var combat: Combat
 ## Self-defence of idle workers and healers (defender.gd).
@@ -121,15 +124,14 @@ var defense: Defender
 var construction: Construction
 ## World clock and day/night stat bias (day_night.gd).
 var day_night: DayNight
-## Match rules of the game mode (sim/rules.gd), fixed at creation by
-## set_rules; the defaults play as before modes existed.
+## Match options (sim/rules.gd), fixed at creation by set_rules; a bare
+## World keeps the engine defaults (every system on).
 var rules: Rules
-## Win conditions of the rules (win_conditions.gd) and mode waves (waves.gd).
+## The rules' win condition (win_conditions.gd).
 var victory: WinConditions
-var waves: Waves
-## Match result: game_over turns true once the rules' win conditions are met
+## Match result: game_over turns true once the win condition is met
 ## (default: at most one player still has buildings); winner is that player,
-## or -1 for a draw. victory.winners lists every winner (co-op survival).
+## or -1 for a draw. victory.winners lists every winner (survive).
 var game_over := false
 var winner: int = -1
 ## Players knocked out (had buildings, now have none).
@@ -145,6 +147,8 @@ var vision: Vision
 ## Team per player (player -> team id) for shared vision. Empty = every
 ## player on their own team.
 var teams: Array = []
+## Lobby handicap per player: max HP percent (100 = none). Empty = none.
+var handicap: Array[int] = []
 
 ## Shroud on/off (match setting). Setting it re-applies the fog settings.
 var fog_enabled: bool:
@@ -310,7 +314,6 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2, sandbox_
 	loot = Loot.new(self)
 	rules = Rules.new()
 	victory = WinConditions.new(self)
-	waves = Waves.new(self)
 	neutral = Neutral.new(self)
 	for i in player_count:
 		species.append("")
@@ -322,6 +325,18 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2, sandbox_
 	vision = Vision.new(self)
 
 
+## Same player or same team (World.teams, set by vision.set_teams). Allies
+## never fight, shove each other like their own units and share victory.
+## Neutral creeps (-1) have no allies.
+func allied(a: int, b: int) -> bool:
+	return vision.allied(a, b)
+
+
+## Player -> team id for alliances and shared vision (lobby teams).
+func set_teams(team_of: Array) -> void:
+	vision.set_teams(team_of)
+
+
 # --- Setup ---
 
 func spawn_unit(type_id: String, owner: int, pos: Vector2i) -> Entity:
@@ -329,7 +344,7 @@ func spawn_unit(type_id: String, owner: int, pos: Vector2i) -> Entity:
 	assert(def != null, "unknown unit '%s'" % type_id)
 	var e := _new_entity(Entity.Kind.UNIT, type_id, owner, pos)
 	e.def = def
-	e.hp = def.hp
+	e.hp = handicapped(owner, def.hp)
 	# Time-of-day speed bias from birth (day_night.gd).
 	e.speed = DayNight.scaled(def.speed, day_night.stat_pct(e, "speed"))
 	e.accel = def.acceleration
@@ -362,11 +377,11 @@ func spawn_building(type_id: String, owner: int, pos: Vector2i, constructing: bo
 	e.pushable = false
 	e.blocks_pathing = def.blocks_pathing
 	_add_obstacle(e)
-	e.hp = def.hp
+	e.hp = handicapped(owner, def.hp)
 	if constructing:
 		e.constructing = true
 		construction.init_site(e, def)
-		e.hp = maxi(1, def.hp * BUILD_START_HP_PERCENT / 100)
+		e.hp = maxi(1, handicapped(owner, def.hp) * BUILD_START_HP_PERCENT / 100)
 	neutral.on_building_spawned(e)
 	return e
 
@@ -385,7 +400,7 @@ func spawn_resource(resource_kind: String, amount: int, pos: Vector2i, radius: i
 
 ## Puts one pickup (data/loot id) on the ground at `pos` (map items,
 ## triggers). Returns its id in loot.pickups(), or -1 for an unknown id.
-## Nothing spawns when the match rules turn loot off (Classic, docs/MODES.md).
+## Nothing spawns when the match rules turn loot off (Classic, docs/OPTIONS.md).
 func spawn_pickup(pickup_id: String, pos: Vector2i, source: String = "map") -> int:
 	return loot.spawn(pickup_id, pos, source) if rules.loot else -1
 
@@ -398,23 +413,16 @@ func drop_loot(table_or_matcher: String, pos: Vector2i, source: String = "") -> 
 
 func add_resources(player: int, amounts: Dictionary) -> void:
 	for k: String in amounts:
-		var have: int = players[player].get(k, 0)
-		players[player][k] = have + rules.capped_gain(have, int(amounts[k]))
+		players[player][k] = players[player].get(k, 0) + int(amounts[k])
 
 
-## Installs the match rules (sim/rules.gd). Call once, right after creation
-## and before spawning anything: start content, supply and every system's
-## switches read them. Systems from other branches are configured when they
-## exist (day/night clock, fog of war); docs/MODES.md lists the hooks.
+## Installs the match options (sim/rules.gd, docs/OPTIONS.md). Call once,
+## right after creation and before spawning anything: the start block, the
+## clock, fog, raids, loot, heroes and the win condition read them.
 func set_rules(r: Rules) -> void:
 	rules = r
-	max_supply = r.supply_cap
-	if has_method("configure_day_night"):
-		var base: Variant = data.get("day_night")
-		call("configure_day_night", r.day_night_settings(base if base is Dictionary else {}))
-	var vision: Variant = get("vision")
-	if vision != null and vision.has_method("configure"):
-		vision.configure(r.fog_settings())
+	configure_day_night(r.day_night_settings(data.day_night))
+	configure_fog({"mode": r.fog})
 
 
 ## Spawns a faction's start block around `origin`: buildings in a row east of
@@ -678,11 +686,17 @@ func issue(cmd: Command) -> void:
 	queue.push(cmd)
 
 
+func _begin_tick_events() -> void:
+	var carried := events.slice(_events_seen)
+	events.clear()
+	events.append_array(carried)
+
+
 func step() -> void:
 	if prof_on:
 		_step_profiled()
 		return
-	events.clear()
+	_begin_tick_events()
 	# The clock moves first so a new phase's events and modifiers apply to
 	# this whole tick.
 	if day_night.advance():
@@ -724,6 +738,7 @@ func step() -> void:
 	if not sandbox:
 		_check_victory()
 	tick += 1
+	_events_seen = events.size()
 
 
 ## step() with per-system timers (prof_on). Must do exactly what step() does.
@@ -732,7 +747,7 @@ func _step_profiled() -> void:
 		prof.resize(PROF_COUNT)
 		prof.fill(0)
 	var t := Time.get_ticks_usec()
-	events.clear()
+	_begin_tick_events()
 	nav.begin_tick()
 	for cmd in queue.pop_due(tick):
 		_apply(cmd)
@@ -781,6 +796,7 @@ func _step_profiled() -> void:
 	if not sandbox:
 		_check_victory()
 	tick += 1
+	_events_seen = events.size()
 	_prof_lap(PROF_CLEANUP, t)
 
 
@@ -809,6 +825,8 @@ func state_hash() -> int:
 			h.add_int(p[k])
 	for e in _entities:
 		e.hash_into(h)
+	for v in handicap:
+		h.add_int(v)
 	for i in species.size():
 		h.add_str(species[i])
 		h.add_int(research[i].size())
@@ -823,7 +841,6 @@ func state_hash() -> int:
 	vision.hash_into(h)
 	rules.hash_into(h)
 	victory.hash_into(h)
-	waves.hash_into(h)
 	neutral.hash_into(h)
 	if sandbox:
 		debug.hash_into(h)
@@ -951,6 +968,7 @@ func _remove_dead() -> void:
 			if e.kind != Entity.Kind.UNIT:
 				if e.blocks_pathing:
 					nav.block_shape(e.position, e.radius, e.half_extents, -1)
+					nav.opened(e.position, e.radius, e.half_extents)
 				_static_dirty = true
 				_wake_all = true
 			elif e.nav_blocked:
@@ -1279,8 +1297,6 @@ func _gather_error(u: Entity, node: Entity) -> String:
 		return "target is not a resource node"
 	if not (data.units[u.type_id] as GameData.UnitDef).can_gather(node.resource_kind):
 		return "this unit cannot gather %s" % node.resource_kind
-	if rules.gather_amount(1) <= 0:
-		return "gathering is off in this mode"
 	return ""
 
 
@@ -1464,7 +1480,7 @@ func target_candidates(u: Entity, r: int, out: Array) -> void:
 	var p := u.position
 	_ensure_target_index()
 	for q in range(-1, players.size()):
-		if q == u.owner:
+		if q == u.owner or allied(q, u.owner):
 			continue
 		_target_idx.query(p, r + _max_unit_radius + INDEX_PAD, q + 2, out)
 		_btarget_idx.query(p, r + _max_building_radius + INDEX_PAD, q + 2, out)
@@ -1550,7 +1566,7 @@ func _rebuild_indices() -> void:
 	for o in owners:
 		_enemy_has[o] = false
 		for q in owners:
-			if q == o or not _owner_has[q]:
+			if q == o or not _owner_has[q] or allied(q - 1, o - 1):
 				continue
 			if not _enemy_has[o]:
 				_enemy_has[o] = true
@@ -1566,7 +1582,9 @@ func _ensure_static_index() -> void:
 		return
 	_static_idx.clear()
 	for e in _entities:
-		if e.alive and e.kind != Entity.Kind.UNIT:
+		# Statics with blocks_pathing false (neutral caches) are walked over,
+		# so they are not solid to units either.
+		if e.alive and e.kind != Entity.Kind.UNIT and e.blocks_pathing:
 			_static_idx.insert_area(e, e.radius + _max_unit_radius + INDEX_PAD)
 	_static_dirty = false
 
@@ -2273,7 +2291,7 @@ func _pair(i: int, j: int, ox: int, oy: int, dd: int, reach: int, soft: int) -> 
 		overlap = clampi(maxi(soft_push, hard_push), 1, overlap)
 	var wu := _cw[i]
 	var wn := _cw[j]
-	var same_owner := _cown[i] == _cown[j]
+	var same_owner := _cown[i] == _cown[j] or allied(_cown[i], _cown[j])
 	# Enemies shove by raw mass only (no "make way"), and arrived
 	# groupmates are bumped, not bulldozed, by the rest of the group.
 	if not same_owner or _cag[i] >= 0 and _cag[i] == _cmg[j] or _cag[j] >= 0 and _cag[j] == _cmg[i]:
@@ -2665,7 +2683,7 @@ func _update_gather(u: Entity) -> void:
 			u.timer -= 1
 			if u.timer > 0:
 				return
-			var amount := mini(rules.gather_amount(def.gather_amount), node.resource_amount)
+			var amount := mini(def.gather_amount, node.resource_amount)
 			node.resource_amount -= amount
 			if node.resource_amount <= 0:
 				node.alive = false
@@ -2832,7 +2850,14 @@ func _armor(e: Entity) -> int:
 
 ## Current max HP (heroes grow per level; the client's bars use this).
 func max_hp(e: Entity) -> int:
-	return abilities.max_hp(e)
+	return handicapped(e.owner, abilities.max_hp(e))
+
+
+## `hp` scaled by `owner`'s lobby handicap (integer, at least 1).
+func handicapped(owner: int, hp: int) -> int:
+	if owner < 0 or owner >= handicap.size() or handicap[owner] >= 100:
+		return hp
+	return maxi(1, hp * handicap[owner] / 100)
 
 
 func _kill(t: Entity, killer_id: int) -> void:
@@ -2845,17 +2870,12 @@ func _kill(t: Entity, killer_id: int) -> void:
 		if partner != null:
 			partner.linked_to = -1
 			partner.tunnel_id = -1
-	var killer := get_entity(killer_id)
-	var killer_owner := killer.owner if killer != null else -1
-	victory.on_died(t, killer_owner)
 	_event("died", {"id": t.id, "type_id": t.type_id, "kind": t.kind, "owner": t.owner,
-		"killer": killer_id, "killer_owner": killer_owner, "pos": t.position})
+		"killer": killer_id, "pos": t.position})
 
 
-## Mode waves spawn after the tick's fights (they act next tick), then the
-## rules' win conditions are checked (win_conditions.gd).
+## The rules' win condition (win_conditions.gd).
 func _check_victory() -> void:
-	waves.tick()
 	victory.check()
 
 

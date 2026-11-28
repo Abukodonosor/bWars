@@ -5,6 +5,7 @@ const DataLoader = preload("res://sim/data_loader.gd")
 const GameData = preload("res://sim/game_data.gd")
 const World = preload("res://sim/world.gd")
 const Fixed = preload("res://sim/fixed.gd")
+const Rules = preload("res://sim/rules.gd")
 
 const FIXTURES := "res://sim/tests/fixtures"
 const INVALID_FIXTURES := "res://sim/tests/fixtures_invalid"
@@ -137,3 +138,10 @@ static func has_event(w: World, type: String) -> bool:
 		if ev["type"] == type:
 			return true
 	return false
+
+
+## Turns on match rules a test needs: stage 1 defaults leave fog, day/night,
+## raids and loot off, so a test of one of them opts in (e.g. {"loot": true}).
+static func with_rules(w: World, block: Dictionary) -> World:
+	w.set_rules(Rules.from_dict(block))
+	return w
