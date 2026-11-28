@@ -1,0 +1,34 @@
+{
+  "id": "termite_resin_pool",
+  "name": "Resin Pool",
+  "faction": "termites",
+  "tier": 1,
+  "hp": 1,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 0,
+  "tags": [
+    "ground_effect",
+    "invulnerable",
+    "summoned",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 0,
+  "abilities": [
+    "termite_resin_pool_aura"
+  ],
+  "collision": {
+    "radius": 0.3,
+    "mass": 0.1,
+    "layer": "burrowed",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  },
+  "description": "Resin Pool: a sheet of saliva resin that glues jaws and joints.",
+  "tooltip": "Ground effect: it cannot be attacked and dries up on its own. Flammable."
+}

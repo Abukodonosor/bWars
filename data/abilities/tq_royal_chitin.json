@@ -1,0 +1,21 @@
+{
+  "id": "tq_royal_chitin",
+  "name": "Royal Chitin",
+  "description": "The Queen's shell hardens like fired clay.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "affects": "self",
+      "add": 4,
+      "description": "Royal Chitin: +{add} armour.",
+      "tooltip": "Permanent."
+    }
+  ],
+  "tooltip": "Choice: for the Queen alone, +{effects.0.add} armour for good."
+}

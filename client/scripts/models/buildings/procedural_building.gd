@@ -12,9 +12,10 @@ const B := preload("res://scripts/models/buildings/building_kit.gd")
 const Specs := preload("res://scripts/models/buildings/procedural_specs.gd")
 const ShapesA := preload("res://scripts/models/buildings/procedural_shapes_a.gd")
 const ShapesB := preload("res://scripts/models/buildings/procedural_shapes_b.gd")
+const ShapesT := preload("res://scripts/models/buildings/procedural_shapes_termites.gd")
 
 const PALETTE_GLOW := {"bees": Color("ffb347"), "spiders": Color("9b7bff"), "ants": Color("ff7a2a"),
-	"centipedes": Color("5cffb0"), "neutral": Color("e8c070")}
+	"centipedes": Color("5cffb0"), "termites": Color("ffb060"), "neutral": Color("e8c070")}
 
 
 ## `size` <= 0 uses the spec row's size.
@@ -35,7 +36,7 @@ static func build(id: String, team: Color, species := "", size := 0.0) -> Node3D
 		"neutral": palette == "neutral", "main": main_mat(palette), "accent": accent_mat(palette, team),
 		"trim": trim_mat(palette),
 	}
-	var shapes: GDScript = ShapesA if ShapesA.SHAPES.has(shape) else ShapesB
+	var shapes: GDScript = ShapesA if ShapesA.SHAPES.has(shape) else (ShapesT if ShapesT.SHAPES.has(shape) else ShapesB)
 	shapes.call(shape, r, ctx)
 	B.use_species("")
 	r.set_meta("procedural_shape", shape)
@@ -50,6 +51,8 @@ static func main_mat(palette: String) -> Material:
 		"ants": return B.soil()
 		"centipedes": return B.Mat.chitin(Color(0.26, 0.19, 0.13), Color.WHITE, 0.0, {"roughness": 0.5, "pitting": 0.35,
 				"pit_scale": 20.0, "mottling": 0.4, "rim": 0.25})
+		"termites": return B.Mat.matte(Color(0.55, 0.38, 0.24), {"mottle_scale": 4.0, "mottling": 0.55, "pitting": 0.45,
+				"pit_scale": 26.0, "band_freq": 14.0, "band_axis": Vector3(0, 1, 0), "band_strength": 0.2, "rim": 0.25})
 	return B.Mat.matte(Color(0.33, 0.27, 0.2), {"mottle_scale": 3.0, "mottling": 0.4, "pitting": 0.3, "pit_scale": 24.0,
 			"rim": 0.25})
 
@@ -67,4 +70,5 @@ static func trim_mat(palette: String) -> Material:
 		"bees": return B.Mat.matte(Color(0.42, 0.3, 0.16), {"roughness": 0.8, "mottling": 0.3, "rim": 0.2})
 		"spiders": return B.bone()
 		"centipedes": return B.basalt()
+		"termites": return B.bone()
 	return B.wood()

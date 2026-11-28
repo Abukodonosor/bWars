@@ -14,7 +14,9 @@
       "ant_upgrade_spire",
       "spider_venom_den",
       "spider_brood_throne",
-      "bee_stinger_barracks"
+      "bee_stinger_barracks",
+      "termite_acid_vault",
+      "termite_acid_cannon_mound"
     ],
     "stats": {
       "attack_speed_pct": 12
@@ -38,7 +40,9 @@
       "yellow_tunnel_network",
       "spider_venom_den",
       "spider_upgrade_spire",
-      "bee_upgrade_spire"
+      "bee_upgrade_spire",
+      "termite_nursery",
+      "termite_upgrade_spire"
     ],
     "stats": {
       "hp": 35
@@ -63,7 +67,9 @@
       "yellow_tunnel_network",
       "spider_ambush_burrow",
       "spider_brood_throne",
-      "bee_wax_forge"
+      "bee_wax_forge",
+      "termite_soldier_gallery",
+      "termite_royal_cell"
     ],
     "stats": {
       "hp": 35,
@@ -90,7 +96,9 @@
       "ant_beetle_pen",
       "spider_silk_loom",
       "spider_upgrade_spire",
-      "bee_royal_jelly_lab"
+      "bee_royal_jelly_lab",
+      "termite_cocoon_chamber",
+      "termite_mutation_tower"
     ],
     "stats": {
       "armor": 1,

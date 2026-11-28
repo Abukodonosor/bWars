@@ -1,0 +1,18 @@
+{
+  "id": "termite_bombardier_detonate",
+  "name": "Rupture",
+  "description": "Rupture: the bombardier's bite is the blast; its gut glands burst and it dies.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 9999,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Passive. Spent on the first hit, on a unit or a building."
+}

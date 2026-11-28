@@ -1,0 +1,22 @@
+{
+  "id": "bm_bleeding_bite",
+  "name": "Bleeding Bite",
+  "description": "Her bites never stop bleeding.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "max_level": 4,
+  "cooldown": 0,
+  "mana": 0,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 6,
+      "duration": 4,
+      "affects": "enemy",
+      "dps_per_level": 3,
+      "description": "Bleeding Bite: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Another bite refreshes it."
+    }
+  ],
+  "tooltip": "Passive. Each hit makes the target bleed {dps} HP per second for {duration}s."
+}

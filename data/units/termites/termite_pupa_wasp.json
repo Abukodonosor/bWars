@@ -1,0 +1,39 @@
+{
+  "id": "termite_pupa_wasp",
+  "name": "Wasp Pupa",
+  "faction": "termites",
+  "tier": 2,
+  "hp": 260,
+  "armor": 3,
+  "armor_type": "armored",
+  "speed": 0,
+  "sight": 5,
+  "tags": [
+    "ground",
+    "pupa",
+    "flammable"
+  ],
+  "cost": {
+    "food": 75,
+    "minerals": 100
+  },
+  "build_time": 0,
+  "supply": 3,
+  "abilities": [],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.55,
+    "mass": 6,
+    "layer": "ground",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  },
+  "description": "Wasp Pupa: a bloodworm wrapped in silk and saliva, slowly becoming a Parasitoid Wasp.",
+  "tooltip": "Pupa: cannot move or attack. The adult comes out when the cocoon opens. Guard it: if it dies, the adult is lost. Cancel turns it back into the larva and refunds {cost}.",
+  "metamorphosis": {
+    "into": "termite_parasitoid_wasp",
+    "time": 25,
+    "cancel_to": "termite_bloodworm"
+  }
+}

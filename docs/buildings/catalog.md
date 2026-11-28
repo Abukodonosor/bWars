@@ -55,6 +55,21 @@ Under *produces / mutates*, `a > b` means a worker or unit `a` mutates into `b` 
 | bee_royal_jelly_lab | bees |  | mutation | - | 3 | 2-4 | 100/300 | 75 | bee_upgrade_spire | bee_wasp_raider > bee_hornet; bee_worker > bee_banner_drone; bee_worker > bee_honey_bomber; bee_worker > bee_bumblebee |
 | neutral_burrow_entrance | neutral |  | utility | - | - | - | - | - | - | - |
 | neutral_tavern | neutral |  | utility | - | - | - | - | - | - | hero_stag_beetle_king; hero_firefly_sage; hero_hornet_raider |
+| termite_acid_vault | termites |  | mutation | ranged | 1 | 2-3 | 0/160 | 45 | termite_soldier_gallery | termite_worker > termite_nasute |
+| termite_clay_chamber | termites |  | supply | house | 1 | 1-2 | 0/120 | 30 | termite_mound_cathedral | termite_worker > termite_nurse |
+| termite_fungus_farm | termites |  | economy | feeder | 1 | 1-2 | 0/130 | 30 | termite_mound_cathedral | - |
+| termite_mound_cathedral | termites |  | base | base | 1 | 3-6 | 0/400 | 100 | - | termite_worker |
+| termite_mud_wall | termites |  | defense | defense | 1 | 1-2 | 0/60 | 15 | termite_mound_cathedral | - |
+| termite_mutation_tower | termites |  | mutation | mutation_tower | 1 | 2-3 | 50/160 | 45 | termite_nursery | termite_worker > termite_earthworm; termite_nasute > termite_bombardier |
+| termite_nuptial_spire | termites |  | utility | flyer_special | 1 | 2-3 | 0/180 | 50 | termite_mound_cathedral | hero_termite_queen; hero_mound_architect; hero_bloodworm_matriarch; termite_worker > termite_alate |
+| termite_nursery | termites |  | mutation | trap_layer | 1 | 2-3 | 20/140 | 40 | termite_mound_cathedral | termite_worker > termite_bloodworm; termite_worker > termite_spine_caterpillar; termite_bloodworm + termite_worker > termite_maggot |
+| termite_soldier_gallery | termites |  | mutation | melee_tank | 1 | 2-3 | 0/150 | 40 | termite_mound_cathedral | termite_worker > termite_soldier; termite_worker > termite_mud_mason |
+| termite_spine_tower | termites |  | defense | defense | 1 | 1-3 | 30/140 | 35 | termite_soldier_gallery | - |
+| termite_acid_cannon_mound | termites |  | mutation | siege | 2 | 2-3 | 75/210 | 55 | termite_upgrade_spire, termite_acid_vault | termite_worker + termite_nasute > termite_acid_sprayer |
+| termite_cocoon_chamber | termites |  | mutation | skirmisher | 2 | 2-3 | 60/200 | 55 | termite_upgrade_spire, termite_nursery | termite_bloodworm > termite_pupa_wasp; termite_spine_caterpillar > termite_chrysalis; termite_maggot > termite_pupa_beetle |
+| termite_saliva_crypt | termites |  | utility | healer | 2 | 2-3 | 25/150 | 40 | termite_clay_chamber | - |
+| termite_upgrade_spire | termites |  | upgrade | upgrade_tower | 2 | 3-5 | 50/160 | 45 | termite_soldier_gallery | - |
+| termite_royal_cell | termites |  | mutation | capital | 3 | 3-3 | 100/340 | 80 | termite_cocoon_chamber | termite_soldier + termite_worker > termite_queens_guard |
 <!-- catalog:end -->
 
 ## Roster per race

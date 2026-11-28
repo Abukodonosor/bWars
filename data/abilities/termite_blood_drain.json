@@ -1,0 +1,26 @@
+{
+  "id": "termite_blood_drain",
+  "name": "Blood Drain",
+  "description": "The larva latches on and drinks.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 4,
+      "affects": "self"
+    },
+    {
+      "type": "dot",
+      "dps": 3,
+      "duration": 4,
+      "affects": "enemy",
+      "description": "Bleeding: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Another bite refreshes it."
+    }
+  ],
+  "tooltip": "Passive. Each bite heals it {heal} HP and makes the target bleed {dps} HP per second for {duration}s."
+}

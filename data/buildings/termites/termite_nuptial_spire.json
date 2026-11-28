@@ -1,0 +1,45 @@
+{
+  "id": "termite_nuptial_spire",
+  "name": "Nuptial Spire",
+  "faction": "termites",
+  "role": "utility",
+  "slot": "flyer_special",
+  "tier": 1,
+  "hp": 850,
+  "sight": 12,
+  "armor": 3,
+  "cost": {
+    "food": 0,
+    "minerals": 180
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 50,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [
+    "hero_termite_queen",
+    "hero_mound_architect",
+    "hero_bloodworm_matriarch"
+  ],
+  "mutates": [
+    "mut_termite_worker_to_alate"
+  ],
+  "requires": [
+    "termite_mound_cathedral"
+  ],
+  "tags": [
+    "altar"
+  ],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Nuptial Spire: a narrow chimney mound from which winged swarms and royals take flight.",
+  "tooltip": "Hero altar: trains and revives the Termite Queen, the Mound Architect and the Bloodworm Matriarch. A Worker mutates here into an Alate. Build early so the hero can level."
+}

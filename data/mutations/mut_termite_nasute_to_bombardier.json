@@ -1,0 +1,17 @@
+{
+  "id": "mut_termite_nasute_to_bombardier",
+  "from_unit": "termite_nasute",
+  "building": "termite_mutation_tower",
+  "to_unit": "termite_bombardier",
+  "cost": {
+    "food": 30,
+    "minerals": 60
+  },
+  "time": 22,
+  "tier": 2,
+  "requires_research": [
+    "termite_mutation_tower_tier_2"
+  ],
+  "description": "Nasute to Bombardier Termite: the acid glands swell until they are ready to burst.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Mutation Tower. The Nasute is gone for good. Needs Mutation Tower tier two."
+}

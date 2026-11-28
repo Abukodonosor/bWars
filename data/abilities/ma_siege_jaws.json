@@ -1,0 +1,22 @@
+{
+  "id": "ma_siege_jaws",
+  "name": "Siege Jaws",
+  "description": "Jaws that chew through wood, clay and stone.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "affects": "enemy",
+      "add": -3,
+      "duration": 6,
+      "description": "Chewed: {add|abs} less armour for {duration}s.",
+      "tooltip": "Pull back until it hardens again."
+    }
+  ],
+  "tooltip": "Grand Architect form, passive. Each hit strips {effects.0.add|abs} armour for {duration}s."
+}

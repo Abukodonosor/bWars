@@ -1,0 +1,25 @@
+{
+  "id": "ma_mud_bulwark",
+  "name": "Mud Bulwark",
+  "description": "Wet clay is slapped over every shell around the Architect.",
+  "kind": "target",
+  "target": "self",
+  "radius": 6.0,
+  "cooldown": 22,
+  "mana": 80,
+  "max_level": 4,
+  "hotkey": "W",
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "affects": "ally",
+      "add": 3,
+      "add_per_level": 1,
+      "duration": 10,
+      "description": "Mud Bulwark: +{add} armour for {duration}s.",
+      "tooltip": "Fight inside the mud while it holds."
+    }
+  ],
+  "tooltip": "Allies within {radius} get +{effects.0.add} armour for {duration}s. Cooldown {cooldown}s, {mana} mana."
+}

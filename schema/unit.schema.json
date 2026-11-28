@@ -24,6 +24,15 @@
       "description": "Non-fighters (worker or healer tag) that are idle step away when hit instead of fighting back (sim/defender.gd). Default false: they fight back but do not chase far.",
       "type": "boolean"
     },
+    "metamorphosis": {
+      "description": "Pupa stage (sim/metamorphosis.gd): the unit stays put for time seconds, then becomes into. A cancel (CANCEL_MUTATE on it) turns it back into cancel_to and refunds its cost.",
+      "type": "object", "required": ["into", "time"], "additionalProperties": false,
+      "properties": {
+        "into": { "$ref": "common.schema.json#/$defs/id" },
+        "time": { "$ref": "common.schema.json#/$defs/positive_number" },
+        "cancel_to": { "$ref": "common.schema.json#/$defs/id" }
+      }
+    },
     "hp_regen": { "description": "HP per second.", "$ref": "common.schema.json#/$defs/non_negative_number" },
     "level": {
       "description": "Level for hero XP falloff (creep camps set it). Default: tier.",

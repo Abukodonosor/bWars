@@ -119,6 +119,12 @@ class UnitDef:
 	var energy := false
 	## Idle non-fighters flee when hit instead of fighting back (defender.gd).
 	var worker_flees := false
+	## Pupa stage (data "metamorphosis", sim/metamorphosis.gd): after
+	## pupa_ticks it becomes pupa_into; a cancel turns it back into
+	## pupa_cancel_to and refunds its cost. "" = not a pupa.
+	var pupa_into: String = ""
+	var pupa_ticks: int = 0
+	var pupa_cancel_to: String = ""
 
 	func has_tag(tag: String) -> bool:
 		return tags.has(tag)

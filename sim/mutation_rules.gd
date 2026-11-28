@@ -262,6 +262,8 @@ func apply_cancel(cmd: Command) -> void:
 			world._reject(cmd, "unit %d not controllable" % id)
 			continue
 		if u.order != Entity.Order.MUTATE:
+			# A pupa (cocoon) is cancelled in place: back to the larva.
+			world.metamorphosis.cancel(u)
 			continue
 		var building: Entity = world.get_entity(u.target_id)
 		var m: GameData.MutationDef = world.data.any_mutation(u.mutation_id)

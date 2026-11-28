@@ -1,0 +1,52 @@
+{
+  "id": "termite_spine_tower",
+  "name": "Spine Tower",
+  "faction": "termites",
+  "role": "defense",
+  "slot": "defense",
+  "tier": 1,
+  "hp": 600,
+  "sight": 12,
+  "armor": 3,
+  "cost": {
+    "food": 30,
+    "minerals": 140
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 3,
+    "time": 35,
+    "speedup": 40
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "termite_soldier_gallery"
+  ],
+  "tags": [
+    "defense",
+    "anti_air"
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Spine Tower: a clay chimney bristling with nasute nozzles and barbed spines.",
+  "tooltip": "Shoots barbed spines for {damage} pierce at range {range}, at ground and air alike. Good against raiders and flyers.",
+  "attack": {
+    "kind": "ranged",
+    "dmg": 17,
+    "range": 7.0,
+    "cooldown": 1.4,
+    "windup": 0.3,
+    "projectile_speed": 14.0,
+    "homing": true,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce"
+  }
+}

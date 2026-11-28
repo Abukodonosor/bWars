@@ -94,5 +94,33 @@
       "kills": 3,
       "battles": 2
     }
+  },
+  {
+    "id": "super_termites",
+    "name": "Elemental Apex",
+    "faction": "termites",
+    "building": "termite_upgrade_spire",
+    "cost": {
+      "food": 300,
+      "minerals": 300
+    },
+    "time": 40,
+    "cap": 1,
+    "unit": "termite_super_king",
+    "icon": "super_termites",
+    "description": "A Termite fighter that has been through every mutation building and holds all four elements ascends at the Clay Spire into the Termite King.",
+    "requires": {
+      "all_buildings": true,
+      "aspects": [
+        "fire",
+        "water",
+        "earth",
+        "metal"
+      ]
+    },
+    "experience": {
+      "kills": 3,
+      "battles": 2
+    }
   }
 ]

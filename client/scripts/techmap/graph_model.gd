@@ -50,6 +50,7 @@ static func build(data: GameData, faction: String, species: String = "", upgrade
 		_add_building(g, data, b, f.worker)
 	for m in tree.mutations(faction, species):
 		_add_step(g, data, m)
+		_add_metamorphosis(g, data, m)
 	for b: GameData.BuildingDef in bids:
 		for u in b.produces:
 			if data.heroes.has(u) or not data.available_to_species(u, species):
@@ -109,6 +110,24 @@ static func _add_step(g: Dictionary, data: GameData, m: GameData.MutationDef) ->
 	for r in m.requires:
 		if data.buildings.has(r) and r != m.building:
 			_edge(g, r, m.id, "requires", "Requires %s" % _bname(data, r))
+
+
+## A pupa (sim/metamorphosis.gd) opens on its own: pupa -> step -> adult,
+## the step shown at the building that spun the cocoon.
+static func _add_metamorphosis(g: Dictionary, data: GameData, m: GameData.MutationDef) -> void:
+	var pupa: GameData.UnitDef = data.units.get(m.to_unit)
+	if pupa == null or pupa.pupa_into.is_empty() or not data.units.has(pupa.pupa_into):
+		return
+	var adult: GameData.UnitDef = data.units[pupa.pupa_into]
+	var sid := "metamorphosis_%s" % pupa.id
+	_node(g, sid, "step", BAND_STEP, "Into %s" % adult.name, {"tier": adult.tier, "cost": {},
+		"time": seconds(pupa.pupa_ticks), "description": "The %s opens and the %s emerges." % [pupa.name, adult.name],
+		"needs": "Needs: 1 %s (waits, no cost)" % pupa.name, "building": m.building, "requires": [],
+		"from": pupa.id, "result": adult.id})
+	_add_unit(g, data, adult.id, BAND_UNIT)
+	_edge(g, m.building, sid, "at", "at %s" % _bname(data, m.building))
+	_edge(g, pupa.id, sid, "input", "Cocoon opens")
+	_edge(g, sid, adult.id, "output", "free · %ds" % seconds(pupa.pupa_ticks))
 
 
 static func _add_unit(g: Dictionary, data: GameData, id: String, band: String) -> void:

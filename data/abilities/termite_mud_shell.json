@@ -1,0 +1,29 @@
+{
+  "id": "termite_mud_shell",
+  "name": "Mud Shell",
+  "description": "The beetle packs fresh mud into the cracks of its armour.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "affects": "self",
+      "add": 2,
+      "description": "Mud Shell: +{add} armour.",
+      "tooltip": "Permanent."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "affects": "self",
+      "add": 2,
+      "description": "Mud Shell: +{add} HP per second.",
+      "tooltip": "Permanent."
+    }
+  ],
+  "tooltip": "Passive. +{effects.0.add} armour and +{effects.1.add} HP per second."
+}

@@ -1,0 +1,24 @@
+{
+  "id": "termite_mud_pool_aura",
+  "name": "Sucking Mud",
+  "description": "Sucking Mud: wet clay grips every leg that steps in.",
+  "kind": "aura",
+  "radius": 2.0,
+  "target_filter": [
+    "ground"
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "affects": "enemy",
+      "mul": 0.55,
+      "description": "Sucking Mud: wading through clay, {mul|pct} slower.",
+      "tooltip": "Step out of the mud."
+    }
+  ],
+  "tooltip": "Enemies inside move {effects.0.mul|pct} slower."
+}

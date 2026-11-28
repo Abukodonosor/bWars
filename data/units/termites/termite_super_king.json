@@ -1,0 +1,53 @@
+{
+  "id": "termite_super_king",
+  "name": "Termite King",
+  "faction": "termites",
+  "sight": 10,
+  "tier": 3,
+  "hp": 2100,
+  "armor": 7,
+  "armor_type": "armored",
+  "speed": 2.3,
+  "attack": {
+    "kind": "melee",
+    "dmg": 85,
+    "range": 1.3,
+    "cooldown": 1.9,
+    "windup": 0.7,
+    "splash_radius": 1.4,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin"
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "armored",
+    "siege",
+    "capital",
+    "super"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 8,
+  "abilities": [
+    "termite_bloodlust",
+    "termite_berserk",
+    "termite_guard_quake",
+    "termite_corrosive_jet"
+  ],
+  "acceleration": 12,
+  "turn_rate": 360,
+  "collision": {
+    "radius": 1.6,
+    "mass": 24,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Elemental Apex of the Termites: the royal consort, ascended at the Clay Spire after every mutation building.",
+  "tooltip": "Huge and armoured; Guard Quake stuns around it and its acid jaws strip armour. Bloodthirsty. Only one per player. Ascend a fighter holding Fire, Water, Earth and Metal at the Clay Spire."
+}

@@ -1,0 +1,31 @@
+{
+  "id": "ma_rebuild",
+  "name": "Rebuild",
+  "description": "The Architect re-plasters a cracked mound or a cracked shell.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally",
+    "structure"
+  ],
+  "range": 5.0,
+  "cooldown": 10,
+  "mana": 70,
+  "max_level": 4,
+  "hotkey": "E",
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 150,
+      "amount_per_level": 75
+    },
+    {
+      "type": "hot",
+      "hps": 10,
+      "duration": 6,
+      "description": "Rebuild: repaired {hps} HP per second for {duration}s.",
+      "tooltip": "The same repair refreshes rather than stacks."
+    }
+  ],
+  "tooltip": "Repairs your building or heals an ally up to {range} away: {heal} HP now, then {hps} per second for {duration}s. Cooldown {cooldown}s, {mana} mana."
+}

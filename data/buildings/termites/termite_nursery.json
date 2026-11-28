@@ -1,0 +1,41 @@
+{
+  "id": "termite_nursery",
+  "name": "Nursery",
+  "faction": "termites",
+  "role": "mutation",
+  "slot": "trap_layer",
+  "tier": 1,
+  "hp": 850,
+  "sight": 10,
+  "armor": 3,
+  "cost": {
+    "food": 20,
+    "minerals": 140
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 40,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_termite_worker_to_bloodworm",
+    "mut_termite_worker_to_spine_caterpillar",
+    "mut_termite_bloodworm_to_maggot"
+  ],
+  "requires": [
+    "termite_mound_cathedral"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Nursery: a warm, dripping brood comb where carnivorous larvae are fed on the living.",
+  "tooltip": "Mutation building for larvae: a Worker becomes a Bloodworm or a Spine Caterpillar; feed a Bloodworm a Worker to grow a Flesh Maggot. Larvae spin cocoons in the Cocoon Chamber."
+}

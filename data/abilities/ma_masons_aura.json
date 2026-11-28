@@ -1,0 +1,22 @@
+{
+  "id": "ma_masons_aura",
+  "name": "Mason's Aura",
+  "description": "Every termite near the Architect keeps its armour patched.",
+  "kind": "aura",
+  "radius": 7.0,
+  "max_level": 3,
+  "cooldown": 0,
+  "mana": 0,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "affects": "ally",
+      "add": 1,
+      "add_per_level": 1,
+      "description": "Mason's Aura: +{add} armour near the Architect.",
+      "tooltip": "Lost outside the aura."
+    }
+  ],
+  "tooltip": "Aura: allies within {radius} get +{effects.0.add} armour."
+}

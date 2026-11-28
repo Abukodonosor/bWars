@@ -1,0 +1,32 @@
+{
+  "id": "ma_mound_collapse",
+  "name": "Mound Collapse",
+  "description": "The Architect undermines the ground until it caves in on the enemy.",
+  "kind": "target",
+  "ultimate": true,
+  "max_level": 3,
+  "cooldown_per_level": -15,
+  "target": "point",
+  "range": 8.0,
+  "radius": 3.5,
+  "cast_time": 0.8,
+  "hotkey": "R",
+  "cooldown": 140,
+  "mana": 200,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 220,
+      "amount_per_level": 80,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 2.0,
+      "affects": "enemy",
+      "description": "Buried: stunned for {duration}s.",
+      "tooltip": "Dig out and spread before the next collapse."
+    }
+  ],
+  "tooltip": "Ultimate. After a short dig, the ground of radius {radius} up to {range} away caves in: {damage} damage and a {stun}s stun. Cooldown {cooldown}s, {mana} mana."
+}

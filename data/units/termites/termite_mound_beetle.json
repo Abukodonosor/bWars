@@ -1,0 +1,47 @@
+{
+  "id": "termite_mound_beetle",
+  "name": "Mound Beetle",
+  "faction": "termites",
+  "tier": 3,
+  "hp": 920,
+  "armor": 6,
+  "armor_type": "armored",
+  "speed": 2.1,
+  "sight": 8,
+  "attack": {
+    "kind": "melee",
+    "dmg": 22,
+    "range": 1.1,
+    "cooldown": 1.5,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin"
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "tank"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 4,
+  "abilities": [
+    "termite_mud_shell",
+    "termite_bloodlust"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.9,
+    "mass": 8,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Mound Beetle: the maggot's adult, a beetle armoured in plates of baked mud and chitin.",
+  "tooltip": "Tank, {hp} HP and heavy armour. Mud Shell regenerates it and hardens its plates further. Melee {damage}. Leads the late push. Weak against acid and poison over time. Emerges from a Beetle Pupa."
+}

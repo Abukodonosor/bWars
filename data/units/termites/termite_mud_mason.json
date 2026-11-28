@@ -1,0 +1,51 @@
+{
+  "id": "termite_mud_mason",
+  "name": "Mud Mason",
+  "faction": "termites",
+  "tier": 1,
+  "hp": 210,
+  "armor": 1,
+  "armor_type": "medium",
+  "speed": 2.5,
+  "sight": 8,
+  "attack": {
+    "kind": "melee",
+    "dmg": 8,
+    "range": 0.9,
+    "cooldown": 1.2,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "trap_layer",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 2,
+  "abilities": [
+    "termite_mud_pour",
+    "termite_resin_pour",
+    "termite_bloodlust"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.5,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Mud Mason: a worker swollen with wet clay and resin that it spits across the ground.",
+  "tooltip": "Pours Mud Pools (Q) that slow and Resin Pools (W) that gum up attacks. Both pools are flammable. Melee {damage}. Lay them in chokes before the enemy push. Mutate a Worker in the Soldier Gallery.",
+  "mana": 90,
+  "mana_regen": 1.2
+}

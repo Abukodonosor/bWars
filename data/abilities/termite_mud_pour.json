@@ -1,0 +1,23 @@
+{
+  "id": "termite_mud_pour",
+  "name": "Mud Pour",
+  "description": "The mason spits a pool of wet clay across the ground.",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 2.0,
+  "cooldown": 6,
+  "mana": 30,
+  "autocast": true,
+  "hotkey": "Q",
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "termite_mud_pool",
+      "count": 1,
+      "duration": 14
+    }
+  ],
+  "tooltip": "Summons a Mud Pool up to {range} away that lasts {life}s; enemies inside move much slower. Costs {mana} mana. Autocasts on its target."
+}

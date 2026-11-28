@@ -86,6 +86,13 @@ class Tree:
                 continue
             if all(d.available(x, sp) for x in (mid, m["from_unit"], m["to_unit"], m["building"])):
                 out.append(m)
+        # Pupa stage (sim/metamorphosis.gd): the pupa becomes its adult on its own,
+        # an edge from the pupa placed at the building that spun it.
+        for m in list(out):
+            meta = d.units.get(m["to_unit"], {}).get("metamorphosis")
+            if meta and d.available(meta["into"], sp):
+                out.append({"id": f"metamorphosis_{m['to_unit']}", "from_unit": m["to_unit"],
+                            "to_unit": meta["into"], "building": m["building"]})
         return out
 
     def roots(self) -> list[str]:

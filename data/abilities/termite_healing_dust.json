@@ -1,0 +1,29 @@
+{
+  "id": "termite_healing_dust",
+  "name": "Healing Dust",
+  "description": "The moth shakes glittering, healing scales over the swarm below.",
+  "kind": "target",
+  "target": "self",
+  "radius": 4.0,
+  "cooldown": 6,
+  "mana": 40,
+  "autocast": true,
+  "autocast_threshold": 80,
+  "hotkey": "E",
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 35,
+      "affects": "ally"
+    },
+    {
+      "type": "hot",
+      "hps": 6,
+      "duration": 5,
+      "description": "Healing Dust: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks. Units hit a moment ago heal less."
+    }
+  ],
+  "tooltip": "Every ally within {radius} heals {heal} HP at once, then {hps} per second for {duration}s. Cooldown {cooldown}s, {mana} mana. Autocasts on hurt allies."
+}

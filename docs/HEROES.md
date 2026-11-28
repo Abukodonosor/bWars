@@ -33,6 +33,17 @@ level 1, two hybrid forms (levels 5 and 10) and a per-level unlock table. Ten sk
 | Praying Mantis Assassin | `hero_mantis_assassin` | *Mantis religiosa* | AGI | metal / diurnal | **allied hero** (`"allied": true`): ambush strike, camouflage, blade flurry |
 | Mole Cricket Digger | `hero_mole_cricket_digger` | *Gryllotalpa* mole cricket | STR (high AGI growth) | earth / nocturnal | burrow, undermine, earthquake |
 
+### Termite Mound (termites), altar `termite_nuptial_spire` (docs/TERMITES.md)
+
+| hero | id | bug | primary | element / time | role |
+|---|---|---|---|---|---|
+| Termite Queen | `hero_termite_queen` | physogastric termite queen | STR | earth / nocturnal | egg layer (Bloodworms, Soldier and Beetle eggs), brood aura, Nuptial Swarm of Alates |
+| Mound Architect | `hero_mound_architect` | builder caste | INT | earth / nocturnal | builder and siege: Clay Mortar, Mud Bulwark, Rebuild, Mound Collapse |
+| Bloodworm Matriarch | `hero_bloodworm_matriarch` | carnivorous bloodworm | AGI | water / nocturnal | larva lord: Blood Drain, Spawn Larvae, Bleeding Bite, Crimson Tide |
+
+Forms: Swollen Queen / Cathedral Empress, Clay Colossus / Grand Architect, Leech Matriarch / Crimson Worm
+Queen (`<hero>_hybrid` at 5, `<hero>_apex` at 10). Ability ids: `tq_*`, `ma_*`, `bm_*`.
+
 The Mantis is not a spider: it is an allied hunter the Silk Court calls from its Matriarch Shrine. It
 trains, levels and revives like a faction hero; the flag only drives text and the hero card ("Allied hero").
 

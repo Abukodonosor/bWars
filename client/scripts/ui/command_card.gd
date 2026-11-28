@@ -145,6 +145,9 @@ func _fill_unit_page(units: Array[int]) -> void:
 			if e.burrowed:
 				burrowed += 1
 	var movable := not Orders.own_units(world, local_player, selected).is_empty()
+	if not Orders.own_pupae(world, local_player, units).is_empty():
+		_order("cancel_cocoon", CommandButton.Icon.STOP, "Cancel Cocoon",
+			["Tear the cocoon open: the larva comes back out and the cocoon cost is refunded."], true)
 	_order("move", CommandButton.Icon.MOVE, "Move", ["Order units to a point.", "Shift+click queues waypoints."], movable)
 	_order("stop", CommandButton.Icon.STOP, "Stop", ["Cancel current and queued orders. (X also works)"], movable)
 	_order("hold", CommandButton.Icon.HOLD, "Hold Position", ["Stay on the spot and fight only enemies in reach."], movable)

@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-RACES = {"ants": "TECH_MAP_ants.md", "spiders": "TECH_MAP_spiders.md"}
+RACES = {"ants": "TECH_MAP_ants.md", "spiders": "TECH_MAP_spiders.md", "termites": "TECH_MAP_termites.md"}
 ROLE_ORDER = ["base", "economy", "supply", "mutation", "upgrade", "defense", "utility"]
 PLANNED = ["Carapace Armor (+1 armor)", "Sharpened Mandibles (+10% damage)", "Swift Legs (+10% speed)"]
 
@@ -102,8 +102,13 @@ class Race:
         src = m.get("from_unit") or "+".join(f"{i['count']} {i['match']}" for i in m.get("inputs", []))
         req = [r for r in m.get("requires", []) if r != m["building"]]
         req_t = f", requires {', '.join(self.name(r) for r in req)}" if req else ""
-        return (f"{self.name(src)} -> **{self.name(m['to_unit'])}**: {cost(m.get('cost', {}))}, "
-                f"{m.get('time', 0)}s{req_t}")
+        dst = m.get("to_unit") or m["outputs"][0]["unit"]
+        line = f"{self.name(src)} -> **{self.name(dst)}**: {cost(m.get('cost', {}))}, {m.get('time', 0)}s{req_t}"
+        # A pupa (sim/metamorphosis.gd) then opens into its adult on its own.
+        meta = self.units.get(dst, {}).get("metamorphosis")
+        if meta:
+            line += f"; the pupa opens after {meta['time']}s into **{self.name(meta['into'])}**"
+        return line
 
 
 def render(data: Path, faction: str) -> str:

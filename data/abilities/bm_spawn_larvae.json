@@ -1,0 +1,21 @@
+{
+  "id": "bm_spawn_larvae",
+  "name": "Spawn Larvae",
+  "description": "Bloodworms writhe out of the Matriarch's body.",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 18,
+  "mana": 80,
+  "max_level": 4,
+  "hotkey": "W",
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "termite_bloodworm",
+      "count": 2,
+      "count_per_level": 1,
+      "duration": 40
+    }
+  ],
+  "tooltip": "Summons {count} Bloodworms beside her for {life}s. Cooldown {cooldown}s, {mana} mana."
+}

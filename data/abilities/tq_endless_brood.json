@@ -1,0 +1,21 @@
+{
+  "id": "tq_endless_brood",
+  "name": "Endless Brood",
+  "description": "Her ovaries never rest.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "mana_regen",
+      "affects": "self",
+      "add": 1.5,
+      "description": "Endless Brood: +{add} mana per second.",
+      "tooltip": "Permanent."
+    }
+  ],
+  "tooltip": "Choice: for the Queen alone, +{effects.0.add} mana per second, so she lays brood more often."
+}

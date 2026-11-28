@@ -1,0 +1,32 @@
+{
+  "id": "termite_resin_pool_aura",
+  "name": "Glue Resin",
+  "description": "Glue Resin: saliva resin that sets around jaws and joints.",
+  "kind": "aura",
+  "radius": 2.0,
+  "target_filter": [
+    "ground"
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "affects": "enemy",
+      "mul": 0.7,
+      "description": "Glue Resin: jaws gummed, attacking {mul|pct} slower.",
+      "tooltip": "Step out of the resin."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "affects": "enemy",
+      "mul": 0.8,
+      "description": "Glue Resin: moving {mul|pct} slower.",
+      "tooltip": "Step out of the resin."
+    }
+  ],
+  "tooltip": "Enemies inside attack {effects.0.mul|pct} slower and move {effects.1.mul|pct} slower."
+}

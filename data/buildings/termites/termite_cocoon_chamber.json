@@ -1,0 +1,42 @@
+{
+  "id": "termite_cocoon_chamber",
+  "name": "Cocoon Chamber",
+  "faction": "termites",
+  "role": "mutation",
+  "slot": "skirmisher",
+  "tier": 2,
+  "hp": 950,
+  "sight": 10,
+  "armor": 3,
+  "cost": {
+    "food": 60,
+    "minerals": 200
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 55,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_termite_bloodworm_to_pupa_wasp",
+    "mut_termite_spine_caterpillar_to_chrysalis",
+    "mut_termite_maggot_to_pupa_beetle"
+  ],
+  "requires": [
+    "termite_upgrade_spire",
+    "termite_nursery"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Cocoon Chamber: silk-hung galleries where larvae spin cocoons and rise as adults.",
+  "tooltip": "Metamorphosis: a larva comes out as a pupa that cannot move or fight; when it opens the adult emerges. Bloodworm to Parasitoid Wasp, Spine Caterpillar to Dust Moth, Flesh Maggot to Mound Beetle. Guard the pupae."
+}

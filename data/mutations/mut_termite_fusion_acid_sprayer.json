@@ -1,0 +1,26 @@
+{
+  "id": "mut_termite_fusion_acid_sprayer",
+  "building": "termite_acid_cannon_mound",
+  "cost": {
+    "food": 60,
+    "minerals": 120
+  },
+  "time": 32,
+  "inputs": [
+    {
+      "match": "termite_worker"
+    },
+    {
+      "match": "termite_nasute"
+    }
+  ],
+  "outputs": [
+    {
+      "unit": "termite_acid_sprayer"
+    }
+  ],
+  "combine": "max",
+  "input_timeout": 30,
+  "description": "Worker and Nasute to Acid Sprayer: two bodies fuse around one huge acid cistern.",
+  "tooltip": "A Worker and a Nasute go in together; costs {cost} and takes {time}s. Both are used up."
+}

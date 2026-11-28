@@ -1,0 +1,52 @@
+{
+  "id": "termite_parasitoid_wasp",
+  "name": "Parasitoid Wasp",
+  "faction": "termites",
+  "tier": 3,
+  "hp": 320,
+  "armor": 2,
+  "armor_type": "medium",
+  "speed": 3.6,
+  "sight": 10,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 26,
+    "range": 2.5,
+    "cooldown": 1.1,
+    "windup": 0.45,
+    "projectile_speed": 13.0,
+    "homing": true,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "poison"
+  },
+  "tags": [
+    "air",
+    "ranged",
+    "elite",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 3,
+  "abilities": [
+    "termite_parasite_egg",
+    "termite_bloodlust"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.55,
+    "mass": 2,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Parasitoid Wasp: the bloodworm's adult form, a lean wasp that injects eggs into living prey.",
+  "tooltip": "Elite flyer. Stings for {damage} poison at range {range}, air and ground. Parasite Egg eats the target from inside over time. Weak against anti-air towers. Emerges from a Wasp Pupa.",
+  "movement": "air",
+  "flight_height": 2.4
+}

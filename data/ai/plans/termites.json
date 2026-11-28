@@ -1,0 +1,238 @@
+{
+  "id": "termites",
+  "faction": "termites",
+  "description": "Termite bot plans: soldiers and bloodworms in front, nasutes behind, saliva nurses, a slow fortress push.",
+  "hero_skills": [
+    "tq_lay_brood",
+    "tq_royal_saliva",
+    "tq_lay_brood",
+    "tq_royal_saliva",
+    "tq_lay_brood",
+    "tq_nuptial_swarm",
+    "tq_royal_saliva",
+    "tq_nuptial_swarm",
+    "tq_war_pheromone",
+    "tq_nuptial_swarm"
+  ],
+  "hero_choices": [
+    "tq_royal_chitin"
+  ],
+  "personalities": {
+    "balanced": {
+      "build_order": [
+        {
+          "build": "termite_clay_chamber",
+          "supply": 8
+        },
+        {
+          "build": "termite_soldier_gallery",
+          "supply": 10,
+          "crew": 3
+        },
+        {
+          "build": "termite_nuptial_spire",
+          "supply": 13,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 14
+        },
+        {
+          "build": "termite_clay_chamber",
+          "supply": 16
+        },
+        {
+          "build": "termite_nursery",
+          "supply": 18,
+          "crew": 3
+        },
+        {
+          "build": "termite_upgrade_spire",
+          "supply": 26,
+          "crew": 3
+        },
+        {
+          "build": "termite_acid_vault",
+          "supply": 30,
+          "crew": 3
+        },
+        {
+          "build": "termite_cocoon_chamber",
+          "supply": 44,
+          "crew": 3
+        }
+      ],
+      "army": {
+        "melee": 30,
+        "ranged": 45,
+        "healer": 12,
+        "siege": 13
+      },
+      "prefer": {
+        "melee": [
+          "termite_soldier"
+        ],
+        "ranged": [
+          "termite_nasute",
+          "termite_bloodworm"
+        ],
+        "healer": [
+          "termite_nurse"
+        ],
+        "siege": [
+          "termite_soldier"
+        ]
+      }
+    },
+    "rusher": {
+      "build_order": [
+        {
+          "build": "termite_soldier_gallery",
+          "supply": 7,
+          "crew": 3
+        },
+        {
+          "build": "termite_clay_chamber",
+          "supply": 8
+        },
+        {
+          "build": "termite_nursery",
+          "supply": 10,
+          "crew": 3
+        },
+        {
+          "build": "termite_clay_chamber",
+          "supply": 13
+        },
+        {
+          "build": "termite_soldier_gallery",
+          "supply": 15,
+          "crew": 3
+        },
+        {
+          "build": "termite_nuptial_spire",
+          "supply": 20,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 22
+        }
+      ],
+      "army": {
+        "melee": 45,
+        "ranged": 45,
+        "healer": 10
+      }
+    },
+    "turtle": {
+      "build_order": [
+        {
+          "build": "termite_clay_chamber",
+          "supply": 8
+        },
+        {
+          "build": "termite_soldier_gallery",
+          "supply": 10,
+          "crew": 3
+        },
+        {
+          "build": "termite_nursery",
+          "supply": 12,
+          "crew": 3
+        },
+        {
+          "build": "termite_spine_tower",
+          "supply": 13
+        },
+        {
+          "build": "termite_nuptial_spire",
+          "supply": 14,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 15
+        },
+        {
+          "build": "termite_upgrade_spire",
+          "supply": 24,
+          "crew": 3
+        },
+        {
+          "build": "termite_acid_vault",
+          "supply": 28,
+          "crew": 3
+        },
+        {
+          "build": "termite_cocoon_chamber",
+          "supply": 40,
+          "crew": 3
+        }
+      ],
+      "army": {
+        "melee": 30,
+        "ranged": 45,
+        "healer": 12,
+        "siege": 13
+      }
+    },
+    "macro": {
+      "build_order": [
+        {
+          "build": "termite_clay_chamber",
+          "supply": 8
+        },
+        {
+          "build": "termite_soldier_gallery",
+          "supply": 12,
+          "crew": 3
+        },
+        {
+          "build": "termite_nuptial_spire",
+          "supply": 15,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 16
+        },
+        {
+          "build": "termite_nursery",
+          "supply": 20,
+          "crew": 3
+        },
+        {
+          "build": "termite_upgrade_spire",
+          "supply": 24,
+          "crew": 3
+        },
+        {
+          "build": "termite_acid_vault",
+          "supply": 28,
+          "crew": 3
+        },
+        {
+          "build": "termite_cocoon_chamber",
+          "supply": 38,
+          "crew": 3
+        }
+      ],
+      "army": {
+        "melee": 25,
+        "ranged": 45,
+        "healer": 12,
+        "siege": 18
+      }
+    },
+    "harasser": {
+      "army": {
+        "melee": 45,
+        "ranged": 40,
+        "healer": 10,
+        "siege": 5
+      }
+    }
+  }
+}

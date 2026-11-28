@@ -1,0 +1,40 @@
+{
+  "id": "termite_mound_cathedral",
+  "name": "Mound Cathedral",
+  "faction": "termites",
+  "role": "base",
+  "slot": "base",
+  "tier": 1,
+  "hp": 2100,
+  "sight": 14,
+  "armor": 5,
+  "cost": {
+    "food": 0,
+    "minerals": 400
+  },
+  "build": {
+    "workers_required": 3,
+    "workers_max": 6,
+    "time": 100,
+    "speedup": 30
+  },
+  "supply": 10,
+  "produces": [
+    "termite_worker"
+  ],
+  "mutates": [],
+  "requires": [],
+  "tags": [
+    "townhall",
+    "dropoff"
+  ],
+  "collision": {
+    "footprint": [
+      5,
+      5
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Mound Cathedral: a towering spired mound of chewed wood and saliva-cemented clay, home of the colony.",
+  "tooltip": "Trains Termite Workers and is the main drop-off for wood pulp and clay. Gives {supply} supply. Needs {workers} to {workers_max} workers to build. If all your buildings fall, you lose."
+}

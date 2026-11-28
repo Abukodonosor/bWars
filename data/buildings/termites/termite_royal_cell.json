@@ -1,0 +1,39 @@
+{
+  "id": "termite_royal_cell",
+  "name": "Royal Cell",
+  "faction": "termites",
+  "role": "mutation",
+  "slot": "capital",
+  "tier": 3,
+  "hp": 1400,
+  "sight": 12,
+  "armor": 5,
+  "cost": {
+    "food": 100,
+    "minerals": 340
+  },
+  "build": {
+    "workers_required": 3,
+    "workers_max": 3,
+    "time": 80,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_termite_fusion_queens_guard"
+  ],
+  "requires": [
+    "termite_cocoon_chamber"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Royal Cell: the sealed heart of the mound, walled by the Queen's own guards.",
+  "tooltip": "Capital building: two Soldiers and a Worker fuse into the Queen's Guard colossus. Requires the Cocoon Chamber; unlocks the last research levels."
+}

@@ -1,0 +1,39 @@
+{
+  "id": "termite_acid_vault",
+  "name": "Acid Vault",
+  "faction": "termites",
+  "role": "mutation",
+  "slot": "ranged",
+  "tier": 1,
+  "hp": 900,
+  "sight": 11,
+  "armor": 3,
+  "cost": {
+    "food": 0,
+    "minerals": 160
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 45,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_termite_worker_to_nasute"
+  ],
+  "requires": [
+    "termite_soldier_gallery"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Acid Vault: a sealed clay jar of caustic glue and gut acid.",
+  "tooltip": "Mutation building: a Worker comes out as a Nasute, your ranged acid sprayer that slows and hits air. Requires the Soldier Gallery."
+}

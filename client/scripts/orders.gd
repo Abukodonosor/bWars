@@ -200,6 +200,23 @@ static func burrow(world: World, player: int, ids: Array[int], down: bool) -> Ar
 	return [Command.burrow(world.tick, player, units, down)]
 
 
+## Own pupae (termite cocoons, sim/metamorphosis.gd) among `ids`: a cancel
+## turns them back into larvae.
+static func own_pupae(world: World, player: int, ids: Array[int]) -> Array[int]:
+	var out: Array[int] = []
+	for id in own_units(world, player, ids, true):
+		if not (world.data.units[world.get_entity(id).type_id] as GameData.UnitDef).pupa_into.is_empty():
+			out.append(id)
+	return out
+
+
+static func cancel_cocoon(world: World, player: int, ids: Array[int]) -> Array[Command]:
+	var pupae := own_pupae(world, player, ids)
+	if pupae.is_empty():
+		return []
+	return [Command.cancel_mutation(world.tick, player, pupae)]
+
+
 static func _is_linked_entrance(world: World, e: Entity) -> bool:
 	return world.data.buildings[e.type_id].is_tunnel() and not e.constructing and world.get_entity(e.linked_to) != null
 

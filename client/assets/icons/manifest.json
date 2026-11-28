@@ -1090,6 +1090,83 @@
    "states": {},
    "school": "poison"
   },
+  "bm_bleeding_bite": {
+   "kind": "abilities",
+   "name": "Bleeding Bite",
+   "file": "abilities/bm_bleeding_bite.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "bm_blood_drain": {
+   "kind": "abilities",
+   "name": "Blood Drain",
+   "file": "abilities/bm_blood_drain.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bm_blood_storm": {
+   "kind": "abilities",
+   "name": "Blood Storm",
+   "file": "abilities/bm_blood_storm.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "bm_burrow": {
+   "kind": "abilities",
+   "name": "Deep Burrow",
+   "file": "abilities/bm_burrow.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "bm_crimson_tide": {
+   "kind": "abilities",
+   "name": "Crimson Tide",
+   "file": "abilities/bm_crimson_tide.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bm_endless_hunger": {
+   "kind": "abilities",
+   "name": "Endless Hunger",
+   "file": "abilities/bm_endless_hunger.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bm_hunger_aura": {
+   "kind": "abilities",
+   "name": "Hunger Aura",
+   "file": "abilities/bm_hunger_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "bm_leech_mouth": {
+   "kind": "abilities",
+   "name": "Leech Mouth",
+   "file": "abilities/bm_leech_mouth.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "bm_maggot_brood": {
+   "kind": "abilities",
+   "name": "Maggot Brood",
+   "file": "abilities/bm_maggot_brood.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "bm_spawn_larvae": {
+   "kind": "abilities",
+   "name": "Spawn Larvae",
+   "file": "abilities/bm_spawn_larvae.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "bm_thick_slime": {
+   "kind": "abilities",
+   "name": "Thick Slime",
+   "file": "abilities/bm_thick_slime.svg",
+   "states": {},
+   "school": "physical"
+  },
   "bombardier_barrage": {
    "kind": "abilities",
    "name": "Chemical Barrage",
@@ -2584,6 +2661,25 @@
    "file": "heroes/hero_army_ant_marshal_hybrid.svg",
    "states": {}
   },
+  "hero_bloodworm_matriarch": {
+   "kind": "heroes",
+   "name": "Bloodworm Matriarch",
+   "file": "heroes/hero_bloodworm_matriarch.svg",
+   "states": {},
+   "minimap": "minimap/hero_bloodworm_matriarch.svg"
+  },
+  "hero_bloodworm_matriarch_apex": {
+   "kind": "heroes",
+   "name": "Crimson Worm Queen",
+   "file": "heroes/hero_bloodworm_matriarch_apex.svg",
+   "states": {}
+  },
+  "hero_bloodworm_matriarch_hybrid": {
+   "kind": "heroes",
+   "name": "Leech Matriarch",
+   "file": "heroes/hero_bloodworm_matriarch_hybrid.svg",
+   "states": {}
+  },
   "hero_bombardier_artillerist": {
    "kind": "heroes",
    "name": "Bombardier Artillerist",
@@ -2995,6 +3091,25 @@
    "file": "heroes/hero_moth_illusionist_hybrid.svg",
    "states": {}
   },
+  "hero_mound_architect": {
+   "kind": "heroes",
+   "name": "Mound Architect",
+   "file": "heroes/hero_mound_architect.svg",
+   "states": {},
+   "minimap": "minimap/hero_mound_architect.svg"
+  },
+  "hero_mound_architect_apex": {
+   "kind": "heroes",
+   "name": "Grand Architect",
+   "file": "heroes/hero_mound_architect_apex.svg",
+   "states": {}
+  },
+  "hero_mound_architect_hybrid": {
+   "kind": "heroes",
+   "name": "Clay Colossus",
+   "file": "heroes/hero_mound_architect_hybrid.svg",
+   "states": {}
+  },
   "hero_orb_weaver_enchantress": {
    "kind": "heroes",
    "name": "Orb Weaver Enchantress",
@@ -3179,6 +3294,25 @@
    "kind": "heroes",
    "name": "Goliath Bird-Eater",
    "file": "heroes/hero_tarantula_champion_hybrid.svg",
+   "states": {}
+  },
+  "hero_termite_queen": {
+   "kind": "heroes",
+   "name": "Termite Queen",
+   "file": "heroes/hero_termite_queen.svg",
+   "states": {},
+   "minimap": "minimap/hero_termite_queen.svg"
+  },
+  "hero_termite_queen_apex": {
+   "kind": "heroes",
+   "name": "Cathedral Empress",
+   "file": "heroes/hero_termite_queen_apex.svg",
+   "states": {}
+  },
+  "hero_termite_queen_hybrid": {
+   "kind": "heroes",
+   "name": "Swollen Queen",
+   "file": "heroes/hero_termite_queen_hybrid.svg",
    "states": {}
   },
   "hero_trapdoor_ambusher": {
@@ -3611,6 +3745,83 @@
    "file": "abilities/loot_xp_orb.svg",
    "states": {},
    "school": "shadow"
+  },
+  "ma_acid_cannonade": {
+   "kind": "abilities",
+   "name": "Acid Cannonade",
+   "file": "abilities/ma_acid_cannonade.svg",
+   "states": {},
+   "school": "acid"
+  },
+  "ma_clay_mortar": {
+   "kind": "abilities",
+   "name": "Clay Mortar",
+   "file": "abilities/ma_clay_mortar.svg",
+   "states": {},
+   "school": "fire"
+  },
+  "ma_clay_skin": {
+   "kind": "abilities",
+   "name": "Clay Skin",
+   "file": "abilities/ma_clay_skin.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "ma_fortified_shell": {
+   "kind": "abilities",
+   "name": "Fortified Shell",
+   "file": "abilities/ma_fortified_shell.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "ma_masons_aura": {
+   "kind": "abilities",
+   "name": "Mason's Aura",
+   "file": "abilities/ma_masons_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "ma_mound_collapse": {
+   "kind": "abilities",
+   "name": "Mound Collapse",
+   "file": "abilities/ma_mound_collapse.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "ma_mud_bulwark": {
+   "kind": "abilities",
+   "name": "Mud Bulwark",
+   "file": "abilities/ma_mud_bulwark.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "ma_mud_pool": {
+   "kind": "abilities",
+   "name": "Mud Flood",
+   "file": "abilities/ma_mud_pool.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "ma_quick_trowel": {
+   "kind": "abilities",
+   "name": "Quick Trowel",
+   "file": "abilities/ma_quick_trowel.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "ma_rebuild": {
+   "kind": "abilities",
+   "name": "Rebuild",
+   "file": "abilities/ma_rebuild.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "ma_siege_jaws": {
+   "kind": "abilities",
+   "name": "Siege Jaws",
+   "file": "abilities/ma_siege_jaws.svg",
+   "states": {},
+   "school": "physical"
   },
   "mantis_ambush_strike": {
    "kind": "abilities",
@@ -4244,6 +4455,156 @@
    "name": "Mutate into Spitting Spider",
    "file": "mutations/mut_spider_widow_to_spitting_sniper.svg",
    "states": {}
+  },
+  "mut_termite_bloodworm_to_maggot": {
+   "kind": "mutations",
+   "name": "Mutate into Flesh Maggot",
+   "file": "mutations/mut_termite_bloodworm_to_maggot.svg",
+   "states": {
+    "hover": "mutations/hover/mut_termite_bloodworm_to_maggot.svg",
+    "pressed": "mutations/pressed/mut_termite_bloodworm_to_maggot.svg",
+    "disabled": "mutations/disabled/mut_termite_bloodworm_to_maggot.svg",
+    "locked": "mutations/locked/mut_termite_bloodworm_to_maggot.svg"
+   }
+  },
+  "mut_termite_bloodworm_to_pupa_wasp": {
+   "kind": "mutations",
+   "name": "Mutate into Wasp Pupa",
+   "file": "mutations/mut_termite_bloodworm_to_pupa_wasp.svg",
+   "states": {}
+  },
+  "mut_termite_fusion_acid_sprayer": {
+   "kind": "mutations",
+   "name": "Mutate into Acid Sprayer",
+   "file": "mutations/mut_termite_fusion_acid_sprayer.svg",
+   "states": {
+    "hover": "mutations/hover/mut_termite_fusion_acid_sprayer.svg",
+    "pressed": "mutations/pressed/mut_termite_fusion_acid_sprayer.svg",
+    "disabled": "mutations/disabled/mut_termite_fusion_acid_sprayer.svg",
+    "locked": "mutations/locked/mut_termite_fusion_acid_sprayer.svg"
+   }
+  },
+  "mut_termite_fusion_queens_guard": {
+   "kind": "mutations",
+   "name": "Mutate into Queen's Guard",
+   "file": "mutations/mut_termite_fusion_queens_guard.svg",
+   "states": {
+    "hover": "mutations/hover/mut_termite_fusion_queens_guard.svg",
+    "pressed": "mutations/pressed/mut_termite_fusion_queens_guard.svg",
+    "disabled": "mutations/disabled/mut_termite_fusion_queens_guard.svg",
+    "locked": "mutations/locked/mut_termite_fusion_queens_guard.svg"
+   }
+  },
+  "mut_termite_maggot_to_pupa_beetle": {
+   "kind": "mutations",
+   "name": "Mutate into Beetle Pupa",
+   "file": "mutations/mut_termite_maggot_to_pupa_beetle.svg",
+   "states": {}
+  },
+  "mut_termite_nasute_to_bombardier": {
+   "kind": "mutations",
+   "name": "Mutate into Bombardier Termite",
+   "file": "mutations/mut_termite_nasute_to_bombardier.svg",
+   "states": {
+    "hover": "mutations/hover/mut_termite_nasute_to_bombardier.svg",
+    "pressed": "mutations/pressed/mut_termite_nasute_to_bombardier.svg",
+    "disabled": "mutations/disabled/mut_termite_nasute_to_bombardier.svg",
+    "locked": "mutations/locked/mut_termite_nasute_to_bombardier.svg"
+   }
+  },
+  "mut_termite_spine_caterpillar_to_chrysalis": {
+   "kind": "mutations",
+   "name": "Mutate into Moth Chrysalis",
+   "file": "mutations/mut_termite_spine_caterpillar_to_chrysalis.svg",
+   "states": {}
+  },
+  "mut_termite_worker_to_alate": {
+   "kind": "mutations",
+   "name": "Mutate into Alate",
+   "file": "mutations/mut_termite_worker_to_alate.svg",
+   "states": {
+    "hover": "mutations/hover/mut_termite_worker_to_alate.svg",
+    "pressed": "mutations/pressed/mut_termite_worker_to_alate.svg",
+    "disabled": "mutations/disabled/mut_termite_worker_to_alate.svg",
+    "locked": "mutations/locked/mut_termite_worker_to_alate.svg"
+   }
+  },
+  "mut_termite_worker_to_bloodworm": {
+   "kind": "mutations",
+   "name": "Mutate into Bloodworm",
+   "file": "mutations/mut_termite_worker_to_bloodworm.svg",
+   "states": {
+    "hover": "mutations/hover/mut_termite_worker_to_bloodworm.svg",
+    "pressed": "mutations/pressed/mut_termite_worker_to_bloodworm.svg",
+    "disabled": "mutations/disabled/mut_termite_worker_to_bloodworm.svg",
+    "locked": "mutations/locked/mut_termite_worker_to_bloodworm.svg"
+   }
+  },
+  "mut_termite_worker_to_earthworm": {
+   "kind": "mutations",
+   "name": "Mutate into Burrow Worm",
+   "file": "mutations/mut_termite_worker_to_earthworm.svg",
+   "states": {
+    "hover": "mutations/hover/mut_termite_worker_to_earthworm.svg",
+    "pressed": "mutations/pressed/mut_termite_worker_to_earthworm.svg",
+    "disabled": "mutations/disabled/mut_termite_worker_to_earthworm.svg",
+    "locked": "mutations/locked/mut_termite_worker_to_earthworm.svg"
+   }
+  },
+  "mut_termite_worker_to_mud_mason": {
+   "kind": "mutations",
+   "name": "Mutate into Mud Mason",
+   "file": "mutations/mut_termite_worker_to_mud_mason.svg",
+   "states": {
+    "hover": "mutations/hover/mut_termite_worker_to_mud_mason.svg",
+    "pressed": "mutations/pressed/mut_termite_worker_to_mud_mason.svg",
+    "disabled": "mutations/disabled/mut_termite_worker_to_mud_mason.svg",
+    "locked": "mutations/locked/mut_termite_worker_to_mud_mason.svg"
+   }
+  },
+  "mut_termite_worker_to_nasute": {
+   "kind": "mutations",
+   "name": "Mutate into Nasute",
+   "file": "mutations/mut_termite_worker_to_nasute.svg",
+   "states": {
+    "hover": "mutations/hover/mut_termite_worker_to_nasute.svg",
+    "pressed": "mutations/pressed/mut_termite_worker_to_nasute.svg",
+    "disabled": "mutations/disabled/mut_termite_worker_to_nasute.svg",
+    "locked": "mutations/locked/mut_termite_worker_to_nasute.svg"
+   }
+  },
+  "mut_termite_worker_to_nurse": {
+   "kind": "mutations",
+   "name": "Mutate into Saliva Nurse",
+   "file": "mutations/mut_termite_worker_to_nurse.svg",
+   "states": {
+    "hover": "mutations/hover/mut_termite_worker_to_nurse.svg",
+    "pressed": "mutations/pressed/mut_termite_worker_to_nurse.svg",
+    "disabled": "mutations/disabled/mut_termite_worker_to_nurse.svg",
+    "locked": "mutations/locked/mut_termite_worker_to_nurse.svg"
+   }
+  },
+  "mut_termite_worker_to_soldier": {
+   "kind": "mutations",
+   "name": "Mutate into Soldier Termite",
+   "file": "mutations/mut_termite_worker_to_soldier.svg",
+   "states": {
+    "hover": "mutations/hover/mut_termite_worker_to_soldier.svg",
+    "pressed": "mutations/pressed/mut_termite_worker_to_soldier.svg",
+    "disabled": "mutations/disabled/mut_termite_worker_to_soldier.svg",
+    "locked": "mutations/locked/mut_termite_worker_to_soldier.svg"
+   }
+  },
+  "mut_termite_worker_to_spine_caterpillar": {
+   "kind": "mutations",
+   "name": "Mutate into Spine Caterpillar",
+   "file": "mutations/mut_termite_worker_to_spine_caterpillar.svg",
+   "states": {
+    "hover": "mutations/hover/mut_termite_worker_to_spine_caterpillar.svg",
+    "pressed": "mutations/pressed/mut_termite_worker_to_spine_caterpillar.svg",
+    "disabled": "mutations/disabled/mut_termite_worker_to_spine_caterpillar.svg",
+    "locked": "mutations/locked/mut_termite_worker_to_spine_caterpillar.svg"
+   }
   },
   "mut_yellow_worker_to_jelly_carrier": {
    "kind": "mutations",
@@ -5621,11 +5982,593 @@
    "states": {},
    "school": "physical"
   },
+  "termite_acid_cannon_mound": {
+   "kind": "buildings",
+   "name": "Acid Cannon Mound",
+   "file": "buildings/termite_acid_cannon_mound.svg",
+   "states": {},
+   "minimap": "minimap/termite_acid_cannon_mound.svg"
+  },
+  "termite_acid_sprayer": {
+   "kind": "units",
+   "name": "Acid Sprayer",
+   "file": "units/termite_acid_sprayer.svg",
+   "states": {
+    "hover": "units/hover/termite_acid_sprayer.svg",
+    "pressed": "units/pressed/termite_acid_sprayer.svg",
+    "disabled": "units/disabled/termite_acid_sprayer.svg",
+    "locked": "units/locked/termite_acid_sprayer.svg"
+   },
+   "minimap": "minimap/termite_acid_sprayer.svg"
+  },
+  "termite_acid_vault": {
+   "kind": "buildings",
+   "name": "Acid Vault",
+   "file": "buildings/termite_acid_vault.svg",
+   "states": {},
+   "minimap": "minimap/termite_acid_vault.svg"
+  },
+  "termite_alate": {
+   "kind": "units",
+   "name": "Alate",
+   "file": "units/termite_alate.svg",
+   "states": {
+    "hover": "units/hover/termite_alate.svg",
+    "pressed": "units/pressed/termite_alate.svg",
+    "disabled": "units/disabled/termite_alate.svg",
+    "locked": "units/locked/termite_alate.svg"
+   },
+   "minimap": "minimap/termite_alate.svg"
+  },
+  "termite_berserk": {
+   "kind": "abilities",
+   "name": "Berserk",
+   "file": "abilities/termite_berserk.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "termite_blood_drain": {
+   "kind": "abilities",
+   "name": "Blood Drain",
+   "file": "abilities/termite_blood_drain.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "termite_blood_frenzy": {
+   "kind": "abilities",
+   "name": "Blood Frenzy",
+   "file": "abilities/termite_blood_frenzy.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "termite_bloodlust": {
+   "kind": "abilities",
+   "name": "Bloodlust",
+   "file": "abilities/termite_bloodlust.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "termite_bloodworm": {
+   "kind": "units",
+   "name": "Bloodworm",
+   "file": "units/termite_bloodworm.svg",
+   "states": {
+    "hover": "units/hover/termite_bloodworm.svg",
+    "pressed": "units/pressed/termite_bloodworm.svg",
+    "disabled": "units/disabled/termite_bloodworm.svg",
+    "locked": "units/locked/termite_bloodworm.svg"
+   },
+   "minimap": "minimap/termite_bloodworm.svg"
+  },
+  "termite_bombardier": {
+   "kind": "units",
+   "name": "Bombardier Termite",
+   "file": "units/termite_bombardier.svg",
+   "states": {
+    "hover": "units/hover/termite_bombardier.svg",
+    "pressed": "units/pressed/termite_bombardier.svg",
+    "disabled": "units/disabled/termite_bombardier.svg",
+    "locked": "units/locked/termite_bombardier.svg"
+   },
+   "minimap": "minimap/termite_bombardier.svg"
+  },
+  "termite_bombardier_burst": {
+   "kind": "abilities",
+   "name": "Gut Burst",
+   "file": "abilities/termite_bombardier_burst.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "termite_bombardier_detonate": {
+   "kind": "abilities",
+   "name": "Rupture",
+   "file": "abilities/termite_bombardier_detonate.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "termite_chrysalis": {
+   "kind": "units",
+   "name": "Moth Chrysalis",
+   "file": "units/termite_chrysalis.svg",
+   "states": {},
+   "minimap": "minimap/termite_chrysalis.svg"
+  },
+  "termite_clay_chamber": {
+   "kind": "buildings",
+   "name": "Clay Chamber",
+   "file": "buildings/termite_clay_chamber.svg",
+   "states": {},
+   "minimap": "minimap/termite_clay_chamber.svg"
+  },
+  "termite_cocoon_chamber": {
+   "kind": "buildings",
+   "name": "Cocoon Chamber",
+   "file": "buildings/termite_cocoon_chamber.svg",
+   "states": {},
+   "minimap": "minimap/termite_cocoon_chamber.svg"
+  },
+  "termite_corrosive_jet": {
+   "kind": "abilities",
+   "name": "Corrosive Jet",
+   "file": "abilities/termite_corrosive_jet.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "termite_dust_moth": {
+   "kind": "units",
+   "name": "Dust Moth",
+   "file": "units/termite_dust_moth.svg",
+   "states": {
+    "hover": "units/hover/termite_dust_moth.svg",
+    "pressed": "units/pressed/termite_dust_moth.svg",
+    "disabled": "units/disabled/termite_dust_moth.svg",
+    "locked": "units/locked/termite_dust_moth.svg"
+   },
+   "minimap": "minimap/termite_dust_moth.svg"
+  },
+  "termite_earthworm": {
+   "kind": "units",
+   "name": "Burrow Worm",
+   "file": "units/termite_earthworm.svg",
+   "states": {
+    "hover": "units/hover/termite_earthworm.svg",
+    "pressed": "units/pressed/termite_earthworm.svg",
+    "disabled": "units/disabled/termite_earthworm.svg",
+    "locked": "units/locked/termite_earthworm.svg"
+   },
+   "minimap": "minimap/termite_earthworm.svg"
+  },
+  "termite_flesh_drain": {
+   "kind": "abilities",
+   "name": "Flesh Drain",
+   "file": "abilities/termite_flesh_drain.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "termite_fungus_farm": {
+   "kind": "buildings",
+   "name": "Fungus Farm",
+   "file": "buildings/termite_fungus_farm.svg",
+   "states": {},
+   "minimap": "minimap/termite_fungus_farm.svg"
+  },
+  "termite_guard_quake": {
+   "kind": "abilities",
+   "name": "Guard Quake",
+   "file": "abilities/termite_guard_quake.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "termite_healing_dust": {
+   "kind": "abilities",
+   "name": "Healing Dust",
+   "file": "abilities/termite_healing_dust.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "termite_maggot": {
+   "kind": "units",
+   "name": "Flesh Maggot",
+   "file": "units/termite_maggot.svg",
+   "states": {
+    "hover": "units/hover/termite_maggot.svg",
+    "pressed": "units/pressed/termite_maggot.svg",
+    "disabled": "units/disabled/termite_maggot.svg",
+    "locked": "units/locked/termite_maggot.svg"
+   },
+   "minimap": "minimap/termite_maggot.svg"
+  },
+  "termite_moth_aura": {
+   "kind": "abilities",
+   "name": "Gleaming Wings",
+   "file": "abilities/termite_moth_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "termite_mound_beetle": {
+   "kind": "units",
+   "name": "Mound Beetle",
+   "file": "units/termite_mound_beetle.svg",
+   "states": {
+    "hover": "units/hover/termite_mound_beetle.svg",
+    "pressed": "units/pressed/termite_mound_beetle.svg",
+    "disabled": "units/disabled/termite_mound_beetle.svg",
+    "locked": "units/locked/termite_mound_beetle.svg"
+   },
+   "minimap": "minimap/termite_mound_beetle.svg"
+  },
+  "termite_mound_cathedral": {
+   "kind": "buildings",
+   "name": "Mound Cathedral",
+   "file": "buildings/termite_mound_cathedral.svg",
+   "states": {},
+   "minimap": "minimap/termite_mound_cathedral.svg"
+  },
+  "termite_mud_mason": {
+   "kind": "units",
+   "name": "Mud Mason",
+   "file": "units/termite_mud_mason.svg",
+   "states": {
+    "hover": "units/hover/termite_mud_mason.svg",
+    "pressed": "units/pressed/termite_mud_mason.svg",
+    "disabled": "units/disabled/termite_mud_mason.svg",
+    "locked": "units/locked/termite_mud_mason.svg"
+   },
+   "minimap": "minimap/termite_mud_mason.svg"
+  },
+  "termite_mud_pool": {
+   "kind": "units",
+   "name": "Mud Pool",
+   "file": "units/termite_mud_pool.svg",
+   "states": {},
+   "minimap": "minimap/termite_mud_pool.svg"
+  },
+  "termite_mud_pool_aura": {
+   "kind": "abilities",
+   "name": "Sucking Mud",
+   "file": "abilities/termite_mud_pool_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "termite_mud_pour": {
+   "kind": "abilities",
+   "name": "Mud Pour",
+   "file": "abilities/termite_mud_pour.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "termite_mud_shell": {
+   "kind": "abilities",
+   "name": "Mud Shell",
+   "file": "abilities/termite_mud_shell.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "termite_mud_wall": {
+   "kind": "buildings",
+   "name": "Mud Wall",
+   "file": "buildings/termite_mud_wall.svg",
+   "states": {},
+   "minimap": "minimap/termite_mud_wall.svg"
+  },
+  "termite_mutation_tower": {
+   "kind": "buildings",
+   "name": "Mutation Tower",
+   "file": "buildings/termite_mutation_tower.svg",
+   "states": {},
+   "minimap": "minimap/termite_mutation_tower.svg"
+  },
+  "termite_nasute": {
+   "kind": "units",
+   "name": "Nasute",
+   "file": "units/termite_nasute.svg",
+   "states": {
+    "hover": "units/hover/termite_nasute.svg",
+    "pressed": "units/pressed/termite_nasute.svg",
+    "disabled": "units/disabled/termite_nasute.svg",
+    "locked": "units/locked/termite_nasute.svg"
+   },
+   "minimap": "minimap/termite_nasute.svg"
+  },
+  "termite_nuptial_spire": {
+   "kind": "buildings",
+   "name": "Nuptial Spire",
+   "file": "buildings/termite_nuptial_spire.svg",
+   "states": {},
+   "minimap": "minimap/termite_nuptial_spire.svg"
+  },
+  "termite_nurse": {
+   "kind": "units",
+   "name": "Saliva Nurse",
+   "file": "units/termite_nurse.svg",
+   "states": {
+    "hover": "units/hover/termite_nurse.svg",
+    "pressed": "units/pressed/termite_nurse.svg",
+    "disabled": "units/disabled/termite_nurse.svg",
+    "locked": "units/locked/termite_nurse.svg"
+   },
+   "minimap": "minimap/termite_nurse.svg"
+  },
+  "termite_nursery": {
+   "kind": "buildings",
+   "name": "Nursery",
+   "file": "buildings/termite_nursery.svg",
+   "states": {},
+   "minimap": "minimap/termite_nursery.svg"
+  },
+  "termite_parasite_egg": {
+   "kind": "abilities",
+   "name": "Parasite Egg",
+   "file": "abilities/termite_parasite_egg.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "termite_parasitoid_wasp": {
+   "kind": "units",
+   "name": "Parasitoid Wasp",
+   "file": "units/termite_parasitoid_wasp.svg",
+   "states": {
+    "hover": "units/hover/termite_parasitoid_wasp.svg",
+    "pressed": "units/pressed/termite_parasitoid_wasp.svg",
+    "disabled": "units/disabled/termite_parasitoid_wasp.svg",
+    "locked": "units/locked/termite_parasitoid_wasp.svg"
+   },
+   "minimap": "minimap/termite_parasitoid_wasp.svg"
+  },
+  "termite_pupa_beetle": {
+   "kind": "units",
+   "name": "Beetle Pupa",
+   "file": "units/termite_pupa_beetle.svg",
+   "states": {},
+   "minimap": "minimap/termite_pupa_beetle.svg"
+  },
+  "termite_pupa_wasp": {
+   "kind": "units",
+   "name": "Wasp Pupa",
+   "file": "units/termite_pupa_wasp.svg",
+   "states": {},
+   "minimap": "minimap/termite_pupa_wasp.svg"
+  },
+  "termite_queens_guard": {
+   "kind": "units",
+   "name": "Queen's Guard",
+   "file": "units/termite_queens_guard.svg",
+   "states": {
+    "hover": "units/hover/termite_queens_guard.svg",
+    "pressed": "units/pressed/termite_queens_guard.svg",
+    "disabled": "units/disabled/termite_queens_guard.svg",
+    "locked": "units/locked/termite_queens_guard.svg"
+   },
+   "minimap": "minimap/termite_queens_guard.svg"
+  },
+  "termite_resin_pool": {
+   "kind": "units",
+   "name": "Resin Pool",
+   "file": "units/termite_resin_pool.svg",
+   "states": {},
+   "minimap": "minimap/termite_resin_pool.svg"
+  },
+  "termite_resin_pool_aura": {
+   "kind": "abilities",
+   "name": "Glue Resin",
+   "file": "abilities/termite_resin_pool_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "termite_resin_pour": {
+   "kind": "abilities",
+   "name": "Resin Pour",
+   "file": "abilities/termite_resin_pour.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "termite_royal_cell": {
+   "kind": "buildings",
+   "name": "Royal Cell",
+   "file": "buildings/termite_royal_cell.svg",
+   "states": {},
+   "minimap": "minimap/termite_royal_cell.svg"
+  },
+  "termite_saliva_crypt": {
+   "kind": "buildings",
+   "name": "Saliva Crypt",
+   "file": "buildings/termite_saliva_crypt.svg",
+   "states": {},
+   "minimap": "minimap/termite_saliva_crypt.svg"
+  },
+  "termite_saliva_mend": {
+   "kind": "abilities",
+   "name": "Saliva Mend",
+   "file": "abilities/termite_saliva_mend.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "termite_saliva_spit": {
+   "kind": "abilities",
+   "name": "Saliva Spit",
+   "file": "abilities/termite_saliva_spit.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "termite_scale_dust": {
+   "kind": "abilities",
+   "name": "Scale Dust",
+   "file": "abilities/termite_scale_dust.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "termite_soldier": {
+   "kind": "units",
+   "name": "Soldier Termite",
+   "file": "units/termite_soldier.svg",
+   "states": {
+    "hover": "units/hover/termite_soldier.svg",
+    "pressed": "units/pressed/termite_soldier.svg",
+    "disabled": "units/disabled/termite_soldier.svg",
+    "locked": "units/locked/termite_soldier.svg"
+   },
+   "minimap": "minimap/termite_soldier.svg"
+  },
+  "termite_soldier_gallery": {
+   "kind": "buildings",
+   "name": "Soldier Gallery",
+   "file": "buildings/termite_soldier_gallery.svg",
+   "states": {},
+   "minimap": "minimap/termite_soldier_gallery.svg"
+  },
+  "termite_spine_caterpillar": {
+   "kind": "units",
+   "name": "Spine Caterpillar",
+   "file": "units/termite_spine_caterpillar.svg",
+   "states": {
+    "hover": "units/hover/termite_spine_caterpillar.svg",
+    "pressed": "units/pressed/termite_spine_caterpillar.svg",
+    "disabled": "units/disabled/termite_spine_caterpillar.svg",
+    "locked": "units/locked/termite_spine_caterpillar.svg"
+   },
+   "minimap": "minimap/termite_spine_caterpillar.svg"
+  },
+  "termite_spine_tower": {
+   "kind": "buildings",
+   "name": "Spine Tower",
+   "file": "buildings/termite_spine_tower.svg",
+   "states": {},
+   "minimap": "minimap/termite_spine_tower.svg"
+  },
+  "termite_sticky_spray": {
+   "kind": "abilities",
+   "name": "Sticky Spray",
+   "file": "abilities/termite_sticky_spray.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "termite_super_king": {
+   "kind": "units",
+   "name": "Termite King",
+   "file": "units/termite_super_king.svg",
+   "states": {
+    "hover": "units/hover/termite_super_king.svg",
+    "pressed": "units/pressed/termite_super_king.svg",
+    "disabled": "units/disabled/termite_super_king.svg",
+    "locked": "units/locked/termite_super_king.svg"
+   },
+   "minimap": "minimap/termite_super_king.svg"
+  },
+  "termite_upgrade_spire": {
+   "kind": "buildings",
+   "name": "Clay Spire",
+   "file": "buildings/termite_upgrade_spire.svg",
+   "states": {},
+   "minimap": "minimap/termite_upgrade_spire.svg"
+  },
+  "termite_venom_spines": {
+   "kind": "abilities",
+   "name": "Venom Spines",
+   "file": "abilities/termite_venom_spines.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "termite_worker": {
+   "kind": "units",
+   "name": "Termite Worker",
+   "file": "units/termite_worker.svg",
+   "states": {
+    "hover": "units/hover/termite_worker.svg",
+    "pressed": "units/pressed/termite_worker.svg",
+    "disabled": "units/disabled/termite_worker.svg",
+    "locked": "units/locked/termite_worker.svg"
+   },
+   "minimap": "minimap/termite_worker.svg"
+  },
+  "termite_worm_burrow": {
+   "kind": "abilities",
+   "name": "Burrow",
+   "file": "abilities/termite_worm_burrow.svg",
+   "states": {},
+   "school": "earth"
+  },
   "time": {
    "kind": "resources",
    "name": "Time",
    "file": "resources/time.svg",
    "states": {}
+  },
+  "tq_beetle_egg": {
+   "kind": "abilities",
+   "name": "Beetle Egg",
+   "file": "abilities/tq_beetle_egg.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "tq_brood_aura": {
+   "kind": "abilities",
+   "name": "Brood Aura",
+   "file": "abilities/tq_brood_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "tq_cathedral_roar": {
+   "kind": "abilities",
+   "name": "Cathedral Roar",
+   "file": "abilities/tq_cathedral_roar.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "tq_endless_brood": {
+   "kind": "abilities",
+   "name": "Endless Brood",
+   "file": "abilities/tq_endless_brood.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "tq_lay_brood": {
+   "kind": "abilities",
+   "name": "Lay Brood",
+   "file": "abilities/tq_lay_brood.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "tq_nuptial_swarm": {
+   "kind": "abilities",
+   "name": "Nuptial Swarm",
+   "file": "abilities/tq_nuptial_swarm.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "tq_royal_chitin": {
+   "kind": "abilities",
+   "name": "Royal Chitin",
+   "file": "abilities/tq_royal_chitin.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "tq_royal_saliva": {
+   "kind": "abilities",
+   "name": "Royal Saliva",
+   "file": "abilities/tq_royal_saliva.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "tq_soldier_egg": {
+   "kind": "abilities",
+   "name": "Soldier Egg",
+   "file": "abilities/tq_soldier_egg.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "tq_swollen_gaster": {
+   "kind": "abilities",
+   "name": "Swollen Gaster",
+   "file": "abilities/tq_swollen_gaster.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "tq_war_pheromone": {
+   "kind": "abilities",
+   "name": "War Pheromone",
+   "file": "abilities/tq_war_pheromone.svg",
+   "states": {},
+   "school": "physical"
   },
   "trapdoor_death_from_below": {
    "kind": "abilities",

@@ -1,0 +1,22 @@
+{
+  "id": "termite_sticky_spray",
+  "name": "Sticky Spray",
+  "description": "Nasute glue sets in seconds and pins legs to the ground.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "affects": "enemy",
+      "mul": 0.7,
+      "duration": 2.5,
+      "description": "Sticky Spray: glued, moving {mul|pct} slower for {duration}s.",
+      "tooltip": "Wait for the glue to dry."
+    }
+  ],
+  "tooltip": "Passive. Each hit slows the target by {slow} for {duration}s."
+}

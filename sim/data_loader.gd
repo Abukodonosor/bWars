@@ -288,6 +288,11 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.xp_bounty = int(_num(d, "xp", -1.0, path, data)) if d.has("xp") else -1
 	u.energy = bool(d.get("energy", false))
 	u.worker_flees = bool(d.get("worker_flees", false))
+	var meta: Variant = d.get("metamorphosis")
+	if meta is Dictionary:
+		u.pupa_into = str(meta.get("into", ""))
+		u.pupa_ticks = maxi(1, Fixed.seconds_to_ticks(_num(meta, "time", 20.0, path, data)))
+		u.pupa_cancel_to = str(meta.get("cancel_to", ""))
 	_load_creep(u, d, path, data)
 	data.units[id] = u
 
@@ -1075,6 +1080,10 @@ static func _add_faction(d: Dictionary, id: String, path: String, data: GameData
 ## Cross-file checks, run once everything is loaded.
 static func _validate_refs(data: GameData) -> void:
 	LootDefs.validate_refs(data)
+	for u: GameData.UnitDef in data.units.values():
+		for ref: String in [u.pupa_into, u.pupa_cancel_to]:
+			if not ref.is_empty() and not data.units.has(ref):
+				data.errors.append("unit '%s': metamorphosis names unknown unit '%s'" % [u.id, ref])
 	for m: GameData.MutationDef in data.mutations.values():
 		# Fusions name their inputs instead of one from_unit.
 		if not m.from_unit.is_empty() and not data.units.has(m.from_unit):

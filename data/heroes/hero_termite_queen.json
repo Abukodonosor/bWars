@@ -1,0 +1,200 @@
+{
+  "id": "hero_termite_queen",
+  "name": "Termite Queen",
+  "description": "Termite Queen: the vast, egg-swollen mother of the mound. Lays bloodthirsty brood and keeps the colony fed and furious.",
+  "faction": "termites",
+  "affinity": {
+    "element": "earth",
+    "time": "nocturnal"
+  },
+  "cost": {
+    "food": 150,
+    "minerals": 300
+  },
+  "build_time": 55,
+  "supply": 4,
+  "max_level": 10,
+  "base_stats": {
+    "hp": 110,
+    "mana": 30,
+    "armor": 1,
+    "armor_type": "hero",
+    "speed": 2.9,
+    "sight": 12,
+    "attack": {
+      "kind": "melee",
+      "dmg": 3,
+      "range": 1.0,
+      "cooldown": 1.35,
+      "windup": 0.4,
+      "can_target_ground": true,
+      "can_target_air": false,
+      "damage_type": "bite"
+    },
+    "mana_regen": 0,
+    "hp_regen": 0
+  },
+  "per_level": {
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "str",
+    "str": {
+      "base": 24,
+      "per_level": 2.8
+    },
+    "agi": {
+      "base": 10,
+      "per_level": 1.3
+    },
+    "int": {
+      "base": 18,
+      "per_level": 2.0
+    }
+  },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_termite_queen_hybrid",
+      "name": "Swollen Queen",
+      "description": "At level {level} the Queen's gaster swells with eggs: slower to fall, and her blows crush.",
+      "radius": 1.1,
+      "speed_bonus": 0.2,
+      "attributes": {
+        "str": 6,
+        "int": 2
+      },
+      "abilities": [
+        "tq_swollen_gaster"
+      ],
+      "tooltip": "+{attributes.str} Strength, +{speed_bonus} speed. Gains Swollen Gaster: her hits slow."
+    },
+    {
+      "level": 10,
+      "id": "hero_termite_queen_apex",
+      "name": "Cathedral Empress",
+      "description": "At level {level} she becomes the Cathedral Empress, the living heart of the mound.",
+      "radius": 1.3,
+      "speed_bonus": 0.3,
+      "attributes": {
+        "str": 14,
+        "int": 6
+      },
+      "abilities": [
+        "tq_cathedral_roar"
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.int} Intelligence and a bigger body. Gains Cathedral Roar: area damage and a stun."
+    }
+  ],
+  "abilities": [
+    "tq_lay_brood",
+    "tq_royal_saliva",
+    "tq_war_pheromone",
+    "tq_nuptial_swarm"
+  ],
+  "aura": "tq_brood_aura",
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "xp": {
+    "table": [
+      200,
+      500,
+      900,
+      1400,
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
+    ],
+    "radius": 12.0,
+    "unit_base": 10,
+    "unit_per_tier": 15,
+    "hero_per_level": 100,
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
+  },
+  "revive": {
+    "cost_percent": 40,
+    "cost_per_level_percent": 10,
+    "time": 20,
+    "time_per_level": 5
+  },
+  "unlocks": [
+    {
+      "level": 1,
+      "kind": "ability",
+      "ability": "affinity_earth"
+    },
+    {
+      "level": 2,
+      "kind": "revive",
+      "name": "Royal Succession",
+      "description": "Revive costs {cost_percent|abs}% less and takes {time_percent|abs}% less time.",
+      "cost_percent": -20,
+      "time_percent": -25
+    },
+    {
+      "level": 3,
+      "kind": "ability",
+      "ability": "tq_soldier_egg"
+    },
+    {
+      "level": 4,
+      "kind": "aura_radius",
+      "name": "Wider Brood Aura",
+      "description": "Brood Aura reaches {radius_bonus} further.",
+      "radius_bonus": 2.0
+    },
+    {
+      "level": 5,
+      "kind": "item_slot",
+      "name": "Royal Satchel",
+      "description": "One more item slot."
+    },
+    {
+      "level": 6,
+      "kind": "mutation_speed",
+      "name": "Royal Nursery",
+      "description": "Mutations in your buildings within {radius} finish {percent}% faster.",
+      "percent": 25,
+      "radius": 10.0
+    },
+    {
+      "level": 7,
+      "kind": "choice",
+      "description": "Pick one, for good: a harder shell for herself, or more brood.",
+      "options": [
+        "tq_royal_chitin",
+        "tq_endless_brood"
+      ]
+    },
+    {
+      "level": 8,
+      "kind": "ability",
+      "ability": "tq_beetle_egg"
+    },
+    {
+      "level": 9,
+      "kind": "item_slot",
+      "name": "Royal Satchel II",
+      "description": "Another item slot."
+    },
+    {
+      "level": 10,
+      "kind": "revive",
+      "name": "Eternal Mound",
+      "description": "Revive costs another {cost_percent|abs}% less.",
+      "cost_percent": -20
+    }
+  ],
+  "collision": {
+    "radius": 1.1,
+    "mass": 10,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Strength hero, melee. Lay Brood spawns Bloodworms; Royal Saliva heals; War Pheromone speeds the army; Nuptial Swarm (ultimate) fills the sky with Alates. Evolves at levels {forms.0.level} and {forms.1.level}."
+}

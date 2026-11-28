@@ -1,0 +1,30 @@
+{
+  "id": "termite_venom_spines",
+  "name": "Venom Spines",
+  "description": "Barbed spines break off in the wound, full of venom.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 5,
+      "duration": 4,
+      "affects": "enemy",
+      "description": "Spine Venom: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Another hit refreshes it."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "affects": "enemy",
+      "mul": 0.85,
+      "duration": 2,
+      "description": "Spine Venom: numbed, moving {mul|pct} slower.",
+      "tooltip": "Wears off quickly."
+    }
+  ],
+  "tooltip": "Passive. Each hit poisons for {dps} per second over {duration}s and slows the target by {slow}."
+}

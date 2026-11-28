@@ -1,0 +1,48 @@
+{
+  "id": "termite_maggot",
+  "name": "Flesh Maggot",
+  "faction": "termites",
+  "tier": 2,
+  "hp": 390,
+  "armor": 1,
+  "armor_type": "medium",
+  "speed": 2.4,
+  "sight": 8,
+  "attack": {
+    "kind": "melee",
+    "dmg": 16,
+    "range": 0.9,
+    "cooldown": 1.2,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "larva",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 2,
+  "abilities": [
+    "termite_flesh_drain",
+    "termite_berserk"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.6,
+    "mass": 3,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Flesh Maggot: a bloodworm fed on a living worker until it swelled into a ravenous grub.",
+  "tooltip": "Bruiser, melee {damage}. Flesh Drain heals it on every bite and makes the target bleed. Spin it into a pupa in the Cocoon Chamber to raise a Mound Beetle. Fuse a Bloodworm and a Worker in the Nursery."
+}

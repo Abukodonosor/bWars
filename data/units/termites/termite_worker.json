@@ -1,0 +1,60 @@
+{
+  "id": "termite_worker",
+  "name": "Termite Worker",
+  "faction": "termites",
+  "tier": 1,
+  "hp": 85,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 2.6,
+  "sight": 7,
+  "attack": {
+    "kind": "melee",
+    "dmg": 5,
+    "range": 0.9,
+    "cooldown": 1.2,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "worker",
+    "builder",
+    "gatherer",
+    "digger",
+    "flammable"
+  ],
+  "cost": {
+    "food": 55,
+    "minerals": 0
+  },
+  "build_time": 14,
+  "supply": 1,
+  "abilities": [
+    "termite_saliva_mend"
+  ],
+  "acceleration": 40,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.4,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Termite Worker: a blind, pale gatherer that chews wood to pulp and cements clay with saliva.",
+  "tooltip": "Gathers {gather} wood pulp or clay per trip, builds and repairs. Saliva Mend (E) heals allies and buildings with energy that refills only at rest. Slow but sturdy ({hp} HP). Every termite caste starts as one.",
+  "gather": {
+    "resources": [
+      "food",
+      "minerals"
+    ],
+    "amount": 5,
+    "time": 1.6
+  },
+  "mana": 40,
+  "mana_regen": 1.0,
+  "energy": true
+}

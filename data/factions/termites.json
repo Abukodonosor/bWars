@@ -1,0 +1,36 @@
+{
+  "id": "termites",
+  "name": "Termites",
+  "description": "Fortress and swarm: a patient, bloodthirsty colony of castes and larvae that metamorphose. Strong economy, defence and siege; weak to fast raiders and fire.",
+  "resources": [
+    "food",
+    "minerals"
+  ],
+  "worker": "termite_worker",
+  "start": {
+    "resources": {
+      "food": 200,
+      "minerals": 200
+    },
+    "buildings": [
+      "termite_mound_cathedral"
+    ],
+    "units": [
+      {
+        "id": "termite_worker",
+        "count": 5
+      }
+    ]
+  },
+  "heroes": [
+    "hero_termite_queen",
+    "hero_mound_architect",
+    "hero_bloodworm_matriarch"
+  ],
+  "max_heroes": 3,
+  "hero_tiers": [
+    1,
+    2,
+    3
+  ]
+}

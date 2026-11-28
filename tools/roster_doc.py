@@ -47,7 +47,8 @@ class Roster:
         best, best_cost = None, dict(u.get("cost", {}))
         for mid in sorted(self.muts):
             m = self.muts[mid]
-            if m["to_unit"] != uid or m["from_unit"] not in self.units or m["from_unit"] == uid:
+            # Fusions (inputs/outputs, no to_unit) are not in the roster tables.
+            if m.get("to_unit") != uid or m.get("from_unit") not in self.units or m["from_unit"] == uid:
                 continue
             _, base = self.source(m["from_unit"])
             c = {k: base.get(k, 0) + m["cost"].get(k, 0) + u.get("cost", {}).get(k, 0) for k in ("food", "minerals")}

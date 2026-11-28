@@ -1,0 +1,48 @@
+{
+  "id": "termite_bloodworm",
+  "name": "Bloodworm",
+  "faction": "termites",
+  "tier": 1,
+  "hp": 120,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.0,
+  "sight": 8,
+  "attack": {
+    "kind": "melee",
+    "dmg": 8,
+    "range": 0.9,
+    "cooldown": 0.9,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "larva",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "termite_blood_drain",
+    "termite_blood_frenzy"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.4,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Bloodworm: a red carnivorous larva that latches on and drinks.",
+  "tooltip": "Melee {damage}, fast bites. Blood Drain: each bite heals it and makes the target bleed. Spin it into a cocoon in the Cocoon Chamber to raise a Parasitoid Wasp. Mutate a Worker in the Nursery."
+}

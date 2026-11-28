@@ -1,0 +1,50 @@
+{
+  "id": "termite_mud_wall",
+  "name": "Mud Wall",
+  "faction": "termites",
+  "role": "defense",
+  "slot": "defense",
+  "tier": 1,
+  "hp": 1200,
+  "sight": 8,
+  "armor": 6,
+  "cost": {
+    "food": 0,
+    "minerals": 60
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 2,
+    "time": 15,
+    "speedup": 50
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "termite_mound_cathedral"
+  ],
+  "tags": [
+    "defense",
+    "wall"
+  ],
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Mud Wall: a thick wall of saliva-cemented clay with soldier slits.",
+  "tooltip": "Blocks the path and bites any ground enemy that touches it for {damage}. Cheap and tough; burns and melts under fire and acid.",
+  "attack": {
+    "kind": "melee",
+    "dmg": 8,
+    "range": 1.0,
+    "cooldown": 2.0,
+    "windup": 0.2,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin"
+  }
+}

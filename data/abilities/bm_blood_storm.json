@@ -1,0 +1,28 @@
+{
+  "id": "bm_blood_storm",
+  "name": "Blood Storm",
+  "description": "The Crimson Worm Queen rips the blood out of everything around her.",
+  "kind": "target",
+  "target": "self",
+  "radius": 4.5,
+  "cooldown": 35,
+  "mana": 110,
+  "hotkey": "F",
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 18,
+      "duration": 5,
+      "affects": "enemy",
+      "description": "Blood Storm: bleeding {dps} HP per second for {duration}s.",
+      "tooltip": "Run from the storm."
+    },
+    {
+      "type": "heal",
+      "amount": 150,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Crimson Queen form. Enemies within {radius} bleed {dps} per second for {duration}s and she heals {heal} HP. Cooldown {cooldown}s, {mana} mana."
+}

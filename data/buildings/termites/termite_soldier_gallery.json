@@ -1,0 +1,40 @@
+{
+  "id": "termite_soldier_gallery",
+  "name": "Soldier Gallery",
+  "faction": "termites",
+  "role": "mutation",
+  "slot": "melee_tank",
+  "tier": 1,
+  "hp": 1000,
+  "sight": 10,
+  "armor": 4,
+  "cost": {
+    "food": 0,
+    "minerals": 150
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 40,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_termite_worker_to_soldier",
+    "mut_termite_worker_to_mud_mason"
+  ],
+  "requires": [
+    "termite_mound_cathedral"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Soldier Gallery: thick clay halls where workers grow great armoured heads.",
+  "tooltip": "Mutation building: a Worker becomes a Soldier Termite (bruiser) or a Mud Mason (mud and resin pools). Unlocks the Acid Vault, the Spine Tower and the Clay Spire."
+}

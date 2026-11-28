@@ -32,6 +32,13 @@ Under *produces / mutates*, `a > b` means a worker or unit `a` mutates into `b` 
 """
 
 
+def _step(m: dict) -> str:
+    """'from > to'; a fusion lists its inputs and outputs."""
+    src = m.get("from_unit") or " + ".join(i["match"] for i in m.get("inputs", []))
+    dst = m.get("to_unit") or " + ".join(o["unit"] for o in m.get("outputs", []))
+    return f"{src} > {dst}"
+
+
 def _load(sub: str) -> dict[str, dict]:
     out = {}
     for p in sorted((DATA / sub).rglob("*.json")):
@@ -56,7 +63,7 @@ def _num(v) -> str:
 
 def row(d: dict, mutations: dict, marks: dict) -> list[str]:
     build, cost = d.get("build"), d.get("cost")
-    outputs = list(d["produces"]) + [f"{mutations[m]['from_unit']} > {mutations[m]['to_unit']}" for m in d["mutates"]]
+    outputs = list(d["produces"]) + [_step(mutations[m]) for m in d["mutates"]]
     return [
         d["id"], d["faction"], " ".join(sorted(marks.get(d["id"], []))), d.get("role", ""), d.get("slot", "-"),
         str(d["tier"]) if "tier" in d else "-",

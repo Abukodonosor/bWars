@@ -1,0 +1,14 @@
+{
+  "id": "mut_termite_bloodworm_to_pupa_wasp",
+  "from_unit": "termite_bloodworm",
+  "building": "termite_cocoon_chamber",
+  "to_unit": "termite_pupa_wasp",
+  "cost": {
+    "food": 75,
+    "minerals": 100
+  },
+  "time": 12,
+  "tier": 2,
+  "description": "Bloodworm to Wasp Pupa: the bloodworm spins a cocoon and begins to change.",
+  "tooltip": "Costs {cost} and takes {time}s to spin. Out comes a pupa that cannot move; guard it until the adult emerges."
+}
