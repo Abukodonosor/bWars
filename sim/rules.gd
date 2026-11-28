@@ -61,9 +61,11 @@ static func from_dict(block: Dictionary):
 ## --rules launch flag). Bad JSON keeps Classic.
 static func from_flag(json_text: String):
 	var r = new()
-	var parsed: Variant = JSON.parse_string(json_text) if not json_text.is_empty() else null
-	if parsed is Dictionary:
-		r.apply_overrides(parsed)
+	# JSON.parse (not parse_string): a bad --rules flag is user input, so it
+	# falls back to Classic quietly instead of logging an engine error.
+	var json := JSON.new()
+	if not json_text.is_empty() and json.parse(json_text) == OK and json.data is Dictionary:
+		r.apply_overrides(json.data)
 	return r
 
 
