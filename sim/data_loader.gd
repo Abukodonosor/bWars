@@ -777,6 +777,7 @@ static func _add_mutation(d: Dictionary, id: String, path: String, data: GameDat
 	m.from_unit = str(d.get("from_unit", ""))
 	m.building = str(d.get("building", ""))
 	m.to_unit = str(d.get("to_unit", ""))
+	m.description = str(d.get("description", ""))
 	m.cost = _cost(d.get("cost", {}), path, data)
 	if not d.has("time"):
 		data.errors.append("%s: mutation '%s' needs 'time' (seconds)" % [path, id])
