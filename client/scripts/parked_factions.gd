@@ -2,7 +2,7 @@
 ## menu, lobby or Random pick offers them. Empty the list to bring them back.
 extends RefCounted
 
-const PARKED_FACTIONS: Array[String] = ["bees", "beetles", "centipedes"]
+const PARKED_FACTIONS: Array[String] = ["bees", "beetles"]
 
 
 static func is_parked(faction_id: String) -> bool:

@@ -10,7 +10,7 @@ extends RefCounted
 
 const Parked = preload("res://scripts/parked_factions.gd")
 
-const FALLBACK_COLORS := {"ants": "c0392b", "spiders": "7a5ea8", "bees": "f2b632", "termites": "c9a46a"}
+const FALLBACK_COLORS := {"ants": "c0392b", "spiders": "7a5ea8", "bees": "f2b632", "termites": "c9a46a", "centipedes": "7f9a3a", "wasps": "e0a020"}
 
 
 ## Playable factions from menu choices (menu_choices.load_all()):

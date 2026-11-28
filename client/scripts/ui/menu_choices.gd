@@ -66,7 +66,7 @@ static func map_entry(j: Dictionary, path: String) -> Dictionary:
 
 
 ## Faction colours for factions without a species colour (menu swatches).
-const FACTION_COLORS := {"ants": "c0392b", "spiders": "7a5ea8", "bees": "f2b632", "termites": "c9a46a"}
+const FACTION_COLORS := {"ants": "c0392b", "spiders": "7a5ea8", "bees": "f2b632", "termites": "c9a46a", "centipedes": "7f9a3a", "wasps": "e0a020"}
 
 
 ## Playable sides for the faction pickers, from the one race list

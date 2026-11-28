@@ -15,7 +15,7 @@ func _init() -> void:
 	for e in data.errors:
 		print("ERR ", e)
 	print("errors=%d buildings=%d units=%d" % [data.errors.size(), data.buildings.size(), data.units.size()])
-	for f in ["ants", "spiders", "termites"]:
+	for f in ["ants", "spiders", "termites", "centipedes", "wasps"]:
 		var g: Dictionary = GraphModel.build(data, f, "", Sources.load_upgrades())
 		var n := 0
 		for id: String in g["nodes"]:
