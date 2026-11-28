@@ -7,6 +7,7 @@ const Fixed = preload("../fixed.gd")
 const GameData = preload("../game_data.gd")
 const Entity = preload("../entity.gd")
 const Placement = preload("placement.gd")
+const Expansion = preload("expansion.gd")
 
 ## Resource nodes within this of a drop-off belong to that base.
 const BASE_NODE_RANGE := 30 * Fixed.SCALE
@@ -78,6 +79,9 @@ func available(content_id: String) -> bool:
 
 func _find_expansions() -> void:
 	var w = bot.world
+	if Expansion.has_sites(bot):  # the map's sites, else node clusters below
+		expansions.assign(Expansion.sites_as_expansions(bot))
+		return
 	var nodes: Array[Entity] = []
 	for e: Entity in w.entities():
 		if e.alive and e.kind == Entity.Kind.RESOURCE:
@@ -107,7 +111,7 @@ func _find_expansions() -> void:
 
 func worker_target() -> int:
 	var p: Dictionary = bot.personality
-	var bases := maxi(1, _finished_halls().size())
+	var bases := maxi(1, maxi(_finished_halls().size(), Expansion.colonies(bot)))
 	var t := mini(int(p["workers_per_base"]) * bases, int(p["max_workers"]))
 	t = t * int(bot.difficulty["economy_percent"]) / 100
 	# Workers are also the army's raw material: keep a few spare to mutate.
@@ -144,11 +148,9 @@ func _train_workers() -> void:
 
 # --- Gathering ---
 
-## Nodes that belong to one of the bot's bases.
 ## Nodes that belong to one of the bot's bases: within BASE_NODE_RANGE of an
-## own drop-off and closer to it than to the enemy start. With none (fields
-## far from the start on big maps), the field nearest the main base, so
-## workers never stand idle; a feeder then goes up next to it.
+## own drop-off and closer to it than to the enemy start. With none, the field
+## nearest the main base (a feeder then goes up next to it).
 func base_nodes() -> Array[Entity]:
 	var out: Array[Entity] = []
 	var drops: Array[Entity] = bot.snap.dropoffs(bot.world)
@@ -163,8 +165,7 @@ func base_nodes() -> Array[Entity]:
 	return out
 
 
-## Nodes of the resource field nearest `p` (nodes within CLUSTER_RANGE of
-## the nearest node).
+## Nodes of the field nearest `p` (within CLUSTER_RANGE of the nearest node).
 func nearest_field(p: Vector2i) -> Array[Entity]:
 	var out: Array[Entity] = []
 	var first: Entity = null
