@@ -23,6 +23,7 @@ const Combat = preload("combat.gd")
 const Defender = preload("defender.gd")
 const Projectile = preload("projectile.gd")
 const Construction = preload("construction.gd")
+const PlacementRules = preload("placement_rules.gd")
 const Evolution = preload("evolution.gd")
 const MutationRules = preload("mutation_rules.gd")
 const Metamorphosis = preload("metamorphosis.gd")
@@ -633,10 +634,13 @@ func unit_has_tag(e: Entity, tag: String) -> bool:
 
 ## Why `type_id` cannot be placed at `pos`, or "" if it can. Units do not
 ## block placement (they get out of the way, as in SC2).
-func placement_error(type_id: String, pos: Vector2i) -> String:
+## `player` >= 0 also applies the race rules (sim/placement_rules.gd).
+func placement_error(type_id: String, pos: Vector2i, player: int = -1) -> String:
 	var def: GameData.BuildingDef = data.buildings.get(type_id)
 	if def == null:
 		return "unknown building"
+	if not def.upgrades_from.is_empty():
+		return PlacementRules.upgrade_error(self, player, def, pos)
 	var h := def.half_extents
 	if pos.x - h.x < map_bounds.position.x or pos.y - h.y < map_bounds.position.y \
 			or pos.x + h.x > map_bounds.end.x or pos.y + h.y > map_bounds.end.y:
@@ -656,7 +660,7 @@ func placement_error(type_id: String, pos: Vector2i) -> String:
 			return "overlaps a building"
 		if e.kind == Entity.Kind.RESOURCE and _rect_dist(pos, h, e.position) < e.radius + RESOURCE_CLEARANCE:
 			return "too close to resources"
-	return ""
+	return PlacementRules.error(self, player, def, pos) if player >= 0 else ""
 
 
 ## Building ids from `requires` the player does not own finished, in data order.
@@ -1171,6 +1175,7 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 			else:
 				q.build_type = cmd.type_id
 				reason = _build_order_error(u, cmd.type_id, cmd.target_pos)
+				q.target_pos = PlacementRules.snap(self, u.owner, cmd.type_id, cmd.target_pos)
 		_:
 			reason = "unsupported command"
 	if not reason.is_empty():
@@ -1335,7 +1340,7 @@ func _build_order_error(u: Entity, building_type: String, pos: Vector2i) -> Stri
 	var missing := missing_requirements(u.owner, building_type)
 	if not missing.is_empty():
 		return "requires %s" % data.buildings[missing[0]].name
-	return placement_error(building_type, pos)
+	return placement_error(building_type, pos, u.owner)
 
 
 func _apply_train(cmd: Command) -> void:

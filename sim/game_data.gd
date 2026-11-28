@@ -185,6 +185,16 @@ class BuildingDef:
 	## Mercenary tavern: hire radius (fixed-point, 0 = not a tavern) and how
 	## many mercenaries one player may hire here per game.
 	var tavern_radius: int = 0
+	## Race placement rules (sim/placement_rules.gd): must stand within
+	## place_gap (edge to edge, fixed) of an own finished building whose id or
+	## tag is in place_near; place_dig needs diggable ground.
+	var place_near: Array[String] = []
+	var place_gap: int = 0
+	var place_dig := false
+	## Upgrade in place: the next level's id, and the previous level's id
+	## (derived by the loader from the other building's upgrades_to).
+	var upgrades_to: String = ""
+	var upgrades_from: String = ""
 	var tavern_hires: int = 1
 
 	func is_tavern() -> bool:

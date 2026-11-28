@@ -615,6 +615,22 @@ class CrossRefChecker:
         if (layer == "air") != (movement == "air"):
             self.error(ent, f"collision.layer: {layer!r} does not match movement {movement!r}")
 
+    def race_rules(self, ent: Entity) -> None:
+        """placement.near names building ids or tags; upgrades_to keeps faction and footprint (sim/placement_rules.gd)."""
+        near = ent.obj.get("placement", {}).get("near", [])
+        tags = {t for b in self.index["building"].values() for t in b.obj.get("tags", [])}
+        for n in near:
+            if n not in self.index["building"] and n not in tags:
+                self.error(ent, f"placement.near: {n!r} is neither a building id nor a building tag")
+        nxt_id = ent.obj.get("upgrades_to")
+        if nxt_id is None:
+            return
+        nxt = self.ref(ent, "upgrades_to", "building", nxt_id)
+        if nxt and nxt.obj.get("faction") != ent.obj["faction"]:
+            self.error(ent, f"upgrades_to: {nxt_id!r} belongs to another faction")
+        if nxt and nxt.obj["collision"]["footprint"] != ent.obj["collision"]["footprint"]:
+            self.error(ent, f"upgrades_to: {nxt_id!r} needs the same footprint")
+
     def check_building(self, ent: Entity) -> None:
         self.faction(ent)
         self.refs(ent, "researches", "upgrade")
@@ -657,6 +673,7 @@ class CrossRefChecker:
         if "tavern" in ent.obj and ent.obj["faction"] != NEUTRAL_FACTION:
             self.error(ent, f"tavern: taverns are neutral (faction {NEUTRAL_FACTION!r})")
         self.refs(ent, "requires", "building")
+        self.race_rules(ent)
         for mid in ent.obj["mutates"]:
             mutation = self.ref(ent, "mutates", "mutation", mid)
             if mutation and mutation.obj.get("building") != ent.id:

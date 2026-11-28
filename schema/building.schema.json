@@ -181,6 +181,20 @@
       "description": "Units that can mutate inside at once (0 or absent = no limit); the rest queue at the door.",
       "type": "integer", "minimum": 0, "maximum": 16
     },
-    "requires": { "$ref": "common.schema.json#/$defs/id_list" }
+    "requires": { "$ref": "common.schema.json#/$defs/id_list" },
+    "placement": {
+      "description": "Race placement rule (docs/building_identity.md, sim/placement_rules.gd), checked for a player's own builds: near = building ids or tags, one of the player's finished buildings must be within radius (edge to edge, world units); dig = needs diggable ground.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "near": { "$ref": "common.schema.json#/$defs/id_list" },
+        "radius": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "dig": { "type": "boolean" }
+      }
+    },
+    "upgrades_to": {
+      "description": "Next level of this building (same faction and footprint). A worker builds it on top of a finished one and it regrows in place, keeping its HP; cancel reverts.",
+      "$ref": "common.schema.json#/$defs/id"
+    }
   }
 }

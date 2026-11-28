@@ -724,6 +724,12 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 	if tunnel is Dictionary:
 		b.tunnel_travel_ticks = Fixed.seconds_to_ticks(_num(tunnel, "travel_time", 2.0, path, data))
 		b.tunnel_capacity = int(_num(tunnel, "capacity", 0.0, path, data))
+	var place: Variant = d.get("placement")
+	if place is Dictionary:
+		b.place_near = _str_list(place.get("near", []))
+		b.place_gap = Fixed.from_float(_num(place, "radius", 0.0, path, data))
+		b.place_dig = bool(place.get("dig", false))
+	b.upgrades_to = str(d.get("upgrades_to", ""))
 	var tavern: Variant = d.get("tavern")
 	if tavern is Dictionary:
 		b.tavern_radius = Fixed.from_float(_num(tavern, "hire_radius", 8.0, path, data))
@@ -1114,6 +1120,14 @@ static func _validate_refs(data: GameData) -> void:
 			if not data.units.has(entry["id"]):
 				data.errors.append("faction '%s': unknown start unit '%s'" % [f.id, entry["id"]])
 	for b: GameData.BuildingDef in data.buildings.values():
+		if not b.upgrades_to.is_empty():
+			var nxt: GameData.BuildingDef = data.buildings.get(b.upgrades_to)
+			if nxt == null:
+				data.errors.append("building '%s': unknown upgrades_to '%s'" % [b.id, b.upgrades_to])
+			elif nxt.half_extents != b.half_extents:
+				data.errors.append("building '%s': upgrades_to '%s' needs the same footprint" % [b.id, nxt.id])
+			else:
+				nxt.upgrades_from = b.id
 		if not b.spawner.is_empty() and not data.units.has(b.spawner["unit"]):
 			data.errors.append("building '%s': unknown spawner unit '%s'" % [b.id, b.spawner["unit"]])
 		for o: Dictionary in b.merc_offers:

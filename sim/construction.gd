@@ -17,6 +17,7 @@ extends RefCounted
 const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
 const Entity = preload("entity.gd")
+const PlacementRules = preload("placement_rules.gd")
 
 ## Work a site gets per tick at 100% rate; build_total = ticks x this.
 const WORK_PER_TICK := 100
@@ -135,7 +136,8 @@ func _walk_and_place(u: Entity) -> void:
 		world._clear_order(u)
 		return
 	world._pay(u.owner, def.cost)
-	var site: Entity = world.spawn_building(u.build_type, u.owner, u.target_pos, true)
+	var site: Entity = PlacementRules.start_upgrade(world, u, def) if not def.upgrades_from.is_empty() \
+			else world.spawn_building(u.build_type, u.owner, u.target_pos, true)
 	u.target_id = site.id
 	world._event("construction_started", {"id": site.id, "builder": u.id, "building": site.type_id,
 		"player": u.owner, "workers_required": def.workers_required, "workers_max": def.workers_max})
@@ -197,7 +199,8 @@ func update_site(b: Entity) -> void:
 		return
 	b.build_progress = mini(b.build_progress + rate, b.build_total)
 	var max_hp := def.hp
-	var start_hp := maxi(1, max_hp * world.BUILD_START_HP_PERCENT / 100)
+	# A mound regrowing in place never drops below the HP it had.
+	var start_hp := maxi(maxi(1, max_hp * world.BUILD_START_HP_PERCENT / 100), mini(b.upgrade_hp, max_hp))
 	# Recomputed from progress rather than incremented, so rounding never drifts.
 	b.hp = start_hp + (max_hp - start_hp) * b.build_progress / b.build_total
 	if b.build_progress >= b.build_total:
@@ -211,6 +214,7 @@ func _finish(b: Entity) -> void:
 	b.constructing = false
 	b.hp = world.data.buildings[b.type_id].hp
 	b.build_waiting = false
+	b.upgrade_hp = 0
 	world._event("construction_finished", {"id": b.id, "building": b.type_id, "player": b.owner})
 	if world._is_entrance(b):
 		world._auto_link(b)
@@ -241,6 +245,9 @@ func cancel(player: int, b: Entity) -> String:
 		refund[k] = int(def.cost[k]) * def.cancel_refund / 100
 	world.add_resources(player, refund)
 	_dismiss_crew(b)
-	b.alive = false
+	if b.upgrade_hp > 0:
+		PlacementRules.revert_upgrade(world, b)
+	else:
+		b.alive = false
 	world._event("construction_cancelled", {"id": b.id, "building": b.type_id, "player": player, "refund": refund})
 	return ""
