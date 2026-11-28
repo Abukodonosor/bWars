@@ -13,6 +13,7 @@
 extends Node3D
 
 const Mat := preload("res://scripts/models/chitin_materials.gd")
+const FxParams := preload("res://scripts/models/fx_params.gd")
 
 ## Entries: {node, kind: "pulse"|"bob"|"sway"|"spin", amp, speed, phase, rest}.
 var motions: Array[Dictionary] = []
@@ -77,7 +78,7 @@ func set_damage(amount: float) -> void:
 		return
 	_damage = amount
 	for gi in find_children("*", "GeometryInstance3D", true, false):
-		(gi as GeometryInstance3D).set_instance_shader_parameter("damage", amount)
+		FxParams.set_param(gi as GeometryInstance3D, "damage", amount)
 	# Badly damaged structures sag and lean a little.
 	if body != null:
 		body.rotation = Vector3(0.0, body.rotation.y, smoothstep(0.5, 1.0, amount) * 0.05)
@@ -169,7 +170,7 @@ func _process(delta: float) -> void:
 		rotation.z = sin(t * 31.0) * 0.03 * clampf(1.0 - t / 1.2, 0.0, 1.0)
 		var dis := smoothstep(0.8, 2.5, t)
 		for mi in find_children("*", "GeometryInstance3D", true, false):
-			(mi as GeometryInstance3D).set_instance_shader_parameter("dissolve", dis)
+			FxParams.set_param(mi as GeometryInstance3D, "dissolve", dis)
 	if _damage > 0.55 and _dying < 0.0 and is_inside_tree():
 		_smoke_t -= delta
 		if _smoke_t <= 0.0:
@@ -184,7 +185,7 @@ func _process(delta: float) -> void:
 		if body != null and _progress >= 1.0:
 			body.scale = Vector3.ONE * (1.0 + pulse * 0.015)
 		for gi in find_children("*", "GeometryInstance3D", true, false):
-			(gi as GeometryInstance3D).set_instance_shader_parameter("hit_flash", pulse * 0.2)
+			FxParams.set_param(gi as GeometryInstance3D, "hit_flash", pulse * 0.2)
 	for m in motions:
 		var n: Node3D = m.node
 		var rest: Transform3D = m.rest
