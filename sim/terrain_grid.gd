@@ -18,6 +18,23 @@ static func apply(world, map: MapData) -> void:
 			var centre := Vector2((x + 0.5) * map.cell_size, (y + 0.5) * map.cell_size)
 			passable[y * map.width + x] = 1 if map.is_passable(centre, "ground") else 0
 			diggable[y * map.width + x] = 1 if map.is_diggable(centre) else 0
+	_block_props(map, passable)
 	world.set_terrain(map.width, map.height, Fixed.from_float(map.cell_size), passable, diggable)
 	# Fog of war: one vision cell per map cell, with high ground levels.
 	world.vision.set_grid(map.width, map.height, Fixed.from_float(map.cell_size), Vision.levels_from_map(map))
+
+
+## Blocking doodads (giant rocks, mushroom stems) become blocked cells, like
+## cliffs: every cell whose centre is inside the footprint circle. Footprint =
+## the doodad's "radius" (world units), else 0.8 x scale.
+static func _block_props(map: MapData, passable: PackedByteArray) -> void:
+	for d: Dictionary in map.doodads:
+		if not bool(d.get("blocking", false)):
+			continue
+		var r := float(d.get("radius", 0.8 * float(d.get("scale", 1.0))))
+		var c := Vector2(float(d["x"]), float(d["y"])) / map.cell_size
+		var rc := r / map.cell_size
+		for y in range(maxi(0, int(c.y - rc) - 1), mini(map.height, int(c.y + rc) + 2)):
+			for x in range(maxi(0, int(c.x - rc) - 1), mini(map.width, int(c.x + rc) + 2)):
+				if Vector2(x + 0.5, y + 0.5).distance_squared_to(c) <= rc * rc:
+					passable[y * map.width + x] = 0

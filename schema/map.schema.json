@@ -197,7 +197,27 @@
           "y": { "$ref": "#/$defs/coord" },
           "facing": { "$ref": "#/$defs/facing" },
           "scale": { "type": "number", "minimum": 0.1, "maximum": 10 },
-          "blocking": { "description": "Blocks ground pathing under its footprint.", "type": "boolean" }
+          "blocking": { "description": "Blocks ground pathing under its footprint (cells whose centre is within radius), like a cliff.", "type": "boolean" },
+          "radius": { "description": "Footprint radius in world units for blocking doodads; default 0.8 x scale.", "$ref": "common.schema.json#/$defs/positive_number" }
+        }
+      }
+    },
+    "expansion_sites": {
+      "description": "Base locations (docs/MAPS.md): a free ring for a colony building plus its own resource patch. On a map with sites, colony drop-offs (feeders) must be built inside one. Shown on the minimap, the lobby preview and the editor; the bot expands to them.",
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": ["id", "x", "y", "radius", "layout"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/object_id" },
+          "x": { "$ref": "#/$defs/coord" },
+          "y": { "$ref": "#/$defs/coord" },
+          "radius": { "description": "World units: the colony ring; its nodes sit just outside it.", "type": "number", "minimum": 4, "maximum": 40 },
+          "layout": { "description": "Resource layout id from data/maps/site_layouts.json.", "$ref": "common.schema.json#/$defs/id" },
+          "richness": { "enum": ["main", "natural", "standard", "rich", "gold"] },
+          "player": { "description": "Owner of a main base site (its start location).", "type": "integer", "minimum": 0, "maximum": 7 }
         }
       }
     },

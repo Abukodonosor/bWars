@@ -12,6 +12,15 @@ B36 = "0123456789abcdefghijklmnopqrstuvwxyz"
 def reach_errors(doc: dict) -> list[str]:
     w, h, cs = doc["width"], doc["height"], doc.get("cell_size", 2.0)
     ground = [["ground" in doc["terrain_types"][B36.index(c)]["pathing"] for c in row] for row in doc["terrain"]]
+    # Blocking doodads are blocked cells in the sim (sim/terrain_grid.gd): centres inside the footprint.
+    for d in doc.get("doodads", []):
+        if d.get("blocking"):
+            r = d.get("radius", 0.8 * d.get("scale", 1.0)) / cs
+            px, py = d["x"] / cs, d["y"] / cs
+            for y in range(max(0, int(py - r) - 1), min(h, int(py + r) + 2)):
+                for x in range(max(0, int(px - r) - 1), min(w, int(px + r) + 2)):
+                    if (x + 0.5 - px) ** 2 + (y + 0.5 - py) ** 2 <= r * r:
+                        ground[y][x] = False
 
     def cell(o: dict) -> tuple[int, int]:
         return min(int(o["x"] / cs), w - 1), min(int(o["y"] / cs), h - 1)
