@@ -105,7 +105,17 @@ func _ui(choices: Dictionary) -> void:
 	screen._place_selected(5)
 	await process_frame
 	await process_frame
+	var box = screen.options_box
+	box._toggle.button_pressed = false
+	await process_frame
+	var closed: Vector2 = screen.get_node("Margin").get_combined_minimum_size()
+	box._toggle.button_pressed = true
+	await process_frame
+	check(box._controls.size() == 10, "advanced shows every option at once (%d)" % box._controls.size())
+	screen._handicap_all(70)
+	check(screen.slots.all(func(x: Dictionary) -> bool: return int(x["handicap_hp_pct"]) == 70), "handicap for all slots")
 	var need: Vector2 = screen.get_node("Margin").get_combined_minimum_size()
+	check(need == closed, "advanced toggle does not move the layout (%s vs %s)" % [need, closed])
 	print("lobby min size with 8 slots: %s" % need)
 	check(need.x <= 1600 and need.y <= 900, "lobby fits 1600x900 (%s)" % need)
 	check(screen.reason().is_empty(), "filled 8-slot lobby can start: %s" % screen.reason())

@@ -7,15 +7,19 @@ Top area: slots grouped into framed team blocks in a two-column grid. There is o
 labelled TEAM 1 · RED and so on. In a free-for-all each player gets a block of one, and Open/Closed
 slots collect in a last block. Each row holds slot, colour (click for the next free colour),
 name/kind ("Computer (Normal)", Open, Closed), team, race (one dropdown) and handicap, plus a "..." popup
-for start location, personality and name. Click a row to select it (blue); click a number on the
+for start location, difficulty, personality and name (one view). Click a row to select it (blue); click a number on the
 map to put the selected slot on that start. Under the blocks are the buttons Add Player, Add
 Computer, Fill Computers, Balance Teams and Randomize.
 
 Bottom strip, left to right:
 - the map thumbnail
 - an info plate (game name, host, players n/m, map, author)
-- a game options box showing only Speed until "More" is pressed; "All options..." opens the menu's
-  full options overlay
+- a game options box of fixed size (it never moves the slot list): Speed always, plus one "Advanced
+  options" toggle that shows every other option at once in four small groups (Game, World, Heroes
+  and loot, Start, including a handicap for all slots). Open by default; the state is remembered in
+  `user://settings.cfg` [lobby] advanced_open. There are no nested menus: every setting is at most
+  one click away, and the row "..." popup shows start, difficulty and personality (or name) in one
+  view
 - a log with All/Slots/Map tabs
 
 Bottom bar: Cancel, Select Map, Quick Match, team presets, and START GAME. When START GAME is

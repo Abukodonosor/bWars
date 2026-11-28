@@ -1,7 +1,8 @@
 ## Lobby (PLAY): a custom-game room in the menu's chitin and gold. Top: the
 ## slots in framed team blocks (lobby_team_blocks.gd) and the slot buttons.
 ## Bottom strip: map thumbnail (click a number to place the selected slot),
-## info plate, game options (Speed shown, the rest folded) and the lobby log.
+## info plate, game options (Speed, plus one "Advanced options" toggle that
+## shows all the rest at once) and the lobby log.
 ## Bottom bar: Cancel, Select Map, Quick Match, team presets, START GAME.
 ##
 ## Menu contract (main_menu.gd loads this file by path): setup(choices),
@@ -77,6 +78,7 @@ func setup(menu_choices: Dictionary) -> void:
 	options_box = OptionsBox.new()
 	LT.block(strip).add_child(options_box)
 	options_box.setup(options)
+	options_box.handicap_all.connect(_handicap_all)
 	lobby_log = LobbyLog.new()
 	var log_block := LT.block(strip)
 	(log_block.get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -173,6 +175,12 @@ func _redraw() -> void:
 func _op(line: String, ok := true) -> void:
 	lobby_log.add(line if ok else "No free slot")
 	_redraw.call_deferred()
+
+
+func _handicap_all(pct: int) -> void:
+	for s: Dictionary in slots:
+		s["handicap_hp_pct"] = pct
+	_op("Handicap %d%% for every slot" % pct)
 
 
 func _place_selected(start: int) -> void:

@@ -5,7 +5,7 @@ extends VBoxContainer
 const LT = preload("res://scripts/ui/lobby/lobby_theme.gd")
 const MatchSlots = preload("res://sim/match_slots.gd")
 
-const WIDTH := 330.0
+const WIDTH := 270.0
 
 var _grid: GridContainer
 var _desc: Label
