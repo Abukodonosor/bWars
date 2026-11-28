@@ -19,8 +19,10 @@ const MARGIN := 8.0
 const ROW_GAP := 26.0
 const COL_GAP := 8.0
 const REFRESH := 0.25
-const LINK := Color(0.62, 0.55, 0.42, 0.8)
-const LINK_READY := Color("ffcf5a")
+const NodeFrame = preload("res://scripts/techmap/node_frame.gd")
+const EdgeCanvas = preload("res://scripts/techmap/edge_canvas.gd")
+const LINK := EdgeCanvas.LINE
+const LINK_READY := EdgeCanvas.PATH
 
 var world
 var local_player := 0
@@ -44,10 +46,10 @@ class TreeCanvas extends Control:
 		for l: Array in links:
 			var a: Rect2 = l[0]
 			var b: Rect2 = l[1]
-			var p0 := Vector2(a.get_center().x, a.end.y)
-			var p1 := Vector2(b.get_center().x, b.position.y)
-			var mid := (p0.y + p1.y) / 2.0
-			draw_polyline(PackedVector2Array([p0, Vector2(p0.x, mid), Vector2(p1.x, mid), p1]), l[2], 2.0, true)
+			# Same line language as the Race Tech Map: rounded elbow, arrowhead.
+			var pts := NodeFrame.elbow(Vector2(a.get_center().x, a.end.y), Vector2(b.get_center().x, b.position.y))
+			draw_polyline(pts, l[2], 2.0, true)
+			NodeFrame.arrow(self, pts[pts.size() - 1], pts[pts.size() - 2], l[2], 4.5)
 
 
 func _ready() -> void:
