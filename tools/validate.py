@@ -92,20 +92,24 @@ DESCRIBED_TYPES = {"unit", "building", "ability", "hero", "mutation", "pickup"}
 TEXT_LIMITS = {"description": 160, "tooltip": 320}
 GLOSSARY_LIMITS = {"term": 40, "short": 160, "long": 900}
 # Ability effects that leave a status (buff or debuff) on a unit; each explains itself in the buff bar.
-STATUS_EFFECT_TYPES = {"stat_mod", "dot", "stun", "root", "ground_flyer", "burrow", "stealth", "reveal", "hot", "heal_zone"}
+STATUS_EFFECT_TYPES = {"stat_mod", "dot", "stun", "root", "ground_flyer", "burrow", "stealth", "reveal", "hot", "heal_zone", "taunt"}
 # Creeps and mercenaries belong to this faction; it has no faction file.
 NEUTRAL_FACTION = "neutral"
+# Shared-pool heroes (hero_pool "shared", docs/HEROES.md) belong to every race; they may also stay
+# on a neutral tavern like a mercenary.
+SHARED_FACTION = "any"
 # Ability effect types the sim runs (keep in sync with sim/data_loader.gd EFFECT_TYPES).
 EFFECT_TYPES = {
     "damage", "heal", "dot", "stat_mod", "stun", "root", "summon", "spawn_eggs",
     "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone", "barrage",
+    "taunt",
 }
 # Command-card keys that are not ability cells (Agent I's card, client/scripts/ui/hotkeys.gd):
 # M move, S stop (X alias), H hold, A attack, P patrol, G gather, B build, T mutate, D burrow,
 # K spell book, L learn; U and V were mutate and burrow before. Unit ability hotkeys must avoid them.
 ORDER_HOTKEYS = set("MSXHAPGBTDKLUV")
 # Passive triggers the sim fires: on a landed hit, and where the unit dies (kamikaze bursts).
-PASSIVE_TRIGGERS = {"on_attack", "on_death"}
+PASSIVE_TRIGGERS = {"on_attack", "on_death", "on_kill"}
 STAT_MOD_STATS = {"damage", "armor", "speed", "attack_speed", "hp_regen", "mana_regen"}
 # Pickup fields that only poison uses, and the tooltip placeholders pickups may use.
 POISON_ONLY_FIELDS = ("hits", "hit_duration", "max_hits")
@@ -692,6 +696,11 @@ class CrossRefChecker:
         # merge, so skip them now rather than block the design (docs/HEROES.md).
         pending = (ent.obj.get("pending_faction") or fid in ent.obj.get("depends_on", [])) \
             and fid not in self.index["faction"]
+        shared = ent.obj.get("hero_pool") == "shared"
+        if shared != (fid == SHARED_FACTION):
+            self.error(ent, f"hero_pool: a shared hero has faction {SHARED_FACTION!r} and the reverse")
+        if shared:
+            fid = NEUTRAL_FACTION
         if ent.obj.get("mercenary"):
             if fid != NEUTRAL_FACTION:
                 self.error(ent, f"mercenary: a tavern hero belongs to faction {NEUTRAL_FACTION!r}")

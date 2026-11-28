@@ -44,5 +44,5 @@
     "blocks_pathing": false
   },
   "description": "Soldier Termite: a huge armoured head with scissor mandibles that plugs breaches in the mound.",
-  "tooltip": "Melee, {damage} damage. Bloodlust: every hit speeds its attacks and drains HP back; goes berserk below half HP. Good against light raiders and larvae. Weak against acid and fire. Mutate a Worker in the Soldier Gallery."
+  "tooltip": "Melee, {damage} damage. Bloodlust: every kill speeds its attacks and drains HP back; goes berserk below half HP. Good against light raiders and larvae. Weak against acid and fire. Mutate a Worker in the Soldier Gallery."
 }

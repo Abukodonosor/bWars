@@ -26,6 +26,8 @@ const AbilityState = preload("ability_state.gd")
 const Command = preload("command.gd")
 const Buff = AbilityState.Buff
 const DayNight = preload("day_night.gd")
+const Taunt = preload("effects/taunt.gd")
+const OnKill = preload("effects/on_kill.gd")
 
 ## Aura buffs outlive leaving the radius by this much (WC3 lingers too), and
 ## are refreshed every tick while inside it.
@@ -59,6 +61,8 @@ const HEAL_PULSE_TICKS := Fixed.TICK_RATE
 ## took damage. Kept here, not in AbilityState, so being hit or healed never
 ## turns a plain unit into an ability-managed one.
 var _fatigue: Dictionary = {}
+## Forced aggro from "taunt" effects (sim/effects/taunt.gd).
+var taunt: Taunt
 var _last_hit: Dictionary = {}
 ## Unit type -> whether its data abilities include an aura (heroes are
 ## looked up live: their abilities change with level). Lookup cache only.
@@ -71,6 +75,7 @@ var _keys := {}
 
 func _init(sim_world) -> void:
 	_world_ref = weakref(sim_world)
+	taunt = Taunt.new(sim_world)
 
 
 # --- Queries (client and tests read these; none of them change state) ---
@@ -610,6 +615,8 @@ func _apply_one(caster: Entity, a: GameData.AbilityDef, index: int, f: GameData.
 			s.mana_milli = mini(max_mana(t) * 1000, s.mana_milli + f.at(f.amount, f.amount_per_level, lvl) * 1000)
 		"knockback":
 			_knockback(t, center if a.radius > 0 else caster.position, f.distance)
+		"taunt":
+			taunt.cast(caster, a.id, f, maxi(1, f.at(f.duration_ticks, f.duration_per_level_ticks, lvl)), t)
 		"stat_mod", "dot", "hot", "stun", "root", "ground_flyer", "reveal", "stealth":
 			var ticks := f.at(f.duration_ticks, f.duration_per_level_ticks, lvl)
 			if a.is_aura():
@@ -879,12 +886,14 @@ func tick() -> void:
 	for e: Entity in _live_stateful().duplicate():
 		if e.alive and e.ability_state != null and not _quiet(e, heroes_d):
 			_tick_state(e)
+	taunt.tick()
 	_on_attack_passives(events_before)
 	_auras()
 	_hatch_eggs()
 	_pulse_zones()
 	_autocast()
 	_on_death_passives(0)
+	OnKill.fire(self, w, 0)
 	for ev: Dictionary in w.events:
 		if ev["type"] == "died":
 			var victim: Entity = w._by_id.get(ev["id"])
@@ -1182,6 +1191,7 @@ func _autocast_target(u: Entity, a: GameData.AbilityDef) -> Entity:
 
 
 func hash_into(h) -> void:
+	taunt.hash_into(h)
 	for dict: Dictionary in [_fatigue, _last_hit]:
 		var keys := dict.keys()
 		keys.sort()

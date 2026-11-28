@@ -103,6 +103,9 @@ class UnitDef:
 	var abilities: Array[String] = []
 	## XP a hero earns for killing this unit; -1 = derive from tier (HeroDef rules).
 	var xp_bounty: int = -1
+	## Percent of a taunt's duration ignored; -1 = default (heroes and
+	## bosses 50, others 0). See sim/effects/taunt.gd.
+	var taunt_resist: int = -1
 	## Neutral creeps (data "creep"; sim/neutral.gd): size class and the
 	## resources paid to the killer's owner. Drops come from sim/loot.gd
 	## tables (creep_<size> tags, docs/LOOT.md); sleeps_at is above.
@@ -518,6 +521,8 @@ class EffectDef:
 	var channel := false
 	## Self effects of auras: only while the owner is below this percent of max HP (0 = always).
 	var below_hp_pct: int = 0
+	## taunt: flee boost length after the taunt (speed at mul_pct), 0 = none.
+	var flee_ticks: int = 0
 	## barrage: splash radius of each shell (fixed-point) and shell speed
 	## (fixed-point per tick); the spread is the ability's radius.
 	var splash: int = 0
