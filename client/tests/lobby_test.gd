@@ -13,6 +13,8 @@ const MapData = preload("res://sim/map_data.gd")
 const MapSetup = preload("res://sim/map_setup.gd")
 const World = preload("res://sim/world.gd")
 const DataLoader = preload("res://sim/data_loader.gd")
+const LobbyScreen = preload("res://scripts/ui/lobby/lobby_screen.gd")
+const TeamBlocks = preload("res://scripts/ui/lobby/lobby_team_blocks.gd")
 
 var fails := 0
 
@@ -34,7 +36,16 @@ func _init() -> void:
 	check(SlotOps.apply_preset(MatchSlots.defaults(2), "3v3") != "", "3v3 does not fit 2 starts")
 	var kept := SlotOps.fit_to_map(slots, 2)
 	check(kept.size() == 2 and kept[1]["kind"] == slots[1]["kind"], "map change keeps slots")
+	var eight := MatchSlots.defaults(8)
+	SlotOps.apply_preset(eight, "4v4")
+	for i in 8:
+		eight[i]["team"] = 1 + i / 2
+	check(TeamBlocks.groups(eight).map(func(g: Dictionary) -> int: return g["rows"].size()) == [2, 2, 2, 2], "8 in 4 teams: 4 blocks of 2")
+	var two := MatchSlots.defaults(4)
+	SlotOps.apply_preset(two, "2v2")
+	check(TeamBlocks.groups(two).size() == 2, "2v2: two blocks")
 	var ffa := SlotOps.quick_match(maps, "FFA", 8, "easy", 5)
+	check(TeamBlocks.groups(ffa["slots"]).size() == 8, "FFA: one block per player")
 	check(not ffa.has("error") and str(ffa["map"]["id"]) == "eight_ring", "FFA 8 picks eight_ring")
 	var s := MatchSettings.new()
 	s.players = ffa["slots"]
@@ -64,5 +75,27 @@ func _init() -> void:
 		w.step()
 	print("8p x 200 ticks: %d ms" % (Time.get_ticks_msec() - t0))
 	check(not w.game_over, "match still running")
+	_ui.call_deferred(choices)
+
+
+## The real screen, headless: builds, survives edits, fits the 1600x900 canvas.
+func _ui(choices: Dictionary) -> void:
+	var screen = LobbyScreen.new()
+	root.add_child(screen)
+	screen.setup(choices)
+	for m: Dictionary in choices["maps"]:
+		if m["id"] == "eight_ring":
+			screen._use_map(m, screen.slots)
+	screen._fill()
+	screen._balance()
+	screen.selected = 3
+	screen._place_selected(5)
+	await process_frame
+	await process_frame
+	var need: Vector2 = screen.get_node("Margin").get_combined_minimum_size()
+	print("lobby min size with 8 slots: %s" % need)
+	check(need.x <= 1600 and need.y <= 900, "lobby fits 1600x900 (%s)" % need)
+	check(screen.reason().is_empty(), "filled 8-slot lobby can start: %s" % screen.reason())
+	check(int(screen.slots[3]["start_location"]) == 5, "map click places the selected slot")
 	print("lobby_test: %s" % ("OK" if fails == 0 else "%d failed" % fails))
 	quit(0 if fails == 0 else 1)

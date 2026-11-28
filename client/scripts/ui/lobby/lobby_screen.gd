@@ -1,7 +1,8 @@
-## Lobby (PLAY): a custom-game room in the menu theme. Left: map preview with
-## numbered start locations and map info. Centre: one row per start location
-## (lobby_slot_row.gd) and the slot buttons. Right: Game Options and the
-## lobby log. Bottom: Cancel, Select Map, Quick Match, team presets, START.
+## Lobby (PLAY): a custom-game room in the menu's chitin and gold. Top: the
+## slots in framed team blocks (lobby_team_blocks.gd) and the slot buttons.
+## Bottom strip: map thumbnail (click a number to place the selected slot),
+## info plate, game options (Speed shown, the rest folded) and the lobby log.
+## Bottom bar: Cancel, Select Map, Quick Match, team presets, START GAME.
 ##
 ## Menu contract (main_menu.gd loads this file by path): setup(choices),
 ## signals back_requested and settings_ready(MatchSettings). Edits go through
@@ -15,9 +16,12 @@ const MatchSettings = preload("res://scripts/ui/match_settings.gd")
 const OptionsPanel = preload("res://scripts/ui/match_options_panel.gd")
 const MatchSlots = preload("res://sim/match_slots.gd")
 const SlotOps = preload("res://scripts/ui/lobby/slot_ops.gd")
-const SlotRow = preload("res://scripts/ui/lobby/lobby_slot_row.gd")
+const LT = preload("res://scripts/ui/lobby/lobby_theme.gd")
+const TeamBlocks = preload("res://scripts/ui/lobby/lobby_team_blocks.gd")
 const MapPanel = preload("res://scripts/ui/lobby/lobby_map_panel.gd")
-const SidePanel = preload("res://scripts/ui/lobby/lobby_side_panel.gd")
+const InfoPlate = preload("res://scripts/ui/lobby/lobby_info_plate.gd")
+const OptionsBox = preload("res://scripts/ui/lobby/lobby_options_box.gd")
+const LobbyLog = preload("res://scripts/ui/lobby/lobby_log.gd")
 const Dialogs = preload("res://scripts/ui/lobby/lobby_dialogs.gd")
 const LocalHost = preload("res://scripts/net/local_host.gd")
 const LobbyClient = preload("res://scripts/net/lobby_client.gd")
@@ -26,15 +30,19 @@ signal settings_ready(settings: RefCounted)
 signal back_requested
 
 var choices: Dictionary = {}
-var races: Array = []
+var factions: Array = []
+var species: Dictionary = {}
 var slots: Array = []
 var map_entry: Dictionary = {}
+var selected := 0
 var host := LocalHost.new()
 var client := LobbyClient.new()
+var blocks: TeamBlocks
 var map_panel: MapPanel
-var side: SidePanel
+var info: InfoPlate
+var options_box: OptionsBox
+var lobby_log: LobbyLog
 var options: OptionsPanel
-var rows: VBoxContainer
 var start_button: Button
 var start_reason: Label
 var _dialog: Control
@@ -43,54 +51,65 @@ var _dialog: Control
 func setup(menu_choices: Dictionary) -> void:
 	choices = menu_choices
 	name = "Lobby"
-	races = Choices.sides(choices)
+	factions = choices.get("factions", [])
+	for f: Dictionary in factions:
+		species[f["id"]] = Choices.species_of(choices.get("species", []), f["id"])
 	client.connect_to(host)
-	var col := Style.screen(self, 1232.0)
+	var col := Style.screen(self, 1400.0)
+	theme = LT.theme()
+	col.add_theme_constant_override("separation", 10)
 	col.add_child(Style.title("Custom Game", 40))
-	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", 12)
-	col.add_child(cols)
-	map_panel = MapPanel.new()
-	Style.panel(cols).add_child(map_panel)
-	var centre := Style.panel(cols)
-	centre.add_child(Style.heading("Players"))
-	rows = VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 3)
-	centre.add_child(rows)
-	_slot_buttons(centre)
+	blocks = TeamBlocks.new()
+	blocks.edited.connect(func(line: String) -> void: _op(line))
+	blocks.picked.connect(func(i: int) -> void:
+		selected = i
+		_redraw())
+	col.add_child(blocks)
+	_slot_buttons(col)
 	options = OptionsPanel.new()
 	options.setup(MatchOptions.load_saved())
-	side = SidePanel.new()
-	Style.panel(cols).add_child(side)
-	side.setup(options)
+	var strip := HBoxContainer.new()
+	strip.add_theme_constant_override("separation", 10)
+	col.add_child(strip)
+	map_panel = MapPanel.new()
+	map_panel.start_clicked.connect(_place_selected)
+	strip.add_child(map_panel)
+	info = InfoPlate.new()
+	LT.block(strip).add_child(info)
+	options_box = OptionsBox.new()
+	LT.block(strip).add_child(options_box)
+	options_box.setup(options)
+	lobby_log = LobbyLog.new()
+	var log_block := LT.block(strip)
+	(log_block.get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	log_block.add_child(lobby_log)
 	col.add_child(_bottom_bar())
 	add_child(options)
 	options.changed.connect(_refresh)
-	var maps: Array = choices.get("maps", [])
 	var first: Dictionary = {}
-	for m: Dictionary in maps:
+	for m: Dictionary in choices.get("maps", []):
 		if first.is_empty() or m["id"] == "twin_hollows":
 			first = m
 	_use_map(first, MatchSlots.defaults(int(first.get("players", 2))))
-	side.log_line("Lobby opened. You are in slot 1.")
+	lobby_log.add("Lobby opened. You are in slot 1.")
 	start_button.grab_focus.call_deferred()
 
 
 func _small(t: String, f: Callable, tip := "") -> Button:
 	var b := Style.button(t, f, false, tip)
-	b.custom_minimum_size = Vector2(112, 34)
-	b.add_theme_font_size_override("font_size", 14)
+	b.custom_minimum_size = Vector2(150, 38)
+	b.add_theme_font_size_override("font_size", LT.FONT)
 	return b
 
 
 func _slot_buttons(parent: Control) -> void:
 	var r := Style.button_row(parent)
-	r.add_theme_constant_override("separation", 6)
+	r.add_theme_constant_override("separation", 8)
 	r.add_child(_small("Add Player", func() -> void: _op("Added a local player", SlotOps.add_player(slots, "human") >= 0),
-		"Open the next free slot for a human (local seat; network later)"))
-	r.add_child(_small("Add Bot", func() -> void: _op("Added a computer", SlotOps.add_player(slots, "bot") >= 0)))
-	r.add_child(_small("Fill Bots", _fill))
-	r.add_child(_small("Balance", _balance, "Two even teams"))
+		"Open the next free slot for a person (local seat; network later)"))
+	r.add_child(_small("Add Computer", func() -> void: _op("Added a computer", SlotOps.add_player(slots, "bot") >= 0)))
+	r.add_child(_small("Fill Computers", _fill))
+	r.add_child(_small("Balance Teams", _balance, "Two even teams"))
 	r.add_child(_small("Randomize", _randomize, "Random race and personality for every computer"))
 
 
@@ -108,28 +127,29 @@ func _randomize() -> void:
 	SlotOps.randomize_bots(slots, Time.get_ticks_usec())
 	_op("Computers randomized")
 
+
 func _bottom_bar() -> Control:
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 10)
 	bar.add_child(_small("Cancel", func() -> void: back_requested.emit()))
 	bar.add_child(_small("Select Map", _open_map_dialog, "Pick another map (slots keep their settings)"))
 	bar.add_child(_small("Quick Match", _open_quick_match, "Generate a balanced game against computers"))
-	var presets := Style.options(["Teams..."] + SlotOps.PRESETS.keys())
-	presets.tooltip_text = "Team shortcuts"
+	var presets := Style.options(["Team presets"] + SlotOps.PRESETS.keys())
+	presets.custom_minimum_size = Vector2(170, 38)
 	presets.item_selected.connect(func(k: int) -> void:
 		if k > 0:
 			var why := SlotOps.apply_preset(slots, presets.get_item_text(k))
 			_op(why if not why.is_empty() else "Teams set to " + presets.get_item_text(k))
 		presets.select(0))
 	bar.add_child(presets)
-	start_reason = Style.text("", false, 15)
+	start_reason = Style.text("", false, LT.FONT)
 	start_reason.add_theme_color_override("font_color", Color("ff8a6a"))
 	start_reason.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	start_reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	start_reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bar.add_child(start_reason)
 	start_button = Style.button("START GAME", start, true, "Start the match (Enter)")
-	start_button.custom_minimum_size = Vector2(240, 56)
+	start_button.custom_minimum_size = Vector2(260, 58)
 	bar.add_child(start_button)
 	return bar
 
@@ -138,33 +158,35 @@ func _bottom_bar() -> Control:
 func _use_map(entry: Dictionary, new_slots: Array) -> void:
 	map_entry = entry
 	slots = SlotOps.fit_to_map(new_slots, int(entry.get("players", 2)))
+	selected = mini(selected, slots.size() - 1)
 	map_panel.show_map(entry)
-	_rebuild_rows()
+	_redraw()
+
+
+func _redraw() -> void:
+	blocks.show_slots(slots, factions, species, int(map_entry.get("players", 2)), selected)
 	_refresh()
 
 
-func _rebuild_rows() -> void:
-	for c in rows.get_children():
-		c.queue_free()
-	for i in slots.size():
-		var r := SlotRow.new()
-		r.setup(slots, i, races, int(map_entry.get("players", 2)))
-		r.edited.connect(func(line: String) -> void: _op(line))
-		rows.add_child(r)
-
-
-## After any slot edit: log it, redraw rows, recheck START.
+## After any slot edit: log it, redraw the blocks, recheck START.
 func _op(line: String, ok := true) -> void:
-	if ok and not line.is_empty():
-		side.log_line(line)
-	elif not ok:
-		side.log_line("No free slot")
-	_rebuild_rows.call_deferred()
-	_refresh()
+	lobby_log.add(line if ok else "No free slot")
+	_redraw.call_deferred()
+
+
+func _place_selected(start: int) -> void:
+	if not MatchSlots.is_active(slots[selected]):
+		return
+	for s: Dictionary in slots:
+		if int(s.get("start_location", -1)) == start:
+			s["start_location"] = MatchSlots.AUTO
+	slots[selected]["start_location"] = start
+	_op("Slot %d start %d" % [selected + 1, start + 1])
 
 
 func _refresh() -> void:
 	map_panel.show_slots(slots)
+	info.show_info(map_entry, map_panel.header, slots)
 	var why := reason()
 	start_button.disabled = not why.is_empty()
 	start_button.tooltip_text = why if not why.is_empty() else "Start the match (Enter)"
@@ -183,13 +205,13 @@ func _open_map_dialog() -> void:
 	_dialog = Dialogs.select_map(self, choices.get("maps", []), MatchSlots.active(slots).size(),
 		str(map_entry.get("id", "")), func(m: Dictionary) -> void:
 			_use_map(m, slots)
-			side.log_line("Map: %s (%d slots)" % [m["label"], int(m["players"])]))
+			lobby_log.add("Map: %s (%d slots)" % [m["label"], int(m["players"])], "Map"))
 
 
 func _open_quick_match() -> void:
 	_dialog = Dialogs.quick_match(self, choices.get("maps", []), Time.get_ticks_usec(), func(r: Dictionary) -> void:
 		_use_map(r["map"], r["slots"])
-		side.log_line("Quick Match on %s: review the slots, then START" % r["map"]["label"]))
+		lobby_log.add("Quick Match on %s: review the slots, then START" % r["map"]["label"], "Map"))
 
 
 ## The settings START hands to the menu (MatchSettings with slots).
