@@ -74,6 +74,12 @@ func setup(sim_world: World, player: int, reveal_allowed: bool, fog_settings: Re
 
 # --- What the player may see ---
 
+## Explored-cell tint (map themes: cool haze in caves, warm in nests).
+func set_tint(explored: Color) -> void:
+	if _mat != null:
+		_mat.set_shader_parameter("explored_color", Vector3(explored.r, explored.g, explored.b))
+
+
 ## Whether the shroud is active at all (match setting not Off).
 func active() -> bool:
 	return world != null and world.fog_enabled

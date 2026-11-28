@@ -56,8 +56,10 @@ func _render() -> void:
 static func terrain_image(m: MapData) -> Image:
 	var img := Image.create(m.width, m.height, false, Image.FORMAT_RGB8)
 	var colors: Array[Color] = []
+	var walls: Array[bool] = []
 	for t in m.terrain_types:
 		colors.append(Color(str(t.get("color", "#808080"))))
+		walls.append(bool(t.get("blocks_vision", false)))
 	var light := Vector2(-0.7, -0.7)
 	for y in m.height:
 		for x in m.width:
@@ -69,8 +71,21 @@ static func terrain_image(m: MapData) -> Image:
 			var grad := Vector2((h10 + h11) - (h00 + h01), (h01 + h11) - (h00 + h10)) * m.height_scale
 			var shade := clampf(1.0 - grad.dot(light) * 0.35, 0.6, 1.35)
 			var elev := clampf((h00 + h11) * 0.5 * m.height_scale * 0.06, -0.2, 0.2)
-			img.set_pixel(x, y, (c * shade).lightened(maxf(elev, 0.0)).darkened(maxf(-elev, 0.0)))
+			var px := (c * shade).lightened(maxf(elev, 0.0)).darkened(maxf(-elev, 0.0))
+			if walls[m.terrain[y * m.width + x]]:
+				px = c.darkened(0.45)  # flat dark rock: no hill shading on wall tops
+			elif _next_to_wall(m, walls, x, y):
+				px = px.lightened(0.3)  # bright rim so tunnels read clearly
+			img.set_pixel(x, y, px)
 	return img
+
+
+static func _next_to_wall(m: MapData, walls: Array[bool], x: int, y: int) -> bool:
+	for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var n := Vector2i(x, y) + d
+		if n.x >= 0 and n.y >= 0 and n.x < m.width and n.y < m.height and walls[m.terrain[n.y * m.width + n.x]]:
+			return true
+	return false
 
 
 func _map_rect() -> Rect2:

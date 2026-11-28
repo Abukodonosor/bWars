@@ -22,12 +22,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import validate  # noqa: E402
+from map_reach import reach_errors  # noqa: E402
 
 REPO_ROOT = validate.REPO_ROOT
 B36 = "0123456789abcdefghijklmnopqrstuvwxyz"
 OBJECT_LISTS = ("resources", "buildings", "units", "creep_camps", "doodads", "regions")
 BASE_RESOURCES = {"food", "minerals"}
 NEUTRAL = -1
+# One client file per theme (client/scripts/map_theme/theme_<id>.gd); absent = meadow.
+THEME_DIR = REPO_ROOT / "client" / "scripts" / "map_theme"
 
 
 class DataIndex:
@@ -58,7 +61,7 @@ def check_map(doc, schemas: validate.SchemaSet, data: DataIndex | None) -> list[
     # A map's day_night overrides data/rules field by field, so check it on top of those rules.
     rules = next(iter(data.ids.get("rules", {}).values()), {}) if data else {}
     clock = validate.day_night_errors(doc.get("day_night"), "day_night", rules.get("day_night"))
-    return _check_grid(doc) + _check_objects(doc) + _check_starts(doc) + clock + (_check_refs(doc, data) if data else [])
+    return _check_grid(doc) + _check_objects(doc) + _check_starts(doc) + _check_theme(doc) + clock + (_check_refs(doc, data) if data else [])
 
 
 def _check_starts(doc: dict) -> list[str]:
@@ -67,6 +70,13 @@ def _check_starts(doc: dict) -> list[str]:
     if n != doc["players"]:
         return [f"$.start_locations: has {n} starts, but players is {doc['players']}"]
     return []
+
+
+def _check_theme(doc: dict) -> list[str]:
+    theme = doc.get("theme", "meadow")
+    if not (THEME_DIR / f"theme_{theme}.gd").is_file():
+        return [f"$.theme: no client theme {theme!r} (add client/scripts/map_theme/theme_{theme}.gd)"]
+    return reach_errors(doc) if not _check_grid(doc) else []
 
 
 def _check_grid(doc: dict) -> list[str]:
