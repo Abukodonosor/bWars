@@ -12,6 +12,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+import catalog_combos
 import catalog_races
 import catalog_termites
 import defaults
@@ -230,10 +231,13 @@ def build(data: Path) -> list[Spec]:
     units = {u["id"]: u for u in _load(data, "units")}
 
     shared, own, races = defaults.Codes(), defaults.Codes(), defaults.Codes()
+    combos = defaults.Codes(catalog_combos.POOL_START)
 
     class _Pick:
         @staticmethod
         def take(g, params, id_):
+            if catalog_combos.owns(id_):
+                return combos.take(g, params, id_)
             if catalog_races.owns(id_):
                 return races.take(g, params, id_)
             return (own if catalog_termites.owns(id_) else shared).take(g, params, id_)

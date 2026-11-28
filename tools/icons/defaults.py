@@ -44,6 +44,7 @@ EFFECT = {
     "root": ("root", "silk"), "spawn_eggs": ("brood", "earth"), "summon": ("brood", "earth"),
     "burrow": ("burrowed", "earth"), "reveal": ("reveal", "shadow"), "stealth": ("stealth", "shadow"),
     "ground_flyer": ("grounded", "silk"), "barrage": ("damage_up", "fire"), "mana": ("jelly", "heal"),
+    "aggro_pull": ("howl", "silk"), "load": ("haste", "silk"), "unload": ("grounded", "earth"),
 }
 
 
@@ -51,7 +52,7 @@ def ability_look(a: dict) -> tuple[str, str]:
     effects = a.get("effects") or [{}]
     emblem, school = EFFECT.get(effects[0].get("type", ""), ("eye", "shadow"))
     id_ = a["id"]
-    if any(w in id_ for w in ("fire", "burn", "ember", "flame")):
+    if a.get("ignites") or any(w in id_ for w in ("fire", "burn", "ember", "flame")):
         school = "fire"
     elif "acid" in id_:
         school = "acid"
@@ -62,12 +63,13 @@ class Codes:
     """Hands out a distinct dot code per base glyph, in call order (callers iterate ids in a
     sorted order, so the result is deterministic)."""
 
-    def __init__(self) -> None:
+    def __init__(self, start: int = 1) -> None:
         self._next: dict[tuple, int] = {}
+        self._start = start
 
     def take(self, base: str, params: dict, id_: str) -> dict:
         key = (base, _p(params))
-        code = self._next.get(key, 1)
+        code = self._next.get(key, self._start)
         if code >= 2 ** BITS:
             raise ValueError(f"defaults: more than {2 ** BITS - 1} icons share the {base} glyph")
         self._next[key] = code + 1

@@ -85,6 +85,13 @@
    "states": {},
    "minimap": "minimap/ant_alate.svg"
   },
+  "ant_alate_lure": {
+   "kind": "abilities",
+   "name": "Nuptial Lure",
+   "file": "abilities/ant_alate_lure.svg",
+   "states": {},
+   "school": "silk"
+  },
   "ant_beetle_charge": {
    "kind": "abilities",
    "name": "Beetle Charge",
@@ -219,6 +226,13 @@
     "locked": "buildings/locked/ant_feeder.svg"
    },
    "minimap": "minimap/ant_feeder.svg"
+  },
+  "ant_fire_bomb": {
+   "kind": "abilities",
+   "name": "Fire Bomb",
+   "file": "abilities/ant_fire_bomb.svg",
+   "states": {},
+   "school": "fire"
   },
   "ant_healing_den": {
    "kind": "buildings",
@@ -1484,6 +1498,20 @@
    "states": {},
    "school": "earth"
   },
+  "carry_drop": {
+   "kind": "abilities",
+   "name": "Drop",
+   "file": "abilities/carry_drop.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "carry_load": {
+   "kind": "abilities",
+   "name": "Load",
+   "file": "abilities/carry_load.svg",
+   "states": {},
+   "school": "silk"
+  },
   "centipede_altar": {
    "kind": "buildings",
    "name": "Ancestor Coil",
@@ -1589,6 +1617,25 @@
    "file": "abilities/centipede_flicker.svg",
    "states": {},
    "school": "physical"
+  },
+  "centipede_glider": {
+   "kind": "units",
+   "name": "Kite Centipede",
+   "file": "units/centipede_glider.svg",
+   "states": {
+    "hover": "units/hover/centipede_glider.svg",
+    "pressed": "units/pressed/centipede_glider.svg",
+    "disabled": "units/disabled/centipede_glider.svg",
+    "locked": "units/locked/centipede_glider.svg"
+   },
+   "minimap": "minimap/centipede_glider.svg"
+  },
+  "centipede_glider_lure": {
+   "kind": "abilities",
+   "name": "Glint Dive",
+   "file": "abilities/centipede_glider_lure.svg",
+   "states": {},
+   "school": "silk"
   },
   "centipede_golden_pulse": {
    "kind": "abilities",
@@ -1749,6 +1796,13 @@
    "file": "abilities/centipede_paralytic_venom.svg",
    "states": {},
    "school": "physical"
+  },
+  "centipede_phosphor_glob": {
+   "kind": "abilities",
+   "name": "Phosphor Glob",
+   "file": "abilities/centipede_phosphor_glob.svg",
+   "states": {},
+   "school": "fire"
   },
   "centipede_redhead": {
    "kind": "units",
@@ -4904,6 +4958,17 @@
     "locked": "mutations/locked/mut_centipede_grub_to_brood_carrier.svg"
    }
   },
+  "mut_centipede_grub_to_glider": {
+   "kind": "mutations",
+   "name": "Mutate into Kite Centipede",
+   "file": "mutations/mut_centipede_grub_to_glider.svg",
+   "states": {
+    "hover": "mutations/hover/mut_centipede_grub_to_glider.svg",
+    "pressed": "mutations/pressed/mut_centipede_grub_to_glider.svg",
+    "disabled": "mutations/disabled/mut_centipede_grub_to_glider.svg",
+    "locked": "mutations/locked/mut_centipede_grub_to_glider.svg"
+   }
+  },
   "mut_centipede_grub_to_lacewing": {
    "kind": "mutations",
    "name": "Mutate into Lacewing",
@@ -5024,6 +5089,12 @@
    "kind": "mutations",
    "name": "Mutate into Balloon Bomber",
    "file": "mutations/mut_spider_spiderling_to_balloon_bomber.svg",
+   "states": {}
+  },
+  "mut_spider_spiderling_to_balloon_carrier": {
+   "kind": "mutations",
+   "name": "Mutate into Ballooning Spider",
+   "file": "mutations/mut_spider_spiderling_to_balloon_carrier.svg",
    "states": {}
   },
   "mut_spider_spiderling_to_cocoon_tender": {
@@ -6033,12 +6104,26 @@
    "states": {},
    "minimap": "minimap/spider_balloon_bomber.svg"
   },
+  "spider_balloon_carrier": {
+   "kind": "units",
+   "name": "Ballooning Spider",
+   "file": "units/spider_balloon_carrier.svg",
+   "states": {},
+   "minimap": "minimap/spider_balloon_carrier.svg"
+  },
   "spider_balloon_detonate": {
    "kind": "abilities",
    "name": "Drop",
    "file": "abilities/spider_balloon_detonate.svg",
    "states": {},
    "school": "physical"
+  },
+  "spider_balloon_lure": {
+   "kind": "abilities",
+   "name": "Dangling Bait",
+   "file": "abilities/spider_balloon_lure.svg",
+   "states": {},
+   "school": "silk"
   },
   "spider_balloon_web_burst": {
    "kind": "abilities",
@@ -6094,6 +6179,13 @@
     "locked": "buildings/locked/spider_feeder.svg"
    },
    "minimap": "minimap/spider_feeder.svg"
+  },
+  "spider_flash_silk": {
+   "kind": "abilities",
+   "name": "Flash Silk",
+   "file": "abilities/spider_flash_silk.svg",
+   "states": {},
+   "school": "fire"
   },
   "spider_giant_tarantula": {
    "kind": "units",
@@ -6356,6 +6448,13 @@
    },
    "minimap": "minimap/spider_spiderling.svg"
   },
+  "spider_spin_web_sheet": {
+   "kind": "abilities",
+   "name": "Web Sheet",
+   "file": "abilities/spider_spin_web_sheet.svg",
+   "states": {},
+   "school": "earth"
+  },
   "spider_spitting_sniper": {
    "kind": "units",
    "name": "Spitting Spider",
@@ -6457,6 +6556,20 @@
     "locked": "units/locked/spider_weaver.svg"
    },
    "minimap": "minimap/spider_weaver.svg"
+  },
+  "spider_web_sheet": {
+   "kind": "units",
+   "name": "Web Sheet",
+   "file": "units/spider_web_sheet.svg",
+   "states": {},
+   "minimap": "minimap/spider_web_sheet.svg"
+  },
+  "spider_web_sheet_aura": {
+   "kind": "abilities",
+   "name": "Tangled",
+   "file": "abilities/spider_web_sheet_aura.svg",
+   "states": {},
+   "school": "physical"
   },
   "spider_web_shot": {
    "kind": "abilities",
@@ -6821,6 +6934,13 @@
    },
    "minimap": "minimap/termite_alate.svg"
   },
+  "termite_alate_lure": {
+   "kind": "abilities",
+   "name": "Swarm Flutter",
+   "file": "abilities/termite_alate_lure.svg",
+   "states": {},
+   "school": "silk"
+  },
   "termite_berserk": {
    "kind": "abilities",
    "name": "Berserk",
@@ -6973,6 +7093,13 @@
    "file": "abilities/termite_healing_dust.svg",
    "states": {},
    "school": "heal"
+  },
+  "termite_kindling_jet": {
+   "kind": "abilities",
+   "name": "Kindling Jet",
+   "file": "abilities/termite_kindling_jet.svg",
+   "states": {},
+   "school": "fire"
   },
   "termite_maggot": {
    "kind": "units",
@@ -7599,6 +7726,13 @@
    },
    "minimap": "minimap/wasp_comb_nurse.svg"
   },
+  "wasp_ember_pot": {
+   "kind": "abilities",
+   "name": "Ember Pot",
+   "file": "abilities/wasp_ember_pot.svg",
+   "states": {},
+   "school": "fire"
+  },
   "wasp_giant_hornet": {
    "kind": "units",
    "name": "Giant Hornet",
@@ -7657,6 +7791,13 @@
    "file": "abilities/wasp_hornet_frenzy.svg",
    "states": {},
    "school": "physical"
+  },
+  "wasp_hornet_lure": {
+   "kind": "abilities",
+   "name": "Hornet Buzz",
+   "file": "abilities/wasp_hornet_lure.svg",
+   "states": {},
+   "school": "silk"
   },
   "wasp_hornet_throne": {
    "kind": "buildings",
@@ -8189,6 +8330,13 @@
     "locked": "buildings/locked/yellow_tunnel_network.svg"
    },
    "minimap": "minimap/yellow_tunnel_network.svg"
+  },
+  "zone_burning": {
+   "kind": "abilities",
+   "name": "Burning Ground",
+   "file": "abilities/zone_burning.svg",
+   "states": {},
+   "school": "fire"
   }
  }
 }
