@@ -1,4 +1,3 @@
-class_name StatIcon
 extends Control
 ## Small drawn icons for the unit stat column: sword = damage, bow = range,
 ## boots = speed, shield = armor, bolt = DPS, cross = regen, orb = magic.
