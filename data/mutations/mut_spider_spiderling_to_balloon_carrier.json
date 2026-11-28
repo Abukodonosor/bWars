@@ -1,0 +1,14 @@
+{
+  "id": "mut_spider_spiderling_to_balloon_carrier",
+  "from_unit": "spider_spiderling",
+  "building": "spider_silk_loom",
+  "to_unit": "spider_balloon_carrier",
+  "tier": 2,
+  "cost": {
+    "food": 20,
+    "minerals": 40
+  },
+  "time": 16,
+  "description": "Spiderling to Ballooning Spider: the Spiderling grows long silk glands inside the Silk Loom.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Silk Loom. The Spiderling is gone for good. Select it and right-click the building, or press T and pick it."
+}

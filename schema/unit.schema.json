@@ -4,18 +4,48 @@
   "title": "Unit",
   "description": "A trainable or mutated unit. Neutral creeps and mercenaries use this same schema with faction \"neutral\".",
   "type": "object",
-  "required": ["id", "faction", "hp", "armor", "speed", "cost", "build_time", "collision", "description", "tooltip"],
+  "required": [
+    "id",
+    "faction",
+    "hp",
+    "armor",
+    "speed",
+    "cost",
+    "build_time",
+    "collision",
+    "description",
+    "tooltip"
+  ],
   "additionalProperties": false,
   "properties": {
-    "id": { "$ref": "common.schema.json#/$defs/id" },
-    "faction": { "$ref": "common.schema.json#/$defs/id" },
-    "name": { "$ref": "common.schema.json#/$defs/text" },
-    "description": { "$ref": "common.schema.json#/$defs/text" },
-    "tooltip": { "$ref": "common.schema.json#/$defs/text" },
-    "tier": { "$ref": "common.schema.json#/$defs/tier" },
-    "hp": { "$ref": "common.schema.json#/$defs/positive_int" },
-    "mana": { "$ref": "common.schema.json#/$defs/non_negative_int" },
-    "mana_regen": { "description": "Mana per second.", "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "faction": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "tooltip": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "tier": {
+      "$ref": "common.schema.json#/$defs/tier"
+    },
+    "hp": {
+      "$ref": "common.schema.json#/$defs/positive_int"
+    },
+    "mana": {
+      "$ref": "common.schema.json#/$defs/non_negative_int"
+    },
+    "mana_regen": {
+      "description": "Mana per second.",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
     "energy": {
       "description": "The mana pool is energy (workers): it refills only while the unit is idle or holding position. Shown as energy in the client.",
       "type": "boolean"
@@ -26,24 +56,44 @@
     },
     "metamorphosis": {
       "description": "Pupa stage (sim/metamorphosis.gd): the unit stays put for time seconds, then becomes into. A cancel (CANCEL_MUTATE on it) turns it back into cancel_to and refunds its cost.",
-      "type": "object", "required": ["into", "time"], "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "into",
+        "time"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "into": { "$ref": "common.schema.json#/$defs/id" },
-        "time": { "$ref": "common.schema.json#/$defs/positive_number" },
-        "cancel_to": { "$ref": "common.schema.json#/$defs/id" }
+        "into": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "time": {
+          "$ref": "common.schema.json#/$defs/positive_number"
+        },
+        "cancel_to": {
+          "$ref": "common.schema.json#/$defs/id"
+        }
       }
     },
-    "hp_regen": { "description": "HP per second.", "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "hp_regen": {
+      "description": "HP per second.",
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
     "level": {
       "description": "Level for hero XP falloff (creep camps set it). Default: tier.",
-      "type": "integer", "minimum": 1, "maximum": 20
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
     },
     "xp": {
       "description": "XP a hero earns for killing this unit. Default: from the hero's xp rules and this unit's tier.",
       "$ref": "common.schema.json#/$defs/non_negative_int"
     },
-    "armor": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-    "armor_type": { "$ref": "common.schema.json#/$defs/armor_type" },
+    "armor": {
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
+    "armor_type": {
+      "$ref": "common.schema.json#/$defs/armor_type"
+    },
     "speed": {
       "description": "World units per second.",
       "$ref": "common.schema.json#/$defs/non_negative_number"
@@ -66,7 +116,10 @@
     },
     "movement": {
       "description": "Movement layer. Default ground. Burrowing and digging are tags (\"burrow\", \"digger\"), not layers.",
-      "enum": ["ground", "air"]
+      "enum": [
+        "ground",
+        "air"
+      ]
     },
     "flight_height": {
       "description": "Only for movement air: height above ground in world units. Sim default 2.5.",
@@ -76,22 +129,40 @@
       "description": "Supply this unit USES. Sim default 1. (building.supply means the cap a building PROVIDES.)",
       "$ref": "common.schema.json#/$defs/non_negative_int"
     },
-    "collision": { "$ref": "common.schema.json#/$defs/unit_collision" },
-    "attack": { "$ref": "common.schema.json#/$defs/attack" },
-    "circadian": { "$ref": "common.schema.json#/$defs/circadian" },
+    "collision": {
+      "$ref": "common.schema.json#/$defs/unit_collision"
+    },
+    "attack": {
+      "$ref": "common.schema.json#/$defs/attack"
+    },
+    "circadian": {
+      "$ref": "common.schema.json#/$defs/circadian"
+    },
     "sleeps_at": {
       "description": "When this unit is a neutral creep (owner -1 in a map camp) it sleeps (does not acquire targets) during this phase until it or a camp-mate is hit. No effect on player-owned units.",
-      "enum": ["day", "night"]
+      "enum": [
+        "day",
+        "night"
+      ]
     },
     "creep": {
       "description": "Neutral creep extras (docs/NEUTRALS.md): body size class, bounty paid to the killer's owner, threat class and counter. Level and XP use the top-level level and xp fields; player text is the top-level description and tooltip; loot comes from the creep_<size> loot tables (docs/LOOT.md).",
       "type": "object",
-      "required": ["size", "bounty"],
+      "required": [
+        "size",
+        "bounty"
+      ],
       "additionalProperties": false,
       "properties": {
         "size": {
           "description": "Body size class; tools/validate.py checks radius against it (tiny 0.2-0.35, small 0.35-0.55, medium 0.55-0.8, large 0.8-1.2, huge 1.2-2.0).",
-          "enum": ["tiny", "small", "medium", "large", "huge"]
+          "enum": [
+            "tiny",
+            "small",
+            "medium",
+            "large",
+            "huge"
+          ]
         },
         "bounty": {
           "description": "Resources the killer's owner gets, e.g. {\"food\": 10, \"minerals\": 4}.",
@@ -99,12 +170,35 @@
         },
         "threat_class": {
           "description": "Threat class (docs/NEUTRALS.md): what it is and what counters it.",
-          "enum": ["bug", "plant", "fungus", "swamp", "soil", "predator", "parasite", "hazard"]
+          "enum": [
+            "bug",
+            "plant",
+            "fungus",
+            "swamp",
+            "soil",
+            "predator",
+            "parasite",
+            "hazard"
+          ]
         },
-        "counter": { "description": "Player-facing counter hint (tooltips, bot hints).", "$ref": "common.schema.json#/$defs/text" },
-        "threat_level": { "description": "1-5 danger rating for the UI.", "type": "integer", "minimum": 1, "maximum": 5 },
-        "boss": { "description": "Boss or event threat: UI shows a boss frame; big animals are always bosses.", "type": "boolean" },
-        "life": { "description": "Seconds until it leaves or expires (hazards, sky hunters); 0 or absent = stays.", "$ref": "common.schema.json#/$defs/non_negative_number" },
+        "counter": {
+          "description": "Player-facing counter hint (tooltips, bot hints).",
+          "$ref": "common.schema.json#/$defs/text"
+        },
+        "threat_level": {
+          "description": "1-5 danger rating for the UI.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "boss": {
+          "description": "Boss or event threat: UI shows a boss frame; big animals are always bosses.",
+          "type": "boolean"
+        },
+        "life": {
+          "description": "Seconds until it leaves or expires (hazards, sky hunters); 0 or absent = stays.",
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
         "death_ability": {
           "description": "Ability whose effects fire at the creep's position when it dies (e.g. a puffball's spore cloud). Use a kind target / target self ability with a radius.",
           "$ref": "common.schema.json#/$defs/id"
@@ -114,20 +208,60 @@
     "gather": {
       "description": "Harvesting for workers: amount carried per trip, time in seconds to harvest it, resources it can gather (default: all of its faction's). Sim default for units tagged worker: 5 per 1.0s.",
       "type": "object",
-      "required": ["amount", "time"],
+      "required": [
+        "amount",
+        "time"
+      ],
       "additionalProperties": false,
       "properties": {
-        "resources": { "$ref": "common.schema.json#/$defs/id_list" },
-        "amount": { "$ref": "common.schema.json#/$defs/positive_int" },
-        "time": { "$ref": "common.schema.json#/$defs/positive_number" }
+        "resources": {
+          "$ref": "common.schema.json#/$defs/id_list"
+        },
+        "amount": {
+          "$ref": "common.schema.json#/$defs/positive_int"
+        },
+        "time": {
+          "$ref": "common.schema.json#/$defs/positive_number"
+        }
       }
     },
-    "tags": { "$ref": "common.schema.json#/$defs/id_list" },
-    "abilities": { "$ref": "common.schema.json#/$defs/id_list" },
-    "cost": { "$ref": "common.schema.json#/$defs/cost" },
+    "tags": {
+      "$ref": "common.schema.json#/$defs/id_list"
+    },
+    "abilities": {
+      "$ref": "common.schema.json#/$defs/id_list"
+    },
+    "cost": {
+      "$ref": "common.schema.json#/$defs/cost"
+    },
     "build_time": {
       "description": "Seconds.",
       "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
+    "zone": {
+      "description": "Ground zone rules (sim/ignition.gd): flammable zones burn into burn_zone (data/zones) when fire touches them; extinguishes [\"fire\"] puts out burning zones it overlaps.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "flammable": {
+          "type": "boolean"
+        },
+        "burn_zone": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "extinguishes": {
+          "$ref": "common.schema.json#/$defs/id_list"
+        },
+        "radius": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 6
+        }
+      }
+    },
+    "ignites": {
+      "description": "Its attacks set flammable zones on fire where they land (sim/ignition.gd).",
+      "type": "boolean"
     }
   }
 }

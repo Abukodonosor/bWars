@@ -41,7 +41,8 @@
   "build_time": 0,
   "supply": 3,
   "abilities": [
-    "termite_corrosive_jet"
+    "termite_corrosive_jet",
+    "termite_kindling_jet"
   ],
   "acceleration": 35,
   "turn_rate": 1080,

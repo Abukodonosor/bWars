@@ -1,0 +1,21 @@
+{
+  "id": "carry_drop",
+  "name": "Drop",
+  "kind": "target",
+  "target": "point",
+  "range": 1.0,
+  "cooldown": 2,
+  "mana": 0,
+  "max_level": 1,
+  "hotkey": "C",
+  "effects": [
+    {
+      "type": "unload",
+      "delay": 0.5,
+      "duration": 0.3,
+      "affects": "self"
+    }
+  ],
+  "description": "Drop: the flyer lets go of its riders over a spot on the ground.",
+  "tooltip": "Flies over the point and drops every rider after a short delay; they land dazed for a moment. If the flyer dies, its riders fall where it was. Cooldown {cooldown}s."
+}

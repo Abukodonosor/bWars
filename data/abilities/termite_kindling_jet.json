@@ -1,0 +1,33 @@
+{
+  "id": "termite_kindling_jet",
+  "name": "Kindling Jet",
+  "kind": "target",
+  "target": "point",
+  "target_filter": [
+    "ground"
+  ],
+  "range": 6,
+  "radius": 1.4,
+  "cooldown": 12,
+  "mana": 0,
+  "max_level": 1,
+  "autocast": true,
+  "ignites": true,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 20,
+      "affects": "enemy"
+    },
+    {
+      "type": "dot",
+      "dps": 7,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Burning: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Burning bugs set oil, resin, web and paper alight."
+    }
+  ],
+  "description": "Kindling Jet: the sprayer squirts burning terpene glue, as nasute termites really do.",
+  "tooltip": "Hits for {damage} in {radius} at range {range} and burns for {effects.1.dps} a second. Sets oil, resin, web, paper and spore zones on fire. Mind your own resin. Cooldown {cooldown}s."
+}

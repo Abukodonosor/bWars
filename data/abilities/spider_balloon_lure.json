@@ -1,0 +1,34 @@
+{
+  "id": "spider_balloon_lure",
+  "name": "Dangling Bait",
+  "kind": "target",
+  "target": "self",
+  "target_filter": [
+    "ground"
+  ],
+  "radius": 5.0,
+  "cooldown": 16,
+  "mana": 0,
+  "max_level": 1,
+  "hotkey": "R",
+  "effects": [
+    {
+      "type": "aggro_pull",
+      "affects": "enemy",
+      "duration": 3,
+      "description": "Lured: chasing the flyer for {duration}s.",
+      "tooltip": "Stun or kill the flyer to break it."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.35,
+      "duration": 2,
+      "affects": "self",
+      "description": "Luring: flying {mul|pct} faster for {duration}s.",
+      "tooltip": "Drag them through your traps."
+    }
+  ],
+  "description": "Dangling Bait: the ballooning spider dangles low on its thread, just out of reach of angry jaws.",
+  "tooltip": "Ground enemies within {radius} chase it for {effects.0.duration}s, straight through any ground zone; it flies {effects.1.mul|pct} faster for {effects.1.duration}s. Wide pull, short hold. Cooldown {cooldown}s."
+}

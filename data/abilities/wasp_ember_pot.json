@@ -1,0 +1,33 @@
+{
+  "id": "wasp_ember_pot",
+  "name": "Ember Pot",
+  "kind": "target",
+  "target": "point",
+  "target_filter": [
+    "ground"
+  ],
+  "range": 6,
+  "radius": 1.6,
+  "cooldown": 14,
+  "mana": 0,
+  "max_level": 1,
+  "autocast": true,
+  "ignites": true,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 22,
+      "affects": "enemy"
+    },
+    {
+      "type": "dot",
+      "dps": 6,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Burning: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Burning bugs set oil, resin, web and paper alight."
+    }
+  ],
+  "description": "Ember Pot: the potter wasp lobs a clay pot of smouldering pulp that cracks into flame.",
+  "tooltip": "Hits for {damage} in {radius} at range {range} and burns for {effects.1.dps} a second. Sets oil, resin, web, paper and spore zones on fire. Aim it at paper snares. Cooldown {cooldown}s."
+}

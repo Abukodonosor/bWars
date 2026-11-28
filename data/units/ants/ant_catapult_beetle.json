@@ -39,7 +39,9 @@
   },
   "build_time": 0,
   "supply": 3,
-  "abilities": [],
+  "abilities": [
+    "ant_fire_bomb"
+  ],
   "acceleration": 18,
   "turn_rate": 540,
   "collision": {

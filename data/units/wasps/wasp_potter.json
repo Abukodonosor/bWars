@@ -35,7 +35,8 @@
   "supply": 2,
   "abilities": [
     "wasp_lay_snare",
-    "wasp_lay_venom_pot"
+    "wasp_lay_venom_pot",
+    "wasp_ember_pot"
   ],
   "acceleration": 35,
   "turn_rate": 1080,

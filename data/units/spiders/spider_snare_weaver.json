@@ -33,7 +33,8 @@
   "supply": 2,
   "abilities": [
     "spider_lay_web_trap",
-    "spider_silk_snare"
+    "spider_silk_snare",
+    "spider_spin_web_sheet"
   ],
   "acceleration": 30,
   "turn_rate": 1080,

@@ -4,15 +4,39 @@
   "title": "Ability",
   "description": "A hero or unit ability. Cast types: kind target + target unit (target_unit), + target point (target_ground; radius = area), + target self (no_target; radius = around the caster); toggle (flips at once, keeps the current order); kind aura (passive aura); kind passive + trigger on_attack. effects are generic engine effects (damage, heal, dot, stat_mod, stun, root, summon, spawn_eggs, knockback, dash, burrow, ground_flyer, mana, reveal, stealth): each needs a type, the remaining keys are its parameters. A numeric key may have a <key>_per_level companion. Effects may also set min_level (only from that rank), channel (pulses every channel_interval while channelling) and stacks / max_stacks (default: the same buff refreshes).",
   "type": "object",
-  "required": ["id", "kind", "effects", "cooldown", "mana", "description", "tooltip"],
+  "required": [
+    "id",
+    "kind",
+    "effects",
+    "cooldown",
+    "mana",
+    "description",
+    "tooltip"
+  ],
   "additionalProperties": false,
   "properties": {
-    "id": { "$ref": "common.schema.json#/$defs/id" },
-    "name": { "$ref": "common.schema.json#/$defs/text" },
-    "description": { "$ref": "common.schema.json#/$defs/text" },
-    "tooltip": { "$ref": "common.schema.json#/$defs/text" },
-    "kind": { "enum": ["target", "aura", "passive"] },
-    "ultimate": { "type": "boolean" },
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "name": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "tooltip": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "kind": {
+      "enum": [
+        "target",
+        "aura",
+        "passive"
+      ]
+    },
+    "ultimate": {
+      "type": "boolean"
+    },
     "max_level": {
       "description": "Hero abilities usually 3, ultimates 1.",
       "type": "integer",
@@ -21,7 +45,11 @@
     },
     "target": {
       "description": "Only for kind target: what the cast is aimed at.",
-      "enum": ["unit", "point", "self"]
+      "enum": [
+        "unit",
+        "point",
+        "self"
+      ]
     },
     "target_filter": {
       "description": "Who the effect may hit, e.g. ally, enemy, ground, air.",
@@ -40,18 +68,38 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["type"],
+        "required": [
+          "type"
+        ],
         "properties": {
-          "type": { "$ref": "common.schema.json#/$defs/id" }
+          "type": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
         },
-        "additionalProperties": { "type": ["number", "string", "boolean"] }
+        "additionalProperties": {
+          "type": [
+            "number",
+            "string",
+            "boolean"
+          ]
+        }
       }
     },
-    "cooldown": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-    "mana": { "$ref": "common.schema.json#/$defs/non_negative_int" },
-    "range": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-    "radius": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-    "duration": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "cooldown": {
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
+    "mana": {
+      "$ref": "common.schema.json#/$defs/non_negative_int"
+    },
+    "range": {
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
+    "radius": {
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
+    "duration": {
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
     "cast_time": {
       "description": "Seconds of windup before the effect lands. Any new order during it cancels the cast; nothing is spent.",
       "$ref": "common.schema.json#/$defs/non_negative_number"
@@ -64,8 +112,14 @@
       "description": "Seconds between channel pulses. Default 1.",
       "$ref": "common.schema.json#/$defs/positive_number"
     },
-    "cooldown_per_level": { "description": "Cooldown change per rank above 1 (may be negative).", "type": "number" },
-    "mana_per_level": { "description": "Mana change per rank above 1 (may be negative).", "type": "integer" },
+    "cooldown_per_level": {
+      "description": "Cooldown change per rank above 1 (may be negative).",
+      "type": "number"
+    },
+    "mana_per_level": {
+      "description": "Mana change per rank above 1 (may be negative).",
+      "type": "integer"
+    },
     "cost": {
       "description": "Resources paid per cast (e.g. eggs cost food).",
       "$ref": "common.schema.json#/$defs/cost"
@@ -76,11 +130,22 @@
     },
     "autocast_threshold": {
       "description": "Autocast heals only allies below this percent of max HP (heroes first, then the most hurt). Default 75.",
-      "type": "integer", "minimum": 1, "maximum": 100
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
     },
     "hotkey": {
       "description": "Fixed key on the command card for unit abilities (hero abilities use Q W E R). Must not be a command-card order key (M S X H A P G B T D K L U V); free: Q W E R (and F, Z, C, Y).",
-      "type": "string", "pattern": "^[A-Z]$"
+      "type": "string",
+      "pattern": "^[A-Z]$"
+    },
+    "ignites": {
+      "description": "Fire: the cast area, and burns it puts on units, set flammable zones on fire (sim/ignition.gd).",
+      "type": "boolean"
+    },
+    "cast_from_carrier": {
+      "description": "A unit riding in a carrier may cast it (sim/carry.gd).",
+      "type": "boolean"
     }
   }
 }

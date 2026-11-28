@@ -1,0 +1,33 @@
+{
+  "id": "ant_fire_bomb",
+  "name": "Fire Bomb",
+  "kind": "target",
+  "target": "point",
+  "target_filter": [
+    "ground"
+  ],
+  "range": 9,
+  "radius": 1.8,
+  "cooldown": 12,
+  "mana": 0,
+  "max_level": 1,
+  "autocast": true,
+  "ignites": true,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 30,
+      "affects": "enemy"
+    },
+    {
+      "type": "dot",
+      "dps": 8,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Burning: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Burning bugs set oil, resin, web and paper alight."
+    }
+  ],
+  "description": "Fire Bomb: the Catapult Beetle lobs a ball of burning formic acid.",
+  "tooltip": "Hits for {damage} in {radius} at range {range} and burns for {effects.1.dps} a second. Sets oil, resin, web, paper and spore zones on fire. Aim it at resin. Cooldown {cooldown}s."
+}
