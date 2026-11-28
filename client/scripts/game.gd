@@ -25,7 +25,7 @@
 ## built-in demo base if no map is found (--demo forces it).
 extends Node3D
 
-const ParkedFactions = preload("res://scripts/parked_factions.gd")
+const FactionsList = preload("res://scripts/factions_list.gd")
 const DataLoader = preload("res://sim/data_loader.gd")
 const GameData = preload("res://sim/game_data.gd")
 const World = preload("res://sim/world.gd")
@@ -435,14 +435,8 @@ func _setup_map_match(data: GameData, path: String) -> String:
 		var err: String = map.errors[0] if not map.errors.is_empty() else "invalid map"
 		map = null
 		return err
-	var enemy_sides: Array[String] = []
-	for id: String in data.factions:
-		if not ParkedFactions.is_parked(id):
-			enemy_sides.append(id)
-	for id: String in data.species:
-		if not ParkedFactions.is_parked(str(data.species[id])):
-			enemy_sides.append(id)
-	enemy_sides.sort()
+	# Random picks from the one playable race list (factions_list.gd).
+	var enemy_sides := FactionsList.side_values(data)
 	OpponentSetup.resolve_random(opts, enemy_sides, int(opts["seed"]))
 	var factions := {LOCAL_PLAYER: str(opts["you"]), AI_PLAYER: str(opts["ai"])}
 	lobby = LobbyGame.resolve(str(opts["lobby"]), data, map, int(opts["seed"]))

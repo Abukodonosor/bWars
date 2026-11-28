@@ -1,7 +1,7 @@
 ## One slot row: number, colour (click cycles to the next free colour),
 ## name/kind dropdown (the player, "Computer (Normal)", Open, Closed), team,
-## race, species, handicap, and a cog for start location, personality and
-## name (lobby_row_menu.gd). Click the row to select it (blue). Edits the
+## race (one flat list from factions_list.gd: Random, Ants (Red), ...),
+## handicap, and a cog for start location, personality and name (lobby_row_menu.gd). Click the row to select it (blue). Edits the
 ## slot dict in place and emits edited(log line).
 extends PanelContainer
 
@@ -21,18 +21,16 @@ const HANDICAPS: Array[int] = [100, 90, 80, 70, 60, 50]
 
 var slots: Array = []
 var index := 0
-## [{id, name, description, color}] and faction id -> same for species.
-var factions: Array = []
-var species: Dictionary = {}
+## Flat races (FactionsList.races): [{value, faction, species, label, description, color}].
+var races: Array = []
 var start_count := 2
 var _syncing := false
 
 
-func setup(all_slots: Array, i: int, faction_list: Array, species_by: Dictionary, starts: int, selected: bool) -> void:
+func setup(all_slots: Array, i: int, race_list: Array, starts: int, selected: bool) -> void:
 	slots = all_slots
 	index = i
-	factions = faction_list
-	species = species_by
+	races = race_list
 	start_count = starts
 	var s: Dictionary = slots[i]
 	var active := MatchSlots.is_active(s)
@@ -71,22 +69,14 @@ func setup(all_slots: Array, i: int, faction_list: Array, species_by: Dictionary
 		team.add_item(str(t + 1))
 	team.select(clampi(int(s.get("team", 0)), 0, MatchSlots.MAX_TEAMS))
 	team.item_selected.connect(func(t: int) -> void: _put("team", t, "team " + ("none" if t == 0 else str(t))))
-	var race := _pick(row, 150, "Race")
+	var race := _pick(row, 196, "Race")
 	race.add_item("Random")
-	for f: Dictionary in factions:
-		race.add_item(str(f["name"]))
-		race.set_item_tooltip(race.item_count - 1, "%s: %s" % [f["name"], f["description"]])
-	race.select(factions.map(func(f: Dictionary) -> String: return f["id"]).find(s.get("faction")) + 1)
+	race.set_item_tooltip(0, "Any playable race, picked when the match starts")
+	for r: Dictionary in races:
+		race.add_icon_item(_icon(str(r["color"])), str(r["label"]))
+		race.set_item_tooltip(race.item_count - 1, "%s: %s" % [r["label"], r["description"]])
+	race.select(race_index(races, s) + 1)
 	race.item_selected.connect(_on_race)
-	var list: Array = species.get(s.get("faction"), [])
-	var sp := _pick(row, 124, "Species of the race")
-	sp.add_item("Random" if not list.is_empty() else "-")
-	for x: Dictionary in list:
-		sp.add_item(str(x["name"]))
-		sp.set_item_tooltip(sp.item_count - 1, str(x["description"]))
-	sp.select(list.map(func(x: Dictionary) -> String: return x["id"]).find(s.get("species")) + 1)
-	sp.item_selected.connect(func(k: int) -> void:
-		_put("species", MatchSlots.RANDOM if k == 0 else str(list[k - 1]["id"]), "species " + sp.get_item_text(k)))
 	var hc := _pick(row, 74, "Handicap: max HP of every unit and building")
 	for h in HANDICAPS:
 		hc.add_item("%d%%" % h)
@@ -94,7 +84,6 @@ func setup(all_slots: Array, i: int, faction_list: Array, species_by: Dictionary
 	hc.item_selected.connect(func(k: int) -> void: _put("handicap_hp_pct", HANDICAPS[k], "handicap %d%%" % HANDICAPS[k]))
 	for ctl: Control in [team, race, hc]:
 		ctl.disabled = not active
-	sp.disabled = not active or list.is_empty()
 	var cog := Button.new()
 	cog.text = "..."
 	cog.custom_minimum_size = Vector2(32, 26)
@@ -141,13 +130,24 @@ func _on_kind(k: int) -> void:
 
 func _on_race(k: int) -> void:
 	var s: Dictionary = slots[index]
-	s["species"] = MatchSlots.RANDOM
-	if k == 0:
-		_put("faction", MatchSlots.RANDOM, "race Random")
-		return
-	if (species.get(factions[k - 1]["id"], []) as Array).is_empty():
-		s["species"] = ""
-	_put("faction", str(factions[k - 1]["id"]), "race " + str(factions[k - 1]["name"]))
+	var r: Dictionary = races[k - 1] if k > 0 else {}
+	s["species"] = MatchSlots.RANDOM if k == 0 else str(r["species"])
+	_put("faction", MatchSlots.RANDOM if k == 0 else str(r["faction"]), "race " + ("Random" if k == 0 else str(r["label"])))
+
+
+## Index in `list` of the slot's race (faction + species), -1 = Random.
+static func race_index(list: Array, s: Dictionary) -> int:
+	for i in list.size():
+		var r: Dictionary = list[i]
+		if r["faction"] == s.get("faction") and (r["species"] == s.get("species") or str(r["species"]).is_empty()):
+			return i
+	return -1
+
+
+static func _icon(hex: String) -> Texture2D:
+	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	img.fill(Color.html(hex) if Color.html_is_valid(hex) else Color.GRAY)
+	return ImageTexture.create_from_image(img)
 
 
 func _next_colour() -> void:

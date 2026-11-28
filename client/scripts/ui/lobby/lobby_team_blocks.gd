@@ -52,7 +52,7 @@ static func _indices(slots: Array, keep: Callable) -> Array:
 	return out
 
 
-func show_slots(slots: Array, factions: Array, species: Dictionary, starts: int, selected: int) -> void:
+func show_slots(slots: Array, races: Array, starts: int, selected: int) -> void:
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
@@ -62,7 +62,7 @@ func show_slots(slots: Array, factions: Array, species: Dictionary, starts: int,
 		b.add_child(LT.caps(str(g["label"]), g["color"]))
 		for i: int in g["rows"]:
 			var r := SlotRow.new()
-			r.setup(slots, i, factions, species, starts, i == selected)
+			r.setup(slots, i, races, starts, i == selected)
 			r.edited.connect(func(line: String) -> void: edited.emit(line))
 			r.picked.connect(func(k: int) -> void: picked.emit(k))
 			b.add_child(r)

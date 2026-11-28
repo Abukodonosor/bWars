@@ -3,7 +3,8 @@
 ## the client match setup and headless tests share one set of rules.
 ##
 ## Slot dict: {slot (1-based), kind: human|bot|closed|open, name, team (0 =
-## none, 1-4), faction (id or "random"), species (id, "" or "random"),
+## none, 1-4), faction (id or "random"), species (id, "" or "random"; the
+## lobby picks both at once from one flat race list),
 ## colour (index), difficulty, personality, handicap_hp_pct (50-100),
 ## start_location (-1 = auto, else a map start index), ai_enabled}.
 ##
@@ -108,8 +109,7 @@ static func resolve(slots: Array, start_count: int, sides: Dictionary, seed_valu
 		var loc := int(s.get("start_location", AUTO))
 		if loc >= 0:
 			used[loc] = true
-	var factions := sides.keys()
-	factions.sort()
+	var flat := races(sides)
 	var out: Array = []
 	for s: Dictionary in order:
 		var r := {"player": out.size(), "slot": int(s["slot"]), "kind": str(s["kind"]),
@@ -118,9 +118,13 @@ static func resolve(slots: Array, start_count: int, sides: Dictionary, seed_valu
 			"handicap_hp_pct": clampi(int(s.get("handicap_hp_pct", 100)), 10, 100),
 			"ai_enabled": s["kind"] == "bot" and bool(s.get("ai_enabled", true))}
 		var f := str(s.get("faction", RANDOM))
-		if not sides.has(f):
-			f = str(factions[rng.range_int(0, factions.size() - 1)]) if not factions.is_empty() else ""
 		var sp := str(s.get("species", ""))
+		if not sides.has(f):
+			# Random race: one pick over the flat list, so every race (Red
+			# Ants, Yellow Ants, Spiders) is equally likely.
+			var pick: Array = flat[rng.range_int(0, flat.size() - 1)] if not flat.is_empty() else ["", ""]
+			f = str(pick[0])
+			sp = str(pick[1])
 		var list: Array = sides.get(f, [])
 		if sp == RANDOM or (not sp.is_empty() and not list.has(sp)):
 			sp = str(list[rng.range_int(0, list.size() - 1)]) if not list.is_empty() else ""
@@ -134,6 +138,21 @@ static func resolve(slots: Array, start_count: int, sides: Dictionary, seed_valu
 			used[loc] = true
 		r["start"] = loc
 		out.append(r)
+	return out
+
+
+## Flat [faction, species] race pairs from {faction: [species]}: each
+## species is a race, a faction without species is one ("" species).
+static func races(sides: Dictionary) -> Array:
+	var out: Array = []
+	var fs := sides.keys()
+	fs.sort()
+	for f: String in fs:
+		var list: Array = sides[f]
+		if list.is_empty():
+			out.append([f, ""])
+		for sp: String in list:
+			out.append([f, sp])
 	return out
 
 

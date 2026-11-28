@@ -1,7 +1,8 @@
 ## Lobby (PLAY): a custom-game room in the menu's chitin and gold. Top: the
 ## slots in framed team blocks (lobby_team_blocks.gd) and the slot buttons.
 ## Bottom strip: map thumbnail (click a number to place the selected slot),
-## info plate, game options (Speed shown, the rest folded) and the lobby log.
+## info plate, game options (Speed, plus one "Advanced options" toggle that
+## shows all the rest at once) and the lobby log.
 ## Bottom bar: Cancel, Select Map, Quick Match, team presets, START GAME.
 ##
 ## Menu contract (main_menu.gd loads this file by path): setup(choices),
@@ -10,7 +11,7 @@
 extends Control
 
 const Style = preload("res://scripts/ui/menu_style.gd")
-const Choices = preload("res://scripts/ui/menu_choices.gd")
+const FactionsList = preload("res://scripts/factions_list.gd")
 const MatchOptions = preload("res://scripts/ui/match_options.gd")
 const MatchSettings = preload("res://scripts/ui/match_settings.gd")
 const OptionsPanel = preload("res://scripts/ui/match_options_panel.gd")
@@ -30,8 +31,8 @@ signal settings_ready(settings: RefCounted)
 signal back_requested
 
 var choices: Dictionary = {}
-var factions: Array = []
-var species: Dictionary = {}
+## Flat playable races (FactionsList.races).
+var races: Array = []
 var slots: Array = []
 var map_entry: Dictionary = {}
 var selected := 0
@@ -51,9 +52,7 @@ var _dialog: Control
 func setup(menu_choices: Dictionary) -> void:
 	choices = menu_choices
 	name = "Lobby"
-	factions = choices.get("factions", [])
-	for f: Dictionary in factions:
-		species[f["id"]] = Choices.species_of(choices.get("species", []), f["id"])
+	races = FactionsList.races(choices)
 	client.connect_to(host)
 	var col := Style.screen(self, 1400.0)
 	theme = LT.theme()
@@ -79,6 +78,7 @@ func setup(menu_choices: Dictionary) -> void:
 	options_box = OptionsBox.new()
 	LT.block(strip).add_child(options_box)
 	options_box.setup(options)
+	options_box.handicap_all.connect(_handicap_all)
 	lobby_log = LobbyLog.new()
 	var log_block := LT.block(strip)
 	(log_block.get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -92,6 +92,9 @@ func setup(menu_choices: Dictionary) -> void:
 			first = m
 	_use_map(first, MatchSlots.defaults(int(first.get("players", 2))))
 	lobby_log.add("Lobby opened. You are in slot 1.")
+	var names := races.map(func(r: Dictionary) -> String: return str(r["label"]))
+	lobby_log.add("Races: Random, " + ", ".join(PackedStringArray(names)))
+	print("lobby: races = Random, %s" % ", ".join(PackedStringArray(names)))
 	start_button.grab_focus.call_deferred()
 
 
@@ -164,7 +167,7 @@ func _use_map(entry: Dictionary, new_slots: Array) -> void:
 
 
 func _redraw() -> void:
-	blocks.show_slots(slots, factions, species, int(map_entry.get("players", 2)), selected)
+	blocks.show_slots(slots, races, int(map_entry.get("players", 2)), selected)
 	_refresh()
 
 
@@ -172,6 +175,12 @@ func _redraw() -> void:
 func _op(line: String, ok := true) -> void:
 	lobby_log.add(line if ok else "No free slot")
 	_redraw.call_deferred()
+
+
+func _handicap_all(pct: int) -> void:
+	for s: Dictionary in slots:
+		s["handicap_hp_pct"] = pct
+	_op("Handicap %d%% for every slot" % pct)
 
 
 func _place_selected(start: int) -> void:

@@ -1,10 +1,12 @@
-## The per-row cog popup: start location (also settable by clicking a number
-## on the map), and for a Computer its personality, for a player the name.
-## Keeps the slot rows to the columns that matter most.
+## The per-row "..." popup: every advanced setting of the slot in one view
+## (no sub-menus): start location (also settable by clicking a number on the
+## map), and for a Computer its difficulty and personality, for a player the
+## name. Keeps the slot rows to the columns that matter most.
 extends RefCounted
 
 const LT = preload("res://scripts/ui/lobby/lobby_theme.gd")
 
+const DIFFICULTIES := [["easy", "Easy"], ["medium", "Normal"], ["hard", "Hard"], ["brutal", "Brutal"]]
 const PERSONALITIES := [["balanced", "Balanced"], ["rusher", "Rusher"], ["turtle", "Turtle"],
 	["macro", "Macro"], ["harasser", "Harasser"]]
 
@@ -29,6 +31,15 @@ static func open(anchor: Control, s: Dictionary, start_count: int, on_edit: Call
 		on_edit.call("start " + ("auto" if k == 0 else str(k))))
 	g.add_child(start)
 	if s["kind"] == "bot":
+		g.add_child(LT.caps("Difficulty"))
+		var d := OptionButton.new()
+		for e: Array in DIFFICULTIES:
+			d.add_item(e[1])
+		d.select(maxi(0, DIFFICULTIES.map(func(e: Array) -> String: return e[0]).find(str(s.get("difficulty", "medium")))))
+		d.item_selected.connect(func(k: int) -> void:
+			s["difficulty"] = DIFFICULTIES[k][0]
+			on_edit.call("difficulty " + str(DIFFICULTIES[k][1])))
+		g.add_child(d)
 		g.add_child(LT.caps("Personality"))
 		var p := OptionButton.new()
 		for e: Array in PERSONALITIES:

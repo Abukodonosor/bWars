@@ -5,7 +5,7 @@
 ## Without --lobby every function is a no-op and the 1v1 path runs as before.
 extends RefCounted
 
-const Parked = preload("res://scripts/parked_factions.gd")
+const FactionsList = preload("res://scripts/factions_list.gd")
 const Fixed = preload("res://sim/fixed.gd")
 const MapData = preload("res://sim/map_data.gd")
 const MatchSlots = preload("res://sim/match_slots.gd")
@@ -16,19 +16,9 @@ const EntityViews = preload("res://scripts/entity_views.gd")
 const Palette = preload("res://scripts/ui/lobby/lobby_palette.gd")
 
 
-## {faction id: [species ids]} from the loaded data (Random picks from it).
+## {faction id: [species ids]} of the playable races (Random picks from it).
 static func sides(data) -> Dictionary:
-	var out := {}
-	for f: String in data.factions:
-		if not Parked.is_parked(f):
-			out[f] = []
-	for sp: String in data.species:
-		var f := str(data.species[sp])
-		if out.has(f):
-			(out[f] as Array).append(sp)
-	for f: String in out:
-		(out[f] as Array).sort()
-	return out
+	return FactionsList.from_data(data)
 
 
 ## Resolved players for `--lobby=<json>`, or [] for a classic match. Also

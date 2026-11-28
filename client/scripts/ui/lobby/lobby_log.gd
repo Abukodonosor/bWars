@@ -15,7 +15,7 @@ var _buttons := {}
 
 func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	custom_minimum_size.x = 340
+	custom_minimum_size.x = 260
 	add_theme_constant_override("separation", 4)
 	var bar := HBoxContainer.new()
 	add_child(bar)
