@@ -77,8 +77,19 @@ into the larva with the pupa cost refunded. Guard pupae with soldiers.
 
 Clay Spire: carapace, mandibles, acid glands, bloodlust, mud masonry. Mutation Tower: tiers 2 and 3.
 
+## Super form
+
+`super_termites`: a fighter that visited every mutation building and holds all four elements ascends at the
+Clay Spire into the **Termite King** (`termite_super_king`).
+
 ## Engine notes
 
-Only one engine addition: the pupa stage (`metamorphosis` on a unit). Bloodlust uses existing data
-(on_attack stacking stat_mod and heal, on_death ally buff, below_hp_pct berserk). Fire weakness is the
-`flammable` tag via damage tables if supported, otherwise flavour.
+- One engine addition: the pupa stage (`metamorphosis` on a unit, `sim/metamorphosis.gd`, cancel via the
+  existing CANCEL_MUTATE command; the HUD shows a progress row and a Cancel Cocoon order, key C).
+- Bloodlust is plain ability data: `termite_bloodlust` (on_attack: stacking attack speed + HP drain),
+  `termite_blood_frenzy` (on_death: allies nearby frenzy), `termite_berserk` (below_hp_pct 50). There is no
+  on_kill trigger yet, so "stacks on kill" is approximated by stacking on every landed hit.
+- Fire weakness: termite units carry the `flammable` tag; nothing in the sim reads it yet (a fire
+  `bonus_vs: {"flammable": ...}` on fire attackers would make it real).
+- Models: `client/scripts/models/model_registry_termites.gd` (one spec table), `termite_props.gd` (pupae,
+  pools). Icons: `tools/icons/catalog_termites.py`.
