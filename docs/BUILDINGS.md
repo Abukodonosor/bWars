@@ -13,9 +13,10 @@ document. `data/buildings/` holds the numbers; the files in [buildings/](buildin
   faction's material language.
 - **`role` in data** is one of `base`, `supply`, `economy`, `mutation`, `upgrade`, `defense`, `utility`.
   See the schema for what each means.
-- **Roster per race (user rule): 14-18 buildings.** About six core (base, house, feeder, mutation tower,
-  upgrade tower, healer), 5-7 soldier buildings that each make a different fighter class, and 2-3 defense
-  or utility buildings. `slot` in data says which; the catalog counts them per race.
+- **Roster per race (user rule): 12-18 buildings, ants and spiders 15-18.** About six core (base,
+  house, feeder, mutation tower, upgrade tower, healer), 5-7 mutation / soldier buildings that each make a
+  different fighter class (one of them siege), and 2-3 defense or utility buildings (at least 2 defense).
+  `slot` in data says which; the catalog counts them per race. Today: ants 15, spiders 15.
 - **Two key towers:** the upgrade tower (`*_upgrade_spire`, research in levels) and the mutation tower
   (`*_mutation_tower`, mutations unlocked by its tier). See [buildings/towers.md](buildings/towers.md).
 - **Workers** are `build.workers_required`-`build.workers_max` (docs/CONSTRUCTION.md). **Time** is in
@@ -25,6 +26,10 @@ document. `data/buildings/` holds the numbers; the files in [buildings/](buildin
 
 - [buildings/catalog.md](buildings/catalog.md): every building's numbers (faction, role, tier, workers,
   cost, time, requires, produces / mutates), generated from data by `python3 tools/gen_buildings_catalog.py`.
+- [buildings/towers.md](buildings/towers.md): upgrade and mutation towers, tiers, soldier inputs.
+- Client hooks per id: model (`client/scripts/models/model_registry.gd`, else a spec row in
+  `models/buildings/procedural_specs.gd`, shape by role), icon (`python3 tools/icons/generate.py`, role
+  glyph fallback), build hotkey (`client/scripts/ui/hotkeys.gd`, unique per race).
 - Purpose and visual brief per building: [ants](buildings/ants.md), [spiders](buildings/spiders.md),
   [bees](buildings/bees.md), [neutral](buildings/neutral.md).
 
