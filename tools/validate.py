@@ -92,7 +92,8 @@ DESCRIBED_TYPES = {"unit", "building", "ability", "hero", "mutation", "pickup"}
 TEXT_LIMITS = {"description": 160, "tooltip": 320}
 GLOSSARY_LIMITS = {"term": 40, "short": 160, "long": 900}
 # Ability effects that leave a status (buff or debuff) on a unit; each explains itself in the buff bar.
-STATUS_EFFECT_TYPES = {"stat_mod", "dot", "stun", "root", "ground_flyer", "burrow", "stealth", "reveal", "hot", "heal_zone", "taunt"}
+STATUS_EFFECT_TYPES = {"stat_mod", "dot", "stun", "root", "ground_flyer", "burrow", "stealth", "reveal", "hot", "heal_zone", "taunt",
+                       "attach", "plague", "cleanse"}
 # Creeps and mercenaries belong to this faction; it has no faction file.
 NEUTRAL_FACTION = "neutral"
 # Shared-pool heroes (hero_pool "shared", docs/HEROES.md) belong to every race; they may also stay
@@ -102,7 +103,7 @@ SHARED_FACTION = "any"
 EFFECT_TYPES = {
     "damage", "heal", "dot", "stat_mod", "stun", "root", "summon", "spawn_eggs",
     "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone", "barrage",
-    "taunt",
+    "taunt", "attach", "plague", "cleanse",
 }
 # Command-card keys that are not ability cells (Agent I's card, client/scripts/ui/hotkeys.gd):
 # M move, S stop (X alias), H hold, A attack, P patrol, G gather, B build, T mutate, D burrow,
