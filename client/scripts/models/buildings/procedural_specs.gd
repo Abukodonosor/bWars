@@ -44,6 +44,27 @@ const SPECS := {
 	"termite_royal_cell": ["mound", "termites", Color("ff3a5a"), 1.0],
 	"termite_mud_wall": ["mud_wall", "termites", Color(0, 0, 0, 0), 0.6],
 	"termite_spine_tower": ["spire", "termites", Color("ff6a2a"), 0.72],
+	# Centipedes (curated additions: tower, siege, healer, wall).
+	"centipede_mutation_tower": ["spire", "centipedes", Color("c06aff"), 1.0],
+	"centipede_mortar_warren": ["chimney", "centipedes", Color("ff9040"), 0.95],
+	"centipede_symbiont_bath": ["hole", "centipedes", Color("9dff6a"), 0.85],
+	"centipede_chitin_palisade": ["thorn_wall", "centipedes", Color(0, 0, 0, 0), 0.6],
+	# Wasps: grey paper comb, amber and black trim, bone struts.
+	"wasp_paper_nest": ["paper_nest", "wasps", Color("ffb020"), 1.0],
+	"wasp_paper_cell": ["comb_block", "wasps", Color("ffd070"), 0.85],
+	"wasp_nectar_cache": ["cup", "wasps", Color("ffd84a"), 0.85],
+	"wasp_guard_comb": ["comb_block", "wasps", Color("ff7a1a"), 0.95],
+	"wasp_raider_comb": ["paper_nest", "wasps", Color("ffd040"), 0.85],
+	"wasp_sting_gallery": ["comb_block", "wasps", Color("ff5a2a"), 0.9],
+	"wasp_potter_cell": ["sacs", "wasps", Color("c08a50"), 0.85],
+	"wasp_mud_kiln": ["chimney", "wasps", Color("ff9040"), 0.95],
+	"wasp_royal_comb": ["sacs", "wasps", Color("fff0a0"), 0.95],
+	"wasp_mutation_tower": ["spire", "wasps", Color("c06aff"), 1.0],
+	"wasp_paper_spire": ["spire", "wasps", Color("ffcf40"), 0.9],
+	"wasp_nectar_hall": ["cluster", "wasps", Color("9dff6a"), 0.85],
+	"wasp_hornet_throne": ["paper_nest", "wasps", Color("ff3a1a"), 1.0],
+	"wasp_paper_wall": ["mud_wall", "wasps", Color(0, 0, 0, 0), 0.6],
+	"wasp_sting_turret": ["spire", "wasps", Color("ff6a2a"), 0.72],
 	# Neutrals (map camps, creeps, obstacles).
 	"neutral_tavern": ["hollow_log", "neutral", Color("ffb347"), 1.0],
 	"neutral_ant_mound": ["mound", "neutral", Color("ff5a1f"), 0.95],
@@ -81,7 +102,7 @@ const KEYWORDS := [
 ]
 
 const PALETTE_PREFIX := {"bee_": "bees", "spider_": "spiders", "ant_": "ants", "red_": "ants", "yellow_": "ants",
-	"centipede_": "centipedes", "termite_": "termites", "neutral_": "neutral"}
+	"centipede_": "centipedes", "termite_": "termites", "wasp_": "wasps", "neutral_": "neutral"}
 
 
 static func has(id: String) -> bool:
