@@ -31,3 +31,8 @@ a flared hood, moody low-key light with a warm rim. Every bug should read like t
 spiny, glossy, aggressive, with unique silhouette per role. Roles are visible on the body: acid
 spreaders have dripping acid sacs, healers a soft glowing sac, fire droppers a flame sac, oil and
 mud throwers heavy dark sacs, big tank bugs huge plated heads (they taunt).
+
+Implemented (ants and spiders): `client/scripts/models/alien_parts.gd` adds the helmet, toothed maw,
+spiked hood, abdomen spikes and role sacs to every ant and spider; `alien_roles.gd` says which unit
+wears which role part (acid, heal, fire, oil, mud sac; tank head with horns). Default palettes are
+bronze and olive with glossier chitin (insect_builder `_chitin`).
