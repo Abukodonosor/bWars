@@ -168,8 +168,6 @@ func setup(sim_world: World, player: int, views: Node3D, camera_rig: Node3D) -> 
 	command_card.local_player = player
 	command_card.action_pressed.connect(func(a: String, arg: String) -> void: action_pressed.emit(a, arg))
 	selection_panel.tile_clicked.connect(func(id: int, shift: bool) -> void: tile_clicked.emit(id, shift))
-	selection_panel.evolution_pressed.connect(func(mid: String) -> void: action_pressed.emit("mutate", mid))
-	selection_panel.evolution_denied.connect(show_error)
 	minimap.ground_clicked.connect(func(p: Vector3, b: int) -> void: minimap_ground_clicked.emit(p, b))
 	minimap.camera_focus_requested.connect(func(p: Vector3) -> void: minimap_focus_requested.emit(p))
 	_add_hero_widgets()

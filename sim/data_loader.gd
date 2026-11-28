@@ -11,7 +11,7 @@
 ## filesystem's listing order.
 extends RefCounted
 
-## Effect types that hurt or hinder (friendly fire rule above).
+## Effect types that hurt or hinder: no friendly fire on "any" (see _effect).
 const HARMFUL_EFFECTS: Array[String] = ["damage", "dot", "stun", "root", "knockback", "barrage"]
 const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")

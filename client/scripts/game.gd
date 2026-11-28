@@ -74,6 +74,7 @@ const InputMode = preload("res://scripts/ui/input_mode.gd")
 const EvolutionLogic = preload("res://scripts/ui/evolution_logic.gd")
 const EvolutionTreeView = preload("res://scripts/ui/evolution_tree_view.gd")
 const TechMapHook = preload("res://scripts/techmap/techmap_hook.gd")
+const EvolvePanelHook = preload("res://scripts/ui/evolve_panel_hook.gd")
 const MinimapTerrain = preload("res://editor/map/minimap.gd")
 # Map rendering and sandbox setup come from the editor (Agent E) so the
 # editor's playtest and the game stay identical; both play the sim/ai bot.
@@ -184,6 +185,8 @@ var species: Array[String] = ["", ""]
 ## Evolution Tree screen (T) and the element picked at a fork building for
 ## the armed Evolve step ("" = the building's first element).
 var evolution_view: EvolutionTreeView
+## Evolve side panel (E): talent tree of the selection (evolve_panel.gd).
+var evolve_panel: Control
 ## Race Tech Map (Shift+T): scripts/techmap/techmap_view.gd.
 var tech_map: Control
 var _mutate_aspect := ""
@@ -906,6 +909,9 @@ func _handle_key(k: InputEventKey) -> bool:
 	if tech_map != null and tech_map.is_open() and (code == KEY_ESCAPE or code == KEY_T):
 		tech_map.close_panel()
 		return true
+	if evolve_panel != null and evolve_panel.is_open() and code == KEY_ESCAPE:
+		evolve_panel.set_open(false)
+		return true
 	if code == KEY_ESCAPE and (not targeting.is_empty() or not placing.is_empty() or ability_input.is_active()):
 		_cancel_targeting()
 		return true
@@ -955,6 +961,10 @@ func _handle_key(k: InputEventKey) -> bool:
 			return true
 	# Buildings selected: their card (train buttons) answers hotkeys too.
 	elif not selection.ids.is_empty() and hud.command_card.handle_hotkey(k.keycode):
+		return true
+	# E when the card and spells do not use it: the Evolve side panel.
+	if code == KEY_E and evolve_panel != null:
+		evolve_panel.toggle()
 		return true
 	# T when the card does not use it: the Evolution Tree; Shift+T the Race Tech Map.
 	if code == KEY_T:
@@ -1041,6 +1051,7 @@ func _setup_evolution() -> void:
 		b.pressed.connect(_toggle_evolution_tree)
 		help_button.add_sibling(b)
 	tech_map = TechMapHook.attach(hud, world, LOCAL_PLAYER, species[LOCAL_PLAYER])
+	evolve_panel = EvolvePanelHook.attach(self, species[LOCAL_PLAYER])
 
 
 func _toggle_evolution_tree() -> void:

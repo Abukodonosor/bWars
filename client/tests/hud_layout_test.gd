@@ -169,20 +169,19 @@ func _run() -> void:
 	keys = _keys(card)
 	check(keys.get(5) == "G" and keys.get(6) == "B" and keys.get(7) == "T", "Tab to workers: Gather G, Build B, Mutate T (%s)" % [keys])
 	await d.frames(2)
-	var opts: Array = g.Orders.mutation_options(w, 0, [workers[0]] as Array[int], card.species)
-	var evo: Array = panel._evo_buttons
-	check(panel._evolutions.is_visible_in_tree() and evo.size() == opts.size() and opts.size() > 0,
-		"workers: the evolutions row lists their mutations (%d)" % evo.size())
-	check(evo.all(func(b) -> bool: return not b.cost.is_empty() and b.tip.has("time")), "each with cost and time")
-	check(evo.all(func(b) -> bool: return centre_frame.encloses(b.get_global_rect())), "inside the centre frame")
-	var open_evo: Array = evo.filter(func(b) -> bool: return not b.disabled)
-	if not open_evo.is_empty():
-		await d.click(open_evo[0].get_global_rect().get_center())
-		check(g.input_mode.mode == g.InputMode.Mode.MUTATE_PICK, "clicking an evolution arms the building pick")
-		await d.key(KEY_ESCAPE)
-	var locked: Array = evo.filter(func(b) -> bool: return b.disabled)
+	# Evolutions live in the Evolve side panel (E), not the centre panel.
+	check(panel.find_child("Evolutions", true, false) == null, "no evolutions row in the centre panel")
+	var ep = g.evolve_panel
+	ep.set_open(true)
+	await d.frames(12)
+	var nodes: Array = ep._pool.filter(func(n) -> bool: return n.visible and n.node.get("state", "") != "current")
+	check(ep.is_open() and nodes.size() > 0, "E panel: the workers' tree lists their evolutions (%d)" % nodes.size())
+	check(nodes.all(func(n) -> bool: return not n.tooltip_text.is_empty()), "each node has a tooltip")
+	var locked: Array = nodes.filter(func(n) -> bool: return n.node["state"] != "ready")
 	if not locked.is_empty():
-		check(not str(locked[0].tip.get("why", "")).is_empty(), "a locked evolution says why (%s)" % locked[0].tip.get("why", ""))
+		check(not str(locked[0].node["why"]).is_empty(), "a locked node says why (%s)" % locked[0].node["why"])
+	ep.set_open(false)
+	await d.frames(12)
 	var worker_spells: bool = not g.AbilityOrders.bar_abilities(w, w.get_entity(workers[0])).is_empty()
 	check(bar.is_visible_in_tree() == worker_spells, "the centre shows the workers' own spells, if they have any")
 	check(_unique(card), "no key twice on the worker card")

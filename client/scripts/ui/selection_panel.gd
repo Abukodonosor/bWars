@@ -5,7 +5,6 @@
 ## unit tiles (click = select only that, shift+click = drop).
 extends HBoxContainer
 
-const FusionLogic = preload("fusion_logic.gd")
 const World = preload("res://sim/world.gd")
 const EvolutionText = preload("evolution_logic.gd")
 const Entity = preload("res://sim/entity.gd")
@@ -17,14 +16,9 @@ const ResourceInfo = preload("res://scripts/resource_info.gd")
 const ResourceIcon = preload("resource_icon.gd")
 const StatLines = preload("stat_lines.gd")
 const Orders = preload("res://scripts/orders.gd")
-const CommandButton = preload("command_button.gd")
 const UnitInfo = preload("unit_info.gd")
 
 signal tile_clicked(id: int, shift: bool)
-## An evolution button was pressed (mutation id): the game arms the pick.
-signal evolution_pressed(mutation_id: String)
-## A locked evolution was pressed: why it cannot start.
-signal evolution_denied(reason: String)
 
 const MAX_TILES := 24
 const HP_GREEN := Color("4fd64a")
@@ -51,8 +45,9 @@ var _hp_bar: ProgressBar
 var _hp_text: Label
 var _stats: Label
 var _status: Label
-## Evolution row under the HP bar and the "Ready to evolve" badge.
-var _evo := preload("evolution_badge.gd").new()
+## Gold arrow on the portrait when the unit can evolve (evolve_arrow.gd);
+## the options themselves are in the Evolve side panel (E).
+var _evo_arrow: Control
 var _progress_box: VBoxContainer
 var _tiles: GridContainer
 var _group_box: VBoxContainer
@@ -71,10 +66,6 @@ var _mana_bar: ProgressBar
 var _mana_text: Label
 ## Buff icons under the stats (no item inventory: loot is not carried).
 var _extras: HBoxContainer
-## Evolutions (mutations) the selected units can take: one button each
-## with cost and time, locked ones greyed with the reason.
-var _evolutions: HBoxContainer
-var _evo_buttons: Array = []
 ## Player species (species-only mutations); set by the game.
 var species := ""
 var _buffs: HBoxContainer
@@ -141,9 +132,10 @@ func set_selection(ids: Array[int], active: Array[int] = []) -> void:
 ## Per-frame refresh of the numbers (HP, progress, status).
 func update_values() -> void:
 	if world == null or _ids.is_empty():
-		_evolutions.visible = false
 		return
-	_set_evolutions()
+	_evo_arrow.world = world
+	_evo_arrow.player = local_player
+	_evo_arrow.unit_id = _active[0] if not _active.is_empty() else -1
 	if _ids.size() > 1:
 		_update_tiles()
 		return
@@ -196,7 +188,6 @@ func _show_unit(e: Entity) -> void:
 	_stats.visible = false
 	_stats.tooltip_text = _unit_tooltip(d)
 	_status.text = _unit_status(e)
-	_evo.show_for(world, e, local_player)
 	_set_mana(e)
 	_set_extras(e, rec)
 	_set_progress_rows([])
@@ -235,7 +226,6 @@ func _show_chips(s: Dictionary, extra: Array[String]) -> void:
 
 
 func _show_building(e: Entity) -> void:
-	_evo.hide_all()
 	_name_icon.visible = false
 	_chips.visible = false
 	_stats.visible = true
@@ -277,7 +267,6 @@ func _show_building(e: Entity) -> void:
 
 
 func _show_resource(e: Entity) -> void:
-	_evo.hide_all()
 	_chips.visible = false
 	_stats.visible = true
 	_mana_bar.visible = false
@@ -306,59 +295,6 @@ func _set_mana(e: Entity) -> void:
 		_mana_bar.max_value = max_mana
 		_mana_bar.value = world.abilities.mana(e)
 		_mana_text.text = "%d / %d" % [world.abilities.mana(e), max_mana]
-
-
-## The evolutions (mutations) the active subgroup can take, as buttons with
-## cost and time; locked ones greyed with their reason in the tooltip.
-## Rebuilt only when the options or their state change.
-var _evos_key := ""
-
-
-func _set_evolutions() -> void:
-	var units := Orders.own_units(world, local_player, _active, true)
-	var opts: Array[Dictionary] = Orders.mutation_options(world, local_player, units, species) if not units.is_empty() \
-		else ([] as Array[Dictionary])
-	var key := ""
-	for o in opts:
-		key += "%s%d%d|" % [o["mutation"].id, int(o["available"]), int(o["affordable"])]
-	if key == _evos_key:
-		return
-	_evos_key = key
-	_evolutions.visible = not opts.is_empty()
-	for b in _evo_buttons:
-		b.queue_free()
-	_evo_buttons.clear()
-	for o in opts:
-		var m: GameData.MutationDef = o["mutation"]
-		var from_d: GameData.UnitDef = world.data.units[m.from_unit]
-		var to_d: GameData.UnitDef = world.data.units[m.to_unit]
-		var bname: String = world.data.buildings[m.building].name
-		var why := ""
-		if not o["available"]:
-			why = "Requires a finished %s" % bname
-		elif not o["affordable"]:
-			var short := PackedStringArray()
-			for r: String in m.cost:
-				if world.players[local_player].get(r, 0) < m.cost[r]:
-					short.append(r)
-			why = "Not enough %s" % " and ".join(short)
-		var b := CommandButton.new()
-		b.custom_minimum_size = Vector2(46, 46)
-		b.configure(CommandButton.Icon.UNIT, to_d.name.split(" ")[0], "", "mutate", m.id, _initials(to_d.name))
-		b.cost = m.cost
-		b.tip = {"title": "Evolve into %s" % to_d.name, "cost": m.cost, "supply": to_d.supply - from_d.supply,
-			"time": UnitInfo.secs(m.ticks), "why": why, "lines": [
-			FusionLogic.needs_label(world.data, m), "%s → %s in the %s" % [from_d.name, to_d.name, bname], UnitInfo.description(to_d),
-			"Change: " + UnitInfo.diff_line(from_d, to_d)].filter(func(l: String) -> bool: return not l.is_empty())}
-		b.tooltip_text = b.plain_tip()
-		b.disabled = not why.is_empty()
-		b.set_meta("why_not", why)
-		b.pressed.connect(func() -> void: evolution_pressed.emit(m.id))
-		b.gui_input.connect(func(ev: InputEvent) -> void:
-			if b.disabled and ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-				evolution_denied.emit(why))
-		_evolutions.add_child(b)
-		_evo_buttons.append(b)
 
 
 ## Active buffs as small icons with their time left (no item inventory:
@@ -582,6 +518,9 @@ func _build_portrait() -> void:
 	container.stretch = true
 	container.custom_minimum_size = Vector2(170, 190)
 	_portrait_frame.add_child(container)
+	_evo_arrow = preload("evolve_arrow.gd").new()
+	_evo_arrow.name = "EvolveArrow"
+	container.add_child(_evo_arrow)
 	_viewport = SubViewport.new()
 	_viewport.own_world_3d = true
 	_viewport.transparent_bg = false
@@ -665,7 +604,6 @@ func _build_details() -> void:
 	_status.clip_text = true
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hp_row.add_child(_status)
-	_evo.build(_details, hp_row, name_row)
 	_mana_bar = ProgressBar.new()
 	_mana_bar.show_percentage = false
 	_mana_bar.custom_minimum_size = Vector2(260, 14)
@@ -711,16 +649,6 @@ func _build_details() -> void:
 	_extras = HBoxContainer.new()
 	_extras.add_theme_constant_override("separation", 16)
 	_details.add_child(_extras)
-	_evolutions = HBoxContainer.new()
-	_evolutions.name = "Evolutions"
-	_evolutions.add_theme_constant_override("separation", 4)
-	_evolutions.visible = false
-	info_column.add_child(_evolutions)
-	var evo_label := Label.new()
-	evo_label.text = "Evolve"
-	evo_label.theme_type_variation = &"MutedLabel"
-	evo_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_evolutions.add_child(evo_label)
 	_buffs = HBoxContainer.new()
 	_buffs.name = "Buffs"
 	_buffs.add_theme_constant_override("separation", 3)

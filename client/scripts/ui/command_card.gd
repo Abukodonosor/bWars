@@ -380,6 +380,8 @@ func _on_slot_pressed(b: CommandButton) -> void:
 		"mutate_page":
 			_page = "mutate"
 			refresh()
+			# The Evolve page also slides in the evolve side panel (game listens).
+			action_pressed.emit("evolve_panel", "")
 		"build_page":
 			_page = "build"
 			_build_tab = 0

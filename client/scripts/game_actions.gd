@@ -44,6 +44,9 @@ func dispatch(action: String, arg: String) -> void:
 			mutate_from_building(arg)
 		"evolution_tree":
 			g._toggle_evolution_tree()
+		"evolve_panel":
+			if g.evolve_panel != null:
+				g.evolve_panel.set_open(true)
 		"train":
 			train(arg)
 		"rally", "rally_attack":
