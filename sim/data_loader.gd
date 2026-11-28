@@ -12,7 +12,7 @@
 extends RefCounted
 
 ## Effect types that hurt or hinder: no friendly fire on "any" (see _effect).
-const HARMFUL_EFFECTS: Array[String] = ["damage", "dot", "stun", "root", "knockback", "barrage", "taunt"]
+const HARMFUL_EFFECTS: Array[String] = ["damage", "dot", "stun", "root", "knockback", "barrage", "taunt", "aggro_pull"]
 const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
 const CollisionDef = preload("collision_def.gd")
@@ -35,6 +35,8 @@ const _CATEGORY_BY_DIR := {
 	"rules": "rules",
 	"maps": "",
 	"evolution": "evolution",
+	"zones": "burn_zone",
+	"combos": "",
 }
 ## data/evolution/<stem>.json -> category (one folder, one file per kind).
 const _EVOLUTION_FILES := {
@@ -69,7 +71,8 @@ const DEFAULT_XP_RADIUS := 12.0
 ## Effect types the sim runs. reveal marks a unit as detected and stealth
 ## hides it from enemies without detection (vision.gd).
 const EFFECT_TYPES: Array[String] = ["damage", "heal", "dot", "stat_mod", "stun", "root", "summon",
-	"spawn_eggs", "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone", "barrage", "taunt"]
+	"spawn_eggs", "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone", "barrage", "taunt",
+	"load", "unload", "carry", "aggro_pull"]
 ## Legacy attacks without "kind" longer than this are ranged (world units).
 const LEGACY_MELEE_MAX_RANGE := 1.5
 ## Peak height of a ballistic arc when the data gives none (world units).
@@ -187,6 +190,8 @@ static func _load_def(item: Variant, category: String, path: String, data: GameD
 			var dn: Variant = d.get("day_night", {})
 			if dn is Dictionary:
 				data.day_night = (dn as Dictionary).duplicate()
+		"burn_zone":
+			data.burn_zones[id] = d.duplicate(true)
 		"pickup":
 			LootDefs.add_pickup(d, id, path, data)
 		"loot_table":
@@ -289,6 +294,8 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.taunt_resist = clampi(int(_num(d, "taunt_resist", -1.0, path, data)), -1, 100) if d.has("taunt_resist") else -1
 	u.energy = bool(d.get("energy", false))
 	u.worker_flees = bool(d.get("worker_flees", false))
+	u.zone = (d.get("zone", {}) as Dictionary).duplicate(true) if d.get("zone") is Dictionary else {}
+	u.ignites = bool(d.get("ignites", false))
 	var meta: Variant = d.get("metamorphosis")
 	if meta is Dictionary:
 		u.pupa_into = str(meta.get("into", ""))
@@ -357,6 +364,8 @@ static func _add_ability(d: Dictionary, id: String, path: String, data: GameData
 	a.autocast = bool(d.get("autocast", false))
 	a.autocast_threshold_pct = int(_num(d, "autocast_threshold", 75.0, path, data))
 	a.hotkey = str(d.get("hotkey", "")).to_upper()
+	a.ignites = bool(d.get("ignites", false))
+	a.cast_from_carrier = bool(d.get("cast_from_carrier", false))
 	a.max_level = maxi(1, int(_num(d, "max_level", 1.0, path, data)))
 	a.cooldown_ticks = _ticks(_num(d, "cooldown", 0.0, path, data))
 	a.cooldown_per_level_ticks = int(roundf(_snum(d, "cooldown_per_level", 0.0, path, data) * Fixed.TICK_RATE))
@@ -431,6 +440,8 @@ static func _effect(e: Dictionary, a: GameData.AbilityDef, default_duration: flo
 	if f.type in ["heal", "hot", "heal_zone"]:
 		fallback_affects = "ally"
 		f.affects = str(e.get("affects", fallback_affects))
+	if f.type == "unload":
+		f.delay_ticks = _ticks(_num(e, "delay", 0.0, path, data))
 	if f.type == "summon" or f.type == "spawn_eggs":
 		# For spawners "duration" is the summons' life time; eggs also wait "delay".
 		f.life_ticks = _ticks(duration)
@@ -1125,6 +1136,9 @@ static func _validate_refs(data: GameData) -> void:
 		for ab in u.abilities:
 			if not data.abilities.has(ab):
 				data.errors.append("unit '%s': unknown ability '%s'" % [u.id, ab])
+		var bz := str(u.zone.get("burn_zone", ""))
+		if not bz.is_empty() and not data.burn_zones.has(bz):
+			data.errors.append("unit '%s': unknown burn_zone '%s'" % [u.id, bz])
 	for h: GameData.HeroDef in data.heroes.values():
 		var all := h.abilities.duplicate()
 		if not h.aura.is_empty():

@@ -122,6 +122,10 @@ class UnitDef:
 	var energy := false
 	## Idle non-fighters flee when hit instead of fighting back (defender.gd).
 	var worker_flees := false
+	## Ground zone rules (sim/ignition.gd): {flammable, burn_zone, extinguishes}.
+	var zone: Dictionary = {}
+	## Its attacks set flammable zones on fire where they land.
+	var ignites := false
 	## Pupa stage (data "metamorphosis", sim/metamorphosis.gd): after
 	## pupa_ticks it becomes pupa_into; a cancel turns it back into
 	## pupa_cancel_to and refunds its cost. "" = not a pupa.
@@ -550,6 +554,10 @@ class AbilityDef:
 	var autocast := false
 	## Autocast heals only allies below this percent of max HP.
 	var autocast_threshold_pct: int = 75
+	## Fire: a cast (and its burns) sets flammable zones on fire (sim/ignition.gd).
+	var ignites := false
+	## Castable by a unit riding in a carrier (sim/carry.gd).
+	var cast_from_carrier := false
 	## Fixed command-card key for unit abilities ("" = next free bar key).
 	var hotkey: String = ""
 	var max_level: int = 1
@@ -793,6 +801,8 @@ var day_night: Dictionary = {}
 var damage_table: Dictionary = {}
 ## Neutral raid schedule and wave table (data/neutral/raids, sim/raids.gd), raw.
 var raid_rules: Dictionary = {}
+## Burning zone rules by id (data/zones, sim/ignition.gd), raw data dictionaries.
+var burn_zones: Dictionary = {}
 ## Load/validation problems. A non-empty list means the data must not be used.
 var errors: Array[String] = []
 ## Files skipped because their type is not simulated yet (maps, ...).

@@ -28,6 +28,8 @@ const Buff = AbilityState.Buff
 const DayNight = preload("day_night.gd")
 const Taunt = preload("effects/taunt.gd")
 const OnKill = preload("effects/on_kill.gd")
+const Ignition = preload("ignition.gd")
+const Carry = preload("carry.gd")
 
 ## Aura buffs outlive leaving the radius by this much (WC3 lingers too), and
 ## are refreshed every tick while inside it.
@@ -63,6 +65,9 @@ const HEAL_PULSE_TICKS := Fixed.TICK_RATE
 var _fatigue: Dictionary = {}
 ## Forced aggro from "taunt" effects (sim/effects/taunt.gd).
 var taunt: Taunt
+## Burning zones (sim/ignition.gd) and flyers carrying bugs (sim/carry.gd).
+var ignition: Ignition
+var carry: Carry
 var _last_hit: Dictionary = {}
 ## Unit type -> whether its data abilities include an aura (heroes are
 ## looked up live: their abilities change with level). Lookup cache only.
@@ -76,6 +81,8 @@ var _keys := {}
 func _init(sim_world) -> void:
 	_world_ref = weakref(sim_world)
 	taunt = Taunt.new(sim_world)
+	ignition = Ignition.new(sim_world)
+	carry = Carry.new(sim_world)
 
 
 # --- Queries (client and tests read these; none of them change state) ---
@@ -270,6 +277,8 @@ func blocks_update(u: Entity) -> bool:
 ## abilities at rank 1, autocast defaults).
 func on_spawn(e: Entity) -> void:
 	var ud: GameData.UnitDef = world.data.units[e.type_id]
+	if not ud.zone.is_empty():
+		ignition.register(e)
 	var hero: bool = world.heroes.is_hero(e)
 	if not hero and ud.abilities.is_empty() and ud.mana <= 0:
 		return
@@ -513,6 +522,16 @@ func _apply_effects(caster: Entity, a: GameData.AbilityDef, lvl: int, target: En
 			"burrow":
 				_burrow(caster, not caster.burrowed)
 				continue
+			"load":
+				if target != null:
+					carry.load_unit(caster, target)
+				continue
+			"unload":
+				carry.start_unload(caster, aim if a.needs_point() else caster.position, f.delay_ticks,
+					f.at(f.duration_ticks, f.duration_per_level_ticks, lvl))
+				continue
+			"carry":
+				continue
 			"barrage":
 				# Volley: a cluster of ballistic shells over the ability's radius.
 				world.combat.launch_barrage(caster, aim if a.needs_point() else caster.position,
@@ -617,6 +636,9 @@ func _apply_one(caster: Entity, a: GameData.AbilityDef, index: int, f: GameData.
 			_knockback(t, center if a.radius > 0 else caster.position, f.distance)
 		"taunt":
 			taunt.cast(caster, a.id, f, maxi(1, f.at(f.duration_ticks, f.duration_per_level_ticks, lvl)), t)
+		"aggro_pull":
+			# Taunt-lite: enemies that cannot hit the flyer still chase it.
+			taunt.cast(caster, a.id, f, maxi(1, f.at(f.duration_ticks, f.duration_per_level_ticks, lvl)), t, true)
 		"stat_mod", "dot", "hot", "stun", "root", "ground_flyer", "reveal", "stealth":
 			var ticks := f.at(f.duration_ticks, f.duration_per_level_ticks, lvl)
 			if a.is_aura():
@@ -706,6 +728,7 @@ func _add_buff(t: Entity, b: Buff, f: GameData.EffectDef) -> void:
 func deal_damage(source: Entity, t: Entity, amount: int, ability_id: String) -> void:
 	if amount <= 0 or not t.alive:
 		return
+	amount = amount * ignition.taken_pct(t) / 100
 	t.hp -= amount
 	world._event("ability_damage", {"id": t.id, "amount": amount, "ability": ability_id,
 		"source": source.id if source != null else -1})
@@ -894,6 +917,8 @@ func tick() -> void:
 	_autocast()
 	_on_death_passives(0)
 	OnKill.fire(self, w, 0)
+	carry.tick()
+	ignition.tick(0)
 	for ev: Dictionary in w.events:
 		if ev["type"] == "died":
 			var victim: Entity = w._by_id.get(ev["id"])
@@ -1082,6 +1107,9 @@ func _auras() -> void:
 			continue
 		if not w.data.heroes.has(e.type_id) and not _has_aura(e.type_id) and e.evolution == null:
 			continue
+		# A burning zone's fire replaces its own effect (the slow).
+		if ignition.is_burning(e.id):
+			continue
 		for ab in abilities_of(e):
 			var a := def(ab)
 			if a == null or not a.is_aura():
@@ -1199,6 +1227,8 @@ func hash_into(h) -> void:
 		for k: int in keys:
 			h.add_int(k)
 			h.add_int(dict[k])
+	ignition.hash_into(h)
+	carry.hash_into(h)
 	h.add_int(zones.size())
 	for z in zones:
 		h.add_int(z["owner"])
