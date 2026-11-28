@@ -5,7 +5,7 @@
   "role": "upgrade",
   "tier": 2,
   "hp": 800,
-  "sight": 7,
+  "sight": 12,
   "armor": 2,
   "cost": {
     "food": 50,

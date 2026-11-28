@@ -8,7 +8,7 @@ classic** restores them. The last values are saved in `user://settings.cfg` `[ma
 | Option | Values (Classic first) | Rules field |
 |---|---|---|
 | Game speed | Default (saved speed), Slow, Normal, Fast, Faster | `game_speed` |
-| Fog of war | Off, Normal, Explored only | `fog` |
+| Fog of war | Always Standard in a normal game (not an option); the eye/F7 reveal works vs bot and in the sandbox | `fog` |
 | Day and night | off / on | `day_night` |
 | Raids and neutral pressure | Off, Low, Normal, High | `raids` |
 | Heroes | on / off | `heroes` |

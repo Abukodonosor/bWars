@@ -6,7 +6,7 @@
   "tier": 2,
   "description": "Silk Tunnel: a silk-tented burrow for moving hunters unseen.",
   "hp": 500,
-  "sight": 5,
+  "sight": 12,
   "armor": 2,
   "cost": {
     "food": 0,

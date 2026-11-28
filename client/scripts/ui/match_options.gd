@@ -12,7 +12,6 @@ const SECTION := "match"
 ## [id, label, kind, choices or [min, max, step], tooltip, rules key]
 const OPTIONS := [
 	["speed", "Game speed", "enum", ["", "slow", "normal", "fast", "faster"], "Default = your saved speed.", "game_speed"],
-	["fog", "Fog of war", "enum", ["off", "normal", "explored"], "Normal: black until explored. Explored only: terrain known.", "fog"],
 	["day_night", "Day and night", "bool", [], "Bugs fight differently by day and by night.", "day_night"],
 	["raids", "Raids and neutral pressure", "enum", ["off", "low", "normal", "high"], "Neutral bugs raid your bases.", "raids"],
 	["heroes", "Heroes", "bool", [], "Hero leaders with levels and abilities.", "heroes"],
@@ -59,8 +58,8 @@ static func to_rules(values: Dictionary) -> Dictionary:
 	return out
 
 
-## Launch flags for game.gd: --fog always (the fog system's own default is
-## on), --rules when an option differs, --speed when one is picked.
+## Launch flags for game.gd: --fog always (fog of war is always on in a
+## normal game, user decision; not a match option), --rules when an option differs, --speed when one is picked.
 static func flags(values: Dictionary) -> PackedStringArray:
 	var patch := to_rules(values)
 	var r = Rules.new()

@@ -1403,7 +1403,8 @@ func _setup_fog() -> void:
 		var cells := int(MAP_HALF)
 		world.vision.set_grid(cells, cells, 2 * Fixed.SCALE, PackedInt32Array(),
 			Vector2i(Fixed.from_float(-MAP_HALF), Fixed.from_float(-MAP_HALF)))
-	world.configure_fog({"mode": mode, "allow_reveal": allow, "reveal_map": allow and fs.reveal})
+	# A saved eye-toggle reveal comes back only in the sandbox; a normal match always starts under fog.
+	world.configure_fog({"mode": mode, "allow_reveal": allow, "reveal_map": allow and fs.reveal and bool(opts["arena"])})
 	fog = FogView.new()
 	fog.name = "FogOfWar"
 	fog.issue = func(c: Command) -> void: world.issue(c)

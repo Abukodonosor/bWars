@@ -18,7 +18,7 @@
     "can_target_air": false,
     "damage_type": "bite"
   },
-  "sight": 8,
+  "sight": 10,
   "mana": 160,
   "mana_regen": 2.0,
   "tags": [

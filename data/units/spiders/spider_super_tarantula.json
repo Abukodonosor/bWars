@@ -2,6 +2,7 @@
   "id": "spider_super_tarantula",
   "name": "Super Tarantula",
   "faction": "spiders",
+  "sight": 10,
   "tier": 3,
   "hp": 2000,
   "armor": 7,

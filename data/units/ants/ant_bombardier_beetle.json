@@ -2,6 +2,7 @@
   "id": "ant_bombardier_beetle",
   "name": "Bombardier Beetle",
   "faction": "ants",
+  "sight": 12,
   "tier": 3,
   "hp": 200,
   "armor": 0,

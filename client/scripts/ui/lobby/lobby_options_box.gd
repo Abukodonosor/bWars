@@ -1,5 +1,5 @@
 ## Game options next to the info plate: Speed always shown; "More" unfolds
-## fog, heroes, day/night and raids; "All options..." opens the menu's full
+## heroes, day/night and raids (fog of war is always Standard); "All options..." opens the menu's full
 ## MatchOptionsPanel overlay, which owns the values.
 extends VBoxContainer
 
@@ -8,7 +8,6 @@ const LT = preload("res://scripts/ui/lobby/lobby_theme.gd")
 
 ## [option id, label, values ([] = on/off), value labels].
 const SHOWN := [["speed", "Speed", ["", "slow", "normal", "fast", "faster"], ["Default", "Slow", "Normal", "Fast", "Faster"]],
-	["fog", "Fog", ["normal", "explored", "off"], ["Standard", "Explored", "Always visible"]],
 	["heroes", "Heroes", [], []], ["day_night", "Day/Night", [], []],
 	["raids", "Raids", ["off", "low", "normal", "high"], ["Off", "Low", "Normal", "High"]]]
 
@@ -30,7 +29,7 @@ func setup(options_panel: Control) -> void:
 	head.add_child(pad)
 	_toggle = Button.new()
 	_toggle.text = "More"
-	_toggle.tooltip_text = "Fog, heroes, day/night, raids"
+	_toggle.tooltip_text = "Heroes, day/night, raids (fog is always on)"
 	_toggle.toggle_mode = true
 	_toggle.toggled.connect(_fold)
 	head.add_child(_toggle)

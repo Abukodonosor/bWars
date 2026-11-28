@@ -7,7 +7,7 @@
   "armor": 1,
   "armor_type": "light",
   "speed": 2.95,
-  "sight": 8,
+  "sight": 10,
   "attack": {
     "kind": "ranged",
     "dmg": 15,

@@ -2,6 +2,7 @@
   "id": "spider_orb_weaver",
   "name": "Orb Weaver",
   "faction": "spiders",
+  "sight": 10,
   "tier": 3,
   "hp": 260,
   "armor": 1,

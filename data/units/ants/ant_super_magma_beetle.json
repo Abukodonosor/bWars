@@ -2,6 +2,7 @@
   "id": "ant_super_magma_beetle",
   "name": "Magma Beetle",
   "faction": "ants",
+  "sight": 10,
   "tier": 3,
   "hp": 1650,
   "armor": 8,

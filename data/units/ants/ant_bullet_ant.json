@@ -2,6 +2,7 @@
   "id": "ant_bullet_ant",
   "name": "Bullet Ant",
   "faction": "ants",
+  "sight": 10,
   "tier": 3,
   "hp": 240,
   "armor": 1,

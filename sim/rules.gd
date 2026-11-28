@@ -2,8 +2,8 @@
 ## whole match and part of the state hash, so a replay or lockstep peer with
 ## other options desyncs at once.
 ##
-## The defaults are the classic game, the original Bug Wars match: no fog,
-## no day/night, no raids, no loot, the faction start, destroy every
+## The defaults are the classic game, the original Bug Wars match: fog of
+## war on (Standard: shroud, explored areas remembered), no day/night, no raids, no loot, the faction start, destroy every
 ## building, the saved game speed. Match options override them.
 extends RefCounted
 
@@ -17,7 +17,7 @@ const WIN_KINDS: Array[String] = ["destroy_all_buildings", "destroy_main_base", 
 ## The classic game (canonical rules block, every field).
 const DEFAULTS := {
 	"game_speed": "",
-	"fog": "off",
+	"fog": "normal",
 	"day_night": false,
 	"raids": "off",
 	"heroes": true,
@@ -30,7 +30,7 @@ const DEFAULTS := {
 
 ## "" = the player's saved speed (client only; the sim tick never changes).
 var game_speed := ""
-var fog := "off"
+var fog := "normal"
 var day_night := false
 ## Raid pressure (sim/raids.gd), one of PRESSURE_LEVELS.
 var pressure := "off"

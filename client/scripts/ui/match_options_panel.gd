@@ -11,7 +11,7 @@ const Style = preload("res://scripts/ui/menu_style.gd")
 signal changed
 
 ## The options offered (ids of MatchOptions.OPTIONS), in this order.
-const SHOWN: Array[String] = ["speed", "fog", "day_night", "raids", "heroes", "loot", "resources"]
+const SHOWN: Array[String] = ["speed", "day_night", "raids", "heroes", "loot", "resources"]
 
 ## Current option values ({id: value}).
 var values := {}
@@ -98,7 +98,7 @@ func changed_values() -> Dictionary:
 func summary() -> String:
 	var bits: Array[String] = []
 	bits.append("Speed " + MatchOptions.label_of(str(values.get("speed", ""))))
-	bits.append("Fog " + MatchOptions.label_of(str(values.get("fog", ""))))
+	bits.append("Fog Standard")
 	bits.append("Day/night " + ("on" if bool(values.get("day_night", false)) else "off"))
 	bits.append("Raids " + MatchOptions.label_of(str(values.get("raids", ""))))
 	var n := changed_values().size()

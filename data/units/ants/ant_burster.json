@@ -2,6 +2,7 @@
   "id": "ant_burster",
   "name": "Burster",
   "faction": "ants",
+  "sight": 10,
   "tier": 2,
   "hp": 140,
   "armor": 0,

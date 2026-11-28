@@ -21,7 +21,7 @@
     "armor": 0,
     "armor_type": "hero",
     "speed": 3.3,
-    "sight": 10.0,
+    "sight": 12,
     "attack": {
       "kind": "melee",
       "dmg": 2,

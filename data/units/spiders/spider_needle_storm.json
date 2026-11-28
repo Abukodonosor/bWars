@@ -2,6 +2,7 @@
   "id": "spider_needle_storm",
   "name": "Needle Storm",
   "faction": "spiders",
+  "sight": 10,
   "tier": 3,
   "hp": 200,
   "armor": 1,

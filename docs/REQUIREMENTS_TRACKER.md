@@ -26,7 +26,7 @@ no-tests order. **Stage 1** = simple classic game; parked features are listed in
 | 3 heroes per faction | feat/heroes-roster, feat/heroes-extra | merged, untested |
 | Evolution tree (traits, elements, XP, super) | feat/evolution-tree | merged, untested |
 | Day and night | feat/day-night | on master, off (stage 1) |
-| Fog of war + toggle | feat/fog-of-war | on master, off (stage 1) |
+| Fog of war + toggle | feat/fog-of-war | on, always Standard (user decision) |
 | Neutral creeps, raids | feat/neutral-farming-bigmap | on master, off (stage 1) |
 | Bigger map (Grand Meadow) | feat/neutral-farming-bigmap | merged, untested |
 | Bot that fights | feat/combat-bot | merged, untested |
