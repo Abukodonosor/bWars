@@ -147,6 +147,7 @@ static func controls_bbcode() -> String:
 	lines.append("")
 	lines.append("[b]Selection and camera[/b]")
 	lines.append("[color=#ffd34a]Ctrl+1-9[/color] set group   [color=#ffd34a]1-9[/color] recall (twice: centre)   [color=#ffd34a]Tab[/color] next type in a mixed selection")
+	lines.append("Unit icons: [color=#e0402f]◆[/color] melee   [color=#4fd64a]◆[/color] ranged   [color=#3f8cff]◆[/color] magic (diamond in the top-right corner)   Grid: click keeps a type, Shift+click drops it, Ctrl+click takes all on screen")
 	lines.append("[color=#ffd34a]F1 F2 F3[/color] select hero 1-3 (twice: centre)   [color=#ffd34a]F8[/color] next idle worker (Shift or twice: all)   [color=#ffd34a]F7[/color] fog of war on/off (eye on the minimap)   [color=#ffd34a]F12[/color] this help   [color=#ffd34a]F10[/color] FPS overlay   [color=#ffd34a]F9[/color] collision overlay (debug)   [color=#ffd34a]Shift+Esc[/color] main menu")
 	return "\n".join(lines)
 

@@ -49,8 +49,9 @@ static func _is_caster(data: GameData, d: GameData.UnitDef) -> bool:
 static func for_action(data: GameData, action: String, arg: String) -> String:
 	if action == "train":
 		return classify(data, arg)
-	if action in ["mutate", "building_mutate"] and data.mutations.has(arg):
-		return classify(data, data.mutations[arg].to_unit)
+	if action in ["mutate", "building_mutate"]:
+		var id := arg.get_slice("@", 0)  # "mutation@aspect" on the Evolve page
+		return classify(data, data.mutations[id].to_unit) if data.mutations.has(id) else classify(data, id)
 	return ""
 
 

@@ -141,6 +141,8 @@ func _draw() -> void:
 			draw_string(font, Vector2(0, cy), str(cost[r]), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 3, 11,
 				RESOURCE_COLORS[r] if not disabled else RESOURCE_COLORS[r].darkened(0.45))
 			cy += 11.0
+	# Class diamond under the cost (train / mutate slots; command_card sets it).
+	preload("unit_class_badge.gd").draw(self, Rect2(0, cy - 6, size.x, size.y), get_meta("badge", ""), 5.0)
 	if active:
 		draw_rect(Rect2(Vector2.ONE * 1.5, size - Vector2.ONE * 3), Color("ffd34a"), false, 3.0)
 	if not hotkey.is_empty():

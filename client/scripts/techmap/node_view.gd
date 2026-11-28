@@ -7,6 +7,7 @@ extends Control
 
 signal picked(id: String)
 
+const Badge = preload("res://scripts/ui/unit_class_badge.gd")
 const SIZE := Vector2(104, 124)
 const PIC := 76.0
 const COLORS := {"owned": Color("6fdc6f"), "making": Color("5ab8ff"), "ready": Color("e8d36a"),
@@ -88,6 +89,7 @@ func _draw() -> void:
 		draw_circle(pic.get_center(), PIC / 2.0, Color(0.16, 0.12, 0.08))
 	if _tex != null:
 		draw_texture_rect(_tex, pic, false, Color(0.55, 0.55, 0.55) if st == "locked" else Color.WHITE)
+	Badge.draw(self, pic, str(node.get("class", "")), 6.0, 3.0)
 	var w := 3.0 if selected or on_path else 1.5
 	draw_rect(box, PATH if on_path else col, false, w)
 	if selected:
