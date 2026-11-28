@@ -14,6 +14,8 @@ const MapSetup = preload("res://sim/map_setup.gd")
 const World = preload("res://sim/world.gd")
 const DataLoader = preload("res://sim/data_loader.gd")
 const LobbyScreen = preload("res://scripts/ui/lobby/lobby_screen.gd")
+const FactionsList = preload("res://scripts/factions_list.gd")
+const SlotRow = preload("res://scripts/ui/lobby/lobby_slot_row.gd")
 const TeamBlocks = preload("res://scripts/ui/lobby/lobby_team_blocks.gd")
 
 var fails := 0
@@ -28,6 +30,17 @@ func check(c: bool, msg: String) -> void:
 func _init() -> void:
 	var choices := Choices.load_all()
 	var maps: Array = choices["maps"]
+	var races := FactionsList.races(choices)
+	var labels := races.map(func(r: Dictionary) -> String: return r["label"])
+	check(labels == ["Ants (Red)", "Ants (Yellow)", "Spiders"], "flat race list: %s" % [labels])
+	check(races.all(func(r: Dictionary) -> bool: return r["faction"] != "bees"), "parked bees hidden")
+	check(SlotRow.race_index(races, {"faction": "spiders", "species": ""}) == 2, "spiders row shows Spiders")
+	var picks := {}
+	for sd in 40:
+		var one := MatchSlots.resolve([MatchSlots.make_slot(1, "human"), MatchSlots.make_slot(2, "bot")], 2,
+			{"ants": ["red_ants", "yellow_ants"], "spiders": []}, sd)
+		picks[str(one[1]["species"]) if not str(one[1]["species"]).is_empty() else str(one[1]["faction"])] = true
+	check(picks.size() == 3, "Random reaches every flat race: %s" % [picks.keys()])
 	var r := SlotOps.quick_match(maps, "2v2", 0, "hard", 3)
 	check(not r.has("error"), "quick 2v2: %s" % r.get("error", ""))
 	var slots: Array = r.get("slots", [])

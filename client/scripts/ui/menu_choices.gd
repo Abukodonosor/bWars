@@ -6,6 +6,7 @@ extends RefCounted
 ## {maps: [{id, label, path, players, info}], factions: [{id, name, description, color}],
 ##  species: [{id, name, faction, description, color}], errors}
 const Parked = preload("res://scripts/parked_factions.gd")
+const FactionsList = preload("res://scripts/factions_list.gd")
 
 
 static func load_all() -> Dictionary:
@@ -68,19 +69,15 @@ static func map_entry(j: Dictionary, path: String) -> Dictionary:
 const FACTION_COLORS := {"ants": "c0392b", "spiders": "7a5ea8", "bees": "f2b632"}
 
 
-## Playable sides for the faction pickers: each species, plus every faction
-## that has none. {value, faction, species (bool), name, description, color}.
+## Playable sides for the faction pickers, from the one race list
+## (factions_list.gd): each species, plus every faction that has none.
+## {value, faction, species (bool), name, label, description, color}.
 static func sides(choices: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for f: Dictionary in choices["factions"]:
-		var list := species_of(choices["species"], f["id"])
-		for s: Dictionary in list:
-			out.append({"value": s["id"], "faction": f["id"], "species": true, "name": s["name"],
-				"description": s["description"] if not str(s["description"]).is_empty() else f["description"],
-				"color": _color(s.get("color", ""), f)})
-		if list.is_empty():
-			out.append({"value": f["id"], "faction": f["id"], "species": false, "name": f["name"],
-				"description": f["description"], "color": _color(f.get("color", ""), f)})
+	for r: Dictionary in FactionsList.races(choices):
+		out.append({"value": r["value"], "faction": r["faction"], "species": not str(r["species"]).is_empty(),
+			"name": r["name"], "label": r["label"], "description": r["description"],
+			"color": _color(str(r["color"]), {"id": r["faction"]})})
 	return out
 
 
