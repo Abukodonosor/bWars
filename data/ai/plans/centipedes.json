@@ -1,0 +1,238 @@
+{
+  "id": "centipedes",
+  "faction": "centipedes",
+  "description": "Centipede bot plans: redheads and millipedes in front, venom spitters behind, symbiote medics, a regenerating late push.",
+  "hero_skills": [
+    "warlord_venom_lunge",
+    "warlord_regrowth",
+    "warlord_venom_lunge",
+    "warlord_shed_segments",
+    "warlord_venom_lunge",
+    "warlord_thousand_legs",
+    "warlord_regrowth",
+    "warlord_thousand_legs",
+    "warlord_shed_segments",
+    "warlord_thousand_legs"
+  ],
+  "hero_choices": [
+    "warlord_chitin_molt"
+  ],
+  "personalities": {
+    "balanced": {
+      "build_order": [
+        {
+          "build": "centipede_house",
+          "supply": 8
+        },
+        {
+          "build": "centipede_molting_pit",
+          "supply": 10,
+          "crew": 3
+        },
+        {
+          "build": "centipede_altar",
+          "supply": 13,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 14
+        },
+        {
+          "build": "centipede_house",
+          "supply": 16
+        },
+        {
+          "build": "centipede_venom_cistern",
+          "supply": 18,
+          "crew": 3
+        },
+        {
+          "build": "centipede_upgrade_spire",
+          "supply": 26,
+          "crew": 3
+        },
+        {
+          "build": "centipede_millipede_den",
+          "supply": 30,
+          "crew": 3
+        },
+        {
+          "build": "centipede_mortar_warren",
+          "supply": 44,
+          "crew": 3
+        }
+      ],
+      "army": {
+        "melee": 30,
+        "ranged": 45,
+        "healer": 12,
+        "siege": 13
+      },
+      "prefer": {
+        "melee": [
+          "centipede_redhead",
+          "centipede_armored_millipede"
+        ],
+        "ranged": [
+          "centipede_venom_spitter"
+        ],
+        "healer": [
+          "centipede_symbiote_medic"
+        ],
+        "siege": [
+          "centipede_spore_mortar"
+        ]
+      }
+    },
+    "rusher": {
+      "build_order": [
+        {
+          "build": "centipede_molting_pit",
+          "supply": 7,
+          "crew": 3
+        },
+        {
+          "build": "centipede_house",
+          "supply": 8
+        },
+        {
+          "build": "centipede_venom_cistern",
+          "supply": 10,
+          "crew": 3
+        },
+        {
+          "build": "centipede_house",
+          "supply": 13
+        },
+        {
+          "build": "centipede_molting_pit",
+          "supply": 15,
+          "crew": 3
+        },
+        {
+          "build": "centipede_altar",
+          "supply": 20,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 22
+        }
+      ],
+      "army": {
+        "melee": 45,
+        "ranged": 45,
+        "healer": 10
+      }
+    },
+    "turtle": {
+      "build_order": [
+        {
+          "build": "centipede_house",
+          "supply": 8
+        },
+        {
+          "build": "centipede_molting_pit",
+          "supply": 10,
+          "crew": 3
+        },
+        {
+          "build": "centipede_venom_cistern",
+          "supply": 12,
+          "crew": 3
+        },
+        {
+          "build": "centipede_spore_pod",
+          "supply": 13
+        },
+        {
+          "build": "centipede_altar",
+          "supply": 14,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 15
+        },
+        {
+          "build": "centipede_upgrade_spire",
+          "supply": 24,
+          "crew": 3
+        },
+        {
+          "build": "centipede_millipede_den",
+          "supply": 28,
+          "crew": 3
+        },
+        {
+          "build": "centipede_mortar_warren",
+          "supply": 40,
+          "crew": 3
+        }
+      ],
+      "army": {
+        "melee": 30,
+        "ranged": 45,
+        "healer": 12,
+        "siege": 13
+      }
+    },
+    "macro": {
+      "build_order": [
+        {
+          "build": "centipede_house",
+          "supply": 8
+        },
+        {
+          "build": "centipede_molting_pit",
+          "supply": 12,
+          "crew": 3
+        },
+        {
+          "build": "centipede_altar",
+          "supply": 15,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 16
+        },
+        {
+          "build": "centipede_venom_cistern",
+          "supply": 20,
+          "crew": 3
+        },
+        {
+          "build": "centipede_upgrade_spire",
+          "supply": 24,
+          "crew": 3
+        },
+        {
+          "build": "centipede_millipede_den",
+          "supply": 28,
+          "crew": 3
+        },
+        {
+          "build": "centipede_mortar_warren",
+          "supply": 38,
+          "crew": 3
+        }
+      ],
+      "army": {
+        "melee": 25,
+        "ranged": 45,
+        "healer": 12,
+        "siege": 18
+      }
+    },
+    "harasser": {
+      "army": {
+        "melee": 45,
+        "ranged": 40,
+        "healer": 10,
+        "siege": 5
+      }
+    }
+  }
+}

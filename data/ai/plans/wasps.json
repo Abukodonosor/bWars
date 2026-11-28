@@ -1,0 +1,238 @@
+{
+  "id": "wasps",
+  "faction": "wasps",
+  "description": "Wasp bot plans: paper guards in front, sting lancers behind, yellowjacket raids, comb nurses, hornets late.",
+  "hero_skills": [
+    "wq_call_grubs",
+    "wq_venom_spray",
+    "wq_call_grubs",
+    "wq_paper_shield",
+    "wq_call_grubs",
+    "wq_hornet_swarm",
+    "wq_venom_spray",
+    "wq_hornet_swarm",
+    "wq_paper_shield",
+    "wq_hornet_swarm"
+  ],
+  "hero_choices": [
+    "wq_paper_crown"
+  ],
+  "personalities": {
+    "balanced": {
+      "build_order": [
+        {
+          "build": "wasp_paper_cell",
+          "supply": 8
+        },
+        {
+          "build": "wasp_guard_comb",
+          "supply": 10,
+          "crew": 3
+        },
+        {
+          "build": "wasp_royal_comb",
+          "supply": 13,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 14
+        },
+        {
+          "build": "wasp_paper_cell",
+          "supply": 16
+        },
+        {
+          "build": "wasp_sting_gallery",
+          "supply": 18,
+          "crew": 3
+        },
+        {
+          "build": "wasp_paper_spire",
+          "supply": 26,
+          "crew": 3
+        },
+        {
+          "build": "wasp_raider_comb",
+          "supply": 30,
+          "crew": 3
+        },
+        {
+          "build": "wasp_mud_kiln",
+          "supply": 44,
+          "crew": 3
+        }
+      ],
+      "army": {
+        "melee": 30,
+        "ranged": 45,
+        "healer": 12,
+        "siege": 13
+      },
+      "prefer": {
+        "melee": [
+          "wasp_paper_guard",
+          "wasp_yellowjacket"
+        ],
+        "ranged": [
+          "wasp_sting_lancer"
+        ],
+        "healer": [
+          "wasp_comb_nurse"
+        ],
+        "siege": [
+          "wasp_mud_dauber"
+        ]
+      }
+    },
+    "rusher": {
+      "build_order": [
+        {
+          "build": "wasp_guard_comb",
+          "supply": 7,
+          "crew": 3
+        },
+        {
+          "build": "wasp_paper_cell",
+          "supply": 8
+        },
+        {
+          "build": "wasp_sting_gallery",
+          "supply": 10,
+          "crew": 3
+        },
+        {
+          "build": "wasp_paper_cell",
+          "supply": 13
+        },
+        {
+          "build": "wasp_guard_comb",
+          "supply": 15,
+          "crew": 3
+        },
+        {
+          "build": "wasp_royal_comb",
+          "supply": 20,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 22
+        }
+      ],
+      "army": {
+        "melee": 45,
+        "ranged": 45,
+        "healer": 10
+      }
+    },
+    "turtle": {
+      "build_order": [
+        {
+          "build": "wasp_paper_cell",
+          "supply": 8
+        },
+        {
+          "build": "wasp_guard_comb",
+          "supply": 10,
+          "crew": 3
+        },
+        {
+          "build": "wasp_sting_gallery",
+          "supply": 12,
+          "crew": 3
+        },
+        {
+          "build": "wasp_sting_turret",
+          "supply": 13
+        },
+        {
+          "build": "wasp_royal_comb",
+          "supply": 14,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 15
+        },
+        {
+          "build": "wasp_paper_spire",
+          "supply": 24,
+          "crew": 3
+        },
+        {
+          "build": "wasp_raider_comb",
+          "supply": 28,
+          "crew": 3
+        },
+        {
+          "build": "wasp_mud_kiln",
+          "supply": 40,
+          "crew": 3
+        }
+      ],
+      "army": {
+        "melee": 30,
+        "ranged": 45,
+        "healer": 12,
+        "siege": 13
+      }
+    },
+    "macro": {
+      "build_order": [
+        {
+          "build": "wasp_paper_cell",
+          "supply": 8
+        },
+        {
+          "build": "wasp_guard_comb",
+          "supply": 12,
+          "crew": 3
+        },
+        {
+          "build": "wasp_royal_comb",
+          "supply": 15,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 16
+        },
+        {
+          "build": "wasp_sting_gallery",
+          "supply": 20,
+          "crew": 3
+        },
+        {
+          "build": "wasp_paper_spire",
+          "supply": 24,
+          "crew": 3
+        },
+        {
+          "build": "wasp_raider_comb",
+          "supply": 28,
+          "crew": 3
+        },
+        {
+          "build": "wasp_mud_kiln",
+          "supply": 38,
+          "crew": 3
+        }
+      ],
+      "army": {
+        "melee": 25,
+        "ranged": 45,
+        "healer": 12,
+        "siege": 18
+      }
+    },
+    "harasser": {
+      "army": {
+        "melee": 45,
+        "ranged": 40,
+        "healer": 10,
+        "siege": 5
+      }
+    }
+  }
+}
