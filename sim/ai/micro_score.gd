@@ -32,7 +32,10 @@ const ROLE_MULT := {"healer": 260, "siege": 200, "hero": 220, "ranged": 140, "tr
 ## `group_dps_milli` what our nearby units deal, `dist` fixed-point from us.
 static func target_score(threat_milli: int, role: String, ehp_now: int, group_dps_milli: int, dist: int,
 		near_ours := false, harassing := false) -> int:
-	var base := maxi(threat_milli, 4000)
+	# A healer's or support's worth is what it keeps alive (Metrics.SUPPORT_DPS),
+	# not its own (token) attack.
+	var floor_milli := Metrics.SUPPORT_DPS * 1000 if role == "healer" or role == "support" else 4000
+	var base := maxi(threat_milli, floor_milli)
 	var mult: int = ROLE_MULT.get(role, 100)
 	if harassing and role == "worker":
 		mult = 400

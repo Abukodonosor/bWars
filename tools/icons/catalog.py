@@ -12,6 +12,8 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+import defaults
+
 
 @dataclass(frozen=True)
 class Spec:
@@ -24,6 +26,7 @@ class Spec:
     school: str | None = None  # ability school / buff polarity ("good" | "bad")
     name: str = ""
     minimap: bool = False
+    default: bool = False  # from defaults.py: normal state only
 
     @property
     def signature(self) -> tuple:
@@ -197,7 +200,8 @@ def _ant_creature(id_: str) -> str:
 
 def _load(data: Path, sub: str) -> list[dict]:
     out = []
-    for path in sorted((data / sub).rglob("*.json")):
+    paths = sorted((data / sub).rglob("*.json")) + sorted((data / "neutral" / sub).rglob("*.json"))
+    for path in paths:
         obj = json.loads(path.read_text())
         out.extend(obj if isinstance(obj, list) else [obj])
     return out
@@ -212,13 +216,19 @@ def build(data: Path) -> list[Spec]:
     missing: list[str] = []
     units = {u["id"]: u for u in _load(data, "units")}
 
+    codes = defaults.Codes()
+
     def unit_spec(uid: str, kind="units") -> Spec | None:
-        if uid not in UNITS:
-            missing.append(f"units/{uid}")
-            return None
-        g, params = UNITS[uid]
         u = units.get(uid, {})
         fac = u.get("faction", "none")
+        if uid not in UNITS:
+            if uid not in units:
+                missing.append(f"units/{uid}")
+                return None
+            g, params, creature = defaults.creature_glyph(uid, fac, u.get("tags", []))
+            return Spec(uid, kind, "marked", _p(codes.take(g, params, uid)), creature, _accent_for(uid, fac),
+                        name=u.get("name", uid), minimap=True, default=True)
+        g, params = UNITS[uid]
         creature = UNIT_CREATURE.get(uid) or ("spider" if fac == "spiders" else _ant_creature(uid))
         return Spec(uid, kind, g, _p(params), creature, _accent_for(uid, fac), name=u.get("name", uid), minimap=True)
 
@@ -228,18 +238,26 @@ def build(data: Path) -> list[Spec]:
             specs.append(s)
 
     for b in sorted(_load(data, "buildings"), key=lambda x: x["id"]):
+        fac = b.get("faction", "none")
         if b["id"] not in BUILDINGS:
-            missing.append(f"buildings/{b['id']}")
+            g = defaults.BUILDING_GLYPH.get(b.get("role", ""), "obelisk")
+            specs.append(Spec(b["id"], "buildings", "marked", _p(codes.take(g, {}, b["id"])),
+                              "spider" if fac == "spiders" else "ant", _accent_for(b["id"], fac),
+                              name=b.get("name", b["id"]), minimap=True, default=True))
             continue
         g, params = BUILDINGS[b["id"]]
-        fac = b.get("faction", "none")
         creature = "spider" if fac == "spiders" else "ant"
         specs.append(Spec(b["id"], "buildings", g, _p(params), creature, _accent_for(b["id"], fac),
                           name=b.get("name", b["id"]), minimap=True))
 
     for h in sorted(_load(data, "heroes"), key=lambda x: x["id"]):
         if h["id"] not in HERO_GLYPH:
-            missing.append(f"heroes/{h['id']}")
+            fac = h.get("faction", "none")
+            g, params, creature = defaults.creature_glyph(h["id"], fac, h.get("tags", []))
+            for i, hid in enumerate([h["id"]] + [x["id"] for x in h.get("forms", [])]):
+                nm = h["name"] if i == 0 else h["forms"][i - 1].get("name", "")
+                specs.append(Spec(hid, "heroes", "marked", _p(codes.take(g, params, hid)), creature,
+                                  _accent_for(hid, fac), name=nm, minimap=i == 0, default=True))
             continue
         g, creature = HERO_GLYPH[h["id"]]
         fac = h.get("faction", "none")
@@ -250,9 +268,14 @@ def build(data: Path) -> list[Spec]:
         if len(forms) > 2:
             missing.extend(f"heroes/{x['id']}" for x in forms[2:])
 
-    for a in sorted(_load(data, "abilities"), key=lambda x: x["id"]):
+    # Loot items load as abilities too (sim/data_loader.gd).
+    for a in sorted(_load(data, "abilities") + _load(data, "loot"), key=lambda x: x["id"]):
         if a["id"] not in ABILITIES:
-            missing.append(f"abilities/{a['id']}")
+            emblem, school = defaults.ability_look(a)
+            fac = _ability_faction(a["id"])
+            specs.append(Spec(a["id"], "abilities", "marked", _p(codes.take("aura", {"emblem": emblem}, a["id"])),
+                              "spider" if fac == "spiders" else _ant_creature(a["id"]), fac, school,
+                              name=a.get("name", ""), default=True))
             continue
         g, params, school = ABILITIES[a["id"]]
         fac = _ability_faction(a["id"])
@@ -271,7 +294,7 @@ def build(data: Path) -> list[Spec]:
         if species in ("red_ants", "yellow_ants") and creature in ("ant", "red_ant", "yellow_ant"):
             creature = "red_ant" if species == "red_ants" else "yellow_ant"
         specs.append(Spec(m["id"], "mutations", "mutation", _p(params), creature, species,
-                          name=f"Mutate into {target.name}"))
+                          name=f"Mutate into {target.name}", default=target.default))
 
     for oid, (g, params) in ORDERS.items():
         specs.append(Spec(oid, "orders", g, _p(params), "ant", "none", name=oid.replace("_page", "").title()))

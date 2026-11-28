@@ -91,3 +91,24 @@ command card and hotkey table, input modes, placement ghost, selection, minimap,
 - Idle workers and healers only fight back, for 3 s, within a short leash; the unit flag `worker_flees`
   makes them run instead (a6d5e23, sim/defender.gd). Gathering workers keep gathering, as in WC3 and SC2.
 - The Attack button and the A key were already driven by data, so all units show them now.
+
+## Full validation 2026-11-27 (master merged)
+Final runs: sim 506/0, editor 29/0, python 240 OK. Client: 110 passed, 4 failed; the failures were
+`test_fog_client` (fixed after the run) and the 3 `test_menu_layout` tests, left to Agent AH's menu rewrite.
+Real bugs fixed (one commit each):
+- 0 s `time_alive` became a 1-tick experience requirement, a phantom row (data_loader).
+- Events raised between ticks were dropped, so a hero killed outside a step was never marked dead (world).
+- Hero rules were checked after cost and supply, so the wrong refusal showed (world).
+- Statics with `blocks_pathing` false (caches) were still solid (world).
+- Paths never replanned when a blocker was removed (pathfinder `opened`).
+- The Fallen Log footprint left a gap beside the ford (data).
+- The bot ranked healers below plain fighters (ai/micro_score).
+- `fortified` armour had no colour (client).
+- The editor rejected neutral and pending hero factions (record_check).
+- A bad `to_unit` was reported twice (tools).
+- The demo arena and bot plans were not in the editor's JSON layout.
+- About 410 ids had no icon: the generator now derives rule-based defaults (754 icons).
+Test-only fixes: fusion fixtures split out of the evolution fixtures; stale expectations after the
+Classic and stage 1 default changes and the all-units-attack rule; tests now opt in to parked features (`H.with_rules`).
+Docs: the building catalog is generated (`tools/gen_buildings_catalog.py`) and split into `docs/buildings/`.
+Still over 300 lines (not split here): `tools/gen_grand_meadow.py` (585), `docs/UNIT_ROSTER.md` (430, generated).

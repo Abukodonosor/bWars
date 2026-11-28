@@ -112,6 +112,10 @@ var players: Array[Dictionary] = []
 ## Combat events (attack_windup, attack_hit, projectile_spawned, ...) are
 ## listed in docs/COMBAT.md.
 var events: Array[Dictionary] = []
+## Events of the last step; anything appended after it (a test or a debug
+## tool calling _kill / _damage between ticks) is kept for the next step,
+## so deaths, experience and hero records still see it.
+var _events_seen := 0
 ## Combat rules and projectiles in flight (combat.gd).
 var combat: Combat
 ## Self-defence of idle workers and healers (defender.gd).
@@ -682,11 +686,17 @@ func issue(cmd: Command) -> void:
 	queue.push(cmd)
 
 
+func _begin_tick_events() -> void:
+	var carried := events.slice(_events_seen)
+	events.clear()
+	events.append_array(carried)
+
+
 func step() -> void:
 	if prof_on:
 		_step_profiled()
 		return
-	events.clear()
+	_begin_tick_events()
 	# The clock moves first so a new phase's events and modifiers apply to
 	# this whole tick.
 	if day_night.advance():
@@ -728,6 +738,7 @@ func step() -> void:
 	if not sandbox:
 		_check_victory()
 	tick += 1
+	_events_seen = events.size()
 
 
 ## step() with per-system timers (prof_on). Must do exactly what step() does.
@@ -736,7 +747,7 @@ func _step_profiled() -> void:
 		prof.resize(PROF_COUNT)
 		prof.fill(0)
 	var t := Time.get_ticks_usec()
-	events.clear()
+	_begin_tick_events()
 	nav.begin_tick()
 	for cmd in queue.pop_due(tick):
 		_apply(cmd)
@@ -785,6 +796,7 @@ func _step_profiled() -> void:
 	if not sandbox:
 		_check_victory()
 	tick += 1
+	_events_seen = events.size()
 	_prof_lap(PROF_CLEANUP, t)
 
 
@@ -956,6 +968,7 @@ func _remove_dead() -> void:
 			if e.kind != Entity.Kind.UNIT:
 				if e.blocks_pathing:
 					nav.block_shape(e.position, e.radius, e.half_extents, -1)
+					nav.opened(e.position, e.radius, e.half_extents)
 				_static_dirty = true
 				_wake_all = true
 			elif e.nav_blocked:
@@ -1569,7 +1582,9 @@ func _ensure_static_index() -> void:
 		return
 	_static_idx.clear()
 	for e in _entities:
-		if e.alive and e.kind != Entity.Kind.UNIT:
+		# Statics with blocks_pathing false (neutral caches) are walked over,
+		# so they are not solid to units either.
+		if e.alive and e.kind != Entity.Kind.UNIT and e.blocks_pathing:
 			_static_idx.insert_area(e, e.radius + _max_unit_radius + INDEX_PAD)
 	_static_dirty = false
 

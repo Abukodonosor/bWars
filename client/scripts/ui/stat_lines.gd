@@ -15,7 +15,7 @@ const Fixed = preload("res://sim/fixed.gd")
 const DAMAGE_COLORS := {"bite": Color("e8d8b0"), "chitin": Color("c8a070"), "acid": Color("9be84a"),
 	"poison": Color("b06ae8"), "pierce": Color("6ab8ff")}
 const ARMOR_COLORS := {"light": Color("d8d8c8"), "medium": Color("e8b060"), "armored": Color("8aa0b8"),
-	"hero": Color("ffd34a"), "structure": Color("b08a6a")}
+	"hero": Color("ffd34a"), "structure": Color("b08a6a"), "fortified": Color("9a9488")}
 const UP := Color("4dff5e")
 const DOWN := Color("ff5a48")
 

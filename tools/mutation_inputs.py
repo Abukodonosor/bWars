@@ -97,7 +97,9 @@ def check(checker, ent) -> None:
         if i["match"] not in units and i["match"] not in WORDS \
                 and not any(i["match"] in u.get("tags", []) for u in units.values()):
             checker.error(ent, f"inputs: {i['match']!r} is no unit id, input word or unit tag")
-    for o in outs:
+    # Only explicit outputs: a plain to_unit is already checked as a ref, and
+    # checking the derived output again reported the same mistake twice.
+    for o in obj.get("outputs") or []:
         checker.ref(ent, "outputs", "unit", o["unit"])
     if "combine" in obj and total < 2:
         checker.error(ent, "combine: only for fusions (more than one input)")

@@ -23,7 +23,7 @@ static func _data() -> GameData:
 
 
 static func _world(seed_value: int = 1) -> World:
-	var w := World.new(_data(), seed_value, 2)
+	var w := H.with_rules(World.new(_data(), seed_value, 2), {"loot": true})
 	H.rich(w, 0)
 	H.rich(w, 1)
 	return w
