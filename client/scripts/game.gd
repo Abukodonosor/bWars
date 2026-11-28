@@ -47,6 +47,7 @@ const CombatFx = preload("res://scripts/combat_fx.gd")
 const VfxManager = preload("res://scripts/vfx/vfx_manager.gd")
 const VfxQuality = preload("res://scripts/vfx/vfx_quality.gd")
 const SkyCycle = preload("res://scripts/daynight/sky_cycle.gd")
+const MapTheme = preload("res://scripts/map_theme/theme_apply.gd")
 const CollisionOverlay = preload("res://scripts/collision_overlay.gd")
 const AbilityInput = preload("res://scripts/ability_input.gd")
 const AbilityOrders = preload("res://scripts/ability_orders.gd")
@@ -325,6 +326,8 @@ func _ready() -> void:
 	if map != null:
 		hud.minimap.terrain = ImageTexture.create_from_image(MinimapTerrain.terrain_image(map))
 	_setup_fog_button()
+	if map != null:
+		MapTheme.apply(self, map)
 	hud.command_card.species = species[LOCAL_PLAYER]
 	hud.selection_panel.species = species[LOCAL_PLAYER]
 	_setup_evolution()

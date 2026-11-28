@@ -39,6 +39,9 @@ var fireflies: Node3D
 var phase := "day"
 var night := 0.0
 var is_moon := false
+## Set by an underground map theme (scripts/map_theme): the theme owns the
+## light, so update() leaves it alone.
+var locked := false
 var _sky_at := -1.0
 
 
@@ -66,7 +69,7 @@ func setup(scene: Node, follow: Node3D) -> void:
 
 
 func update(world: Object, _delta: float) -> void:
-	if world == null:
+	if world == null or locked:
 		return
 	phase = world.call("day_phase")
 	var progress: float = world.call("day_progress")

@@ -4,6 +4,7 @@
 ## for it; everything else (rings, camps, regions) stays editor-only.
 extends RefCounted
 
+const ThemeProps = preload("res://scripts/map_theme/props.gd")
 const Theme_ = preload("res://editor/ui/editor_theme.gd")
 
 const CAMP_COLORS: Array[Color] = [Color("#58c25a"), Color("#e0a032"), Color("#e0503a")]
@@ -177,7 +178,9 @@ static func make_doodad(kind: String, scale_f: float) -> Node3D:
 			var leaf := _mesh(sphere(0.9), Color("#b8782e"), Vector3(0, 0.08, 0), Vector3(1.5, 0.06, 0.7))
 			root.add_child(leaf)
 		_:
-			root.add_child(_mesh(BoxMesh.new(), Color("#8a8a8a"), Vector3(0, 0.3, 0), Vector3(0.6, 0.6, 0.6)))
+			# Map-theme props (stalactites, crystals, eggs, ...); grey box if unknown.
+			var prop: Node3D = ThemeProps.make(kind)
+			root.add_child(prop if prop != null else _mesh(BoxMesh.new(), Color("#8a8a8a"), Vector3(0, 0.3, 0), Vector3(0.6, 0.6, 0.6)))
 	root.scale = Vector3.ONE * scale_f
 	return root
 
