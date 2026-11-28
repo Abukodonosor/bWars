@@ -111,6 +111,7 @@ editor-only and are stored in the user folder, never in `data/`.
 ```jsonc
 {
   "format": 1, "id": "twin_hollows", "name": "Twin Hollows", "players": 2,
+  "theme": "meadow"?,                  // look: meadow, cave, nest, tree, log, anthill, stone (docs/MAPS.md)
   "width": 64, "height": 64,          // cells
   "cell_size": 2.0,                    // world units per cell
   "height_scale": 0.1,                 // world units per height step
@@ -138,6 +139,8 @@ editor-only and are stored in the user folder, never in `data/`.
 - **Pathing**: terrain types list the movement layers they allow, with the same spellings as `unit.movement`
   (`ground`, `air`). Flyers ignore terrain. Water is `["air"]`, so ground units cannot cross it, and a ground
   unit, building, resource, camp or start placed on it is reported as a problem.
+- **Walls**: `"blocks_vision": true` on a terrain type hides its cells from ground sight (rock walls);
+  `"liquid": false` on a no-ground type (rock, chasm) stops the renderer drawing water on it. See docs/MAPS.md.
 - **Burrowing**: digging is a unit tag (`digger`) and a terrain flag (`diggable`), not a separate layer
   (agreed with Agent A).
 - **Tunnels** (agreed with Agents A and C): two `buildings` entries share a `tunnel_id`, and each has
