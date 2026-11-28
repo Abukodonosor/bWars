@@ -20,6 +20,10 @@
       "description": "The mana pool is energy (workers): it refills only while the unit is idle or holding position. Shown as energy in the client.",
       "type": "boolean"
     },
+    "combat_class": {
+      "description": "Optional override of the client's class badge (red melee, green ranged, blue magic); by default it is derived from the attack kind and abilities.",
+      "enum": ["melee", "ranged", "magic"]
+    },
     "worker_flees": {
       "description": "Non-fighters (worker or healer tag) that are idle step away when hit instead of fighting back (sim/defender.gd). Default false: they fight back but do not chase far.",
       "type": "boolean"

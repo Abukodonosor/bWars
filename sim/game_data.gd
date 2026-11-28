@@ -122,6 +122,8 @@ class UnitDef:
 	var energy := false
 	## Idle non-fighters flee when hit instead of fighting back (defender.gd).
 	var worker_flees := false
+	## Optional UI class override: "melee", "ranged" or "magic" (unit_class_badge.gd).
+	var combat_class := ""
 	## Pupa stage (data "metamorphosis", sim/metamorphosis.gd): after
 	## pupa_ticks it becomes pupa_into; a cancel turns it back into
 	## pupa_cancel_to and refunds its cost. "" = not a pupa.
