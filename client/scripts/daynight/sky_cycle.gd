@@ -112,7 +112,7 @@ func _place_body(p: float, day_frac: float, key: Dictionary) -> void:
 	# Dip at the hand-over so the shadow flip (sun sets, moon rises on the
 	# other side) happens in the dimmest moment, never below the moon floor.
 	var edge := smoothstep(0.0, 0.05, t) * smoothstep(1.0, 0.95, t)
-	var energy: float = key.light_energy * lerpf(0.55, 1.0, edge)
+	var energy: float = key.light_energy * lerpf(Palette.LightCurve.HANDOVER_DIP, 1.0, edge)
 	if is_moon:
 		energy = maxf(energy, Palette.MIN_MOON_ENERGY)
 	sun.light_color = key.light_color
