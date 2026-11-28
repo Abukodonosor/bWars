@@ -5,6 +5,9 @@ extends RefCounted
 
 ## {maps: [{id, label, path, players, info}], factions: [{id, name, description, color}],
 ##  species: [{id, name, faction, description, color}], errors}
+const Parked = preload("res://scripts/parked_factions.gd")
+
+
 static func load_all() -> Dictionary:
 	var out := {"maps": [], "factions": [], "species": [], "errors": []}
 	var root := ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
@@ -17,12 +20,16 @@ static func load_all() -> Dictionary:
 		var d: Variant = _read(path, out["errors"])
 		if d is Dictionary:
 			var id := str(d.get("id", path.get_file().get_basename()))
+			if Parked.is_parked(id):
+				continue
 			out["factions"].append({"id": id, "name": str(d.get("name", id)),
 				"description": str(d.get("description", "")), "color": str(d.get("color", ""))})
 	for path in _json_files(fdir.path_join("species"), out["errors"]):
 		var d: Variant = _read(path, out["errors"])
 		if d is Dictionary:
 			var id := str(d.get("id", path.get_file().get_basename()))
+			if Parked.is_parked(str(d.get("faction", ""))):
+				continue
 			out["species"].append({"id": id, "name": str(d.get("name", id)), "faction": str(d.get("faction", "")),
 				"description": str(d.get("description", "")), "color": str(d.get("color", ""))})
 	for k in ["factions", "species"]:

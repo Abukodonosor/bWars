@@ -5,6 +5,7 @@
 ## Without --lobby every function is a no-op and the 1v1 path runs as before.
 extends RefCounted
 
+const Parked = preload("res://scripts/parked_factions.gd")
 const Fixed = preload("res://sim/fixed.gd")
 const MapData = preload("res://sim/map_data.gd")
 const MatchSlots = preload("res://sim/match_slots.gd")
@@ -19,7 +20,8 @@ const Palette = preload("res://scripts/ui/lobby/lobby_palette.gd")
 static func sides(data) -> Dictionary:
 	var out := {}
 	for f: String in data.factions:
-		out[f] = []
+		if not Parked.is_parked(f):
+			out[f] = []
 	for sp: String in data.species:
 		var f := str(data.species[sp])
 		if out.has(f):

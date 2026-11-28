@@ -25,6 +25,7 @@
 ## built-in demo base if no map is found (--demo forces it).
 extends Node3D
 
+const ParkedFactions = preload("res://scripts/parked_factions.gd")
 const DataLoader = preload("res://sim/data_loader.gd")
 const GameData = preload("res://sim/game_data.gd")
 const World = preload("res://sim/world.gd")
@@ -436,9 +437,11 @@ func _setup_map_match(data: GameData, path: String) -> String:
 		return err
 	var enemy_sides: Array[String] = []
 	for id: String in data.factions:
-		enemy_sides.append(id)
+		if not ParkedFactions.is_parked(id):
+			enemy_sides.append(id)
 	for id: String in data.species:
-		enemy_sides.append(id)
+		if not ParkedFactions.is_parked(str(data.species[id])):
+			enemy_sides.append(id)
 	enemy_sides.sort()
 	OpponentSetup.resolve_random(opts, enemy_sides, int(opts["seed"]))
 	var factions := {LOCAL_PLAYER: str(opts["you"]), AI_PLAYER: str(opts["ai"])}
