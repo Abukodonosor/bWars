@@ -170,16 +170,18 @@ func _show_unit(e: Entity) -> void:
 	_name_icon.visible = false
 	var d: GameData.UnitDef = world.data.units[e.type_id]
 	_name.text = world.evolution.display_name(e)
-	_subtitle.text = "%s  ·  %s" % [_owner_text(e.owner), _faction_text(d.faction)]
+	# Built locally, assigned once: a text that flips mid-frame re-sorts the HUD.
+	var sub := "%s  ·  %s" % [_owner_text(e.owner), _faction_text(d.faction)]
 	var rec = world.heroes.record_of(e)
 	if rec != null:
 		var next: int = world.heroes.xp_to_next(rec)
-		_subtitle.text = "Level %d hero  ·  %s" % [rec.level, "max level" if next < 0 else "XP %d / %d" % [rec.xp, next]]
+		sub = "Level %d hero  ·  %s" % [rec.level, "max level" if next < 0 else "XP %d / %d" % [rec.xp, next]]
 		var st = world.heroes.stats(e)
 		if not st.primary.is_empty():
 			# Primary attribute marked with *, as WC3 shows it in gold.
 			for a: Array in [["STR", st.str_pts, "str"], ["AGI", st.agi_pts, "agi"], ["INT", st.int_pts, "int"]]:
-				_subtitle.text += "   %s %d%s" % [a[0], a[1], "*" if st.primary == a[2] else ""]
+				sub += "   %s %d%s" % [a[0], a[1], "*" if st.primary == a[2] else ""]
+	_subtitle.text = sub
 	# Current values: hero levels and buffs change them (world / abilities).
 	_set_hp(e.hp, world.max_hp(e))
 	var parts: Array[String] = []
@@ -252,9 +254,8 @@ func _show_building(e: Entity) -> void:
 	if e.constructing:
 		var pct := 100 * e.build_progress / maxi(e.build_total, 1)
 		var crew: Dictionary = preload("health_bars.gd").crew_text(world, e)
-		_status.text = "Under construction  %d%%  ·  %s" % [pct, crew["text"]]
-		if crew["short"]:
-			_status.text = "Under construction  %d%%  ·  %s: right-click it with more workers" % [pct, crew["text"]]
+		_status.text = "Under construction  %d%%  ·  %s%s" % [pct, crew["text"],
+			": right-click it with more workers" if crew["short"] else ""]
 		_set_progress_rows([{"label": "Constructing", "elapsed": e.build_progress, "total": e.build_total}])
 		return
 	var rows: Array[Dictionary] = []
@@ -264,13 +265,14 @@ func _show_building(e: Entity) -> void:
 			var ud: GameData.UnitDef = world.data.units[e.production[i]]
 			rows.append({"to_unit": ud.id, "elapsed": e.production_timer if i == 0 else 0, "total": ud.build_ticks,
 				"label": "%s%s" % [ud.name, "" if i == 0 else "  (queued)"]})
-	_status.text = "Idle" if rows.is_empty() else ("Training" if not e.production.is_empty() else "Mutating")
+	var status := "Idle" if rows.is_empty() else ("Training" if not e.production.is_empty() else "Mutating")
 	var offers := world.data.mutations_for_building(e.type_id)
 	if rows.is_empty() and not offers.is_empty() and e.owner == local_player:
 		var names: Array[String] = []
 		for m in offers:
 			names.append("%s → %s" % [world.data.units[m.from_unit].name, world.data.units[m.to_unit].name])
-		_status.text = "Mutates: " + ", ".join(names)
+		status = "Mutates: " + ", ".join(names)
+	_status.text = status
 	_set_progress_rows(rows)
 
 

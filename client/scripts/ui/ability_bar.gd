@@ -301,15 +301,18 @@ func refresh() -> void:
 	visible = true
 	var rec = world.heroes.record_of(u)
 	var ud: GameData.UnitDef = world.data.units[u.type_id]
+	var title := ""
 	if rec != null:
-		_title.text = "%s  ·  Level %d" % [ud.name, rec.level]
+		title = "%s  ·  Level %d" % [ud.name, rec.level]
 		_points.text = "+%d skill point%s" % [rec.points, "" if rec.points == 1 else "s"] if rec.points > 0 else ""
 	else:
-		_title.text = "%s abilities" % ud.name
+		title = "%s abilities" % ud.name
 		_points.text = ""
 		if ud.mana > 0:
-			_title.text += "  ·  %s %d/%d" % ["Energy" if ud.energy else "Mana", world.abilities.mana(u),
+			title += "  ·  %s %d/%d" % ["Energy" if ud.energy else "Mana", world.abilities.mana(u),
 				world.abilities.max_mana(u)]
+	# One assignment per frame: a text that flips mid-frame re-sorts the HUD.
+	_title.text = title
 	var any_learnable := false
 	for i in MAX_SLOTS:
 		var s := _slots[i]
