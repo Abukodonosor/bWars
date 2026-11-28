@@ -1,0 +1,49 @@
+{
+  "id": "parasite_mosquito_mire",
+  "name": "Mosquito Mire",
+  "faction": "parasites",
+  "role": "utility",
+  "slot": "utility",
+  "tier": 1,
+  "hp": 800,
+  "armor": 3,
+  "cost": {
+    "food": 0,
+    "minerals": 180
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 50,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [
+    "hero_tick_matriarch",
+    "hero_flea_prince",
+    "hero_stag_beetle_king",
+    "hero_firefly_sage",
+    "hero_dragonfly_skyhunter",
+    "hero_ladybug_warden",
+    "hero_earwig_duelist"
+  ],
+  "mutates": [
+    "mut_parasite_louse_to_giant_mosquito"
+  ],
+  "requires": [
+    "parasite_host_mound"
+  ],
+  "tags": [
+    "altar",
+    "flammable"
+  ],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Mosquito Mire: a puddle of stagnant blood under a dome of fur where mosquitoes hatch and heroes rise.",
+  "tooltip": "Hero altar (the Tick Matriarch, the Flea Prince and the shared heroes) and Giant Mosquitoes. Low HP."
+}

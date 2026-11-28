@@ -178,5 +178,33 @@
       "kills": 3,
       "battles": 2
     }
+  },
+  {
+    "id": "super_parasites",
+    "name": "Elemental Apex",
+    "faction": "parasites",
+    "building": "parasite_gland_spire",
+    "cost": {
+      "food": 300,
+      "minerals": 300
+    },
+    "time": 40,
+    "cap": 1,
+    "unit": "parasite_super_blood_queen",
+    "icon": "super_parasites",
+    "description": "A Parasite fighter that has been through every mutation building and holds all four elements ascends at the Gland Spire into the Blood Queen.",
+    "requires": {
+      "all_buildings": true,
+      "aspects": [
+        "fire",
+        "water",
+        "earth",
+        "metal"
+      ]
+    },
+    "experience": {
+      "kills": 3,
+      "battles": 2
+    }
   }
 ]

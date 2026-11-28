@@ -1,0 +1,14 @@
+{
+  "id": "mut_parasite_louse_to_transfuser",
+  "from_unit": "parasite_louse",
+  "building": "parasite_egg_clutch",
+  "to_unit": "parasite_transfuser",
+  "tier": 1,
+  "cost": {
+    "food": 30,
+    "minerals": 45
+  },
+  "time": 18,
+  "description": "Lice Worker to Transfuser: its belly clears into a sac of clean blood.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Egg Clutch."
+}

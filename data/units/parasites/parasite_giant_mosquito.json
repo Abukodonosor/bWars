@@ -1,0 +1,50 @@
+{
+  "id": "parasite_giant_mosquito",
+  "name": "Giant Mosquito",
+  "faction": "parasites",
+  "tier": 2,
+  "hp": 170,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 4.2,
+  "attack": {
+    "kind": "melee",
+    "dmg": 10,
+    "range": 1.2,
+    "cooldown": 1.0,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce"
+  },
+  "tags": [
+    "air",
+    "melee",
+    "carrier",
+    "parasite",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "parasite_scent_lure",
+    "parasite_blood_sip"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.5,
+    "mass": 1.5,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "movement": "air",
+  "flight_height": 2.2,
+  "description": "Giant Mosquito: long striped legs, glassy wings and a needle proboscis; it can carry two small bugs.",
+  "tooltip": "Flyer: stings ground and air and heals on each sting. Scent Lure pulls enemies after it. Carries small bugs once the combo rules land. Mutate a Lice Worker in the Mosquito Mire."
+}

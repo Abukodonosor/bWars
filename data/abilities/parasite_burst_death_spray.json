@@ -1,0 +1,30 @@
+{
+  "id": "parasite_burst_death_spray",
+  "name": "Plague Spray",
+  "description": "Passive. When the burst tick pops, its blood splashes and sickens enemies close by.",
+  "kind": "passive",
+  "trigger": "on_death",
+  "radius": 1.8,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 30,
+      "affects": "enemy"
+    },
+    {
+      "type": "plague",
+      "dps": 2,
+      "duration": 8,
+      "max_stacks": 5,
+      "jump": 3,
+      "jump_every": 2,
+      "affects": "enemy",
+      "description": "Plague: {dps} damage a second per stack, jumps to allies near it.",
+      "tooltip": "A healer's cleanse cures it."
+    }
+  ],
+  "tooltip": "Hits enemies within {radius} for {damage} and gives them plague."
+}

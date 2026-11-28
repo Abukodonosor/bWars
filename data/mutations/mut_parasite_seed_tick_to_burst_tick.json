@@ -1,0 +1,17 @@
+{
+  "id": "mut_parasite_seed_tick_to_burst_tick",
+  "from_unit": "parasite_seed_tick",
+  "building": "parasite_tick_nursery",
+  "to_unit": "parasite_burst_tick",
+  "tier": 2,
+  "cost": {
+    "food": 25,
+    "minerals": 45
+  },
+  "time": 12,
+  "requires": [
+    "parasite_gland_spire"
+  ],
+  "description": "Seed Tick to Burst Tick: it gorges until its skin is drum-tight.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Tick Nursery."
+}

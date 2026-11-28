@@ -1,0 +1,18 @@
+{
+  "id": "parasite_blood_sip",
+  "name": "Blood Sip",
+  "description": "Passive. Each sting draws a sip of blood that heals the mosquito.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 4,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Heals itself {heal} on every hit."
+}

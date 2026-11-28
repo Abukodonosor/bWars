@@ -1,0 +1,24 @@
+{
+  "id": "parasite_scent_lure",
+  "name": "Scent Lure",
+  "description": "The giant mosquito trails a cloud of warm host scent: bugs below cannot help but chase it.",
+  "kind": "target",
+  "target": "self",
+  "radius": 5.0,
+  "cooldown": 20,
+  "hotkey": "R",
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "taunt",
+      "affects": "enemy",
+      "duration": 4,
+      "flee": 3,
+      "mul": 1.5,
+      "description": "Lured: chasing the mosquito for {duration}s.",
+      "tooltip": "Shoot it down; a stun breaks the lure."
+    }
+  ],
+  "tooltip": "Enemies within {radius} that can hit it must chase it for {effects.0.duration}s; then it flies off faster. Cooldown {cooldown}s."
+}

@@ -1,0 +1,52 @@
+{
+  "id": "parasite_tissue_wall",
+  "name": "Tissue Wall",
+  "faction": "parasites",
+  "role": "defense",
+  "slot": "defense",
+  "tier": 1,
+  "hp": 1000,
+  "armor": 5,
+  "cost": {
+    "food": 0,
+    "minerals": 55
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 2,
+    "time": 15,
+    "speedup": 50
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "parasite_host_mound"
+  ],
+  "tags": [
+    "defense",
+    "wall",
+    "host_tissue",
+    "flammable"
+  ],
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": true
+  },
+  "sight": 8,
+  "attack": {
+    "kind": "melee",
+    "dmg": 8,
+    "range": 1.0,
+    "cooldown": 2.0,
+    "windup": 0.2,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "poison"
+  },
+  "description": "Tissue Wall: a pulsing ridge of scar tissue lined with stinging hairs.",
+  "tooltip": "Cheap wall that pricks attackers. Host tissue: cysts may grow near it. Burns well."
+}

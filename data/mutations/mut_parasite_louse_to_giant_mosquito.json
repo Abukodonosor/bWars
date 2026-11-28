@@ -1,0 +1,14 @@
+{
+  "id": "mut_parasite_louse_to_giant_mosquito",
+  "from_unit": "parasite_louse",
+  "building": "parasite_mosquito_mire",
+  "to_unit": "parasite_giant_mosquito",
+  "tier": 1,
+  "cost": {
+    "food": 50,
+    "minerals": 80
+  },
+  "time": 24,
+  "description": "Lice Worker to Giant Mosquito: it pupates in the mire and rises on glassy wings.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Mosquito Mire."
+}

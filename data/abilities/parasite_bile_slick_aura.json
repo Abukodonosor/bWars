@@ -1,0 +1,24 @@
+{
+  "id": "parasite_bile_slick_aura",
+  "name": "Oily Bile",
+  "description": "Enemies in the bile move slower; the slick is flammable.",
+  "kind": "aura",
+  "radius": 2.2,
+  "target_filter": [
+    "ground"
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.7,
+      "affects": "enemy",
+      "description": "Bile: moves {mul|pct} slower in the slick.",
+      "tooltip": "Walk out of the slick."
+    }
+  ],
+  "tooltip": "Keep fire away from your own bile."
+}

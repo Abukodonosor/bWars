@@ -1,0 +1,58 @@
+{
+  "id": "parasite_upgrade_blood_glands",
+  "faction": "parasites",
+  "name": "Blood Glands",
+  "researched_at": "parasite_gland_spire",
+  "affects_tags": [
+    "parasite"
+  ],
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 100
+      },
+      "time": 45,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "hp_regen",
+          "add": 0.3
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 175
+      },
+      "time": 60,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "hp_regen",
+          "add": 0.3
+        }
+      ],
+      "requires": [
+        "parasite_molting_cyst"
+      ]
+    },
+    {
+      "cost": {
+        "food": 200,
+        "minerals": 250
+      },
+      "time": 75,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "hp_regen",
+          "add": 0.3
+        }
+      ]
+    }
+  ],
+  "description": "Blood Glands: every parasite stores a little blood to heal on.",
+  "tooltip": "+0.3 HP per second per level for every parasite. Level two needs the Molting Cyst."
+}

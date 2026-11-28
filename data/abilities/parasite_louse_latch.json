@@ -1,0 +1,31 @@
+{
+  "id": "parasite_louse_latch",
+  "name": "Louse Latch",
+  "description": "The louse clamps its claws into the host's hair and feeds; it carries plague.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy",
+    "ground"
+  ],
+  "range": 1.2,
+  "cooldown": 6,
+  "autocast": true,
+  "hotkey": "Q",
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "attach",
+      "dps": 3,
+      "food_pct": 30,
+      "slow": 0.9,
+      "weaken": 1.0,
+      "description": "Latched: a latch rides it, drains {dps} HP a second.",
+      "tooltip": "Cleanse it, or kill the host's riders' line of support: healers with a cleanse pop them off.",
+      "plague_every": 3,
+      "plague_dps": 1
+    }
+  ],
+  "tooltip": "Hops onto its attack target and rides it: cannot be hit, drains {effects.0.dps} HP a second (a share becomes food), slows the host. Drops off when the host dies, is cleansed, or on any order."
+}

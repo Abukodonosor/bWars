@@ -1,0 +1,20 @@
+{
+  "id": "fp_flea_court",
+  "name": "Flea Court",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 18,
+  "mana": 80,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "parasite_biting_louse",
+      "count": 2,
+      "count_per_level": 1,
+      "duration": 20
+    }
+  ],
+  "description": "Lice from his fur drop off and bite on their own for a while.",
+  "tooltip": "Free bodies to block, distract and soak."
+}

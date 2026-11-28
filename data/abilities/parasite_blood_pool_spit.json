@@ -1,0 +1,23 @@
+{
+  "id": "parasite_blood_pool_spit",
+  "name": "Blood Pool",
+  "description": "The leech vomits a pool of clotting blood: enemies inside move slower.",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 2.0,
+  "cooldown": 1.5,
+  "mana": 30,
+  "autocast": true,
+  "hotkey": "Q",
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "parasite_blood_pool",
+      "count": 1,
+      "duration": 12
+    }
+  ],
+  "tooltip": "Leaves a Blood Pool for {effects.0.duration}s. Cooldown {cooldown}s."
+}

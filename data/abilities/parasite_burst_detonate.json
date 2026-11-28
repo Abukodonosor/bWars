@@ -1,0 +1,18 @@
+{
+  "id": "parasite_burst_detonate",
+  "name": "Blood Burst",
+  "description": "Passive. The burst tick's bite is the blast: it pops in a spray of plagued blood.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 9999,
+      "affects": "self"
+    }
+  ],
+  "tooltip": "Spent on the first hit."
+}

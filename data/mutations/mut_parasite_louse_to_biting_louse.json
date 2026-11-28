@@ -1,0 +1,14 @@
+{
+  "id": "mut_parasite_louse_to_biting_louse",
+  "from_unit": "parasite_louse",
+  "building": "parasite_louse_warren",
+  "to_unit": "parasite_biting_louse",
+  "tier": 1,
+  "cost": {
+    "food": 20,
+    "minerals": 25
+  },
+  "time": 10,
+  "description": "Lice Worker to Biting Louse: its claws hook and its gut fills with plague.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Louse Warren."
+}

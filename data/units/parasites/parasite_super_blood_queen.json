@@ -1,0 +1,51 @@
+{
+  "id": "parasite_super_blood_queen",
+  "name": "Blood Queen",
+  "faction": "parasites",
+  "tier": 3,
+  "hp": 1900,
+  "armor": 6,
+  "armor_type": "armored",
+  "speed": 3.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 60,
+    "range": 1.6,
+    "cooldown": 1.8,
+    "windup": 0.6,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin",
+    "splash_radius": 1.2
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "armored",
+    "capital",
+    "super",
+    "parasite"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 8,
+  "abilities": [
+    "parasite_tick_challenge",
+    "parasite_behemoth_bloodspray"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 1.6,
+    "mass": 24,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "hp_regen": 3.0,
+  "description": "Blood Queen: a colossal winged tick queen, the brood's every bloodline in one body.",
+  "tooltip": "Super form: one per player. Taunts, erupts plague and bites in an area."
+}

@@ -1,0 +1,25 @@
+{
+  "id": "tm_feeding_frenzy",
+  "name": "Feeding Frenzy",
+  "description": "She smears the air with fresh-blood scent: the brood bites faster.",
+  "kind": "target",
+  "target": "self",
+  "radius": 7.0,
+  "cooldown": 20,
+  "mana": 80,
+  "max_level": 4,
+  "hotkey": "E",
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "affects": "ally",
+      "mul": 1.15,
+      "mul_per_level": 0.05,
+      "duration": 8,
+      "description": "Feeding Frenzy: attacking {mul|pct} faster for {duration}s.",
+      "tooltip": "Fight while it lasts."
+    }
+  ],
+  "tooltip": "Allies within {radius} attack {effects.0.mul|pct} faster for {duration}s. Cooldown {cooldown}s, {mana} mana."
+}

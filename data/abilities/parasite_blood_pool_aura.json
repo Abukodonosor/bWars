@@ -1,0 +1,24 @@
+{
+  "id": "parasite_blood_pool_aura",
+  "name": "Clotting Blood",
+  "description": "Enemies in the blood move slower.",
+  "kind": "aura",
+  "radius": 2.0,
+  "target_filter": [
+    "ground"
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.6,
+      "affects": "enemy",
+      "description": "Clotted: moves {mul|pct} slower in the blood.",
+      "tooltip": "Walk out of the pool."
+    }
+  ],
+  "tooltip": "Walk around it."
+}

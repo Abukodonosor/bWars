@@ -1,0 +1,22 @@
+{
+  "id": "fp_princely_spring",
+  "name": "Princely Spring",
+  "kind": "aura",
+  "radius": 7.0,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.1,
+      "mul_per_level": 0.05,
+      "affects": "ally",
+      "description": "Princely Spring: attacks {mul|pct} faster.",
+      "tooltip": "Stay near the Prince."
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "description": "Aura. The brood near the Prince bites faster.",
+  "tooltip": "Keep your army near him."
+}

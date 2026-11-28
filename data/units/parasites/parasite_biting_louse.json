@@ -1,0 +1,47 @@
+{
+  "id": "parasite_biting_louse",
+  "name": "Biting Louse",
+  "faction": "parasites",
+  "tier": 1,
+  "hp": 70,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.6,
+  "attack": {
+    "kind": "melee",
+    "dmg": 7,
+    "range": 0.9,
+    "cooldown": 0.8,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "swarm",
+    "parasite",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "parasite_louse_latch"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.3,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Biting Louse: a translucent louse with hooked claws, bred by the hundred.",
+  "tooltip": "Very cheap swarm. Latches onto its target, drains it and spreads plague. Dies to splash and fire. Mutate a Lice Worker in the Louse Warren."
+}

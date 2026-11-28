@@ -1,0 +1,25 @@
+{
+  "id": "tm_armoured_egg",
+  "name": "Armoured Egg",
+  "description": "A great leathery egg; an Armoured Tick breaks free.",
+  "kind": "target",
+  "target": "point",
+  "range": 4.0,
+  "cast_time": 0.5,
+  "cooldown": 90,
+  "mana": 150,
+  "cost": {
+    "food": 100,
+    "minerals": 100
+  },
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "spawn_eggs",
+      "unit": "parasite_armoured_tick",
+      "count": 1,
+      "delay": 12
+    }
+  ],
+  "tooltip": "Places an egg up to {range} away: a Armoured Tick hatches after {hatch}s and stays. Costs {cost} and {mana} mana; cooldown {cooldown}s."
+}

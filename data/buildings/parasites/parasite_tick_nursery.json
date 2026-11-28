@@ -1,0 +1,41 @@
+{
+  "id": "parasite_tick_nursery",
+  "name": "Tick Nursery",
+  "faction": "parasites",
+  "role": "mutation",
+  "slot": "melee_tank",
+  "tier": 1,
+  "hp": 900,
+  "armor": 3,
+  "cost": {
+    "food": 0,
+    "minerals": 160
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 42,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_parasite_louse_to_seed_tick",
+    "mut_parasite_seed_tick_to_burst_tick"
+  ],
+  "requires": [
+    "parasite_host_mound"
+  ],
+  "tags": [
+    "flammable"
+  ],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Tick Nursery: a warty cyst studded with egg pockets where seed ticks wait to feed.",
+  "tooltip": "Lice Workers become Seed Ticks; Seed Ticks become Burst Ticks once the Gland Spire stands. Slow molts."
+}

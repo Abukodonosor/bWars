@@ -1,0 +1,30 @@
+{
+  "id": "parasite_tick_latch",
+  "name": "Tick Latch",
+  "description": "The seed tick buries its barbed mouth and swells with every gulp.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy",
+    "ground"
+  ],
+  "range": 1.2,
+  "cooldown": 6,
+  "autocast": true,
+  "hotkey": "Q",
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "attach",
+      "dps": 5,
+      "food_pct": 30,
+      "slow": 0.8,
+      "weaken": 1.0,
+      "description": "Latched: a latch rides it, drains {dps} HP a second.",
+      "tooltip": "Cleanse it, or kill the host's riders' line of support: healers with a cleanse pop them off.",
+      "swell_every": 30
+    }
+  ],
+  "tooltip": "Hops onto its attack target and rides it: cannot be hit, drains {effects.0.dps} HP a second (a share becomes food), slows the host. Drops off when the host dies, is cleansed, or on any order."
+}

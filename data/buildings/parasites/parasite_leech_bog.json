@@ -1,0 +1,40 @@
+{
+  "id": "parasite_leech_bog",
+  "name": "Leech Bog",
+  "faction": "parasites",
+  "role": "mutation",
+  "slot": "trap_layer",
+  "tier": 2,
+  "hp": 900,
+  "armor": 3,
+  "cost": {
+    "food": 50,
+    "minerals": 210
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 45,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_parasite_louse_to_bile_leech"
+  ],
+  "requires": [
+    "parasite_gland_spire"
+  ],
+  "tags": [
+    "flammable"
+  ],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Leech Bog: a sagging blister of bile and mud where leeches coil.",
+  "tooltip": "Lice Workers become Bile Leeches. The bile inside burns: fire hurts it badly."
+}

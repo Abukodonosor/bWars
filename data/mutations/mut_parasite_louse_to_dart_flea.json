@@ -1,0 +1,14 @@
+{
+  "id": "mut_parasite_louse_to_dart_flea",
+  "from_unit": "parasite_louse",
+  "building": "parasite_flea_pit",
+  "to_unit": "parasite_dart_flea",
+  "tier": 1,
+  "cost": {
+    "food": 35,
+    "minerals": 60
+  },
+  "time": 20,
+  "description": "Lice Worker to Dart Flea: its hind legs swell into springs.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Flea Pit."
+}

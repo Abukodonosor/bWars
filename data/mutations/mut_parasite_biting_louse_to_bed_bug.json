@@ -1,0 +1,17 @@
+{
+  "id": "mut_parasite_biting_louse_to_bed_bug",
+  "from_unit": "parasite_biting_louse",
+  "building": "parasite_molting_cyst",
+  "to_unit": "parasite_bed_bug",
+  "tier": 2,
+  "cost": {
+    "food": 60,
+    "minerals": 90
+  },
+  "time": 24,
+  "requires_research": [
+    "parasite_mutation_tower_tier_2"
+  ],
+  "description": "Biting Louse to Bed Bug Stalker: it flattens, darkens and learns to hide.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Molting Cyst."
+}

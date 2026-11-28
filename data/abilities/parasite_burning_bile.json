@@ -1,0 +1,33 @@
+{
+  "id": "parasite_burning_bile",
+  "name": "Burning Bile",
+  "description": "The bloated tick lobs a sac of bile that bursts into flame on landing.",
+  "kind": "target",
+  "target": "point",
+  "range": 8.0,
+  "radius": 2.0,
+  "cooldown": 14,
+  "autocast": true,
+  "target_filter": [
+    "ground"
+  ],
+  "hotkey": "Q",
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 20,
+      "affects": "enemy"
+    },
+    {
+      "type": "dot",
+      "dps": 5,
+      "duration": 4,
+      "affects": "enemy",
+      "description": "Burning: {dps} damage a second for {duration}s.",
+      "tooltip": "Step out of the fire."
+    }
+  ],
+  "tooltip": "Hits for {damage} in {radius} and burns {effects.1.dps} a second for {effects.1.duration}s. Lights bile slicks. Cooldown {cooldown}s."
+}

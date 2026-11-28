@@ -1,0 +1,20 @@
+{
+  "id": "parasite_bed_bug_burrow",
+  "name": "Crevice Hide",
+  "description": "The bed bug flattens into a crack in the ground and waits for a host.",
+  "kind": "target",
+  "target": "self",
+  "toggle": true,
+  "cooldown": 5,
+  "hotkey": "E",
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "burrow",
+      "description": "Hidden in a crevice; cannot attack or be attacked.",
+      "tooltip": "Detection finds it."
+    }
+  ],
+  "tooltip": "Toggle: hidden in the ground; cannot attack or be attacked."
+}

@@ -1,0 +1,37 @@
+{
+  "id": "tm_mosquito_cloud",
+  "name": "Mosquito Cloud",
+  "description": "The marsh around her wakes: Giant Mosquitoes rise and the brood surges.",
+  "kind": "target",
+  "ultimate": true,
+  "max_level": 3,
+  "cooldown_per_level": -15,
+  "target": "self",
+  "radius": 9.0,
+  "cast_time": 0.3,
+  "channel_time": 4,
+  "channel_interval": 1,
+  "hotkey": "R",
+  "cooldown": 140,
+  "mana": 200,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "affects": "ally",
+      "mul": 1.2,
+      "duration": 15,
+      "description": "Mosquito Cloud: moving {mul|pct} faster for {duration}s.",
+      "tooltip": "Use it to close the distance."
+    },
+    {
+      "type": "summon",
+      "unit": "parasite_giant_mosquito",
+      "count": 2,
+      "count_per_level": 1,
+      "duration": 30,
+      "channel": true
+    }
+  ],
+  "tooltip": "Ultimate, channelled for {channel_time}s. Allies within {radius} move {effects.0.mul|pct} faster for {duration}s and {count} Giant Mosquitoes take wing every {channel_interval}s. Cooldown {cooldown}s, {mana} mana."
+}

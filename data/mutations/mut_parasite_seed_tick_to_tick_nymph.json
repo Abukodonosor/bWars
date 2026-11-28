@@ -1,0 +1,17 @@
+{
+  "id": "mut_parasite_seed_tick_to_tick_nymph",
+  "from_unit": "parasite_seed_tick",
+  "building": "parasite_molting_cyst",
+  "to_unit": "parasite_tick_nymph",
+  "tier": 2,
+  "cost": {
+    "food": 70,
+    "minerals": 110
+  },
+  "time": 12,
+  "requires_research": [
+    "parasite_mutation_tower_tier_2"
+  ],
+  "description": "Seed Tick to Tick Nymph: it seals into a hard nymph skin.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Molting Cyst."
+}

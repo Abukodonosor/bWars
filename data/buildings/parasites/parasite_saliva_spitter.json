@@ -1,0 +1,51 @@
+{
+  "id": "parasite_saliva_spitter",
+  "name": "Saliva Spitter",
+  "faction": "parasites",
+  "role": "defense",
+  "slot": "defense",
+  "tier": 1,
+  "hp": 600,
+  "armor": 3,
+  "cost": {
+    "food": 40,
+    "minerals": 140
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 3,
+    "time": 35,
+    "speedup": 40
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "parasite_louse_warren"
+  ],
+  "tags": [
+    "defense",
+    "flammable"
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "attack": {
+    "kind": "ranged",
+    "dmg": 17,
+    "range": 5.5,
+    "cooldown": 1.8,
+    "windup": 0.3,
+    "projectile_speed": 10.0,
+    "homing": true,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "acid"
+  },
+  "description": "Saliva Spitter: a spore-crusted wart that spits gobs of numbing saliva, flyers included.",
+  "tooltip": "Holds a choke; hits air. Shorter range than other towers."
+}

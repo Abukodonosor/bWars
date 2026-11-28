@@ -1,0 +1,47 @@
+{
+  "id": "parasite_armoured_tick",
+  "name": "Armoured Tick",
+  "faction": "parasites",
+  "tier": 2,
+  "hp": 460,
+  "armor": 5,
+  "armor_type": "armored",
+  "speed": 2.6,
+  "attack": {
+    "kind": "melee",
+    "dmg": 16,
+    "range": 1.0,
+    "cooldown": 1.4,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin"
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "armored",
+    "tank",
+    "parasite"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 3,
+  "abilities": [
+    "parasite_tick_challenge"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.6,
+    "mass": 5,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Armoured Tick: an adult hard tick under a plate-like scutum, eight legs braced.",
+  "tooltip": "Taunt tank: Scutum Challenge makes enemies near it attack it. Slow. Grows from a Tick Nymph in the Molting Cyst."
+}

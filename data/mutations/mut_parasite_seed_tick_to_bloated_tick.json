@@ -1,0 +1,17 @@
+{
+  "id": "mut_parasite_seed_tick_to_bloated_tick",
+  "from_unit": "parasite_seed_tick",
+  "building": "parasite_bile_cyst",
+  "to_unit": "parasite_bloated_tick",
+  "tier": 2,
+  "cost": {
+    "food": 70,
+    "minerals": 110
+  },
+  "time": 28,
+  "requires": [
+    "parasite_gland_spire"
+  ],
+  "description": "Seed Tick to Bloated Tick: it swells into a living bile mortar.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Bile Cyst."
+}

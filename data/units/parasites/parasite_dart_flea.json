@@ -1,0 +1,51 @@
+{
+  "id": "parasite_dart_flea",
+  "name": "Dart Flea",
+  "faction": "parasites",
+  "tier": 1,
+  "hp": 110,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.6,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 11,
+    "range": 4.75,
+    "cooldown": 1.1,
+    "windup": 0.35,
+    "projectile_speed": 12.0,
+    "homing": true,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce"
+  },
+  "tags": [
+    "ground",
+    "ranged",
+    "anti_air",
+    "jumper",
+    "parasite",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "parasite_flea_leap",
+    "parasite_plague_dart"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.34,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Dart Flea: a flat, armoured flea that flicks barbed darts and leaps over walls.",
+  "tooltip": "Ranged, hits air. Flea Leap jumps over walls onto a target; darts give plague. Hit and run. Mutate a Lice Worker in the Flea Pit."
+}

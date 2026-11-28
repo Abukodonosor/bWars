@@ -1,0 +1,25 @@
+{
+  "id": "tm_seed_tick_egg",
+  "name": "Seed Tick Egg",
+  "description": "A fat tick egg; a Seed Tick crawls out.",
+  "kind": "target",
+  "target": "point",
+  "range": 4.0,
+  "cast_time": 0.5,
+  "cooldown": 30,
+  "mana": 80,
+  "cost": {
+    "food": 40,
+    "minerals": 20
+  },
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "spawn_eggs",
+      "unit": "parasite_seed_tick",
+      "count": 1,
+      "delay": 8
+    }
+  ],
+  "tooltip": "Places an egg up to {range} away: a Seed Tick hatches after {hatch}s and stays. Costs {cost} and {mana} mana; cooldown {cooldown}s."
+}

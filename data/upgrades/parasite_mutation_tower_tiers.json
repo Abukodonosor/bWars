@@ -1,0 +1,32 @@
+{
+  "id": "parasite_mutation_tower_tiers",
+  "faction": "parasites",
+  "name": "Molting Cyst Tiers",
+  "researched_at": "parasite_molting_cyst",
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 150
+      },
+      "time": 40,
+      "requires": [
+        "parasite_gland_spire"
+      ],
+      "unlocks": "parasite_mutation_tower_tier_2"
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 250
+      },
+      "time": 60,
+      "requires": [
+        "parasite_engorgement_sac"
+      ],
+      "unlocks": "parasite_mutation_tower_tier_3"
+    }
+  ],
+  "description": "Molting Cyst Tiers: older skins, deeper changes.",
+  "tooltip": "Raises the Molting Cyst to tier two (needs the Gland Spire), then tier three (needs the Engorgement Sac)."
+}

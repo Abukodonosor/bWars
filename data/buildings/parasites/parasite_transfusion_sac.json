@@ -1,0 +1,45 @@
+{
+  "id": "parasite_transfusion_sac",
+  "name": "Transfusion Sac",
+  "faction": "parasites",
+  "role": "utility",
+  "slot": "healer",
+  "tier": 2,
+  "hp": 800,
+  "armor": 3,
+  "cost": {
+    "food": 25,
+    "minerals": 150
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 40,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_parasite_dart_flea_to_plague_doctor"
+  ],
+  "requires": [
+    "parasite_egg_clutch"
+  ],
+  "tags": [
+    "flammable"
+  ],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "garrison": {
+    "capacity": 6,
+    "heal_per_second": 13
+  },
+  "sight": 7,
+  "description": "Transfusion Sac: a clear sac of clean blood with a ring of feeding tubes.",
+  "tooltip": "Up to {garrison.capacity} ground units shelter inside and heal {garrison.heal_per_second} HP a second. Dart Fleas become Plague Doctors. Flammable."
+}
