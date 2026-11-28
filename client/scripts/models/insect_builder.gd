@@ -47,7 +47,7 @@ static func _chitin(c: Color, team: Color, extra := {}) -> ShaderMaterial:
 	# Glossy PBR chitin with bright specular edges (reference image).
 	var p := {"roughness": 0.4, "clearcoat": 0.85, "clearcoat_roughness": 0.1, "specular": 0.55,
 		"rim": 0.32, "rim_tint": 0.55, "mottling": 0.07, "mottle_scale": 16.0, "paint_gradient": 0.22,
-		"pitting": 0.35, "pit_scale": 75.0, "team_plate_mix": 0.72, "skinned": true, "outline": 0.5}
+		"pitting": 0.35, "pit_scale": 75.0, "team_plate_mix": 0.72, "skinned": true, "outline": 0.8}
 	p.merge(extra, true)
 	return Mat.chitin(c, team, 0.0, p)
 

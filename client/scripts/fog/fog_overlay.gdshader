@@ -18,8 +18,9 @@ uniform vec2 texel = vec2(0.01, 0.01);
 uniform int taps = 9;
 uniform float animate = 1.0;
 uniform vec3 unexplored_color : source_color = vec3(0.0, 0.0, 0.0);
-uniform vec3 explored_color : source_color = vec3(0.02, 0.025, 0.04);
-uniform float explored_alpha = 0.55;
+// Neutral near-black: explored ground reads darker and desaturated, never tinted.
+uniform vec3 explored_color : source_color = vec3(0.012, 0.013, 0.016);
+uniform float explored_alpha = 0.7;
 
 void vertex() {
 	// A 2x2 quad becomes the whole screen.
@@ -50,16 +51,18 @@ void fragment() {
 	view.xyz /= view.w;
 	vec3 world = (INV_VIEW_MATRIX * vec4(view.xyz, 1.0)).xyz;
 	vec2 uv = (world.xz - map_rect.xy) / map_rect.zw;
-	// Soft edges: a small blur on top of the linear filter.
+	// Soft edges: a blur 1.5 texels wide on top of the linear filter, so the
+	// vision edge is a gradient, not a rim.
 	float v = sample_fog(uv);
+	vec2 o = texel * 1.5;
 	if (taps >= 5) {
 		float s = v * 2.0;
-		s += sample_fog(uv + vec2(texel.x, 0.0)) + sample_fog(uv - vec2(texel.x, 0.0));
-		s += sample_fog(uv + vec2(0.0, texel.y)) + sample_fog(uv - vec2(0.0, texel.y));
+		s += sample_fog(uv + vec2(o.x, 0.0)) + sample_fog(uv - vec2(o.x, 0.0));
+		s += sample_fog(uv + vec2(0.0, o.y)) + sample_fog(uv - vec2(0.0, o.y));
 		float n = 6.0;
 		if (taps >= 9) {
-			s += sample_fog(uv + texel) + sample_fog(uv - texel);
-			s += sample_fog(uv + vec2(texel.x, -texel.y)) + sample_fog(uv + vec2(-texel.x, texel.y));
+			s += sample_fog(uv + o) + sample_fog(uv - o);
+			s += sample_fog(uv + vec2(o.x, -o.y)) + sample_fog(uv + vec2(-o.x, o.y));
 			n = 10.0;
 		}
 		v = s / n;
@@ -75,7 +78,8 @@ void fragment() {
 		a = mix(1.0, explored_alpha, t);
 		col = mix(unexplored_color, explored_color, t);
 	} else {
-		a = mix(explored_alpha, 0.0, smoothstep(0.5, 1.0, v));
+		// Wide, eased falloff from clear to explored-dim (no bright band).
+		a = explored_alpha * (1.0 - smoothstep(0.52, 0.98, v));
 		col = explored_color;
 	}
 	ALBEDO = col;

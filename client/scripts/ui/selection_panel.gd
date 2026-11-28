@@ -51,10 +51,8 @@ var _hp_bar: ProgressBar
 var _hp_text: Label
 var _stats: Label
 var _status: Label
-## Evolution row under the status (evolution_logic.gd): element, traits,
-## super bug progress, the next step's experience bars or "Ready to evolve".
-var _evo: Label
-var _evo_key := ""
+## Evolution row under the HP bar and the "Ready to evolve" badge.
+var _evo := preload("evolution_badge.gd").new()
 var _progress_box: VBoxContainer
 var _tiles: GridContainer
 var _group_box: VBoxContainer
@@ -117,6 +115,8 @@ func _ready() -> void:
 	_empty_hint.text = "Nothing selected\nLeft-click or drag to select. Double-click selects all of a type.\nCtrl+1-9 sets a control group, 1-9 recalls it."
 	_empty_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_empty_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_empty_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_readable(_empty_hint, 15, Color("c9b48a"))
 	add_child(_empty_hint)
 	set_selection([] as Array[int])
 
@@ -194,28 +194,10 @@ func _show_unit(e: Entity) -> void:
 	_stats.visible = false
 	_stats.tooltip_text = _unit_tooltip(d)
 	_status.text = _unit_status(e)
-	_set_evolution(e)
+	_evo.show_for(world, e, local_player)
 	_set_mana(e)
 	_set_extras(e, rec)
 	_set_progress_rows([])
-
-
-func _set_evolution(e: Entity) -> void:
-	if _evo == null:
-		_evo = Label.new()
-		_evo.name = "Evolution"
-		_evo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_evo.add_theme_font_size_override("font_size", 12)
-		_status.add_sibling(_evo)
-	# The row scans buildings and requirements: twice a second is plenty.
-	var key := "%d:%d" % [e.id, world.tick / 10]
-	if key == _evo_key:
-		return
-	_evo_key = key
-	var text := EvolutionText.row_text(world, e, local_player)
-	_evo.visible = not text.is_empty()
-	_evo.text = text
-	_evo.modulate = EvolutionText.row_color(world, e)
 
 
 ## Fills the stat chips from stat_lines (modified values in green / red).
@@ -251,6 +233,7 @@ func _show_chips(s: Dictionary, extra: Array[String]) -> void:
 
 
 func _show_building(e: Entity) -> void:
+	_evo.hide_all()
 	_name_icon.visible = false
 	_chips.visible = false
 	_stats.visible = true
@@ -292,6 +275,7 @@ func _show_building(e: Entity) -> void:
 
 
 func _show_resource(e: Entity) -> void:
+	_evo.hide_all()
 	_chips.visible = false
 	_stats.visible = true
 	_mana_bar.visible = false
@@ -626,6 +610,13 @@ func _build_portrait() -> void:
 	_viewport.add_child(_portrait_camera)
 
 
+## hud_layout.gd: the portrait fills the centre frame's inner height.
+func fit_height(h: float) -> void:
+	var sb := _portrait_frame.get_theme_stylebox("panel")
+	var ph := h - (sb.get_minimum_size().y if sb != null else 0.0)
+	(_portrait_frame.get_child(0) as Control).custom_minimum_size = Vector2(roundf(ph * 0.9), ph)
+
+
 # --- Details ---
 
 func _build_details() -> void:
@@ -647,6 +638,7 @@ func _build_details() -> void:
 	_subtitle.theme_type_variation = &"MutedLabel"
 	_subtitle.clip_text = true
 	_subtitle.custom_minimum_size.x = 240
+	_readable(_subtitle, 15, Color("d6c29c"))
 	_details.add_child(_subtitle)
 	_hp_bar = ProgressBar.new()
 	_hp_bar.show_percentage = false
@@ -671,6 +663,7 @@ func _build_details() -> void:
 	_status.clip_text = true
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hp_row.add_child(_status)
+	_evo.build(_details, hp_row, name_row)
 	_mana_bar = ProgressBar.new()
 	_mana_bar.show_percentage = false
 	_mana_bar.custom_minimum_size = Vector2(260, 14)
@@ -696,7 +689,8 @@ func _build_details() -> void:
 		chip.autowrap_mode = TextServer.AUTOWRAP_OFF
 		chip.scroll_active = false
 		chip.mouse_filter = Control.MOUSE_FILTER_PASS
-		chip.add_theme_font_size_override("normal_font_size", 13)
+		chip.add_theme_font_size_override("normal_font_size", 14)
+		chip.add_theme_color_override("default_color", Color("efe2c4"))
 		var bg := StyleBoxFlat.new()
 		bg.bg_color = Color(0, 0, 0, 0.35)
 		bg.set_corner_radius_all(3)
@@ -710,6 +704,7 @@ func _build_details() -> void:
 	# Long stat lines wrap instead of widening the HUD past the screen.
 	_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stats.custom_minimum_size.x = 240
+	_readable(_stats, 15, Color("efe2c4"))
 	_details.add_child(_stats)
 	_extras = HBoxContainer.new()
 	_extras.add_theme_constant_override("separation", 16)
@@ -731,6 +726,15 @@ func _build_details() -> void:
 	_extras.add_child(_buffs)
 	_progress_box = VBoxContainer.new()
 	_details.add_child(_progress_box)
+
+
+## HUD text over the dark frame: a size and a light colour with a thin
+## black outline, brighter than the theme's muted labels (contrast).
+static func _readable(l: Control, size: int, color: Color) -> void:
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_constant_override("outline_size", 2)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 
 
 func _centered_label() -> Label:

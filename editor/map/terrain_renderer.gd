@@ -41,7 +41,13 @@ void fragment() {
 	vec3 base = pow(COLOR.rgb, vec3(2.2));
 	// Two octaves of value noise break up flat vertex colours like a painted texture.
 	float n = vnoise(world_pos.xz * 1.7) * 0.6 + vnoise(world_pos.xz * 6.0) * 0.4;
-	base *= 0.86 + 0.24 * n;
+	// The ground is a backdrop: darker, desaturated earth so yellow and
+	// bright units read on it. Big moss/earth patches add variation.
+	float lum = dot(base, vec3(0.299, 0.587, 0.114));
+	base = mix(vec3(lum), base, 0.55) * 0.72;
+	float moss = vnoise(world_pos.xz * 0.22);
+	base *= mix(vec3(1.0, 0.94, 0.86), vec3(0.86, 0.98, 0.84), moss);
+	base *= 0.8 + 0.3 * n;
 	// Cliffs read as bare earth.
 	base = mix(base, vec3(0.11, 0.08, 0.055), smoothstep(0.3, 0.65, slope));
 //THEME_APPLY

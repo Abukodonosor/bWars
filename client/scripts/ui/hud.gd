@@ -59,24 +59,13 @@ const MESSAGE_COLOR := Color(1, 0.82, 0.48)
 const ERROR_COLOR := Color("ff5a48")
 
 
-## WC3 bottom HUD: three framed panels, not a bar across the screen. The
-## centre frame (portrait, stats, spells, evolutions) takes this share of
-## the screen width, never less than its content and never under the
-## minimap or the command card in the corners.
-const CENTRE_SHARE := 0.6
-const FRAME_GAP := 12.0
+## WC3 bottom HUD: three framed panels of one height (hud_layout.gd).
+const HudLayout = preload("hud_layout.gd")
+const FRAME_GAP := HudLayout.GAP
 
 
 func layout_bottom() -> void:
-	var vp := ($Root as Control).get_viewport_rect().size
-	var frame: Control = %SelectionFrame
-	# Centred on the screen: the narrower side gap decides the room.
-	var half := minf(vp.x / 2.0 - %MinimapFrame.get_global_rect().end.x, %CardFrame.get_global_rect().position.x - vp.x / 2.0)
-	var room: float = (half - FRAME_GAP) * 2.0
-	var want := vp.x * CENTRE_SHARE
-	var w := maxf(frame.get_combined_minimum_size().x, minf(want, room))
-	frame.offset_left = -w / 2.0
-	frame.offset_right = w / 2.0
+	HudLayout.apply(self)
 
 
 func _ready() -> void:

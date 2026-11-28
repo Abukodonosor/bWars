@@ -216,7 +216,7 @@ void fragment() {
 	}
 
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
-	col *= 1.0 - outline * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * 0.7;
+	col *= 1.0 - outline * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5) * 0.8;
 	vec3 emit = emission_color.rgb * (emission_energy + fres * fresnel_glow) * (1.0 + 1.4 * night_glow);
 	if (fuzz > 0.0) {
 		// Velvet: hair scatters light at grazing angles and never looks wet.

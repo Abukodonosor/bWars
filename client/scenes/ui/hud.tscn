@@ -256,80 +256,77 @@ theme_type_variation = &"ValueLabel"
 theme_override_colors/font_color = Color(0.3, 1, 0.37, 1)
 horizontal_alignment = 1
 
-[node name="MinimapFrame" type="PanelContainer" parent="Root"]
+[node name="BottomBar" type="HBoxContainer" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 2
+anchors_preset = 12
 anchor_top = 1.0
+anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 8.0
-offset_top = -240.0
-offset_right = 260.0
+offset_top = -215.0
+offset_right = -8.0
 offset_bottom = -8.0
+grow_horizontal = 2
 grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="MinimapFrame" type="PanelContainer" parent="Root/BottomBar"]
+unique_name_in_owner = true
+layout_mode = 2
 theme_type_variation = &"HudFrame"
 
-[node name="MinimapRow" type="HBoxContainer" parent="Root/MinimapFrame"]
+[node name="MinimapRow" type="HBoxContainer" parent="Root/BottomBar/MinimapFrame"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Minimap" type="Control" parent="Root/MinimapFrame/MinimapRow"]
+[node name="Minimap" type="Control" parent="Root/BottomBar/MinimapFrame/MinimapRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(206, 206)
+custom_minimum_size = Vector2(186, 186)
 layout_mode = 2
 script = ExtResource("5_minimap")
 
-[node name="MinimapButtons" type="VBoxContainer" parent="Root/MinimapFrame/MinimapRow"]
+[node name="MinimapButtons" type="VBoxContainer" parent="Root/BottomBar/MinimapFrame/MinimapRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(26, 0)
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="SelectionFrame" type="PanelContainer" parent="Root"]
+[node name="LeftGap" type="Control" parent="Root/BottomBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="SelectionFrame" type="PanelContainer" parent="Root/BottomBar"]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -480.0
-offset_top = -230.0
-offset_right = 480.0
-offset_bottom = -6.0
-grow_horizontal = 2
-grow_vertical = 0
+clip_contents = true
+layout_mode = 2
 theme_type_variation = &"HudFrame"
 
-[node name="Margin" type="MarginContainer" parent="Root/SelectionFrame"]
+[node name="Margin" type="MarginContainer" parent="Root/BottomBar/SelectionFrame"]
 layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 0
 
-[node name="SelectionPanel" type="HBoxContainer" parent="Root/SelectionFrame/Margin"]
+[node name="SelectionPanel" type="HBoxContainer" parent="Root/BottomBar/SelectionFrame/Margin"]
 unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("6_selection")
 
-[node name="CardFrame" type="PanelContainer" parent="Root"]
+[node name="RightGap" type="Control" parent="Root/BottomBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="CardFrame" type="PanelContainer" parent="Root/BottomBar"]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -310.0
-offset_top = -240.0
-offset_right = -8.0
-offset_bottom = -8.0
-grow_horizontal = 0
-grow_vertical = 0
+layout_mode = 2
 theme_type_variation = &"HudFrame"
 
-[node name="CommandCard" type="GridContainer" parent="Root/CardFrame"]
+[node name="CommandCard" type="GridContainer" parent="Root/BottomBar/CardFrame"]
 unique_name_in_owner = true
 layout_mode = 2
 columns = 4
