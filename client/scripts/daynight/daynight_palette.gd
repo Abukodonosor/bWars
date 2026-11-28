@@ -8,11 +8,11 @@ extends RefCounted
 
 const KEYS := {
 	"day": {
-		"light_color": Color(1.0, 0.9, 0.76), "light_energy": 1.55,
+		"light_color": Color(1.0, 0.92, 0.8), "light_energy": 1.35,
 		"fill_color": Color(0.55, 0.66, 0.95), "fill_energy": 0.28,
 		"ambient_color": Color(0.62, 0.66, 0.78), "ambient_energy": 0.55,
 		"sky_top": Color(0.32, 0.5, 0.78), "sky_horizon": Color(0.78, 0.74, 0.62),
-		"fog_color": Color(0.66, 0.7, 0.8), "exposure": 1.05, "night": 0.0,
+		"fog_color": Color(0.66, 0.7, 0.8), "exposure": 0.98, "night": 0.0,
 	},
 	"dusk": {
 		"light_color": Color(1.0, 0.52, 0.26), "light_energy": 1.05,
