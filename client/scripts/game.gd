@@ -1135,11 +1135,15 @@ func _resolve_target(target: Entity, ground: Variant, shift := false) -> void:
 		"move":
 			_issue(Orders.move(world, LOCAL_PLAYER, selection.ids, _fp3(ground), shift), ground)
 		"attack":
-			var hit := Orders.attack(world, LOCAL_PLAYER, selection.ids, target, shift)
+			# Only hostiles become an Attack order; a friendly (own or allied)
+			# click is an attack-move to the ground under it.
+			var hostile := target != null and world.is_hostile(LOCAL_PLAYER, target.owner)
+			var hit := Orders.attack(world, LOCAL_PLAYER, selection.ids, target, shift) if hostile else ([] as Array[Command])
 			if not hit.is_empty():
 				_issue(hit, _ground_under(target), target)
 			else:
-				_issue(Orders.attack_move(world, LOCAL_PLAYER, selection.ids, _fp3(ground), shift), ground)
+				var at: Vector3 = _ground_under(target) if target != null else ground
+				_issue(Orders.attack_move(world, LOCAL_PLAYER, selection.ids, _fp3(at), shift), at)
 		"patrol":
 			_issue(Orders.patrol(world, LOCAL_PLAYER, selection.ids, _fp3(ground), shift), ground)
 		"rally":

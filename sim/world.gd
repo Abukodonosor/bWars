@@ -332,6 +332,13 @@ func allied(a: int, b: int) -> bool:
 	return vision.allied(a, b)
 
 
+## The one hostility rule (sim validator, combat, client picker, bot): another
+## team's player, or a neutral creep vs a player. Own and allied (lobby
+## team) units and buildings are never hostile.
+func is_hostile(a: int, b: int) -> bool:
+	return not allied(a, b)
+
+
 ## Player -> team id for alliances and shared vision (lobby teams).
 func set_teams(team_of: Array) -> void:
 	vision.set_teams(team_of)
@@ -1137,7 +1144,9 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 		Command.Type.ATTACK:
 			q.order = Entity.Order.ATTACK
 			var t := get_entity(cmd.target_id)
-			if not can_attack(u, t):
+			if t != null and not is_hostile(cmd.player, t.owner):
+				reason = "cannot attack a friendly target"
+			elif not can_attack(u, t):
 				reason = "cannot attack that"
 			elif not vision.can_see(cmd.player, t):
 				reason = "target is not visible"
