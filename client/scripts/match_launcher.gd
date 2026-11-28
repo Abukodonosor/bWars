@@ -21,9 +21,9 @@ static func args() -> PackedStringArray:
 	return _args
 
 
-static func set_settings(s: RefCounted, modes: Array) -> void:
+static func set_settings(s: RefCounted) -> void:
 	settings = s
-	_args = s.to_args(modes)
+	_args = s.to_args()
 
 
 static func set_args(a: PackedStringArray) -> void:
@@ -43,8 +43,8 @@ static func boot_args_pending() -> bool:
 	return false
 
 
-func launch(s: RefCounted, modes: Array) -> void:
-	set_settings(s, modes)
+func launch(s: RefCounted) -> void:
+	set_settings(s)
 	_go()
 
 

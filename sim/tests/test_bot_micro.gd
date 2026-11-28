@@ -185,7 +185,7 @@ func test_ai_data_loads_and_falls_back() -> void:
 		check(ai.difficulties.has(id), "difficulty %s shipped" % id)
 	for id: String in ["balanced", "rusher", "turtle", "macro", "harasser"]:
 		check(ai.personalities.has(id), "personality %s shipped" % id)
-	check_eq(ai.difficulty("normal")["id"], "medium", "game modes' 'normal' is Medium")
+	check_eq(ai.difficulty("normal")["id"], "medium", "the menu's 'normal' is Medium")
 	check_eq(ai.difficulty("nonsense")["id"], "medium", "unknown difficulty falls back")
 	var rusher: Dictionary = ai.plan("ants", "rusher")
 	check(not (rusher["prefer"] as Dictionary).is_empty(), "rusher inherits balanced's prefer list")

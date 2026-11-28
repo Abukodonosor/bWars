@@ -20,7 +20,7 @@ The tables and file formats behind the combat bot (docs/BOT.md).
 | re-scouting | - | no | no | yes | yes | yes |
 | sees the whole map | no | no | no | no | no | **yes** |
 
-Game modes (feat/game-modes) say `ai.difficulty: "normal"`. The bot reads that as Medium
+The menu says "Normal". The bot reads that as Medium
 (`AiData.DIFFICULTY_ALIASES`). `ai.enabled: false` is the client's `--no-ai`, or the Practice dummy.
 
 ## Personalities (`data/ai/personalities/personalities.json`)

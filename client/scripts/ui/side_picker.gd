@@ -25,7 +25,9 @@ func setup(all_sides: Array[Dictionary], prefer: String) -> void:
 	for i in sides.size():
 		g.add_child(_tile(i))
 	if sides.is_empty():
-		g.add_child(Style.text("No factions found", false, 17))
+		var none := Style.text("No factions found", false, 17)
+		none.autowrap_mode = TextServer.AUTOWRAP_OFF
+		g.add_child(none)
 	desc = Style.text("", true, 15)
 	desc.name = "SideInfo"
 	desc.custom_minimum_size = Vector2(0, 44)

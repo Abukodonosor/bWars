@@ -106,6 +106,9 @@ func build(world, player: int, perception) -> void:
 			elif r != "summon" or ud.attack_damage > 0:
 				fighters.append(e)
 			continue
+		# Allies (lobby teams) are neither ours nor targets.
+		if e.owner >= 0 and world.allied(e.owner, player):
+			continue
 		# Hostile: another player or a neutral creep, if the bot can see it.
 		if e.hidden or (perception != null and not perception.sees_entity(e)):
 			continue

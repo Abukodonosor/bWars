@@ -95,7 +95,7 @@ func test_map_overrides_rules_field_by_field() -> void:
 	check_eq(again.day_night, m.day_night, "day_night survives save/load of the map")
 	var data := H.fixture_data()
 	data.day_night = {"day_seconds": 10, "night_seconds": 6, "twilight_seconds": 2}
-	var w := H.with_rules(World.new(data, 1, 2), {"day_night": {"enabled": true}})
+	var w := H.with_rules(World.new(data, 1, 2), {"day_night": true})
 	MapSetup.populate(w, again, {0: "ants"}, {"ants": {"resources": {}, "buildings": ["ant_hive"], "units": []}})
 	check_eq(w.day_night.night_ticks, 8 * TR, "map night length wins")
 	check_eq(w.day_night.day_ticks, 10 * TR, "rules day length kept")

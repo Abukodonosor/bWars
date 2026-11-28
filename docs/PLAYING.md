@@ -30,7 +30,7 @@ unit nearby. Details: docs/NEUTRALS.md.
 **Neutral pressure**: from 3.5 minutes, neutral nests raid your bases every 2-3 minutes (expansions first),
 with an on-screen warning and a minimap arrow 18 s ahead. Raids grow over time and at night; bosses, birds,
 kamikaze beetles and hazards (a giant foot, a lawn mower, a spray can, storms) come later. Destroy nests to
-stop their raids. The game mode sets the pressure (Off, Low, Normal, High or Brutal; Sandbox is Off).
+stop their raids. The match option Raids sets the pressure (Off by default; Low, Normal or High).
 
 ![Start screen](screenshots/play_01_start_menu.jpg)
 

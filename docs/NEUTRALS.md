@@ -298,8 +298,8 @@ keep towers, an army and healers at home, and clear nests to buy quiet (each pay
   kind, level, source, target, raiders), `pending(player)` and `next_raid_in(player)` for bots and the UI.
   Events: `raid_warning`, `raid_launched`, `raid_cancelled`, `raid_defeated`, `kamikaze`.
 
-**Pressure setting**: `world.rules.pressure`, set by the game mode (Classic low, Survival normal, Combat Sim
-high, Sandbox off; `--rules` can override). Raids also need a map, so bare test worlds stay quiet:
+**Pressure setting**: `world.rules.pressure`, set by the match option Raids (Classic: off;
+`--rules` can override). Raids also need a map, so bare test worlds stay quiet:
 
 | pressure | first raid | interval | wave size |
 |---|---|---|---|

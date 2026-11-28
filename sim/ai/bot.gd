@@ -115,7 +115,7 @@ func _own_centroid() -> Vector2i:
 ## Without a map start list: the farthest enemy building, else mirror ours.
 func _guess_enemy_start() -> Vector2i:
 	for e: Entity in world.entities():
-		if e.alive and e.owner >= 0 and e.owner != player and e.kind == Entity.Kind.BUILDING:
+		if e.alive and e.owner >= 0 and not world.allied(e.owner, player) and e.kind == Entity.Kind.BUILDING:
 			return e.position
 	return -start
 

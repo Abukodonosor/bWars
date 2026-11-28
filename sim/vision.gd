@@ -746,6 +746,8 @@ func hash_into(hsh) -> void:
 	hsh.add_int(1 if reveal_map else 0)
 	hsh.add_int(1 if allow_reveal else 0)
 	hsh.add_int(1 if shared_vision else 0)
+	for t in world.teams:
+		hsh.add_int(int(t))
 	if not enabled:
 		return
 	hsh.add_int(w)

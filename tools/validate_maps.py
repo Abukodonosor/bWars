@@ -58,7 +58,15 @@ def check_map(doc, schemas: validate.SchemaSet, data: DataIndex | None) -> list[
     # A map's day_night overrides data/rules field by field, so check it on top of those rules.
     rules = next(iter(data.ids.get("rules", {}).values()), {}) if data else {}
     clock = validate.day_night_errors(doc.get("day_night"), "day_night", rules.get("day_night"))
-    return _check_grid(doc) + _check_objects(doc) + clock + (_check_refs(doc, data) if data else [])
+    return _check_grid(doc) + _check_objects(doc) + _check_starts(doc) + clock + (_check_refs(doc, data) if data else [])
+
+
+def _check_starts(doc: dict) -> list[str]:
+    """The lobby offers one slot per start location, so the count must match players."""
+    n = len(doc.get("start_locations", []))
+    if n != doc["players"]:
+        return [f"$.start_locations: has {n} starts, but players is {doc['players']}"]
+    return []
 
 
 def _check_grid(doc: dict) -> list[str]:

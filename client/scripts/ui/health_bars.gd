@@ -3,6 +3,7 @@
 ## widget per unit. Shown for selected or damaged entities; Alt shows all.
 extends Control
 
+const Relation = preload("res://scripts/ui/lobby/relation_colors.gd")
 const World = preload("res://sim/world.gd")
 const Entity = preload("res://sim/entity.gd")
 const GameData = preload("res://sim/game_data.gd")
@@ -108,7 +109,7 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([t + Vector2(0, -6), t + Vector2(5, 2), t + Vector2(-5, 2)]), READY)
 		if not show:
 			continue
-		_bar(p, w, float(e.hp) / max_hp, _hp_color(float(e.hp) / max_hp))
+		_bar(p, w, float(e.hp) / max_hp, Relation.bar(world, local_player, e.owner, _hp_color(float(e.hp) / max_hp)))
 		var progress := -1.0
 		if e.constructing:
 			progress = float(e.build_progress) / maxi(e.build_total, 1)
