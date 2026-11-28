@@ -210,7 +210,7 @@
   },
   "ant_feeder": {
    "kind": "buildings",
-   "name": "Feeder",
+   "name": "Aphid Pasture",
    "file": "buildings/ant_feeder.svg",
    "states": {
     "hover": "buildings/hover/ant_feeder.svg",
@@ -222,9 +222,14 @@
   },
   "ant_healing_den": {
    "kind": "buildings",
-   "name": "Healing Den",
+   "name": "Nurse Gallery",
    "file": "buildings/ant_healing_den.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/ant_healing_den.svg",
+    "pressed": "buildings/pressed/ant_healing_den.svg",
+    "disabled": "buildings/disabled/ant_healing_den.svg",
+    "locked": "buildings/locked/ant_healing_den.svg"
+   },
    "minimap": "minimap/ant_healing_den.svg"
   },
   "ant_healing_spit": {
@@ -248,7 +253,7 @@
   },
   "ant_hive": {
    "kind": "buildings",
-   "name": "Hive",
+   "name": "Queen's Mound",
    "file": "buildings/ant_hive.svg",
    "states": {
     "hover": "buildings/hover/ant_hive.svg",
@@ -327,9 +332,14 @@
   },
   "ant_mutation_tower": {
    "kind": "buildings",
-   "name": "Mutation Tower",
+   "name": "Brood Spire",
    "file": "buildings/ant_mutation_tower.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/ant_mutation_tower.svg",
+    "pressed": "buildings/pressed/ant_mutation_tower.svg",
+    "disabled": "buildings/disabled/ant_mutation_tower.svg",
+    "locked": "buildings/locked/ant_mutation_tower.svg"
+   },
    "minimap": "minimap/ant_mutation_tower.svg"
   },
   "ant_nuptial_flight": {
@@ -408,18 +418,40 @@
    },
    "minimap": "minimap/ant_royal_altar.svg"
   },
+  "ant_satellite_hill": {
+   "kind": "buildings",
+   "name": "Satellite Hill",
+   "file": "buildings/ant_satellite_hill.svg",
+   "states": {
+    "hover": "buildings/hover/ant_satellite_hill.svg",
+    "pressed": "buildings/pressed/ant_satellite_hill.svg",
+    "disabled": "buildings/disabled/ant_satellite_hill.svg",
+    "locked": "buildings/locked/ant_satellite_hill.svg"
+   },
+   "minimap": "minimap/ant_satellite_hill.svg"
+  },
   "ant_siege_workshop": {
    "kind": "buildings",
-   "name": "Siege Workshop",
+   "name": "Sapper Pit",
    "file": "buildings/ant_siege_workshop.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/ant_siege_workshop.svg",
+    "pressed": "buildings/pressed/ant_siege_workshop.svg",
+    "disabled": "buildings/disabled/ant_siege_workshop.svg",
+    "locked": "buildings/locked/ant_siege_workshop.svg"
+   },
    "minimap": "minimap/ant_siege_workshop.svg"
   },
   "ant_skyguard_tower": {
    "kind": "buildings",
-   "name": "Skyguard Tower",
+   "name": "Acid Flak Mound",
    "file": "buildings/ant_skyguard_tower.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/ant_skyguard_tower.svg",
+    "pressed": "buildings/pressed/ant_skyguard_tower.svg",
+    "disabled": "buildings/disabled/ant_skyguard_tower.svg",
+    "locked": "buildings/locked/ant_skyguard_tower.svg"
+   },
    "minimap": "minimap/ant_skyguard_tower.svg"
   },
   "ant_soldier": {
@@ -552,7 +584,7 @@
   },
   "ant_upgrade_spire": {
    "kind": "buildings",
-   "name": "Evolution Spire",
+   "name": "Resin Spire",
    "file": "buildings/ant_upgrade_spire.svg",
    "states": {
     "hover": "buildings/hover/ant_upgrade_spire.svg",
@@ -1488,7 +1520,12 @@
    "kind": "buildings",
    "name": "Ancestor Coil",
    "file": "buildings/centipede_altar.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/centipede_altar.svg",
+    "pressed": "buildings/pressed/centipede_altar.svg",
+    "disabled": "buildings/disabled/centipede_altar.svg",
+    "locked": "buildings/locked/centipede_altar.svg"
+   },
    "minimap": "minimap/centipede_altar.svg"
   },
   "centipede_armored_millipede": {
@@ -1555,11 +1592,28 @@
    "states": {},
    "school": "earth"
   },
+  "centipede_burrow_hatch": {
+   "kind": "buildings",
+   "name": "Burrow Hatch",
+   "file": "buildings/centipede_burrow_hatch.svg",
+   "states": {
+    "hover": "buildings/hover/centipede_burrow_hatch.svg",
+    "pressed": "buildings/pressed/centipede_burrow_hatch.svg",
+    "disabled": "buildings/disabled/centipede_burrow_hatch.svg",
+    "locked": "buildings/locked/centipede_burrow_hatch.svg"
+   },
+   "minimap": "minimap/centipede_burrow_hatch.svg"
+  },
   "centipede_chitin_palisade": {
    "kind": "buildings",
    "name": "Chitin Palisade",
    "file": "buildings/centipede_chitin_palisade.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/centipede_chitin_palisade.svg",
+    "pressed": "buildings/pressed/centipede_chitin_palisade.svg",
+    "disabled": "buildings/disabled/centipede_chitin_palisade.svg",
+    "locked": "buildings/locked/centipede_chitin_palisade.svg"
+   },
    "minimap": "minimap/centipede_chitin_palisade.svg"
   },
   "centipede_cyanide_challenge": {
@@ -1573,14 +1627,24 @@
    "kind": "buildings",
    "name": "Leviathan Deep",
    "file": "buildings/centipede_deep_nest.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/centipede_deep_nest.svg",
+    "pressed": "buildings/pressed/centipede_deep_nest.svg",
+    "disabled": "buildings/disabled/centipede_deep_nest.svg",
+    "locked": "buildings/locked/centipede_deep_nest.svg"
+   },
    "minimap": "minimap/centipede_deep_nest.svg"
   },
   "centipede_feeder": {
    "kind": "buildings",
    "name": "Rot Pit",
    "file": "buildings/centipede_feeder.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/centipede_feeder.svg",
+    "pressed": "buildings/pressed/centipede_feeder.svg",
+    "disabled": "buildings/disabled/centipede_feeder.svg",
+    "locked": "buildings/locked/centipede_feeder.svg"
+   },
    "minimap": "minimap/centipede_feeder.svg"
   },
   "centipede_flicker": {
@@ -1589,6 +1653,18 @@
    "file": "abilities/centipede_flicker.svg",
    "states": {},
    "school": "physical"
+  },
+  "centipede_glow_spring": {
+   "kind": "buildings",
+   "name": "Glowworm Spring",
+   "file": "buildings/centipede_glow_spring.svg",
+   "states": {
+    "hover": "buildings/hover/centipede_glow_spring.svg",
+    "pressed": "buildings/pressed/centipede_glow_spring.svg",
+    "disabled": "buildings/disabled/centipede_glow_spring.svg",
+    "locked": "buildings/locked/centipede_glow_spring.svg"
+   },
+   "minimap": "minimap/centipede_glow_spring.svg"
   },
   "centipede_golden_pulse": {
    "kind": "abilities",
@@ -1613,14 +1689,24 @@
    "kind": "buildings",
    "name": "Hollow",
    "file": "buildings/centipede_hollow.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/centipede_hollow.svg",
+    "pressed": "buildings/pressed/centipede_hollow.svg",
+    "disabled": "buildings/disabled/centipede_hollow.svg",
+    "locked": "buildings/locked/centipede_hollow.svg"
+   },
    "minimap": "minimap/centipede_hollow.svg"
   },
   "centipede_house": {
    "kind": "buildings",
    "name": "Symbiont Garden",
    "file": "buildings/centipede_house.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/centipede_house.svg",
+    "pressed": "buildings/pressed/centipede_house.svg",
+    "disabled": "buildings/disabled/centipede_house.svg",
+    "locked": "buildings/locked/centipede_house.svg"
+   },
    "minimap": "minimap/centipede_house.svg"
   },
   "centipede_lacewing": {
@@ -1691,7 +1777,12 @@
    "kind": "buildings",
    "name": "Millipede Den",
    "file": "buildings/centipede_millipede_den.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/centipede_millipede_den.svg",
+    "pressed": "buildings/pressed/centipede_millipede_den.svg",
+    "disabled": "buildings/disabled/centipede_millipede_den.svg",
+    "locked": "buildings/locked/centipede_millipede_den.svg"
+   },
    "minimap": "minimap/centipede_millipede_den.svg"
   },
   "centipede_millipede_roll": {
@@ -1705,21 +1796,36 @@
    "kind": "buildings",
    "name": "Molting Pit",
    "file": "buildings/centipede_molting_pit.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/centipede_molting_pit.svg",
+    "pressed": "buildings/pressed/centipede_molting_pit.svg",
+    "disabled": "buildings/disabled/centipede_molting_pit.svg",
+    "locked": "buildings/locked/centipede_molting_pit.svg"
+   },
    "minimap": "minimap/centipede_molting_pit.svg"
   },
   "centipede_mortar_warren": {
    "kind": "buildings",
    "name": "Mortar Warren",
    "file": "buildings/centipede_mortar_warren.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/centipede_mortar_warren.svg",
+    "pressed": "buildings/pressed/centipede_mortar_warren.svg",
+    "disabled": "buildings/disabled/centipede_mortar_warren.svg",
+    "locked": "buildings/locked/centipede_mortar_warren.svg"
+   },
    "minimap": "minimap/centipede_mortar_warren.svg"
   },
   "centipede_mutation_tower": {
    "kind": "buildings",
    "name": "Molt Tower",
    "file": "buildings/centipede_mutation_tower.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/centipede_mutation_tower.svg",
+    "pressed": "buildings/pressed/centipede_mutation_tower.svg",
+    "disabled": "buildings/disabled/centipede_mutation_tower.svg",
+    "locked": "buildings/locked/centipede_mutation_tower.svg"
+   },
    "minimap": "minimap/centipede_mutation_tower.svg"
   },
   "centipede_oil_glob": {
@@ -1797,7 +1903,12 @@
    "kind": "buildings",
    "name": "Slime Grotto",
    "file": "buildings/centipede_slime_grotto.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/centipede_slime_grotto.svg",
+    "pressed": "buildings/pressed/centipede_slime_grotto.svg",
+    "disabled": "buildings/disabled/centipede_slime_grotto.svg",
+    "locked": "buildings/locked/centipede_slime_grotto.svg"
+   },
    "minimap": "minimap/centipede_slime_grotto.svg"
   },
   "centipede_slime_pool": {
@@ -1865,7 +1976,12 @@
    "kind": "buildings",
    "name": "Spore Pod",
    "file": "buildings/centipede_spore_pod.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/centipede_spore_pod.svg",
+    "pressed": "buildings/pressed/centipede_spore_pod.svg",
+    "disabled": "buildings/disabled/centipede_spore_pod.svg",
+    "locked": "buildings/locked/centipede_spore_pod.svg"
+   },
    "minimap": "minimap/centipede_spore_pod.svg"
   },
   "centipede_super_leviathan": {
@@ -1891,7 +2007,12 @@
    "kind": "buildings",
    "name": "Symbiont Bath",
    "file": "buildings/centipede_symbiont_bath.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/centipede_symbiont_bath.svg",
+    "pressed": "buildings/pressed/centipede_symbiont_bath.svg",
+    "disabled": "buildings/disabled/centipede_symbiont_bath.svg",
+    "locked": "buildings/locked/centipede_symbiont_bath.svg"
+   },
    "minimap": "minimap/centipede_symbiont_bath.svg"
   },
   "centipede_symbiote_medic": {
@@ -1915,9 +2036,14 @@
   },
   "centipede_upgrade_spire": {
    "kind": "buildings",
-   "name": "Evolution Spire",
+   "name": "Lantern Shaft",
    "file": "buildings/centipede_upgrade_spire.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/centipede_upgrade_spire.svg",
+    "pressed": "buildings/pressed/centipede_upgrade_spire.svg",
+    "disabled": "buildings/disabled/centipede_upgrade_spire.svg",
+    "locked": "buildings/locked/centipede_upgrade_spire.svg"
+   },
    "minimap": "minimap/centipede_upgrade_spire.svg"
   },
   "centipede_velvet_worm": {
@@ -1943,7 +2069,12 @@
    "kind": "buildings",
    "name": "Venom Cistern",
    "file": "buildings/centipede_venom_cistern.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/centipede_venom_cistern.svg",
+    "pressed": "buildings/pressed/centipede_venom_cistern.svg",
+    "disabled": "buildings/disabled/centipede_venom_cistern.svg",
+    "locked": "buildings/locked/centipede_venom_cistern.svg"
+   },
    "minimap": "minimap/centipede_venom_cistern.svg"
   },
   "centipede_venom_pool": {
@@ -6083,18 +6214,6 @@
    },
    "minimap": "minimap/spider_cocoon_tender.svg"
   },
-  "spider_feeder": {
-   "kind": "buildings",
-   "name": "Feeder",
-   "file": "buildings/spider_feeder.svg",
-   "states": {
-    "hover": "buildings/hover/spider_feeder.svg",
-    "pressed": "buildings/pressed/spider_feeder.svg",
-    "disabled": "buildings/disabled/spider_feeder.svg",
-    "locked": "buildings/locked/spider_feeder.svg"
-   },
-   "minimap": "minimap/spider_feeder.svg"
-  },
   "spider_giant_tarantula": {
    "kind": "units",
    "name": "Giant Tarantula",
@@ -6130,12 +6249,17 @@
    "kind": "buildings",
    "name": "Healing Cocoon",
    "file": "buildings/spider_healing_cocoon.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/spider_healing_cocoon.svg",
+    "pressed": "buildings/pressed/spider_healing_cocoon.svg",
+    "disabled": "buildings/disabled/spider_healing_cocoon.svg",
+    "locked": "buildings/locked/spider_healing_cocoon.svg"
+   },
    "minimap": "minimap/spider_healing_cocoon.svg"
   },
   "spider_house": {
    "kind": "buildings",
-   "name": "Cocoon Larder",
+   "name": "Egg Sac Cluster",
    "file": "buildings/spider_house.svg",
    "states": {
     "hover": "buildings/hover/spider_house.svg",
@@ -6154,9 +6278,14 @@
   },
   "spider_mutation_tower": {
    "kind": "buildings",
-   "name": "Mutation Tower",
+   "name": "Silk Crucible",
    "file": "buildings/spider_mutation_tower.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/spider_mutation_tower.svg",
+    "pressed": "buildings/pressed/spider_mutation_tower.svg",
+    "disabled": "buildings/disabled/spider_mutation_tower.svg",
+    "locked": "buildings/locked/spider_mutation_tower.svg"
+   },
    "minimap": "minimap/spider_mutation_tower.svg"
   },
   "spider_needle_barrage": {
@@ -6182,7 +6311,7 @@
   },
   "spider_nest": {
    "kind": "buildings",
-   "name": "Nest",
+   "name": "Web Citadel",
    "file": "buildings/spider_nest.svg",
    "states": {
     "hover": "buildings/hover/spider_nest.svg",
@@ -6246,7 +6375,12 @@
    "kind": "buildings",
    "name": "Siege Loom",
    "file": "buildings/spider_siege_loom.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/spider_siege_loom.svg",
+    "pressed": "buildings/pressed/spider_siege_loom.svg",
+    "disabled": "buildings/disabled/spider_siege_loom.svg",
+    "locked": "buildings/locked/spider_siege_loom.svg"
+   },
    "minimap": "minimap/spider_siege_loom.svg"
   },
   "spider_silk_healer": {
@@ -6301,7 +6435,7 @@
   },
   "spider_silk_tunnel": {
    "kind": "buildings",
-   "name": "Silk Tunnel",
+   "name": "Silk Zipline",
    "file": "buildings/spider_silk_tunnel.svg",
    "states": {
     "hover": "buildings/hover/spider_silk_tunnel.svg",
@@ -6322,6 +6456,18 @@
     "locked": "abilities/locked/spider_silk_wrap.svg"
    },
    "school": "heal"
+  },
+  "spider_snare_line": {
+   "kind": "buildings",
+   "name": "Snare Line",
+   "file": "buildings/spider_snare_line.svg",
+   "states": {
+    "hover": "buildings/hover/spider_snare_line.svg",
+    "pressed": "buildings/pressed/spider_snare_line.svg",
+    "disabled": "buildings/disabled/spider_snare_line.svg",
+    "locked": "buildings/locked/spider_snare_line.svg"
+   },
+   "minimap": "minimap/spider_snare_line.svg"
   },
   "spider_snare_trap": {
    "kind": "units",
@@ -6424,7 +6570,7 @@
   },
   "spider_upgrade_spire": {
    "kind": "buildings",
-   "name": "Evolution Spire",
+   "name": "Silk Obelisk",
    "file": "buildings/spider_upgrade_spire.svg",
    "states": {
     "hover": "buildings/hover/spider_upgrade_spire.svg",
@@ -6458,6 +6604,30 @@
    },
    "minimap": "minimap/spider_weaver.svg"
   },
+  "spider_web_hub": {
+   "kind": "buildings",
+   "name": "Web Hub",
+   "file": "buildings/spider_web_hub.svg",
+   "states": {
+    "hover": "buildings/hover/spider_web_hub.svg",
+    "pressed": "buildings/pressed/spider_web_hub.svg",
+    "disabled": "buildings/disabled/spider_web_hub.svg",
+    "locked": "buildings/locked/spider_web_hub.svg"
+   },
+   "minimap": "minimap/spider_web_hub.svg"
+  },
+  "spider_web_larder": {
+   "kind": "buildings",
+   "name": "Web Larder",
+   "file": "buildings/spider_web_larder.svg",
+   "states": {
+    "hover": "buildings/hover/spider_web_larder.svg",
+    "pressed": "buildings/pressed/spider_web_larder.svg",
+    "disabled": "buildings/disabled/spider_web_larder.svg",
+    "locked": "buildings/locked/spider_web_larder.svg"
+   },
+   "minimap": "minimap/spider_web_larder.svg"
+  },
   "spider_web_shot": {
    "kind": "abilities",
    "name": "Web Shot",
@@ -6474,7 +6644,12 @@
    "kind": "buildings",
    "name": "Web Spire",
    "file": "buildings/spider_web_spire.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/spider_web_spire.svg",
+    "pressed": "buildings/pressed/spider_web_spire.svg",
+    "disabled": "buildings/disabled/spider_web_spire.svg",
+    "locked": "buildings/locked/spider_web_spire.svg"
+   },
    "minimap": "minimap/spider_web_spire.svg"
   },
   "spider_web_trap": {
@@ -6787,7 +6962,12 @@
    "kind": "buildings",
    "name": "Acid Cannon Mound",
    "file": "buildings/termite_acid_cannon_mound.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/termite_acid_cannon_mound.svg",
+    "pressed": "buildings/pressed/termite_acid_cannon_mound.svg",
+    "disabled": "buildings/disabled/termite_acid_cannon_mound.svg",
+    "locked": "buildings/locked/termite_acid_cannon_mound.svg"
+   },
    "minimap": "minimap/termite_acid_cannon_mound.svg"
   },
   "termite_acid_sprayer": {
@@ -6806,7 +6986,12 @@
    "kind": "buildings",
    "name": "Acid Vault",
    "file": "buildings/termite_acid_vault.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/termite_acid_vault.svg",
+    "pressed": "buildings/pressed/termite_acid_vault.svg",
+    "disabled": "buildings/disabled/termite_acid_vault.svg",
+    "locked": "buildings/locked/termite_acid_vault.svg"
+   },
    "minimap": "minimap/termite_acid_vault.svg"
   },
   "termite_alate": {
@@ -6887,6 +7072,30 @@
    "states": {},
    "school": "physical"
   },
+  "termite_cathedral_crown": {
+   "kind": "buildings",
+   "name": "Crown Cathedral",
+   "file": "buildings/termite_cathedral_crown.svg",
+   "states": {
+    "hover": "buildings/hover/termite_cathedral_crown.svg",
+    "pressed": "buildings/pressed/termite_cathedral_crown.svg",
+    "disabled": "buildings/disabled/termite_cathedral_crown.svg",
+    "locked": "buildings/locked/termite_cathedral_crown.svg"
+   },
+   "minimap": "minimap/termite_cathedral_crown.svg"
+  },
+  "termite_cathedral_nave": {
+   "kind": "buildings",
+   "name": "Cathedral Nave",
+   "file": "buildings/termite_cathedral_nave.svg",
+   "states": {
+    "hover": "buildings/hover/termite_cathedral_nave.svg",
+    "pressed": "buildings/pressed/termite_cathedral_nave.svg",
+    "disabled": "buildings/disabled/termite_cathedral_nave.svg",
+    "locked": "buildings/locked/termite_cathedral_nave.svg"
+   },
+   "minimap": "minimap/termite_cathedral_nave.svg"
+  },
   "termite_chrysalis": {
    "kind": "units",
    "name": "Moth Chrysalis",
@@ -6898,14 +7107,24 @@
    "kind": "buildings",
    "name": "Clay Chamber",
    "file": "buildings/termite_clay_chamber.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/termite_clay_chamber.svg",
+    "pressed": "buildings/pressed/termite_clay_chamber.svg",
+    "disabled": "buildings/disabled/termite_clay_chamber.svg",
+    "locked": "buildings/locked/termite_clay_chamber.svg"
+   },
    "minimap": "minimap/termite_clay_chamber.svg"
   },
   "termite_cocoon_chamber": {
    "kind": "buildings",
    "name": "Cocoon Chamber",
    "file": "buildings/termite_cocoon_chamber.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/termite_cocoon_chamber.svg",
+    "pressed": "buildings/pressed/termite_cocoon_chamber.svg",
+    "disabled": "buildings/disabled/termite_cocoon_chamber.svg",
+    "locked": "buildings/locked/termite_cocoon_chamber.svg"
+   },
    "minimap": "minimap/termite_cocoon_chamber.svg"
   },
   "termite_corrosive_jet": {
@@ -6950,7 +7169,12 @@
    "kind": "buildings",
    "name": "Fungus Farm",
    "file": "buildings/termite_fungus_farm.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/termite_fungus_farm.svg",
+    "pressed": "buildings/pressed/termite_fungus_farm.svg",
+    "disabled": "buildings/disabled/termite_fungus_farm.svg",
+    "locked": "buildings/locked/termite_fungus_farm.svg"
+   },
    "minimap": "minimap/termite_fungus_farm.svg"
   },
   "termite_guard_challenge": {
@@ -7009,7 +7233,12 @@
    "kind": "buildings",
    "name": "Mound Cathedral",
    "file": "buildings/termite_mound_cathedral.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/termite_mound_cathedral.svg",
+    "pressed": "buildings/pressed/termite_mound_cathedral.svg",
+    "disabled": "buildings/disabled/termite_mound_cathedral.svg",
+    "locked": "buildings/locked/termite_mound_cathedral.svg"
+   },
    "minimap": "minimap/termite_mound_cathedral.svg"
   },
   "termite_mud_mason": {
@@ -7056,14 +7285,24 @@
    "kind": "buildings",
    "name": "Mud Wall",
    "file": "buildings/termite_mud_wall.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/termite_mud_wall.svg",
+    "pressed": "buildings/pressed/termite_mud_wall.svg",
+    "disabled": "buildings/disabled/termite_mud_wall.svg",
+    "locked": "buildings/locked/termite_mud_wall.svg"
+   },
    "minimap": "minimap/termite_mud_wall.svg"
   },
   "termite_mutation_tower": {
    "kind": "buildings",
-   "name": "Mutation Tower",
+   "name": "Metamorph Kiln",
    "file": "buildings/termite_mutation_tower.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/termite_mutation_tower.svg",
+    "pressed": "buildings/pressed/termite_mutation_tower.svg",
+    "disabled": "buildings/disabled/termite_mutation_tower.svg",
+    "locked": "buildings/locked/termite_mutation_tower.svg"
+   },
    "minimap": "minimap/termite_mutation_tower.svg"
   },
   "termite_nasute": {
@@ -7082,7 +7321,12 @@
    "kind": "buildings",
    "name": "Nuptial Spire",
    "file": "buildings/termite_nuptial_spire.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/termite_nuptial_spire.svg",
+    "pressed": "buildings/pressed/termite_nuptial_spire.svg",
+    "disabled": "buildings/disabled/termite_nuptial_spire.svg",
+    "locked": "buildings/locked/termite_nuptial_spire.svg"
+   },
    "minimap": "minimap/termite_nuptial_spire.svg"
   },
   "termite_nurse": {
@@ -7101,7 +7345,12 @@
    "kind": "buildings",
    "name": "Nursery",
    "file": "buildings/termite_nursery.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/termite_nursery.svg",
+    "pressed": "buildings/pressed/termite_nursery.svg",
+    "disabled": "buildings/disabled/termite_nursery.svg",
+    "locked": "buildings/locked/termite_nursery.svg"
+   },
    "minimap": "minimap/termite_nursery.svg"
   },
   "termite_parasite_egg": {
@@ -7174,15 +7423,13 @@
    "kind": "buildings",
    "name": "Royal Cell",
    "file": "buildings/termite_royal_cell.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/termite_royal_cell.svg",
+    "pressed": "buildings/pressed/termite_royal_cell.svg",
+    "disabled": "buildings/disabled/termite_royal_cell.svg",
+    "locked": "buildings/locked/termite_royal_cell.svg"
+   },
    "minimap": "minimap/termite_royal_cell.svg"
-  },
-  "termite_saliva_crypt": {
-   "kind": "buildings",
-   "name": "Saliva Crypt",
-   "file": "buildings/termite_saliva_crypt.svg",
-   "states": {},
-   "minimap": "minimap/termite_saliva_crypt.svg"
   },
   "termite_saliva_mend": {
    "kind": "abilities",
@@ -7221,7 +7468,12 @@
    "kind": "buildings",
    "name": "Soldier Gallery",
    "file": "buildings/termite_soldier_gallery.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/termite_soldier_gallery.svg",
+    "pressed": "buildings/pressed/termite_soldier_gallery.svg",
+    "disabled": "buildings/disabled/termite_soldier_gallery.svg",
+    "locked": "buildings/locked/termite_soldier_gallery.svg"
+   },
    "minimap": "minimap/termite_soldier_gallery.svg"
   },
   "termite_spine_caterpillar": {
@@ -7240,7 +7492,12 @@
    "kind": "buildings",
    "name": "Spine Tower",
    "file": "buildings/termite_spine_tower.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/termite_spine_tower.svg",
+    "pressed": "buildings/pressed/termite_spine_tower.svg",
+    "disabled": "buildings/disabled/termite_spine_tower.svg",
+    "locked": "buildings/locked/termite_spine_tower.svg"
+   },
    "minimap": "minimap/termite_spine_tower.svg"
   },
   "termite_sticky_spray": {
@@ -7264,9 +7521,14 @@
   },
   "termite_upgrade_spire": {
    "kind": "buildings",
-   "name": "Clay Spire",
+   "name": "Saliva Spire",
    "file": "buildings/termite_upgrade_spire.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/termite_upgrade_spire.svg",
+    "pressed": "buildings/pressed/termite_upgrade_spire.svg",
+    "disabled": "buildings/disabled/termite_upgrade_spire.svg",
+    "locked": "buildings/locked/termite_upgrade_spire.svg"
+   },
    "minimap": "minimap/termite_upgrade_spire.svg"
   },
   "termite_venom_spines": {
@@ -7275,6 +7537,18 @@
    "file": "abilities/termite_venom_spines.svg",
    "states": {},
    "school": "poison"
+  },
+  "termite_ventilation_shaft": {
+   "kind": "buildings",
+   "name": "Ventilation Shaft",
+   "file": "buildings/termite_ventilation_shaft.svg",
+   "states": {
+    "hover": "buildings/hover/termite_ventilation_shaft.svg",
+    "pressed": "buildings/pressed/termite_ventilation_shaft.svg",
+    "disabled": "buildings/disabled/termite_ventilation_shaft.svg",
+    "locked": "buildings/locked/termite_ventilation_shaft.svg"
+   },
+   "minimap": "minimap/termite_ventilation_shaft.svg"
   },
   "termite_worker": {
    "kind": "units",
@@ -7622,7 +7896,12 @@
    "kind": "buildings",
    "name": "Guard Comb",
    "file": "buildings/wasp_guard_comb.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/wasp_guard_comb.svg",
+    "pressed": "buildings/pressed/wasp_guard_comb.svg",
+    "disabled": "buildings/disabled/wasp_guard_comb.svg",
+    "locked": "buildings/locked/wasp_guard_comb.svg"
+   },
    "minimap": "minimap/wasp_guard_comb.svg"
   },
   "wasp_hit_and_run": {
@@ -7658,11 +7937,28 @@
    "states": {},
    "school": "physical"
   },
+  "wasp_hornet_loft": {
+   "kind": "buildings",
+   "name": "Hornet Loft",
+   "file": "buildings/wasp_hornet_loft.svg",
+   "states": {
+    "hover": "buildings/hover/wasp_hornet_loft.svg",
+    "pressed": "buildings/pressed/wasp_hornet_loft.svg",
+    "disabled": "buildings/disabled/wasp_hornet_loft.svg",
+    "locked": "buildings/locked/wasp_hornet_loft.svg"
+   },
+   "minimap": "minimap/wasp_hornet_loft.svg"
+  },
   "wasp_hornet_throne": {
    "kind": "buildings",
    "name": "Hornet Throne",
    "file": "buildings/wasp_hornet_throne.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/wasp_hornet_throne.svg",
+    "pressed": "buildings/pressed/wasp_hornet_throne.svg",
+    "disabled": "buildings/disabled/wasp_hornet_throne.svg",
+    "locked": "buildings/locked/wasp_hornet_throne.svg"
+   },
    "minimap": "minimap/wasp_hornet_throne.svg"
   },
   "wasp_hunter_burrow": {
@@ -7754,7 +8050,12 @@
    "kind": "buildings",
    "name": "Mud Kiln",
    "file": "buildings/wasp_mud_kiln.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/wasp_mud_kiln.svg",
+    "pressed": "buildings/pressed/wasp_mud_kiln.svg",
+    "disabled": "buildings/disabled/wasp_mud_kiln.svg",
+    "locked": "buildings/locked/wasp_mud_kiln.svg"
+   },
    "minimap": "minimap/wasp_mud_kiln.svg"
   },
   "wasp_mud_patch": {
@@ -7773,23 +8074,38 @@
   },
   "wasp_mutation_tower": {
    "kind": "buildings",
-   "name": "Mutation Tower",
+   "name": "Metamorph Comb",
    "file": "buildings/wasp_mutation_tower.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/wasp_mutation_tower.svg",
+    "pressed": "buildings/pressed/wasp_mutation_tower.svg",
+    "disabled": "buildings/disabled/wasp_mutation_tower.svg",
+    "locked": "buildings/locked/wasp_mutation_tower.svg"
+   },
    "minimap": "minimap/wasp_mutation_tower.svg"
   },
   "wasp_nectar_cache": {
    "kind": "buildings",
    "name": "Nectar Cache",
    "file": "buildings/wasp_nectar_cache.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/wasp_nectar_cache.svg",
+    "pressed": "buildings/pressed/wasp_nectar_cache.svg",
+    "disabled": "buildings/disabled/wasp_nectar_cache.svg",
+    "locked": "buildings/locked/wasp_nectar_cache.svg"
+   },
    "minimap": "minimap/wasp_nectar_cache.svg"
   },
   "wasp_nectar_hall": {
    "kind": "buildings",
    "name": "Nectar Hall",
    "file": "buildings/wasp_nectar_hall.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/wasp_nectar_hall.svg",
+    "pressed": "buildings/pressed/wasp_nectar_hall.svg",
+    "disabled": "buildings/disabled/wasp_nectar_hall.svg",
+    "locked": "buildings/locked/wasp_nectar_hall.svg"
+   },
    "minimap": "minimap/wasp_nectar_hall.svg"
   },
   "wasp_nectar_pulse": {
@@ -7822,7 +8138,12 @@
    "kind": "buildings",
    "name": "Paper Cell",
    "file": "buildings/wasp_paper_cell.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/wasp_paper_cell.svg",
+    "pressed": "buildings/pressed/wasp_paper_cell.svg",
+    "disabled": "buildings/disabled/wasp_paper_cell.svg",
+    "locked": "buildings/locked/wasp_paper_cell.svg"
+   },
    "minimap": "minimap/wasp_paper_cell.svg"
   },
   "wasp_paper_guard": {
@@ -7841,7 +8162,12 @@
    "kind": "buildings",
    "name": "Paper Nest",
    "file": "buildings/wasp_paper_nest.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/wasp_paper_nest.svg",
+    "pressed": "buildings/pressed/wasp_paper_nest.svg",
+    "disabled": "buildings/disabled/wasp_paper_nest.svg",
+    "locked": "buildings/locked/wasp_paper_nest.svg"
+   },
    "minimap": "minimap/wasp_paper_nest.svg"
   },
   "wasp_paper_snare": {
@@ -7855,14 +8181,24 @@
    "kind": "buildings",
    "name": "Paper Spire",
    "file": "buildings/wasp_paper_spire.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/wasp_paper_spire.svg",
+    "pressed": "buildings/pressed/wasp_paper_spire.svg",
+    "disabled": "buildings/disabled/wasp_paper_spire.svg",
+    "locked": "buildings/locked/wasp_paper_spire.svg"
+   },
    "minimap": "minimap/wasp_paper_spire.svg"
   },
   "wasp_paper_wall": {
    "kind": "buildings",
    "name": "Paper Wall",
    "file": "buildings/wasp_paper_wall.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/wasp_paper_wall.svg",
+    "pressed": "buildings/pressed/wasp_paper_wall.svg",
+    "disabled": "buildings/disabled/wasp_paper_wall.svg",
+    "locked": "buildings/locked/wasp_paper_wall.svg"
+   },
    "minimap": "minimap/wasp_paper_wall.svg"
   },
   "wasp_paralysing_sting": {
@@ -7883,13 +8219,6 @@
     "locked": "units/locked/wasp_potter.svg"
    },
    "minimap": "minimap/wasp_potter.svg"
-  },
-  "wasp_potter_cell": {
-   "kind": "buildings",
-   "name": "Potter Cell",
-   "file": "buildings/wasp_potter_cell.svg",
-   "states": {},
-   "minimap": "minimap/wasp_potter_cell.svg"
   },
   "wasp_pulp_patch": {
    "kind": "abilities",
@@ -7916,14 +8245,24 @@
    "kind": "buildings",
    "name": "Raider Comb",
    "file": "buildings/wasp_raider_comb.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/wasp_raider_comb.svg",
+    "pressed": "buildings/pressed/wasp_raider_comb.svg",
+    "disabled": "buildings/disabled/wasp_raider_comb.svg",
+    "locked": "buildings/locked/wasp_raider_comb.svg"
+   },
    "minimap": "minimap/wasp_raider_comb.svg"
   },
   "wasp_royal_comb": {
    "kind": "buildings",
    "name": "Royal Comb",
    "file": "buildings/wasp_royal_comb.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/wasp_royal_comb.svg",
+    "pressed": "buildings/pressed/wasp_royal_comb.svg",
+    "disabled": "buildings/disabled/wasp_royal_comb.svg",
+    "locked": "buildings/locked/wasp_royal_comb.svg"
+   },
    "minimap": "minimap/wasp_royal_comb.svg"
   },
   "wasp_snare_aura": {
@@ -7949,7 +8288,12 @@
    "kind": "buildings",
    "name": "Sting Gallery",
    "file": "buildings/wasp_sting_gallery.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/wasp_sting_gallery.svg",
+    "pressed": "buildings/pressed/wasp_sting_gallery.svg",
+    "disabled": "buildings/disabled/wasp_sting_gallery.svg",
+    "locked": "buildings/locked/wasp_sting_gallery.svg"
+   },
    "minimap": "minimap/wasp_sting_gallery.svg"
   },
   "wasp_sting_lancer": {
@@ -7968,7 +8312,12 @@
    "kind": "buildings",
    "name": "Sting Turret",
    "file": "buildings/wasp_sting_turret.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/wasp_sting_turret.svg",
+    "pressed": "buildings/pressed/wasp_sting_turret.svg",
+    "disabled": "buildings/disabled/wasp_sting_turret.svg",
+    "locked": "buildings/locked/wasp_sting_turret.svg"
+   },
    "minimap": "minimap/wasp_sting_turret.svg"
   },
   "wasp_super_empress": {

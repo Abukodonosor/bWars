@@ -33,6 +33,7 @@ sys.path.insert(0, str(HERE))
 
 import catalog  # noqa: E402
 import glyphs_buildings  # noqa: E402,F401  (registers glyphs)
+import glyphs_race_buildings  # noqa: E402,F401  (registers glyphs)
 import glyphs_creatures  # noqa: E402,F401
 import glyphs_symbols  # noqa: E402,F401
 import glyphs_marked  # noqa: E402,F401

@@ -44,7 +44,7 @@ const BUILDINGS := {
 	"ant_tunnel_entrance": 0.75, "ant_caste_chamber": 0.9, "yellow_tunnel_network": 0.95, "yellow_tunnel_mouth": 0.75,
 	"ant_beetle_pen": 1.0,
 	# Spiders (silk, stone, bone).
-	"spider_nest": 1.0, "spider_house": 0.9, "spider_feeder": 0.9, "spider_silk_loom": 0.9,
+	"spider_nest": 1.0, "spider_house": 0.9, "spider_silk_loom": 0.9,
 	"spider_ambush_burrow": 0.85, "spider_shrine": 0.9, "spider_web_trap": 0.5, "spider_upgrade_spire": 0.9,
 	"spider_silk_tunnel": 0.75, "spider_venom_den": 0.9, "spider_brood_throne": 1.0,
 	# Neutral map tunnel: the value is its footprint radius, not a scale.

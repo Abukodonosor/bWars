@@ -13,6 +13,15 @@ const Specs := preload("res://scripts/models/buildings/procedural_specs.gd")
 const ShapesA := preload("res://scripts/models/buildings/procedural_shapes_a.gd")
 const ShapesB := preload("res://scripts/models/buildings/procedural_shapes_b.gd")
 const ShapesT := preload("res://scripts/models/buildings/procedural_shapes_termites.gd")
+## One shape script per race (docs/building_identity.md), so no two races
+## share a model script for the same role.
+const RACE_SHAPES: Array[GDScript] = [
+	preload("res://scripts/models/buildings/race_shapes_ants.gd"),
+	preload("res://scripts/models/buildings/race_shapes_spiders.gd"),
+	preload("res://scripts/models/buildings/race_shapes_termites.gd"),
+	preload("res://scripts/models/buildings/race_shapes_centipedes.gd"),
+	preload("res://scripts/models/buildings/race_shapes_wasps.gd"),
+]
 
 const PALETTE_GLOW := {"bees": Color("ffb347"), "spiders": Color("9b7bff"), "ants": Color("ff7a2a"),
 	"centipedes": Color("5cffb0"), "termites": Color("ffb060"), "wasps": Color("ffb020"), "neutral": Color("e8c070")}
@@ -34,9 +43,12 @@ static func build(id: String, team: Color, species := "", size := 0.0) -> Node3D
 	var ctx := {
 		"id": id, "seed": absi(hash(id)) % 997, "team": team, "glow": glow, "palette": palette,
 		"neutral": palette == "neutral", "main": main_mat(palette), "accent": accent_mat(palette, team),
-		"trim": trim_mat(palette),
+		"trim": trim_mat(palette), "opts": spec[4] if spec.size() > 4 else {},
 	}
 	var shapes: GDScript = ShapesA if ShapesA.SHAPES.has(shape) else (ShapesT if ShapesT.SHAPES.has(shape) else ShapesB)
+	for race: GDScript in RACE_SHAPES:
+		if (race.get("SHAPES") as Array).has(shape):
+			shapes = race
 	shapes.call(shape, r, ctx)
 	B.use_species("")
 	r.set_meta("procedural_shape", shape)
