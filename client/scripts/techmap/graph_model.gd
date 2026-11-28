@@ -149,11 +149,19 @@ static func _add_upgrades(g: Dictionary, bids: Array, upgrades: Array) -> void:
 		if u.has("faction") and str(u["faction"]) != g["faction"]:
 			continue
 		var id := "upgrade_%s_%s" % [g["faction"], u.get("id", "x")]
-		var cost: Dictionary = u.get("cost", {})
+		# data/upgrades rows are levelled and name their building (the
+		# Mutation Tower researches its own tiers); planned rows are flat.
+		var at := str(u.get("researched_at", spire))
+		if not g["nodes"].has(at):
+			at = spire
+		var levels: Array = u.get("levels", [])
+		var first: Dictionary = levels[0] if not levels.is_empty() and levels[0] is Dictionary else u
+		var cost: Dictionary = first.get("cost", {})
 		_node(g, id, "upgrade", BAND_STEP, str(u.get("name", id)), {"tier": int(u.get("tier", 2)),
-			"cost": cost.duplicate(), "time": int(u.get("time", 0)), "stat": str(u.get("stat", "")),
-			"description": str(u.get("description", "")), "planned": upgrades.is_empty(), "building": spire})
-		_edge(g, spire, id, "research", "Research%s" % ("" if cost.is_empty() else " · " + cost_text(cost)))
+			"cost": cost.duplicate(), "time": int(first.get("time", 0)), "stat": str(u.get("stat", "")),
+			"levels": maxi(1, levels.size()), "description": str(u.get("description", "")),
+			"planned": upgrades.is_empty(), "building": at})
+		_edge(g, at, id, "research", "Research%s" % ("" if cost.is_empty() else " · " + cost_text(cost)))
 
 
 ## Each node lists what it leads to directly (tooltips: "Unlocks ...").

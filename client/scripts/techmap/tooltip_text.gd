@@ -25,6 +25,8 @@ static func build(g: Dictionary, id: String, st: Dictionary) -> String:
 	var t := int(n.get("time", 0))
 	if not cost.is_empty() or t > 0:
 		lines.append("Cost: %s%s" % [GraphModel.cost_text(cost), ("  ·  %ds" % t) if t > 0 else ""])
+	if int(n.get("levels", 1)) > 1:
+		lines.append("%d levels (cost shown for level 1)" % int(n["levels"]))
 	if n.has("needs"):
 		lines.append(str(n["needs"]) + "  at " + _name(g, str(n.get("building", ""))))
 	if n.has("workers"):
