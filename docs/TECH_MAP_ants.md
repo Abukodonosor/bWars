@@ -8,85 +8,87 @@ button; in the main menu: Race Tech Map. Format: cost, build or mutation time, r
 Aggressive, fire. Trades ranged poke for burning damage and harder-hitting soldiers.
 
 - **Worker Ant** (worker) builds:
-  - **Hive** T1 base: 350 minerals, 90s, 3 workers
+  - **Queen's Mound** T1 base: 335 minerals, 68s, 2 workers
     - trains **Worker Ant**
-  - **Feeder** T1 economy: 120 minerals, 30s, 1 worker, requires Hive
-  - **Fungus Garden** T1 supply: 100 minerals, 25s, 1 worker, requires Hive
+  - **Aphid Pasture** T1 economy: 115 minerals, 22s, 1 worker, requires Queen's Mound
+  - **Satellite Hill** T1 economy: 160 minerals, 30s, 1 worker, requires Tunnel Entrance
+  - **Fungus Garden** T1 supply: 95 minerals, 19s, 1 worker, requires Queen's Mound
     - Worker Ant -> **Nurse Ant**: 40 food 60 minerals, 18s
-  - **Chitin Forge** T1 mutation: 140 minerals, 40s, 2 workers, requires Hive
+  - **Chitin Forge** T1 mutation: 135 minerals, 30s, 1 worker, requires Queen's Mound
     - Soldier Ant -> **Bullet Ant**: 45 food 75 minerals, 24s, requires Beetle Pen
-    - Worker Ant -> **Burster**: 35 food 45 minerals, 12s, requires Evolution Spire
+    - Worker Ant -> **Burster**: 35 food 45 minerals, 12s, requires Resin Spire
     - Worker Ant -> **Soldier Ant**: 40 food 50 minerals, 20s
-  - **Mutation Tower** T1 mutation: 50 food 160 minerals, 45s, 2 workers, requires Chitin Forge
+  - **Brood Spire** T1 mutation: 50 food 155 minerals, 34s, 1 worker, requires Chitin Forge
     - Thorn Archer -> **Thorn Marksman**: 30 food 50 minerals, 22s, requires Beetle Pen
     - Thorn Archer -> **Thorn Volleyer**: 50 food 80 minerals, 22s, requires Beetle Pen
     - Worker Ant -> **Resin Layer**: 40 food 60 minerals, 20s
     - Worker Ant -> **Thorn Archer**: 40 food 50 minerals, 18s
-  - **Ember Nest** T1 mutation: 160 minerals, 45s, 2 workers, requires Hive
+  - **Ember Nest** T1 mutation: 155 minerals, 34s, 1 worker, requires Queen's Mound
     - Worker Ant -> **Fire Spitter**: 45 food 70 minerals, 21s
-  - **Caste Chamber** T2 mutation: 50 food 220 minerals, 60s, 2 workers, requires Evolution Spire
+  - **Caste Chamber** T2 mutation: 50 food 210 minerals, 45s, 1 worker, requires Resin Spire
     - Soldier Ant -> **Major Ant**: 70 food 140 minerals, 28s
     - Worker Ant -> **Jelly Carrier**: 30 food 50 minerals, 24s
-  - **Siege Workshop** T2 mutation: 75 food 200 minerals, 55s, 2 workers, requires Evolution Spire
+  - **Sapper Pit** T2 mutation: 70 food 190 minerals, 41s, 1 worker, requires Resin Spire
     - Worker Ant -> **Catapult Beetle**: 90 food 140 minerals, 28s
-  - **Beetle Pen** T3 mutation: 100 food 320 minerals, 80s, 2 workers, requires Caste Chamber
+  - **Beetle Pen** T3 mutation: 95 food 305 minerals, 60s, 1 worker, requires Caste Chamber
     - Worker Ant -> **Bombardier Beetle**: 130 food 180 minerals, 32s
     - Worker Ant -> **Rhino Beetle**: 270 food 440 minerals, 70s
-  - **Evolution Spire** T2 upgrade: 50 food 150 minerals, 45s, 3 workers, requires Chitin Forge
+  - **Resin Spire** T2 upgrade: 50 food 145 minerals, 34s, 1 worker, requires Chitin Forge
     - upgrade (planned): Carapace Armor (+1 armor)
     - upgrade (planned): Sharpened Mandibles (+10% damage)
     - upgrade (planned): Swift Legs (+10% speed)
-  - **Spitter Mound** T1 defense: 40 food 150 minerals, 35s, 2 workers, requires Chitin Forge
-  - **Skyguard Tower** T2 defense: 40 food 160 minerals, 35s, 2 workers, requires Evolution Spire
-  - **Royal Altar** T1 utility: 180 minerals, 50s, 2 workers, requires Hive
+  - **Spitter Mound** T1 defense: 40 food 145 minerals, 26s, 1 worker, requires Chitin Forge
+  - **Acid Flak Mound** T2 defense: 40 food 155 minerals, 26s, 1 worker, requires Resin Spire
+  - **Royal Altar** T1 utility: 170 minerals, 38s, 1 worker, requires Queen's Mound
     - hires hero **Queen Ant**
     - hires hero **Carpenter Warlord**
     - hires hero **Wood Ant Chemist**
-    - Worker Ant -> **Alate**: 60 food 90 minerals, 22s, requires Evolution Spire
+    - Worker Ant -> **Alate**: 60 food 90 minerals, 22s, requires Resin Spire
     - Worker Ant -> **Herald**: 80 food 140 minerals, 24s, requires Beetle Pen
-  - **Healing Den** T2 utility: 25 food 140 minerals, 40s, 2 workers, requires Fungus Garden
-  - **Tunnel Entrance** T2 utility: 100 minerals, 25s, 1 worker, requires Chitin Forge
+  - **Tunnel Entrance** T1 utility: 95 minerals, 19s, 1 worker, requires Queen's Mound
+  - **Nurse Gallery** T2 utility: 25 food 135 minerals, 30s, 1 worker, requires Fungus Garden
 
 ## Yellow Ants
 
 Economy and speed. Faster, bigger-carrying workers; no heavy Major caste, raids with Runners instead.
 
 - **Worker Ant** (worker) builds:
-  - **Hive** T1 base: 350 minerals, 90s, 3 workers
+  - **Queen's Mound** T1 base: 335 minerals, 68s, 2 workers
     - trains **Worker Ant**
-  - **Feeder** T1 economy: 120 minerals, 30s, 1 worker, requires Hive
-  - **Fungus Garden** T1 supply: 100 minerals, 25s, 1 worker, requires Hive
+  - **Aphid Pasture** T1 economy: 115 minerals, 22s, 1 worker, requires Queen's Mound
+  - **Satellite Hill** T1 economy: 160 minerals, 30s, 1 worker, requires ant_tunnel_entrance
+  - **Fungus Garden** T1 supply: 95 minerals, 19s, 1 worker, requires Queen's Mound
     - Worker Ant -> **Nurse Ant**: 40 food 60 minerals, 18s
-  - **Chitin Forge** T1 mutation: 140 minerals, 40s, 2 workers, requires Hive
+  - **Chitin Forge** T1 mutation: 135 minerals, 30s, 1 worker, requires Queen's Mound
     - Soldier Ant -> **Bullet Ant**: 45 food 75 minerals, 24s, requires Beetle Pen
-    - Worker Ant -> **Burster**: 35 food 45 minerals, 12s, requires Evolution Spire
+    - Worker Ant -> **Burster**: 35 food 45 minerals, 12s, requires Resin Spire
     - Worker Ant -> **Soldier Ant**: 40 food 50 minerals, 20s
-  - **Mutation Tower** T1 mutation: 50 food 160 minerals, 45s, 2 workers, requires Chitin Forge
+  - **Brood Spire** T1 mutation: 50 food 155 minerals, 34s, 1 worker, requires Chitin Forge
     - Thorn Archer -> **Thorn Marksman**: 30 food 50 minerals, 22s, requires Beetle Pen
     - Thorn Archer -> **Thorn Volleyer**: 50 food 80 minerals, 22s, requires Beetle Pen
     - Worker Ant -> **Resin Layer**: 40 food 60 minerals, 20s
     - Worker Ant -> **Thorn Archer**: 40 food 50 minerals, 18s
-  - **Venom Nest** T1 mutation: 160 minerals, 45s, 2 workers, requires Hive
+  - **Venom Nest** T1 mutation: 155 minerals, 34s, 1 worker, requires Queen's Mound
     - Worker Ant -> **Spitter**: 40 food 70 minerals, 21s
-  - **Siege Workshop** T2 mutation: 75 food 200 minerals, 55s, 2 workers, requires Evolution Spire
+  - **Sapper Pit** T2 mutation: 70 food 190 minerals, 41s, 1 worker, requires Resin Spire
     - Worker Ant -> **Catapult Beetle**: 90 food 140 minerals, 28s
-  - **Tunnel Network** T2 mutation: 50 food 200 minerals, 55s, 2 workers, requires Evolution Spire
+  - **Tunnel Network** T2 mutation: 50 food 190 minerals, 41s, 1 worker, requires Resin Spire
     - Worker Ant -> **Jelly Carrier**: 30 food 50 minerals, 24s
     - Worker Ant -> **Runner Ant**: 50 food 60 minerals, 18s
-  - **Beetle Pen** T3 mutation: 100 food 320 minerals, 80s, 2 workers, requires Tunnel Network
+  - **Beetle Pen** T3 mutation: 95 food 305 minerals, 60s, 1 worker, requires Tunnel Network
     - Worker Ant -> **Bombardier Beetle**: 130 food 180 minerals, 32s
     - Worker Ant -> **Rhino Beetle**: 270 food 440 minerals, 70s
-  - **Evolution Spire** T2 upgrade: 50 food 150 minerals, 45s, 3 workers, requires Chitin Forge
+  - **Resin Spire** T2 upgrade: 50 food 145 minerals, 34s, 1 worker, requires Chitin Forge
     - upgrade (planned): Carapace Armor (+1 armor)
     - upgrade (planned): Sharpened Mandibles (+10% damage)
     - upgrade (planned): Swift Legs (+10% speed)
-  - **Spitter Mound** T1 defense: 40 food 150 minerals, 35s, 2 workers, requires Chitin Forge
-  - **Skyguard Tower** T2 defense: 40 food 160 minerals, 35s, 2 workers, requires Evolution Spire
-  - **Royal Altar** T1 utility: 180 minerals, 50s, 2 workers, requires Hive
+  - **Spitter Mound** T1 defense: 40 food 145 minerals, 26s, 1 worker, requires Chitin Forge
+  - **Acid Flak Mound** T2 defense: 40 food 155 minerals, 26s, 1 worker, requires Resin Spire
+  - **Royal Altar** T1 utility: 170 minerals, 38s, 1 worker, requires Queen's Mound
     - hires hero **Queen Ant**
     - hires hero **Carpenter Warlord**
     - hires hero **Wood Ant Chemist**
-    - Worker Ant -> **Alate**: 60 food 90 minerals, 22s, requires Evolution Spire
+    - Worker Ant -> **Alate**: 60 food 90 minerals, 22s, requires Resin Spire
     - Worker Ant -> **Herald**: 80 food 140 minerals, 24s, requires Beetle Pen
-  - **Healing Den** T2 utility: 25 food 140 minerals, 40s, 2 workers, requires Fungus Garden
-  - **Tunnel Mouth** T2 utility: 75 minerals, 20s, 1 worker, requires Tunnel Network
+  - **Nurse Gallery** T2 utility: 25 food 135 minerals, 30s, 1 worker, requires Fungus Garden
+  - **Tunnel Mouth** T2 utility: 70 minerals, 15s, 1 worker, requires Tunnel Network
