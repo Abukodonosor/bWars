@@ -608,6 +608,13 @@ func _build_portrait() -> void:
 	_viewport.add_child(_portrait_camera)
 
 
+## hud_layout.gd: the portrait fills the centre frame's inner height.
+func fit_height(h: float) -> void:
+	var sb := _portrait_frame.get_theme_stylebox("panel")
+	var ph := h - (sb.get_minimum_size().y if sb != null else 0.0)
+	(_portrait_frame.get_child(0) as Control).custom_minimum_size = Vector2(roundf(ph * 0.9), ph)
+
+
 # --- Details ---
 
 func _build_details() -> void:

@@ -1,7 +1,7 @@
 ## WC3 HUD layout, headless: minimap bottom-left, selection info centre,
 ## command card bottom-right with spells in its cells, hero avatars down
 ## the left edge, resources top-right, clock top-centre; nothing overlaps,
-## the bottom HUD stays 250 px tall and fits 16:10 (the HUD is laid out in
+## the bottom HUD frames share one height (hud_layout.gd) and fits 16:10 (the HUD is laid out in
 ## 900 px-tall virtual pixels, so only the width varies: 1440 for 16:10).
 ##   godot --headless --path client -s res://tests/hud_layout_test.gd
 ## Exits 0 on success, 1 on any failed check.
@@ -62,9 +62,13 @@ func _run() -> void:
 	var clock: Rect2 = hud.clock_bar.get_global_rect()
 	check(mm_frame.position.x < 20 and mm_frame.end.y > vp.y - 20 and mm_frame.encloses(mm), "minimap frame in the bottom-left corner")
 	check(card_frame.end.x > vp.x - 20 and card_frame.end.y > vp.y - 20 and card_frame.encloses(card_r), "command card frame in the bottom-right corner")
-	check(absf(centre_frame.get_center().x - vp.x / 2.0) < 4.0 and centre_frame.end.y > vp.y - 20, "centre frame at the bottom centre")
+	var mid := (mm_frame.end.x + card_frame.position.x) / 2.0
+	check(absf(centre_frame.get_center().x - mid) < 4.0 and centre_frame.end.y > vp.y - 20, "centre frame centred between minimap and card")
 	var share: float = centre_frame.size.x / vp.x
-	check(share >= 0.5 and share <= 0.66, "centre frame is ~60%% of the width, not full width (%.0f%%)" % (share * 100.0))
+	check(share >= 0.3 and share <= 0.46, "centre frame capped at ~45%% of the width (%.0f%%)" % (share * 100.0))
+	for r: Rect2 in [centre_frame, card_frame]:
+		check(absf(r.position.y - mm_frame.position.y) < 1.0 and absf(r.end.y - mm_frame.end.y) < 1.0, "frames share top and bottom edges (%s)" % r)
+	check(card_frame.end.x <= vp.x and absf(mm.size.x - mm.size.y) < 1.0, "card inside the screen, minimap square")
 	check(centre_frame.position.x > mm_frame.end.x and centre_frame.end.x < card_frame.position.x,
 		"frames do not overlap; gaps between them")
 	for r: Rect2 in [mm_frame, centre_frame, card_frame]:
