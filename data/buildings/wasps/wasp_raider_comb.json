@@ -5,18 +5,18 @@
   "role": "mutation",
   "slot": "skirmisher",
   "tier": 1,
-  "hp": 850,
+  "hp": 680,
   "sight": 10,
-  "armor": 3,
+  "armor": 2,
   "cost": {
     "food": 0,
-    "minerals": 150
+    "minerals": 155
   },
   "build": {
     "workers_required": 2,
-    "workers_max": 3,
-    "time": 40,
-    "speedup": 35
+    "workers_max": 6,
+    "time": 28,
+    "speedup": 55
   },
   "supply": 0,
   "produces": [],
@@ -26,7 +26,9 @@
   "requires": [
     "wasp_paper_nest"
   ],
-  "tags": [],
+  "tags": [
+    "comb"
+  ],
   "collision": {
     "footprint": [
       4,
@@ -35,5 +37,11 @@
     "blocks_pathing": true
   },
   "description": "Raider Comb: an open comb on a high branch, buzzing with yellowjackets.",
-  "tooltip": "Skirmishers: a Drudge becomes a Yellowjacket raider."
+  "tooltip": "Skirmishers: a Drudge becomes a Yellowjacket raider.",
+  "placement": {
+    "near": [
+      "comb"
+    ],
+    "radius": 3
+  }
 }

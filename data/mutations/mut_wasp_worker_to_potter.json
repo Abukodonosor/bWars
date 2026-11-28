@@ -1,7 +1,7 @@
 {
   "id": "mut_wasp_worker_to_potter",
   "from_unit": "wasp_worker",
-  "building": "wasp_potter_cell",
+  "building": "wasp_mud_kiln",
   "to_unit": "wasp_potter",
   "cost": {
     "food": 40,

@@ -4,17 +4,17 @@
   "faction": "centipedes",
   "role": "mutation",
   "tier": 1,
-  "hp": 900,
+  "hp": 720,
   "armor": 3,
   "cost": {
     "food": 0,
-    "minerals": 160
+    "minerals": 155
   },
   "build": {
-    "workers_required": 2,
-    "workers_max": 4,
-    "time": 60,
-    "speedup": 35
+    "workers_required": 1,
+    "workers_max": 3,
+    "time": 51,
+    "speedup": 40
   },
   "produces": [],
   "mutates": [
@@ -34,5 +34,8 @@
   },
   "description": "A mound of rotting bark full of curled millipedes. Grubs come out as Bloat Millipedes, and later as Armored Millipedes.",
   "tooltip": "Tanks: Bloat Millipedes (kamikaze) and, with the Evolution Spire, Armored Millipedes that taunt.",
-  "slot": "melee_tank"
+  "slot": "melee_tank",
+  "placement": {
+    "dig": true
+  }
 }

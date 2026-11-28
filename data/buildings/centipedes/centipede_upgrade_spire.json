@@ -1,20 +1,20 @@
 {
   "id": "centipede_upgrade_spire",
-  "name": "Evolution Spire",
+  "name": "Lantern Shaft",
   "faction": "centipedes",
   "role": "upgrade",
   "tier": 2,
-  "hp": 800,
+  "hp": 640,
   "armor": 2,
   "cost": {
     "food": 50,
-    "minerals": 150
+    "minerals": 145
   },
   "build": {
-    "workers_required": 3,
-    "workers_max": 5,
-    "time": 45,
-    "speedup": 30
+    "workers_required": 1,
+    "workers_max": 3,
+    "time": 38,
+    "speedup": 40
   },
   "supply": 0,
   "produces": [],
@@ -41,5 +41,8 @@
     "centipede_upgrade_venom_glands",
     "centipede_upgrade_regrowth",
     "centipede_upgrade_many_legs"
-  ]
+  ],
+  "placement": {
+    "dig": true
+  }
 }

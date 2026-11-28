@@ -1,22 +1,22 @@
 {
   "id": "ant_mutation_tower",
-  "name": "Mutation Tower",
+  "name": "Brood Spire",
   "faction": "ants",
   "role": "mutation",
   "slot": "mutation_tower",
   "tier": 1,
-  "hp": 850,
+  "hp": 720,
   "sight": 8,
   "armor": 3,
   "cost": {
     "food": 50,
-    "minerals": 160
+    "minerals": 155
   },
   "build": {
-    "workers_required": 2,
-    "workers_max": 4,
-    "time": 45,
-    "speedup": 35
+    "workers_required": 1,
+    "workers_max": 6,
+    "time": 34,
+    "speedup": 60
   },
   "supply": 0,
   "produces": [],
@@ -42,6 +42,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Mutation Tower: a tall brood tower where workers and warriors are remade into specialist castes.",
+  "description": "Brood Spire: a tall brood tower where workers and warriors are remade into specialist castes.",
   "tooltip": "Mutation tower: workers and warriors mutate here into upgraded units. Raise its tier to unlock the higher mutations."
 }

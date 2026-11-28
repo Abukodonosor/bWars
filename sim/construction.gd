@@ -136,7 +136,8 @@ func _walk_and_place(u: Entity) -> void:
 		world._clear_order(u)
 		return
 	world._pay(u.owner, def.cost)
-	var site: Entity = PlacementRules.start_upgrade(world, u, def) if not def.upgrades_from.is_empty() \
+	var site: Entity = PlacementRules.start_upgrade(world, u, def) \
+			if PlacementRules.upgrade_base(world, u.owner, def, u.target_pos) != null \
 			else world.spawn_building(u.build_type, u.owner, u.target_pos, true)
 	u.target_id = site.id
 	world._event("construction_started", {"id": site.id, "builder": u.id, "building": site.type_id,

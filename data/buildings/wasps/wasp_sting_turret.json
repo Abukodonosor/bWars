@@ -5,18 +5,18 @@
   "role": "defense",
   "slot": "defense",
   "tier": 1,
-  "hp": 600,
+  "hp": 480,
   "sight": 12,
-  "armor": 3,
+  "armor": 2,
   "cost": {
     "food": 30,
-    "minerals": 140
+    "minerals": 145
   },
   "build": {
-    "workers_required": 1,
-    "workers_max": 3,
-    "time": 35,
-    "speedup": 50
+    "workers_required": 2,
+    "workers_max": 6,
+    "time": 24,
+    "speedup": 55
   },
   "supply": 0,
   "produces": [],
@@ -48,5 +48,11 @@
     "blocks_pathing": true
   },
   "description": "Sting Turret: a paper turret with a guard wasp flicking barbs from its slit.",
-  "tooltip": "Tower: shoots barbs at ground and air."
+  "tooltip": "Tower: shoots barbs at ground and air.",
+  "placement": {
+    "near": [
+      "comb"
+    ],
+    "radius": 3
+  }
 }

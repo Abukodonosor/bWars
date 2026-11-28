@@ -1,0 +1,56 @@
+{
+  "id": "spider_snare_line",
+  "name": "Snare Line",
+  "faction": "spiders",
+  "role": "defense",
+  "slot": "defense",
+  "tier": 1,
+  "description": "Snare Line: sticky silk strung low between bone pegs.",
+  "hp": 420,
+  "sight": 12,
+  "armor": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 55
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 3,
+    "time": 20,
+    "speedup": 50
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "spider_silk_loom"
+  ],
+  "tags": [
+    "defense",
+    "wall"
+  ],
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": true
+  },
+  "tooltip": "Cheap silk wall that nips whatever pushes through it. Fire and siege cut it fast.",
+  "attack": {
+    "kind": "melee",
+    "dmg": 10,
+    "range": 1.0,
+    "cooldown": 1.5,
+    "windup": 0.1,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "placement": {
+    "near": [
+      "web_node"
+    ],
+    "radius": 7
+  }
+}

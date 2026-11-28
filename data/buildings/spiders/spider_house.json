@@ -1,21 +1,21 @@
 {
   "id": "spider_house",
-  "name": "Cocoon Larder",
+  "name": "Egg Sac Cluster",
   "faction": "spiders",
   "role": "supply",
   "slot": "house",
   "tier": 1,
-  "hp": 550,
+  "hp": 410,
   "sight": 12,
-  "armor": 2,
+  "armor": 1,
   "cost": {
     "food": 0,
-    "minerals": 130
+    "minerals": 125
   },
   "build": {
     "workers_required": 1,
-    "workers_max": 2,
-    "time": 30,
+    "workers_max": 3,
+    "time": 21,
     "speedup": 50
   },
   "supply": 10,
@@ -36,6 +36,12 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Cocoon Larder: hanging cocoons of wrapped prey that feed a bigger brood.",
-  "tooltip": "Raises your supply cap by {supply}: fewer, bigger houses than the ants. Also mutates a Spiderling into a Silk Healer. When supply is full, training and mutating stop, so build ahead."
+  "description": "Egg Sac Cluster: hanging cocoons of wrapped prey that feed a bigger brood.",
+  "tooltip": "Raises your supply cap by {supply}: fewer, bigger houses than the ants. Also mutates a Spiderling into a Silk Healer. When supply is full, training and mutating stop, so build ahead.",
+  "placement": {
+    "near": [
+      "web_node"
+    ],
+    "radius": 7
+  }
 }

@@ -5,18 +5,18 @@
   "role": "utility",
   "slot": "flyer_special",
   "tier": 1,
-  "hp": 800,
+  "hp": 600,
   "sight": 12,
-  "armor": 3,
+  "armor": 2,
   "cost": {
     "food": 0,
-    "minerals": 180
+    "minerals": 175
   },
   "build": {
-    "workers_required": 2,
-    "workers_max": 4,
-    "time": 50,
-    "speedup": 35
+    "workers_required": 1,
+    "workers_max": 3,
+    "time": 35,
+    "speedup": 50
   },
   "produces": [
     "hero_matriarch_spider",
@@ -40,5 +40,11 @@
     "blocks_pathing": true
   },
   "description": "Summons and revives the Silk Court's heroes: the Matriarch, the allied Praying Mantis and the Mole Cricket Digger.",
-  "tooltip": "Build early so the hero can level."
+  "tooltip": "Build early so the hero can level.",
+  "placement": {
+    "near": [
+      "web_node"
+    ],
+    "radius": 7
+  }
 }

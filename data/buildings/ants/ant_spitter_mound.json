@@ -6,19 +6,19 @@
   "slot": "defense",
   "tier": 1,
   "description": "Spitter Mound: a mound manned by spitters that guards the colony.",
-  "hp": 600,
+  "hp": 510,
   "sight": 12,
   "detection": 8,
   "armor": 3,
   "cost": {
     "food": 40,
-    "minerals": 150
+    "minerals": 145
   },
   "build": {
-    "workers_required": 2,
-    "workers_max": 3,
-    "time": 35,
-    "speedup": 40
+    "workers_required": 1,
+    "workers_max": 6,
+    "time": 26,
+    "speedup": 60
   },
   "supply": 0,
   "attack": {

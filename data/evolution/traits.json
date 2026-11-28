@@ -761,7 +761,7 @@
   {
     "id": "trait_potter_clay",
     "name": "Potter Clay",
-    "building": "wasp_potter_cell",
+    "building": "wasp_mud_kiln",
     "description": "A clay shell: +30 HP per rank.",
     "icon": "trait_potter_clay",
     "cost": {
@@ -848,6 +848,25 @@
     "stats": {
       "attack_speed_pct": 10,
       "hp_regen": 0.5
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_loft_wings",
+    "name": "Loft Wings",
+    "building": "wasp_hornet_loft",
+    "description": "Wings hardened in the loft: +10 HP per rank.",
+    "icon": "trait_barbed_stinger",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "hp": 10
     },
     "experience": {
       "hits": 5

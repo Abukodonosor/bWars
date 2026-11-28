@@ -5,18 +5,18 @@
   "role": "utility",
   "slot": "flyer_special",
   "tier": 1,
-  "hp": 850,
+  "hp": 680,
   "sight": 12,
-  "armor": 3,
+  "armor": 2,
   "cost": {
     "food": 0,
-    "minerals": 180
+    "minerals": 185
   },
   "build": {
     "workers_required": 2,
-    "workers_max": 3,
-    "time": 50,
-    "speedup": 35
+    "workers_max": 6,
+    "time": 35,
+    "speedup": 55
   },
   "supply": 0,
   "produces": [
@@ -29,14 +29,14 @@
     "hero_earwig_duelist"
   ],
   "mutates": [
-    "mut_wasp_worker_to_larva",
-    "mut_wasp_larva_to_pupa_hornet"
+    "mut_wasp_worker_to_larva"
   ],
   "requires": [
     "wasp_paper_nest"
   ],
   "tags": [
-    "altar"
+    "altar",
+    "comb"
   ],
   "collision": {
     "footprint": [
@@ -46,5 +46,11 @@
     "blocks_pathing": true
   },
   "description": "Royal Comb: the Queen's own brood comb, where grubs feed and pupae sleep in sealed cells.",
-  "tooltip": "Hero altar: trains and revives the Wasp Queen, the Hornet Warlord and the shared heroes. A Drudge becomes a Parasitoid Grub, and a grub spins a Hornet Pupa (tier two)."
+  "tooltip": "Hero altar: trains and revives the Wasp Queen, the Hornet Warlord and the shared heroes. A Drudge becomes a Parasitoid Grub, and a grub spins a Hornet Pupa (tier two).",
+  "placement": {
+    "near": [
+      "comb"
+    ],
+    "radius": 3
+  }
 }

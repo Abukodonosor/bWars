@@ -5,18 +5,18 @@
   "role": "base",
   "slot": "base",
   "tier": 1,
-  "hp": 1800,
+  "hp": 1440,
   "sight": 14,
-  "armor": 4,
+  "armor": 3,
   "cost": {
     "food": 0,
-    "minerals": 380
+    "minerals": 390
   },
   "build": {
     "workers_required": 3,
-    "workers_max": 6,
-    "time": 95,
-    "speedup": 35
+    "workers_max": 8,
+    "time": 66,
+    "speedup": 45
   },
   "supply": 10,
   "produces": [
@@ -26,7 +26,8 @@
   "requires": [],
   "tags": [
     "townhall",
-    "dropoff"
+    "dropoff",
+    "comb"
   ],
   "collision": {
     "footprint": [

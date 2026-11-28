@@ -4,17 +4,17 @@
   "faction": "centipedes",
   "role": "supply",
   "tier": 1,
-  "hp": 450,
+  "hp": 360,
   "armor": 1,
   "cost": {
     "food": 0,
-    "minerals": 110
+    "minerals": 105
   },
   "build": {
     "workers_required": 1,
-    "workers_max": 2,
-    "time": 26,
-    "speedup": 50
+    "workers_max": 3,
+    "time": 22,
+    "speedup": 40
   },
   "supply": 9,
   "income": {
@@ -39,5 +39,8 @@
   },
   "description": "A bed of rotting wood overgrown with symbiont fungus. It feeds more of the swarm and grows a little food by itself.",
   "tooltip": "Raises your supply cap and trickles in food. Mutate a Symbiote Grub here into a Symbiote Medic.",
-  "slot": "house"
+  "slot": "house",
+  "placement": {
+    "dig": true
+  }
 }

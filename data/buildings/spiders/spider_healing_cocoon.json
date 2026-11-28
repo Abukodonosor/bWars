@@ -5,18 +5,18 @@
   "role": "utility",
   "slot": "healer",
   "tier": 2,
-  "hp": 800,
+  "hp": 600,
   "sight": 7,
-  "armor": 3,
+  "armor": 2,
   "cost": {
     "food": 25,
-    "minerals": 150
+    "minerals": 145
   },
   "build": {
-    "workers_required": 2,
+    "workers_required": 1,
     "workers_max": 3,
-    "time": 40,
-    "speedup": 35
+    "time": 28,
+    "speedup": 50
   },
   "supply": 0,
   "produces": [],
@@ -37,5 +37,11 @@
     "blocks_pathing": true
   },
   "description": "Healing Cocoon: a great hanging cocoon where wounded spiders are wrapped and mended.",
-  "tooltip": "Up to {garrison.capacity} ground units can shelter inside. Sheltered units cannot be hit and heal {garrison.heal_per_second} HP per second."
+  "tooltip": "Up to {garrison.capacity} ground units can shelter inside. Sheltered units cannot be hit and heal {garrison.heal_per_second} HP per second.",
+  "placement": {
+    "near": [
+      "web_node"
+    ],
+    "radius": 7
+  }
 }

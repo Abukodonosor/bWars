@@ -639,7 +639,9 @@ func placement_error(type_id: String, pos: Vector2i, player: int = -1) -> String
 	var def: GameData.BuildingDef = data.buildings.get(type_id)
 	if def == null:
 		return "unknown building"
-	if not def.upgrades_from.is_empty():
+	# Higher mound levels only regrow on the level before; a tier 1 level
+	# (the Mound Cathedral) may also be built fresh.
+	if not def.upgrades_from.is_empty() and (def.tier > 1 or PlacementRules.upgrade_base(self, player, def, pos) != null):
 		return PlacementRules.upgrade_error(self, player, def, pos)
 	var h := def.half_extents
 	if pos.x - h.x < map_bounds.position.x or pos.y - h.y < map_bounds.position.y \
