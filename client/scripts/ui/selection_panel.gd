@@ -60,8 +60,12 @@ var info_column: VBoxContainer
 var spell_area: VBoxContainer
 ## Unit stat chips: damage (type, kind), range, DPS, armor (type), regen,
 ## speed, supply; each with its own tooltip (damage table, armor formula).
-var _chips: HFlowContainer
+var _chips: VBoxContainer
 var _chip_labels := {}
+## The icon + label row of each chip: the row hides with its label.
+var _chip_rows := {}
+const STAT_ICON_KIND := {"damage": "damage", "range": "range", "dps": "dps", "armor": "armor",
+	"regen": "regen", "speed": "speed", "supply": "supply", "pool": "magic"}
 var _mana_bar: ProgressBar
 var _mana_text: Label
 ## Buff icons under the stats (no item inventory: loot is not carried).
@@ -123,6 +127,8 @@ func set_selection(ids: Array[int], active: Array[int] = []) -> void:
 	_empty_hint.visible = not any
 	info_column.visible = any
 	info_column.get_parent().visible = any
+	if not any or multi:
+		_chips.visible = false
 	if multi:
 		_rebuild_tiles()
 	_update_portrait()
@@ -208,26 +214,28 @@ func _show_chips(s: Dictionary, extra: Array[String]) -> void:
 	c["range"].visible = s["damage"] > 0
 	c["dps"].visible = s["damage"] > 0
 	if s["damage"] > 0:
-		c["damage"].text = "Damage %s [color=#%s]%s[/color] (%s)" % [StatLines.modified(s["damage_base"], s["damage"]),
+		c["damage"].text = "%s [color=#%s]%s[/color] (%s)" % [StatLines.modified(s["damage_base"], s["damage"]),
 			dmg_col, s["damage_type"], s["attack_kind"]]
 		c["damage"].tooltip_text = StatLines.damage_tooltip(world.data, s["damage_type"], s["bonus_vs"])
-		c["range"].text = "Range %s" % s["range_text"]
+		c["range"].text = "%s" % s["range_text"]
 		c["range"].tooltip_text = "Attack reach, edge to edge." if s["attack_kind"] == "melee" else \
 			"Fires from %.1f away (edge to edge)." % s["range"]
-		c["dps"].text = "DPS %.1f" % s["dps"]
+		c["dps"].text = "%.1f DPS" % s["dps"]
 		c["dps"].tooltip_text = "Damage per second before armor: %d every %.2fs." % [s["damage"], s["cooldown"]]
-	c["armor"].text = "Armor %s [color=#%s]%s[/color]" % [StatLines.modified(s["armor_base"], s["armor"]), arm_col, s["armor_type"]]
+	c["armor"].text = "%s [color=#%s]%s[/color]" % [StatLines.modified(s["armor_base"], s["armor"]), arm_col, s["armor_type"]]
 	c["armor"].tooltip_text = StatLines.armor_tooltip(world.data, s["armor_type"], s["armor"])
 	c["regen"].visible = s["regen"] > 0.0
-	c["regen"].text = "Regen %.1f/s" % s["regen"]
+	c["regen"].text = "+%.1f/s" % s["regen"]
 	c["regen"].tooltip_text = "HP restored per second."
-	c["speed"].text = "Speed %s" % StatLines.modified(s["speed_base"], s["speed"], "%.1f")
+	c["speed"].text = "%s" % StatLines.modified(s["speed_base"], s["speed"], "%.1f")
 	c["speed"].tooltip_text = "Walking speed (units per second); slows and hastes show in red / green."
-	c["supply"].text = "Supply %d" % s["supply"]
+	c["supply"].text = "%d" % s["supply"]
 	c["supply"].tooltip_text = "Supply this unit uses."
 	c["pool"].visible = not extra.is_empty()
 	c["pool"].text = "  ".join(extra)
 	c["pool"].tooltip_text = "Spent by abilities; refills over time."
+	for key in _chip_rows:
+		_chip_rows[key].visible = _chip_labels[key].visible
 
 
 func _show_building(e: Entity) -> void:
@@ -583,12 +591,12 @@ func _build_details() -> void:
 	_subtitle = Label.new()
 	_subtitle.theme_type_variation = &"MutedLabel"
 	_subtitle.clip_text = true
-	_subtitle.custom_minimum_size.x = 240
+	_subtitle.custom_minimum_size.x = 210
 	_readable(_subtitle, 15, Color("d6c29c"))
 	_details.add_child(_subtitle)
 	_hp_bar = ProgressBar.new()
 	_hp_bar.show_percentage = false
-	_hp_bar.custom_minimum_size = Vector2(260, 20)
+	_hp_bar.custom_minimum_size = Vector2(210, 20)
 	_hp_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = HP_GREEN.darkened(0.15)
@@ -621,12 +629,24 @@ func _build_details() -> void:
 	_mana_text.add_theme_font_size_override("font_size", 11)
 	_mana_bar.add_child(_mana_text)
 	_details.add_child(_mana_bar)
-	_chips = HFlowContainer.new()
+	# Stats as a column, one row each: a drawn icon (sword damage, bow range,
+	# boots speed, ...) and the number. Magic is bigger, like Dota. The column
+	# sits in the info row before the spell book, so the HP area keeps its height.
+	_chips = VBoxContainer.new()
 	_chips.name = "StatChips"
-	_chips.add_theme_constant_override("h_separation", 6)
-	_chips.add_theme_constant_override("v_separation", 2)
-	_details.add_child(_chips)
+	_chips.add_theme_constant_override("separation", 1)
+	_chips.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var info_row: Control = info_column.get_parent()
+	info_row.add_child(_chips)
+	info_row.move_child(_chips, spell_area.get_index())
 	for key in ["damage", "range", "dps", "armor", "regen", "speed", "supply", "pool"]:
+		var big: bool = key == "pool"
+		var row := HBoxContainer.new()
+		row.name = key.capitalize() + "Row"
+		row.add_theme_constant_override("separation", 5)
+		var icon := StatIcon.new(STAT_ICON_KIND[key], 28.0 if big else 18.0)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(icon)
 		var chip := RichTextLabel.new()
 		chip.name = key.capitalize() + "Chip"
 		chip.bbcode_enabled = true
@@ -634,21 +654,24 @@ func _build_details() -> void:
 		chip.autowrap_mode = TextServer.AUTOWRAP_OFF
 		chip.scroll_active = false
 		chip.mouse_filter = Control.MOUSE_FILTER_PASS
-		chip.add_theme_font_size_override("normal_font_size", 14)
-		chip.add_theme_color_override("default_color", Color("efe2c4"))
+		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		chip.add_theme_font_size_override("normal_font_size", 18 if big else 13)
+		chip.add_theme_color_override("default_color", Color("bfe0ff") if big else Color("efe2c4"))
 		var bg := StyleBoxFlat.new()
 		bg.bg_color = Color(0, 0, 0, 0.35)
 		bg.set_corner_radius_all(3)
 		bg.content_margin_left = 5
 		bg.content_margin_right = 5
 		chip.add_theme_stylebox_override("normal", bg)
-		_chips.add_child(chip)
+		row.add_child(chip)
+		_chips.add_child(row)
+		_chip_rows[key] = row
 		_chip_labels[key] = chip
 	_stats = Label.new()
 	_stats.mouse_filter = Control.MOUSE_FILTER_PASS
 	# Long stat lines wrap instead of widening the HUD past the screen.
 	_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_stats.custom_minimum_size.x = 240
+	_stats.custom_minimum_size.x = 210
 	_readable(_stats, 15, Color("efe2c4"))
 	_details.add_child(_stats)
 	_extras = HBoxContainer.new()

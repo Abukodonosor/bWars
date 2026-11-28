@@ -100,7 +100,7 @@ func _run() -> void:
 	check(chips["damage"].tooltip_text.contains("% vs Armored"), "damage tooltip: the damage table row")
 	check(chips["armor"].get_parsed_text().contains(hd.armor_type), "armor chip shows the armor type (%s)" % chips["armor"].get_parsed_text())
 	check(chips["armor"].tooltip_text.contains("× armor"), "armor tooltip: types taken and the formula")
-	check(chips["dps"].visible and chips["range"].get_parsed_text() == "Range Melee", "DPS and 'Melee' range")
+	check(chips["dps"].visible and chips["range"].get_parsed_text() == "Melee", "DPS and 'Melee' range")
 	check(panel.find_child("Inventory", true, false) == null and not "_inventory" in panel, "no inventory slots (loot is picked up, not carried)")
 	check(panel._portrait_frame.get_global_rect().size.y >= 180, "centre: large portrait")
 
