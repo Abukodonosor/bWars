@@ -21,6 +21,7 @@ const ORDERS := {
 	"move": [0, "M"], "stop": [1, "S"], "hold": [2, "H"], "attack": [3, "A"],
 	"patrol": [4, "P"], "gather": [5, "G"], "build_page": [6, "B"],
 	"mutate_page": [7, "T"], "burrow": [7, "D"], "unburrow": [7, "D"],
+	"cancel_cocoon": [8, "C"],
 }
 ## Extra keys that press the same order (SC2 habit).
 const ALIASES := {"X": "S"}
@@ -59,6 +60,12 @@ const BUILD := {
 	"spider_shrine": "R", "spider_upgrade_spire": "E", "spider_silk_tunnel": "T",
 	"spider_web_trap": "W", "spider_healing_cocoon": "C", "spider_mutation_tower": "U",
 	"spider_siege_loom": "S", "spider_web_spire": "P",
+	# Termites
+	"termite_mound_cathedral": "V", "termite_clay_chamber": "H", "termite_fungus_farm": "F",
+	"termite_soldier_gallery": "G", "termite_nursery": "N", "termite_acid_vault": "A",
+	"termite_nuptial_spire": "R", "termite_mutation_tower": "U", "termite_upgrade_spire": "E",
+	"termite_cocoon_chamber": "C", "termite_saliva_crypt": "D", "termite_acid_cannon_mound": "S",
+	"termite_royal_cell": "B", "termite_mud_wall": "W", "termite_spine_tower": "P",
 	# Bees
 	"bee_hive": "V", "bee_honeycomb": "H", "bee_nectar_feeder": "F", "bee_royal_cell": "R",
 	"bee_royal_jelly_lab": "J", "bee_stinger_barracks": "B", "bee_upgrade_spire": "E",

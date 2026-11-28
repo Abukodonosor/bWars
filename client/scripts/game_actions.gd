@@ -32,6 +32,8 @@ func dispatch(action: String, arg: String) -> void:
 			g._issue(Orders.stop(g.world, g.LOCAL_PLAYER, g.selection.ids))
 		"hold":
 			g._issue(Orders.hold(g.world, g.LOCAL_PLAYER, g.selection.ids))
+		"cancel_cocoon":
+			g._issue(Orders.cancel_cocoon(g.world, g.LOCAL_PLAYER, g.selection.ids))
 		"burrow", "unburrow":
 			g._issue(Orders.burrow(g.world, g.LOCAL_PLAYER, g.selection.ids, action == "burrow"))
 		"move", "gather", "attack", "patrol":

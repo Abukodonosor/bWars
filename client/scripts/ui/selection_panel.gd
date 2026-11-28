@@ -197,7 +197,12 @@ func _show_unit(e: Entity) -> void:
 	_evo.show_for(world, e, local_player)
 	_set_mana(e)
 	_set_extras(e, rec)
-	_set_progress_rows([])
+	# A pupa (termite cocoon) shows how long until the adult emerges.
+	var rows: Array = []
+	if not d.pupa_into.is_empty():
+		rows.append({"label": "Metamorphosis", "elapsed": int(world.metamorphosis.elapsed.get(e.id, 0)),
+			"total": d.pupa_ticks})
+	_set_progress_rows(rows)
 
 
 ## Fills the stat chips from stat_lines (modified values in green / red).
