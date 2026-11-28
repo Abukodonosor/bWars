@@ -1,0 +1,29 @@
+{
+  "id": "centipede_brood_guard",
+  "name": "Brood Guard",
+  "kind": "aura",
+  "radius": 6.0,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 1.15,
+      "affects": "ally",
+      "description": "Brood Guard: deals {mul|pct} more damage.",
+      "tooltip": "Stay near the Brood Carrier."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 2.0,
+      "affects": "ally",
+      "description": "Brood Guard: regenerates {add} HP a second.",
+      "tooltip": "Stay near the Brood Carrier."
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Aura. Guarding her brood, allies near the Brood Carrier bite harder and regrow faster.",
+  "tooltip": "Stack the swarm around her in long fights."
+}

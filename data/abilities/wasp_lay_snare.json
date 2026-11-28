@@ -1,0 +1,25 @@
+{
+  "id": "wasp_lay_snare",
+  "name": "Paper Snare",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 1.8,
+  "cooldown": 12,
+  "mana": 0,
+  "max_level": 1,
+  "autocast": true,
+  "target_filter": [
+    "ground"
+  ],
+  "description": "Spreads a sheet of wet, sticky paper on the ground.",
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "wasp_paper_snare",
+      "count": 1,
+      "duration": 30
+    }
+  ],
+  "tooltip": "Lays a paper snare up to {range} away that lasts a while: enemies in it crawl. Cooldown {cooldown}s."
+}

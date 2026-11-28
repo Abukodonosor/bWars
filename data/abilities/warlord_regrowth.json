@@ -1,0 +1,22 @@
+{
+  "id": "warlord_regrowth",
+  "name": "Regrowth",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 20,
+  "mana": 70,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "hot",
+      "hps": 12,
+      "hps_per_level": 8,
+      "duration": 5,
+      "affects": "self",
+      "description": "Regrowth: heals {hps} a second for {duration}s.",
+      "tooltip": "Burst the Warlord while he regrows."
+    }
+  ],
+  "description": "The Warlord regrows lost segments: he heals over a few seconds.",
+  "tooltip": "Use it after a dive, out of focus fire."
+}

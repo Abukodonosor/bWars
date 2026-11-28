@@ -1,0 +1,21 @@
+{
+  "id": "wq_royal_sting",
+  "name": "Royal Sting",
+  "description": "Her sting carries royal venom.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 6,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Royal Sting: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Keep away from the Queen."
+    }
+  ],
+  "tooltip": "Comb Matriarch form, passive. Each hit poisons the target for {dps} HP per second for {duration}s."
+}

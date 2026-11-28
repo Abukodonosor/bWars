@@ -1,0 +1,14 @@
+{
+  "id": "mut_centipede_grub_to_bloat_millipede",
+  "from_unit": "centipede_grub",
+  "building": "centipede_millipede_den",
+  "to_unit": "centipede_bloat_millipede",
+  "tier": 1,
+  "cost": {
+    "food": 25,
+    "minerals": 45
+  },
+  "time": 12,
+  "description": "Symbiote Grub to Bloat Millipede: it swells into a millipede full of caustic fluid.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Millipede Den."
+}

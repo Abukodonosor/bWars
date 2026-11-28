@@ -1,0 +1,22 @@
+{
+  "id": "wasp_hit_and_run",
+  "name": "Hit and Run",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Sting, then gone: the raider darts off after every strike.",
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.5,
+      "duration": 1.5,
+      "affects": "self",
+      "description": "Hit and Run: moving {mul|pct} faster for {duration}s.",
+      "tooltip": "Pull back before the counterattack."
+    }
+  ],
+  "tooltip": "Passive. Each landed sting gives {effects.0.mul|pct} speed for {duration}s: sting, step back, sting again."
+}

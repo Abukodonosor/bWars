@@ -1,0 +1,53 @@
+{
+  "id": "wasp_giant_hornet",
+  "name": "Giant Hornet",
+  "faction": "wasps",
+  "tier": 3,
+  "hp": 900,
+  "armor": 4,
+  "armor_type": "armored",
+  "speed": 2.9,
+  "sight": 11,
+  "attack": {
+    "kind": "melee",
+    "dmg": 48,
+    "range": 1.2,
+    "cooldown": 1.5,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "chitin",
+    "splash_radius": 1.1
+  },
+  "tags": [
+    "air",
+    "melee",
+    "armored",
+    "capital",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 6,
+  "abilities": [
+    "wasp_giant_mandibles",
+    "wasp_hornet_frenzy",
+    "wasp_venom_sting"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 1.2,
+    "mass": 14,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "movement": "air",
+  "flight_height": 2.2,
+  "description": "Giant Hornet: a murder hornet the size of a sparrow, grown from two hornets in the Throne.",
+  "tooltip": "Capital flyer: mandibles crack armour; Hornet Frenzy speeds nearby allies' attacks. Fuse two Hornets in the Hornet Throne."
+}

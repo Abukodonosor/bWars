@@ -1,0 +1,40 @@
+{
+  "id": "wasp_hornet_throne",
+  "name": "Hornet Throne",
+  "faction": "wasps",
+  "role": "mutation",
+  "slot": "capital",
+  "tier": 3,
+  "hp": 1400,
+  "sight": 10,
+  "armor": 5,
+  "cost": {
+    "food": 100,
+    "minerals": 340
+  },
+  "build": {
+    "workers_required": 3,
+    "workers_max": 3,
+    "time": 80,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_wasp_fusion_giant_hornet"
+  ],
+  "requires": [
+    "wasp_royal_comb",
+    "wasp_paper_spire"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Hornet Throne: a vast dark comb hung like a lantern, where hornets fuse into a giant.",
+  "tooltip": "Capital and the tier three gate: two Hornets fuse into a Giant Hornet."
+}

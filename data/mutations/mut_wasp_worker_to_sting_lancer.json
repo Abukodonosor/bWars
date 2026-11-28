@@ -1,0 +1,13 @@
+{
+  "id": "mut_wasp_worker_to_sting_lancer",
+  "from_unit": "wasp_worker",
+  "building": "wasp_sting_gallery",
+  "to_unit": "wasp_sting_lancer",
+  "cost": {
+    "food": 35,
+    "minerals": 60
+  },
+  "time": 20,
+  "description": "Drudge to Sting Lancer: the abdomen grows a dart gland.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Sting Gallery."
+}

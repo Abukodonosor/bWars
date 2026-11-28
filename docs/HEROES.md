@@ -47,19 +47,42 @@ Queen (`<hero>_hybrid` at 5, `<hero>_apex` at 10). Ability ids: `tq_*`, `ma_*`, 
 The Mantis is not a spider: it is an allied hunter the Silk Court calls from its Matriarch Shrine. It
 trains, levels and revives like a faction hero; the flag only drives text and the hero card ("Allied hero").
 
-### Centipede Swarm (Hollow Swarm), altar `centipede_altar` (on `feat/centipede-faction`)
+### Centipede Swarm (centipedes), altar `centipede_altar` (docs/CENTIPEDES.md)
 
 | hero | id | bug | primary | element / time | role |
 |---|---|---|---|---|---|
-| Centipede Warlord | `hero_centipede_warlord` | *Scolopendra* | AGI | (Agent R) | lives on `feat/centipede-faction` |
+| Centipede Warlord | `hero_centipede_warlord` | *Scolopendra* | STR | (Agent R) | venom lunge, shed segments, regrowth, Thousand Legs |
 | House Centipede Blade-dancer | `hero_house_centipede_bladedancer` | *Scutigera coleoptrata* | AGI | water / nocturnal | fastest hero: flicker strike, leg whirl, thousand cuts |
-| Symbiote Mother | `hero_symbiote_mother` | fungus-symbiote broodmother | INT | earth / nocturnal | healer: life transfer, spore bloom, parasite leech |
 
-**Depends on the centipede faction.** `feat/centipede-faction` is not merged, so the two new heroes ship
-here as `data/heroes/*.json` with `"pending_faction": true`: the validator accepts their missing faction
-file and nothing produces them yet. When the faction merges: drop the flag, add both ids to
-`data/factions/centipedes.json` `heroes` and to `centipede_altar` `produces`, set `max_heroes` 3 and
-`hero_tiers`, and give them the Warlord's `circadian` block style (see Day and night below).
+Two unique heroes plus the shared pool (below). The Symbiote Mother, Venom Lord, Millipede Bulwark and Stone
+Burrower stay in data as extras (not on the altar).
+
+### Paper Wasps (wasps), altar `wasp_royal_comb` (docs/WASPS.md)
+
+| hero | id | bug | primary | element / time | role |
+|---|---|---|---|---|---|
+| Wasp Queen | `hero_wasp_queen` | *Polistes* foundress | INT | water / diurnal | Call Grubs (summons larvae), Paper Shield, Venom Spray, Hornet Swarm; Comb Aura |
+| Hornet Warlord | `hero_hornet_warlord` | *Vespa* hornet | AGI | (bees data) | flying skirmisher; moved here from the parked bees |
+
+Forms: Comb Matriarch / Paper Empress (`wq_*` abilities), the Warlord keeps its own.
+
+### Shared hero pool (`hero_pool: "shared"`, `faction: "any"`)
+
+Five generic heroes every race may summon at its own altar: `hero_stag_beetle_king` (STR),
+`hero_earwig_duelist` (STR), `hero_dragonfly_skyhunter` (AGI), `hero_firefly_sage` (INT),
+`hero_ladybug_warden` (INT). They keep their tavern or camp `hire` block (a tavern still offers them as
+mercenaries). How a race opts in: list the five ids after its unique heroes in the faction's `heroes` and in
+its altar's `produces`; `sim/heroes.gd` needs nothing more (the altar's hero choice list is its
+`produces`, the limit is `max_heroes`). `tools/validate.py` checks that a shared hero has faction `any`
+and the reverse. Applied to the centipedes and the wasps.
+
+**Retrofit plan (ants, spiders, termites; not done yet).** 1) Append the five ids to `heroes` in
+`data/factions/<race>.json` and to `produces` of `ant_royal_altar`, `spider_shrine` and
+`termite_nuptial_spire`. 2) Keep `max_heroes` 3: three unique heroes plus five shared ones is eight
+choices for three slots; if the menu feels long, cut each race to two uniques like the new races and move
+the third to the extras. 3) Add the shared ids to each race's bot plan `hero_skills` only if the bot should
+pick them (it picks the first altar hero today). 4) Update the altar tooltips ("and the shared heroes").
+5) Regenerate the tech maps (`tools/gen_techmap_doc.py`).
 
 ### Mercenaries (neutral tavern `neutral_tavern`)
 

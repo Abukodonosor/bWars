@@ -1,0 +1,22 @@
+{
+  "id": "wq_call_grubs",
+  "name": "Call Grubs",
+  "description": "The Queen calls her grubs out of the comb.",
+  "kind": "target",
+  "target": "self",
+  "cast_time": 0.3,
+  "cooldown": 14,
+  "mana": 60,
+  "max_level": 4,
+  "hotkey": "Q",
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "wasp_larva",
+      "count": 2,
+      "count_per_level": 1,
+      "duration": 40
+    }
+  ],
+  "tooltip": "Summons {count} Parasitoid Grubs beside her for {life}s. Costs {mana} mana; cooldown {cooldown}s."
+}

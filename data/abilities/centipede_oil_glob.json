@@ -1,0 +1,39 @@
+{
+  "id": "centipede_oil_glob",
+  "name": "Oil Glob",
+  "kind": "target",
+  "target": "point",
+  "range": 8,
+  "radius": 2.2,
+  "cooldown": 14,
+  "mana": 0,
+  "max_level": 1,
+  "autocast": true,
+  "target_filter": [
+    "ground"
+  ],
+  "description": "Lobs a glob of rot oil: it splashes, slows and leaves a burning-ready slick.",
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 18,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.55,
+      "duration": 4,
+      "affects": "enemy",
+      "description": "Oiled: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Step off the slick."
+    },
+    {
+      "type": "summon",
+      "unit": "centipede_oil_slick",
+      "count": 1,
+      "duration": 8
+    }
+  ],
+  "tooltip": "Hits for {damage} in {radius} and slows {effects.1.mul|pct} for {effects.1.duration}s; leaves an oil slick behind. Cooldown {cooldown}s."
+}

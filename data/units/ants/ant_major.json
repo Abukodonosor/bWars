@@ -44,7 +44,8 @@
   "build_time": 0,
   "supply": 2,
   "abilities": [
-    "ant_major_shield_wall"
+    "ant_major_shield_wall",
+    "ant_major_war_cry"
   ],
   "acceleration": 30,
   "turn_rate": 1080,

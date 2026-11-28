@@ -1,0 +1,21 @@
+{
+  "id": "centipede_spore_mine",
+  "name": "Spore Mine",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "hotkey": "E",
+  "cooldown": 1,
+  "mana": 30,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "centipede_spore_mine_trap",
+      "count": 1,
+      "duration": 40
+    }
+  ],
+  "max_level": 1,
+  "description": "Buries a puffball mine. The first enemy to step on it sets off a cloud of poison spores.",
+  "tooltip": "Costs one charge. Hide mines on the path the enemy will chase along."
+}

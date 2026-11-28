@@ -49,7 +49,8 @@
   "build_time": 0,
   "supply": 7,
   "abilities": [
-    "spider_tarantula_stomp"
+    "spider_tarantula_stomp",
+    "spider_tarantula_challenge"
   ],
   "acceleration": 12,
   "turn_rate": 360,

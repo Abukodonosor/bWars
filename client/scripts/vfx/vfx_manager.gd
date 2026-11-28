@@ -258,7 +258,7 @@ func on_events(events: Array[Dictionary]) -> void:
 			"died":
 				if death_puffs:
 					_on_died(ev)
-			"summoned", "hero_level_up", "hero_revived", "hero_transformed", "dashed", "knocked_back":
+			"summoned", "hero_level_up", "hero_revived", "hero_transformed", "dashed", "knocked_back", "taunt_applied":
 				_play_event(ev["type"], {"anchor": ev["id"]})
 			"burrowed", "unburrowed":
 				var at: Variant = _anchor_pos(ev["id"])

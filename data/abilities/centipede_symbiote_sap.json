@@ -1,0 +1,32 @@
+{
+  "id": "centipede_symbiote_sap",
+  "name": "Symbiote Sap",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally",
+    "structure"
+  ],
+  "range": 4.0,
+  "cooldown": 4,
+  "mana": 15,
+  "autocast": true,
+  "autocast_threshold": 60,
+  "hotkey": "E",
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 24
+    },
+    {
+      "type": "hot",
+      "hps": 4,
+      "duration": 5,
+      "description": "Symbiote Sap: heals {hps} a second for {duration}s.",
+      "tooltip": "Healing over time; damage taken right now makes it weaker."
+    }
+  ],
+  "max_level": 1,
+  "description": "Grubs dribble fungal sap on an ally, a hero or a building (repair). Costs energy, which refills only while the grub rests.",
+  "tooltip": "Heals {heal} at once, then more over time. Autocast heals wounded allies while idle; it never interrupts gathering."
+}

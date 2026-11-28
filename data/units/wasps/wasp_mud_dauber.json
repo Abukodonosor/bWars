@@ -1,0 +1,57 @@
+{
+  "id": "wasp_mud_dauber",
+  "name": "Mud Dauber",
+  "faction": "wasps",
+  "tier": 2,
+  "hp": 260,
+  "armor": 1,
+  "armor_type": "medium",
+  "speed": 2.2,
+  "sight": 9,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 38,
+    "range": 8.5,
+    "cooldown": 3.6,
+    "windup": 0.4,
+    "projectile_speed": 8.0,
+    "homing": false,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin",
+    "splash_radius": 1.5,
+    "min_range": 3.0,
+    "trajectory": "ballistic",
+    "arc_height": 3.5,
+    "splash_falloff": 50,
+    "bonus_vs": {
+      "structure": 160
+    }
+  },
+  "tags": [
+    "ground",
+    "ranged",
+    "siege",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 3,
+  "abilities": [
+    "wasp_mud_ball"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.7,
+    "mass": 4,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Mud Dauber: a thread-waisted wasp that rolls clay into balls and lobs them over walls.",
+  "tooltip": "Siege catapult: outranges towers. Mud Ball slows and leaves a sticky mud patch. Helpless against divers inside its minimum range. Mutate a Drudge in the Mud Kiln."
+}

@@ -1,0 +1,25 @@
+{
+  "id": "wq_venom_spray",
+  "name": "Venom Spray",
+  "description": "The Queen sprays a mist of venom over the enemy.",
+  "kind": "target",
+  "target": "point",
+  "radius": 3.0,
+  "cooldown": 20,
+  "mana": 80,
+  "max_level": 4,
+  "hotkey": "E",
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 8,
+      "dps_per_level": 4,
+      "duration": 5,
+      "affects": "enemy",
+      "description": "Venom Spray: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Step out of the mist."
+    }
+  ],
+  "tooltip": "Enemies within {radius} of a point up to {range} away lose {dps} HP per second for {duration}s. Cooldown {cooldown}s, {mana} mana.",
+  "range": 7.0
+}

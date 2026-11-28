@@ -7,7 +7,7 @@ mud-and-saliva mound cathedrals. Castes, larvae and metamorphosis; every caste i
 
 - **Slow tempo, fortress and swarm.** Tough buildings, cheap mud walls, a strong economy (Fungus Farms).
 - **Siege.** Acid Sprayers and the Acid Cannon Mound melt buildings; the late push does not stop.
-- **Bloodthirsty.** Most units carry `termite_bloodlust`: every landed hit stacks attack speed and drains
+- **Bloodthirsty.** Most units carry `termite_bloodlust`: every kill stacks attack speed and drains
   HP back, and when a termite falls nearby allies get a short blood frenzy. Below half HP they go berserk.
 - **Weak to fast raiders and fire.** Units are slow; mud and resin pools are flammable (fire damage
   bonus vs `flammable`), and larvae and pupae are soft.
@@ -86,9 +86,9 @@ Clay Spire into the **Termite King** (`termite_super_king`).
 
 - One engine addition: the pupa stage (`metamorphosis` on a unit, `sim/metamorphosis.gd`, cancel via the
   existing CANCEL_MUTATE command; the HUD shows a progress row and a Cancel Cocoon order, key C).
-- Bloodlust is plain ability data: `termite_bloodlust` (on_attack: stacking attack speed + HP drain),
-  `termite_blood_frenzy` (on_death: allies nearby frenzy), `termite_berserk` (below_hp_pct 50). There is no
-  on_kill trigger yet, so "stacks on kill" is approximated by stacking on every landed hit.
+- Bloodlust is plain ability data: `termite_bloodlust` (on_kill: stacking attack speed + HP drain),
+  `termite_blood_frenzy` (on_death: allies nearby frenzy), `termite_berserk` (below_hp_pct 50). It uses the
+  on_kill trigger (`sim/effects/on_kill.gd`, Agent AO).
 - Fire weakness: termite units carry the `flammable` tag; nothing in the sim reads it yet (a fire
   `bonus_vs: {"flammable": ...}` on fire attackers would make it real).
 - Models: `client/scripts/models/model_registry_termites.gd` (one spec table), `termite_props.gd` (pupae,

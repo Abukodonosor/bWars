@@ -15,7 +15,7 @@ const ShapesB := preload("res://scripts/models/buildings/procedural_shapes_b.gd"
 const ShapesT := preload("res://scripts/models/buildings/procedural_shapes_termites.gd")
 
 const PALETTE_GLOW := {"bees": Color("ffb347"), "spiders": Color("9b7bff"), "ants": Color("ff7a2a"),
-	"centipedes": Color("5cffb0"), "termites": Color("ffb060"), "neutral": Color("e8c070")}
+	"centipedes": Color("5cffb0"), "termites": Color("ffb060"), "wasps": Color("ffb020"), "neutral": Color("e8c070")}
 
 
 ## `size` <= 0 uses the spec row's size.
@@ -53,6 +53,8 @@ static func main_mat(palette: String) -> Material:
 				"pit_scale": 20.0, "mottling": 0.4, "rim": 0.25})
 		"termites": return B.Mat.matte(Color(0.55, 0.38, 0.24), {"mottle_scale": 4.0, "mottling": 0.55, "pitting": 0.45,
 				"pit_scale": 26.0, "band_freq": 14.0, "band_axis": Vector3(0, 1, 0), "band_strength": 0.2, "rim": 0.25})
+		"wasps": return B.Mat.matte(Color(0.6, 0.58, 0.54), {"mottle_scale": 5.0, "mottling": 0.45, "pitting": 0.2,
+				"pit_scale": 30.0, "band_freq": 22.0, "band_axis": Vector3(0, 1, 0), "band_strength": 0.35, "rim": 0.25})
 	return B.Mat.matte(Color(0.33, 0.27, 0.2), {"mottle_scale": 3.0, "mottling": 0.4, "pitting": 0.3, "pit_scale": 24.0,
 			"rim": 0.25})
 
@@ -71,4 +73,5 @@ static func trim_mat(palette: String) -> Material:
 		"spiders": return B.bone()
 		"centipedes": return B.basalt()
 		"termites": return B.bone()
+		"wasps": return B.Mat.matte(Color(0.75, 0.48, 0.1), {"roughness": 0.45, "mottling": 0.25, "rim": 0.3})
 	return B.wood()

@@ -1,0 +1,58 @@
+{
+  "id": "centipede_upgrade_chitin_rings",
+  "faction": "centipedes",
+  "name": "Chitin Rings",
+  "researched_at": "centipede_upgrade_spire",
+  "affects_tags": [
+    "ground"
+  ],
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 100
+      },
+      "time": 45,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "armor",
+          "add": 1
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 175
+      },
+      "time": 60,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "armor",
+          "add": 1
+        }
+      ],
+      "requires": [
+        "centipede_mutation_tower"
+      ]
+    },
+    {
+      "cost": {
+        "food": 200,
+        "minerals": 250
+      },
+      "time": 75,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "armor",
+          "add": 1
+        }
+      ]
+    }
+  ],
+  "description": "Chitin Rings: thicker rings on every segment.",
+  "tooltip": "+1 armor per level for ground units. Level two needs the Molt Tower."
+}

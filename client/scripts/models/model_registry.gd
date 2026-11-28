@@ -65,6 +65,8 @@ const PREFIX_SPECIES := {"red_": "red_ants", "yellow_": "yellow_ants"}
 const Extra := preload("res://scripts/models/model_registry_extra.gd")
 ## Termite race (docs/TERMITES.md): one spec table, no per-id scripts.
 const Termites := preload("res://scripts/models/model_registry_termites.gd")
+## Centipedes, wasps and shared-pool heroes (docs/CENTIPEDES.md, docs/WASPS.md).
+const Races := preload("res://scripts/models/model_registry_races.gd")
 ## Body role parts (acid/heal/fire/oil/mud sacs, tank heads) per unit id.
 const Roles := preload("res://scripts/models/alien_roles.gd")
 
@@ -90,6 +92,8 @@ static func try_build(unit_id: String, team_color: Color, species := "") -> Node
 		return Extra.build_static(unit_id, team_color, species)
 	if Termites.is_static(unit_id):
 		return Termites.build_static(unit_id, team_color)
+	if Races.is_static(unit_id):
+		return Races.build_static(unit_id, team_color)
 	if BUILDINGS.has(unit_id):
 		# Species material language (red: scorched clay and embers, yellow:
 		# ochre and sulphur) comes from the id prefix or the owner's species.
@@ -105,12 +109,16 @@ static func try_build(unit_id: String, team_color: Color, species := "") -> Node
 		return null
 	if Termites.has_model(unit_id):
 		return Termites.build_unit(unit_id, spec, team_color)
+	if Races.has_model(unit_id):
+		return Races.build_unit(unit_id, spec, team_color)
 	return _script(UNIT_DIR % unit_id).call("build", spec, team_color)
 
 
 ## Resolved spec for a unit id ({} when unknown). Public for tests/gallery.
 static func unit_spec(unit_id: String, species := "") -> Dictionary:
 	var spec: Dictionary = Termites.spec(unit_id)
+	if spec.is_empty():
+		spec = Races.spec(unit_id)
 	if spec.is_empty():
 		if not UNIT_IDS.has(unit_id) and not Extra.UNIT_IDS.has(unit_id):
 			return {}
@@ -137,7 +145,7 @@ static func is_air(unit_id: String) -> bool:
 
 static func has_model(unit_id: String) -> bool:
 	return UNIT_IDS.has(unit_id) or BUILDINGS.has(unit_id) or RESOURCES.has(unit_id) or Extra.has_model(unit_id) \
-			or Termites.has_model(unit_id) or _proc_has(unit_id)
+			or Termites.has_model(unit_id) or Races.has_model(unit_id) or _proc_has(unit_id)
 
 
 ## Every id this registry answers for (gallery, tests).
@@ -148,6 +156,7 @@ static func all_ids() -> PackedStringArray:
 			out.append(k)
 	out.append_array(Extra.all_ids())
 	out.append_array(Termites.all_ids())
+	out.append_array(Races.all_ids())
 	for k: String in (_script(BUILDING_DIR % "procedural_specs").get("SPECS") as Dictionary):
 		out.append(k)
 	return out

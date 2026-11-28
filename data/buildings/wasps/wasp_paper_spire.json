@@ -1,0 +1,46 @@
+{
+  "id": "wasp_paper_spire",
+  "name": "Paper Spire",
+  "faction": "wasps",
+  "role": "upgrade",
+  "slot": "upgrade_tower",
+  "tier": 2,
+  "hp": 850,
+  "sight": 12,
+  "armor": 3,
+  "cost": {
+    "food": 50,
+    "minerals": 160
+  },
+  "build": {
+    "workers_required": 3,
+    "workers_max": 5,
+    "time": 45,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "wasp_guard_comb"
+  ],
+  "tags": [
+    "upgrade"
+  ],
+  "researches": [
+    "wasp_upgrade_paper_armor",
+    "wasp_upgrade_stingers",
+    "wasp_upgrade_venom",
+    "wasp_upgrade_wings",
+    "wasp_upgrade_brood"
+  ],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Paper Spire: a tall grey cone of layered paper, the colony's memory.",
+  "tooltip": "The tier two gate. Researches paper armour, stingers, venom, wings and brood."
+}

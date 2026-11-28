@@ -1,0 +1,43 @@
+{
+  "id": "centipede_house",
+  "name": "Symbiont Garden",
+  "faction": "centipedes",
+  "role": "supply",
+  "tier": 1,
+  "hp": 450,
+  "armor": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 110
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 2,
+    "time": 26,
+    "speedup": 50
+  },
+  "supply": 9,
+  "income": {
+    "food": 10
+  },
+  "produces": [],
+  "mutates": [
+    "mut_centipede_grub_to_symbiote_medic"
+  ],
+  "requires": [
+    "centipede_hollow"
+  ],
+  "tags": [
+    "supply"
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "A bed of rotting wood overgrown with symbiont fungus. It feeds more of the swarm and grows a little food by itself.",
+  "tooltip": "Raises your supply cap and trickles in food. Mutate a Symbiote Grub here into a Symbiote Medic.",
+  "slot": "house"
+}

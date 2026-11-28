@@ -1,0 +1,34 @@
+{
+  "id": "centipede_millipede_roll",
+  "name": "Roll",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy",
+    "ground"
+  ],
+  "range": 6.0,
+  "hotkey": "W",
+  "cooldown": 18,
+  "effects": [
+    {
+      "type": "dash"
+    },
+    {
+      "type": "damage",
+      "amount": 25,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 0.6,
+      "affects": "enemy",
+      "description": "Rolled Over: stunned for {duration}s.",
+      "tooltip": "Spread out so it cannot roll into your backline."
+    }
+  ],
+  "mana": 0,
+  "max_level": 1,
+  "description": "Curls into a wheel and rolls into an enemy: damage and a short stun.",
+  "tooltip": "Opens a fight: roll into ranged units or siege."
+}

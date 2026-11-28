@@ -1,0 +1,17 @@
+{
+  "id": "mut_centipede_grub_to_lacewing",
+  "from_unit": "centipede_grub",
+  "building": "centipede_symbiont_bath",
+  "to_unit": "centipede_lacewing",
+  "tier": 2,
+  "cost": {
+    "food": 20,
+    "minerals": 45
+  },
+  "time": 22,
+  "requires": [
+    "centipede_symbiont_bath"
+  ],
+  "description": "Symbiote Grub to Lacewing: it pupates and hatches as a golden-eyed Lacewing.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Symbiont Bath."
+}

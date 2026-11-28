@@ -1,0 +1,68 @@
+{
+  "id": "centipede_super_leviathan",
+  "name": "Abyssal Leviathan",
+  "faction": "centipedes",
+  "tier": 3,
+  "hp": 1900,
+  "armor": 6,
+  "armor_type": "armored",
+  "speed": 2.8,
+  "attack": {
+    "kind": "melee",
+    "dmg": 70,
+    "range": 1.5,
+    "cooldown": 1.8,
+    "windup": 0.7,
+    "splash_radius": 1.25,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin"
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "armor_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "armor_pct": 10,
+      "speed_pct": 5,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
+  "hp_regen": 4.0,
+  "tags": [
+    "ground",
+    "melee",
+    "armored",
+    "capital",
+    "super",
+    "segmented",
+    "nocturnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 8,
+  "abilities": [
+    "centipede_segments",
+    "centipede_leviathan_venom",
+    "centipede_super_venom_tide"
+  ],
+  "acceleration": 12,
+  "turn_rate": 360,
+  "collision": {
+    "radius": 1.6,
+    "mass": 24,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Elemental Apex of the Centipede Swarm: a centipede that passed through every mutation building and holds all four elements, ascended at the Evolution Spire.",
+  "tooltip": "Huge, armored and regrowing; Venom Tide poisons everything around it. Only one per player. Ascend a fighter that holds Fire, Water, Earth and Metal at the Evolution Spire."
+}

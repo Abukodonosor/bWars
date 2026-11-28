@@ -1,0 +1,58 @@
+{
+  "id": "centipede_segmentling",
+  "name": "Segmentling",
+  "faction": "centipedes",
+  "tier": 1,
+  "hp": 55,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.5,
+  "attack": {
+    "kind": "melee",
+    "dmg": 7,
+    "range": 0.9,
+    "cooldown": 0.9,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "poison"
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
+  "tags": [
+    "ground",
+    "melee",
+    "summoned",
+    "nocturnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 0,
+  "abilities": [],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.3,
+    "mass": 0.6,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "xp": 6,
+  "description": "A severed chunk of centipede that keeps crawling and biting on its own, for a while.",
+  "tooltip": "Free and short-lived: blocks and distracts."
+}

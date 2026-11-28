@@ -1,0 +1,14 @@
+{
+  "id": "mut_centipede_grub_to_symbiote_medic",
+  "from_unit": "centipede_grub",
+  "building": "centipede_house",
+  "to_unit": "centipede_symbiote_medic",
+  "tier": 1,
+  "cost": {
+    "food": 30,
+    "minerals": 45
+  },
+  "time": 18,
+  "description": "Symbiote Grub to Symbiote Medic: the symbiont overgrows it into a living heal bulb.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Symbiont Garden. The grub stops gathering for good."
+}

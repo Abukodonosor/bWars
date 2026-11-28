@@ -1,0 +1,39 @@
+{
+  "id": "wasp_guard_comb",
+  "name": "Guard Comb",
+  "faction": "wasps",
+  "role": "mutation",
+  "slot": "melee_tank",
+  "tier": 1,
+  "hp": 1000,
+  "sight": 10,
+  "armor": 4,
+  "cost": {
+    "food": 0,
+    "minerals": 150
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 40,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_wasp_worker_to_paper_guard"
+  ],
+  "requires": [
+    "wasp_paper_nest"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Guard Comb: a thick-walled comb at the nest mouth where the guards are fed.",
+  "tooltip": "Tanks: a Drudge becomes a Paper Guard that taunts."
+}

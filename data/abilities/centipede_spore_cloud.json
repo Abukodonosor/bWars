@@ -1,0 +1,22 @@
+{
+  "id": "centipede_spore_cloud",
+  "name": "Spore Cloud",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "radius": 1.6,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 4,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Spore Cloud: takes {dps} damage a second for {duration}s.",
+      "tooltip": "Keep moving so the next pod misses."
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Passive. Each spore pod bursts into a venom cloud: enemies near the hit are poisoned for a few seconds.",
+  "tooltip": "Poisons everyone within {radius} of the hit."
+}

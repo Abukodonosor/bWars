@@ -1,0 +1,37 @@
+{
+  "id": "centipede_slime_grotto",
+  "name": "Slime Grotto",
+  "faction": "centipedes",
+  "role": "mutation",
+  "tier": 2,
+  "hp": 900,
+  "armor": 3,
+  "cost": {
+    "food": 50,
+    "minerals": 210
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 58,
+    "speedup": 35
+  },
+  "produces": [],
+  "mutates": [
+    "mut_centipede_grub_to_velvet_worm"
+  ],
+  "requires": [
+    "centipede_upgrade_spire"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "A wet grotto curtained with slime. Grubs come out as House Centipedes or Velvet Worms.",
+  "tooltip": "Trap layers: a Grub becomes a Velvet Worm that lays slime, venom pools and spore mines.",
+  "slot": "trap_layer"
+}

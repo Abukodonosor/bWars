@@ -1,0 +1,40 @@
+{
+  "id": "wasps",
+  "name": "Paper Wasps",
+  "description": "Hit-and-run stingers from grey paper comb towers: parasitoid grubs pupate into hornets. Fast and venomous; weak to area damage and fire.",
+  "resources": [
+    "food",
+    "minerals"
+  ],
+  "worker": "wasp_worker",
+  "start": {
+    "resources": {
+      "food": 200,
+      "minerals": 200
+    },
+    "buildings": [
+      "wasp_paper_nest"
+    ],
+    "units": [
+      {
+        "id": "wasp_worker",
+        "count": 5
+      }
+    ]
+  },
+  "heroes": [
+    "hero_wasp_queen",
+    "hero_hornet_warlord",
+    "hero_stag_beetle_king",
+    "hero_firefly_sage",
+    "hero_dragonfly_skyhunter",
+    "hero_ladybug_warden",
+    "hero_earwig_duelist"
+  ],
+  "max_heroes": 3,
+  "hero_tiers": [
+    1,
+    2,
+    3
+  ]
+}

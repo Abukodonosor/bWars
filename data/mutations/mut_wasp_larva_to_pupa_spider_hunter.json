@@ -1,0 +1,17 @@
+{
+  "id": "mut_wasp_larva_to_pupa_spider_hunter",
+  "from_unit": "wasp_larva",
+  "building": "wasp_mutation_tower",
+  "to_unit": "wasp_pupa_spider_hunter",
+  "cost": {
+    "food": 70,
+    "minerals": 110
+  },
+  "time": 12,
+  "tier": 3,
+  "requires_research": [
+    "wasp_mutation_tower_tier_3"
+  ],
+  "description": "Grub to Hunter Pupa: fed on paralysed spiders, the grub seals itself in clay.",
+  "tooltip": "Costs {cost} and takes {time}s to seal. Guard the pupa until the Tarantula Hawk emerges. Needs Mutation Tower tier three."
+}

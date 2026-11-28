@@ -1,0 +1,58 @@
+{
+  "id": "wasp_upgrade_brood",
+  "faction": "wasps",
+  "name": "Royal Brood",
+  "researched_at": "wasp_paper_spire",
+  "affects_tags": [
+    "larva"
+  ],
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 100
+      },
+      "time": 45,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "max_hp",
+          "add": 20
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 175
+      },
+      "time": 60,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "max_hp",
+          "add": 20
+        }
+      ],
+      "requires": [
+        "wasp_mutation_tower"
+      ]
+    },
+    {
+      "cost": {
+        "food": 200,
+        "minerals": 250
+      },
+      "time": 75,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "max_hp",
+          "add": 20
+        }
+      ]
+    }
+  ],
+  "description": "Royal Brood: better-fed grubs.",
+  "tooltip": "+20 HP per level for grubs. Level two needs the Mutation Tower."
+}

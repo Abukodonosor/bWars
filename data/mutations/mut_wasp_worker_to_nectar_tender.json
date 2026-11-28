@@ -1,0 +1,14 @@
+{
+  "id": "mut_wasp_worker_to_nectar_tender",
+  "from_unit": "wasp_worker",
+  "building": "wasp_nectar_hall",
+  "to_unit": "wasp_nectar_tender",
+  "cost": {
+    "food": 25,
+    "minerals": 50
+  },
+  "time": 22,
+  "tier": 2,
+  "description": "Drudge to Nectar Tender: the crop swells with nectar.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Nectar Hall."
+}

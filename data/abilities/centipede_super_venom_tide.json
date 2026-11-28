@@ -1,0 +1,28 @@
+{
+  "id": "centipede_super_venom_tide",
+  "name": "Venom Tide",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.0,
+  "cooldown": 18,
+  "autocast": true,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 50,
+      "affects": "enemy"
+    },
+    {
+      "type": "dot",
+      "dps": 10,
+      "duration": 4,
+      "affects": "enemy",
+      "description": "Venom Tide: takes {dps} poison damage a second for {duration}s.",
+      "tooltip": "Spread out so one tide cannot poison your whole army."
+    }
+  ],
+  "description": "Abyssal Leviathan: the ascended centipede floods the ground around it with venom.",
+  "tooltip": "Every enemy within {radius} takes {damage} damage and then {dps} poison a second for {duration}s. Cooldown {cooldown}s; autocasts."
+}

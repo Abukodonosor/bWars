@@ -1,0 +1,64 @@
+{
+  "id": "centipede_venom_spitter",
+  "name": "Venom Spitter",
+  "faction": "centipedes",
+  "tier": 1,
+  "hp": 145,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.1,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 16,
+    "range": 4.75,
+    "cooldown": 1.2,
+    "windup": 0.4,
+    "projectile_speed": 12.0,
+    "homing": true,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "poison"
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
+  "tags": [
+    "ground",
+    "ranged",
+    "anti_air",
+    "segmented",
+    "nocturnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "centipede_segments",
+    "centipede_paralytic_venom"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.4,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "hp_regen": 0.5,
+  "description": "A slim centipede that rears up like a cobra and flicks venom from its claws. The venom numbs: struck bugs attack slower.",
+  "tooltip": "Ranged poison that also hits flyers. Good against melee that walks in, air and light swarms; weak against armored units and divers. Mutate a Symbiote Grub in the Venom Cistern."
+}

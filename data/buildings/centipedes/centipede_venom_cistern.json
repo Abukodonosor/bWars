@@ -1,0 +1,37 @@
+{
+  "id": "centipede_venom_cistern",
+  "name": "Venom Cistern",
+  "faction": "centipedes",
+  "role": "mutation",
+  "tier": 1,
+  "hp": 700,
+  "armor": 3,
+  "cost": {
+    "food": 0,
+    "minerals": 155
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 44,
+    "speedup": 35
+  },
+  "produces": [],
+  "mutates": [
+    "mut_centipede_grub_to_venom_spitter"
+  ],
+  "requires": [
+    "centipede_hollow"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "A swollen venom gland on a stalk. Grubs come out as Venom Spitters; Spitters chain into Spore Mortars.",
+  "tooltip": "Ranged: a Grub becomes a Venom Spitter. Spitters go on to the Mortar Warren.",
+  "slot": "ranged"
+}

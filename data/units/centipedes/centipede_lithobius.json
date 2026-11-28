@@ -1,0 +1,66 @@
+{
+  "id": "centipede_lithobius",
+  "name": "Stone Centipede",
+  "faction": "centipedes",
+  "tier": 2,
+  "hp": 300,
+  "armor": 3,
+  "armor_type": "medium",
+  "speed": 3.1,
+  "attack": {
+    "kind": "melee",
+    "dmg": 24,
+    "range": 0.9,
+    "cooldown": 1.2,
+    "windup": 0.4,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite",
+    "bonus_vs": {
+      "ranged": 125
+    }
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
+  "tags": [
+    "ground",
+    "melee",
+    "burrow",
+    "ambusher",
+    "segmented",
+    "nocturnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 2,
+  "abilities": [
+    "centipede_segments",
+    "centipede_burrow"
+  ],
+  "acceleration": 30,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.6,
+    "mass": 3,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "hp_regen": 1.0,
+  "description": "Lithobius, the stone centipede: a compact, plated hunter that waits under the soil and bursts out under ranged bugs.",
+  "tooltip": "Burrow on a path, surface to ambush; bonus damage against ranged units. Weak against armored melee and splash. Molt a Giant Redhead again in the Molt Tower."
+}

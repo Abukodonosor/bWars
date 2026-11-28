@@ -1,0 +1,23 @@
+{
+  "id": "centipede_venom_pool_aura",
+  "name": "Venom Pool",
+  "kind": "aura",
+  "radius": 1.8,
+  "target_filter": [
+    "ground"
+  ],
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 14,
+      "affects": "enemy",
+      "description": "Venom Pool: takes {dps} damage a second while standing in it.",
+      "tooltip": "Step out of it."
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Enemies in the pool take poison damage every second.",
+  "tooltip": "Step out of it."
+}

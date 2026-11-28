@@ -1,0 +1,58 @@
+{
+  "id": "wasp_upgrade_paper_armor",
+  "faction": "wasps",
+  "name": "Paper Armour",
+  "researched_at": "wasp_paper_spire",
+  "affects_tags": [
+    "ground"
+  ],
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 100
+      },
+      "time": 45,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "armor",
+          "add": 1
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 175
+      },
+      "time": 60,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "armor",
+          "add": 1
+        }
+      ],
+      "requires": [
+        "wasp_mutation_tower"
+      ]
+    },
+    {
+      "cost": {
+        "food": 200,
+        "minerals": 250
+      },
+      "time": 75,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "armor",
+          "add": 1
+        }
+      ]
+    }
+  ],
+  "description": "Paper Armour: thicker paper layers.",
+  "tooltip": "+1 armor per level for ground units. Level two needs the Mutation Tower."
+}

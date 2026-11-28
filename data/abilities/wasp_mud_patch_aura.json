@@ -1,0 +1,24 @@
+{
+  "id": "wasp_mud_patch_aura",
+  "name": "Wet Clay",
+  "kind": "aura",
+  "radius": 2.0,
+  "target_filter": [
+    "ground"
+  ],
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.6,
+      "affects": "enemy",
+      "description": "Wet Clay: moves {mul|pct} slower while in it.",
+      "tooltip": "Walk around it."
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Enemies in the clay slow down.",
+  "tooltip": "Walk around it."
+}

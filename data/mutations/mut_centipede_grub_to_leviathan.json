@@ -1,0 +1,17 @@
+{
+  "id": "mut_centipede_grub_to_leviathan",
+  "from_unit": "centipede_grub",
+  "building": "centipede_deep_nest",
+  "to_unit": "centipede_leviathan",
+  "tier": 3,
+  "cost": {
+    "food": 275,
+    "minerals": 450
+  },
+  "time": 72,
+  "requires": [
+    "centipede_deep_nest"
+  ],
+  "description": "Symbiote Grub to Leviathan: it grows into a colossal centipede from the deep.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Leviathan Deep. The grub stops gathering for good. Requires the Leviathan Deep."
+}

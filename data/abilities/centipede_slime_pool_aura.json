@@ -1,0 +1,32 @@
+{
+  "id": "centipede_slime_pool_aura",
+  "name": "Sticky Slime",
+  "kind": "aura",
+  "radius": 2.0,
+  "target_filter": [
+    "ground"
+  ],
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.5,
+      "affects": "enemy",
+      "description": "Slimed: moves {mul|pct} slower while in the slime.",
+      "tooltip": "Walk around the puddle."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 0.75,
+      "affects": "enemy",
+      "description": "Slimed: attacks {mul|pct} slower while in the slime.",
+      "tooltip": "Walk out of the puddle."
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Enemies in the slime move and attack slower.",
+  "tooltip": "Walk around it."
+}

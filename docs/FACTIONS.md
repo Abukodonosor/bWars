@@ -6,6 +6,10 @@ buildings, 3 hero choices (heroes are specific named bugs), and a different micr
 Heroes level 1-10, WC3 attributes (STR/AGI/INT), hybrid forms at 5 and 10. Game is micro heavy
 (SC2 + heroes).
 
+Playable today: ants, spiders, termites (docs/TERMITES.md), centipedes (docs/CENTIPEDES.md) and paper wasps
+(docs/WASPS.md, a race of its own; the bees stay parked). The two newest races have two unique heroes each
+plus the shared hero pool (docs/HEROES.md).
+
 ## 1. Colony (Ants): swarm and economy
 Identity: cheap numbers, fast expansion, tunnels, acid. Wins by macro and flanks through tunnels.
 - Workers: Black Garden Ant (Lasius niger), who also herd Aphids (food income).

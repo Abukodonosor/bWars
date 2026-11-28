@@ -16,9 +16,14 @@ const COCOONS := {
 	"wasp": [Color(0.86, 0.78, 0.7), Color(1.0, 0.25, 0.15), 1.0],
 	"moth": [Color(0.9, 0.88, 0.76), Color(0.75, 0.95, 1.0), 1.15],
 	"beetle": [Color(0.62, 0.5, 0.36), Color(1.0, 0.6, 0.2), 0.9],
+	# Wasp comb cells (docs/WASPS.md): grey paper and dauber clay.
+	"paper": [Color(0.66, 0.64, 0.6), Color(1.0, 0.7, 0.2), 1.0],
+	"clay": [Color(0.5, 0.36, 0.22), Color(1.0, 0.45, 0.1), 1.1],
 }
 ## kind -> [surface colour, sheen glow].
-const POOLS := {"mud": [Color(0.3, 0.2, 0.12), Color(0.6, 0.4, 0.2)], "resin": [Color(0.62, 0.38, 0.1), Color(1.0, 0.6, 0.15)]}
+const POOLS := {"mud": [Color(0.3, 0.2, 0.12), Color(0.6, 0.4, 0.2)], "resin": [Color(0.62, 0.38, 0.1), Color(1.0, 0.6, 0.15)],
+	"oil": [Color(0.12, 0.1, 0.06), Color(0.6, 0.5, 0.2)], "paper": [Color(0.7, 0.68, 0.62), Color(0.9, 0.85, 0.7)],
+	"venom": [Color(0.3, 0.42, 0.1), Color(0.75, 1.0, 0.2)]}
 
 
 static func _root(name: String, size: float) -> Prop:

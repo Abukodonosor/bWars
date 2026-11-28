@@ -1,0 +1,47 @@
+{
+  "id": "wasp_larva",
+  "name": "Parasitoid Grub",
+  "faction": "wasps",
+  "tier": 1,
+  "hp": 110,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 2.8,
+  "sight": 9,
+  "attack": {
+    "kind": "melee",
+    "dmg": 7,
+    "range": 0.9,
+    "cooldown": 0.9,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "larva",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "wasp_larva_latch"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.4,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Parasitoid Grub: a pale wasp grub that latches on to a host and feeds.",
+  "tooltip": "Melee {damage}, latches on: each bite heals it and poisons the host. Spin it into a pupa in the Royal Comb to raise a Hornet or a Tarantula Hawk. Mutate a Drudge in the Royal Comb."
+}

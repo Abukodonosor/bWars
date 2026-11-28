@@ -1,0 +1,19 @@
+{
+  "id": "wasp_hunter_burrow",
+  "name": "Hunting Burrow",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 5,
+  "mana": 0,
+  "max_level": 1,
+  "toggle": true,
+  "effects": [
+    {
+      "type": "burrow",
+      "description": "Burrowed: hidden underground; cannot move, attack or be attacked.",
+      "tooltip": "Unburrow to fight again."
+    }
+  ],
+  "description": "The hunter digs a burrow beside the path and waits.",
+  "tooltip": "Toggle. Burrowed it is hidden underground and cannot move, attack or be attacked. Cooldown {cooldown}s. Wait on an enemy path, then surface."
+}

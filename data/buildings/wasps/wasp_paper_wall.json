@@ -1,0 +1,50 @@
+{
+  "id": "wasp_paper_wall",
+  "name": "Paper Wall",
+  "faction": "wasps",
+  "role": "defense",
+  "slot": "defense",
+  "tier": 1,
+  "hp": 1000,
+  "sight": 8,
+  "armor": 5,
+  "cost": {
+    "food": 0,
+    "minerals": 50
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 2,
+    "time": 12,
+    "speedup": 50
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "wasp_paper_nest"
+  ],
+  "tags": [
+    "defense",
+    "wall"
+  ],
+  "attack": {
+    "kind": "melee",
+    "dmg": 7,
+    "range": 1.0,
+    "cooldown": 2.0,
+    "windup": 0.2,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "pierce"
+  },
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Paper Wall: a quick screen of layered grey paper, stiff as bark.",
+  "tooltip": "Wall: blocks paths and stings melee attackers. Very cheap and quick to raise. Burns easily."
+}

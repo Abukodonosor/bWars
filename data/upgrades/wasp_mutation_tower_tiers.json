@@ -1,0 +1,32 @@
+{
+  "id": "wasp_mutation_tower_tiers",
+  "faction": "wasps",
+  "name": "Mutation Tower Tiers",
+  "researched_at": "wasp_mutation_tower",
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 150
+      },
+      "time": 40,
+      "requires": [
+        "wasp_paper_spire"
+      ],
+      "unlocks": "wasp_mutation_tower_tier_2"
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 250
+      },
+      "time": 60,
+      "requires": [
+        "wasp_hornet_throne"
+      ],
+      "unlocks": "wasp_mutation_tower_tier_3"
+    }
+  ],
+  "description": "Mutation Tower Tiers: older venom, stranger brood.",
+  "tooltip": "Raises the Mutation Tower to tier two (needs the Paper Spire), then tier three (needs the Hornet Throne)."
+}

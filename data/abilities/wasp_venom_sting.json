@@ -1,0 +1,21 @@
+{
+  "id": "wasp_venom_sting",
+  "name": "Venom Sting",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Every sting leaves a drop of venom.",
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 3,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Wasp venom: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Another sting refreshes it."
+    }
+  ],
+  "tooltip": "Passive. Each sting poisons the target for {dps} HP per second for {duration}s."
+}

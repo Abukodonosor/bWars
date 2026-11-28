@@ -1,0 +1,30 @@
+{
+  "id": "centipede_golden_pulse",
+  "name": "Golden Pulse",
+  "kind": "target",
+  "target": "self",
+  "radius": 4.0,
+  "cooldown": 5,
+  "mana": 40,
+  "autocast": true,
+  "autocast_threshold": 80,
+  "hotkey": "R",
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 60,
+      "affects": "ally"
+    },
+    {
+      "type": "hot",
+      "hps": 10,
+      "duration": 5,
+      "affects": "ally",
+      "description": "Golden Pulse: heals {hps} a second for {duration}s.",
+      "tooltip": "Healing over time; stay near the Lacewing."
+    }
+  ],
+  "max_level": 1,
+  "description": "The Lacewing pulses golden light: every ally around it heals at once and a little more over time.",
+  "tooltip": "Heals {heal} to every ally around it, then more over time."
+}

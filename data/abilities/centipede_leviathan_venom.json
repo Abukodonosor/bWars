@@ -1,0 +1,23 @@
+{
+  "id": "centipede_leviathan_venom",
+  "name": "Abyssal Venom",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 5,
+      "duration": 4,
+      "affects": "enemy",
+      "stacks": true,
+      "max_stacks": 3,
+      "description": "Abyssal Venom: takes {dps} damage a second for {duration}s; stacks up to {max_stacks} doses.",
+      "tooltip": "Kite the Leviathan so the doses run out."
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Passive. The Leviathan's venom stacks on its target with every bite.",
+  "tooltip": "Up to {effects.0.max_stacks} doses stack on one target."
+}

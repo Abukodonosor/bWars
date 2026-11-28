@@ -1,0 +1,20 @@
+{
+  "id": "warlord_shed_segments",
+  "name": "Shed Segments",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 18,
+  "mana": 80,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "centipede_segmentling",
+      "count": 2,
+      "count_per_level": 1,
+      "duration": 20
+    }
+  ],
+  "description": "The Warlord sheds segments that crawl and bite on their own for a while; they regrow on him.",
+  "tooltip": "Free bodies to block, distract and soak."
+}

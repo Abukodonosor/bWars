@@ -1,0 +1,31 @@
+{
+  "id": "wasp_paralysing_sting",
+  "name": "Paralysing Sting",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "The sting that stops a tarantula.",
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.5,
+      "duration": 2,
+      "affects": "enemy",
+      "description": "Paralysed: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Cleanse or wait it out."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 0.7,
+      "duration": 2,
+      "affects": "enemy",
+      "description": "Paralysed: attacks {mul|pct} slower for {duration}s.",
+      "tooltip": "Cleanse or wait it out."
+    }
+  ],
+  "tooltip": "Passive. Each sting slows the target's moves by {effects.0.mul|pct} and attacks by {effects.1.mul|pct} for {duration}s."
+}

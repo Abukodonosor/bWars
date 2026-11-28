@@ -66,6 +66,17 @@ const BUILD := {
 	"termite_nuptial_spire": "R", "termite_mutation_tower": "U", "termite_upgrade_spire": "E",
 	"termite_cocoon_chamber": "C", "termite_saliva_crypt": "D", "termite_acid_cannon_mound": "S",
 	"termite_royal_cell": "B", "termite_mud_wall": "W", "termite_spine_tower": "P",
+	# Centipedes
+	"centipede_hollow": "V", "centipede_house": "H", "centipede_feeder": "F", "centipede_molting_pit": "M",
+	"centipede_millipede_den": "N", "centipede_venom_cistern": "C", "centipede_slime_grotto": "G",
+	"centipede_mortar_warren": "S", "centipede_deep_nest": "B", "centipede_mutation_tower": "U",
+	"centipede_upgrade_spire": "E", "centipede_symbiont_bath": "D", "centipede_altar": "R",
+	"centipede_spore_pod": "P", "centipede_chitin_palisade": "W",
+	# Wasps
+	"wasp_paper_nest": "V", "wasp_paper_cell": "H", "wasp_nectar_cache": "F", "wasp_guard_comb": "G",
+	"wasp_raider_comb": "J", "wasp_sting_gallery": "A", "wasp_potter_cell": "O", "wasp_mud_kiln": "S",
+	"wasp_royal_comb": "R", "wasp_mutation_tower": "U", "wasp_paper_spire": "E", "wasp_nectar_hall": "D",
+	"wasp_hornet_throne": "B", "wasp_paper_wall": "W", "wasp_sting_turret": "P",
 	# Bees
 	"bee_hive": "V", "bee_honeycomb": "H", "bee_nectar_feeder": "F", "bee_royal_cell": "R",
 	"bee_royal_jelly_lab": "J", "bee_stinger_barracks": "B", "bee_upgrade_spire": "E",

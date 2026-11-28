@@ -1,0 +1,50 @@
+{
+  "id": "wasp_yellowjacket",
+  "name": "Yellowjacket",
+  "faction": "wasps",
+  "tier": 1,
+  "hp": 150,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.9,
+  "sight": 9,
+  "attack": {
+    "kind": "melee",
+    "dmg": 12,
+    "range": 0.9,
+    "cooldown": 0.9,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce"
+  },
+  "tags": [
+    "air",
+    "melee",
+    "raider",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 2,
+  "abilities": [
+    "wasp_hit_and_run",
+    "wasp_venom_sting"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.45,
+    "mass": 1.2,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "movement": "air",
+  "flight_height": 2.2,
+  "description": "Yellowjacket: a striped raider that stings and darts away before the counterattack.",
+  "tooltip": "Light flyer, melee {damage}. Hit and Run: each sting gives a burst of speed. Raid workers and healers. Weak against anti-air and slows. Mutate a Drudge in the Raider Comb."
+}

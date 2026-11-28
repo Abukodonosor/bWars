@@ -1,0 +1,17 @@
+{
+  "id": "mut_wasp_yellowjacket_to_martyr",
+  "from_unit": "wasp_yellowjacket",
+  "building": "wasp_mutation_tower",
+  "to_unit": "wasp_martyr",
+  "cost": {
+    "food": 30,
+    "minerals": 60
+  },
+  "time": 22,
+  "tier": 2,
+  "requires_research": [
+    "wasp_mutation_tower_tier_2"
+  ],
+  "description": "Yellowjacket to Sting Martyr: the venom sac swells past saving.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Mutation Tower. Needs Mutation Tower tier two."
+}

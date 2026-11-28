@@ -17,7 +17,8 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-RACES = {"ants": "TECH_MAP_ants.md", "spiders": "TECH_MAP_spiders.md", "termites": "TECH_MAP_termites.md"}
+RACES = {"ants": "TECH_MAP_ants.md", "spiders": "TECH_MAP_spiders.md", "termites": "TECH_MAP_termites.md",
+         "centipedes": "TECH_MAP_centipedes.md", "wasps": "TECH_MAP_wasps.md"}
 ROLE_ORDER = ["base", "economy", "supply", "mutation", "upgrade", "defense", "utility"]
 PLANNED = ["Carapace Armor (+1 armor)", "Sharpened Mandibles (+10% damage)", "Swift Legs (+10% speed)"]
 
@@ -99,7 +100,7 @@ class Race:
         return out
 
     def step(self, m: dict) -> str:
-        src = m.get("from_unit") or "+".join(f"{i['count']} {i['match']}" for i in m.get("inputs", []))
+        src = m.get("from_unit") or "+".join(f"{i.get('count', 1)} {i['match']}" for i in m.get("inputs", []))
         req = [r for r in m.get("requires", []) if r != m["building"]]
         req_t = f", requires {', '.join(self.name(r) for r in req)}" if req else ""
         dst = m.get("to_unit") or m["outputs"][0]["unit"]

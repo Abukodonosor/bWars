@@ -1,0 +1,30 @@
+{
+  "id": "centipede_paralytic_venom",
+  "name": "Paralytic Venom",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 0.8,
+      "duration": 2,
+      "affects": "enemy",
+      "description": "Numbed: attacks {mul|pct} slower for {duration}s.",
+      "tooltip": "Kill the Venom Spitters to keep your damage up."
+    },
+    {
+      "type": "dot",
+      "dps": 3,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Venom: takes {dps} damage a second for {duration}s.",
+      "tooltip": "It wears off quickly."
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Passive. The Venom Spitter's venom numbs: struck bugs attack slower for a moment.",
+  "tooltip": "Spit on the hardest hitter to slow its attacks."
+}

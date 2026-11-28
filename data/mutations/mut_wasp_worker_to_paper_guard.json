@@ -1,0 +1,13 @@
+{
+  "id": "mut_wasp_worker_to_paper_guard",
+  "from_unit": "wasp_worker",
+  "building": "wasp_guard_comb",
+  "to_unit": "wasp_paper_guard",
+  "cost": {
+    "food": 45,
+    "minerals": 55
+  },
+  "time": 20,
+  "description": "Drudge to Paper Guard: layer on layer of paper is glued over the drudge.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Guard Comb. The Drudge stops gathering for good."
+}

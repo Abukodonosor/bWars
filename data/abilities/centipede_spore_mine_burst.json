@@ -1,0 +1,36 @@
+{
+  "id": "centipede_spore_mine_burst",
+  "name": "Spore Burst",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "radius": 1.6,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 8,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Spores: takes {dps} damage a second for {duration}s.",
+      "tooltip": "Spread out so one mine catches fewer bugs."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.5,
+      "duration": 3,
+      "affects": "enemy",
+      "description": "Spore-choked: {mul|pct} slower for {duration}s.",
+      "tooltip": "Walk out of the cloud."
+    },
+    {
+      "type": "damage",
+      "amount": 9999,
+      "affects": "self"
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Passive. When the mine bursts, enemies near it are poisoned and slowed, and the mine is spent.",
+  "tooltip": "Poisons and slows everyone within {radius}."
+}

@@ -1,0 +1,41 @@
+{
+  "id": "wasp_nectar_tender",
+  "name": "Nectar Tender",
+  "faction": "wasps",
+  "tier": 2,
+  "hp": 150,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.3,
+  "sight": 9,
+  "tags": [
+    "air",
+    "support",
+    "healer",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 2,
+  "abilities": [
+    "wasp_nectar_pulse"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.45,
+    "mass": 1.2,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "movement": "air",
+  "flight_height": 2.2,
+  "mana": 120,
+  "mana_regen": 2.5,
+  "description": "Nectar Tender: a fat flying nurse that rains nectar over the swarm.",
+  "tooltip": "Flying area healer: Nectar Pulse heals every ally around it. Weak against anti-air. Mutate a Drudge in the Nectar Hall."
+}

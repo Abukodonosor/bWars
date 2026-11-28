@@ -1,0 +1,43 @@
+{
+  "id": "centipede_symbiont_bath",
+  "name": "Symbiont Bath",
+  "faction": "centipedes",
+  "role": "utility",
+  "slot": "healer",
+  "tier": 2,
+  "hp": 800,
+  "sight": 7,
+  "armor": 3,
+  "cost": {
+    "food": 25,
+    "minerals": 150
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 40,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_centipede_grub_to_lacewing"
+  ],
+  "requires": [
+    "centipede_house"
+  ],
+  "tags": [],
+  "garrison": {
+    "capacity": 6,
+    "heal_per_second": 13
+  },
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Symbiont Bath: a warm pool of fungal sap where wounded centipedes soak and regrow segments.",
+  "tooltip": "Healer: garrison up to {garrison.capacity} units to heal {garrison.heal_per_second} HP a second. A Grub becomes a Lacewing here."
+}

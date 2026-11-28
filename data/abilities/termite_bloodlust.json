@@ -1,9 +1,9 @@
 {
   "id": "termite_bloodlust",
   "name": "Bloodlust",
-  "description": "The taste of blood drives the colony on: each bite is faster than the last.",
+  "description": "The taste of blood drives the colony on: every kill makes it bite faster.",
   "kind": "passive",
-  "trigger": "on_attack",
+  "trigger": "on_kill",
   "cooldown": 0,
   "mana": 0,
   "max_level": 1,
@@ -12,18 +12,18 @@
       "type": "stat_mod",
       "stat": "attack_speed",
       "affects": "self",
-      "mul": 1.06,
-      "duration": 5,
+      "mul": 1.1,
+      "duration": 10,
       "stacks": true,
       "max_stacks": 5,
-      "description": "Bloodlust: attacking {mul|pct} faster per stack, up to {max_stacks} stacks.",
-      "tooltip": "Stacks with every hit; fades if it stops biting."
+      "description": "Bloodlust: attacking {mul|pct} faster per kill, up to {max_stacks} stacks.",
+      "tooltip": "Stacks with every kill; fades if the killing stops."
     },
     {
       "type": "heal",
-      "amount": 2,
+      "amount": 12,
       "affects": "self"
     }
   ],
-  "tooltip": "Passive. Each landed hit stacks {effects.0.mul|pct} attack speed for {duration}s and drains {heal} HP back."
+  "tooltip": "Passive. Each kill stacks {effects.0.mul|pct} attack speed for {duration}s and drains {heal} HP back."
 }

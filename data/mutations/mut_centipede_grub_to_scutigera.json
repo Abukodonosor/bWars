@@ -1,0 +1,17 @@
+{
+  "id": "mut_centipede_grub_to_scutigera",
+  "from_unit": "centipede_grub",
+  "building": "centipede_molting_pit",
+  "to_unit": "centipede_scutigera",
+  "tier": 2,
+  "cost": {
+    "food": 55,
+    "minerals": 60
+  },
+  "time": 18,
+  "requires": [
+    "centipede_upgrade_spire"
+  ],
+  "description": "Symbiote Grub to House Centipede: it grows long, fast legs.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Molting Pit. Needs the Evolution Spire."
+}

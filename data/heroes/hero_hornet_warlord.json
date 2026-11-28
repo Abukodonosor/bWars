@@ -2,7 +2,7 @@
   "id": "hero_hornet_warlord",
   "name": "Hornet Warlord",
   "description": "A giant hornet that leads the hive's raids: it dives on a target, shreds everything close by and ends heroes. It flies.",
-  "faction": "bees",
+  "faction": "wasps",
   "cost": {
     "food": 150,
     "minerals": 300

@@ -1,0 +1,25 @@
+{
+  "id": "warlord_millipede_clutch",
+  "name": "Millipede Clutch",
+  "kind": "target",
+  "target": "point",
+  "range": 4.0,
+  "cast_time": 0.5,
+  "cooldown": 45,
+  "mana": 120,
+  "cost": {
+    "food": 60,
+    "minerals": 60
+  },
+  "effects": [
+    {
+      "type": "spawn_eggs",
+      "unit": "centipede_armored_millipede",
+      "count": 1,
+      "delay": 10
+    }
+  ],
+  "max_level": 1,
+  "description": "The Warlord lays a clutch that hatches into an Armored Millipede.",
+  "tooltip": "A tank for food and minerals, no grub needed."
+}

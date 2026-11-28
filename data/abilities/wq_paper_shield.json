@@ -1,0 +1,28 @@
+{
+  "id": "wq_paper_shield",
+  "name": "Paper Shield",
+  "description": "The Queen glues fresh paper over an ally.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally"
+  ],
+  "range": 6.0,
+  "cooldown": 9,
+  "mana": 70,
+  "max_level": 4,
+  "hotkey": "W",
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "affects": "ally",
+      "add": 3,
+      "add_per_level": 1,
+      "duration": 12,
+      "description": "Paper Shield: +{add} armour for {duration}s.",
+      "tooltip": "Burns easily."
+    }
+  ],
+  "tooltip": "An ally up to {range} away gains +{effects.0.add} armour for {duration}s. Cooldown {cooldown}s, {mana} mana."
+}

@@ -47,7 +47,7 @@ Under *produces / mutates*, `a > b` means a worker or unit `a` mutates into `b` 
 | bee_hive | bees |  | base | - | 1 | 3-6 | 0/350 | 90 | - | bee_worker |
 | bee_honeycomb | bees |  | supply | - | 1 | 1-2 | 0/100 | 25 | bee_hive | bee_worker > bee_royal_nurse |
 | bee_nectar_feeder | bees |  | economy | - | 1 | 1-2 | 0/120 | 30 | bee_hive | - |
-| bee_royal_cell | bees |  | utility | - | 1 | 2-4 | 0/180 | 50 | bee_hive | hero_queen_bee; hero_hornet_warlord |
+| bee_royal_cell | bees |  | utility | - | 1 | 2-4 | 0/180 | 50 | bee_hive | hero_queen_bee |
 | bee_stinger_barracks | bees |  | mutation | - | 1 | 2-4 | 0/150 | 45 | bee_hive | bee_worker > bee_wasp_raider; bee_worker > bee_sting_bomber |
 | bee_watch_tower | bees |  | defense | - | 1 | 2-3 | 40/140 | 35 | bee_wax_forge | - |
 | bee_wax_forge | bees |  | mutation | - | 1 | 2-4 | 0/140 | 40 | bee_hive | bee_worker > bee_guard; bee_worker > bee_stinger_archer |
@@ -55,6 +55,16 @@ Under *produces / mutates*, `a > b` means a worker or unit `a` mutates into `b` 
 | bee_royal_jelly_lab | bees |  | mutation | - | 3 | 2-4 | 100/300 | 75 | bee_upgrade_spire | bee_wasp_raider > bee_hornet; bee_worker > bee_banner_drone; bee_worker > bee_honey_bomber; bee_worker > bee_bumblebee |
 | neutral_burrow_entrance | neutral |  | utility | - | - | - | - | - | - | - |
 | neutral_tavern | neutral |  | utility | - | - | - | - | - | - | hero_stag_beetle_king; hero_firefly_sage; hero_hornet_raider |
+| centipede_altar | centipedes |  | utility | utility | 1 | 2-4 | 0/180 | 50 | centipede_hollow | hero_centipede_warlord; hero_house_centipede_bladedancer; hero_stag_beetle_king; hero_firefly_sage; hero_dragonfly_skyhunter; hero_ladybug_warden; hero_earwig_duelist |
+| centipede_chitin_palisade | centipedes |  | defense | defense | 1 | 1-2 | 0/60 | 15 | centipede_hollow | - |
+| centipede_feeder | centipedes |  | economy | feeder | 1 | 1-2 | 0/120 | 30 | centipede_hollow | - |
+| centipede_hollow | centipedes |  | base | base | 1 | 3-6 | 0/360 | 92 | - | centipede_grub |
+| centipede_house | centipedes |  | supply | house | 1 | 1-2 | 0/110 | 26 | centipede_hollow | centipede_grub > centipede_symbiote_medic |
+| centipede_millipede_den | centipedes |  | mutation | melee_tank | 1 | 2-4 | 0/160 | 60 | centipede_hollow | centipede_grub > centipede_bloat_millipede; centipede_grub > centipede_armored_millipede |
+| centipede_molting_pit | centipedes |  | mutation | skirmisher | 1 | 2-4 | 0/140 | 40 | centipede_hollow | centipede_grub > centipede_redhead; centipede_grub > centipede_scutigera |
+| centipede_mutation_tower | centipedes |  | mutation | mutation_tower | 1 | 2-3 | 50/160 | 45 | centipede_molting_pit | centipede_redhead > centipede_lithobius; centipede_grub > centipede_brood_carrier |
+| centipede_spore_pod | centipedes |  | defense | defense | 1 | 2-3 | 40/140 | 35 | centipede_molting_pit | - |
+| centipede_venom_cistern | centipedes |  | mutation | ranged | 1 | 2-4 | 0/155 | 44 | centipede_hollow | centipede_grub > centipede_venom_spitter |
 | termite_acid_vault | termites |  | mutation | ranged | 1 | 2-3 | 0/160 | 45 | termite_soldier_gallery | termite_worker > termite_nasute |
 | termite_clay_chamber | termites |  | supply | house | 1 | 1-2 | 0/120 | 30 | termite_mound_cathedral | termite_worker > termite_nurse |
 | termite_fungus_farm | termites |  | economy | feeder | 1 | 1-2 | 0/130 | 30 | termite_mound_cathedral | - |
@@ -65,11 +75,31 @@ Under *produces / mutates*, `a > b` means a worker or unit `a` mutates into `b` 
 | termite_nursery | termites |  | mutation | trap_layer | 1 | 2-3 | 20/140 | 40 | termite_mound_cathedral | termite_worker > termite_bloodworm; termite_worker > termite_spine_caterpillar; termite_bloodworm + termite_worker > termite_maggot |
 | termite_soldier_gallery | termites |  | mutation | melee_tank | 1 | 2-3 | 0/150 | 40 | termite_mound_cathedral | termite_worker > termite_soldier; termite_worker > termite_mud_mason |
 | termite_spine_tower | termites |  | defense | defense | 1 | 1-3 | 30/140 | 35 | termite_soldier_gallery | - |
+| wasp_guard_comb | wasps |  | mutation | melee_tank | 1 | 2-3 | 0/150 | 40 | wasp_paper_nest | wasp_worker > wasp_paper_guard |
+| wasp_mutation_tower | wasps |  | mutation | mutation_tower | 1 | 2-3 | 50/160 | 45 | wasp_raider_comb | wasp_yellowjacket > wasp_martyr; wasp_larva > wasp_pupa_spider_hunter |
+| wasp_nectar_cache | wasps |  | economy | feeder | 1 | 1-2 | 0/125 | 30 | wasp_paper_nest | - |
+| wasp_paper_cell | wasps |  | supply | house | 1 | 1-2 | 0/110 | 26 | wasp_paper_nest | wasp_worker > wasp_comb_nurse |
+| wasp_paper_nest | wasps |  | base | base | 1 | 3-6 | 0/380 | 95 | - | wasp_worker |
+| wasp_paper_wall | wasps |  | defense | defense | 1 | 1-2 | 0/50 | 12 | wasp_paper_nest | - |
+| wasp_raider_comb | wasps |  | mutation | skirmisher | 1 | 2-3 | 0/150 | 40 | wasp_paper_nest | wasp_worker > wasp_yellowjacket |
+| wasp_royal_comb | wasps |  | utility | flyer_special | 1 | 2-3 | 0/180 | 50 | wasp_paper_nest | hero_wasp_queen; hero_hornet_warlord; hero_stag_beetle_king; hero_firefly_sage; hero_dragonfly_skyhunter; hero_ladybug_warden; hero_earwig_duelist; wasp_worker > wasp_larva; wasp_larva > wasp_pupa_hornet |
+| wasp_sting_gallery | wasps |  | mutation | ranged | 1 | 2-3 | 0/155 | 42 | wasp_paper_nest | wasp_worker > wasp_sting_lancer |
+| wasp_sting_turret | wasps |  | defense | defense | 1 | 1-3 | 30/140 | 35 | wasp_guard_comb | - |
+| centipede_mortar_warren | centipedes |  | mutation | siege | 2 | 2-3 | 75/200 | 55 | centipede_upgrade_spire, centipede_venom_cistern | centipede_venom_spitter > centipede_spore_mortar |
+| centipede_slime_grotto | centipedes |  | mutation | trap_layer | 2 | 2-4 | 50/210 | 58 | centipede_upgrade_spire | centipede_grub > centipede_velvet_worm |
+| centipede_symbiont_bath | centipedes |  | utility | healer | 2 | 2-3 | 25/150 | 40 | centipede_house | centipede_grub > centipede_lacewing |
+| centipede_upgrade_spire | centipedes |  | upgrade | upgrade_tower | 2 | 3-5 | 50/150 | 45 | centipede_molting_pit | - |
 | termite_acid_cannon_mound | termites |  | mutation | siege | 2 | 2-3 | 75/210 | 55 | termite_upgrade_spire, termite_acid_vault | termite_worker + termite_nasute > termite_acid_sprayer |
 | termite_cocoon_chamber | termites |  | mutation | skirmisher | 2 | 2-3 | 60/200 | 55 | termite_upgrade_spire, termite_nursery | termite_bloodworm > termite_pupa_wasp; termite_spine_caterpillar > termite_chrysalis; termite_maggot > termite_pupa_beetle |
 | termite_saliva_crypt | termites |  | utility | healer | 2 | 2-3 | 25/150 | 40 | termite_clay_chamber | - |
 | termite_upgrade_spire | termites |  | upgrade | upgrade_tower | 2 | 3-5 | 50/160 | 45 | termite_soldier_gallery | - |
+| wasp_mud_kiln | wasps |  | mutation | siege | 2 | 2-3 | 75/200 | 55 | wasp_paper_spire, wasp_sting_gallery | wasp_worker > wasp_mud_dauber |
+| wasp_nectar_hall | wasps |  | utility | healer | 2 | 2-3 | 25/150 | 40 | wasp_paper_cell | wasp_worker > wasp_nectar_tender |
+| wasp_paper_spire | wasps |  | upgrade | upgrade_tower | 2 | 3-5 | 50/160 | 45 | wasp_guard_comb | - |
+| wasp_potter_cell | wasps |  | mutation | trap_layer | 2 | 2-3 | 25/170 | 45 | wasp_paper_spire | wasp_worker > wasp_potter |
+| centipede_deep_nest | centipedes |  | mutation | capital | 3 | 2-4 | 100/330 | 80 | centipede_millipede_den | centipede_grub > centipede_leviathan |
 | termite_royal_cell | termites |  | mutation | capital | 3 | 3-3 | 100/340 | 80 | termite_cocoon_chamber | termite_soldier + termite_worker > termite_queens_guard |
+| wasp_hornet_throne | wasps |  | mutation | capital | 3 | 3-3 | 100/340 | 80 | wasp_royal_comb, wasp_paper_spire | wasp_hornet > wasp_giant_hornet |
 <!-- catalog:end -->
 
 ## Roster per race

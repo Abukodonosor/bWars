@@ -1,0 +1,50 @@
+{
+  "id": "wasp_martyr",
+  "name": "Sting Martyr",
+  "faction": "wasps",
+  "tier": 2,
+  "hp": 120,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 4.2,
+  "sight": 9,
+  "attack": {
+    "kind": "melee",
+    "dmg": 1,
+    "range": 0.9,
+    "cooldown": 1.0,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "poison"
+  },
+  "tags": [
+    "air",
+    "melee",
+    "kamikaze",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 2,
+  "abilities": [
+    "wasp_martyr_dive",
+    "wasp_martyr_burst"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.45,
+    "mass": 1.2,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "movement": "air",
+  "flight_height": 2.2,
+  "description": "Sting Martyr: a wasp whose venom sac has swollen past saving; it dives and bursts.",
+  "tooltip": "Kamikaze flyer: dives on its first target and bursts its venom sac for area damage, also where it is shot down. Mutate a Yellowjacket in the Mutation Tower."
+}

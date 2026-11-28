@@ -1,0 +1,39 @@
+{
+  "id": "wasp_potter_cell",
+  "name": "Potter Cell",
+  "faction": "wasps",
+  "role": "mutation",
+  "slot": "trap_layer",
+  "tier": 2,
+  "hp": 800,
+  "sight": 10,
+  "armor": 3,
+  "cost": {
+    "food": 25,
+    "minerals": 170
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 45,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_wasp_worker_to_potter"
+  ],
+  "requires": [
+    "wasp_paper_spire"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Potter Cell: a ring of tiny clay pots on a paper stalk.",
+  "tooltip": "Trap layers: a Drudge becomes a Potter Wasp that lays paper snares and venom pots."
+}

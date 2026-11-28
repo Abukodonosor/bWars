@@ -1,0 +1,21 @@
+{
+  "id": "wq_paper_crown",
+  "name": "Paper Crown",
+  "description": "Her body hardens under a crown of grey comb.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "affects": "self",
+      "add": 4,
+      "description": "Royal Chitin: +{add} armour.",
+      "tooltip": "Permanent."
+    }
+  ],
+  "tooltip": "Choice: for the Queen alone, +{effects.0.add} armour for good."
+}

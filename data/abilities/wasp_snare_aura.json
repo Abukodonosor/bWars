@@ -1,0 +1,32 @@
+{
+  "id": "wasp_snare_aura",
+  "name": "Sticky Paper",
+  "kind": "aura",
+  "radius": 2.0,
+  "target_filter": [
+    "ground"
+  ],
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.3,
+      "affects": "enemy",
+      "description": "Sticky Paper: moves {mul|pct} slower while in it.",
+      "tooltip": "Walk around it."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 0.7,
+      "affects": "enemy",
+      "description": "Stuck: attacks {mul|pct} slower.",
+      "tooltip": "Burn the paper or walk around it."
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Enemies stuck in the paper crawl and fight badly.",
+  "tooltip": "Walk around it."
+}

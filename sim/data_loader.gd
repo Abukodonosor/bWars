@@ -12,7 +12,7 @@
 extends RefCounted
 
 ## Effect types that hurt or hinder: no friendly fire on "any" (see _effect).
-const HARMFUL_EFFECTS: Array[String] = ["damage", "dot", "stun", "root", "knockback", "barrage"]
+const HARMFUL_EFFECTS: Array[String] = ["damage", "dot", "stun", "root", "knockback", "barrage", "taunt"]
 const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
 const CollisionDef = preload("collision_def.gd")
@@ -69,7 +69,7 @@ const DEFAULT_XP_RADIUS := 12.0
 ## Effect types the sim runs. reveal marks a unit as detected and stealth
 ## hides it from enemies without detection (vision.gd).
 const EFFECT_TYPES: Array[String] = ["damage", "heal", "dot", "stat_mod", "stun", "root", "summon",
-	"spawn_eggs", "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone", "barrage"]
+	"spawn_eggs", "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone", "barrage", "taunt"]
 ## Legacy attacks without "kind" longer than this are ranged (world units).
 const LEGACY_MELEE_MAX_RANGE := 1.5
 ## Peak height of a ballistic arc when the data gives none (world units).
@@ -286,6 +286,7 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.hp_regen_milli = _per_tick_milli(_num(d, "hp_regen", 0.0, path, data))
 	u.abilities = _str_list(d.get("abilities", []))
 	u.xp_bounty = int(_num(d, "xp", -1.0, path, data)) if d.has("xp") else -1
+	u.taunt_resist = clampi(int(_num(d, "taunt_resist", -1.0, path, data)), -1, 100) if d.has("taunt_resist") else -1
 	u.energy = bool(d.get("energy", false))
 	u.worker_flees = bool(d.get("worker_flees", false))
 	var meta: Variant = d.get("metamorphosis")
@@ -421,6 +422,8 @@ static func _effect(e: Dictionary, a: GameData.AbilityDef, default_duration: flo
 	f.min_level = maxi(1, int(_num(e, "min_level", 1.0, path, data)))
 	f.channel = bool(e.get("channel", false))
 	f.below_hp_pct = clampi(int(_num(e, "below_hp_pct", 0.0, path, data)), 0, 100)
+	# taunt: seconds the taunter runs faster (at "mul") once the taunt is over.
+	f.flee_ticks = _ticks(_num(e, "flee", 0.0, path, data))
 	f.splash = Fixed.from_float(_num(e, "splash", 0.0, path, data))
 	f.speed = maxi(1, Fixed.speed_per_tick(_num(e, "speed", 9.0, path, data)))
 	var duration := _num(e, "duration", default_duration, path, data)

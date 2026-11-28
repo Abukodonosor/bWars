@@ -12,6 +12,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+import catalog_races
 import catalog_termites
 import defaults
 
@@ -68,6 +69,9 @@ UNIT_CREATURE = {
 # Termites (catalog_termites.py): own palettes, distinct parameters.
 UNITS.update({k: (g, prm) for k, (g, prm, _c) in catalog_termites.UNITS.items()})
 UNIT_CREATURE.update({k: c for k, (_g, _prm, c) in catalog_termites.UNITS.items()})
+# Centipedes and wasps (catalog_races.py), the same way.
+UNITS.update({k: (g, prm) for k, (g, prm, _c) in catalog_races.UNITS.items()})
+UNIT_CREATURE.update({k: c for k, (_g, _prm, c) in catalog_races.UNITS.items()})
 
 BUILDINGS = {
     "ant_hive": ("hive", {}),
@@ -186,6 +190,8 @@ def _accent_for(id_: str, faction: str) -> str:
 
 
 def _ability_faction(id_: str) -> str:
+    if catalog_races.ability_faction(id_):
+        return catalog_races.ability_faction(id_)
     if catalog_termites.owns(id_):
         return "termites"
     if id_.startswith("red_"):
@@ -223,11 +229,13 @@ def build(data: Path) -> list[Spec]:
     missing: list[str] = []
     units = {u["id"]: u for u in _load(data, "units")}
 
-    shared, own = defaults.Codes(), defaults.Codes()
+    shared, own, races = defaults.Codes(), defaults.Codes(), defaults.Codes()
 
     class _Pick:
         @staticmethod
         def take(g, params, id_):
+            if catalog_races.owns(id_):
+                return races.take(g, params, id_)
             return (own if catalog_termites.owns(id_) else shared).take(g, params, id_)
 
     codes = _Pick()

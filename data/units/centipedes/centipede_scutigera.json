@@ -1,0 +1,62 @@
+{
+  "id": "centipede_scutigera",
+  "name": "House Centipede",
+  "faction": "centipedes",
+  "tier": 2,
+  "hp": 185,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 4.6,
+  "attack": {
+    "kind": "melee",
+    "dmg": 15,
+    "range": 0.9,
+    "cooldown": 0.75,
+    "windup": 0.25,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
+  "tags": [
+    "ground",
+    "melee",
+    "raider",
+    "segmented",
+    "nocturnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "centipede_segments",
+    "centipede_flicker"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.4,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "hp_regen": 0.75,
+  "description": "Scutigera, the house centipede: a short body on very long legs, the fastest bug in the swarm.",
+  "tooltip": "A raider: run down workers, siege and healers, Flicker in and out. Weak against armored units, slows and traps. Mutate a Symbiote Grub in the Molting Pit."
+}

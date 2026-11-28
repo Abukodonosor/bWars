@@ -1,0 +1,40 @@
+{
+  "id": "centipedes",
+  "name": "Centipede Swarm",
+  "description": "Segmented, venomous, fast and regenerating: wall-crawling centipedes and strange symbiont grubs. Weakest early, strongest late; wins by outlasting.",
+  "resources": [
+    "food",
+    "minerals"
+  ],
+  "worker": "centipede_grub",
+  "start": {
+    "resources": {
+      "food": 200,
+      "minerals": 200
+    },
+    "buildings": [
+      "centipede_hollow"
+    ],
+    "units": [
+      {
+        "id": "centipede_grub",
+        "count": 5
+      }
+    ]
+  },
+  "heroes": [
+    "hero_centipede_warlord",
+    "hero_house_centipede_bladedancer",
+    "hero_stag_beetle_king",
+    "hero_firefly_sage",
+    "hero_dragonfly_skyhunter",
+    "hero_ladybug_warden",
+    "hero_earwig_duelist"
+  ],
+  "max_heroes": 3,
+  "hero_tiers": [
+    1,
+    2,
+    3
+  ]
+}

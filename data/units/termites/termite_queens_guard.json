@@ -34,7 +34,8 @@
     "termite_bloodlust",
     "termite_blood_frenzy",
     "termite_berserk",
-    "termite_guard_quake"
+    "termite_guard_quake",
+    "termite_guard_challenge"
   ],
   "acceleration": 35,
   "turn_rate": 1080,

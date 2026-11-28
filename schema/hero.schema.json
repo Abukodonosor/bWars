@@ -20,6 +20,10 @@
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },
     "faction": { "$ref": "common.schema.json#/$defs/id" },
+    "hero_pool": {
+      "description": "shared: one of the heroes every race may summon at its altar (faction \"any\"); listed in each opting race's altar produces (docs/HEROES.md).",
+      "enum": ["shared"]
+    },
     "name": { "$ref": "common.schema.json#/$defs/text" },
     "description": { "$ref": "common.schema.json#/$defs/text" },
     "tooltip": { "$ref": "common.schema.json#/$defs/text" },

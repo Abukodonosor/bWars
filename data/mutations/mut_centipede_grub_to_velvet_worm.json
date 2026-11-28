@@ -1,0 +1,17 @@
+{
+  "id": "mut_centipede_grub_to_velvet_worm",
+  "from_unit": "centipede_grub",
+  "building": "centipede_slime_grotto",
+  "to_unit": "centipede_velvet_worm",
+  "tier": 2,
+  "cost": {
+    "food": 40,
+    "minerals": 65
+  },
+  "time": 20,
+  "requires": [
+    "centipede_upgrade_spire"
+  ],
+  "description": "Symbiote Grub to Velvet Worm: the slime turns it into a velvet worm with slime nozzles.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Slime Grotto. The grub stops gathering for good. Requires the Evolution Spire."
+}

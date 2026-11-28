@@ -1,0 +1,21 @@
+{
+  "id": "wasp_hornet_frenzy",
+  "name": "Hornet Frenzy",
+  "kind": "aura",
+  "radius": 6.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "The great hornet's buzz drives the swarm wild.",
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "affects": "ally",
+      "mul": 1.12,
+      "description": "Hornet Frenzy: attacking {mul|pct} faster.",
+      "tooltip": "Lost outside the aura."
+    }
+  ],
+  "tooltip": "Aura: allies within {radius} attack {effects.0.mul|pct} faster."
+}

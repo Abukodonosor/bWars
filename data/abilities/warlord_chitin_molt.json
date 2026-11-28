@@ -1,0 +1,29 @@
+{
+  "id": "warlord_chitin_molt",
+  "name": "Chitin Molt",
+  "kind": "aura",
+  "radius": 0.0,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 3,
+      "affects": "self",
+      "description": "Chitin Molt: +{add} armor.",
+      "tooltip": "Picked at level six; lasts for good."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 3,
+      "affects": "self",
+      "description": "Chitin Molt: regenerates {add} HP a second.",
+      "tooltip": "Picked at level six; lasts for good."
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "The Warlord molts into a harder shell: more armor and faster regrowth, for good.",
+  "tooltip": "Pick to keep the Warlord alive in long fights."
+}
