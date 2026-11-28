@@ -62,6 +62,17 @@ uniform float hit_flash = 0.0;
 // 0 by day, 1 at full night (daynight/sky_cycle.gd): eyes, sacs and
 // bioluminescent accents glow brighter after dark.
 global uniform float night_glow;
+// Fake environment reflection (env_reflect.gd keeps these in step with the
+// sky): a sky / horizon / ground gradient plus a sun hot spot, looked up
+// with the world reflection vector. Metal needs something to reflect; the
+// GLES3 Compatibility renderer has no SSR and a weak radiance map, so this
+// carries the metal look there (fake_env higher) and tops it up on Forward+.
+global uniform vec4 env_sky : source_color;
+global uniform vec4 env_horizon : source_color;
+global uniform vec4 env_ground : source_color;
+global uniform vec3 env_sun_dir;
+global uniform vec4 env_sun_color : source_color;
+global uniform float fake_env;
 uniform float dissolve = 0.0;
 // Buildings: 0..1 battle damage (cracks, soot, embers in the cracks).
 uniform float damage = 0.0;
@@ -214,6 +225,17 @@ void fragment() {
 		emit += fuzz_color.rgb * v * fuzz * 0.12 * up;
 	}
 	emit *= 1.0 + glow_pulse * sin(TIME * pulse_speed + local_pos.x * 4.0 + local_pos.z * 3.0);
+	if (metallic > 0.0 && fake_env > 0.0) {
+		vec3 rv = normalize((INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).xyz);
+		vec3 env = rv.y > 0.0 ? mix(env_horizon.rgb, env_sky.rgb, smoothstep(0.0, 0.6, rv.y))
+				: mix(env_horizon.rgb, env_ground.rgb, smoothstep(0.0, 0.35, -rv.y));
+		float gloss = 1.0 - clamp(roughness, 0.0, 1.0);
+		// Sun glint: tight on polished plates, broad on dull ones.
+		float sp = pow(max(dot(rv, normalize(env_sun_dir)), 0.0), mix(8.0, 160.0, gloss * gloss));
+		env += env_sun_color.rgb * sp * 2.5 * gloss;
+		// Metal tints what it reflects; grazing angles reflect more.
+		emit += env * col * metallic * fake_env * gloss * mix(0.45, 1.0, fres) * (1.0 - fuzz);
+	}
 	float glint = 0.0;
 	if (sparkle > 0.0) {
 		// Tiny facets that catch the light and twinkle; faded with distance

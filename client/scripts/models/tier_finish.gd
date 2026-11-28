@@ -1,6 +1,6 @@
 ## Evolution finish: the chitin shader parameters for a unit's tier, so each
 ## evolution step reads on the body (user style order):
-##   T1  dull matte bronze: low metal, rough, no sparkle
+##   T1  brushed metal: metallic, satin (roughness 0.3), no sparkle
 ##   T2  polished metal plates: metallic, glossy, sparkle on plates
 ##   T3  ornate chrome: near-mirror plates, glowing seam runes, pulsing glow
 ## Plates (body, head, gaster, armour, trim, mandibles) get the finish;
@@ -10,9 +10,9 @@
 extends RefCounted
 
 const PLATE := {
-	1: {"metallic": 0.6, "roughness": 0.4, "clearcoat": 0.5, "specular": 0.5, "rim": 0.3, "sparkle": 0.0},
-	2: {"metallic": 0.78, "roughness": 0.28, "clearcoat": 0.9, "specular": 0.75, "rim": 0.45, "sparkle": 0.5},
-	3: {"metallic": 0.9, "roughness": 0.2, "clearcoat": 1.0, "specular": 0.9, "rim": 0.55, "sparkle": 1.0},
+	1: {"metallic": 0.85, "roughness": 0.3, "clearcoat": 0.6, "specular": 0.6, "rim": 0.55, "rim_tint": 0.7, "sparkle": 0.0},
+	2: {"metallic": 0.92, "roughness": 0.24, "clearcoat": 0.9, "specular": 0.8, "rim": 0.65, "rim_tint": 0.75, "sparkle": 0.5},
+	3: {"metallic": 1.0, "roughness": 0.18, "clearcoat": 1.0, "specular": 0.95, "rim": 0.75, "rim_tint": 0.8, "sparkle": 1.0},
 }
 const JOINT := {"metallic": 0.15, "roughness": 0.62, "clearcoat": 0.15, "specular": 0.35, "rim": 0.25}
 ## Emissive accents per tier: pulse amount and eye/sac energy multiplier.
