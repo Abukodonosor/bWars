@@ -21,7 +21,7 @@ const SPECS := {
 	# Ants (curated roster: towers, healer, siege).
 	"ant_mutation_tower": ["spire", "ants", Color("c06aff"), 1.0],
 	"ant_skyguard_tower": ["spire", "ants", Color("5ab8ff"), 0.72],
-	"ant_healing_den": ["sacs", "ants", Color("9dff6a"), 0.85],
+	"ant_healing_den": ["hole", "ants", Color("9dff6a"), 0.85],
 	"ant_siege_workshop": ["chimney", "ants", Color("ff9040"), 0.95],
 	# Spiders.
 	"spider_web_spire": ["spire", "spiders", Color("4fe3d0"), 0.8],
