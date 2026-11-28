@@ -25,6 +25,7 @@ const Projectile = preload("projectile.gd")
 const Construction = preload("construction.gd")
 const Evolution = preload("evolution.gd")
 const MutationRules = preload("mutation_rules.gd")
+const Metamorphosis = preload("metamorphosis.gd")
 const DayNight = preload("day_night.gd")
 const Loot = preload("loot.gd")
 const Vision = preload("vision.gd")
@@ -166,6 +167,8 @@ var reveal_map: bool:
 var evolution: Evolution
 ## Mutation orders, slots, queues, cancel (sim/mutation_rules.gd).
 var mutation_rules: MutationRules
+## Pupa stage of two-step mutations (termite cocoons).
+var metamorphosis: Metamorphosis
 ## Species per player ("" = base faction): picks species-only content for
 ## evolution (set bonuses, the super form, the buildings a unit must visit).
 var species: Array[String] = []
@@ -309,6 +312,7 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2, sandbox_
 	construction = Construction.new(self)
 	evolution = Evolution.new(self)
 	mutation_rules = MutationRules.new(self)
+	metamorphosis = Metamorphosis.new(self)
 	day_night = DayNight.new(self)
 	day_night.configure(data.day_night)
 	loot = Loot.new(self)
@@ -727,6 +731,7 @@ func step() -> void:
 		elif e.kind == Entity.Kind.BUILDING:
 			construction.update_site(e)
 	abilities.tick()
+	metamorphosis.tick()
 	if rules.loot:
 		loot.tick()
 	evolution.count(events)
@@ -788,6 +793,7 @@ func _step_profiled() -> void:
 				construction.update_site(e)
 			t = _prof_lap(PROF_BUILDINGS, t)
 	abilities.tick()
+	metamorphosis.tick()
 	t = _prof_lap(PROF_ABILITIES, t)
 	_resolve_collisions()
 	t = _prof_lap(PROF_SEPARATION, t)
@@ -833,6 +839,7 @@ func state_hash() -> int:
 		for r: String in research[i]:
 			h.add_str(r)
 	abilities.hash_into(h)
+	metamorphosis.hash_into(h)
 	heroes.hash_into(h)
 	combat.hash_into(h)
 	defense.hash_into(h)
