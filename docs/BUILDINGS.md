@@ -16,7 +16,7 @@ document. `data/buildings/` holds the numbers; the files in [buildings/](buildin
 - **Roster per race (user rule): 12-18 buildings, ants and spiders 15-18.** About six core (base,
   house, feeder, mutation tower, upgrade tower, healer), 5-7 mutation / soldier buildings that each make a
   different fighter class (one of them siege), and 2-3 defense or utility buildings (at least 2 defense).
-  `slot` in data says which; the catalog counts them per race. Today: ants 15, spiders 15.
+  `slot` in data says which; the catalog counts them per race. Today: ants 15, spiders 15, termites 15.
 - **Two key towers:** the upgrade tower (`*_upgrade_spire`, research in levels) and the mutation tower
   (`*_mutation_tower`, mutations unlocked by its tier). See [buildings/towers.md](buildings/towers.md).
 - **Workers** are `build.workers_required`-`build.workers_max` (docs/CONSTRUCTION.md). **Time** is in
@@ -31,7 +31,7 @@ document. `data/buildings/` holds the numbers; the files in [buildings/](buildin
   `models/buildings/procedural_specs.gd`, shape by role), icon (`python3 tools/icons/generate.py`, role
   glyph fallback), build hotkey (`client/scripts/ui/hotkeys.gd`, unique per race).
 - Purpose and visual brief per building: [ants](buildings/ants.md), [spiders](buildings/spiders.md),
-  [bees](buildings/bees.md), [neutral](buildings/neutral.md).
+  [bees](buildings/bees.md), [termites](buildings/termites.md), [neutral](buildings/neutral.md).
 
 
 **Renamed ids** (changed once, before this catalog existed; G's model registry should map the new ids):
