@@ -1,22 +1,29 @@
-## Deterministic left-to-right layout of a graph_model graph: columns by band
-## (Workers, Buildings by tier, Mutation steps, Soldiers, Capital and Heroes),
-## a second step/unit column pair for chains (Soldier -> Major), rows by the
-## mean row of the parents then lane and id. Pure: same graph, same picture.
+## Deterministic left-to-right layout of a graph_model graph on an integer
+## grid. Columns by band: Workers, Buildings T1..T3, Mutation steps,
+## Soldiers, Elite steps, Elites, Capital, Heroes. Buildings sit in swim
+## lanes (lanes.gd) that span the building columns; every other column is
+## ordered by barycenter sweeps (left-to-right then right-to-left, ties by
+## id) and packed near its neighbours. Integer rows keep the half-row
+## channels between nodes free for edge routing (edge_router.gd).
 ##
-##   var lay := Layout.compute(graph)
-##   lay["pos"]["ant_soldier"] -> Vector2(col, row) (grid units, rows centred)
+##   var lay := Layout.compute(graph, Lanes.for_graph(data, graph))
+##   lay["pos"]["ant_soldier"] -> Vector2(col, row)
 extends RefCounted
 
 const GraphModel = preload("graph_model.gd")
+const Lanes = preload("lanes.gd")
 
 const FIRST_STEP_COL := 4
 const MAX_PASSES := 16
+const SWEEPS := 6
 ## Edges that pull a node right of their source (requires lines do not).
 const FLOW: Array[String] = ["at", "input", "output", "train", "hire", "research"]
 
 
-## {"pos": {id: Vector2}, "cols": n, "rows": n, "titles": {col: title}}.
-static func compute(g: Dictionary) -> Dictionary:
+## {"pos": {id: Vector2}, "col": {id: int}, "cols", "rows", "titles": {col: title},
+##  "bands": [{"lane", "title", "row0", "rows"}], "band_cols": Vector2i(first, last)}.
+## `lanes`: {building id: lane}; empty puts every building in "utility".
+static func compute(g: Dictionary, lanes: Dictionary = {}) -> Dictionary:
 	var nodes: Dictionary = g["nodes"]
 	var col := _columns(g)
 	var by_col := {}
@@ -25,36 +32,141 @@ static func compute(g: Dictionary) -> Dictionary:
 		if not by_col.has(c):
 			by_col[c] = []
 		(by_col[c] as Array).append(id)
-	var cols := by_col.keys()
+	var cols: Array = by_col.keys()
 	cols.sort()
-	var row := {}
-	var tallest := 1
+	var nbr := _neighbours(g, col)
+	var lane_of := {}
 	for c: int in cols:
-		var ids: Array = by_col[c]
-		var key := {}
-		for id: String in ids:
-			key[id] = _bary(g, id, row)
-		ids.sort_custom(func(a: String, b: String) -> bool:
-			if not is_equal_approx(key[a], key[b]):
-				return key[a] < key[b]
-			var la := _lane(nodes[a])
-			var lb := _lane(nodes[b])
-			return la < lb or (la == lb and a < b))
-		for i in ids.size():
-			row[ids[i]] = i
-		tallest = maxi(tallest, ids.size())
+		for id: String in by_col[c]:
+			if _is_lane_node(nodes[id]):
+				lane_of[id] = str(lanes.get(id, "utility"))
+	var bands := _bands(by_col, lane_of)
+	var y := {}
+	for c: int in cols:
+		(by_col[c] as Array).sort()
+		_place(by_col[c], y, lane_of, bands, {})
+	for i in SWEEPS:
+		var order: Array = cols.duplicate() if i % 2 == 0 else _reversed(cols)
+		for c: int in order:
+			var want := {}
+			for id: String in by_col[c]:
+				var b := _bary(nbr[id], col, y, c, i % 2 == 0)
+				if b >= 0.0:
+					want[id] = b
+			_place(by_col[c], y, lane_of, bands, want)
 	var pos := {}
 	var titles := {}
-	for c: int in cols:
-		var ids: Array = by_col[c]
-		var off := (tallest - ids.size()) / 2.0
-		for id: String in ids:
-			pos[id] = Vector2(c, row[id] + off)
-		titles[c] = _title(nodes, ids)
+	var rows := 1
 	var width := 0
 	for c: int in cols:
+		for id: String in by_col[c]:
+			pos[id] = Vector2(c, y[id])
+			rows = maxi(rows, int(y[id]) + 1)
+		titles[c] = _title(nodes, by_col[c], c)
 		width = maxi(width, c + 1)
-	return {"pos": pos, "cols": width, "rows": tallest, "titles": titles}
+	var band_list: Array = []
+	for lane: String in Lanes.ORDER:
+		if bands.has(lane):
+			band_list.append({"lane": lane, "title": Lanes.TITLES[lane], "row0": bands[lane][0], "rows": bands[lane][1]})
+	return {"pos": pos, "col": col, "cols": width, "rows": rows, "titles": titles, "bands": band_list,
+		"band_cols": Vector2i(1, 3)}
+
+
+static func _is_lane_node(n: Dictionary) -> bool:
+	return n["band"] == GraphModel.BAND_BUILDING
+
+
+## Lane -> [first row, height]: as tall as its fullest building column.
+static func _bands(by_col: Dictionary, lane_of: Dictionary) -> Dictionary:
+	var height := {}
+	for c: int in by_col:
+		var count := {}
+		for id: String in by_col[c]:
+			if lane_of.has(id):
+				count[lane_of[id]] = int(count.get(lane_of[id], 0)) + 1
+		for l: String in count:
+			height[l] = maxi(int(height.get(l, 0)), count[l])
+	var out := {}
+	var row := 0
+	for l: String in Lanes.ORDER:
+		if height.has(l):
+			out[l] = [row, height[l]]
+			row += height[l]
+	return out
+
+
+## Orders one column by `want` (barycenters; missing = keep) and gives each
+## node an integer row: lane rows for buildings, packed rows for the rest.
+static func _place(ids: Array, y: Dictionary, lane_of: Dictionary, bands: Dictionary, want: Dictionary) -> void:
+	var key := {}
+	for id: String in ids:
+		key[id] = float(want.get(id, y.get(id, ids.find(id))))
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		var la := Lanes.ORDER.find(lane_of.get(a, ""))
+		var lb := Lanes.ORDER.find(lane_of.get(b, ""))
+		if la != lb:
+			return la < lb
+		if not is_equal_approx(key[a], key[b]):
+			return key[a] < key[b]
+		return a < b)
+	var in_lane := {}
+	var prev := -1
+	for id: String in ids:
+		if lane_of.has(id):
+			var l: String = lane_of[id]
+			y[id] = int(bands[l][0]) + int(in_lane.get(l, 0))
+			in_lane[l] = int(in_lane.get(l, 0)) + 1
+		else:
+			y[id] = maxi(maxi(0, roundi(key[id])), prev + 1)
+			prev = y[id]
+	_settle(ids, y, key, lane_of)
+
+
+## Packed rows drift down only: slide the run back up toward its wishes.
+static func _settle(ids: Array, y: Dictionary, key: Dictionary, lane_of: Dictionary) -> void:
+	var free := ids.filter(func(id: String) -> bool: return not lane_of.has(id))
+	if free.is_empty():
+		return
+	var over := 0.0
+	for id: String in free:
+		over += float(y[id]) - key[id]
+	var shift := mini(floori(over / free.size()), int(y[free[0]]))
+	if shift > 0:
+		for id: String in free:
+			y[id] = int(y[id]) - shift
+
+
+## id -> [[other id, weight]] over every edge (requires count half).
+static func _neighbours(g: Dictionary, col: Dictionary) -> Dictionary:
+	var out := {}
+	for id: String in col:
+		out[id] = []
+	for e: Dictionary in g["edges"]:
+		if not col.has(e["from"]) or not col.has(e["to"]):
+			continue
+		var w := 0.5 if e["kind"] == "requires" else 1.0
+		(out[e["from"]] as Array).append([e["to"], w])
+		(out[e["to"]] as Array).append([e["from"], w])
+	return out
+
+
+## Weighted mean row of the neighbours on one side (left when `left`), or
+## the node's current row when it has none there.
+static func _bary(links: Array, col: Dictionary, y: Dictionary, c: int, left: bool) -> float:
+	var sum := 0.0
+	var w := 0.0
+	for l: Array in links:
+		var oc: int = col[l[0]]
+		if (left and oc < c) or (not left and oc > c):
+			sum += float(y[l[0]]) * l[1]
+			w += l[1]
+	return sum / w if w > 0.0 else -1.0
+
+
+static func _reversed(a: Array) -> Array:
+	var r := a.duplicate()
+	r.reverse()
+	return r
 
 
 static func _columns(g: Dictionary) -> Dictionary:
@@ -102,26 +214,15 @@ static func _min_col(n: Dictionary) -> int:
 	return FIRST_STEP_COL + 2
 
 
-## Mean row of already placed parents (flow and requires), -1 when none.
-static func _bary(g: Dictionary, id: String, row: Dictionary) -> float:
-	var sum := 0.0
-	var n := 0
-	for e: Dictionary in g["edges"]:
-		if e["to"] == id and row.has(e["from"]) and e["kind"] != "build":
-			sum += row[e["from"]]
-			n += 1
-	return sum / n if n > 0 else -1.0
-
-
-static func _lane(n: Dictionary) -> int:
-	var i := GraphModel.ROLE_ORDER.find(str(n.get("role", "")))
-	return i if i >= 0 else GraphModel.ROLE_ORDER.size()
-
-
-static func _title(nodes: Dictionary, ids: Array) -> String:
-	var band: String = nodes[ids[0]]["band"]
-	if band == GraphModel.BAND_BUILDING:
-		return "Buildings T%d" % int(nodes[ids[0]].get("tier", 1))
-	if band == GraphModel.BAND_HERO:
-		return "Capital" if nodes[ids[0]]["kind"] == "building" else "Heroes"
-	return GraphModel.BAND_TITLES.get(band, band)
+static func _title(nodes: Dictionary, ids: Array, c: int) -> String:
+	var n: Dictionary = nodes[ids[0]]
+	match n["band"]:
+		GraphModel.BAND_BUILDING:
+			return "Buildings T%d" % int(n.get("tier", 1))
+		GraphModel.BAND_HERO:
+			return "Capital" if n["kind"] == "building" else "Heroes"
+		GraphModel.BAND_STEP:
+			return "Mutation steps" if c <= FIRST_STEP_COL else "Elite steps"
+		GraphModel.BAND_UNIT:
+			return "Soldiers" if c <= FIRST_STEP_COL + 1 else "Elites"
+	return GraphModel.BAND_TITLES.get(n["band"], n["band"])
