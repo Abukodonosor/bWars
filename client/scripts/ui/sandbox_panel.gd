@@ -331,6 +331,7 @@ func _build() -> void:
 	status = Label.new()
 	status.theme_type_variation = &"MutedLabel"
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.custom_minimum_size.x = 200
 	status.text = "Debug tools: only in Demo / Sandbox."
 	col.add_child(status)
 

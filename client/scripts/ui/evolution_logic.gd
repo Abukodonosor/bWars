@@ -227,7 +227,8 @@ static func evolution_row(world: World, unit_id: int) -> Dictionary:
 ## One line for the centre panel: "Fire · Chitin Plating II, Venom Glands ·
 ## Super bug progress: 2/5 buildings · Next: Major Ant (Hits 6/10)" or
 ## "... · Ready to evolve". Enemies show only their element (scouting).
-static func row_text(world: World, u: Entity, player: int) -> String:
+## with_ready = false leaves "Ready to evolve" out (the panel shows a badge).
+static func row_text(world: World, u: Entity, player: int, with_ready := true) -> String:
 	if u == null or not u.is_unit():
 		return ""
 	if u.owner != player:
@@ -249,7 +250,8 @@ static func row_text(world: World, u: Entity, player: int) -> String:
 	if row["mutating"] >= 0.0:
 		parts.append("Evolving %d%%" % roundi(row["mutating"] * 100.0))
 	elif row["ready"]:
-		parts.append("Ready to evolve")
+		if with_ready:
+			parts.append("Ready to evolve")
 	else:
 		for n: Dictionary in row["next"]:
 			var bars: Array[String] = []

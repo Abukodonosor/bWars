@@ -51,10 +51,8 @@ var _hp_bar: ProgressBar
 var _hp_text: Label
 var _stats: Label
 var _status: Label
-## Evolution row under the status (evolution_logic.gd): element, traits,
-## super bug progress, the next step's experience bars or "Ready to evolve".
-var _evo: Label
-var _evo_key := ""
+## Evolution row under the HP bar and the "Ready to evolve" badge.
+var _evo := preload("evolution_badge.gd").new()
 var _progress_box: VBoxContainer
 var _tiles: GridContainer
 var _group_box: VBoxContainer
@@ -194,28 +192,10 @@ func _show_unit(e: Entity) -> void:
 	_stats.visible = false
 	_stats.tooltip_text = _unit_tooltip(d)
 	_status.text = _unit_status(e)
-	_set_evolution(e)
+	_evo.show_for(world, e, local_player)
 	_set_mana(e)
 	_set_extras(e, rec)
 	_set_progress_rows([])
-
-
-func _set_evolution(e: Entity) -> void:
-	if _evo == null:
-		_evo = Label.new()
-		_evo.name = "Evolution"
-		_evo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_evo.add_theme_font_size_override("font_size", 12)
-		_status.add_sibling(_evo)
-	# The row scans buildings and requirements: twice a second is plenty.
-	var key := "%d:%d" % [e.id, world.tick / 10]
-	if key == _evo_key:
-		return
-	_evo_key = key
-	var text := EvolutionText.row_text(world, e, local_player)
-	_evo.visible = not text.is_empty()
-	_evo.text = text
-	_evo.modulate = EvolutionText.row_color(world, e)
 
 
 ## Fills the stat chips from stat_lines (modified values in green / red).
@@ -251,6 +231,7 @@ func _show_chips(s: Dictionary, extra: Array[String]) -> void:
 
 
 func _show_building(e: Entity) -> void:
+	_evo.hide_all()
 	_name_icon.visible = false
 	_chips.visible = false
 	_stats.visible = true
@@ -292,6 +273,7 @@ func _show_building(e: Entity) -> void:
 
 
 func _show_resource(e: Entity) -> void:
+	_evo.hide_all()
 	_chips.visible = false
 	_stats.visible = true
 	_mana_bar.visible = false
@@ -671,6 +653,7 @@ func _build_details() -> void:
 	_status.clip_text = true
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hp_row.add_child(_status)
+	_evo.build(_details, hp_row, name_row)
 	_mana_bar = ProgressBar.new()
 	_mana_bar.show_percentage = false
 	_mana_bar.custom_minimum_size = Vector2(260, 14)

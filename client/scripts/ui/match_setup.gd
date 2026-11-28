@@ -81,6 +81,8 @@ func _options_row() -> Control:
 	row.add_child(open)
 	options_summary = Style.text("", true, 15)
 	options_summary.name = "OptionsSummary"
+	# Autowrap in an HBox: without a minimum width it collapses to one letter per line.
+	options_summary.custom_minimum_size.x = 200
 	options_summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	options_summary.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(options_summary)
@@ -101,6 +103,8 @@ func _bottom_bar() -> Control:
 	bar.add_child(start_button)
 	start_reason = Style.text("", false, 16)
 	start_reason.name = "StartReason"
+	# Autowrap in an HBox: without a minimum width it collapses to one letter per line.
+	start_reason.custom_minimum_size.x = 200
 	start_reason.add_theme_color_override("font_color", Color("ff8a6a"))
 	start_reason.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	start_reason.size_flags_vertical = Control.SIZE_SHRINK_CENTER

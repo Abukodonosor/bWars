@@ -150,6 +150,8 @@ func _bottom_bar() -> Control:
 	start_reason.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	start_reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	start_reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Autowrap in an HBox: without a minimum width it collapses to one letter per line.
+	start_reason.custom_minimum_size.x = 220
 	bar.add_child(start_reason)
 	start_button = Style.button("START GAME", start, true, "Start the match (Enter)")
 	start_button.custom_minimum_size = Vector2(260, 58)
