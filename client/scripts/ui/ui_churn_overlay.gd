@@ -7,6 +7,8 @@ extends CanvasLayer
 
 const TOGGLE_KEY := KEY_F11
 
+## Debug lines from widgets ("portrait", "tab"), shown under the counts.
+static var notes := {}
 ## Panel name -> root Control (set by hud.gd via track()).
 var _panels := {}
 var _counts := {}
@@ -56,6 +58,8 @@ func _process(delta: float) -> void:
 		var c: Dictionary = _counts.get(p, {})
 		lines.append("%-14s new %3d  draw %4d  sort %3d" % [p, roundi(c.get("new", 0) / _window),
 			roundi(c.get("draw", 0) / _window), roundi(c.get("sort", 0) / _window)])
+	for n: String in notes:
+		lines.append("%-14s %s" % [n, notes[n]])
 	_label.text = "\n".join(lines)
 	_counts.clear()
 	_window = 0.0

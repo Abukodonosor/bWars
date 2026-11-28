@@ -1,27 +1,25 @@
-## Centre of the bottom HUD: a live 3D portrait of the primary selection, then
-## an info column with either its details (WC3: name, level, HP and mana
-## with numbers, attributes, damage/armor/speed, status, progress, and for
-## heroes buff icons; no item inventory) or, for a group, a grid of
-## unit tiles (click = select only that, shift+click = drop).
+## Centre of the bottom HUD: a live 3D portrait of the active type
+## (unit_portrait.gd), then an info column with either its details (WC3:
+## name, level, HP and mana with numbers, attributes, damage/armor/speed,
+## status, progress, and for heroes buff icons; no item inventory) or, for a
+## group, the subgroup grid (selection_grid.gd).
 extends HBoxContainer
 
 const World = preload("res://sim/world.gd")
 const EvolutionText = preload("evolution_logic.gd")
 const Entity = preload("res://sim/entity.gd")
 const GameData = preload("res://sim/game_data.gd")
-const Fixed = preload("res://sim/fixed.gd")
-const ModelFactory = preload("res://scripts/model_factory.gd")
-const EntityViews = preload("res://scripts/entity_views.gd")
 const ResourceInfo = preload("res://scripts/resource_info.gd")
 const ResourceIcon = preload("resource_icon.gd")
 const StatIcon = preload("stat_icon.gd")
 const StatLines = preload("stat_lines.gd")
 const Orders = preload("res://scripts/orders.gd")
 const UnitInfo = preload("unit_info.gd")
+const UnitPortrait = preload("unit_portrait.gd")
+const SelectionGrid = preload("selection_grid.gd")
 
-signal tile_clicked(id: int, shift: bool)
+signal tile_clicked(ids: Array[int], shift: bool, ctrl: bool)
 
-const MAX_TILES := 24
 const HP_GREEN := Color("4fd64a")
 
 var world: World
@@ -30,13 +28,7 @@ var local_player := 0
 var _ids: Array[int] = []
 ## Active subgroup (Tab); its first unit drives the portrait.
 var _active: Array[int] = []
-var _portrait_type := ""
-var _portrait_owner := -99
-
-var _viewport: SubViewport
-var _portrait_pivot: Node3D
-var _portrait_camera: Camera3D
-var _portrait_frame: PanelContainer
+var _portrait: UnitPortrait
 var _details: VBoxContainer
 var _name: Label
 ## Food leaf / mineral crystal glyph left of the name, for resource nodes.
@@ -50,9 +42,7 @@ var _status: Label
 ## the options themselves are in the Evolve side panel (E).
 var _evo_arrow: Control
 var _progress_box: VBoxContainer
-var _tiles: GridContainer
-var _group_box: VBoxContainer
-var _group_title: Label
+var _grid: SelectionGrid
 var _empty_hint: Label
 ## Right of the portrait: details or group tiles on top, abilities below.
 var info_column: VBoxContainer
@@ -94,18 +84,10 @@ func _ready() -> void:
 	spell_area.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	info_row.add_child(spell_area)
 	_build_details()
-	_group_box = VBoxContainer.new()
-	_group_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_group_box.add_theme_constant_override("separation", 6)
-	info_column.add_child(_group_box)
-	_group_title = Label.new()
-	_group_title.theme_type_variation = &"TitleLabel"
-	_group_box.add_child(_group_title)
-	_tiles = GridContainer.new()
-	_tiles.columns = 12
-	_tiles.add_theme_constant_override("h_separation", 4)
-	_tiles.add_theme_constant_override("v_separation", 4)
-	_group_box.add_child(_tiles)
+	_grid = SelectionGrid.new()
+	_grid.name = "SelectionGrid"
+	info_column.add_child(_grid)
+	_grid.tile_action.connect(func(ids: Array[int], shift: bool, ctrl: bool) -> void: tile_clicked.emit(ids, shift, ctrl))
 	_empty_hint = Label.new()
 	_empty_hint.theme_type_variation = &"MutedLabel"
 	_empty_hint.text = "Nothing selected\nLeft-click or drag to select. Double-click selects all of a type.\nCtrl+1-9 sets a control group, 1-9 recalls it."
@@ -122,16 +104,17 @@ func set_selection(ids: Array[int], active: Array[int] = []) -> void:
 	_active = active.duplicate() if not active.is_empty() else ids.duplicate()
 	var multi := _ids.size() > 1
 	var any := not _ids.is_empty()
-	_portrait_frame.visible = any
+	_portrait.visible = any
 	_details.visible = any and not multi
-	_group_box.visible = multi
+	_grid.visible = multi
 	_empty_hint.visible = not any
 	info_column.visible = any
 	info_column.get_parent().visible = any
 	if not any or multi:
 		_chips.visible = false
 	if multi:
-		_rebuild_tiles()
+		_grid.world = world
+		_grid.set_selection(_ids, _active)
 	_update_portrait()
 	update_values()
 
@@ -144,7 +127,7 @@ func update_values() -> void:
 	_evo_arrow.player = local_player
 	_evo_arrow.unit_id = _active[0] if not _active.is_empty() else -1
 	if _ids.size() > 1:
-		_update_tiles()
+		_grid.update(get_process_delta_time())
 		return
 	var e := world.get_entity(_ids[0])
 	if e == null:
@@ -156,11 +139,6 @@ func update_values() -> void:
 			_show_building(e)
 		Entity.Kind.RESOURCE:
 			_show_resource(e)
-
-
-func _process(_delta: float) -> void:
-	if _portrait_pivot != null and _portrait_frame.visible:
-		_portrait_pivot.rotation.y += _delta * 0.5
 
 
 # --- Single selection ---
@@ -411,103 +389,17 @@ func _make_progress_row() -> HBoxContainer:
 	return row
 
 
-# --- Multi selection ---
-
-func _rebuild_tiles() -> void:
-	for c in _tiles.get_children():
-		c.queue_free()
-	for i in mini(_ids.size(), MAX_TILES):
-		var id := _ids[i]
-		var e := world.get_entity(id)
-		if e == null:
-			continue
-		var tile := Button.new()
-		tile.theme_type_variation = &"TileButton"
-		tile.custom_minimum_size = Vector2(46, 46)
-		tile.focus_mode = Control.FOCUS_NONE
-		tile.tooltip_text = _display_name(e)
-		tile.set_meta("id", id)
-		tile.gui_input.connect(_on_tile_input.bind(id))
-		tile.draw.connect(_draw_tile.bind(tile))
-		_tiles.add_child(tile)
-
-
-func _update_tiles() -> void:
-	# "5 Worker Ants · 2 Soldier Ants   (Tab: Worker Ant)"
-	var counts := {}
-	var order: Array[String] = []
-	for id in _ids:
-		var e := world.get_entity(id)
-		if e == null:
-			continue
-		var n := _display_name(e)
-		if not counts.has(n):
-			counts[n] = 0
-			order.append(n)
-		counts[n] += 1
-	var parts: Array[String] = []
-	for n in order:
-		parts.append("%d %s" % [counts[n], n if counts[n] == 1 else n + "s"])
-	var title := "  ·  ".join(parts)
-	if order.size() > 1 and not _active.is_empty() and world.get_entity(_active[0]) != null:
-		title += "      Tab: %s" % _display_name(world.get_entity(_active[0]))
-	_group_title.text = title
-	for t in _tiles.get_children():
-		(t as Control).queue_redraw()
-
-
-func _draw_tile(tile: Button) -> void:
-	var e := world.get_entity(tile.get_meta("id"))
-	if e == null:
-		return
-	var col := EntityViews.player_color(e.owner)
-	var font := tile.get_theme_default_font()
-	tile.draw_circle(tile.size / 2.0 - Vector2(0, 4), 13.0, col.darkened(0.2))
-	tile.draw_string(font, Vector2(0, tile.size.y / 2.0 + 1), _initials(_display_name(e)),
-		HORIZONTAL_ALIGNMENT_CENTER, tile.size.x, 13, Color("f2dcae"))
-	var max_hp := _max_hp(e)
-	var frac := float(e.hp) / max_hp
-	var r := Rect2(5, tile.size.y - 9, tile.size.x - 10, 4)
-	tile.draw_rect(r, Color(0, 0, 0, 0.7))
-	tile.draw_rect(Rect2(r.position, Vector2(r.size.x * frac, r.size.y)), HP_GREEN if frac > 0.6 else Color("e8c63a"))
-	if _active.has(e.id):
-		tile.draw_rect(Rect2(Vector2(1, 1), tile.size - Vector2(2, 2)), Color("e8a33a"), false, 2.0)
-
-
-func _on_tile_input(event: InputEvent, id: int) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		tile_clicked.emit(id, event.shift_pressed)
-
-
 # --- Portrait ---
 
 func _update_portrait() -> void:
 	if world == null or _active.is_empty():
 		return
 	var e := world.get_entity(_active[0])
-	if e == null or (e.type_id == _portrait_type and e.owner == _portrait_owner):
+	if e == null:
 		return
-	_portrait_type = e.type_id
-	_portrait_owner = e.owner
-	_portrait_frame.tooltip_text = _portrait_tip(e)
-	for c in _portrait_pivot.get_children():
-		c.queue_free()
-	var category := ModelFactory.Category.RESOURCE
-	var worker := false
-	if e.kind == Entity.Kind.UNIT:
-		category = ModelFactory.Category.UNIT
-		worker = world.data.units[e.type_id].has_tag(GameData.TAG_WORKER)
-	elif e.kind == Entity.Kind.BUILDING:
-		category = ModelFactory.Category.BUILDING
-	var radius := Fixed.to_float(e.radius)
-	var model := ModelFactory.create(e.type_id, category, EntityViews.player_color(e.owner), radius, worker)
-	_portrait_pivot.add_child(model)
-	# Frame the whole bounding box: insects are long, not tall.
-	var aabb := ModelFactory.model_aabb(model)
-	var extent := maxf(maxf(aabb.size.x, aabb.size.z), maxf(aabb.size.y, radius * 2.0))
-	var centre := aabb.get_center()
-	_portrait_camera.position = centre + Vector3(extent * 0.55, extent * 0.55, extent * 1.6)
-	_portrait_camera.look_at(centre)
+	_portrait.world = world
+	_portrait.show_entity(e)
+	_portrait.tooltip_text = _portrait_tip(e)
 
 
 ## Hovering the portrait explains what is selected (text from data).
@@ -524,52 +416,18 @@ func _portrait_tip(e: Entity) -> String:
 
 
 func _build_portrait() -> void:
-	_portrait_frame = PanelContainer.new()
-	_portrait_frame.mouse_filter = Control.MOUSE_FILTER_PASS
-	_portrait_frame.theme_type_variation = &"InsetPanel"
-	add_child(_portrait_frame)
-	var container := SubViewportContainer.new()
-	container.stretch = true
-	container.custom_minimum_size = Vector2(170, 190)
-	_portrait_frame.add_child(container)
+	_portrait = UnitPortrait.new()
+	_portrait.name = "Portrait"
+	_portrait.custom_minimum_size = Vector2(170, 190)
+	add_child(_portrait)
 	_evo_arrow = preload("evolve_arrow.gd").new()
 	_evo_arrow.name = "EvolveArrow"
-	container.add_child(_evo_arrow)
-	_viewport = SubViewport.new()
-	_viewport.own_world_3d = true
-	_viewport.transparent_bg = false
-	_viewport.msaa_3d = Viewport.MSAA_4X
-	container.add_child(_viewport)
-	var env := WorldEnvironment.new()
-	env.environment = Environment.new()
-	env.environment.background_mode = Environment.BG_COLOR
-	env.environment.background_color = Color("120d08")
-	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color = Color("6b5536")
-	env.environment.ambient_light_energy = 0.8
-	_viewport.add_child(env)
-	var key := DirectionalLight3D.new()
-	key.rotation_degrees = Vector3(-35, 35, 0)
-	key.light_energy = 1.4
-	_viewport.add_child(key)
-	var rim := DirectionalLight3D.new()
-	rim.rotation_degrees = Vector3(-20, 200, 0)
-	rim.light_color = Color("ffb347")
-	rim.light_energy = 0.9
-	_viewport.add_child(rim)
-	_portrait_pivot = Node3D.new()
-	_viewport.add_child(_portrait_pivot)
-	_portrait_camera = Camera3D.new()
-	_portrait_camera.fov = 32
-	_portrait_camera.current = true
-	_viewport.add_child(_portrait_camera)
+	_portrait.add_child(_evo_arrow)
 
 
 ## hud_layout.gd: the portrait fills the centre frame's inner height.
 func fit_height(h: float) -> void:
-	var sb := _portrait_frame.get_theme_stylebox("panel")
-	var ph := h - (sb.get_minimum_size().y if sb != null else 0.0)
-	(_portrait_frame.get_child(0) as Control).custom_minimum_size = Vector2(roundf(ph * 0.9), ph)
+	_portrait.custom_minimum_size = Vector2(roundf(h * 0.9), h)
 
 
 # --- Details ---
@@ -707,21 +565,6 @@ func _centered_label() -> Label:
 	return l
 
 
-func _display_name(e: Entity) -> String:
-	match e.kind:
-		Entity.Kind.UNIT:
-			return world.data.units[e.type_id].name
-		Entity.Kind.BUILDING:
-			return world.data.buildings[e.type_id].name
-	return e.resource_kind.capitalize()
-
-
-func _max_hp(e: Entity) -> int:
-	if e.kind == Entity.Kind.RESOURCE:
-		return 1
-	return world.max_hp(e)
-
-
 func _owner_text(owner: int) -> String:
 	if owner < 0:
 		return "Neutral"
@@ -731,10 +574,3 @@ func _owner_text(owner: int) -> String:
 func _faction_text(faction_id: String) -> String:
 	var f: GameData.FactionDef = world.data.factions.get(faction_id)
 	return f.name if f != null else faction_id.capitalize()
-
-
-static func _initials(name: String) -> String:
-	var out := ""
-	for w in name.split(" ", false):
-		out += w[0]
-	return out.substr(0, 2).to_upper()

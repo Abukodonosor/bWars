@@ -8,7 +8,7 @@ const HeroPanel = preload("hero_panel.gd")
 
 ## Re-emitted from the command card: "move" | "stop" | "gather" | "mutate".
 signal action_pressed(action: String, arg: String)
-signal tile_clicked(id: int, shift: bool)
+signal tile_clicked(ids: Array[int], shift: bool, ctrl: bool)
 signal minimap_ground_clicked(world_pos: Vector3, button: int)
 signal minimap_focus_requested(world_pos: Vector3)
 ## Top-bar Menu button: opens the game menu (same as Esc).
@@ -167,7 +167,8 @@ func setup(sim_world: World, player: int, views: Node3D, camera_rig: Node3D) -> 
 	command_card.world = world
 	command_card.local_player = player
 	command_card.action_pressed.connect(func(a: String, arg: String) -> void: action_pressed.emit(a, arg))
-	selection_panel.tile_clicked.connect(func(id: int, shift: bool) -> void: tile_clicked.emit(id, shift))
+	selection_panel.tile_clicked.connect(func(ids: Array[int], shift: bool, ctrl: bool) -> void:
+		tile_clicked.emit(ids, shift, ctrl))
 	minimap.ground_clicked.connect(func(p: Vector3, b: int) -> void: minimap_ground_clicked.emit(p, b))
 	minimap.camera_focus_requested.connect(func(p: Vector3) -> void: minimap_focus_requested.emit(p))
 	_add_hero_widgets()
