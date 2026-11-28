@@ -189,6 +189,13 @@
    },
    "minimap": "minimap/ant_caste_chamber.svg"
   },
+  "ant_catapult_beetle": {
+   "kind": "units",
+   "name": "Catapult Beetle",
+   "file": "units/ant_catapult_beetle.svg",
+   "states": {},
+   "minimap": "minimap/ant_catapult_beetle.svg"
+  },
   "ant_chitin_forge": {
    "kind": "buildings",
    "name": "Chitin Forge",
@@ -212,6 +219,13 @@
     "locked": "buildings/locked/ant_feeder.svg"
    },
    "minimap": "minimap/ant_feeder.svg"
+  },
+  "ant_healing_den": {
+   "kind": "buildings",
+   "name": "Healing Den",
+   "file": "buildings/ant_healing_den.svg",
+   "states": {},
+   "minimap": "minimap/ant_healing_den.svg"
   },
   "ant_healing_spit": {
    "kind": "abilities",
@@ -304,6 +318,13 @@
    },
    "school": "physical"
   },
+  "ant_mutation_tower": {
+   "kind": "buildings",
+   "name": "Mutation Tower",
+   "file": "buildings/ant_mutation_tower.svg",
+   "states": {},
+   "minimap": "minimap/ant_mutation_tower.svg"
+  },
   "ant_nuptial_flight": {
    "kind": "abilities",
    "name": "Nuptial Flight",
@@ -379,6 +400,20 @@
     "locked": "buildings/locked/ant_royal_altar.svg"
    },
    "minimap": "minimap/ant_royal_altar.svg"
+  },
+  "ant_siege_workshop": {
+   "kind": "buildings",
+   "name": "Siege Workshop",
+   "file": "buildings/ant_siege_workshop.svg",
+   "states": {},
+   "minimap": "minimap/ant_siege_workshop.svg"
+  },
+  "ant_skyguard_tower": {
+   "kind": "buildings",
+   "name": "Skyguard Tower",
+   "file": "buildings/ant_skyguard_tower.svg",
+   "states": {},
+   "minimap": "minimap/ant_skyguard_tower.svg"
   },
   "ant_soldier": {
    "kind": "units",
@@ -3940,6 +3975,12 @@
    "file": "mutations/mut_ant_worker_to_burster.svg",
    "states": {}
   },
+  "mut_ant_worker_to_catapult_beetle": {
+   "kind": "mutations",
+   "name": "Mutate into Catapult Beetle",
+   "file": "mutations/mut_ant_worker_to_catapult_beetle.svg",
+   "states": {}
+  },
   "mut_ant_worker_to_herald": {
    "kind": "mutations",
    "name": "Mutate into Herald",
@@ -4930,6 +4971,13 @@
    },
    "minimap": "minimap/spider_hatchling.svg"
   },
+  "spider_healing_cocoon": {
+   "kind": "buildings",
+   "name": "Healing Cocoon",
+   "file": "buildings/spider_healing_cocoon.svg",
+   "states": {},
+   "minimap": "minimap/spider_healing_cocoon.svg"
+  },
   "spider_house": {
    "kind": "buildings",
    "name": "Cocoon Larder",
@@ -4948,6 +4996,13 @@
    "file": "abilities/spider_lay_web_trap.svg",
    "states": {},
    "school": "earth"
+  },
+  "spider_mutation_tower": {
+   "kind": "buildings",
+   "name": "Mutation Tower",
+   "file": "buildings/spider_mutation_tower.svg",
+   "states": {},
+   "minimap": "minimap/spider_mutation_tower.svg"
   },
   "spider_needle_barrage": {
    "kind": "abilities",
@@ -5031,6 +5086,13 @@
     "locked": "buildings/locked/spider_shrine.svg"
    },
    "minimap": "minimap/spider_shrine.svg"
+  },
+  "spider_siege_loom": {
+   "kind": "buildings",
+   "name": "Siege Loom",
+   "file": "buildings/spider_siege_loom.svg",
+   "states": {},
+   "minimap": "minimap/spider_siege_loom.svg"
   },
   "spider_silk_healer": {
    "kind": "units",
