@@ -67,7 +67,7 @@ func can_damage(owner: int, ad: GameData.UnitDef, target: Entity) -> bool:
 	if target == null or not target.alive or target.kind == Entity.Kind.RESOURCE:
 		return false
 	# Same owner never fights; neutral creeps (-1) and players fight each other.
-	if target.owner == owner or world.allied(owner, target.owner):
+	if not world.is_hostile(owner, target.owner):
 		return false
 	if target.kind == Entity.Kind.BUILDING and (world.data.buildings[target.type_id] as GameData.BuildingDef).has_tag(GameData.TAG_INVULNERABLE):
 		return false

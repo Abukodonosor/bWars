@@ -118,10 +118,10 @@ func _graphics_tab(g: GridContainer) -> void:
 	vs.button_pressed = bool(pending["vsync"])
 	vs.toggled.connect(func(on: bool) -> void: pending["vsync"] = on)
 	var modes: Array = Array(DisplaySettings.WINDOW_MODES)
-	_pick(g, "Window mode", modes, modes.map(func(m: String) -> String: return m.capitalize()),
-		pending["window_mode"], "window_mode")
+	_pick(g, "Window mode", modes, Array(DisplaySettings.WINDOW_MODE_LABELS), pending["window_mode"], "window_mode",
+		"Borderless fullscreen fills the monitor; windowed fits inside it.")
 	var res: Array = Array(DisplaySettings.RESOLUTIONS)
-	_pick(g, "Resolution", res, res.map(func(r: String) -> String: return r.replace("x", " × ")),
+	_pick(g, "Resolution", res, res.map(func(r: String) -> String: return "Fit screen" if r == "fit" else r.replace("x", " × ")),
 		pending["resolution"], "resolution", "Window size in windowed mode.")
 
 

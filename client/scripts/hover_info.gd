@@ -22,12 +22,14 @@ const DIFFICULTY := [[2, Color("4dff5e"), "Easy"], [4, Color("ffe14a"), "Moderat
 	[6, Color("ff9a3a"), "Hard"], [99, Color("ff3a3a"), "Deadly"]]
 
 
-static func classify(e: Entity, player: int) -> Kind:
+## `world` (optional) marks lobby allies FRIENDLY too: without it an ally
+## got the red ring and the attack cursor.
+static func classify(e: Entity, player: int, world: World = null) -> Kind:
 	if e == null or not e.alive:
 		return Kind.NONE
 	if e.kind == Entity.Kind.RESOURCE:
 		return Kind.RESOURCE
-	if e.owner == player:
+	if e.owner == player or (world != null and not world.is_hostile(player, e.owner)):
 		return Kind.FRIENDLY
 	if e.owner < 0:
 		return Kind.NEUTRAL
@@ -72,7 +74,8 @@ static func cursor_for(kind: Kind, units: bool, workers: bool, can_attack: bool,
 	if placing:
 		return Cursor.ARROW
 	if targeting == "attack":
-		return Cursor.ATTACK_CROSSHAIR
+		# Red only over something hostile; a friendly click is an attack-move.
+		return Cursor.ATTACK_CROSSHAIR if kind == Kind.ENEMY or kind == Kind.NEUTRAL else Cursor.CROSSHAIR
 	if not targeting.is_empty():
 		return Cursor.CROSSHAIR
 	if not units:
@@ -94,7 +97,7 @@ static func detail_lines(world: World, e: Entity, player: int, creep_level := 0)
 	var out := PackedStringArray()
 	if e == null:
 		return out
-	var kind := classify(e, player)
+	var kind := classify(e, player, world)
 	if e.kind == Entity.Kind.RESOURCE:
 		return out
 	var is_unit := e.is_unit()

@@ -53,6 +53,8 @@ func test_cursor_table() -> void:
 		[K.FRIENDLY, true, true, false, true, "", false, false, C.BUILD, "workers, over own site: build/help"],
 		[K.FRIENDLY, true, false, false, false, "", false, false, C.FRIEND, "units, over own unit"],
 		[K.ENEMY, true, false, true, false, "attack", false, false, C.ATTACK_CROSSHAIR, "after A: red crosshair"],
+		[K.FRIENDLY, true, false, false, false, "attack", false, false, C.CROSSHAIR, "after A over own: neutral crosshair"],
+		[K.NONE, true, false, false, false, "attack", false, false, C.CROSSHAIR, "after A over ground: neutral crosshair"],
 		[K.NONE, true, false, false, false, "move", false, false, C.CROSSHAIR, "after M: crosshair"],
 		[K.ENEMY, true, false, true, false, "", true, false, C.ABILITY, "ability armed: ability cursor"],
 		[K.NONE, true, true, false, false, "", false, true, C.ARROW, "placing a building: arrow (ghost shows)"],

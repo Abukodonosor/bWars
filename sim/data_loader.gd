@@ -11,6 +11,8 @@
 ## filesystem's listing order.
 extends RefCounted
 
+## Effect types that hurt or hinder: no friendly fire on "any" (see _effect).
+const HARMFUL_EFFECTS: Array[String] = ["damage", "dot", "stun", "root", "knockback", "barrage"]
 const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
 const CollisionDef = preload("collision_def.gd")
@@ -387,6 +389,10 @@ static func _effect(e: Dictionary, a: GameData.AbilityDef, default_duration: flo
 	f.affects = str(e.get("affects", fallback_affects))
 	if not ["enemy", "ally", "self", "any"].has(f.affects):
 		data.errors.append("%s: effect affects must be enemy, ally, self or any" % path)
+	# No friendly fire unless the data asks for it: a harmful effect on "any"
+	# hits enemies only, unless the effect says "friendly_fire": true.
+	if f.affects == "any" and f.type in HARMFUL_EFFECTS and not bool(e.get("friendly_fire", false)):
+		f.affects = "enemy"
 	f.amount = int(roundf(_snum(e, "amount", 0.0, path, data)))
 	f.amount_per_level = int(roundf(_snum(e, "amount_per_level", 0.0, path, data)))
 	f.stat = str(e.get("stat", ""))

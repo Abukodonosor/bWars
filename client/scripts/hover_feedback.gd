@@ -61,7 +61,7 @@ func update(e: Entity, shift_held: bool, units: bool, workers: bool, can_attack:
 	shift = shift_held
 	if changed:
 		_age = 0.0
-		kind = HoverInfo.classify(e, local_player)
+		kind = HoverInfo.classify(e, local_player, world)
 		color = HoverInfo.color_for(kind, e, creep_levels.get(id, 0))
 		details = HoverInfo.detail_lines(world, e, local_player, creep_levels.get(id, 0)) if (shift or _dwell >= DWELL) and e != null \
 			else PackedStringArray()

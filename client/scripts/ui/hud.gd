@@ -64,11 +64,27 @@ const HudLayout = preload("hud_layout.gd")
 const FRAME_GAP := HudLayout.GAP
 
 
+var _supply_over := false
+var _churn: CanvasLayer
+var _layout_size := Vector2.ZERO
+
+
+## size_changed can fire repeatedly: re-apply only for a new viewport size.
 func layout_bottom() -> void:
+	var vp := ($Root as Control).get_viewport_rect().size
+	if vp == _layout_size:
+		return
+	_layout_size = vp
 	HudLayout.apply(self)
 
 
 func _ready() -> void:
+	var churn := preload("ui_churn_overlay.gd").new()
+	add_child(churn)
+	for pair in [["Minimap", "%Minimap"], ["Centre", "%SelectionFrame"], ["CommandCard", "%CardFrame"],
+			["TopBar", "%TopBar"]]:
+		churn.track(pair[0], get_node_or_null(pair[1]))
+	_churn = churn
 	get_viewport().size_changed.connect(layout_bottom)
 	layout_bottom.call_deferred()
 	# Spell out each resource next to its icon and number: new players should
@@ -152,8 +168,6 @@ func setup(sim_world: World, player: int, views: Node3D, camera_rig: Node3D) -> 
 	command_card.local_player = player
 	command_card.action_pressed.connect(func(a: String, arg: String) -> void: action_pressed.emit(a, arg))
 	selection_panel.tile_clicked.connect(func(id: int, shift: bool) -> void: tile_clicked.emit(id, shift))
-	selection_panel.evolution_pressed.connect(func(mid: String) -> void: action_pressed.emit("mutate", mid))
-	selection_panel.evolution_denied.connect(show_error)
 	minimap.ground_clicked.connect(func(p: Vector3, b: int) -> void: minimap_ground_clicked.emit(p, b))
 	minimap.camera_focus_requested.connect(func(p: Vector3) -> void: minimap_focus_requested.emit(p))
 	_add_hero_widgets()
@@ -170,6 +184,7 @@ func _add_hero_widgets() -> void:
 	ability_bar.dock()
 	hero_panel = HeroPanel.new()
 	hero_panel.name = "HeroPanel"
+	_churn.track("HeroPanel", hero_panel)
 	hero_panel.world = world
 	hero_panel.local_player = local_player
 	# WC3: hero avatars in a column on the left edge, under the top bar,
@@ -258,7 +273,10 @@ func _process(delta: float) -> void:
 	var used := world.supply_used(local_player)
 	var cap := world.supply_cap(local_player)
 	supply_label.text = "%d / %d" % [used, cap]
-	supply_label.add_theme_color_override("font_color", Color("e8473a") if used > cap else Color("f2dcae"))
+	# Theme overrides re-lay the label out: set it only when the state flips.
+	if (used > cap) != _supply_over:
+		_supply_over = used > cap
+		supply_label.add_theme_color_override("font_color", Color("e8473a") if _supply_over else Color("f2dcae"))
 	var secs := world.tick / World.TICK_RATE
 	clock_label.text = "%02d:%02d" % [secs / 60, secs % 60]
 	top_strip.update(world, delta)

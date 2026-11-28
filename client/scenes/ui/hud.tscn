@@ -304,14 +304,23 @@ clip_contents = true
 layout_mode = 2
 theme_type_variation = &"HudFrame"
 
-[node name="Margin" type="MarginContainer" parent="Root/BottomBar/SelectionFrame"]
+[node name="Clip" type="ScrollContainer" parent="Root/BottomBar/SelectionFrame"]
 layout_mode = 2
+mouse_filter = 2
+follow_focus = false
+horizontal_scroll_mode = 3
+vertical_scroll_mode = 3
+
+[node name="Margin" type="MarginContainer" parent="Root/BottomBar/SelectionFrame/Clip"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/margin_left = 6
 theme_override_constants/margin_top = 0
 theme_override_constants/margin_right = 6
 theme_override_constants/margin_bottom = 0
 
-[node name="SelectionPanel" type="HBoxContainer" parent="Root/BottomBar/SelectionFrame/Margin"]
+[node name="SelectionPanel" type="HBoxContainer" parent="Root/BottomBar/SelectionFrame/Clip/Margin"]
 unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("6_selection")

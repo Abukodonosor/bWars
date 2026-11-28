@@ -582,8 +582,8 @@ func _passes_filter(caster: Entity, t: Entity, filter: Array[String], affects: S
 ## only when the ability's filter names "air": a pool, a stomp or a burst on
 ## the ground does not touch a bee overhead. Allies (heals, buffs) are always
 ## reached, and single-target spells follow the filter alone.
-static func _area_reaches(caster: Entity, t: Entity, filter: Array[String]) -> bool:
-	return not t.air or t.owner == caster.owner or filter.has("air")
+func _area_reaches(caster: Entity, t: Entity, filter: Array[String]) -> bool:
+	return not t.air or world.allied(caster.owner, t.owner) or filter.has("air")
 
 
 ## The side an ability's unit target must be on, from its first effect.
@@ -829,7 +829,7 @@ func _pulse_zones() -> void:
 			var src: Entity = world.get_entity(z["source"])
 			var healed := 0
 			for t: Entity in world.entities():
-				if t.alive and t.is_unit() and t.owner == z["owner"] and not t.hidden \
+				if t.alive and t.is_unit() and world.allied(t.owner, z["owner"]) and not t.hidden \
 						and Fixed.dist(t.position, z["pos"]) <= z["radius"] + t.radius:
 					healed += heal(src, t, z["per_pulse"], z["ability"])
 			world._event("heal_pulse", {"source": z["source"], "pos": z["pos"], "radius": z["radius"],
@@ -1094,7 +1094,8 @@ func _auras() -> void:
 				# own units for ally auras). Order does not matter: an aura
 				# refresh touches each target on its own and emits no events.
 				_near.clear()
-				w.units_near(e.position, radius, _near, e.owner if f.affects == "ally" else World_ANY_OWNER)
+				# Any owner: _passes_filter keeps lobby allies in and enemies out.
+				w.units_near(e.position, radius, _near, World_ANY_OWNER)
 				for t: Entity in _near:
 					if t.alive and t.is_unit() and Fixed.dist(t.position, e.position) <= radius \
 							and _passes_filter(e, t, a.target_filter, f.affects) \
