@@ -135,6 +135,10 @@ func test_shipped_maps_load_with_game_data() -> void:
 		var m: MapData = MapData.load_file(maps_dir.path_join(f))
 		check(m.is_valid(), "%s valid: %s" % [f, m.errors])
 		var w := World.new(data, 1, m.players)
-		var res := MapSetup.populate(w, m, {0: "ants", 1: "spiders"}, starts)
+		# Every start needs a side: 4/6/8-player maps ship too (ants and spiders alternate).
+		var sides := {}
+		for p in m.players:
+			sides[p] = "ants" if p % 2 == 0 else "spiders"
+		var res := MapSetup.populate(w, m, sides, starts)
 		check(res["errors"].is_empty(), "%s populates: %s" % [f, res["errors"]])
 	check(n >= 1, "at least one shipped map")
