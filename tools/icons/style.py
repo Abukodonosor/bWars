@@ -4,6 +4,8 @@ variants (hover, pressed, disabled, locked)."""
 
 from __future__ import annotations
 
+import catalog_termites
+
 from svg import Doc, darken, f, hexc, lighten, luma, mix, recolor, rgb, star
 
 SIZE = 128
@@ -39,6 +41,7 @@ FACTIONS = {
     "red_ants": "#e8462a",  # ember red
     "yellow_ants": "#f2d22a",  # sulphur yellow
     "spiders": "#a45cf0",   # violet
+    "termites": catalog_termites.FACTION,  # ivory clay
     "neutral": "#8fae7a",
     "none": "#d8b060",
 }
@@ -66,6 +69,7 @@ CREATURES = {
     "bee": {"body": ("#ffd24a", "#a06a08"), "dark": ("#2a1a08", "#050302"), "light": "#fff6c0",
             "eye": ("#3a3020", "#050302"), "leg": "#2a1a08"},
 }
+CREATURES.update(catalog_termites.CREATURES)
 
 # Shared materials for props, buildings and symbols.
 MATERIALS = {

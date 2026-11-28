@@ -12,6 +12,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+import catalog_termites
 import defaults
 
 
@@ -63,6 +64,10 @@ UNIT_CREATURE = {
     "ant_rhino_beetle": "beetle", "spider_widow": "widow", "spider_giant_tarantula": "tarantula",
     "spider_weaver": "weaver", "spider_silk_healer": "weaver",
 }
+
+# Termites (catalog_termites.py): own palettes, distinct parameters.
+UNITS.update({k: (g, prm) for k, (g, prm, _c) in catalog_termites.UNITS.items()})
+UNIT_CREATURE.update({k: c for k, (_g, _prm, c) in catalog_termites.UNITS.items()})
 
 BUILDINGS = {
     "ant_hive": ("hive", {}),
@@ -181,6 +186,8 @@ def _accent_for(id_: str, faction: str) -> str:
 
 
 def _ability_faction(id_: str) -> str:
+    if catalog_termites.owns(id_):
+        return "termites"
     if id_.startswith("red_"):
         return "red_ants"
     if id_.startswith(("queen_", "ant_")):
@@ -216,7 +223,14 @@ def build(data: Path) -> list[Spec]:
     missing: list[str] = []
     units = {u["id"]: u for u in _load(data, "units")}
 
-    codes = defaults.Codes()
+    shared, own = defaults.Codes(), defaults.Codes()
+
+    class _Pick:
+        @staticmethod
+        def take(g, params, id_):
+            return (own if catalog_termites.owns(id_) else shared).take(g, params, id_)
+
+    codes = _Pick()
 
     def unit_spec(uid: str, kind="units") -> Spec | None:
         u = units.get(uid, {})
@@ -283,12 +297,13 @@ def build(data: Path) -> list[Spec]:
         specs.append(Spec(a["id"], "abilities", g, _p(params), creature, fac, school, name=a.get("name", "")))
 
     for m in sorted(_load(data, "mutations"), key=lambda x: x["id"]):
-        target = unit_spec(m["to_unit"])
+        # Fusions name outputs and inputs instead of to_unit / from_unit.
+        target = unit_spec(m.get("to_unit") or m["outputs"][0]["unit"])
         if target is None:
             continue
         # A species route (yellow_worker_to_...) shows the species' chitin and accent.
         species = _accent_for(m["id"].removeprefix("mut_"), target.faction)
-        params = {"to": target.glyph, "glyph_params": repr(target.params), "from_unit": m["from_unit"],
+        params = {"to": target.glyph, "glyph_params": repr(target.params), "from_unit": m.get("from_unit") or m["inputs"][0]["match"],
                   "species": species}
         creature = target.creature
         if species in ("red_ants", "yellow_ants") and creature in ("ant", "red_ant", "yellow_ant"):
