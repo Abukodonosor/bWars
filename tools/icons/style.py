@@ -4,6 +4,7 @@ variants (hover, pressed, disabled, locked)."""
 
 from __future__ import annotations
 
+import catalog_races
 import catalog_termites
 
 from svg import Doc, darken, f, hexc, lighten, luma, mix, recolor, rgb, star
@@ -43,6 +44,7 @@ FACTIONS = {
     "spiders": "#a45cf0",   # violet
     "termites": catalog_termites.FACTION,  # ivory clay
     "neutral": "#8fae7a",
+    "any": "#8fae7a",  # shared-pool heroes keep the neutral accent
     "none": "#d8b060",
 }
 
@@ -70,6 +72,8 @@ CREATURES = {
             "eye": ("#3a3020", "#050302"), "leg": "#2a1a08"},
 }
 CREATURES.update(catalog_termites.CREATURES)
+CREATURES.update(catalog_races.CREATURES)
+FACTIONS.update(catalog_races.FACTIONS)
 
 # Shared materials for props, buildings and symbols.
 MATERIALS = {
