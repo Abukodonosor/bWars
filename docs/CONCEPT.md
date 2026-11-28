@@ -18,3 +18,10 @@ from smart mutation choices and combos. So the evolution tree must be visible ou
 - Taunt and aggro with a short follow time; flyers that can carry (load, move, drop) allied bugs.
 - Every race: a flyer with carry or taunt, a zone thrower, a fire source, a tank, a healer.
 - Mutation combos are shown in the tree (what combines with what, and what it is good for).
+
+## Balance principle (user)
+No race is stronger than another. Races differ in STYLE, not in power. The result of a match comes
+from how you play: expansion timing, mutation choices, combos and micro. Every signature mechanic
+must have clear counterplay, and every race has an equal chance. Balance by role costs (cost per
+power), counters (what beats what) and a headless duel matrix at the end, never by giving one race
+more of everything.
