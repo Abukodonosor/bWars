@@ -33,7 +33,7 @@
     "blocks_pathing": true
   },
   "description": "A mound of rotting bark full of curled millipedes. Grubs come out as Bloat Millipedes, and later as Armored Millipedes.",
-  "tooltip": "Tanks: Bloat Millipedes (kamikaze) and, with the Evolution Spire, Armored Millipedes that taunt.",
+  "tooltip": "Tanks: Bloat Millipedes (kamikaze) and, with the Lantern Shaft, Armored Millipedes that taunt.",
   "slot": "melee_tank",
   "placement": {
     "dig": true

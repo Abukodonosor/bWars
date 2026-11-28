@@ -33,7 +33,7 @@
     "blocks_pathing": true
   },
   "description": "A pit lined with shed skins. Grubs molt here into Giant Redheads, and Redheads molt again into Stone Centipedes.",
-  "tooltip": "Skirmishers: a Grub molts into a Giant Redhead, and once the Evolution Spire stands into a House Centipede.",
+  "tooltip": "Skirmishers: a Grub molts into a Giant Redhead, and once the Lantern Shaft stands into a House Centipede.",
   "slot": "skirmisher",
   "placement": {
     "dig": true

@@ -12,8 +12,8 @@
   "requires": [
     "ant_beetle_pen"
   ],
-  "description": "Thorn Archer to Thorn Marksman: the Thorn Archer is reshaped inside the Mutation Tower.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Mutation Tower. The Thorn Archer is gone for good. Requires the Beetle Pen. Select it and right-click the building, or press T and pick it.",
+  "description": "Thorn Archer to Thorn Marksman: the Thorn Archer is reshaped inside the Brood Spire.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Brood Spire. The Thorn Archer is gone for good. Requires the Beetle Pen. Select it and right-click the building, or press T and pick it.",
   "requires_research": [
     "ant_mutation_tower_tier_2"
   ]

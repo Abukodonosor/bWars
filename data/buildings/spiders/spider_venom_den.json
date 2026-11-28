@@ -35,7 +35,7 @@
     "blocks_pathing": true
   },
   "description": "Venom Den: a dark rock den of swollen venom sacs.",
-  "tooltip": "Mutation building: a Spiderling comes out as a Widow, your poison ranged unit. Requires the Evolution Spire; unlocks the Brood Throne.",
+  "tooltip": "Mutation building: a Spiderling comes out as a Widow, your poison ranged unit. Requires the Silk Obelisk; unlocks the Brood Throne.",
   "placement": {
     "near": [
       "web_node"

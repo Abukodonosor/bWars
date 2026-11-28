@@ -36,5 +36,5 @@
     "blocks_pathing": true
   },
   "description": "Chitin Forge: a plated mound where workers harden their shells and grow soldier mandibles.",
-  "tooltip": "Mutation building: a Worker Ant that walks in comes out as a Soldier Ant. Your first army building; unlocks the Spitter Mound, the Tunnel Entrance and the Evolution Spire. Needs {workers} workers on site to build."
+  "tooltip": "Mutation building: a Worker Ant that walks in comes out as a Soldier Ant. Your first army building; unlocks the Spitter Mound, the Tunnel Entrance and the Resin Spire. Needs {workers} workers on site to build."
 }

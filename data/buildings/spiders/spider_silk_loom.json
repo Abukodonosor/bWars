@@ -35,7 +35,7 @@
     "blocks_pathing": true
   },
   "description": "Silk Loom: a harp of taut threads where spiderlings learn to weave.",
-  "tooltip": "Mutation building: a Spiderling comes out as a Silk Weaver, your ranged unit. Unlocks the Evolution Spire and the Silk Tunnel. Needs {workers} workers to build.",
+  "tooltip": "Mutation building: a Spiderling comes out as a Silk Weaver, your ranged unit. Unlocks the Silk Obelisk and the Silk Zipline. Needs {workers} workers to build.",
   "placement": {
     "near": [
       "web_node"

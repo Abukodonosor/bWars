@@ -1,7 +1,7 @@
 {
   "id": "spider_mutation_tower_tiers",
   "faction": "spiders",
-  "name": "Mutation Tower Tiers",
+  "name": "Silk Crucible Tiers",
   "researched_at": "spider_mutation_tower",
   "levels": [
     {
@@ -27,6 +27,6 @@
       "unlocks": "spider_mutation_tower_tier_3"
     }
   ],
-  "description": "Mutation Tower Tiers: more cocoons, older silk.",
-  "tooltip": "Raises the Mutation Tower to tier 2 (needs the Evolution Spire), then tier 3 (needs the Brood Throne). Each tier unlocks its mutations."
+  "description": "Silk Crucible Tiers: more cocoons, older silk.",
+  "tooltip": "Raises the Silk Crucible to tier 2 (needs the Silk Obelisk), then tier 3 (needs the Brood Throne). Each tier unlocks its mutations."
 }

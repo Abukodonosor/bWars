@@ -39,5 +39,5 @@
     "blocks_pathing": true
   },
   "description": "Tunnel Network: the Yellow Ants' wax-sealed galleries, dug for speed.",
-  "tooltip": "Yellow Ants only. A fast tunnel hub ({travel_time}s, {capacity} at a time) that links with Tunnel Mouths, and a mutation building: a Worker Ant comes out as a Runner Ant or a Jelly Carrier. Requires the Evolution Spire."
+  "tooltip": "Yellow Ants only. A fast tunnel hub ({travel_time}s, {capacity} at a time) that links with Tunnel Mouths, and a mutation building: a Worker Ant comes out as a Runner Ant or a Jelly Carrier. Requires the Resin Spire."
 }
