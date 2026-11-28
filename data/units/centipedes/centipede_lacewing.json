@@ -1,0 +1,54 @@
+{
+  "id": "centipede_lacewing",
+  "name": "Lacewing",
+  "faction": "centipedes",
+  "tier": 2,
+  "hp": 150,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.4,
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
+  "tags": [
+    "air",
+    "support",
+    "healer",
+    "nocturnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "centipede_golden_pulse"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.5,
+    "mass": 1.5,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "movement": "air",
+  "flight_height": 2.0,
+  "mana": 120,
+  "mana_regen": 2.5,
+  "hp_regen": 0.5,
+  "description": "A green lacewing with golden eyes and glass wings, a symbiont of the swarm. It hovers over the fight and pulses golden healing.",
+  "tooltip": "Flying area healer: heals every ally around it. Good with clumped armies; weak against anti-air and splash. Mutate a Symbiote Grub in the Symbiont Bath."
+}

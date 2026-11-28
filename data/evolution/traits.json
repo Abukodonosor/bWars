@@ -544,5 +544,160 @@
     "experience": {
       "hits": 5
     }
+  },
+  {
+    "id": "trait_shed_rings",
+    "name": "Shed Rings",
+    "building": "centipede_molting_pit",
+    "description": "Molted once more in the Pit: +30 HP per rank.",
+    "icon": "trait_shed_rings",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "hp": 30
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_millipede_plates",
+    "name": "Millipede Plates",
+    "building": "centipede_millipede_den",
+    "description": "Millipede plates grown over the back: +1 armor per rank.",
+    "icon": "trait_millipede_plates",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "armor": 1
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_cistern_venom",
+    "name": "Cistern Venom",
+    "building": "centipede_venom_cistern",
+    "description": "A sac of venom from the Cistern: +2 damage and poisoned bites.",
+    "icon": "trait_cistern_venom",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "damage": 2
+    },
+    "abilities": [
+      "evo_venom_bite"
+    ],
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_slime_skin",
+    "name": "Slime Skin",
+    "building": "centipede_slime_grotto",
+    "description": "Coated in grotto slime: regenerates faster.",
+    "icon": "trait_slime_skin",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "hp_regen": 0.5
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_rot_oil",
+    "name": "Rot Oil",
+    "building": "centipede_mortar_warren",
+    "description": "Rendered rot oil in the joints: +40 HP per rank.",
+    "icon": "trait_rot_oil",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "hp": 40
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_old_molts",
+    "name": "Old Molts",
+    "building": "centipede_mutation_tower",
+    "description": "Wears an old molt: +40 HP and a bigger body per rank.",
+    "icon": "trait_old_molts",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "hp": 40,
+      "scale_pct": 10
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_leviathan_blood",
+    "name": "Leviathan Blood",
+    "building": "centipede_deep_nest",
+    "description": "Fed from the Deep: +50 HP and a bigger body per rank.",
+    "icon": "trait_leviathan_blood",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "hp": 50,
+      "scale_pct": 10
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_spiral_tuning",
+    "name": "Spiral Tuning",
+    "building": "centipede_upgrade_spire",
+    "description": "Tuned in the Evolution Spire: faster attacks and regeneration.",
+    "icon": "trait_spiral_tuning",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "attack_speed_pct": 10,
+      "hp_regen": 0.5
+    },
+    "experience": {
+      "hits": 5
+    }
   }
 ]

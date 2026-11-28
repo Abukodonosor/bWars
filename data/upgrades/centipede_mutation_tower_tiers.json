@@ -1,0 +1,32 @@
+{
+  "id": "centipede_mutation_tower_tiers",
+  "faction": "centipedes",
+  "name": "Mutation Tower Tiers",
+  "researched_at": "centipede_mutation_tower",
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 150
+      },
+      "time": 40,
+      "requires": [
+        "centipede_upgrade_spire"
+      ],
+      "unlocks": "centipede_mutation_tower_tier_2"
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 250
+      },
+      "time": 60,
+      "requires": [
+        "centipede_deep_nest"
+      ],
+      "unlocks": "centipede_mutation_tower_tier_3"
+    }
+  ],
+  "description": "Molt Tower Tiers: older skins, deeper changes.",
+  "tooltip": "Raises the Molt Tower to tier two (needs the Evolution Spire), then tier three (needs the Leviathan Deep)."
+}

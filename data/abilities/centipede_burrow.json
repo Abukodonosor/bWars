@@ -1,0 +1,27 @@
+{
+  "id": "centipede_burrow",
+  "name": "Burrow",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 5,
+  "toggle": true,
+  "effects": [
+    {
+      "type": "burrow",
+      "description": "Burrowed: hidden underground; cannot attack or be attacked.",
+      "tooltip": "Surface under ranged units for an ambush."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 2.0,
+      "trigger": "first_attack_from_stealth",
+      "description": "Ambush: the first strike after surfacing hits harder.",
+      "tooltip": "Planned: the ambush bonus is not simulated yet."
+    }
+  ],
+  "mana": 0,
+  "max_level": 1,
+  "description": "Digs in: hidden underground, then strikes harder when it surfaces.",
+  "tooltip": "Wait on an enemy path, then surface under its ranged units."
+}

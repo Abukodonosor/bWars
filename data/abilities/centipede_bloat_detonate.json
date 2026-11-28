@@ -1,0 +1,18 @@
+{
+  "id": "centipede_bloat_detonate",
+  "name": "Gland Burst",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 9999,
+      "affects": "self"
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Passive. The Bloat Millipede's bite is the burst: it sprays caustic fluid around the target and dies.",
+  "tooltip": "Explodes on contact for {damage} acid damage in an area."
+}

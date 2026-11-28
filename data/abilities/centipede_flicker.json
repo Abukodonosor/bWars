@@ -1,0 +1,23 @@
+{
+  "id": "centipede_flicker",
+  "name": "Flicker",
+  "kind": "target",
+  "target": "self",
+  "hotkey": "Q",
+  "cooldown": 14,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.6,
+      "duration": 3,
+      "affects": "self",
+      "description": "Flicker: {mul|pct} faster for {duration}s.",
+      "tooltip": "Use it to dart in or out."
+    }
+  ],
+  "mana": 0,
+  "max_level": 1,
+  "description": "The House Centipede's long legs blur: much faster for a few seconds.",
+  "tooltip": "Dart onto workers and siege, or out of a bad fight."
+}

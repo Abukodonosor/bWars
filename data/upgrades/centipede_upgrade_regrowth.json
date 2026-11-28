@@ -1,0 +1,58 @@
+{
+  "id": "centipede_upgrade_regrowth",
+  "faction": "centipedes",
+  "name": "Regrowth",
+  "researched_at": "centipede_upgrade_spire",
+  "affects_tags": [
+    "segmented"
+  ],
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 100
+      },
+      "time": 45,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "hp_regen",
+          "add": 0.5
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 175
+      },
+      "time": 60,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "hp_regen",
+          "add": 0.5
+        }
+      ],
+      "requires": [
+        "centipede_mutation_tower"
+      ]
+    },
+    {
+      "cost": {
+        "food": 200,
+        "minerals": 250
+      },
+      "time": 75,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "hp_regen",
+          "add": 0.5
+        }
+      ]
+    }
+  ],
+  "description": "Regrowth: lost segments grow back faster.",
+  "tooltip": "+0.5 HP a second per level for segmented units. Level two needs the Molt Tower."
+}

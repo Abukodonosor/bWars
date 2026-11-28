@@ -1,0 +1,67 @@
+{
+  "id": "centipede_leviathan",
+  "name": "Leviathan",
+  "faction": "centipedes",
+  "tier": 3,
+  "hp": 620,
+  "armor": 4,
+  "armor_type": "armored",
+  "speed": 2.7,
+  "attack": {
+    "kind": "melee",
+    "dmg": 44,
+    "range": 1.5,
+    "cooldown": 1.9,
+    "windup": 0.7,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin",
+    "splash_radius": 1.0
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "armor_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "armor_pct": 10,
+      "speed_pct": 5,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
+  "tags": [
+    "ground",
+    "melee",
+    "armored",
+    "capital",
+    "segmented",
+    "nocturnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 7,
+  "abilities": [
+    "centipede_segments",
+    "centipede_leviathan_venom",
+    "centipede_leviathan_split"
+  ],
+  "acceleration": 12,
+  "turn_rate": 360,
+  "collision": {
+    "radius": 1.5,
+    "mass": 22,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "hp_regen": 3.0,
+  "description": "A colossal centipede from the deep. Its venom stacks, it regrows whole segments, and when it dies its severed segments crawl on.",
+  "tooltip": "Capital. Good against armored units, clumps and long fights; weak against kiting and focused chitin damage. Mutate a Symbiote Grub in the Leviathan Deep."
+}

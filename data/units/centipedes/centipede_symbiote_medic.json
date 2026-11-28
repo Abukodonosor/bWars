@@ -1,0 +1,52 @@
+{
+  "id": "centipede_symbiote_medic",
+  "name": "Symbiote Medic",
+  "faction": "centipedes",
+  "tier": 1,
+  "hp": 85,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 2.9,
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
+  "tags": [
+    "ground",
+    "support",
+    "healer",
+    "nocturnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "centipede_life_transfer"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.4,
+    "mass": 1.5,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "mana": 140,
+  "mana_regen": 2.0,
+  "hp_regen": 0.5,
+  "description": "A grub fully overgrown by its symbiont: a pulsing fungal bulb that pumps healing sap into one ally at a time.",
+  "tooltip": "Strong single-target heal. Rewards focus fire; dies fast when focused. Mutate a Symbiote Grub in the Symbiont Garden."
+}

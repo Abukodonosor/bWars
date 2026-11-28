@@ -1,0 +1,17 @@
+{
+  "id": "mut_centipede_grub_to_armored_millipede",
+  "from_unit": "centipede_grub",
+  "building": "centipede_millipede_den",
+  "to_unit": "centipede_armored_millipede",
+  "tier": 2,
+  "cost": {
+    "food": 135,
+    "minerals": 210
+  },
+  "time": 30,
+  "requires": [
+    "centipede_upgrade_spire"
+  ],
+  "description": "Symbiote Grub to Armored Millipede: it grows ring upon ring of plates.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Millipede Den. Needs the Evolution Spire."
+}

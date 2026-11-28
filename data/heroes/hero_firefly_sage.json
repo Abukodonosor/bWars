@@ -2,7 +2,8 @@
   "id": "hero_firefly_sage",
   "name": "Firefly Sage",
   "description": "A Lampyris glow-worm sage who reads the night by its lights. Its cold light heals friends and blinds foes.",
-  "faction": "neutral",
+  "faction": "any",
+  "hero_pool": "shared",
   "mercenary": true,
   "affinity": {
     "element": "fire",

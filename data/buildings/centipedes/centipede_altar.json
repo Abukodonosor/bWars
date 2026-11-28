@@ -1,0 +1,45 @@
+{
+  "id": "centipede_altar",
+  "name": "Ancestor Coil",
+  "faction": "centipedes",
+  "role": "utility",
+  "tier": 1,
+  "hp": 800,
+  "armor": 3,
+  "cost": {
+    "food": 0,
+    "minerals": 180
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 50,
+    "speedup": 35
+  },
+  "produces": [
+    "hero_centipede_warlord",
+    "hero_house_centipede_bladedancer",
+    "hero_stag_beetle_king",
+    "hero_firefly_sage",
+    "hero_dragonfly_skyhunter",
+    "hero_ladybug_warden",
+    "hero_earwig_duelist"
+  ],
+  "mutates": [],
+  "requires": [
+    "centipede_hollow"
+  ],
+  "tags": [
+    "altar"
+  ],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "The fossil of a giant centipede coiled around an altar stone. The Warlord is hatched and revived here.",
+  "tooltip": "Hero altar: trains and revives the Centipede Warlord, the House Centipede Blade-dancer and the shared heroes.",
+  "slot": "utility"
+}

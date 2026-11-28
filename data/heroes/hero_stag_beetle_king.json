@@ -2,7 +2,8 @@
   "id": "hero_stag_beetle_king",
   "name": "Stag Beetle King",
   "description": "A Lucanus cervus stag beetle king: antler-like mandibles that lift and hurl rivals. A mercenary who will join the Beetle Dominion.",
-  "faction": "neutral",
+  "faction": "any",
+  "hero_pool": "shared",
   "mercenary": true,
   "affinity": {
     "element": "metal",

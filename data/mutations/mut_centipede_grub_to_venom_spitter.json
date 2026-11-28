@@ -1,0 +1,14 @@
+{
+  "id": "mut_centipede_grub_to_venom_spitter",
+  "from_unit": "centipede_grub",
+  "building": "centipede_venom_cistern",
+  "to_unit": "centipede_venom_spitter",
+  "tier": 1,
+  "cost": {
+    "food": 35,
+    "minerals": 60
+  },
+  "time": 21,
+  "description": "Symbiote Grub to Venom Spitter: its claws swell with venom it can flick at range.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Venom Cistern. The grub stops gathering for good."
+}

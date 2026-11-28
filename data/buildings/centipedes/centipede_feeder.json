@@ -1,0 +1,41 @@
+{
+  "id": "centipede_feeder",
+  "name": "Rot Pit",
+  "faction": "centipedes",
+  "role": "economy",
+  "tier": 1,
+  "hp": 500,
+  "armor": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 120
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 2,
+    "time": 30,
+    "speedup": 40
+  },
+  "supply": 0,
+  "income": {
+    "food": 20
+  },
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "centipede_hollow"
+  ],
+  "tags": [
+    "dropoff"
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "A pit of mulch and leaf litter where grubs drop off what they gather; it ferments a little food on its own.",
+  "tooltip": "A second drop-off for far fields, with passive food income.",
+  "slot": "feeder"
+}

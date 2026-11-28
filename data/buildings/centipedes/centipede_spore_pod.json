@@ -1,0 +1,50 @@
+{
+  "id": "centipede_spore_pod",
+  "name": "Spore Pod",
+  "faction": "centipedes",
+  "role": "defense",
+  "tier": 1,
+  "hp": 600,
+  "armor": 3,
+  "cost": {
+    "food": 40,
+    "minerals": 140
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 35,
+    "speedup": 40
+  },
+  "supply": 0,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 17,
+    "range": 6.0,
+    "cooldown": 1.8,
+    "windup": 0.3,
+    "projectile_speed": 10.0,
+    "homing": true,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "acid"
+  },
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "centipede_molting_pit"
+  ],
+  "tags": [
+    "defense"
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "A split-open puffball on a segmented stalk that lobs acid spores at anything that comes near, flyers included.",
+  "tooltip": "Holds a choke; outranges ranged units but cannot move.",
+  "slot": "defense"
+}

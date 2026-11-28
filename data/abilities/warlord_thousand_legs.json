@@ -1,0 +1,30 @@
+{
+  "id": "warlord_thousand_legs",
+  "name": "Thousand Legs",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.5,
+  "ultimate": true,
+  "cast_time": 0.3,
+  "cooldown": 120,
+  "mana": 200,
+  "max_level": 3,
+  "cooldown_per_level": -15,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 120,
+      "amount_per_level": 60,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 1.5,
+      "affects": "enemy",
+      "description": "Coiled: stunned for {duration}s.",
+      "tooltip": "Spread out so one coil catches fewer bugs."
+    }
+  ],
+  "description": "The Warlord whirls into a coil of legs and claws: heavy damage and a stun to every enemy around him.",
+  "tooltip": "Dive into a clump, then follow up with the swarm."
+}

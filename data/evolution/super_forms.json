@@ -122,5 +122,33 @@
       "kills": 3,
       "battles": 2
     }
+  },
+  {
+    "id": "super_centipedes",
+    "name": "Elemental Apex",
+    "faction": "centipedes",
+    "building": "centipede_upgrade_spire",
+    "cost": {
+      "food": 300,
+      "minerals": 300
+    },
+    "time": 40,
+    "cap": 1,
+    "unit": "centipede_super_leviathan",
+    "icon": "super_centipedes",
+    "description": "A Centipede fighter that has been through every mutation building and holds all four elements ascends at the Evolution Spire into the Elder Leviathan.",
+    "requires": {
+      "all_buildings": true,
+      "aspects": [
+        "fire",
+        "water",
+        "earth",
+        "metal"
+      ]
+    },
+    "experience": {
+      "kills": 3,
+      "battles": 2
+    }
   }
 ]

@@ -1,0 +1,22 @@
+{
+  "id": "warlord_frenzy_musk",
+  "name": "Frenzy Musk",
+  "kind": "aura",
+  "radius": 7.0,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "mul": 1.1,
+      "mul_per_level": 0.05,
+      "affects": "ally",
+      "description": "Frenzy Musk: attacks {mul|pct} faster.",
+      "tooltip": "Stay near the Warlord."
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "description": "Aura. The Warlord's musk drives the swarm into a frenzy: allies near him attack faster.",
+  "tooltip": "Keep your army near him."
+}

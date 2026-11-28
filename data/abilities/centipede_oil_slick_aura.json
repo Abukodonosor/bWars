@@ -1,0 +1,24 @@
+{
+  "id": "centipede_oil_slick_aura",
+  "name": "Rot Oil",
+  "kind": "aura",
+  "radius": 2.0,
+  "target_filter": [
+    "ground"
+  ],
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.6,
+      "affects": "enemy",
+      "description": "Oiled: moves {mul|pct} slower in the slick.",
+      "tooltip": "Walk out of the oil."
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Enemies in the oil slip and slow.",
+  "tooltip": "Walk around it, or set it alight."
+}

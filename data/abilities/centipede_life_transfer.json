@@ -1,0 +1,32 @@
+{
+  "id": "centipede_life_transfer",
+  "name": "Life Transfer",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally",
+    "structure"
+  ],
+  "range": 5.0,
+  "cooldown": 3.5,
+  "mana": 25,
+  "autocast": true,
+  "autocast_threshold": 70,
+  "hotkey": "E",
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 55
+    },
+    {
+      "type": "hot",
+      "hps": 6,
+      "duration": 5,
+      "description": "Life Transfer: heals {hps} a second for {duration}s.",
+      "tooltip": "Healing over time; damage taken right now makes it weaker."
+    }
+  ],
+  "max_level": 1,
+  "description": "The Symbiote Medic pumps healing sap into one ally: a burst plus a heal over time.",
+  "tooltip": "Heals one ally {heal} at once, then more over time."
+}

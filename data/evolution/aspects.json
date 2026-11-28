@@ -16,7 +16,9 @@
       "spider_brood_throne",
       "bee_stinger_barracks",
       "termite_acid_vault",
-      "termite_acid_cannon_mound"
+      "termite_acid_cannon_mound",
+      "centipede_venom_cistern",
+      "centipede_mortar_warren"
     ],
     "stats": {
       "attack_speed_pct": 12
@@ -42,7 +44,9 @@
       "spider_upgrade_spire",
       "bee_upgrade_spire",
       "termite_nursery",
-      "termite_upgrade_spire"
+      "termite_upgrade_spire",
+      "centipede_slime_grotto",
+      "centipede_upgrade_spire"
     ],
     "stats": {
       "hp": 35
@@ -69,7 +73,9 @@
       "spider_brood_throne",
       "bee_wax_forge",
       "termite_soldier_gallery",
-      "termite_royal_cell"
+      "termite_royal_cell",
+      "centipede_millipede_den",
+      "centipede_deep_nest"
     ],
     "stats": {
       "hp": 35,
@@ -98,7 +104,9 @@
       "spider_upgrade_spire",
       "bee_royal_jelly_lab",
       "termite_cocoon_chamber",
-      "termite_mutation_tower"
+      "termite_mutation_tower",
+      "centipede_molting_pit",
+      "centipede_mutation_tower"
     ],
     "stats": {
       "armor": 1,

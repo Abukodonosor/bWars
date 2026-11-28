@@ -1,0 +1,19 @@
+{
+  "id": "centipede_bloat_death_burst",
+  "name": "Death Spray",
+  "kind": "passive",
+  "trigger": "on_death",
+  "radius": 1.8,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 26,
+      "affects": "enemy"
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Passive. When the Bloat Millipede dies, by its own burst or shot down, its glands spray enemies close by.",
+  "tooltip": "Shooting it down near your own units still hurts them."
+}

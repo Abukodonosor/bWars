@@ -1,0 +1,25 @@
+{
+  "id": "warlord_redhead_clutch",
+  "name": "Redhead Clutch",
+  "kind": "target",
+  "target": "point",
+  "range": 4.0,
+  "cast_time": 0.5,
+  "cooldown": 30,
+  "mana": 80,
+  "cost": {
+    "food": 40,
+    "minerals": 20
+  },
+  "effects": [
+    {
+      "type": "spawn_eggs",
+      "unit": "centipede_redhead",
+      "count": 1,
+      "delay": 8
+    }
+  ],
+  "max_level": 1,
+  "description": "The Warlord lays a clutch that hatches into a Giant Redhead.",
+  "tooltip": "A free Giant Redhead for food and minerals, no grub needed."
+}

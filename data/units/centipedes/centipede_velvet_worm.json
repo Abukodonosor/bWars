@@ -1,0 +1,67 @@
+{
+  "id": "centipede_velvet_worm",
+  "name": "Velvet Worm",
+  "faction": "centipedes",
+  "tier": 2,
+  "hp": 125,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 2.9,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 10,
+    "range": 4.0,
+    "cooldown": 1.5,
+    "windup": 0.4,
+    "projectile_speed": 9.0,
+    "homing": false,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "acid"
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
+  "tags": [
+    "ground",
+    "ranged",
+    "trapper",
+    "fluid",
+    "nocturnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "centipede_slime_pool",
+    "centipede_venom_pool",
+    "centipede_spore_mine"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.4,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "mana": 130,
+  "mana_regen": 0.6,
+  "hp_regen": 0.5,
+  "description": "A velvet worm, not a centipede at all: it squirts sticky slime from two nozzles and lays pools and spore mines.",
+  "tooltip": "Pour slime in front of a rush, venom on a choke, and hide spore mines where the enemy will chase. Each pour uses a charge (mana) that refills slowly. Mutate a Symbiote Grub in the Slime Grotto."
+}

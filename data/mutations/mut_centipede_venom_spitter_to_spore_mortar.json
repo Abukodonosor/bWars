@@ -1,0 +1,17 @@
+{
+  "id": "mut_centipede_venom_spitter_to_spore_mortar",
+  "from_unit": "centipede_venom_spitter",
+  "building": "centipede_mortar_warren",
+  "to_unit": "centipede_spore_mortar",
+  "tier": 2,
+  "cost": {
+    "food": 70,
+    "minerals": 110
+  },
+  "time": 28,
+  "requires": [
+    "centipede_upgrade_spire"
+  ],
+  "description": "Venom Spitter to Rot Mortar: the venom gland swells into a catapult sac of rot oil.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Mortar Warren. The Spitter is gone for good."
+}

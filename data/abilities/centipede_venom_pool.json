@@ -1,0 +1,22 @@
+{
+  "id": "centipede_venom_pool",
+  "name": "Venom Pool",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 1.8,
+  "hotkey": "W",
+  "cooldown": 2,
+  "mana": 35,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "centipede_venom_puddle",
+      "count": 1,
+      "duration": 8
+    }
+  ],
+  "max_level": 1,
+  "description": "Spills a pool of venom on the ground: enemies standing in it are poisoned.",
+  "tooltip": "Costs one charge. Pour it on a choke or under a slowed enemy."
+}

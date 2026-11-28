@@ -3,7 +3,6 @@
   "name": "House Centipede Blade-dancer",
   "description": "A Scutigera house centipede: fifteen pairs of long legs and the fastest strike in the Swarm. Dances in, cuts, and is gone.",
   "faction": "centipedes",
-  "pending_faction": true,
   "affinity": {
     "element": "water",
     "time": "nocturnal"

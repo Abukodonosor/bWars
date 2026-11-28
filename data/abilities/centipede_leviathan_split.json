@@ -1,0 +1,19 @@
+{
+  "id": "centipede_leviathan_split",
+  "name": "Split",
+  "kind": "passive",
+  "trigger": "on_death",
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "centipede_segmentling",
+      "count": 3,
+      "duration": 20
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Passive. When the Leviathan dies, its severed segments crawl on as Segmentlings for a while.",
+  "tooltip": "Finish the pieces too."
+}

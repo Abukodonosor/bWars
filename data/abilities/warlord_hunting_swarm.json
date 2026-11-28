@@ -1,0 +1,21 @@
+{
+  "id": "warlord_hunting_swarm",
+  "name": "Hunting Swarm",
+  "kind": "aura",
+  "radius": 7.0,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.1,
+      "affects": "ally",
+      "description": "Hunting Swarm: moves {mul|pct} faster.",
+      "tooltip": "Stay near the Warlord."
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Aura. The swarm around the Warlord hunts faster: allies near him move faster.",
+  "tooltip": "Pick for a faster army."
+}

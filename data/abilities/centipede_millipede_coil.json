@@ -1,0 +1,23 @@
+{
+  "id": "centipede_millipede_coil",
+  "name": "Coil Up",
+  "kind": "target",
+  "target": "self",
+  "hotkey": "Q",
+  "cooldown": 16,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 5,
+      "duration": 5,
+      "affects": "self",
+      "description": "Coiled Up: +{add} armor for {duration}s.",
+      "tooltip": "Switch targets while it is coiled."
+    }
+  ],
+  "mana": 0,
+  "max_level": 1,
+  "description": "The millipede curls into a spiral shield: much more armor for a few seconds.",
+  "tooltip": "Coil when it is focused, uncoil to chase."
+}

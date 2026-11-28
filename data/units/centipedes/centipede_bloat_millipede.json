@@ -1,0 +1,62 @@
+{
+  "id": "centipede_bloat_millipede",
+  "name": "Bloat Millipede",
+  "faction": "centipedes",
+  "tier": 2,
+  "hp": 160,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.8,
+  "attack": {
+    "kind": "melee",
+    "dmg": 46,
+    "range": 0.3,
+    "cooldown": 1.0,
+    "windup": 0.25,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "acid",
+    "splash_radius": 1.6
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
+  "tags": [
+    "ground",
+    "melee",
+    "kamikaze",
+    "millipede",
+    "nocturnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "centipede_bloat_detonate",
+    "centipede_bloat_death_burst"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.45,
+    "mass": 1.5,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "A millipede swollen with caustic defence fluid. It bursts its glands on the first thing it touches, and again when it dies.",
+  "tooltip": "Good against clumps, buildings and towers; bad against spread armies and ranged units that shoot it first. Each one dies doing its job. Mutate a Symbiote Grub in the Millipede Den."
+}

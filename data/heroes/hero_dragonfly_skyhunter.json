@@ -2,7 +2,8 @@
   "id": "hero_dragonfly_skyhunter",
   "name": "Dragonfly Skyhunter",
   "description": "A dragonfly mercenary from the ponds: an agility skirmisher that dives, kites and strafes, for any faction that pays.",
-  "faction": "neutral",
+  "faction": "any",
+  "hero_pool": "shared",
   "hire": {
     "source": "tavern",
     "free_hire_on_kill": false

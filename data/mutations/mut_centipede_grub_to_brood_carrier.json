@@ -1,0 +1,20 @@
+{
+  "id": "mut_centipede_grub_to_brood_carrier",
+  "from_unit": "centipede_grub",
+  "building": "centipede_mutation_tower",
+  "to_unit": "centipede_brood_carrier",
+  "tier": 3,
+  "cost": {
+    "food": 65,
+    "minerals": 110
+  },
+  "time": 24,
+  "requires": [
+    "centipede_deep_nest"
+  ],
+  "description": "Symbiote Grub to Brood Carrier: it becomes a mother guarding a glowing clutch.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Molt Tower. Needs Molt Tower tier three.",
+  "requires_research": [
+    "centipede_mutation_tower_tier_3"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "mut_centipede_redhead_to_lithobius",
+  "from_unit": "centipede_redhead",
+  "building": "centipede_mutation_tower",
+  "to_unit": "centipede_lithobius",
+  "tier": 2,
+  "cost": {
+    "food": 45,
+    "minerals": 70
+  },
+  "time": 22,
+  "requires": [
+    "centipede_upgrade_spire"
+  ],
+  "description": "Giant Redhead to Stone Centipede: it molts again into a plated burrowing hunter.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Molt Tower. Needs Molt Tower tier two.",
+  "requires_research": [
+    "centipede_mutation_tower_tier_2"
+  ]
+}

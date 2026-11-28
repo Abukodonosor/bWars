@@ -1,0 +1,33 @@
+{
+  "id": "centipede_venom_puddle",
+  "name": "Venom Pool",
+  "faction": "centipedes",
+  "tier": 1,
+  "hp": 1,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 0,
+  "tags": [
+    "ground_effect",
+    "invulnerable",
+    "summoned"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 0,
+  "abilities": [
+    "centipede_venom_pool_aura"
+  ],
+  "collision": {
+    "radius": 0.3,
+    "mass": 0.1,
+    "layer": "burrowed",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  },
+  "description": "A bubbling puddle of centipede venom. Enemies standing in it are poisoned.",
+  "tooltip": "Ground effect: cannot be attacked; step out of it."
+}

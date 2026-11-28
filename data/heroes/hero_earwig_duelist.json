@@ -2,7 +2,8 @@
   "id": "hero_earwig_duelist",
   "name": "Earwig Duelist",
   "description": "An earwig sellsword: a strength duelist that grips, ripostes and fouls the air, hired from the tavern by any faction.",
-  "faction": "neutral",
+  "faction": "any",
+  "hero_pool": "shared",
   "hire": {
     "source": "tavern",
     "free_hire_on_kill": false

@@ -1,0 +1,58 @@
+{
+  "id": "centipede_upgrade_venom_glands",
+  "faction": "centipedes",
+  "name": "Venom Glands",
+  "researched_at": "centipede_upgrade_spire",
+  "affects_tags": [
+    "ranged"
+  ],
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 100
+      },
+      "time": 45,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "damage",
+          "mul": 1.06
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 175
+      },
+      "time": 60,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "damage",
+          "mul": 1.06
+        }
+      ],
+      "requires": [
+        "centipede_mutation_tower"
+      ]
+    },
+    {
+      "cost": {
+        "food": 200,
+        "minerals": 250
+      },
+      "time": 75,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "damage",
+          "mul": 1.06
+        }
+      ]
+    }
+  ],
+  "description": "Venom Glands: fuller sacs for every spitter.",
+  "tooltip": "+6% ranged damage per level. Level two needs the Molt Tower."
+}

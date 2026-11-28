@@ -1,0 +1,23 @@
+{
+  "id": "centipede_slime_pool",
+  "name": "Slime Pool",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 2.0,
+  "autocast": true,
+  "hotkey": "Q",
+  "cooldown": 1.5,
+  "mana": 30,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "centipede_slime_puddle",
+      "count": 1,
+      "duration": 12
+    }
+  ],
+  "max_level": 1,
+  "description": "Squirts a pool of sticky slime: enemies inside move and attack slower.",
+  "tooltip": "Costs one charge. Pour it where the enemy will chase you."
+}

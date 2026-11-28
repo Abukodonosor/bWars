@@ -1,0 +1,216 @@
+{
+  "id": "hero_centipede_warlord",
+  "name": "Centipede Warlord",
+  "description": "A giant Scolopendra warlord: a fast, venomous assassin that dives the backline, sheds segments that fight on, and regrows.",
+  "faction": "centipedes",
+  "cost": {
+    "food": 150,
+    "minerals": 300
+  },
+  "build_time": 55,
+  "supply": 4,
+  "tags": [
+    "nocturnal"
+  ],
+  "circadian": {
+    "day": {
+      "damage_pct": -8,
+      "regen_pct": -15,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 8,
+      "regen_pct": 15,
+      "vision": 9
+    }
+  },
+  "max_level": 10,
+  "base_stats": {
+    "hp": 100,
+    "mana": 0,
+    "armor": 0,
+    "armor_type": "hero",
+    "speed": 3.3,
+    "attack": {
+      "kind": "melee",
+      "dmg": 5,
+      "range": 1.0,
+      "cooldown": 1.2,
+      "windup": 0.35,
+      "can_target_ground": true,
+      "can_target_air": false,
+      "damage_type": "poison"
+    },
+    "mana_regen": 0,
+    "hp_regen": 0.5
+  },
+  "per_level": {
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "agi",
+    "str": {
+      "base": 18,
+      "per_level": 2.0
+    },
+    "agi": {
+      "base": 22,
+      "per_level": 2.8
+    },
+    "int": {
+      "base": 14,
+      "per_level": 1.6
+    }
+  },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_centipede_warlord_hybrid",
+      "name": "Scolopendra Warlord",
+      "description": "Molts into a longer, faster body whose venom stacks.",
+      "speed_bonus": 0.3,
+      "attributes": {
+        "str": 2,
+        "agi": 6
+      },
+      "abilities": [
+        "warlord_venom_bite"
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, +{speed_bonus} speed. Gains Warlord Venom: his bites stack venom."
+    },
+    {
+      "level": 10,
+      "id": "hero_centipede_warlord_apex",
+      "name": "Thousand-Leg Tyrant",
+      "description": "The apex Warlord: a colossal centipede whose claws cleave and whose coils crush.",
+      "radius": 1.3,
+      "speed_bonus": 0.4,
+      "attack": {
+        "splash_radius": 1.0
+      },
+      "attributes": {
+        "str": 10,
+        "agi": 8,
+        "int": 4
+      },
+      "abilities": [
+        "warlord_coil_crush"
+      ],
+      "tooltip": "Splash radius {attack.splash_radius}, +{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed. Gains Coil Crush: stuns and crushes one enemy."
+    }
+  ],
+  "abilities": [
+    "warlord_venom_lunge",
+    "warlord_shed_segments",
+    "warlord_regrowth",
+    "warlord_thousand_legs"
+  ],
+  "aura": "warlord_frenzy_musk",
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "xp": {
+    "table": [
+      200,
+      500,
+      900,
+      1400,
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
+    ],
+    "radius": 12.0,
+    "unit_base": 10,
+    "unit_per_tier": 15,
+    "hero_per_level": 100,
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
+  },
+  "revive": {
+    "cost_percent": 40,
+    "cost_per_level_percent": 10,
+    "time": 20,
+    "time_per_level": 5
+  },
+  "unlocks": [
+    {
+      "level": 1,
+      "kind": "ability",
+      "ability": "affinity_fire"
+    },
+    {
+      "level": 2,
+      "kind": "aura_radius",
+      "name": "Wider Musk",
+      "description": "Frenzy Musk reaches further.",
+      "radius_bonus": 1.5
+    },
+    {
+      "level": 3,
+      "kind": "ability",
+      "ability": "warlord_redhead_clutch"
+    },
+    {
+      "level": 4,
+      "kind": "item_slot",
+      "name": "Shed Pouch",
+      "description": "An item slot."
+    },
+    {
+      "level": 5,
+      "kind": "revive",
+      "name": "Molting Rebirth",
+      "description": "He regrows from a cast skin: revive takes less time.",
+      "time_percent": -30
+    },
+    {
+      "level": 6,
+      "kind": "choice",
+      "description": "Pick one, for good: a harder shell for himself, or a faster hunt for the swarm.",
+      "options": [
+        "warlord_chitin_molt",
+        "warlord_hunting_swarm"
+      ]
+    },
+    {
+      "level": 7,
+      "kind": "mutation_speed",
+      "name": "Brood Warren",
+      "description": "Grubs mutating in buildings near him finish faster.",
+      "percent": 25,
+      "radius": 10.0
+    },
+    {
+      "level": 8,
+      "kind": "ability",
+      "ability": "warlord_millipede_clutch"
+    },
+    {
+      "level": 9,
+      "kind": "item_slot",
+      "name": "Shed Pouch II",
+      "description": "A second item slot."
+    },
+    {
+      "level": 10,
+      "kind": "revive",
+      "name": "Undying Coil",
+      "description": "Revive costs less.",
+      "cost_percent": -20
+    }
+  ],
+  "collision": {
+    "radius": 1.0,
+    "mass": 10,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Assassin hero: dives the backline with Venom Lunge, sheds segments to soak, regrows out of focus.",
+  "affinity": {
+    "element": "fire",
+    "time": "nocturnal"
+  }
+}

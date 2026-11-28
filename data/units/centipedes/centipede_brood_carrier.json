@@ -1,0 +1,63 @@
+{
+  "id": "centipede_brood_carrier",
+  "name": "Brood Carrier",
+  "faction": "centipedes",
+  "tier": 3,
+  "hp": 260,
+  "armor": 1,
+  "armor_type": "medium",
+  "speed": 3.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 8,
+    "range": 0.9,
+    "cooldown": 1.2,
+    "windup": 0.35,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
+  "tags": [
+    "ground",
+    "melee",
+    "support",
+    "buffer",
+    "segmented",
+    "nocturnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 2,
+  "abilities": [
+    "centipede_segments",
+    "centipede_brood_guard"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.55,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "hp_regen": 1.0,
+  "description": "A mother centipede curled over a clutch of glowing eggs. Guarding her brood, the swarm around her bites harder and regrows faster.",
+  "tooltip": "Aura: allies near her deal more damage and regenerate. Keep her behind the line; focus her down when you face her. Mutate a Symbiote Grub in the Molt Tower."
+}

@@ -1,0 +1,31 @@
+{
+  "id": "centipede_segments",
+  "name": "Segments",
+  "kind": "aura",
+  "radius": 0.5,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 0.85,
+      "affects": "self",
+      "below_hp_pct": 67,
+      "description": "Shed Segments: below two thirds of its health it bites {mul|pct} weaker.",
+      "tooltip": "Finish it before it regrows."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "damage",
+      "mul": 0.85,
+      "affects": "self",
+      "below_hp_pct": 34,
+      "description": "Few Segments Left: below one third of its health it bites weaker still.",
+      "tooltip": "Kill it now: it is at its weakest."
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Passive. A centipede is a chain of segments: wounded, it sheds them and bites weaker; as it regenerates the segments regrow and its full bite returns.",
+  "tooltip": "Kill centipedes in one go: a wounded one regrows. Below two thirds and one third of its health it deals less damage."
+}
