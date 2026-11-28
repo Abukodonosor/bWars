@@ -1,6 +1,9 @@
-## Main menu (the project's start scene): the BUG WARS title over the forest
-## backdrop and a centred stack: PLAY (match setup), Watch Demo, Sandbox,
-## Race Tech Map, Options, Quit. No modes or mods. Each opens a full screen with Back /
+## Main menu (the project's start scene): a procedural night forest floor
+## with parallax and fireflies (main_menu_backdrop.gd, _particles.gd), the
+## gold BUG WARS title (_title.gd), a breathing bug head (_bug.gd) and a
+## stack of animated buttons (_button.gd): PLAY (match setup), Watch Demo,
+## Sandbox, Race Tech Map, Options, Quit; a bottom bar (_bottom_bar.gd) with
+## a rotating tip, credits and version, sound hooks (_audio.gd). No modes or mods. Each opens a full screen with Back /
 ## Esc. Every match goes through the MatchLauncher autoload, which owns the
 ## settings the match scene reads (scripts/match_launcher.gd).
 ##
@@ -11,7 +14,13 @@ extends Control
 const Launcher = preload("res://scripts/match_launcher.gd")
 const EDITOR_SCENE := "res://editor/editor_main.tscn"
 const Style = preload("res://scripts/ui/menu_style.gd")
-const Background = preload("res://scripts/ui/menu_background.gd")
+const Backdrop = preload("res://scripts/ui/main_menu_backdrop.gd")
+const Particles = preload("res://scripts/ui/main_menu_particles.gd")
+const Title = preload("res://scripts/ui/main_menu_title.gd")
+const Bug = preload("res://scripts/ui/main_menu_bug.gd")
+const MainButton = preload("res://scripts/ui/main_menu_button.gd")
+const MenuAudio = preload("res://scripts/ui/main_menu_audio.gd")
+const BottomBar = preload("res://scripts/ui/main_menu_bottom_bar.gd")
 const Choices = preload("res://scripts/ui/menu_choices.gd")
 const MatchSetup = preload("res://scripts/ui/match_setup.gd")
 const OptionsPanel = preload("res://scripts/ui/options_panel.gd")
@@ -19,6 +28,7 @@ const DisplaySettings = preload("res://scripts/ui/display_settings.gd")
 const TechMapScreen = preload("res://scripts/techmap/techmap_screen.gd")
 
 const MIN_WINDOW := Vector2i(1280, 720)
+const CREDITS := "A game by Energma  ·  every pixel procedural"
 ## The lobby screen PLAY prefers (feat/lobby); loaded by path so this file
 ## parses before it merges.
 const LOBBY_SCREEN := "res://scripts/ui/lobby/lobby_screen.gd"
@@ -30,6 +40,11 @@ var home: Control
 ## The open sub-screen (match setup, options) or null.
 var current: Control
 var _stack: Array[Button] = []
+var backdrop: Control
+var _sel := 0
+var particles: Node2D
+var audio: Node
+var tip_label: Label
 
 
 func _ready() -> void:
@@ -57,70 +72,150 @@ func reload_choices() -> void:
 func _build_home() -> void:
 	theme = Style.menu_theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(Background.new())
+	backdrop = Backdrop.new()
+	add_child(backdrop)
+	particles = Particles.new()
+	add_child(particles)
+	var fit_particles := func() -> void: particles.fit(Rect2(Vector2.ZERO, size))
+	resized.connect(fit_particles)
+	fit_particles.call_deferred()
+	audio = MenuAudio.new()
+	add_child(audio)
 	home = Control.new()
 	home.name = "Home"
-	add_child(home)
-	var col := Style.screen(home, 560.0, false)
+	home.set_anchors_preset(Control.PRESET_FULL_RECT)
 	home.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_theme_constant_override("separation", 10)
-	col.add_child(Style.title("BUG WARS", 96))
+	add_child(home)
+	var bug := Bug.new()
+	bug.name = "Bug"
+	bug.anchor_left = 0.5
+	bug.anchor_top = 0.06
+	bug.anchor_right = 0.97
+	bug.anchor_bottom = 0.84
+	home.add_child(bug)
+	var col := _column()
+	col.add_child(Title.new())
 	var tag := Style.text("Every soldier was a worker once.", true, 20)
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tag.add_theme_color_override("font_color", Color("d8bf8a"))
+	tag.add_theme_constant_override("outline_size", 4)
+	tag.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	col.add_child(tag)
 	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0, 18)
+	gap.custom_minimum_size = Vector2(0, 10)
 	col.add_child(gap)
-	play_button = _add(col, Style.button("PLAY", open_play, true,
-		"Pick map, faction and opponent, then START"))
+	var stack := VBoxContainer.new()
+	stack.name = "Buttons"
+	stack.add_theme_constant_override("separation", 8)
+	stack.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(stack)
+	play_button = _add(stack, MainButton.make("PLAY", "play", open_play,
+		"Pick map, faction and opponent, then START", true, audio))
 	play_button.name = "Play"
-	_add(col, Style.button("Watch Demo", func() -> void: _launch(PackedStringArray(["--tour"])), false,
-		"A guided, hands-off tour of the game (Esc skips)"))
-	_add(col, Style.button("Sandbox", start_arena, false, "An arena with every unit, hero and building on tap"))
-	_add(col, Style.button("Race Tech Map", open_tech_map, false,
-		"Every race's tree: what you can get and how (pick the race and species)"))
-	_add(col, Style.button("Options", open_options, false, "Graphics, game, audio and controls"))
-	_add(col, Style.button("Quit", func() -> void: get_tree().quit()))
-	_link_focus()
-	_corner_labels()
-	play_button.grab_focus.call_deferred()
+	_add(stack, MainButton.make("Watch Demo", "demo", func() -> void: _launch(PackedStringArray(["--tour"])),
+		"A guided, hands-off tour of the game (Esc skips)", false, audio))
+	_add(stack, MainButton.make("Sandbox", "sandbox", start_arena,
+		"An arena with every unit, hero and building on tap", false, audio))
+	_add(stack, MainButton.make("Race Tech Map", "tree", open_tech_map,
+		"Every race's tree: what you can get and how (pick the race and species)", false, audio))
+	_add(stack, MainButton.make("Options", "options", open_options, "Graphics, game, audio and controls", false, audio))
+	_add(stack, MainButton.make("Quit", "quit", func() -> void: get_tree().quit(), "", false, audio))
+	_select(0)
+	var bar := BottomBar.new()
+	bar.credits = CREDITS
+	bar.version = version_text()
+	bar.editor_pressed.connect(func() -> void: get_tree().change_scene_to_file(EDITOR_SCENE))
+	home.add_child(bar)
+	tip_label = bar.tip_label
+	_fade_in()
+	audio.music()
 
 
-func _add(col: VBoxContainer, b: Button) -> Button:
-	if b.text != "PLAY":
-		b.custom_minimum_size = Vector2(320, 50)
-	col.add_child(b)
+## Left column, vertically centred by two expanding spacers (shrinks to
+## nothing on a short window instead of pushing the title off).
+func _column() -> VBoxContainer:
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side: String in ["left", "top", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, {"left": 56, "top": 20, "right": 24, "bottom": 64}[side])
+	home.add_child(margin)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(row)
+	var outer := VBoxContainer.new()
+	outer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	outer.custom_minimum_size.x = 540
+	outer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	outer.size_flags_stretch_ratio = 0.9
+	row.add_child(outer)
+	var right := Control.new()
+	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(right)
+	outer.add_child(_spacer())
+	var col := VBoxContainer.new()
+	col.name = "Column"
+	col.add_theme_constant_override("separation", 6)
+	outer.add_child(col)
+	outer.add_child(_spacer())
+	return col
+
+
+static func _spacer() -> Control:
+	var c := Control.new()
+	c.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c
+
+
+func _add(stack: VBoxContainer, b: Button) -> Button:
+	stack.add_child(b)
+	var i := _stack.size()
+	b.mouse_entered.connect(func() -> void: _select(i))
 	_stack.append(b)
 	return b
 
 
-## Up / Down wrap around the stack.
-func _link_focus() -> void:
+## Keyboard navigation of the stack: Up / Down move the selection (wrap
+## around), Enter or Space presses it; the mouse moves it too.
+func _select(i: int) -> void:
+	_sel = posmod(i, _stack.size())
+	for k in _stack.size():
+		_stack[k].set_selected(k == _sel)
+
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	if home == null or not home.visible or current != null or not (e is InputEventKey) or not e.pressed:
+		return
+	match (e as InputEventKey).keycode:
+		KEY_UP:
+			_select(_sel - 1)
+		KEY_DOWN, KEY_TAB:
+			_select(_sel + 1)
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			_stack[_sel].pressed.emit()
+		_:
+			return
+	get_viewport().set_input_as_handled()
+
+
+## Black veil fading out, then the buttons appear one after another.
+func _fade_in() -> void:
+	var veil := ColorRect.new()
+	veil.name = "FadeIn"
+	veil.color = Color.BLACK
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(veil)
+	var tw := create_tween()
+	tw.tween_property(veil, "color:a", 0.0, 1.1).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(veil.queue_free)
 	for i in _stack.size():
-		var b := _stack[i]
-		b.focus_neighbor_top = b.get_path_to(_stack[(i - 1 + _stack.size()) % _stack.size()])
-		b.focus_neighbor_bottom = b.get_path_to(_stack[(i + 1) % _stack.size()])
-		b.focus_neighbor_left = NodePath(".")
-		b.focus_neighbor_right = NodePath(".")
-
-
-## Version bottom-right, map editor link bottom-left.
-func _corner_labels() -> void:
-	var v := Style.text(version_text(), true, 15)
-	v.autowrap_mode = TextServer.AUTOWRAP_OFF
-	v.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
-	v.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	v.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	home.add_child(v)
-	var ed := Button.new()
-	ed.name = "MapEditor"
-	ed.text = "Map editor"
-	ed.flat = true
-	ed.add_theme_font_size_override("font_size", 15)
-	ed.pressed.connect(func() -> void: get_tree().change_scene_to_file(EDITOR_SCENE))
-	ed.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 12)
-	ed.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	home.add_child(ed)
+		_stack[i].modulate.a = 0.0
+		var bt := create_tween()
+		bt.tween_interval(0.35 + 0.08 * i)
+		bt.tween_property(_stack[i], "modulate:a", 1.0, 0.45)
 
 
 static func version_text() -> String:
@@ -142,8 +237,8 @@ func close_screen() -> void:
 		current.queue_free()
 		current = null
 	home.visible = true
-	if play_button != null:
-		play_button.grab_focus.call_deferred()
+	if not _stack.is_empty():
+		_select(0)
 
 
 ## PLAY: Agent AJ's Warcraft-style lobby (feat/lobby) once it exists, else
