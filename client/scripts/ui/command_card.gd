@@ -21,6 +21,7 @@ const UnitInfo = preload("unit_info.gd")
 const EvolutionLogic = preload("evolution_logic.gd")
 const FusionLogic = preload("fusion_logic.gd")
 const BuildMenu = preload("build_menu.gd")
+const Badge = preload("unit_class_badge.gd")
 
 ## action: move | stop | hold | attack | patrol | gather | mutate(arg=mutation id) |
 ## build(arg=building type) | train(arg=unit type) | burrow | unburrow |
@@ -366,6 +367,10 @@ func _slot(slot: int, icon: CommandButton.Icon, label: String, action: String, a
 	var t := tip.duplicate()
 	t["key"] = key
 	t["lines"] = (t.get("lines", []) as Array).filter(func(l) -> bool: return not str(l).is_empty())
+	var cls := Badge.for_action(world.data, action, arg)
+	b.set_meta("badge", cls)
+	if not cls.is_empty():
+		t["lines"].append("%s unit.  (%s)" % [cls.capitalize(), Badge.LEGEND])
 	b.tip = t
 	b.tooltip_text = b.plain_tip()
 	b.disabled = not enabled

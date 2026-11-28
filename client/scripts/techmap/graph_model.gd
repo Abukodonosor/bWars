@@ -10,6 +10,7 @@
 extends RefCounted
 
 const GameData = preload("res://sim/game_data.gd")
+const Badge = preload("res://scripts/ui/unit_class_badge.gd")
 const Fixed = preload("res://sim/fixed.gd")
 const Inputs = preload("res://sim/mutation_inputs.gd")
 const EvolutionTree = preload("res://sim/evolution_tree.gd")
@@ -136,7 +137,7 @@ static func _add_unit(g: Dictionary, data: GameData, id: String, band: String) -
 	var u: GameData.UnitDef = data.units[id]
 	var kind := "worker" if u.has_tag(GameData.TAG_WORKER) else ("hero" if data.heroes.has(id) else "unit")
 	_node(g, id, kind, band, u.name, {"tier": u.tier, "cost": u.cost.duplicate(), "time": seconds(u.build_ticks),
-		"description": u.description, "stats": unit_stats(u),
+		"description": u.description, "stats": unit_stats(u), "class": Badge.classify(data, id),
 		"role": "ranged" if u.attack_kind == GameData.ATTACK_RANGED and u.attack_damage > 0 else
 			("melee" if u.attack_damage > 0 else "support")})
 

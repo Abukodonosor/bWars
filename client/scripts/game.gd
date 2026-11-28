@@ -347,6 +347,10 @@ func _ready() -> void:
 	pause_menu.help_requested.connect(func() -> void: hud.help_panel.open_panel())
 	_update_mouse_mode()
 	hud.tile_clicked.connect(_on_tile_clicked)
+	var tab := preload("res://scripts/ui/subgroup_tab.gd").new()
+	tab.selection = selection
+	tab.hud = hud
+	add_child(tab)
 	hud.minimap_ground_clicked.connect(_on_minimap_clicked)
 	hud.minimap_focus_requested.connect(func(p: Vector3) -> void: camera_rig.focus(p))
 	hud.ability_bar.cast_pressed.connect(_on_ability_pressed)
@@ -932,9 +936,6 @@ func _handle_key(k: InputEventKey) -> bool:
 	if hud.command_card.page() != "main" and not k.ctrl_pressed and hud.command_card.handle_hotkey(k.keycode):
 		return true
 	if selection.is_commandable() and hud.ability_bar.handle_hotkey(k.keycode, k.ctrl_pressed):
-		return true
-	if code == KEY_TAB:
-		selection.cycle_subgroup(k.shift_pressed)
 		return true
 	if code == KEY_Y and k.ctrl_pressed:
 		actions.clear_rally()
@@ -1557,8 +1558,18 @@ func _on_selection_changed() -> void:
 	hud.set_selection(selection.ids, selection.active_ids())
 
 
-func _on_tile_clicked(id: int, shift: bool) -> void:
-	selection.click(world.get_entity(id), shift)
+## Grid tile (one unit or a grouped type): click keeps that type, Shift
+## drops it, Ctrl takes every one of that type on screen.
+func _on_tile_clicked(ids: Array[int], shift: bool, ctrl: bool) -> void:
+	var e := world.get_entity(ids[0]) if not ids.is_empty() else null
+	if e == null:
+		return
+	if ctrl:
+		selection.select_same_type(e, _on_screen_entities(), false)
+	elif shift:
+		selection.drop(ids)
+	else:
+		selection.keep_type(e.type_id)
 
 
 func _on_minimap_clicked(at: Vector3, button: int) -> void:

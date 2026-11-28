@@ -289,6 +289,7 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.taunt_resist = clampi(int(_num(d, "taunt_resist", -1.0, path, data)), -1, 100) if d.has("taunt_resist") else -1
 	u.energy = bool(d.get("energy", false))
 	u.worker_flees = bool(d.get("worker_flees", false))
+	u.combat_class = str(d.get("combat_class", ""))
 	var meta: Variant = d.get("metamorphosis")
 	if meta is Dictionary:
 		u.pupa_into = str(meta.get("into", ""))

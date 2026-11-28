@@ -17,6 +17,7 @@ extends RefCounted
 
 const Entity = preload("res://sim/entity.gd")
 const World = preload("res://sim/world.gd")
+const SelectionOrder = preload("res://scripts/ui/selection_order.gd")
 
 signal changed
 
@@ -197,24 +198,10 @@ func _replace_ids(new_ids: Array[int]) -> void:
 	changed.emit()
 
 
-## Distinct types in the selection: heroes, other units, then buildings, each by type id,
-## so the order is stable no matter how the selection was built.
+## Distinct types in the selection: heroes, units by tier, then buildings
+## (selection_order.gd, the grid uses the same order).
 func subgroup_types() -> Array[String]:
-	var units: Array[String] = []
-	var others: Array[String] = []
-	for id in ids:
-		var e: Entity = world.get_entity(id)
-		if e == null:
-			continue
-		var bucket := units if e.is_unit() else others
-		if not bucket.has(e.type_id):
-			bucket.append(e.type_id)
-	units.sort()
-	others.sort()
-	# Heroes lead (WC3): their abilities are on Q W E R right after selecting.
-	var heroes: Array[String] = units.filter(func(t: String) -> bool: return world.data.heroes.has(t))
-	var rest: Array[String] = units.filter(func(t: String) -> bool: return not world.data.heroes.has(t))
-	return heroes + rest + others
+	return SelectionOrder.types(world, ids)
 
 
 func active_type() -> String:
@@ -238,6 +225,28 @@ func cycle_subgroup(backwards: bool = false) -> void:
 	if n < 2:
 		return
 	active_subgroup = posmod(active_subgroup + (-1 if backwards else 1), n)
+	changed.emit()
+
+
+## Grid click: keep only `type_id` of the current selection (SC2).
+func keep_type(type_id: String) -> void:
+	var keep: Array[int] = []
+	keep.assign(ids.filter(func(id: int) -> bool:
+		var e: Entity = world.get_entity(id)
+		return e != null and e.type_id == type_id))
+	_replace_ids(keep)
+
+
+## Grid shift-click: drop these ids (one tile, or a grouped type).
+func drop(gone: Array[int]) -> void:
+	var kept: Array[int] = []
+	kept.assign(ids.filter(func(id: int) -> bool: return not gone.has(id)))
+	if kept.size() == ids.size():
+		return
+	var t := active_type()
+	ids = kept
+	var types := subgroup_types()
+	active_subgroup = maxi(types.find(t), 0)
 	changed.emit()
 
 

@@ -8,6 +8,7 @@ extends Button
 const IconLibrary = preload("icon_library.gd")
 const GraphModel = preload("res://scripts/techmap/graph_model.gd")
 const GameData = preload("res://sim/game_data.gd")
+const Badge = preload("unit_class_badge.gd")
 
 const SIZE := Vector2(78, 92)
 const GOLD := Color("ffcf5a")
@@ -84,6 +85,7 @@ func _draw() -> void:
 		draw_texture_rect(tex, Rect2(at, Vector2(side, side)), false, Color.WHITE if lit else Color(1, 1, 1, 0.45))
 	else:
 		draw_circle(at + Vector2(side, side) / 2.0, side / 2.0, Color(0, 0, 0, 0.4))
+	Badge.draw(self, Rect2(at, Vector2(side, side)), Badge.classify(data, str(node["to"])), 5.0, 1.0)
 	var font := get_theme_default_font()
 	var col := INK if lit else DIM
 	draw_string(font, Vector2(2, 66), str(node["title"]), HORIZONTAL_ALIGNMENT_CENTER, size.x - 4, 11, col)
