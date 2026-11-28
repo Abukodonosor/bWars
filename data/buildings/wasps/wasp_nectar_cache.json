@@ -1,0 +1,42 @@
+{
+  "id": "wasp_nectar_cache",
+  "name": "Nectar Cache",
+  "faction": "wasps",
+  "role": "economy",
+  "slot": "feeder",
+  "tier": 1,
+  "hp": 550,
+  "sight": 10,
+  "armor": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 125
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 2,
+    "time": 30,
+    "speedup": 50
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "wasp_paper_nest"
+  ],
+  "tags": [
+    "dropoff"
+  ],
+  "income": {
+    "food": 30
+  },
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Nectar Cache: sealed paper jars of nectar under a comb roof.",
+  "tooltip": "Second drop-off and +{income.food} nectar a minute."
+}

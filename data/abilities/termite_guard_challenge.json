@@ -1,0 +1,24 @@
+{
+  "id": "termite_guard_challenge",
+  "name": "Royal Challenge",
+  "description": "The guard drums its great head on the mound: enemies near it must fight it.",
+  "kind": "target",
+  "target": "self",
+  "radius": 4.0,
+  "cooldown": 18,
+  "mana": 0,
+  "max_level": 1,
+  "autocast": true,
+  "effects": [
+    {
+      "type": "taunt",
+      "affects": "enemy",
+      "duration": 3,
+      "flee": 3,
+      "mul": 1.4,
+      "description": "Taunted: must attack the taunter for {duration}s.",
+      "tooltip": "Heroes and bosses shrug off half of it; stun the taunter to break it."
+    }
+  ],
+  "tooltip": "Enemies within {radius} must attack it for {effects.0.duration}s (ranged too); then it runs {effects.0.mul|pct} faster for a few seconds. Cooldown {cooldown}s."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "mut_wasp_worker_to_mud_dauber",
+  "from_unit": "wasp_worker",
+  "building": "wasp_mud_kiln",
+  "to_unit": "wasp_mud_dauber",
+  "cost": {
+    "food": 70,
+    "minerals": 110
+  },
+  "time": 28,
+  "tier": 2,
+  "requires": [
+    "wasp_paper_spire"
+  ],
+  "description": "Drudge to Mud Dauber: the waist thins, the jaws grow into clay scoops.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Mud Kiln. Needs the Paper Spire."
+}

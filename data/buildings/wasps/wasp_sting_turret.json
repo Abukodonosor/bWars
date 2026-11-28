@@ -1,0 +1,52 @@
+{
+  "id": "wasp_sting_turret",
+  "name": "Sting Turret",
+  "faction": "wasps",
+  "role": "defense",
+  "slot": "defense",
+  "tier": 1,
+  "hp": 600,
+  "sight": 12,
+  "armor": 3,
+  "cost": {
+    "food": 30,
+    "minerals": 140
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 3,
+    "time": 35,
+    "speedup": 50
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "wasp_guard_comb"
+  ],
+  "tags": [
+    "defense",
+    "anti_air"
+  ],
+  "attack": {
+    "kind": "ranged",
+    "dmg": 16,
+    "range": 7.0,
+    "cooldown": 1.3,
+    "windup": 0.3,
+    "projectile_speed": 14.0,
+    "homing": true,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce"
+  },
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Sting Turret: a paper turret with a guard wasp flicking barbs from its slit.",
+  "tooltip": "Tower: shoots barbs at ground and air."
+}

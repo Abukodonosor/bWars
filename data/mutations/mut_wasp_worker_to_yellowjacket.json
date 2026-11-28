@@ -1,0 +1,13 @@
+{
+  "id": "mut_wasp_worker_to_yellowjacket",
+  "from_unit": "wasp_worker",
+  "building": "wasp_raider_comb",
+  "to_unit": "wasp_yellowjacket",
+  "cost": {
+    "food": 40,
+    "minerals": 55
+  },
+  "time": 18,
+  "description": "Drudge to Yellowjacket: stripes darken, the sting lengthens.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Raider Comb."
+}

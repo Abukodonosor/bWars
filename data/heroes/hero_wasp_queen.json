@@ -1,0 +1,202 @@
+{
+  "id": "hero_wasp_queen",
+  "name": "Wasp Queen",
+  "description": "Wasp Queen: the founding mother of the paper nest. Lays parasitoid grubs and keeps the comb buzzing.",
+  "faction": "wasps",
+  "affinity": {
+    "element": "water",
+    "time": "diurnal"
+  },
+  "cost": {
+    "food": 150,
+    "minerals": 300
+  },
+  "build_time": 55,
+  "supply": 4,
+  "max_level": 10,
+  "base_stats": {
+    "hp": 110,
+    "mana": 30,
+    "armor": 1,
+    "armor_type": "hero",
+    "speed": 3.0,
+    "sight": 12,
+    "attack": {
+      "kind": "ranged",
+      "dmg": 3,
+      "range": 4.0,
+      "cooldown": 1.5,
+      "windup": 0.4,
+      "projectile_speed": 12.0,
+      "homing": true,
+      "can_target_ground": true,
+      "can_target_air": true,
+      "damage_type": "poison"
+    },
+    "mana_regen": 0,
+    "hp_regen": 0
+  },
+  "per_level": {
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "int",
+    "str": {
+      "base": 17,
+      "per_level": 1.9
+    },
+    "agi": {
+      "base": 12,
+      "per_level": 1.4
+    },
+    "int": {
+      "base": 24,
+      "per_level": 2.9
+    }
+  },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_wasp_queen_hybrid",
+      "name": "Comb Matriarch",
+      "description": "At level {level} the Queen's sting swells with royal venom.",
+      "radius": 1.1,
+      "speed_bonus": 0.2,
+      "attributes": {
+        "int": 6,
+        "str": 2
+      },
+      "abilities": [
+        "wq_royal_sting"
+      ],
+      "tooltip": "+{attributes.int} Intelligence, +{speed_bonus} speed. Gains Royal Sting: her hits poison."
+    },
+    {
+      "level": 10,
+      "id": "hero_wasp_queen_apex",
+      "name": "Paper Empress",
+      "description": "At level {level} she becomes the Paper Empress, crowned in grey comb.",
+      "radius": 1.3,
+      "speed_bonus": 0.3,
+      "attributes": {
+        "int": 14,
+        "str": 6
+      },
+      "abilities": [
+        "wq_empress_shriek"
+      ],
+      "tooltip": "+{attributes.int} Intelligence, +{attributes.str} Strength and a bigger body. Gains Empress Shriek: area damage and a stun."
+    }
+  ],
+  "abilities": [
+    "wq_call_grubs",
+    "wq_paper_shield",
+    "wq_venom_spray",
+    "wq_hornet_swarm"
+  ],
+  "aura": "wq_comb_aura",
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "xp": {
+    "table": [
+      200,
+      500,
+      900,
+      1400,
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
+    ],
+    "radius": 12.0,
+    "unit_base": 10,
+    "unit_per_tier": 15,
+    "hero_per_level": 100,
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
+  },
+  "revive": {
+    "cost_percent": 40,
+    "cost_per_level_percent": 10,
+    "time": 20,
+    "time_per_level": 5
+  },
+  "unlocks": [
+    {
+      "level": 1,
+      "kind": "ability",
+      "ability": "affinity_water"
+    },
+    {
+      "level": 2,
+      "kind": "revive",
+      "name": "Founding Queen",
+      "description": "Revive costs {cost_percent|abs}% less and takes {time_percent|abs}% less time.",
+      "cost_percent": -20,
+      "time_percent": -25
+    },
+    {
+      "level": 3,
+      "kind": "ability",
+      "ability": "wq_royal_jelly"
+    },
+    {
+      "level": 4,
+      "kind": "aura_radius",
+      "name": "Wider Comb Aura",
+      "description": "Comb Aura reaches {radius_bonus} further.",
+      "radius_bonus": 2.0
+    },
+    {
+      "level": 5,
+      "kind": "item_slot",
+      "name": "Comb Pouch",
+      "description": "One more item slot."
+    },
+    {
+      "level": 6,
+      "kind": "mutation_speed",
+      "name": "Royal Comb",
+      "description": "Mutations in your buildings within {radius} finish {percent}% faster.",
+      "percent": 25,
+      "radius": 10.0
+    },
+    {
+      "level": 7,
+      "kind": "choice",
+      "description": "Pick one, for good: a paper crown for herself, or more brood.",
+      "options": [
+        "wq_paper_crown",
+        "wq_endless_brood"
+      ]
+    },
+    {
+      "level": 8,
+      "kind": "ability",
+      "ability": "wq_hornet_egg"
+    },
+    {
+      "level": 9,
+      "kind": "item_slot",
+      "name": "Comb Pouch II",
+      "description": "Another item slot."
+    },
+    {
+      "level": 10,
+      "kind": "revive",
+      "name": "Eternal Comb",
+      "description": "Revive costs another {cost_percent|abs}% less.",
+      "cost_percent": -20
+    }
+  ],
+  "collision": {
+    "radius": 1.1,
+    "mass": 10,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Intelligence hero, ranged. Call Grubs summons Parasitoid Grubs; Paper Shield hardens an ally; Venom Spray poisons an area; Hornet Swarm (ultimate) calls Hornets. Evolves at levels {forms.0.level} and {forms.1.level}."
+}

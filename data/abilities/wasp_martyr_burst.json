@@ -1,0 +1,27 @@
+{
+  "id": "wasp_martyr_burst",
+  "name": "Venom Burst",
+  "kind": "passive",
+  "trigger": "on_death",
+  "radius": 1.8,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 45,
+      "affects": "enemy"
+    },
+    {
+      "type": "dot",
+      "dps": 5,
+      "duration": 4,
+      "affects": "enemy",
+      "description": "Venom Burst: loses {dps} HP per second for {duration}s.",
+      "tooltip": "Spread out."
+    }
+  ],
+  "description": "Passive. The swollen venom sac bursts where the martyr falls.",
+  "tooltip": "Deals {damage} damage and {dps} poison per second to ground enemies within {radius} of where it bursts."
+}

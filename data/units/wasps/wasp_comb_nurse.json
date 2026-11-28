@@ -1,0 +1,39 @@
+{
+  "id": "wasp_comb_nurse",
+  "name": "Comb Nurse",
+  "faction": "wasps",
+  "tier": 1,
+  "hp": 90,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 2.9,
+  "sight": 9,
+  "tags": [
+    "ground",
+    "support",
+    "healer",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "wasp_comb_mend"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.4,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "mana": 140,
+  "mana_regen": 2.0,
+  "description": "Comb Nurse: feeds the wounded with chewed nectar paste.",
+  "tooltip": "Single-target healer: Comb Mend heals an ally or repairs a building. Mutate a Drudge in the Paper Cell."
+}

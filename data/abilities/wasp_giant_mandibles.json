@@ -1,0 +1,24 @@
+{
+  "id": "wasp_giant_mandibles",
+  "name": "Armour Crack",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Mandibles that shear through chitin.",
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": -1,
+      "duration": 5,
+      "stacks": true,
+      "max_stacks": 3,
+      "affects": "enemy",
+      "description": "Cracked: {add} armour per stack for {duration}s.",
+      "tooltip": "Up to {max_stacks} stacks."
+    }
+  ],
+  "tooltip": "Passive. Each bite cracks {effects.0.add} armour for {duration}s, stacking."
+}

@@ -1,0 +1,50 @@
+{
+  "id": "wasp_hornet",
+  "name": "Hornet",
+  "faction": "wasps",
+  "tier": 3,
+  "hp": 340,
+  "armor": 2,
+  "armor_type": "medium",
+  "speed": 3.8,
+  "sight": 10,
+  "attack": {
+    "kind": "melee",
+    "dmg": 24,
+    "range": 0.9,
+    "cooldown": 1.1,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "pierce"
+  },
+  "tags": [
+    "air",
+    "melee",
+    "elite",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 3,
+  "abilities": [
+    "wasp_hornet_charge",
+    "wasp_venom_sting"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.6,
+    "mass": 2.5,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "movement": "air",
+  "flight_height": 2.2,
+  "description": "Hornet: a huge amber-and-black elite that hatched from a parasitoid pupa.",
+  "tooltip": "Elite flyer, melee {damage}. Hornet Charge dashes onto a target and stuns it. Grows from a Hornet Pupa in the Royal Comb."
+}

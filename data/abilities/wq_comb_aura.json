@@ -1,0 +1,31 @@
+{
+  "id": "wq_comb_aura",
+  "name": "Comb Aura",
+  "description": "The Queen's scent keeps the comb fed and angry.",
+  "kind": "aura",
+  "radius": 8.0,
+  "max_level": 3,
+  "cooldown": 0,
+  "mana": 0,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "affects": "ally",
+      "add": 1.0,
+      "add_per_level": 0.5,
+      "description": "Comb Aura: +{add} HP per second near the Wasp Queen.",
+      "tooltip": "Lost when the unit leaves her aura."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "affects": "ally",
+      "mul": 1.08,
+      "mul_per_level": 0.04,
+      "description": "Comb Aura: attacking {mul|pct} faster near the Wasp Queen.",
+      "tooltip": "Lost outside her aura."
+    }
+  ],
+  "tooltip": "Aura: allies within {radius} regenerate +{effects.0.add} HP per second and attack {effects.1.mul|pct} faster."
+}

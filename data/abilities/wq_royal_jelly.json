@@ -1,0 +1,22 @@
+{
+  "id": "wq_royal_jelly",
+  "name": "Royal Jelly",
+  "description": "A dab of royal jelly closes any wound.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally",
+    "structure"
+  ],
+  "range": 6.0,
+  "cooldown": 9,
+  "mana": 70,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 140
+    }
+  ],
+  "tooltip": "Heals an ally or repairs a building up to {range} away for {heal} HP. Cooldown {cooldown}s, {mana} mana."
+}

@@ -1,0 +1,32 @@
+{
+  "id": "wasp_hornet_charge",
+  "name": "Hornet Charge",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy"
+  ],
+  "range": 7.0,
+  "cooldown": 18,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dash"
+    },
+    {
+      "type": "damage",
+      "amount": 60,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 1.0,
+      "affects": "enemy",
+      "description": "Stunned: cannot move, attack or cast for {duration}s.",
+      "tooltip": "A stun also cancels casts."
+    }
+  ],
+  "description": "The hornet folds its wings and drops onto a target like a stone.",
+  "tooltip": "Dashes to an enemy up to {range} away: {damage} damage and a {stun}s stun. Cooldown {cooldown}s."
+}

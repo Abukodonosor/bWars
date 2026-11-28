@@ -1,0 +1,22 @@
+{
+  "id": "wasp_paper_armor",
+  "name": "Paper Armour",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Layers of chewed paper soak up blows once the guard is hurt.",
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "affects": "self",
+      "add": 3,
+      "below_hp_pct": 50,
+      "description": "Paper Armour: +{add} armour below half HP.",
+      "tooltip": "Burn it: paper hates fire."
+    }
+  ],
+  "tooltip": "Passive. Below half HP the guard gains +{effects.0.add} armour."
+}

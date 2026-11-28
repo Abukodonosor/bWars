@@ -1,0 +1,13 @@
+{
+  "id": "mut_wasp_worker_to_comb_nurse",
+  "from_unit": "wasp_worker",
+  "building": "wasp_paper_cell",
+  "to_unit": "wasp_comb_nurse",
+  "cost": {
+    "food": 30,
+    "minerals": 45
+  },
+  "time": 18,
+  "description": "Drudge to Comb Nurse: the drudge is fed until it can feed others.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Paper Cell."
+}

@@ -1,0 +1,18 @@
+{
+  "id": "wasp_martyr_dive",
+  "name": "Martyr Dive",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 9999,
+      "affects": "self"
+    }
+  ],
+  "description": "Passive. The martyr dives onto its target and bursts: the strike is the blast, and the wasp dies.",
+  "tooltip": "Passive. Dives and bursts on its first hit; the blast is its Venom Burst."
+}

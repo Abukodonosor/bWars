@@ -1,0 +1,23 @@
+{
+  "id": "wasp_venom_pot_aura",
+  "name": "Seeping Venom",
+  "kind": "aura",
+  "radius": 2.0,
+  "target_filter": [
+    "ground"
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Enemies near the pot are poisoned.",
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 6,
+      "affects": "enemy",
+      "description": "Seeping Venom: loses {dps} HP per second near the pot.",
+      "tooltip": "Move away from the pot."
+    }
+  ],
+  "tooltip": "Poisons enemies within {radius}."
+}

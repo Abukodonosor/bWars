@@ -1,0 +1,25 @@
+{
+  "id": "mut_wasp_fusion_giant_hornet",
+  "building": "wasp_hornet_throne",
+  "cost": {
+    "food": 150,
+    "minerals": 300
+  },
+  "time": 50,
+  "tier": 3,
+  "inputs": [
+    {
+      "match": "wasp_hornet",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "unit": "wasp_giant_hornet"
+    }
+  ],
+  "combine": "max",
+  "input_timeout": 40,
+  "description": "Two Hornets to Giant Hornet: two elites fuse into one murder hornet.",
+  "tooltip": "Two Hornets go in together; costs {cost} and takes {time}s. Both are used up."
+}

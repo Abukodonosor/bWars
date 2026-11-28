@@ -19,8 +19,7 @@
   },
   "supply": 0,
   "produces": [
-    "hero_queen_bee",
-    "hero_hornet_warlord"
+    "hero_queen_bee"
   ],
   "mutates": [],
   "requires": [

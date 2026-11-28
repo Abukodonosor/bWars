@@ -1,0 +1,25 @@
+{
+  "id": "wasp_venom_pot",
+  "name": "Venom Pot",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 1.8,
+  "cooldown": 16,
+  "mana": 0,
+  "max_level": 1,
+  "autocast": true,
+  "target_filter": [
+    "ground"
+  ],
+  "description": "Sets down a cracked clay pot that seeps venom.",
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "wasp_venom_pot",
+      "count": 1,
+      "duration": 20
+    }
+  ],
+  "tooltip": "Places a venom pot up to {range} away: enemies near it are poisoned while it lasts. Cooldown {cooldown}s."
+}

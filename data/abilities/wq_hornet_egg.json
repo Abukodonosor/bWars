@@ -1,0 +1,25 @@
+{
+  "id": "wq_hornet_egg",
+  "name": "Hornet Egg",
+  "description": "A sealed royal cell from which a Hornet breaks free.",
+  "kind": "target",
+  "target": "point",
+  "range": 4.0,
+  "cast_time": 0.5,
+  "cooldown": 90,
+  "mana": 150,
+  "cost": {
+    "food": 100,
+    "minerals": 100
+  },
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "spawn_eggs",
+      "unit": "wasp_hornet",
+      "count": 1,
+      "delay": 12
+    }
+  ],
+  "tooltip": "Places a royal cell up to {range} away: a Hornet breaks out after {hatch}s and stays. Costs {cost} and {mana} mana; cooldown {cooldown}s."
+}

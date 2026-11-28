@@ -699,5 +699,158 @@
     "experience": {
       "hits": 5
     }
+  },
+  {
+    "id": "trait_guard_paper",
+    "name": "Guard Paper",
+    "building": "wasp_guard_comb",
+    "description": "Wrapped in guard paper: +1 armor per rank.",
+    "icon": "trait_guard_paper",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "armor": 1
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_raider_stripes",
+    "name": "Raider Stripes",
+    "building": "wasp_raider_comb",
+    "description": "Raider stripes: faster attacks.",
+    "icon": "trait_raider_stripes",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "attack_speed_pct": 10
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_barbed_venom",
+    "name": "Barbed Venom",
+    "building": "wasp_sting_gallery",
+    "description": "A barb from the Gallery: +2 damage and poisoned bites.",
+    "icon": "trait_barbed_venom",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "damage": 2
+    },
+    "abilities": [
+      "evo_venom_bite"
+    ],
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_potter_clay",
+    "name": "Potter Clay",
+    "building": "wasp_potter_cell",
+    "description": "A clay shell: +30 HP per rank.",
+    "icon": "trait_potter_clay",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "hp": 30
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_kiln_fired",
+    "name": "Kiln Fired",
+    "building": "wasp_mud_kiln",
+    "description": "Baked in the Kiln: +40 HP per rank.",
+    "icon": "trait_kiln_fired",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "hp": 40
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_swollen_sac",
+    "name": "Swollen Sac",
+    "building": "wasp_mutation_tower",
+    "description": "A swollen venom sac: +2 damage.",
+    "icon": "trait_swollen_sac",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "damage": 2
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_throne_bulk",
+    "name": "Throne Bulk",
+    "building": "wasp_hornet_throne",
+    "description": "Fed in the Throne: +50 HP and a bigger body per rank.",
+    "icon": "trait_throne_bulk",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "hp": 50,
+      "scale_pct": 10
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_spire_memory",
+    "name": "Spire Memory",
+    "building": "wasp_paper_spire",
+    "description": "Tuned in the Paper Spire: faster attacks and regeneration.",
+    "icon": "trait_spire_memory",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "attack_speed_pct": 10,
+      "hp_regen": 0.5
+    },
+    "experience": {
+      "hits": 5
+    }
   }
 ]

@@ -1,0 +1,13 @@
+{
+  "id": "mut_wasp_worker_to_larva",
+  "from_unit": "wasp_worker",
+  "building": "wasp_royal_comb",
+  "to_unit": "wasp_larva",
+  "cost": {
+    "food": 40,
+    "minerals": 40
+  },
+  "time": 16,
+  "description": "Drudge to Parasitoid Grub: the Queen lays in the drudge and a grub eats its way out.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Royal Comb. The Drudge is gone for good."
+}

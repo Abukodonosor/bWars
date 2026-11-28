@@ -1,0 +1,39 @@
+{
+  "id": "wasp_mud_ball",
+  "name": "Mud Ball",
+  "kind": "target",
+  "target": "point",
+  "range": 8.0,
+  "radius": 1.8,
+  "cooldown": 14,
+  "mana": 0,
+  "max_level": 1,
+  "autocast": true,
+  "target_filter": [
+    "ground"
+  ],
+  "description": "Lobs a ball of wet clay: it splashes, slows and leaves a sticky patch.",
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 16,
+      "affects": "enemy"
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.55,
+      "duration": 4,
+      "affects": "enemy",
+      "description": "Muddied: moves {mul|pct} slower for {duration}s.",
+      "tooltip": "Step out of the mud."
+    },
+    {
+      "type": "summon",
+      "unit": "wasp_mud_patch",
+      "count": 1,
+      "duration": 8
+    }
+  ],
+  "tooltip": "Hits for {damage} in {radius} and slows {effects.1.mul|pct} for {effects.1.duration}s; leaves a mud patch behind. Cooldown {cooldown}s."
+}

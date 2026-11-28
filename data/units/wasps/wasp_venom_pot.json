@@ -1,0 +1,33 @@
+{
+  "id": "wasp_venom_pot",
+  "name": "Venom Pot",
+  "faction": "wasps",
+  "tier": 1,
+  "hp": 1,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 0,
+  "tags": [
+    "ground_effect",
+    "invulnerable",
+    "summoned"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 0,
+  "abilities": [
+    "wasp_venom_pot_aura"
+  ],
+  "collision": {
+    "radius": 0.3,
+    "mass": 0.1,
+    "layer": "burrowed",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  },
+  "description": "A cracked clay pot of wasp venom: enemies near it are poisoned.",
+  "tooltip": "Ground effect: cannot be attacked; it falls apart after a while."
+}

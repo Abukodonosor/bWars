@@ -1,0 +1,59 @@
+{
+  "id": "wasp_worker",
+  "name": "Paper Drudge",
+  "faction": "wasps",
+  "tier": 1,
+  "hp": 75,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 2.9,
+  "sight": 9,
+  "attack": {
+    "kind": "melee",
+    "dmg": 5,
+    "range": 0.9,
+    "cooldown": 1.2,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "pierce"
+  },
+  "tags": [
+    "ground",
+    "worker",
+    "builder",
+    "gatherer",
+    "flammable"
+  ],
+  "cost": {
+    "food": 50,
+    "minerals": 0
+  },
+  "build_time": 13,
+  "supply": 1,
+  "abilities": [
+    "wasp_pulp_patch"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.4,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "gather": {
+    "resources": [
+      "food",
+      "minerals"
+    ],
+    "amount": 5,
+    "time": 1.5
+  },
+  "mana": 40,
+  "mana_regen": 1.0,
+  "energy": true,
+  "description": "Paper Drudge: a sterile worker wasp that chews wood into grey paper and nectar into food.",
+  "tooltip": "Gathers {gather} nectar or wood pulp per trip, builds and repairs. Pulp Patch (E) mends allies and buildings with energy that refills only at rest. Every wasp caste starts as one."
+}

@@ -1,0 +1,39 @@
+{
+  "id": "wasp_paper_cell",
+  "name": "Paper Cell",
+  "faction": "wasps",
+  "role": "supply",
+  "slot": "house",
+  "tier": 1,
+  "hp": 600,
+  "sight": 8,
+  "armor": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 110
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 2,
+    "time": 26,
+    "speedup": 50
+  },
+  "supply": 10,
+  "produces": [],
+  "mutates": [
+    "mut_wasp_worker_to_comb_nurse"
+  ],
+  "requires": [
+    "wasp_paper_nest"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Paper Cell: a cluster of hexagonal comb cells hung from a stalk.",
+  "tooltip": "+{supply} supply. A Drudge becomes a Comb Nurse here."
+}

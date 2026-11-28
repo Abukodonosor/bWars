@@ -1,0 +1,39 @@
+{
+  "id": "wasp_sting_gallery",
+  "name": "Sting Gallery",
+  "faction": "wasps",
+  "role": "mutation",
+  "slot": "ranged",
+  "tier": 1,
+  "hp": 850,
+  "sight": 10,
+  "armor": 3,
+  "cost": {
+    "food": 0,
+    "minerals": 155
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 42,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_wasp_worker_to_sting_lancer"
+  ],
+  "requires": [
+    "wasp_paper_nest"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Sting Gallery: a long paper gallery lined with drying barbs.",
+  "tooltip": "Ranged: a Drudge becomes a Sting Lancer."
+}

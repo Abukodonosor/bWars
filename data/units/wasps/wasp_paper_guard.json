@@ -1,0 +1,49 @@
+{
+  "id": "wasp_paper_guard",
+  "name": "Paper Guard",
+  "faction": "wasps",
+  "tier": 1,
+  "hp": 330,
+  "armor": 3,
+  "armor_type": "armored",
+  "speed": 2.6,
+  "sight": 9,
+  "attack": {
+    "kind": "melee",
+    "dmg": 13,
+    "range": 0.9,
+    "cooldown": 1.3,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "pierce"
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "tank",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 2,
+  "abilities": [
+    "wasp_alarm_buzz",
+    "wasp_paper_armor",
+    "wasp_venom_sting"
+  ],
+  "acceleration": 35,
+  "turn_rate": 1080,
+  "collision": {
+    "radius": 0.6,
+    "mass": 4,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Paper Guard: a heavy nest guard wrapped in layers of chewed paper armour.",
+  "tooltip": "Taunt tank: Alarm Buzz forces nearby enemies to attack it, then it darts off. Paper Armour hardens it below half HP. Weak against fire and acid. Mutate a Drudge in the Guard Comb."
+}
