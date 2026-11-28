@@ -1,0 +1,30 @@
+{
+  "id": "spider_balloon_bait",
+  "name": "Dangling Bait",
+  "race": "spiders",
+  "description": "The Ballooning Spider drops a Tarantula, then dangles over the burning webs to drag the enemy through.",
+  "steps": [
+    {
+      "role": "carry",
+      "unit": "spider_balloon_carrier",
+      "ability": "carry_load"
+    },
+    {
+      "role": "taunt",
+      "unit": "spider_giant_tarantula",
+      "ability": "spider_tarantula_challenge"
+    },
+    {
+      "role": "aggro",
+      "unit": "spider_balloon_carrier",
+      "ability": "spider_balloon_lure"
+    },
+    {
+      "role": "fire",
+      "unit": "spider_silk_slinger",
+      "ability": "spider_flash_silk"
+    }
+  ],
+  "result": "The enemy is pinned on the Tarantula, then pulled across fire.",
+  "counter": "Anti-air kills the carrier; it holds only one bug."
+}

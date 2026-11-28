@@ -1,0 +1,29 @@
+{
+  "id": "ant_lure_through_fire",
+  "name": "Wedding Flight Bait",
+  "race": "ants",
+  "description": "The Alate lures the enemy across burning resin while the Major holds the rest.",
+  "steps": [
+    {
+      "role": "zone",
+      "unit": "ant_resin_layer",
+      "ability": "ant_sticky_resin"
+    },
+    {
+      "role": "fire",
+      "unit": "red_fire_spitter"
+    },
+    {
+      "role": "aggro",
+      "unit": "ant_alate",
+      "ability": "ant_alate_lure"
+    },
+    {
+      "role": "taunt",
+      "unit": "ant_major",
+      "ability": "ant_major_war_cry"
+    }
+  ],
+  "result": "Enemies chase the flyer straight through the fire for 4 s.",
+  "counter": "Anti-air on the Alate; stun it to break the lure."
+}

@@ -1,0 +1,30 @@
+{
+  "id": "wasp_hornet_drag",
+  "name": "Hornet Drag",
+  "race": "wasps",
+  "description": "The Hornet buzzes the enemy into chasing it across burning paper while the Paper Guard taunts.",
+  "steps": [
+    {
+      "role": "zone",
+      "unit": "wasp_potter",
+      "ability": "wasp_lay_snare"
+    },
+    {
+      "role": "fire",
+      "unit": "wasp_potter",
+      "ability": "wasp_ember_pot"
+    },
+    {
+      "role": "aggro",
+      "unit": "wasp_hornet",
+      "ability": "wasp_hornet_lure"
+    },
+    {
+      "role": "taunt",
+      "unit": "wasp_paper_guard",
+      "ability": "wasp_alarm_buzz"
+    }
+  ],
+  "result": "Enemies run through the fire twice.",
+  "counter": "Anti-air on the Hornet; stun it to break the lure."
+}

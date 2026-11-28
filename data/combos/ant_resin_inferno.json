@@ -1,0 +1,20 @@
+{
+  "id": "ant_resin_inferno",
+  "name": "Resin Inferno",
+  "race": "ants",
+  "description": "Resin glues them in place, a fire bomb turns the pool into a long fire.",
+  "steps": [
+    {
+      "role": "zone",
+      "unit": "ant_resin_layer",
+      "ability": "ant_sticky_resin"
+    },
+    {
+      "role": "fire",
+      "unit": "ant_catapult_beetle",
+      "ability": "ant_fire_bomb"
+    }
+  ],
+  "result": "Burning resin: heavy burn and +20% damage taken for the slowed army.",
+  "counter": "Mud or slime puts it out; spread out before the bomb lands."
+}

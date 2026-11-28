@@ -1,0 +1,25 @@
+{
+  "id": "termite_mud_wall",
+  "name": "Mud Wall",
+  "race": "termites",
+  "description": "Mud slows the charge while the Queen's Guard taunts and the Nurse heals.",
+  "steps": [
+    {
+      "role": "zone",
+      "unit": "termite_mud_mason",
+      "ability": "termite_mud_pour"
+    },
+    {
+      "role": "taunt",
+      "unit": "termite_queens_guard",
+      "ability": "termite_guard_challenge"
+    },
+    {
+      "role": "heal",
+      "unit": "termite_nurse",
+      "ability": "termite_saliva_spit"
+    }
+  ],
+  "result": "A slow, safe front line; mud also puts out enemy fires.",
+  "counter": "Long range and artillery outside the mud."
+}
