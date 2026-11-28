@@ -175,7 +175,7 @@ var species: Array[String] = ["", ""]
 ## Evolution Tree screen (T) and the element picked at a fork building for
 ## the armed Evolve step ("" = the building's first element).
 var evolution_view: EvolutionTreeView
-## Race Tech Map (T): scripts/techmap/techmap_view.gd.
+## Race Tech Map (Shift+T): scripts/techmap/techmap_view.gd.
 var tech_map: Control
 var _mutate_aspect := ""
 
@@ -927,12 +927,12 @@ func _handle_key(k: InputEventKey) -> bool:
 	# Buildings selected: their card (train buttons) answers hotkeys too.
 	elif not selection.ids.is_empty() and hud.command_card.handle_hotkey(k.keycode):
 		return true
-	# T when the card does not use it: the Race Tech Map; Shift+T the Evolution Tree.
+	# T when the card does not use it: the Evolution Tree; Shift+T the Race Tech Map.
 	if code == KEY_T:
-		if k.shift_pressed or tech_map == null:
-			_toggle_evolution_tree()
-		else:
+		if k.shift_pressed and tech_map != null:
 			tech_map.toggle()
+		else:
+			_toggle_evolution_tree()
 		return true
 	return false
 
@@ -1003,7 +1003,7 @@ func _setup_evolution() -> void:
 		var b := Button.new()
 		b.name = "EvolutionTreeButton"
 		b.text = "Tree"
-		b.tooltip_text = "Evolution Tree (Shift+T)"
+		b.tooltip_text = "Evolution Tree (T)"
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(_toggle_evolution_tree)
 		help_button.add_sibling(b)

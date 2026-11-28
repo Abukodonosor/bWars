@@ -1,7 +1,7 @@
 ## Puts the Race Tech Map into a match: the view (live states for the local
 ## player, the species switch limited to the player's own race) beside the
 ## help panel, and a "Tech" button on the HUD top strip. game.gd keeps the
-## keys (T toggles, Esc closes; Shift+T is the Evolution Tree).
+## keys (Shift+T toggles, Esc closes; plain T is the Evolution Tree).
 extends RefCounted
 
 const GameData = preload("res://sim/game_data.gd")
@@ -28,7 +28,7 @@ static func attach(hud: Node, world, player: int, species: String) -> TechMapVie
 	var b := Button.new()
 	b.name = "TechMapButton"
 	b.text = "Tech"
-	b.tooltip_text = "Race Tech Map (T): how and what you can get"
+	b.tooltip_text = "Race Tech Map (Shift+T): how and what you can get"
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(v.toggle)
 	help.add_sibling(b)

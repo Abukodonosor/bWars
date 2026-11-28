@@ -111,7 +111,7 @@ func _header() -> HBoxContainer:
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(gap)
 	h.add_child(Style.button("Fit", fit, false, "Fit the whole tree in view"))
-	h.add_child(Style.button("Close", close_panel, false, "Close (T or Esc)"))
+	h.add_child(Style.button("Close", close_panel, false, "Close (Shift+T or Esc)"))
 	return h
 
 
