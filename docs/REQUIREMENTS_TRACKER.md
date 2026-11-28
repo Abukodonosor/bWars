@@ -35,7 +35,7 @@ no-tests order. **Stage 1** = simple classic game; parked features are listed in
 | Loot pickups (meat, poison, XP) | feat/loot | on master, off (stage 1) |
 | Spell VFX | feat/spell-vfx | merged, untested |
 | Factions: ants, spiders | master | merged |
-| Faction: bees (air) | feat/air-bees | on master, parked for stage 2 |
+| Faction: bees (air) | feat/air-bees | on master, hidden (parked_factions.gd) |
 | Faction: centipedes | feat/centipede-faction | parked |
 | Faction: beetles | feat/beetle-faction | parked |
 | Performance | feat/perf-core | partial, in progress |
