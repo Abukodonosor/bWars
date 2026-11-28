@@ -9,6 +9,9 @@ const World = preload("res://sim/world.gd")
 const Entity = preload("res://sim/entity.gd")
 const GameData = preload("res://sim/game_data.gd")
 const CommandCard = preload("command_card.gd")
+const AvatarDraw = preload("hero_avatar_draw.gd")
+const PortraitCache = preload("res://scripts/techmap/portrait_cache.gd")
+const Fixed = preload("res://sim/fixed.gd")
 
 ## Alive hero clicked: its entity id; `focus` on double-click.
 signal hero_selected(id: int, focus: bool)
@@ -17,7 +20,7 @@ signal revive_requested(hero_type: String)
 const CARD_SIZE := Vector2(250, 100)
 ## WC3 avatar column: a portrait with a golden ring, level, "+" badge and
 ## HP / mana bars under it.
-const AVATAR_SIZE := Vector2(66, 88)
+const AVATAR_SIZE := Vector2(64, 84)
 
 var world: World
 var local_player := 0
@@ -27,6 +30,8 @@ var selected: Array[int] = []
 var compact := false
 
 var _cards: Array[HeroCard] = []
+## Same rendered portraits as the tech map (one per type, process-wide).
+var _portraits: PortraitCache
 
 
 class HeroCard extends Button:
@@ -76,7 +81,7 @@ class HeroCard extends Button:
 		if info.is_empty():
 			return
 		if panel.compact:
-			_draw_avatar(info)
+			AvatarDraw.draw(self, info, panel.portrait(info["type"]))
 			return
 		var font := get_theme_default_font()
 		var dead: bool = info["dead"]
@@ -130,44 +135,6 @@ class HeroCard extends Button:
 		if not str(info["next"]).is_empty():
 			draw_string(font, Vector2(8, 95), info["next"], HORIZONTAL_ALIGNMENT_LEFT, size.x - 16, 11, Color("8fe0ff"))
 
-	## WC3 hero button: portrait in a golden ring, level bottom-right, "+"
-	## while skill points wait, F-key top-left, HP and mana bars below.
-	func _draw_avatar(info: Dictionary) -> void:
-		var font := get_theme_default_font()
-		var dead: bool = info["dead"]
-		var team: Color = info["color"]
-		var side := size.x
-		var c := Vector2(side / 2.0, side / 2.0)
-		draw_rect(Rect2(Vector2.ZERO, Vector2(side, side)), Color(0.07, 0.05, 0.03, 0.9))
-		draw_circle(c, side * 0.42, team.darkened(0.55) if not dead else Color(0.2, 0.2, 0.2))
-		var gold := Color("ffcf5a") if not dead else Color(0.45, 0.45, 0.45)
-		if info["selected"]:
-			gold = gold.lightened(0.3)
-		if _flash > 0.0:
-			gold = gold.lerp(Color.WHITE, _flash)
-		draw_arc(c, side * 0.42, 0, TAU, 40, gold, 3.0 + _flash * 2.0, true)
-		draw_string(font, c + Vector2(-side / 2.0, 7), info["initials"], HORIZONTAL_ALIGNMENT_CENTER, side, 20,
-			Color("f2dcae") if not dead else Color(0.6, 0.6, 0.6))
-		# F-key top-left, level bottom-right.
-		draw_rect(Rect2(1, 1, 20, 14), Color(0, 0, 0, 0.6))
-		draw_string(font, Vector2(1, 12), "F%d" % (index + 1), HORIZONTAL_ALIGNMENT_CENTER, 20, 10, Color("e8a33a"))
-		draw_circle(Vector2(side - 11, side - 11), 10.0, Color("2a1a08"))
-		draw_arc(Vector2(side - 11, side - 11), 10.0, 0, TAU, 20, Color("e8a33a"), 1.5, true)
-		draw_string(font, Vector2(side - 21, side - 6), str(info["level"]), HORIZONTAL_ALIGNMENT_CENTER, 20, 12, Color("ffd34a"))
-		if info["points"] > 0 and not dead:
-			var pulse := 0.6 + 0.4 * absf(sin(Time.get_ticks_msec() / 260.0))
-			draw_rect(Rect2(side - 20, 1, 19, 16), Color(0.55, 0.38, 0.0, pulse))
-			draw_string(font, Vector2(side - 20, 14), "+", HORIZONTAL_ALIGNMENT_CENTER, 19, 15, Color("ffe68a"))
-		var y := side + 4
-		if dead:
-			var txt: String = "Revive" if info["revive_frac"] < 0.0 else "%d%%" % roundi(info["revive_frac"] * 100.0)
-			if info["revive_frac"] >= 0.0:
-				_bar(Rect2(2, y, side - 4, 6), info["revive_frac"], Color("e8a33a"))
-			draw_string(font, Vector2(0, y + 18), txt, HORIZONTAL_ALIGNMENT_CENTER, side, 11, Color("e8473a"))
-			return
-		_bar(Rect2(2, y, side - 4, 6), info["hp_frac"], Color("4fd64a"))
-		_bar(Rect2(2, y + 9, side - 4, 6), info["mana_frac"], Color("4a8cff"))
-
 	func _bar(r: Rect2, frac: float, color: Color) -> void:
 		draw_rect(r.grow(1.0), Color(0, 0, 0, 0.8))
 		draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(frac, 0.0, 1.0), r.size.y)), color)
@@ -176,6 +143,15 @@ class HeroCard extends Button:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_constant_override("separation", 6)
+	_portraits = PortraitCache.new()
+	add_child(_portraits)
+
+
+## Rendered portrait of a hero type (icon until it is ready; cards redraw
+## every frame, so they pick the render up by themselves).
+func portrait(type_id: String) -> Texture2D:
+	var u = world.data.units.get(type_id)
+	return _portraits.request(type_id, "hero", Fixed.to_float(u.radius) if u != null else 0.5, "", func(_t) -> void: pass)
 
 
 func _process(_delta: float) -> void:
@@ -191,6 +167,9 @@ func _process(_delta: float) -> void:
 		_cards.append(c)
 	for i in _cards.size():
 		_cards[i].visible = i < n
+	# No heroes: the column takes no room (it would only be an empty strip).
+	if visible != (n > 0):
+		visible = n > 0
 
 
 ## Draw data for card `i`, or {} if there is no such hero.
@@ -200,7 +179,8 @@ func card_info(i: int) -> Dictionary:
 		return {}
 	var r = recs[i]
 	var ud: GameData.UnitDef = world.data.units[r.type_id]
-	var info := {"name": ud.name, "initials": CommandCard._initials(ud.name), "level": r.level,
+	var info := {"type": r.type_id, "class": preload("unit_class_badge.gd").classify(world.data, r.type_id),
+		"name": ud.name, "initials": CommandCard._initials(ud.name), "level": r.level,
 		"points": r.points, "dead": r.dead, "selected": selected.has(r.entity_id),
 		"color": Color("d8402f") if local_player == 0 else Color("3f7fe8")}
 	if r.dead:
@@ -208,6 +188,7 @@ func card_info(i: int) -> Dictionary:
 			var total: int = world.heroes.revive_ticks(r)
 			info["status"] = "Reviving  %ds" % ceili(float(r.revive_left) / World.TICK_RATE)
 			info["revive_frac"] = 1.0 - float(r.revive_left) / maxi(total, 1)
+			info["revive_secs"] = ceili(float(r.revive_left) / World.TICK_RATE)
 		else:
 			info["status"] = "Fallen"
 			info["revive_frac"] = -1.0
@@ -219,6 +200,7 @@ func card_info(i: int) -> Dictionary:
 		return {}
 	# Evolved heroes show their form's name (Winged Queen, Empress...).
 	info["name"] = world.data.units[e.type_id].name
+	info["type"] = e.type_id
 	var max_hp := world.max_hp(e)
 	var max_mana := world.abilities.max_mana(e)
 	info["hp_frac"] = float(e.hp) / maxi(max_hp, 1)
