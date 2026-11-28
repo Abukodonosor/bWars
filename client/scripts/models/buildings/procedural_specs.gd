@@ -28,6 +28,22 @@ const SPECS := {
 	"spider_mutation_tower": ["spire", "spiders", Color("c06aff"), 1.0],
 	"spider_healing_cocoon": ["sacs", "spiders", Color("9dff6a"), 0.85],
 	"spider_siege_loom": ["chimney", "spiders", Color("ff9040"), 0.95],
+	# Termites: saliva-cemented clay, ivory bone trim, rust and fungus glow.
+	"termite_mound_cathedral": ["cathedral", "termites", Color("ffb060"), 1.0],
+	"termite_clay_chamber": ["cluster", "termites", Color("ffd08a"), 0.9],
+	"termite_fungus_farm": ["sacs", "termites", Color("b6ff7a"), 0.85],
+	"termite_soldier_gallery": ["mound", "termites", Color("ff7a3a"), 0.95],
+	"termite_nursery": ["sacs", "termites", Color("ff4a3a"), 0.9],
+	"termite_acid_vault": ["chimney", "termites", Color("a8ff40"), 0.85],
+	"termite_nuptial_spire": ["spire", "termites", Color("ffe0a0"), 0.95],
+	"termite_mutation_tower": ["spire", "termites", Color("c06aff"), 1.0],
+	"termite_upgrade_spire": ["spire", "termites", Color("ffcf40"), 0.9],
+	"termite_cocoon_chamber": ["sacs", "termites", Color("e8f0ff"), 0.95],
+	"termite_saliva_crypt": ["hole", "termites", Color("9dff6a"), 0.85],
+	"termite_acid_cannon_mound": ["chimney", "termites", Color("ff9040"), 0.95],
+	"termite_royal_cell": ["mound", "termites", Color("ff3a5a"), 1.0],
+	"termite_mud_wall": ["mud_wall", "termites", Color(0, 0, 0, 0), 0.6],
+	"termite_spine_tower": ["spire", "termites", Color("ff6a2a"), 0.72],
 	# Neutrals (map camps, creeps, obstacles).
 	"neutral_tavern": ["hollow_log", "neutral", Color("ffb347"), 1.0],
 	"neutral_ant_mound": ["mound", "neutral", Color("ff5a1f"), 0.95],
@@ -65,7 +81,7 @@ const KEYWORDS := [
 ]
 
 const PALETTE_PREFIX := {"bee_": "bees", "spider_": "spiders", "ant_": "ants", "red_": "ants", "yellow_": "ants",
-	"centipede_": "centipedes", "neutral_": "neutral"}
+	"centipede_": "centipedes", "termite_": "termites", "neutral_": "neutral"}
 
 
 static func has(id: String) -> bool:

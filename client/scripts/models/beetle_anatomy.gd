@@ -23,7 +23,8 @@ static func build(spec: Dictionary, team: Color) -> Node3D:
 		tmpl = _template(spec)
 		I._templates[key] = tmpl
 	var mortar: bool = spec.get("mortar", false)
-	var shell := Color(0.05, 0.06, 0.1) if mortar else SHELL
+	# "shell" recolours the carapace (termite Mound Beetle: baked mud).
+	var shell: Color = spec.get("shell", Color(0.05, 0.06, 0.1) if mortar else SHELL)
 	var mats := {
 		"sac": Mat.glow(Color(0.6, 1.0, 0.25), 0.6, {"base_color": Color(0.35, 0.55, 0.1), "translucency": 0.9, "skinned": true,
 			"fresnel_glow": 1.5, "roughness": 0.2, "clearcoat": 1.0}),
