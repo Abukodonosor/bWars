@@ -71,6 +71,7 @@ const HoverInfo = preload("res://scripts/hover_info.gd")
 const InputMode = preload("res://scripts/ui/input_mode.gd")
 const EvolutionLogic = preload("res://scripts/ui/evolution_logic.gd")
 const EvolutionTreeView = preload("res://scripts/ui/evolution_tree_view.gd")
+const TechMapHook = preload("res://scripts/techmap/techmap_hook.gd")
 const MinimapTerrain = preload("res://editor/map/minimap.gd")
 # Map rendering and sandbox setup come from the editor (Agent E) so the
 # editor's playtest and the game stay identical; both play the sim/ai bot.
@@ -181,6 +182,8 @@ var species: Array[String] = ["", ""]
 ## Evolution Tree screen (T) and the element picked at a fork building for
 ## the armed Evolve step ("" = the building's first element).
 var evolution_view: EvolutionTreeView
+## Race Tech Map (Shift+T): scripts/techmap/techmap_view.gd.
+var tech_map: Control
 var _mutate_aspect := ""
 
 var _accumulator := 0.0
@@ -900,6 +903,9 @@ func _handle_key(k: InputEventKey) -> bool:
 	if evolution_view != null and evolution_view.is_open() and (code == KEY_ESCAPE or code == KEY_T):
 		evolution_view.close_panel()
 		return true
+	if tech_map != null and tech_map.is_open() and (code == KEY_ESCAPE or code == KEY_T):
+		tech_map.close_panel()
+		return true
 	if code == KEY_ESCAPE and (not targeting.is_empty() or not placing.is_empty() or ability_input.is_active()):
 		_cancel_targeting()
 		return true
@@ -950,9 +956,12 @@ func _handle_key(k: InputEventKey) -> bool:
 	# Buildings selected: their card (train buttons) answers hotkeys too.
 	elif not selection.ids.is_empty() and hud.command_card.handle_hotkey(k.keycode):
 		return true
-	# T when the card does not use it: the Evolution Tree (T, T from units).
+	# T when the card does not use it: the Evolution Tree; Shift+T the Race Tech Map.
 	if code == KEY_T:
-		_toggle_evolution_tree()
+		if k.shift_pressed and tech_map != null:
+			tech_map.toggle()
+		else:
+			_toggle_evolution_tree()
 		return true
 	# Esc with nothing left to cancel: the pause menu (not over the end screen).
 	if code == KEY_ESCAPE and pause_menu != null and not hud.end_screen.visible:
@@ -1031,6 +1040,7 @@ func _setup_evolution() -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(_toggle_evolution_tree)
 		help_button.add_sibling(b)
+	tech_map = TechMapHook.attach(hud, world, LOCAL_PLAYER, species[LOCAL_PLAYER])
 
 
 func _toggle_evolution_tree() -> void:

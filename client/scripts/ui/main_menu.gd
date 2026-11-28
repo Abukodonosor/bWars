@@ -1,6 +1,6 @@
 ## Main menu (the project's start scene): the BUG WARS title over the forest
 ## backdrop and a centred stack: PLAY (match setup), Watch Demo, Sandbox,
-## Options, Quit. No modes or mods. Each opens a full screen with Back /
+## Race Tech Map, Options, Quit. No modes or mods. Each opens a full screen with Back /
 ## Esc. Every match goes through the MatchLauncher autoload, which owns the
 ## settings the match scene reads (scripts/match_launcher.gd).
 ##
@@ -16,6 +16,7 @@ const Choices = preload("res://scripts/ui/menu_choices.gd")
 const MatchSetup = preload("res://scripts/ui/match_setup.gd")
 const OptionsPanel = preload("res://scripts/ui/options_panel.gd")
 const DisplaySettings = preload("res://scripts/ui/display_settings.gd")
+const TechMapScreen = preload("res://scripts/techmap/techmap_screen.gd")
 
 const MIN_WINDOW := Vector2i(1280, 720)
 ## The lobby screen PLAY prefers (feat/lobby); loaded by path so this file
@@ -73,6 +74,8 @@ func _build_home() -> void:
 	_add(col, Style.button("Watch Demo", func() -> void: _launch(PackedStringArray(["--tour"])), false,
 		"A guided, hands-off tour of the game (Esc skips)"))
 	_add(col, Style.button("Sandbox", start_arena, false, "An arena with every unit, hero and building on tap"))
+	_add(col, Style.button("Race Tech Map", open_tech_map, false,
+		"Every race's tree: what you can get and how (pick the race and species)"))
 	_add(col, Style.button("Options", open_options, false, "Graphics, game, audio and controls"))
 	_add(col, Style.button("Quit", func() -> void: get_tree().quit()))
 	_link_focus()
@@ -150,6 +153,10 @@ func open_play() -> void:
 	s.settings_ready.connect(func(ms: RefCounted) -> void:
 		Launcher.set_settings(ms)
 		_go())
+
+
+func open_tech_map() -> void:
+	_open(TechMapScreen.new())
 
 
 func open_options() -> void:
