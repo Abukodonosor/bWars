@@ -33,6 +33,10 @@ const DEFAULT_GRID := 128
 ## A height level per this much ground height (world units). Slopes inside
 ## one level never block sight; a step up of a level does.
 const LEVEL_HEIGHT := 1.0
+## Level given to terrain with "blocks_vision" (rock walls): no ground source
+## stands that high, so walls are never seen except from right next to them.
+## Sight still passes over them: there is no line-of-sight ray cast (docs/MAPS.md).
+const WALL_LEVEL := 1 << 20
 ## Visibility events (unit_spotted / unit_lost) are checked for each entity
 ## once per EVENT_INTERVAL ticks, a slice of entities (by id) per tick.
 const EVENT_INTERVAL := 10
@@ -158,12 +162,18 @@ static func levels_from_map(map) -> PackedInt32Array:
 	out.resize(map.width * map.height)
 	var any_step := false
 	var first := 0
+	var walls: Array[bool] = []
+	for t: Dictionary in map.terrain_types:
+		walls.append(bool(t.get("blocks_vision", false)))
 	for y in map.height:
 		for x in map.width:
 			var sum: int = map.vertex_height(Vector2i(x, y)) + map.vertex_height(Vector2i(x + 1, y)) \
 					+ map.vertex_height(Vector2i(x, y + 1)) + map.vertex_height(Vector2i(x + 1, y + 1))
 			var world_h: float = float(sum) / 4.0 * map.height_scale
 			var lv := floori(world_h / LEVEL_HEIGHT)
+			var t := map.terrain[y * map.width + x] as int
+			if t < walls.size() and walls[t]:
+				lv = WALL_LEVEL
 			out[y * map.width + x] = lv
 			if x == 0 and y == 0:
 				first = lv

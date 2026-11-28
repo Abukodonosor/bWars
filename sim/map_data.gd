@@ -31,6 +31,9 @@ var id := "untitled"
 var name := "Untitled"
 var description := ""
 var author := ""
+## Look of the map (client/scripts/map_theme): "meadow", "cave", "nest", ...
+## Visual only; the sim never reads it.
+var theme := "meadow"
 var players := 2
 ## Size in cells. The heightmap has (width + 1) x (height + 1) vertices.
 var width := 32
@@ -131,6 +134,9 @@ func _read(d: Dictionary) -> void:
 	name = str(d.get("name", id))
 	description = str(d.get("description", ""))
 	author = str(d.get("author", ""))
+	theme = str(d.get("theme", "meadow"))
+	if not _is_id(theme):
+		errors.append("theme: not snake_case: '%s'" % theme)
 	players = _int_in(d, "players", 1, MAX_PLAYERS, 2)
 	width = _int_in(d, "width", MIN_SIZE, MAX_SIZE, MIN_SIZE)
 	height = _int_in(d, "height", MIN_SIZE, MAX_SIZE, MIN_SIZE)
@@ -361,6 +367,8 @@ func to_dict() -> Dictionary:
 		d["description"] = description
 	if not author.is_empty():
 		d["author"] = author
+	if theme != "meadow":
+		d["theme"] = theme
 	d["players"] = players
 	d["width"] = width
 	d["height"] = height
