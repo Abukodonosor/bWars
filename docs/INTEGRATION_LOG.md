@@ -2,7 +2,7 @@
 
 The integrator (Agent AB) merges feature branches into master after a trial merge in
 `.worktrees/integration`. Per-merge history lives in `docs/log/<date>.md` (newest:
-[2026-11-26](log/2026-11-26.md)). Requirement status: [REQUIREMENTS_TRACKER.md](REQUIREMENTS_TRACKER.md).
+[2026-11-28](log/2026-11-28.md)). Requirement status: [REQUIREMENTS_TRACKER.md](REQUIREMENTS_TRACKER.md).
 
 ## Stage 1 policy (user decision)
 
