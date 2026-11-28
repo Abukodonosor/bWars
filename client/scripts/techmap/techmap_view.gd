@@ -9,6 +9,8 @@
 extends Control
 
 signal closed
+## The race shown changed (the Combos tab follows it).
+signal side_shown(faction: String)
 
 const GameData = preload("res://sim/game_data.gd")
 const Fixed = preload("res://sim/fixed.gd")
@@ -21,6 +23,7 @@ const NodeView = preload("node_view.gd")
 const EdgeCanvas = preload("edge_canvas.gd")
 const TooltipText = preload("tooltip_text.gd")
 const Legend = preload("legend.gd")
+const ComboTab = preload("combo_tab.gd")
 const Sources = preload("techmap_sources.gd")
 
 const CELL := Vector2(180, 150)
@@ -83,6 +86,7 @@ func _ready() -> void:
 	_body.add_child(_content)
 	_canvas = EdgeCanvas.new()
 	_content.add_child(_canvas)
+	ComboTab.install(self, col, _body, col.get_child(0))
 	col.add_child(Legend.new())
 	_portraits = PortraitCache.new()
 	add_child(_portraits)
@@ -150,6 +154,7 @@ func show_side(i: int) -> void:
 	side = clampi(i, 0, sides.size() - 1)
 	var s: Dictionary = sides[side]
 	graph = GraphModel.build(data, s["faction"], s["species"], Sources.load_upgrades())
+	side_shown.emit(s["faction"])
 	focus = ""
 	_path = []
 	_rebuild()

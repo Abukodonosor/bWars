@@ -7,6 +7,7 @@ extends Button
 
 const IconLibrary = preload("icon_library.gd")
 const GraphModel = preload("res://scripts/techmap/graph_model.gd")
+const ComboGuide = preload("res://scripts/techmap/combo_guide.gd")
 const GameData = preload("res://sim/game_data.gd")
 
 const SIZE := Vector2(78, 92)
@@ -55,6 +56,9 @@ func _tip() -> String:
 	if to != null and before != null and node["state"] != "current":
 		lines.append("\nNow:   " + GraphModel.unit_stats(before).replace("\n", "  "))
 		lines.append("After: " + GraphModel.unit_stats(to).replace("\n", "  "))
+	var combos := ComboGuide.works_with(str(node["to"]), _unit_name)
+	if not combos.is_empty():
+		lines.append("\n" + combos)
 	if node["state"] == "ready":
 		lines.append("\nClick: evolve at the nearest %s.  Shift+click: queue." % node["building"])
 	elif not str(node["why"]).is_empty():
@@ -116,3 +120,8 @@ func _draw_bar(rows: Array) -> void:
 	var box := Rect2(6, size.y - 10, size.x - 12, 5)
 	draw_rect(box, Color(0, 0, 0, 0.6))
 	draw_rect(Rect2(box.position, Vector2(box.size.x * frac, box.size.y)), GOLD if frac >= 1.0 else Color("e8a33a"))
+
+
+func _unit_name(id: String) -> String:
+	var u: GameData.UnitDef = data.units.get(id)
+	return u.name if u != null else id
