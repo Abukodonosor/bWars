@@ -557,7 +557,7 @@ func _passes_filter(caster: Entity, t: Entity, filter: Array[String], affects: S
 		# Repair: own finished buildings, only for abilities that list "structure".
 		return t.kind == Entity.Kind.BUILDING and filter.has("structure") and not t.constructing \
 			and t.owner == caster.owner and affects != "enemy"
-	var ally: bool = t.owner == caster.owner
+	var ally: bool = world.allied(t.owner, caster.owner)
 	if not ally and world.data.is_invulnerable_unit(t.type_id):
 		return false
 	match affects:

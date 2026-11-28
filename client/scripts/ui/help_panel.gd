@@ -23,8 +23,8 @@ const CONCEPTS := [
 ]
 
 var world: World
-## Extra [title, bbcode] pages after Controls and Glossary (the game mode
-## page comes from client/scripts/match_mode.gd).
+## Extra [title, bbcode] pages after Controls and Glossary (the match options
+## page comes from client/scripts/match_rules_view.gd).
 var extra_pages: Array = []
 var _tabs: TabContainer
 var _was_paused := false

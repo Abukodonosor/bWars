@@ -73,6 +73,7 @@ func setup() -> void:
 	bar.add_child(gap)
 	var note := Style.text("Graphics and audio take effect on Apply.", true, 15)
 	note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	note.autowrap_mode = TextServer.AUTOWRAP_OFF
 	bar.add_child(note)
 	apply_button = Style.button("Apply", apply)
 	bar.add_child(apply_button)

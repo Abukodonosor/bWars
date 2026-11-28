@@ -18,6 +18,7 @@ const Fixed = preload("res://sim/fixed.gd")
 const ModelFactory = preload("res://scripts/model_factory.gd")
 const RenderSettings = preload("res://scripts/render_settings.gd")
 const PerfStats = preload("res://scripts/perf_stats.gd")
+const Relation = preload("res://scripts/ui/lobby/relation_colors.gd")
 const TransformFx = preload("res://scripts/models/transform_fx.gd")
 
 ## Unit LOD is re-ranked every this many frames (cheap enough, and LOD
@@ -28,6 +29,8 @@ const PLAYER_COLORS: Array[Color] = [Color("d8432b"), Color("7b4fd6"), Color("e0
 const RING_OWN := Color("4dff5e")
 const RING_ENEMY := Color("ff4a3a")
 const RING_NEUTRAL := Color("ffd84a")
+## Per-player colours chosen in the lobby (lobby_game.gd); empty = PLAYER_COLORS.
+static var color_override: Array[Color] = []
 
 ## Terrain height at a world (x, z) point. Set by the game when a map with
 ## heights is loaded; flat ground (0) otherwise. Everything that places things
@@ -88,6 +91,8 @@ const DiscShader := preload("res://assets/shaders/unit_disc.gdshader")
 
 
 static func player_color(owner: int) -> Color:
+	if owner >= 0 and owner < color_override.size():
+		return color_override[owner]
 	return PLAYER_COLORS[owner % PLAYER_COLORS.size()] if owner >= 0 else Color("c9b48a")
 
 
@@ -646,6 +651,4 @@ func species_of(owner: int) -> String:
 
 
 func _ring_color(e: Entity) -> Color:
-	if e.owner == local_player:
-		return RING_OWN
-	return RING_NEUTRAL if e.owner < 0 else RING_ENEMY
+	return Relation.ring(world, local_player, e.owner)

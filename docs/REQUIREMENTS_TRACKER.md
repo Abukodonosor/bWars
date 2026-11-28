@@ -30,7 +30,7 @@ no-tests order. **Stage 1** = simple classic game; parked features are listed in
 | Neutral creeps, raids | feat/neutral-farming-bigmap | on master, off (stage 1) |
 | Bigger map (Grand Meadow) | feat/neutral-farming-bigmap | merged, untested |
 | Bot that fights | feat/combat-bot | merged, untested |
-| Game modes, mods, combat sim | feat/game-modes | on master, off (stage 1) |
+| Match options (game modes and mods removed) | feat/remove-modes | parse checks only |
 | Demo sandbox | feat/demo-sandbox | merged, untested |
 | Loot pickups (meat, poison, XP) | feat/loot | on master, off (stage 1) |
 | Spell VFX | feat/spell-vfx | merged, untested |
