@@ -3,6 +3,7 @@
   "name": "Skyguard Tower",
   "faction": "ants",
   "role": "defense",
+  "slot": "defense",
   "tier": 2,
   "hp": 550,
   "sight": 10,

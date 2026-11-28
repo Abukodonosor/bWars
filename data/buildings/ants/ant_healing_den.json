@@ -3,6 +3,7 @@
   "name": "Healing Den",
   "faction": "ants",
   "role": "utility",
+  "slot": "healer",
   "tier": 2,
   "hp": 800,
   "sight": 7,

@@ -3,6 +3,7 @@
   "name": "Web Trap",
   "faction": "spiders",
   "role": "defense",
+  "slot": "defense",
   "tier": 1,
   "description": "Web Trap: a flat web beaded with venom, laid across the ground.",
   "hp": 300,

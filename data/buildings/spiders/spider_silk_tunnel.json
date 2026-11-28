@@ -3,6 +3,7 @@
   "name": "Silk Tunnel",
   "faction": "spiders",
   "role": "utility",
+  "slot": "utility",
   "tier": 2,
   "description": "Silk Tunnel: a silk-tented burrow for moving hunters unseen.",
   "hp": 500,

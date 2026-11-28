@@ -3,6 +3,7 @@
   "name": "Evolution Spire",
   "faction": "spiders",
   "role": "upgrade",
+  "slot": "upgrade_tower",
   "tier": 2,
   "hp": 800,
   "sight": 12,

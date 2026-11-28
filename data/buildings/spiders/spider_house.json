@@ -3,6 +3,7 @@
   "name": "Cocoon Larder",
   "faction": "spiders",
   "role": "supply",
+  "slot": "house",
   "tier": 1,
   "hp": 550,
   "sight": 12,

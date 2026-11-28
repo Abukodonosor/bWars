@@ -3,6 +3,7 @@
   "name": "Siege Workshop",
   "faction": "ants",
   "role": "mutation",
+  "slot": "siege",
   "tier": 2,
   "hp": 900,
   "sight": 8,

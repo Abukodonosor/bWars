@@ -3,6 +3,7 @@
   "name": "Feeder",
   "faction": "ants",
   "role": "economy",
+  "slot": "feeder",
   "tier": 1,
   "hp": 500,
   "sight": 12,

@@ -3,6 +3,7 @@
   "name": "Silk Loom",
   "faction": "spiders",
   "role": "mutation",
+  "slot": "trap_layer",
   "tier": 1,
   "hp": 700,
   "sight": 12,

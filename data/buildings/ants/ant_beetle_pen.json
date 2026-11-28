@@ -3,6 +3,7 @@
   "name": "Beetle Pen",
   "faction": "ants",
   "role": "mutation",
+  "slot": "capital",
   "tier": 3,
   "hp": 1200,
   "sight": 12,

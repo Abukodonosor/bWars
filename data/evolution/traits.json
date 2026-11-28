@@ -367,5 +367,24 @@
     "experience": {
       "hits": 5
     }
+  },
+  {
+    "id": "trait_taut_silk",
+    "name": "Taut Silk",
+    "building": "spider_siege_loom",
+    "description": "Re-strung at the Siege Loom: tighter sling silk and a sturdier frame per rank.",
+    "icon": "trait_taut_silk",
+    "cost": {
+      "food": 40,
+      "minerals": 60
+    },
+    "time": 14,
+    "max_rank": 2,
+    "stats": {
+      "hp": 40
+    },
+    "experience": {
+      "hits": 5
+    }
   }
 ]

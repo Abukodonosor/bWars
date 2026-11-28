@@ -3,6 +3,7 @@
   "name": "Mutation Tower",
   "faction": "ants",
   "role": "mutation",
+  "slot": "mutation_tower",
   "tier": 1,
   "hp": 850,
   "sight": 8,

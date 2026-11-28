@@ -4,6 +4,7 @@
   "faction": "spiders",
   "sight": 12,
   "role": "defense",
+  "slot": "defense",
   "tier": 1,
   "description": "Anti-air tower: a silk-wrapped stone spike that shoots sticky strands at anything flying overhead. It cannot hit ground units.",
   "hp": 550,

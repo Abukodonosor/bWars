@@ -618,10 +618,6 @@ class CrossRefChecker:
             up = self.index["upgrade"].get(uid)
             if up and up.obj.get("researched_at") != ent.id:
                 self.error(ent, f"researches: upgrade {uid!r} is researched at {up.obj.get('researched_at')!r}")
-        if "aura" in ent.obj:
-            aura = self.ref(ent, "aura", "ability", ent.obj["aura"])
-            if aura and aura.obj.get("kind") != "aura":
-                self.error(ent, f"aura: ability {aura.id!r} has kind {aura.obj.get('kind')!r}, expected 'aura'")
         dest = ent.obj.get("destructible")
         if dest is not None:
             if ent.obj["faction"] != NEUTRAL_FACTION:

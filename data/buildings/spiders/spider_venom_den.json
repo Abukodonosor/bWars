@@ -3,6 +3,7 @@
   "name": "Venom Den",
   "faction": "spiders",
   "role": "mutation",
+  "slot": "ranged",
   "tier": 2,
   "hp": 900,
   "sight": 12,

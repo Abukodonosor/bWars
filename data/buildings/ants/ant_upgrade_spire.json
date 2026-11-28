@@ -3,6 +3,7 @@
   "name": "Evolution Spire",
   "faction": "ants",
   "role": "upgrade",
+  "slot": "upgrade_tower",
   "tier": 2,
   "hp": 750,
   "sight": 12,

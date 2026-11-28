@@ -3,6 +3,7 @@
   "name": "Nest",
   "faction": "spiders",
   "role": "base",
+  "slot": "base",
   "tier": 1,
   "hp": 1700,
   "sight": 14,
