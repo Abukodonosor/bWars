@@ -3,6 +3,7 @@
   "name": "Ember Nest",
   "faction": "ants",
   "role": "mutation",
+  "slot": "ranged",
   "tier": 1,
   "hp": 650,
   "sight": 12,

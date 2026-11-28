@@ -13,6 +13,11 @@ document. `data/buildings/` holds the numbers; the files in [buildings/](buildin
   faction's material language.
 - **`role` in data** is one of `base`, `supply`, `economy`, `mutation`, `upgrade`, `defense`, `utility`.
   See the schema for what each means.
+- **Roster per race (user rule): 14-18 buildings.** About six core (base, house, feeder, mutation tower,
+  upgrade tower, healer), 5-7 soldier buildings that each make a different fighter class, and 2-3 defense
+  or utility buildings. `slot` in data says which; the catalog counts them per race.
+- **Two key towers:** the upgrade tower (`*_upgrade_spire`, research in levels) and the mutation tower
+  (`*_mutation_tower`, mutations unlocked by its tier). See [buildings/towers.md](buildings/towers.md).
 - **Workers** are `build.workers_required`-`build.workers_max` (docs/CONSTRUCTION.md). **Time** is in
   seconds with the required crew. **Cost** is food/minerals.
 
@@ -52,10 +57,10 @@ silk sheets and guy-lines. Forms are tall, angular, tented and suspended, the op
 | base | Hive (tiered dome) | Nest (anchored funnel) | Hive (hanging comb) |
 | supply | Fungus Garden (flat mushroom farm) | Cocoon Larder (hanging cocoons) | Honeycomb House (open cells) |
 | economy | Feeder (nectar trough mound) | Feeder (prey sheet web) | Nectar Feeder (wax cup) |
-| mutation | Forge (plated vent), Venom/Ember Nest (spout / kiln), Caste Chamber (colonnade dome), Tunnel Network (Yellow, arch hub), Beetle Pen (horn corral) | Silk Loom (harp frame), Ambush Burrow (trapdoor pit), Venom Den (sac den), Brood Throne (rock throne) | Wax Forge (wax kiln), Stinger Barracks (paper nest), Royal Jelly Lab (jelly vats) |
+| mutation | Forge (plated vent), Venom/Ember Nest (spout / kiln), Caste Chamber (colonnade dome), Tunnel Network (Yellow, arch hub), Beetle Pen (horn corral), Mutation Tower (ringed brood tower), Siege Workshop (sling horseshoe) | Silk Loom (harp frame), Ambush Burrow (trapdoor pit), Venom Den (sac den), Brood Throne (rock throne), Mutation Tower (cocoon tripod), Siege Loom (A-frame sling) | Wax Forge (wax kiln), Stinger Barracks (paper nest), Royal Jelly Lab (jelly vats) |
 | upgrade | Evolution Spire (earthen ringed spire) | Evolution Spire (silk-wrapped needle) | Upgrade Spire (twisted comb) |
-| defense | Spitter Mound (crenellated spout tower) | Web Trap (flat ground web), Web Spire (anti-air spike) | Watch Tower (comb pillar) |
-| utility | Royal Altar (wax terrace), Tunnel Entrance (dirt hole), Tunnel Mouth (Yellow, wax shaft) | Shrine (standing stones), Silk Tunnel (silk dome hole) | Royal Cell (upright royal cell) |
+| defense | Spitter Mound (crenellated spout tower), Skyguard Tower (thin thorn spire) | Web Trap (flat ground web), Web Spire (anti-air spike) | Watch Tower (comb pillar) |
+| utility | Royal Altar (wax terrace), Tunnel Entrance (dirt hole), Tunnel Mouth (Yellow, wax shaft), Healing Den (mossy sunken burrow) | Shrine (standing stones), Silk Tunnel (silk dome hole), Healing Cocoon (single hanging cocoon) | Royal Cell (upright royal cell) |
 
 Each mutation building turns a different unit into a different role (frontline, ranged, elite, raider,
 capital), so even within the `mutation` role no two buildings share a purpose.

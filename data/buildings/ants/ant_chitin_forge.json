@@ -3,6 +3,7 @@
   "name": "Chitin Forge",
   "faction": "ants",
   "role": "mutation",
+  "slot": "melee_tank",
   "tier": 1,
   "hp": 700,
   "sight": 12,

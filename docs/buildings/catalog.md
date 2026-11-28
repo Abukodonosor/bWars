@@ -9,43 +9,76 @@ Under *produces / mutates*, `a > b` means a worker or unit `a` mutates into `b` 
 **cost** is food/minerals.
 
 <!-- catalog:start -->
-| id | faction | species | role | tier | workers | cost | time | requires | produces / mutates |
-|---|---|---|---|---|---|---|---|---|---|
-| ant_chitin_forge | ants |  | mutation | 1 | 2-4 | 0/140 | 40 | ant_hive | ant_worker > ant_soldier; ant_worker > ant_burster; ant_soldier > ant_bullet_ant |
-| ant_feeder | ants |  | economy | 1 | 1-2 | 0/120 | 30 | ant_hive | - |
-| ant_hive | ants |  | base | 1 | 3-6 | 0/350 | 90 | - | ant_worker |
-| ant_house | ants |  | supply | 1 | 1-2 | 0/100 | 25 | ant_hive | ant_worker > ant_nurse |
-| ant_royal_altar | ants |  | utility | 1 | 2-4 | 0/180 | 50 | ant_hive | hero_queen_ant; hero_carpenter_warlord; hero_wood_ant_chemist; ant_worker > ant_alate; ant_worker > ant_herald |
-| ant_spitter_mound | ants |  | defense | 1 | 2-3 | 40/150 | 35 | ant_chitin_forge | - |
-| ant_venom_nest | ants | -red_ants | mutation | 1 | 2-4 | 0/160 | 45 | ant_hive | ant_worker > ant_spitter |
-| red_ember_nest | ants | +red_ants | mutation | 1 | 2-4 | 0/160 | 45 | ant_hive | ant_worker > red_fire_spitter |
-| ant_caste_chamber | ants | -yellow_ants | mutation | 2 | 2-4 | 50/220 | 60 | ant_upgrade_spire | ant_soldier > ant_major; ant_worker > ant_jelly_carrier |
-| ant_tunnel_entrance | ants | -yellow_ants | utility | 2 | 1-2 | 0/100 | 25 | ant_chitin_forge | - |
-| ant_upgrade_spire | ants |  | upgrade | 2 | 3-5 | 50/150 | 45 | ant_chitin_forge | ant_worker > ant_resin_layer; ant_worker > ant_thorn_archer; ant_thorn_archer > ant_thorn_marksman; ant_thorn_archer > ant_thorn_volleyer |
-| yellow_tunnel_mouth | ants | +yellow_ants | utility | 2 | 1-2 | 0/75 | 20 | yellow_tunnel_network | - |
-| yellow_tunnel_network | ants | +yellow_ants | mutation | 2 | 2-4 | 50/200 | 55 | ant_upgrade_spire | ant_worker > yellow_runner; ant_worker > ant_jelly_carrier |
-| ant_beetle_pen | ants |  | mutation | 3 | 2-4 | 100/320 | 80 | ant_caste_chamber | ant_worker > ant_rhino_beetle; ant_worker > ant_bombardier_beetle |
-| spider_ambush_burrow | spiders |  | mutation | 1 | 2-4 | 0/160 | 45 | spider_nest | spider_spiderling > spider_trapdoor; spider_spiderling > spider_wolf |
-| spider_feeder | spiders |  | economy | 1 | 1-2 | 0/120 | 30 | spider_nest | - |
-| spider_house | spiders |  | supply | 1 | 1-2 | 0/130 | 30 | spider_nest | spider_spiderling > spider_silk_healer |
-| spider_nest | spiders |  | base | 1 | 3-6 | 0/380 | 95 | - | spider_spiderling |
-| spider_shrine | spiders |  | utility | 1 | 2-4 | 0/180 | 50 | spider_nest | hero_matriarch_spider; hero_mantis_assassin; hero_mole_cricket_digger; spider_spiderling > spider_orb_weaver |
-| spider_silk_loom | spiders |  | mutation | 1 | 2-4 | 0/150 | 40 | spider_nest | spider_spiderling > spider_weaver; spider_weaver > spider_snare_weaver; spider_spiderling > spider_needle_spinner; spider_needle_spinner > spider_needle_storm |
-| spider_web_spire | spiders |  | defense | 1 | 2-3 | 40/150 | 35 | spider_silk_loom | - |
-| spider_web_trap | spiders |  | defense | 1 | 1-2 | 0/90 | 20 | spider_ambush_burrow | - |
-| spider_silk_tunnel | spiders |  | utility | 2 | 1-2 | 0/110 | 25 | spider_silk_loom | - |
-| spider_upgrade_spire | spiders |  | upgrade | 2 | 3-5 | 50/150 | 45 | spider_silk_loom | spider_spiderling > spider_cocoon_tender |
-| spider_venom_den | spiders |  | mutation | 2 | 2-4 | 50/230 | 60 | spider_upgrade_spire | spider_spiderling > spider_widow; spider_spiderling > spider_balloon_bomber; spider_widow > spider_spitting_sniper |
-| spider_brood_throne | spiders |  | mutation | 3 | 2-4 | 100/330 | 80 | spider_venom_den | spider_spiderling > spider_giant_tarantula; spider_spiderling > spider_silk_slinger |
-| bee_hive | bees |  | base | 1 | 3-6 | 0/350 | 90 | - | bee_worker |
-| bee_honeycomb | bees |  | supply | 1 | 1-2 | 0/100 | 25 | bee_hive | bee_worker > bee_royal_nurse |
-| bee_nectar_feeder | bees |  | economy | 1 | 1-2 | 0/120 | 30 | bee_hive | - |
-| bee_royal_cell | bees |  | utility | 1 | 2-4 | 0/180 | 50 | bee_hive | hero_queen_bee; hero_hornet_warlord |
-| bee_stinger_barracks | bees |  | mutation | 1 | 2-4 | 0/150 | 45 | bee_hive | bee_worker > bee_wasp_raider; bee_worker > bee_sting_bomber |
-| bee_watch_tower | bees |  | defense | 1 | 2-3 | 40/140 | 35 | bee_wax_forge | - |
-| bee_wax_forge | bees |  | mutation | 1 | 2-4 | 0/140 | 40 | bee_hive | bee_worker > bee_guard; bee_worker > bee_stinger_archer |
-| bee_upgrade_spire | bees |  | upgrade | 2 | 3-5 | 50/150 | 45 | bee_wax_forge | bee_worker > bee_honey_dripper; bee_worker > bee_pollen_drifter |
-| bee_royal_jelly_lab | bees |  | mutation | 3 | 2-4 | 100/300 | 75 | bee_upgrade_spire | bee_wasp_raider > bee_hornet; bee_worker > bee_banner_drone; bee_worker > bee_honey_bomber; bee_worker > bee_bumblebee |
-| neutral_burrow_entrance | neutral |  | utility | - | - | - | - | - | - |
-| neutral_tavern | neutral |  | utility | - | - | - | - | - | hero_stag_beetle_king; hero_firefly_sage; hero_hornet_raider |
+| id | faction | species | role | slot | tier | workers | cost | time | requires | produces / mutates |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ant_chitin_forge | ants |  | mutation | melee_tank | 1 | 2-4 | 0/140 | 40 | ant_hive | ant_worker > ant_soldier; ant_worker > ant_burster; ant_soldier > ant_bullet_ant |
+| ant_feeder | ants |  | economy | feeder | 1 | 1-2 | 0/120 | 30 | ant_hive | - |
+| ant_hive | ants |  | base | base | 1 | 3-6 | 0/350 | 90 | - | ant_worker |
+| ant_house | ants |  | supply | house | 1 | 1-2 | 0/100 | 25 | ant_hive | ant_worker > ant_nurse |
+| ant_mutation_tower | ants |  | mutation | mutation_tower | 1 | 2-4 | 50/160 | 45 | ant_chitin_forge | ant_worker > ant_thorn_archer; ant_worker > ant_resin_layer; ant_thorn_archer > ant_thorn_marksman; ant_thorn_archer > ant_thorn_volleyer |
+| ant_royal_altar | ants |  | utility | flyer_special | 1 | 2-4 | 0/180 | 50 | ant_hive | hero_queen_ant; hero_carpenter_warlord; hero_wood_ant_chemist; ant_worker > ant_alate; ant_worker > ant_herald |
+| ant_spitter_mound | ants |  | defense | defense | 1 | 2-3 | 40/150 | 35 | ant_chitin_forge | - |
+| ant_venom_nest | ants | -red_ants | mutation | ranged | 1 | 2-4 | 0/160 | 45 | ant_hive | ant_worker > ant_spitter |
+| red_ember_nest | ants | +red_ants | mutation | ranged | 1 | 2-4 | 0/160 | 45 | ant_hive | ant_worker > red_fire_spitter |
+| ant_caste_chamber | ants | -yellow_ants | mutation | skirmisher | 2 | 2-4 | 50/220 | 60 | ant_upgrade_spire | ant_soldier > ant_major; ant_worker > ant_jelly_carrier |
+| ant_healing_den | ants |  | utility | healer | 2 | 2-3 | 25/140 | 40 | ant_house | - |
+| ant_siege_workshop | ants |  | mutation | siege | 2 | 2-4 | 75/200 | 55 | ant_upgrade_spire | ant_worker > ant_catapult_beetle |
+| ant_skyguard_tower | ants |  | defense | defense | 2 | 2-3 | 40/160 | 35 | ant_upgrade_spire | - |
+| ant_tunnel_entrance | ants | -yellow_ants | utility | utility | 2 | 1-2 | 0/100 | 25 | ant_chitin_forge | - |
+| ant_upgrade_spire | ants |  | upgrade | upgrade_tower | 2 | 3-5 | 50/150 | 45 | ant_chitin_forge | - |
+| yellow_tunnel_mouth | ants | +yellow_ants | utility | utility | 2 | 1-2 | 0/75 | 20 | yellow_tunnel_network | - |
+| yellow_tunnel_network | ants | +yellow_ants | mutation | skirmisher | 2 | 2-4 | 50/200 | 55 | ant_upgrade_spire | ant_worker > yellow_runner; ant_worker > ant_jelly_carrier |
+| ant_beetle_pen | ants |  | mutation | capital | 3 | 2-4 | 100/320 | 80 | ant_caste_chamber | ant_worker > ant_rhino_beetle; ant_worker > ant_bombardier_beetle |
+| spider_ambush_burrow | spiders |  | mutation | skirmisher | 1 | 2-4 | 0/160 | 45 | spider_nest | spider_spiderling > spider_trapdoor; spider_spiderling > spider_wolf |
+| spider_feeder | spiders |  | economy | feeder | 1 | 1-2 | 0/120 | 30 | spider_nest | - |
+| spider_house | spiders |  | supply | house | 1 | 1-2 | 0/130 | 30 | spider_nest | spider_spiderling > spider_silk_healer |
+| spider_mutation_tower | spiders |  | mutation | mutation_tower | 1 | 2-4 | 50/160 | 45 | spider_silk_loom | spider_spiderling > spider_cocoon_tender; spider_weaver > spider_snare_weaver; spider_needle_spinner > spider_needle_storm; spider_widow > spider_spitting_sniper |
+| spider_nest | spiders |  | base | base | 1 | 3-6 | 0/380 | 95 | - | spider_spiderling |
+| spider_shrine | spiders |  | utility | flyer_special | 1 | 2-4 | 0/180 | 50 | spider_nest | hero_matriarch_spider; hero_mantis_assassin; hero_mole_cricket_digger; spider_spiderling > spider_orb_weaver |
+| spider_silk_loom | spiders |  | mutation | trap_layer | 1 | 2-4 | 0/150 | 40 | spider_nest | spider_spiderling > spider_weaver; spider_spiderling > spider_needle_spinner |
+| spider_web_spire | spiders |  | defense | defense | 1 | 2-3 | 40/150 | 35 | spider_silk_loom | - |
+| spider_web_trap | spiders |  | defense | defense | 1 | 1-2 | 0/90 | 20 | spider_ambush_burrow | - |
+| spider_healing_cocoon | spiders |  | utility | healer | 2 | 2-3 | 25/150 | 40 | spider_house | - |
+| spider_siege_loom | spiders |  | mutation | siege | 2 | 2-4 | 75/210 | 55 | spider_upgrade_spire | spider_spiderling > spider_silk_slinger |
+| spider_silk_tunnel | spiders |  | utility | utility | 2 | 1-2 | 0/110 | 25 | spider_silk_loom | - |
+| spider_upgrade_spire | spiders |  | upgrade | upgrade_tower | 2 | 3-5 | 50/150 | 45 | spider_silk_loom | - |
+| spider_venom_den | spiders |  | mutation | ranged | 2 | 2-4 | 50/230 | 60 | spider_upgrade_spire | spider_spiderling > spider_widow; spider_spiderling > spider_balloon_bomber |
+| spider_brood_throne | spiders |  | mutation | capital | 3 | 2-4 | 100/330 | 80 | spider_venom_den | spider_spiderling > spider_giant_tarantula |
+| bee_hive | bees |  | base | - | 1 | 3-6 | 0/350 | 90 | - | bee_worker |
+| bee_honeycomb | bees |  | supply | - | 1 | 1-2 | 0/100 | 25 | bee_hive | bee_worker > bee_royal_nurse |
+| bee_nectar_feeder | bees |  | economy | - | 1 | 1-2 | 0/120 | 30 | bee_hive | - |
+| bee_royal_cell | bees |  | utility | - | 1 | 2-4 | 0/180 | 50 | bee_hive | hero_queen_bee; hero_hornet_warlord |
+| bee_stinger_barracks | bees |  | mutation | - | 1 | 2-4 | 0/150 | 45 | bee_hive | bee_worker > bee_wasp_raider; bee_worker > bee_sting_bomber |
+| bee_watch_tower | bees |  | defense | - | 1 | 2-3 | 40/140 | 35 | bee_wax_forge | - |
+| bee_wax_forge | bees |  | mutation | - | 1 | 2-4 | 0/140 | 40 | bee_hive | bee_worker > bee_guard; bee_worker > bee_stinger_archer |
+| bee_upgrade_spire | bees |  | upgrade | - | 2 | 3-5 | 50/150 | 45 | bee_wax_forge | bee_worker > bee_honey_dripper; bee_worker > bee_pollen_drifter |
+| bee_royal_jelly_lab | bees |  | mutation | - | 3 | 2-4 | 100/300 | 75 | bee_upgrade_spire | bee_wasp_raider > bee_hornet; bee_worker > bee_banner_drone; bee_worker > bee_honey_bomber; bee_worker > bee_bumblebee |
+| neutral_burrow_entrance | neutral |  | utility | - | - | - | - | - | - | - |
+| neutral_tavern | neutral |  | utility | - | - | - | - | - | - | hero_stag_beetle_king; hero_firefly_sage; hero_hornet_raider |
 <!-- catalog:end -->
+
+## Roster per race
+
+| race | core (6) | soldier (5-7) | defense / utility (2-3) | total (14-18) |
+|---|---|---|---|---|
+| ants (base) | 6 | 6 | 3 | 15 |
+| red_ants | 6 | 6 | 3 | 15 |
+| yellow_ants | 6 | 6 | 3 | 15 |
+| spiders (base) | 6 | 6 | 3 | 15 |
+
+## Soldier buildings: what each makes
+
+| race | building | fighter class | makes |
+|---|---|---|---|
+| ants | Chitin Forge (`ant_chitin_forge`) | melee_tank | Soldier Ant, Burster, Bullet Ant |
+| ants | Caste Chamber (`ant_caste_chamber`) | skirmisher | Major Ant, Jelly Carrier |
+| ants | Venom Nest (`ant_venom_nest`) | ranged | Spitter |
+| ants | Siege Workshop (`ant_siege_workshop`) | siege | Catapult Beetle |
+| ants | Royal Altar (`ant_royal_altar`) | flyer_special | Queen Ant, Carpenter Warlord, Wood Ant Chemist, Alate, Herald |
+| ants | Beetle Pen (`ant_beetle_pen`) | capital | Rhino Beetle, Bombardier Beetle |
+| spiders | Ambush Burrow (`spider_ambush_burrow`) | skirmisher | Trapdoor Spider, Wolf Spider |
+| spiders | Venom Den (`spider_venom_den`) | ranged | Widow, Balloon Bomber |
+| spiders | Siege Loom (`spider_siege_loom`) | siege | Silk Slinger |
+| spiders | Silk Loom (`spider_silk_loom`) | trap_layer | Silk Weaver, Needle Spinner |
+| spiders | Matriarch Shrine (`spider_shrine`) | flyer_special | Matriarch Spider, Praying Mantis Assassin, Mole Cricket Digger, Orb Weaver |
+| spiders | Brood Throne (`spider_brood_throne`) | capital | Giant Tarantula |

@@ -1,0 +1,59 @@
+{
+  "id": "spider_upgrade_ritual_silk",
+  "faction": "spiders",
+  "name": "Ritual Silk",
+  "researched_at": "spider_upgrade_spire",
+  "affects_tags": [],
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 100
+      },
+      "time": 45,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "mana_regen",
+          "add": 0.25
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 175
+      },
+      "time": 60,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "mana_regen",
+          "add": 0.25
+        }
+      ],
+      "requires": [
+        "spider_mutation_tower"
+      ]
+    },
+    {
+      "cost": {
+        "food": 200,
+        "minerals": 250
+      },
+      "time": 75,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "mana_regen",
+          "add": 0.25
+        }
+      ],
+      "requires": [
+        "spider_brood_throne"
+      ]
+    }
+  ],
+  "description": "Ritual Silk: woven sigils that feed every spell.",
+  "tooltip": "Faster mana regeneration per level for all spiders with abilities. Level 2 needs the Mutation Tower, level 3 the Brood Throne."
+}

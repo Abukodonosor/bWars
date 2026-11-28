@@ -1,0 +1,53 @@
+{
+  "id": "ant_skyguard_tower",
+  "name": "Skyguard Tower",
+  "faction": "ants",
+  "role": "defense",
+  "slot": "defense",
+  "tier": 2,
+  "hp": 550,
+  "sight": 10,
+  "armor": 2,
+  "cost": {
+    "food": 40,
+    "minerals": 160
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 35,
+    "speedup": 35
+  },
+  "supply": 0,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 20,
+    "range": 8.0,
+    "cooldown": 1.2,
+    "windup": 0.2,
+    "projectile_speed": 18.0,
+    "homing": true,
+    "can_target_ground": false,
+    "can_target_air": true,
+    "damage_type": "pierce",
+    "splash_radius": 1.0
+  },
+  "tags": [
+    "defense",
+    "anti_air"
+  ],
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "ant_upgrade_spire"
+  ],
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Skyguard Tower: a thin spire of guard ants that snap thorn darts at anything flying.",
+  "tooltip": "Anti-air only: fast homing thorn darts ({damage}, small splash), range {range}. Cannot hit ground units."
+}

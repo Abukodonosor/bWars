@@ -1,0 +1,61 @@
+{
+  "id": "spider_upgrade_silk_legs",
+  "faction": "spiders",
+  "name": "Silk-Shod Legs",
+  "researched_at": "spider_upgrade_spire",
+  "affects_tags": [
+    "ground"
+  ],
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 100
+      },
+      "time": 45,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "speed",
+          "mul": 1.04
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 175
+      },
+      "time": 60,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "speed",
+          "mul": 1.04
+        }
+      ],
+      "requires": [
+        "spider_mutation_tower"
+      ]
+    },
+    {
+      "cost": {
+        "food": 200,
+        "minerals": 250
+      },
+      "time": 75,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "speed",
+          "mul": 1.04
+        }
+      ],
+      "requires": [
+        "spider_brood_throne"
+      ]
+    }
+  ],
+  "description": "Silk-Shod Legs: silk pads that grip any ground.",
+  "tooltip": "Faster movement per level for all ground spiders. Level 2 needs the Mutation Tower, level 3 the Brood Throne."
+}

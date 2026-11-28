@@ -3,6 +3,7 @@
   "name": "Caste Chamber",
   "faction": "ants",
   "role": "mutation",
+  "slot": "skirmisher",
   "tier": 2,
   "hp": 900,
   "sight": 12,

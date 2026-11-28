@@ -9,6 +9,10 @@
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },
     "faction": { "$ref": "common.schema.json#/$defs/id" },
+    "slot": {
+      "description": "Place in its race's roster (docs/buildings/catalog.md counts these). Core: base, house, feeder, mutation_tower, upgrade_tower, healer. Soldier buildings, by the fighter class they make: melee_tank, skirmisher, ranged, siege, trap_layer, flyer_special, capital. Then defense and utility.",
+      "enum": ["base", "house", "feeder", "mutation_tower", "upgrade_tower", "healer", "melee_tank", "skirmisher", "ranged", "siege", "trap_layer", "flyer_special", "capital", "defense", "utility"]
+    },
     "role": {
       "description": "What the building is for (docs/BUILDINGS.md): base = town hall, supply = raises the supply cap, economy = income/drop-off, mutation = workers/units mutate inside, upgrade = tech gate and research, defense = fights in place, utility = heroes, tunnels and other services.",
       "enum": ["base", "supply", "economy", "mutation", "upgrade", "defense", "utility"]
@@ -64,6 +68,20 @@
     "attack": {
       "description": "Defensive buildings (towers, traps): fights in place once finished, never moves. Same fields and rules as a unit attack; sight equals range.",
       "$ref": "common.schema.json#/$defs/attack"
+    },
+    "researches": {
+      "description": "Upgrade ids (data/upgrades) researched here, one level at a time. Sim support pending.",
+      "$ref": "common.schema.json#/$defs/id_list"
+    },
+    "garrison": {
+      "description": "Own ground units can shelter inside: hidden, untargetable, healing. Sim support pending.",
+      "type": "object",
+      "required": ["capacity"],
+      "additionalProperties": false,
+      "properties": {
+        "capacity": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "heal_per_second": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+      }
     },
     "tunnel": {
       "description": "Present = this building is a tunnel entrance. Linking (tunnel_id, linked_to) is runtime/map state, not data.",

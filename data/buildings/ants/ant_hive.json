@@ -3,6 +3,7 @@
   "name": "Hive",
   "faction": "ants",
   "role": "base",
+  "slot": "base",
   "tier": 1,
   "hp": 1500,
   "sight": 14,

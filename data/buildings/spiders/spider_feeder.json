@@ -3,6 +3,7 @@
   "name": "Feeder",
   "faction": "spiders",
   "role": "economy",
+  "slot": "feeder",
   "tier": 1,
   "hp": 550,
   "sight": 12,

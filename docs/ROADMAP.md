@@ -21,3 +21,11 @@ Fog of war is ON in every normal game (Standard, not a match option).
 | 11 | Centipedes | feat/centipede-faction | branch, not merged |
 | 12 | Game modes and mods | on master | PLAY = Classic; Custom Games opt-in |
 | 13 | Damage effects | feat/damage-effects | branch, not merged |
+
+## Parked building ideas (from feat/more-buildings, cut to keep 14-18 per race)
+
+Ants: Nursery (faster workers, healing aura), Watch Tower (detector), Thorn Wall and Thorn Gate (walls,
+owner-only gate), Granary (drop-off bonus), Fungus Farm (pure food income), Pheromone Spire (haste aura),
+Scout Post (long sight), Armory / Chitin Lab (research moved to the Evolution Spire), Trap Workshop, Alate
+Nest. Spiders: Brood Nursery, Venom Tower, Web Trap Workshop. Most need sim support first (auras, walls,
+gates, drop-off bonus, train speed). Their data is in git history: feat/more-buildings before 848291a.

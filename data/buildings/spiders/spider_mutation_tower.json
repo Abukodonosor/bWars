@@ -1,0 +1,47 @@
+{
+  "id": "spider_mutation_tower",
+  "name": "Mutation Tower",
+  "faction": "spiders",
+  "role": "mutation",
+  "slot": "mutation_tower",
+  "tier": 1,
+  "hp": 850,
+  "sight": 8,
+  "armor": 3,
+  "cost": {
+    "food": 50,
+    "minerals": 160
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 45,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_spider_spiderling_to_cocoon_tender",
+    "mut_spider_weaver_to_snare_weaver",
+    "mut_spider_needle_spinner_to_needle_storm",
+    "mut_spider_widow_to_spitting_sniper"
+  ],
+  "researches": [
+    "spider_mutation_tower_tiers"
+  ],
+  "requires": [
+    "spider_silk_loom"
+  ],
+  "tags": [
+    "mutation_tower"
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Mutation Tower: a hanging cocoon tower where spiderlings and hunters are rewoven into rarer kinds.",
+  "tooltip": "Mutation tower: spiderlings and warriors mutate here into upgraded units. Raise its tier to unlock the higher mutations."
+}

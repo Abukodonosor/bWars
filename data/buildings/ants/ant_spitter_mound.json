@@ -3,6 +3,7 @@
   "name": "Spitter Mound",
   "faction": "ants",
   "role": "defense",
+  "slot": "defense",
   "tier": 1,
   "description": "Spitter Mound: a mound manned by spitters that guards the colony.",
   "hp": 600,

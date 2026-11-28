@@ -3,6 +3,7 @@
   "name": "Silk Loom",
   "faction": "spiders",
   "role": "mutation",
+  "slot": "trap_layer",
   "tier": 1,
   "hp": 700,
   "sight": 12,
@@ -20,9 +21,7 @@
   "produces": [],
   "mutates": [
     "mut_spider_spiderling_to_weaver",
-    "mut_spider_weaver_to_snare_weaver",
-    "mut_spider_spiderling_to_needle_spinner",
-    "mut_spider_needle_spinner_to_needle_storm"
+    "mut_spider_spiderling_to_needle_spinner"
   ],
   "requires": [
     "spider_nest"

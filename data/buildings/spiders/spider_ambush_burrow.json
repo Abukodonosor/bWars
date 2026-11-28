@@ -3,6 +3,7 @@
   "name": "Ambush Burrow",
   "faction": "spiders",
   "role": "mutation",
+  "slot": "skirmisher",
   "tier": 1,
   "hp": 750,
   "sight": 12,

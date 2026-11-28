@@ -1,0 +1,59 @@
+{
+  "id": "ant_upgrade_royal_glands",
+  "faction": "ants",
+  "name": "Royal Glands",
+  "researched_at": "ant_upgrade_spire",
+  "affects_tags": [],
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 100
+      },
+      "time": 45,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "mana_regen",
+          "add": 0.25
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 175
+      },
+      "time": 60,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "mana_regen",
+          "add": 0.25
+        }
+      ],
+      "requires": [
+        "ant_mutation_tower"
+      ]
+    },
+    {
+      "cost": {
+        "food": 200,
+        "minerals": 250
+      },
+      "time": 75,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "mana_regen",
+          "add": 0.25
+        }
+      ],
+      "requires": [
+        "ant_beetle_pen"
+      ]
+    }
+  ],
+  "description": "Royal Glands: richer royal jelly that fuels every ability.",
+  "tooltip": "Faster mana regeneration per level for all ants with abilities, so they cast more often. Level 2 needs the Mutation Tower, level 3 the Beetle Pen."
+}

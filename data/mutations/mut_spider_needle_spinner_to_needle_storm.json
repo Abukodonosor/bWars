@@ -1,7 +1,7 @@
 {
   "id": "mut_spider_needle_spinner_to_needle_storm",
   "from_unit": "spider_needle_spinner",
-  "building": "spider_silk_loom",
+  "building": "spider_mutation_tower",
   "to_unit": "spider_needle_storm",
   "tier": 3,
   "cost": {
@@ -12,6 +12,9 @@
   "requires": [
     "spider_brood_throne"
   ],
-  "description": "Needle Spinner to Needle Storm: the Needle Spinner is reshaped inside the Silk Loom.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Silk Loom. The Needle Spinner is gone for good. Requires the Brood Throne. Select it and right-click the building, or press T and pick it."
+  "description": "Needle Spinner to Needle Storm: the Needle Spinner is reshaped inside the Mutation Tower.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Mutation Tower. The Needle Spinner is gone for good. Requires the Brood Throne. Select it and right-click the building, or press T and pick it.",
+  "requires_research": [
+    "spider_mutation_tower_tier_3"
+  ]
 }

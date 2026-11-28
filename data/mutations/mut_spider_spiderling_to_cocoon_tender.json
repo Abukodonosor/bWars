@@ -1,7 +1,7 @@
 {
   "id": "mut_spider_spiderling_to_cocoon_tender",
   "from_unit": "spider_spiderling",
-  "building": "spider_upgrade_spire",
+  "building": "spider_mutation_tower",
   "to_unit": "spider_cocoon_tender",
   "cost": {
     "food": 50,
@@ -9,5 +9,5 @@
   },
   "time": 26,
   "description": "Spiderling to Cocoon Tender: the spiderling learns to spin healing cocoons.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Evolution Spire. The Spiderling stops gathering for good."
+  "tooltip": "Costs {cost} and takes {time}s inside the Mutation Tower. The Spiderling stops gathering for good."
 }

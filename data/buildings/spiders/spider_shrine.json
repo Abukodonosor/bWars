@@ -3,6 +3,7 @@
   "name": "Matriarch Shrine",
   "faction": "spiders",
   "role": "utility",
+  "slot": "flyer_special",
   "tier": 1,
   "hp": 800,
   "sight": 12,

@@ -1,0 +1,61 @@
+{
+  "id": "spider_upgrade_chitin",
+  "faction": "spiders",
+  "name": "Obsidian Chitin",
+  "researched_at": "spider_upgrade_spire",
+  "affects_tags": [
+    "ground"
+  ],
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 100
+      },
+      "time": 45,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "armor",
+          "add": 1
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 175
+      },
+      "time": 60,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "armor",
+          "add": 1
+        }
+      ],
+      "requires": [
+        "spider_mutation_tower"
+      ]
+    },
+    {
+      "cost": {
+        "food": 200,
+        "minerals": 250
+      },
+      "time": 75,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "armor",
+          "add": 1
+        }
+      ],
+      "requires": [
+        "spider_brood_throne"
+      ]
+    }
+  ],
+  "description": "Obsidian Chitin: darker, harder plates for every spider.",
+  "tooltip": "More armor per level for all ground spiders. Level 2 needs the Mutation Tower, level 3 the Brood Throne."
+}

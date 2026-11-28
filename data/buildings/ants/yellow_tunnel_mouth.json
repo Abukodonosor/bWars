@@ -3,6 +3,7 @@
   "name": "Tunnel Mouth",
   "faction": "ants",
   "role": "utility",
+  "slot": "utility",
   "tier": 2,
   "hp": 400,
   "sight": 12,
