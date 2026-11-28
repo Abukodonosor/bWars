@@ -6,6 +6,7 @@
 extends Node3D
 
 const MapData = preload("res://sim/map_data.gd")
+const ThemePattern = preload("res://scripts/map_theme/theme_pattern.gd")
 
 const CHUNK := 16
 ## World height of open water (rivers and lakes carved below it).
@@ -22,6 +23,7 @@ uniform vec4 brush_color : source_color = vec4(1.0, 0.75, 0.3, 1.0);
 uniform vec2 map_size = vec2(128.0);
 varying vec3 world_pos;
 varying float slope;
+//THEME_UNIFORMS
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) {
@@ -42,6 +44,7 @@ void fragment() {
 	base *= 0.86 + 0.24 * n;
 	// Cliffs read as bare earth.
 	base = mix(base, vec3(0.11, 0.08, 0.055), smoothstep(0.3, 0.65, slope));
+//THEME_APPLY
 	vec2 edge = min(world_pos.xz, map_size - world_pos.xz);
 	base *= mix(0.55, 1.0, smoothstep(0.0, 3.0, min(edge.x, edge.y)));
 	if (show_grid) {
@@ -58,7 +61,7 @@ void fragment() {
 		EMISSION = brush_color.rgb * ring * 0.6;
 	}
 	ALBEDO = base;
-	ROUGHNESS = 0.92;
+	ROUGHNESS = rough;
 	SPECULAR = 0.2;
 }
 """
@@ -103,11 +106,18 @@ var _water: Array[bool] = []
 
 func _init() -> void:
 	var s := Shader.new()
-	s.code = TERRAIN_SHADER
+	s.code = TERRAIN_SHADER.replace("//THEME_UNIFORMS", ThemePattern.UNIFORMS).replace("//THEME_APPLY", ThemePattern.APPLY)
 	_terrain_mat.shader = s
 	var w := Shader.new()
 	w.code = WATER_SHADER
 	_water_mat.shader = w
+
+
+## Map theme look (client/scripts/map_theme): pattern id, tint, wetness 0..1.
+func set_theme_pattern(pattern: int, tint: Color, wet: float) -> void:
+	_terrain_mat.set_shader_parameter("theme_pattern", pattern)
+	_terrain_mat.set_shader_parameter("theme_tint", Vector3(tint.r, tint.g, tint.b))
+	_terrain_mat.set_shader_parameter("theme_wet", wet)
 
 
 func set_map(m: MapData) -> void:
@@ -137,7 +147,8 @@ func _refresh_palette() -> void:
 	_water.clear()
 	for t in map.terrain_types:
 		var c := Color(str(t.get("color", "#808080")))
-		var water := not (t.get("pathing", []) as Array).has("ground")
+		# Solid no-ground terrain (rock walls, chasms) says liquid false.
+		var water := not (t.get("pathing", []) as Array).has("ground") and bool(t.get("liquid", true))
 		# The palette colour of water is for the minimap; the ground under
 		# the water sheet reads as a muddy bed.
 		_colors.append(c.lerp(Color("#7a6648"), 0.7) if water else c)
