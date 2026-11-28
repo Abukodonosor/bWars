@@ -17,29 +17,34 @@ Aggressive, fire. Trades ranged poke for burning damage and harder-hitting soldi
     - Soldier Ant -> **Bullet Ant**: 45 food 75 minerals, 24s, requires Beetle Pen
     - Worker Ant -> **Burster**: 35 food 45 minerals, 12s, requires Evolution Spire
     - Worker Ant -> **Soldier Ant**: 40 food 50 minerals, 20s
+  - **Mutation Tower** T1 mutation: 50 food 160 minerals, 45s, 2 workers, requires Chitin Forge
+    - Thorn Archer -> **Thorn Marksman**: 30 food 50 minerals, 22s, requires Beetle Pen
+    - Thorn Archer -> **Thorn Volleyer**: 50 food 80 minerals, 22s, requires Beetle Pen
+    - Worker Ant -> **Resin Layer**: 40 food 60 minerals, 20s
+    - Worker Ant -> **Thorn Archer**: 40 food 50 minerals, 18s
   - **Ember Nest** T1 mutation: 160 minerals, 45s, 2 workers, requires Hive
     - Worker Ant -> **Fire Spitter**: 45 food 70 minerals, 21s
   - **Caste Chamber** T2 mutation: 50 food 220 minerals, 60s, 2 workers, requires Evolution Spire
     - Soldier Ant -> **Major Ant**: 70 food 140 minerals, 28s
     - Worker Ant -> **Jelly Carrier**: 30 food 50 minerals, 24s
+  - **Siege Workshop** T2 mutation: 75 food 200 minerals, 55s, 2 workers, requires Evolution Spire
+    - Worker Ant -> **Catapult Beetle**: 90 food 140 minerals, 28s
   - **Beetle Pen** T3 mutation: 100 food 320 minerals, 80s, 2 workers, requires Caste Chamber
     - Worker Ant -> **Bombardier Beetle**: 130 food 180 minerals, 32s
     - Worker Ant -> **Rhino Beetle**: 270 food 440 minerals, 70s
   - **Evolution Spire** T2 upgrade: 50 food 150 minerals, 45s, 3 workers, requires Chitin Forge
-    - Thorn Archer -> **Thorn Marksman**: 30 food 50 minerals, 22s, requires Beetle Pen
-    - Thorn Archer -> **Thorn Volleyer**: 50 food 80 minerals, 22s, requires Beetle Pen
-    - Worker Ant -> **Resin Layer**: 40 food 60 minerals, 20s
-    - Worker Ant -> **Thorn Archer**: 40 food 50 minerals, 18s
     - upgrade (planned): Carapace Armor (+1 armor)
     - upgrade (planned): Sharpened Mandibles (+10% damage)
     - upgrade (planned): Swift Legs (+10% speed)
   - **Spitter Mound** T1 defense: 40 food 150 minerals, 35s, 2 workers, requires Chitin Forge
+  - **Skyguard Tower** T2 defense: 40 food 160 minerals, 35s, 2 workers, requires Evolution Spire
   - **Royal Altar** T1 utility: 180 minerals, 50s, 2 workers, requires Hive
     - hires hero **Queen Ant**
     - hires hero **Carpenter Warlord**
     - hires hero **Wood Ant Chemist**
     - Worker Ant -> **Alate**: 60 food 90 minerals, 22s, requires Evolution Spire
     - Worker Ant -> **Herald**: 80 food 140 minerals, 24s, requires Beetle Pen
+  - **Healing Den** T2 utility: 25 food 140 minerals, 40s, 2 workers, requires Fungus Garden
   - **Tunnel Entrance** T2 utility: 100 minerals, 25s, 1 worker, requires Chitin Forge
 
 ## Yellow Ants
@@ -56,8 +61,15 @@ Economy and speed. Faster, bigger-carrying workers; no heavy Major caste, raids 
     - Soldier Ant -> **Bullet Ant**: 45 food 75 minerals, 24s, requires Beetle Pen
     - Worker Ant -> **Burster**: 35 food 45 minerals, 12s, requires Evolution Spire
     - Worker Ant -> **Soldier Ant**: 40 food 50 minerals, 20s
+  - **Mutation Tower** T1 mutation: 50 food 160 minerals, 45s, 2 workers, requires Chitin Forge
+    - Thorn Archer -> **Thorn Marksman**: 30 food 50 minerals, 22s, requires Beetle Pen
+    - Thorn Archer -> **Thorn Volleyer**: 50 food 80 minerals, 22s, requires Beetle Pen
+    - Worker Ant -> **Resin Layer**: 40 food 60 minerals, 20s
+    - Worker Ant -> **Thorn Archer**: 40 food 50 minerals, 18s
   - **Venom Nest** T1 mutation: 160 minerals, 45s, 2 workers, requires Hive
     - Worker Ant -> **Spitter**: 40 food 70 minerals, 21s
+  - **Siege Workshop** T2 mutation: 75 food 200 minerals, 55s, 2 workers, requires Evolution Spire
+    - Worker Ant -> **Catapult Beetle**: 90 food 140 minerals, 28s
   - **Tunnel Network** T2 mutation: 50 food 200 minerals, 55s, 2 workers, requires Evolution Spire
     - Worker Ant -> **Jelly Carrier**: 30 food 50 minerals, 24s
     - Worker Ant -> **Runner Ant**: 50 food 60 minerals, 18s
@@ -65,18 +77,16 @@ Economy and speed. Faster, bigger-carrying workers; no heavy Major caste, raids 
     - Worker Ant -> **Bombardier Beetle**: 130 food 180 minerals, 32s
     - Worker Ant -> **Rhino Beetle**: 270 food 440 minerals, 70s
   - **Evolution Spire** T2 upgrade: 50 food 150 minerals, 45s, 3 workers, requires Chitin Forge
-    - Thorn Archer -> **Thorn Marksman**: 30 food 50 minerals, 22s, requires Beetle Pen
-    - Thorn Archer -> **Thorn Volleyer**: 50 food 80 minerals, 22s, requires Beetle Pen
-    - Worker Ant -> **Resin Layer**: 40 food 60 minerals, 20s
-    - Worker Ant -> **Thorn Archer**: 40 food 50 minerals, 18s
     - upgrade (planned): Carapace Armor (+1 armor)
     - upgrade (planned): Sharpened Mandibles (+10% damage)
     - upgrade (planned): Swift Legs (+10% speed)
   - **Spitter Mound** T1 defense: 40 food 150 minerals, 35s, 2 workers, requires Chitin Forge
+  - **Skyguard Tower** T2 defense: 40 food 160 minerals, 35s, 2 workers, requires Evolution Spire
   - **Royal Altar** T1 utility: 180 minerals, 50s, 2 workers, requires Hive
     - hires hero **Queen Ant**
     - hires hero **Carpenter Warlord**
     - hires hero **Wood Ant Chemist**
     - Worker Ant -> **Alate**: 60 food 90 minerals, 22s, requires Evolution Spire
     - Worker Ant -> **Herald**: 80 food 140 minerals, 24s, requires Beetle Pen
+  - **Healing Den** T2 utility: 25 food 140 minerals, 40s, 2 workers, requires Fungus Garden
   - **Tunnel Mouth** T2 utility: 75 minerals, 20s, 1 worker, requires Tunnel Network

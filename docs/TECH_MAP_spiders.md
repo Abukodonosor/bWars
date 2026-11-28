@@ -12,20 +12,22 @@ button; in the main menu: Race Tech Map. Format: cost, build or mutation time, r
   - **Ambush Burrow** T1 mutation: 160 minerals, 45s, 2 workers, requires Nest
     - Spiderling -> **Trapdoor Spider**: 50 food 70 minerals, 24s
     - Spiderling -> **Wolf Spider**: 70 food 100 minerals, 22s, requires Evolution Spire
-  - **Silk Loom** T1 mutation: 150 minerals, 40s, 2 workers, requires Nest
+  - **Mutation Tower** T1 mutation: 50 food 160 minerals, 45s, 2 workers, requires Silk Loom
     - Needle Spinner -> **Needle Storm**: 40 food 60 minerals, 22s, requires Brood Throne
+    - Spiderling -> **Cocoon Tender**: 50 food 70 minerals, 26s
+    - Silk Weaver -> **Snare Weaver**: 20 food 50 minerals, 20s, requires Evolution Spire
+    - Widow -> **Spitting Spider**: 20 food 40 minerals, 26s, requires Brood Throne
+  - **Silk Loom** T1 mutation: 150 minerals, 40s, 2 workers, requires Nest
     - Spiderling -> **Needle Spinner**: 50 food 60 minerals, 20s, requires Evolution Spire
     - Spiderling -> **Silk Weaver**: 40 food 50 minerals, 22s
-    - Silk Weaver -> **Snare Weaver**: 20 food 50 minerals, 20s, requires Evolution Spire
+  - **Siege Loom** T2 mutation: 75 food 210 minerals, 55s, 2 workers, requires Evolution Spire
+    - Spiderling -> **Silk Slinger**: 130 food 190 minerals, 32s
   - **Venom Den** T2 mutation: 50 food 230 minerals, 60s, 2 workers, requires Evolution Spire
     - Spiderling -> **Balloon Bomber**: 15 food 35 minerals, 14s
     - Spiderling -> **Widow**: 80 food 140 minerals, 32s
-    - Widow -> **Spitting Spider**: 20 food 40 minerals, 26s, requires Brood Throne
   - **Brood Throne** T3 mutation: 100 food 330 minerals, 80s, 2 workers, requires Venom Den
     - Spiderling -> **Giant Tarantula**: 240 food 400 minerals, 75s
-    - Spiderling -> **Silk Slinger**: 130 food 190 minerals, 32s
   - **Evolution Spire** T2 upgrade: 50 food 150 minerals, 45s, 3 workers, requires Silk Loom
-    - Spiderling -> **Cocoon Tender**: 50 food 70 minerals, 26s
     - upgrade (planned): Carapace Armor (+1 armor)
     - upgrade (planned): Sharpened Mandibles (+10% damage)
     - upgrade (planned): Swift Legs (+10% speed)
@@ -36,4 +38,5 @@ button; in the main menu: Race Tech Map. Format: cost, build or mutation time, r
     - hires hero **Praying Mantis Assassin**
     - hires hero **Mole Cricket Digger**
     - Spiderling -> **Orb Weaver**: 50 food 80 minerals, 26s, requires Brood Throne
+  - **Healing Cocoon** T2 utility: 25 food 150 minerals, 40s, 2 workers, requires Cocoon Larder
   - **Silk Tunnel** T2 utility: 110 minerals, 25s, 1 worker, requires Silk Loom

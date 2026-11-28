@@ -16,7 +16,7 @@ document. `data/buildings/` holds the numbers; the files in [buildings/](buildin
 - **Roster per race (user rule): 12-18 buildings, ants and spiders 15-18.** About six core (base,
   house, feeder, mutation tower, upgrade tower, healer), 5-7 mutation / soldier buildings that each make a
   different fighter class (one of them siege), and 2-3 defense or utility buildings (at least 2 defense).
-  `slot` in data says which; the catalog counts them per race. Today: ants 15, spiders 15, termites 15.
+  `slot` in data says which; the catalog counts them per race. Today: ants 15, spiders 15, termites 15, centipedes 15, wasps 15 (docs/CENTIPEDES.md, docs/WASPS.md).
 - **Two key towers:** the upgrade tower (`*_upgrade_spire`, research in levels) and the mutation tower
   (`*_mutation_tower`, mutations unlocked by its tier). See [buildings/towers.md](buildings/towers.md).
 - **Workers** are `build.workers_required`-`build.workers_max` (docs/CONSTRUCTION.md). **Time** is in
