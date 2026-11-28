@@ -1,17 +1,22 @@
-## Left lobby panel: the map preview (MapPreview minimap) with numbered start
-## locations coloured by the slot standing there, and the map's name, size,
-## player count, description and author.
-extends VBoxContainer
+## The framed map thumbnail (MapPreview minimap) with numbered start
+## locations coloured by the slot standing there. Clicking a number emits
+## start_clicked(index) so the screen can put the selected slot there.
+## Also keeps the parsed map header for the info plate.
+extends PanelContainer
 
 const MapPreview = preload("res://scripts/ui/map_preview.gd")
 const Palette = preload("res://scripts/ui/lobby/lobby_palette.gd")
 const MatchSlots = preload("res://sim/match_slots.gd")
-const Style = preload("res://scripts/ui/menu_style.gd")
+const LT = preload("res://scripts/ui/lobby/lobby_theme.gd")
 
-const SIDE := 210.0
+signal start_clicked(index: int)
+
+const SIDE := 200.0
+const HIT := 14.0
 
 var preview: TextureRect
-var info: Label
+## The map file's fields (name, width, author, description, ...).
+var header: Dictionary = {}
 var _overlay: Control
 ## Start positions as fractions of the map (index = map start location).
 var _starts: Array[Vector2] = []
@@ -20,22 +25,18 @@ var _taken := {}
 
 
 func _init() -> void:
-	add_theme_constant_override("separation", 8)
-	var frame := PanelContainer.new()
-	add_child(frame)
+	add_theme_stylebox_override("panel", LT.box(Color.BLACK, Color("8a6a2a"), 2, 4, 4))
 	preview = TextureRect.new()
 	preview.custom_minimum_size = Vector2(SIDE, SIDE)
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	frame.add_child(preview)
+	preview.stretch_mode = TextureRect.STRETCH_SCALE
+	preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(preview)
 	_overlay = Control.new()
-	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.draw.connect(_draw_starts)
-	frame.add_child(_overlay)
-	info = Style.text("", true, 14)
-	info.custom_minimum_size.x = SIDE
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	add_child(info)
+	_overlay.gui_input.connect(_on_input)
+	_overlay.tooltip_text = "Click a number to put the selected slot there"
+	add_child(_overlay)
 
 
 ## Shows `entry` (a menu_choices map entry: id, label, path, players).
@@ -43,21 +44,19 @@ func show_map(entry: Dictionary) -> void:
 	var path := str(entry.get("path", ""))
 	preview.texture = MapPreview.texture(path) if not path.is_empty() else null
 	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if not path.is_empty() else null
+	header = j if j is Dictionary else {}
 	_starts.clear()
-	var d: Dictionary = j if j is Dictionary else {}
-	var w := float(d.get("width", 64)) * float(d.get("cell_size", 2.0))
-	var h := float(d.get("height", 64)) * float(d.get("cell_size", 2.0))
-	var starts: Array = d.get("start_locations", [])
+	var w := float(header.get("width", 64)) * float(header.get("cell_size", 2.0))
+	var h := float(header.get("height", 64)) * float(header.get("cell_size", 2.0))
+	var starts: Array = header.get("start_locations", [])
 	starts.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["player"]) < int(b["player"]))
 	for s: Dictionary in starts:
 		_starts.append(Vector2(float(s["x"]) / w, float(s["y"]) / h))
-	info.text = "%s\n%dx%d  ·  %d players\n%s\nby %s" % [str(entry.get("label", "")), int(d.get("width", 0)),
-		int(d.get("height", 0)), starts.size(), str(d.get("description", "")), str(d.get("author", "unknown"))]
 	_overlay.queue_redraw()
 
 
-## Colours the start numbers by slot (fixed starts exact, auto ones in the
-## order the sim fills them).
+## Colours the numbers by slot: fixed starts exactly, auto ones in the order
+## the sim fills them (MatchSlots.resolve).
 func show_slots(slots: Array) -> void:
 	_taken.clear()
 	var act := MatchSlots.active(slots)
@@ -73,13 +72,23 @@ func show_slots(slots: Array) -> void:
 	_overlay.queue_redraw()
 
 
+func _on_input(e: InputEvent) -> void:
+	if not (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
+		return
+	for i in _starts.size():
+		if (_starts[i] * _overlay.size).distance_to(e.position) <= HIT:
+			start_clicked.emit(i)
+			return
+
+
 func _draw_starts() -> void:
 	var font := get_theme_default_font()
-	var sz := _overlay.size
 	for i in _starts.size():
-		var p := _starts[i] * sz
-		var col := Palette.color(int(_taken[i])) if _taken.has(i) else Color(0.2, 0.2, 0.2)
-		_overlay.draw_circle(p, 10.0, Color.BLACK)
-		_overlay.draw_circle(p, 8.5, col)
-		_overlay.draw_string_outline(font, p + Vector2(-4, 5), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color.BLACK)
-		_overlay.draw_string(font, p + Vector2(-4, 5), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
+		var p := _starts[i] * _overlay.size
+		var col := Palette.color(int(_taken[i])) if _taken.has(i) else Color(0.25, 0.25, 0.25)
+		_overlay.draw_circle(p, 11.0, Color.BLACK)
+		_overlay.draw_circle(p, 9.5, col)
+		var t := str(i + 1)
+		var off := Vector2(-font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x / 2.0, 5)
+		_overlay.draw_string_outline(font, p + off, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 4, Color.BLACK)
+		_overlay.draw_string(font, p + off, t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)

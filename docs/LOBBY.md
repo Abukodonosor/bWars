@@ -1,11 +1,28 @@
 # Lobby and multi-player skirmish
 
-PLAY opens the lobby (`client/scripts/ui/lobby/lobby_screen.gd`), a custom-game room in the menu
-theme. The left panel shows the map preview with numbered starts and the map info. The centre
-panel has one row per start location (up to 8) and the slot buttons: Add Player, Add Bot, Fill
-Bots, Balance and Randomize. The right panel holds Game Options and the lobby log. The bottom bar
-has Cancel, Select Map, Quick Match, team presets and START GAME. When START GAME is disabled, a
-label next to it gives the reason.
+PLAY opens the lobby (`client/scripts/ui/lobby/lobby_screen.gd`), a custom-game room in the menu's
+chitin-and-gold theme (`lobby_theme.gd`).
+
+Top area: slots grouped into framed team blocks in a two-column grid. There is one block per team,
+labelled TEAM 1 · RED and so on. In a free-for-all each player gets a block of one, and Open/Closed
+slots collect in a last block. Each row holds slot, colour (click for the next free colour),
+name/kind ("Computer (Normal)", Open, Closed), team, race, species and handicap, plus a "..." popup
+for start location, personality and name. Click a row to select it (blue); click a number on the
+map to put the selected slot on that start. Under the blocks are the buttons Add Player, Add
+Computer, Fill Computers, Balance Teams and Randomize.
+
+Bottom strip, left to right:
+- the map thumbnail
+- an info plate (game name, host, players n/m, map, author)
+- a game options box showing only Speed until "More" is pressed; "All options..." opens the menu's
+  full options overlay
+- a log with All/Slots/Map tabs
+
+Bottom bar: Cancel, Select Map, Quick Match, team presets, and START GAME. When START GAME is
+disabled, a label next to it gives the reason.
+
+The layout is built for the project's 1600x900 logical canvas (scaled to the window). With 8 slots
+its minimum size is 1534x671, measured in `client/tests/lobby_test.gd`.
 
 ## Settings format
 
