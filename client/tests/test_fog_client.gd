@@ -46,7 +46,7 @@ func test_low_quality_downsamples() -> void:
 
 func test_fog_alpha_curve() -> void:
 	check_eq(FogMask.fog_alpha(0), 1.0, "unexplored is opaque black")
-	check(absf(FogMask.fog_alpha(128) - 0.55) < 0.03, "explored is dim")
+	check(absf(FogMask.fog_alpha(128) - FogMask.EXPLORED_ALPHA) < 0.03, "explored is dim")
 	check_eq(FogMask.fog_alpha(255), 0.0, "visible is clear")
 
 

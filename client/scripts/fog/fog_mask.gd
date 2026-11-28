@@ -16,7 +16,9 @@ const MASK_VISIBLE := 255
 
 ## Minimap overlay alpha per state (RGBA8, black).
 const MINIMAP_UNEXPLORED_ALPHA := 255
-const MINIMAP_EXPLORED_ALPHA := 120
+const MINIMAP_EXPLORED_ALPHA := 165
+## Fog alpha over explored cells (fog_overlay.gdshader explored_alpha).
+const EXPLORED_ALPHA := 0.7
 
 ## Quality tiers: texture scale divisor, blur taps and animation.
 const QUALITY := {
@@ -93,8 +95,8 @@ static func minimap_shows(state: int, own: bool, is_unit: bool) -> bool:
 
 ## Alpha of the fog over a mask value (0..255): what the shader computes,
 ## for tests and the minimap legend.
-static func fog_alpha(mask: int, explored_alpha: float = 0.55) -> float:
+static func fog_alpha(mask: int, explored_alpha: float = EXPLORED_ALPHA) -> float:
 	var v := mask / 255.0
 	if v <= 0.5:
 		return lerpf(1.0, explored_alpha, smoothstep(0.0, 0.5, v))
-	return lerpf(explored_alpha, 0.0, smoothstep(0.5, 1.0, v))
+	return explored_alpha * (1.0 - smoothstep(0.52, 0.98, v))

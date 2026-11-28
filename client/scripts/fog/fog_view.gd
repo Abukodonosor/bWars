@@ -26,7 +26,8 @@ const BLEND_SECONDS := 0.25
 ## "Enemy spotted": at most one notice per this many seconds, pings per 1.5 s.
 const NOTICE_GAP := 8.0
 const PING_GAP := 1.5
-const RING_COLOR := Color(0.75, 0.9, 1.0, 0.55)
+## Dark and faint: a bright ring at the sight edge read as a harsh white rim.
+const RING_COLOR := Color(0.03, 0.025, 0.015, 0.4)
 const GHOST_COLOR := Color(0.55, 0.55, 0.6, 0.45)
 
 ## Asks the game to send a command (Callable(Command) -> void).
@@ -312,7 +313,7 @@ func _build_ring() -> void:
 	_ring = MeshInstance3D.new()
 	_ring.name = "VisionRing"
 	var t := TorusMesh.new()
-	t.inner_radius = 0.97
+	t.inner_radius = 0.985
 	t.outer_radius = 1.0
 	t.rings = 64
 	t.ring_segments = 4
