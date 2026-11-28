@@ -35,12 +35,15 @@ var _stack: Array[Button] = []
 func _ready() -> void:
 	# A match confines the pointer to the window; menus never do.
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# Window first, also for a direct match launch: it must fit the monitor.
+	if is_inside_tree() and DisplayServer.get_name() != "headless":
+		# Never a minimum larger than a small laptop screen allows.
+		var fit := DisplaySettings.windowed_size("fit", DisplayServer.screen_get_usable_rect(get_window().current_screen).size)
+		get_window().min_size = Vector2i(mini(MIN_WINDOW.x, fit.x), mini(MIN_WINDOW.y, fit.y))
+		DisplaySettings.apply(get_window())
 	if Launcher.boot_args_pending():
 		get_tree().change_scene_to_file.call_deferred(Launcher.GAME_SCENE)
 		return
-	if is_inside_tree() and DisplayServer.get_name() != "headless":
-		get_window().min_size = MIN_WINDOW
-		DisplaySettings.apply(get_window())
 	reload_choices()
 	_build_home()
 

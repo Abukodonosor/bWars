@@ -7,12 +7,15 @@ extends RefCounted
 
 const Settings = preload("res://scripts/settings.gd")
 
-const WINDOW_MODES: Array[String] = ["windowed", "fullscreen", "borderless"]
-const RESOLUTIONS: Array[String] = ["1280x720", "1366x768", "1600x900", "1920x1080", "2560x1440", "3840x2160"]
+const WINDOW_MODES: Array[String] = ["borderless", "windowed", "fullscreen"]
+const WINDOW_MODE_LABELS: Array[String] = ["Borderless fullscreen", "Windowed", "Fullscreen"]
+## "fit" = 90% of the usable screen (taskbar excluded): the default, so the
+## window never starts larger than the monitor.
+const RESOLUTIONS: Array[String] = ["fit", "1280x720", "1366x768", "1600x900", "1920x1080", "2560x1440", "3840x2160"]
 ## Render scale choices; 0 = the quality preset decides.
 const SCALES: Array[float] = [0.0, 0.5, 0.67, 0.75, 0.85, 1.0]
 const BUSES: Array[String] = ["Master", "Music", "Effects"]
-const DEFAULTS := {"window_mode": "windowed", "resolution": "1600x900", "vsync": true, "render_scale": 0.0,
+const DEFAULTS := {"window_mode": "borderless", "resolution": "fit", "vsync": true, "render_scale": 0.0,
 	"Master": 80, "Music": 70, "Effects": 80, "tooltips": true}
 
 
@@ -26,7 +29,7 @@ static func load_all(file: String = "") -> Dictionary:
 		out[b] = clampi(int(cfg.get_value("audio", b.to_lower(), DEFAULTS[b])), 0, 100)
 	out["tooltips"] = bool(cfg.get_value("game", "tooltips", true))
 	if not WINDOW_MODES.has(str(out["window_mode"])):
-		out["window_mode"] = "windowed"
+		out["window_mode"] = DEFAULTS["window_mode"]
 	if not RESOLUTIONS.has(str(out["resolution"])):
 		out["resolution"] = DEFAULTS["resolution"]
 	out["render_scale"] = clampf(float(out["render_scale"]), 0.0, 1.0)
@@ -58,6 +61,16 @@ static func parse_resolution(r: String) -> Vector2i:
 	return Vector2i(p[0].to_int(), p[1].to_int()) if p.size() == 2 else Vector2i(1600, 900)
 
 
+## Client size for windowed mode: the chosen resolution, never more than 90%
+## of the usable screen (room for the title bar and window borders).
+static func windowed_size(resolution: String, usable: Vector2i) -> Vector2i:
+	var cap := Vector2i(roundi(usable.x * 0.9), roundi(usable.y * 0.9))
+	if resolution == "fit":
+		return cap
+	var want := parse_resolution(resolution)
+	return Vector2i(mini(want.x, cap.x), mini(want.y, cap.y))
+
+
 ## Applies window mode, size, vsync, render scale and audio volumes.
 static func apply(window: Window, s: Dictionary = {}) -> void:
 	if s.is_empty():
@@ -75,10 +88,11 @@ static func apply(window: Window, s: Dictionary = {}) -> void:
 			window.mode = Window.MODE_FULLSCREEN
 		_:
 			window.mode = Window.MODE_WINDOWED
-			var want := parse_resolution(str(s["resolution"]))
-			var screen := DisplayServer.screen_get_usable_rect(window.current_screen).size
-			window.size = Vector2i(mini(want.x, screen.x), mini(want.y, screen.y))
-			window.move_to_center()
+			var usable := DisplayServer.screen_get_usable_rect(window.current_screen)
+			window.size = windowed_size(str(s["resolution"]), usable.size)
+			# Centred in the usable area (not the whole screen) so the title
+			# bar and the bottom stay clear of panels and the taskbar.
+			window.position = usable.position + (usable.size - window.size) / 2
 	if float(s["render_scale"]) > 0.0:
 		window.scaling_3d_scale = float(s["render_scale"])
 
