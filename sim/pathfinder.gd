@@ -38,6 +38,8 @@ const SHARE_REGION := 4
 ## Join a shared path at most this many waypoints in.
 const SHARE_JOIN_LOOKAHEAD := 3
 const CACHE_LIMIT := 512
+## Plans requested so far (path overlay: repaths per second; not hashed).
+var plans := 0
 const _CHANGE_LOG := 32
 
 const _DX: Array[int] = [1, -1, 0, 0, 1, 1, -1, -1]
@@ -276,6 +278,7 @@ func path_still_clear(since: int, pos: Vector2i, pts: Array[Vector2i], from_inde
 func plan(from: Vector2i, goal: Vector2i) -> Variant:
 	if budget <= 0:
 		return null
+	plans += 1
 	var goal_cell := cell_of(goal)
 	var goal_ok := walkable(goal_cell.x, goal_cell.y)
 	if goal_ok and los(from, goal):

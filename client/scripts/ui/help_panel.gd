@@ -154,7 +154,7 @@ static func controls_bbcode() -> String:
 	for r: String in RB.ROLES:
 		roles.append("[color=#%s]■[/color] %s" % [(RB.ROLES[r][1] as Color).to_html(false), RB.ROLES[r][0]])
 	lines.append("Hero roles (badge on hero buttons, avatars and the portrait): " + "   ".join(roles) + "   (" + RB.legend().trim_prefix("Hero roles: ") + ")")
-	lines.append("[color=#ffd34a]F1 F2 F3[/color] select hero 1-3 (twice: centre)   [color=#ffd34a]F8[/color] next idle worker (Shift or twice: all)   [color=#ffd34a]F7[/color] fog of war on/off (eye on the minimap)   [color=#ffd34a]F12[/color] this help   [color=#ffd34a]F10[/color] FPS overlay   [color=#ffd34a]F9[/color] collision overlay (debug)   [color=#ffd34a]Shift+Esc[/color] main menu")
+	lines.append("[color=#ffd34a]F1 F2 F3[/color] select hero 1-3 (twice: centre)   [color=#ffd34a]F8[/color] next idle worker (Shift or twice: all)   [color=#ffd34a]F7[/color] fog of war on/off (eye on the minimap)   [color=#ffd34a]F12[/color] this help   [color=#ffd34a]F10[/color] FPS overlay   [color=#ffd34a]F9[/color] collision overlay (debug)   [color=#ffd34a]Ctrl+F9[/color] path overlay (paths, slots, blocked cells of the selection)   [color=#ffd34a]Shift+Esc[/color] main menu")
 	return "\n".join(lines)
 
 

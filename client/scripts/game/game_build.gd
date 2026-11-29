@@ -161,6 +161,12 @@ func build() -> void:
 	overlay.views = views
 	g.add_child(overlay)
 	collision_overlay = overlay
+	# Ctrl+F9: paths, slots and blocked cells of the selection (debug).
+	var paths := preload("res://scripts/debug/path_overlay.gd").new()
+	paths.name = "PathOverlay"
+	paths.world = world
+	paths.selection = selection
+	g.add_child(paths)
 	_setup_abilities()
 	for e in world.entities():
 		if e.kind == Entity.Kind.RESOURCE:
