@@ -16,7 +16,7 @@ enum Cursor { ARROW, FRIEND, ATTACK, GATHER, BUILD, MOVE, CROSSHAIR, ATTACK_CROS
 
 const FRIEND_COLOR := Color("4dff5e")
 const ENEMY_COLOR := Color("ff4a3a")
-const RESOURCE_COLORS := {"minerals": Color("5cb8ff"), "food": Color("ffd34a")}
+const RESOURCE_COLORS := {"minerals": Color("4fb3ff"), "food": Color("7ddc4a")}
 ## WC3 creep camp difficulty by level: green, yellow, orange, red.
 const DIFFICULTY := [[2, Color("4dff5e"), "Easy"], [4, Color("ffe14a"), "Moderate"],
 	[6, Color("ff9a3a"), "Hard"], [99, Color("ff3a3a"), "Deadly"]]

@@ -52,8 +52,8 @@ func _draw() -> void:
 			draw_rect(Rect2(10, 4, 4, 16), Color("6fd06f"))
 			draw_rect(Rect2(4, 10, 16, 4), Color("6fd06f"))
 		"supply":
-			for i in 3:
-				draw_circle(Vector2(6 + i * 6, 14 - absf(i - 1) * 2), 4.2 - absf(i - 1) * 0.6, Color("e8a33a").darkened(i * 0.12))
+			# Same gold bug head as every cost row (res_glyphs.gd).
+			preload("res_glyphs.gd").draw(self, "supply", Rect2(Vector2.ZERO, size))
 		"magic":
 			draw_circle(Vector2(12, 12), 9.0, Color("1f3f8f"))
 			draw_circle(Vector2(12, 12), 7.5, Color("3a6fd8"))
