@@ -17,7 +17,6 @@ See docs/MAPS.md; validate with tools/validate_maps.py.
 from __future__ import annotations
 
 import argparse
-import json
 import random
 import sys
 from pathlib import Path
@@ -27,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cave_carve import WALL, FLOOR, MUD, WATER, CHASM, GROUND, Grid  # noqa: E402
 from cave_layouts import LAYOUTS  # noqa: E402
 from cave_themes import DOODADS, terrain_types  # noqa: E402
+from map_json import dumps  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 B36 = "0123456789abcdefghijklmnopqrstuvwxyz"
@@ -198,7 +198,8 @@ def build(sp: dict) -> dict:
 
 
 def render(doc: dict) -> str:
-    return json.dumps(doc, indent=1) + "\n"
+    """The editor's map layout, so an unchanged save in the editor is byte-identical."""
+    return dumps(doc)
 
 
 def main() -> int:
