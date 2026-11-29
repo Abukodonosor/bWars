@@ -1,7 +1,8 @@
 ## One node of the Evolve side panel's talent tree: the target unit's icon,
 ## its name, cost (top right), rank pips for ladder rungs and the experience
 ## bar (Hits 6/10). Ready nodes glow gold, locked ones are dimmed and say why
-## in the tooltip. Drawn in _draw; configure() only stores the node data, so
+## in the tooltip. Same frame and class badge as the Race Tech Map
+## (techmap/node_frame.gd, lanes.gd). Drawn in _draw; configure() only stores the node data, so
 ## the panel can refresh it in place.
 extends Button
 
@@ -10,6 +11,8 @@ const GraphModel = preload("res://scripts/techmap/graph_model.gd")
 const ComboGuide = preload("res://scripts/techmap/combo_guide.gd")
 const GameData = preload("res://sim/game_data.gd")
 const Badge = preload("unit_class_badge.gd")
+const NodeFrame = preload("res://scripts/techmap/node_frame.gd")
+const Lanes = preload("res://scripts/techmap/lanes.gd")
 
 const SIZE := Vector2(78, 92)
 const GOLD := Color("ffcf5a")
@@ -72,15 +75,10 @@ func _draw() -> void:
 		return
 	var state: String = node["state"]
 	var lit := state == "ready" or state == "current"
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.1, 0.08, 0.05, 0.95) if lit else Color(0.07, 0.07, 0.07, 0.85)
-	bg.border_color = GOLD if state == "ready" else (Color("6fdc6f") if state == "current" else Color(0.3, 0.27, 0.22))
-	bg.set_border_width_all(2 if lit else 1)
-	bg.set_corner_radius_all(6)
-	if state == "ready":
-		bg.shadow_color = Color(GOLD, 0.55 if is_hovered() else 0.35)
-		bg.shadow_size = 6
-	draw_style_box(bg, Rect2(Vector2.ZERO, size))
+	var border := GOLD if state == "ready" else (Color("6fdc6f") if state == "current" else Color(0.3, 0.27, 0.22))
+	NodeFrame.draw(self, Rect2(Vector2.ZERO, size), Lanes.COLORS["unit"], border,
+		{"dim": not lit, "hover": is_hovered() and state == "ready", "glow": state == "ready"})
+	Lanes.draw_badge(self, Vector2(9, 13), Lanes.unit_class(data, str(node["to"])), 5.5)
 	var side := 46.0
 	var tex := IconLibrary.icon_sized(str(node["to"]), "", "normal" if lit else "disabled", int(side)) \
 		if IconLibrary.has_icon(str(node["to"])) else null
