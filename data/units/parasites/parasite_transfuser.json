@@ -7,6 +7,16 @@
   "armor": 0,
   "armor_type": "light",
   "speed": 2.9,
+  "attack": {
+    "kind": "melee",
+    "dmg": 3,
+    "range": 0.8,
+    "cooldown": 1.5,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
   "tags": [
     "ground",
     "support",
