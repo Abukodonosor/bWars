@@ -21,6 +21,8 @@ const World = preload("world.gd")
 const MapData = preload("map_data.gd")
 const MapSetup = preload("map_setup.gd")
 const GameData = preload("game_data.gd")
+const Actions = preload("demo_tour_actions.gd")
+const DemoCombo = preload("demo_combo.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const DEFAULT_PLAYER := 0
@@ -36,12 +38,15 @@ var caption := ""
 ## {"at": Vector2} or {"follow": label}, or {} for "stay".
 var camera := {}
 var step_index := 0
+## Client-only cues the tour wants shown ({"ui": "select" | "evolve_panel" |
+## "close_panel" | "tab", "ids": Array[int]}); the client player pops them.
+var ui_cues: Array[Dictionary] = []
 ## Rejections of tour commands (unexpected; tests assert none).
 var errors: Array[String] = []
 ## Spawns waiting for their debug_spawned event: [type|owner, label].
-var _pending_spawns: Array = []
+var pending_spawns: Array = []
 ## Builds waiting for their site: [type, fixed pos, label].
-var _pending_sites: Array = []
+var pending_sites: Array = []
 
 
 func _init(w, script: Dictionary) -> void:
@@ -51,6 +56,10 @@ func _init(w, script: Dictionary) -> void:
 	for s: Dictionary in steps:
 		last = maxf(last, float(s.get("time", 0.0)))
 	end_tick = int(float(script.get("end", last + 5.0)) * TICK_RATE)
+	# Headless (a bare World has fog off): a script that plays with fog turns
+	# it on, so its fog scene and reveals behave as in the client.
+	if script.has("fog") and w.vision.mode == "off":
+		w.configure_fog({"mode": str(script["fog"]), "allow_reveal": true, "reveal_map": true})
 
 
 func done() -> bool:
@@ -70,18 +79,18 @@ func on_events(events: Array) -> void:
 		match ev["type"]:
 			"debug_spawned":
 				var key := "%s|%d" % [ev["type_id"], ev["owner"]]
-				for i in _pending_spawns.size():
-					if _pending_spawns[i][0] == key:
-						_add_ids(_pending_spawns[i][1], ev["ids"])
-						_pending_spawns.remove_at(i)
+				for i in pending_spawns.size():
+					if pending_spawns[i][0] == key:
+						_add_ids(pending_spawns[i][1], ev["ids"])
+						pending_spawns.remove_at(i)
 						break
 			"construction_started":
 				var site = world.get_entity(ev["id"])
-				for i in _pending_sites.size():
-					var p: Array = _pending_sites[i]
+				for i in pending_sites.size():
+					var p: Array = pending_sites[i]
 					if site != null and site.type_id == p[0] and site.position == p[1]:
 						_add_ids(p[2], [site.id])
-						_pending_sites.remove_at(i)
+						pending_sites.remove_at(i)
 						break
 			"mutated":
 				for label: String in groups:
@@ -195,6 +204,10 @@ func missing_ids(s: Dictionary) -> String:
 			for id: String in a["needs"]:
 				if not d.units.has(id) and not d.buildings.has(id) and not d.abilities.has(id):
 					return "unknown id '%s'" % id
+		if a.has("combo"):
+			var why := DemoCombo.missing(d, str(a["combo"]))
+			if not why.is_empty():
+				return why
 	if s.has("needs"):
 		for id: String in s["needs"]:
 			if not d.units.has(id) and not d.buildings.has(id) and not d.abilities.has(id):
@@ -203,105 +216,13 @@ func missing_ids(s: Dictionary) -> String:
 
 
 func _run_action(index: int, a: Dictionary) -> void:
-	var t: int = world.tick
-	var p := int(a.get("player", DEFAULT_PLAYER))
-	var who := alive(str(a.get("units", "")))
-	if a.has("units") and who.is_empty() and not a.has("spawn"):
-		notes.append("step %d: group '%s' is empty, %s skipped" % [index, a["units"], a.keys()])
-		return
-	if a.has("spawn"):
-		var owner := int(a.get("owner", p))
-		_pending_spawns.append(["%s|%d" % [a["spawn"], owner], str(a.get("as", ""))])
-		world.issue(Command.debug_spawn(t, p, str(a["spawn"]), owner, _fp(a["at"]), int(a.get("count", 1))))
-	elif a.has("build"):
-		var pos := _fp(a["at"])
-		_pending_sites.append([str(a["build"]), pos, str(a.get("as", ""))])
-		world.issue(Command.build_group(t, p, who, str(a["build"]), pos))
-	elif a.has("gather"):
-		var node: Variant = _nearest(who, func(e) -> bool:
-			return e.kind == Entity.Kind.RESOURCE and e.resource_kind == str(a["gather"]))
-		if node != null:
-			world.issue(Command.gather(t, p, who, node.id))
-	elif a.has("mutate"):
-		var m = world.data.mutations[a["mutate"]]
-		var b: Variant = _nearest(who, func(e) -> bool:
-			return e.kind == Entity.Kind.BUILDING and e.owner == p and e.type_id == m.building and not e.constructing)
-		if b == null:
-			notes.append("step %d: no finished %s for the mutation" % [index, m.building])
-			return
-		for id in who:
-			world.issue(Command.mutate(t, p, id, b.id, m.id))
-	elif a.has("attack_move"):
-		world.issue(Command.attack_move(t, p, who, _fp(a["attack_move"])))
-	elif a.has("move"):
-		world.issue(Command.move(t, p, who, _fp(a["move"])))
-	elif a.has("attack"):
-		var target := alive(str(a["attack"]))
-		if not target.is_empty():
-			world.issue(Command.attack(t, p, who, target[0]))
-	elif a.has("cast"):
-		var target := -1
-		var pos := Vector2i.ZERO
-		if a.has("target"):
-			var tg := alive(str(a["target"]))
-			if tg.is_empty():
-				notes.append("step %d: no target left for %s" % [index, a["cast"]])
-				return
-			pos = world.get_entity(tg[0]).position
-			# Point abilities aim at the group; unit abilities lock on.
-			if world.data.abilities[a["cast"]].target == "unit":
-				target = tg[0]
-		elif a.has("at"):
-			pos = _fp(a["at"])
-		world.issue(Command.cast(t, p, who, str(a["cast"]), target, pos))
-	elif a.has("learn"):
-		for id in who:
-			world.issue(Command.learn(t, p, id, str(a["learn"])))
-	elif a.has("hero_level"):
-		for id in who:
-			world.issue(Command.debug_hero_level(t, p, id, int(a["hero_level"])))
-	elif a.has("set_hp"):
-		world.issue(Command.debug_set_hp(t, p, who, int(a["set_hp"])))
-	elif a.has("god"):
-		world.issue(Command.debug_god(t, p, who, bool(a["god"])))
-	elif a.has("cheat"):
-		var on := bool(a.get("on", true))
-		match str(a["cheat"]):
-			"instant_build":
-				world.issue(Command.debug_instant_build(t, p, on))
-			"instant_mutation":
-				world.issue(Command.debug_instant_mutation(t, p, on))
-			"unlimited":
-				world.issue(Command.debug_unlimited(t, p, int(a.get("target", p)), on))
-			"passive":
-				world.issue(Command.debug_passive(t, p, int(a.get("target", 1)), on))
-			"resources":
-				world.issue(Command.debug_resources(t, p, int(a.get("target", p)), int(a.get("amount", 1000))))
-			"heal_all":
-				world.issue(Command.debug_heal_all(t, p))
-			_:
-				notes.append("step %d: unknown cheat '%s'" % [index, a["cheat"]])
-	elif a.has("stop"):
-		world.issue(Command.stop(t, p, who))
-	else:
-		notes.append("step %d: unknown action %s" % [index, a.keys()])
+	Actions.run(self, index, a)
 
 
-## Nearest entity matching `pred` to the group's first unit (id order).
-func _nearest(who: Array[int], pred: Callable):
-	if who.is_empty():
-		return null
-	var from: Vector2i = world.get_entity(who[0]).position
-	var best = null
-	var best_d := -1
-	for e in world.entities():
-		if e.alive and pred.call(e):
-			var d: int = Fixed.dist(from, e.position)
-			if best == null or d < best_d:
-				best = e
-				best_d = d
-	return best
-
-
-static func _fp(xy: Array) -> Vector2i:
-	return Vector2i(Fixed.from_float(float(xy[0])), Fixed.from_float(float(xy[1])))
+## Inserts generated steps (combos) among the steps still to come, by time.
+func insert_steps(more: Array) -> void:
+	for st: Dictionary in more:
+		var j := step_index + 1
+		while j < steps.size() and float(steps[j].get("time", 0.0)) <= float(st["time"]):
+			j += 1
+		steps.insert(j, st)

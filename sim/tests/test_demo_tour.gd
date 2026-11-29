@@ -41,8 +41,10 @@ func test_tour_completes_and_shows_what_it_says() -> void:
 	check(tour.errors.is_empty(), "no rejected tour commands: %s" % [tour.errors])
 	var w = tour.world
 	check(w.count_units(0, "ant_soldier") >= 1, "soldiers exist")
-	check(w.get_entity(tour.alive("house")[0]) != null and not w.get_entity(tour.alive("house")[0]).constructing
-		if not tour.alive("house").is_empty() else false, "house built by the crew")
+	check(w.get_entity(tour.alive("colony")[0]) != null and not w.get_entity(tour.alive("colony")[0]).constructing
+		if not tour.alive("colony").is_empty() else false, "colony built on the site ring by the crew")
+	var veteran := tour.alive("veteran")
+	check(not veteran.is_empty() and w.get_entity(veteran[0]).type_id == "ant_major", "soldier evolved into a major")
 	var recruit := tour.alive("recruit")
 	check(not recruit.is_empty() and w.get_entity(recruit[0]).type_id == "ant_soldier", "recruit mutated")
 	var queen := tour.alive("queen")
@@ -54,12 +56,10 @@ func test_tour_completes_and_shows_what_it_says() -> void:
 	check(not tour.caption.is_empty(), "captions shown")
 
 
-func test_missing_ids_skip_with_note() -> void:
+func test_shipped_script_skips_nothing() -> void:
 	var tour := play(_script())
-	# Master has no catapult: that step is skipped, the beetle step runs.
-	var skipped := tour.notes.filter(func(n: String) -> bool: return n.contains("ant_catapult"))
-	var has_catapult: bool = tour.world.data.units.has("ant_catapult")
-	check_eq(skipped.size(), 0 if has_catapult else 1, "catapult step skipped only when missing: %s" % [tour.notes])
+	# Every id in the shipped script exists, so nothing is skipped.
+	check_eq(tour.notes.size(), 0, "no skipped steps: %s" % [tour.notes])
 
 
 func test_tour_is_deterministic() -> void:
