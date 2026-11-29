@@ -97,6 +97,7 @@ static func try_build(unit_id: String, team_color: Color, species := "") -> Node
 		var base := try_build(UPGRADED_BASES[unit_id], team_color, species)
 		if base != null:
 			base.scale *= 1.12
+			_add_tier_crest(base)
 		return base
 	if RESOURCES.has(unit_id):
 		return _script(BUILDING_DIR % RESOURCES[unit_id]).call("build", Color.WHITE, 1.0)
@@ -117,7 +118,14 @@ static func try_build(unit_id: String, team_color: Color, species := "") -> Node
 		_script(BUILDING_DIR % "building_kit").call("use_species", "")
 		return node
 	if _proc_has(unit_id):
-		return _script(BUILDING_DIR % "procedural_building").call("build", unit_id, team_color, species)
+		var proc: Node3D = _script(BUILDING_DIR % "procedural_building").call("build", unit_id, team_color, species)
+		if unit_id.begins_with("creep_") and proc != null:
+			# Building shapes sit sunk into the ground; a plant creep stands on it.
+			var lift := -minf(_bounds(proc).position.y, 0.0)
+			for c in proc.get_children():
+				if c is Node3D:
+					(c as Node3D).position.y += lift
+		return proc
 	var spec := unit_spec(unit_id, species)
 	if spec.is_empty():
 		return null
@@ -228,3 +236,54 @@ static func _placeholder(team_color: Color) -> Node3D:
 	mi.material_override = m
 	root.add_child(mi)
 	return root
+
+
+## Tier 2 main bases: a gold ring and a glowing tip on top of the tier 1 model.
+static func _add_tier_crest(base: Node3D) -> void:
+	# On the finished body (construction stages show and hide it).
+	var holder: Node3D = base.find_child("Body", false, false) as Node3D
+	if holder == null:
+		holder = base
+	var top := _bounds(holder).end.y
+	var ring := MeshInstance3D.new()
+	ring.name = "TierCrest"
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.42
+	torus.outer_radius = 0.55
+	ring.mesh = torus
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = Color(0.85, 0.65, 0.25)
+	gold.metallic = 0.9
+	gold.roughness = 0.25
+	gold.emission_enabled = true
+	gold.emission = Color(1.0, 0.75, 0.3) * 0.4
+	ring.material_override = gold
+	ring.position.y = top + 0.15
+	holder.add_child(ring)
+	var tip := MeshInstance3D.new()
+	var orb := SphereMesh.new()
+	orb.radius = 0.16
+	orb.height = 0.32
+	tip.mesh = orb
+	tip.material_override = gold
+	tip.position.y = top + 0.45
+	holder.add_child(tip)
+
+
+## Merged mesh bounds of a model in its own space (unscaled children).
+static func _bounds(n: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	var stack: Array = [[n, Transform3D.IDENTITY]]
+	while not stack.is_empty():
+		var item: Array = stack.pop_back()
+		var node: Node = item[0]
+		var xf: Transform3D = item[1]
+		if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+			var box := xf * (node as MeshInstance3D).get_aabb()
+			out = box if first else out.merge(box)
+			first = false
+		for c in node.get_children():
+			if c is Node3D:
+				stack.append([c, xf * (c as Node3D).transform])
+	return out

@@ -3,7 +3,9 @@
 ## glossy elytra covering the abdomen (team plates, gold seam at tier 3),
 ## short thick spiny legs and short clubbed antennae.
 ##
-## Spec keys: horn (length factor), elytra (Vector3 radii), tier, legs.
+## Spec keys: horn (length factor), elytra (Vector3 radii), tier, legs,
+## mortar (abdomen cannon, bombardier), catapult (a launch arm on the back
+## with an acid sac in its cup and a plated head: the Catapult Beetle).
 extends RefCounted
 
 const Kit := preload("res://scripts/models/mesh_kit.gd")
@@ -12,7 +14,7 @@ const Rig := preload("res://scripts/models/insect_rig.gd")
 const SkinB := preload("res://scripts/models/skin_builder.gd")
 const I := preload("res://scripts/models/insect_builder.gd")
 
-const SHAPE_KEYS := ["horn", "elytra", "tier", "legs", "mortar"]
+const SHAPE_KEYS := ["horn", "elytra", "tier", "legs", "mortar", "catapult"]
 const SHELL := Color(0.13, 0.07, 0.04)
 
 
@@ -22,7 +24,7 @@ static func build(spec: Dictionary, team: Color) -> Node3D:
 	if tmpl.is_empty():
 		tmpl = _template(spec)
 		I._templates[key] = tmpl
-	var mortar: bool = spec.get("mortar", false)
+	var mortar: bool = spec.get("mortar", false) or spec.get("catapult", false)
 	# "shell" recolours the carapace (termite Mound Beetle: baked mud).
 	var shell: Color = spec.get("shell", Color(0.05, 0.06, 0.1) if mortar else SHELL)
 	var mats := {
@@ -64,6 +66,7 @@ static func _template(sp: Dictionary) -> Dictionary:
 	var b := SkinB.new()
 	var tier: int = sp.get("tier", 3)
 	var mortar: bool = sp.get("mortar", false)
+	var catapult: bool = sp.get("catapult", false)
 	var horn: float = sp.get("horn", 1.0)
 	var er: Vector3 = sp.get("elytra", Vector3(0.27, 0.2, 0.36))
 	var lf: float = sp.get("legs", 1.0)
@@ -98,14 +101,20 @@ static func _template(sp: Dictionary) -> Dictionary:
 			b.add(abd, I._cached("bt_vent_%s" % sx, func() -> Mesh: return Kit.tube(PackedVector3Array([Vector3.ZERO, Vector3(sx * 0.05, 0.08, 0.06)]),
 					PackedFloat32Array([0.035, 0.03]), 6)), "dark", Transform3D(Basis.IDENTITY, base + Vector3(sx * 0.14, -0.05, -0.05)))
 		muzzle = b.global_rest(abd) * (base + dir * 0.46)
+	if catapult:
+		muzzle = _launch_arm(b, abd, er)
 	if tier >= 3:
 		b.add(abd, I._cached("bt_seam|%s" % er, func() -> Mesh: return Kit.tube(PackedVector3Array([Vector3(0, er.y * 1.02, 0.02),
 				Vector3(0, er.y * 1.04, er.z * 0.95), Vector3(0, er.y * 0.7, er.z * 1.8)]), PackedFloat32Array([0.012, 0.012, 0.008]), 6)),
 				"trim", Transform3D(Basis.IDENTITY, Vector3(0, 0.03, 0.0)))
 	# Head with the great curved horn (the bombardier has a short blunt head).
 	var head := b.bone("Head", body, Transform3D(Basis(Vector3.RIGHT, -0.1), Vector3(0, 0.0, -0.26)))
-	if mortar:
+	if mortar or catapult:
 		horn = 0.15
+	if catapult:
+		# Plated head: a riveted bronze helmet over the brow.
+		b.add(head, I._cached("bt_helm", func() -> Mesh: return Kit.ellipsoid(Vector3(0.12, 0.06, 0.1), Callable(), 0.5, 12, 12)),
+				"trim", Transform3D(Basis(Vector3.RIGHT, -0.25), Vector3(0, 0.05, -0.05)))
 	b.add(head, I._cached("bt_head|%s" % horn, func() -> Mesh:
 		var path := Kit.smooth_path(PackedVector3Array([Vector3(0, 0.02, -0.06), Vector3(0, 0.08, -0.2) * Vector3(1, horn, horn),
 				Vector3(0, 0.25, -0.28) * Vector3(1, horn, horn), Vector3(0, 0.38, -0.2) * Vector3(1, horn, horn)]),
@@ -136,3 +145,21 @@ static func _template(sp: Dictionary) -> Dictionary:
 	tmpl.rig = {"body": body, "head": head, "abdomen": abd, "mandibles": [], "antennae": ants, "funiculi": [], "legs": legs}
 	tmpl.muzzle = muzzle
 	return tmpl
+
+
+## Catapult Beetle: an arm hinged on the elytra seam that leans back over the
+## abdomen, a cup at its tip holding a glowing acid sac, two brace struts.
+## The arm rides the abdomen bone, so the lob's curl cocks and swings it and
+## pump swells and empties the sac. Returns the muzzle (cup) point.
+static func _launch_arm(b, abd: int, er: Vector3) -> Vector3:
+	var hinge := Vector3(0, er.y * 1.0, er.z * 0.35)
+	var tip := hinge + Vector3(0, 0.34, 0.42)
+	b.add(abd, I._cached("bt_arm|%s" % er, func() -> Mesh: return Kit.merge([
+			[Kit.tube(PackedVector3Array([hinge, hinge.lerp(tip, 0.5) + Vector3(0, 0.04, 0), tip]), PackedFloat32Array([0.045, 0.04, 0.035]), 8)],
+			[Kit.ellipsoid(Vector3(0.1, 0.05, 0.1), Callable(), 0.6, 10, 10), Transform3D(Basis.IDENTITY, tip + Vector3(0, 0.03, 0))]])), "dark")
+	for sx in [-1.0, 1.0]:
+		b.add(abd, I._cached("bt_strut|%s|%s" % [er, sx], func() -> Mesh: return Kit.tube(PackedVector3Array([hinge + Vector3(sx * 0.14, -0.04, 0.1),
+				hinge.lerp(tip, 0.45)]), PackedFloat32Array([0.025, 0.02]), 6)), "trim")
+	b.add(abd, I._cached("bt_cup_sac", func() -> Mesh: return Kit.ellipsoid(Vector3(0.08, 0.07, 0.08), Callable(), 0.8, 10, 10)),
+			"sac", Transform3D(Basis.IDENTITY, tip + Vector3(0, 0.08, 0)))
+	return b.global_rest(abd) * (tip + Vector3(0, 0.12, 0))

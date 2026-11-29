@@ -1,4 +1,5 @@
-## Model table for the centipede and wasp races and the shared-pool heroes
+## Model table for the centipede and wasp races, the shared-pool heroes, the
+## ant and spider roster additions, the other heroes and the neutral creeps
 ## (docs/CENTIPEDES.md, docs/WASPS.md): spec rows on shared anatomies
 ## (model_specs_wasps.gd, model_specs_shared.gd), no per-id scripts. A row
 ## with "base" starts from that unit script's SPEC. Hooked into
@@ -13,6 +14,9 @@ const UNIT_DIR := "res://scripts/models/units/%s.gd"
 const Wasps := preload("res://scripts/models/model_specs_wasps.gd")
 const Shared := preload("res://scripts/models/model_specs_shared.gd")
 const Combos := preload("res://scripts/models/model_specs_combos.gd")
+const Roster := preload("res://scripts/models/model_specs_roster.gd")
+const HeroRows := preload("res://scripts/models/model_specs_heroes.gd")
+const Creeps := preload("res://scripts/models/model_specs_creeps.gd")
 const Props := preload("res://scripts/models/termite_props.gd")
 const Extra := preload("res://scripts/models/model_registry_extra.gd")
 
@@ -24,6 +28,9 @@ static func rows() -> Dictionary:
 		_rows = Wasps.rows()
 		_rows.merge(Shared.rows())
 		_rows.merge(Combos.rows())
+		_rows.merge(Roster.rows())
+		_rows.merge(HeroRows.rows())
+		_rows.merge(Creeps.rows())
 	return _rows
 
 

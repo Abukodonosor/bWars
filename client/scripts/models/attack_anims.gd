@@ -75,6 +75,7 @@ const ANIMS := {
 	# Siege: a slow, heavy firing cycle with a long reload.
 	"bombardier_mortar": {"strike": 0.2, "recover": 0.9, "impact": 0.6},
 	"slinger_sling": {"strike": 0.24, "recover": 0.85, "impact": 0.6},
+	"catapult_lob": {"strike": 0.22, "recover": 1.0, "impact": 0.7},
 	# Healers (Agent K): they never attack; these are their heal gestures.
 	"nurse_fluid_spit": {"strike": 0.18, "recover": 0.3, "impact": 0.0},
 	"jelly_sac_squeeze": {"strike": 0.3, "recover": 0.45, "impact": 0.0},
@@ -435,6 +436,18 @@ static func _bombardier_mortar(w: float, s: float, r: float, h: float, p: Attack
 	p.pump = w * 0.3 - h * 0.35
 	p.body.z = h * 0.12
 	p.head_pitch = w * 0.1
+
+
+## Catapult Beetle: braces low, the launch arm cocks back over the abdomen
+## while the acid sac swells; on the shot the arm whips over, the sac
+## empties and the body kicks back.
+static func _catapult_lob(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+	p.body.y = -w * 0.05 + h * 0.02
+	p.pitch = -w * 0.06 + h * 0.12
+	p.curl = w * 0.7 - h * 0.9
+	p.pump = w * 0.4 - h * 0.45
+	p.body.z = h * 0.14
+	p.head_pitch = w * 0.15
 
 
 ## Silk slinger: rears back on its anchored hind legs, forelegs drawing the
