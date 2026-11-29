@@ -884,6 +884,10 @@ func buildable_by(unit_id: String, species_id: String = "") -> Array[BuildingDef
 	for b: BuildingDef in buildings.values():
 		if b.faction != u.faction or b.build_ticks <= 0:
 			continue
+		# In-place upgrades (main base T2, termite cathedral levels) come from
+		# the building's own card, never from a worker's build menu.
+		if not b.upgrades_from.is_empty():
+			continue
 		if not available_to_species(b.id, species_id):
 			continue
 		if b.is_tunnel() and u.has_tag(TAG_DIGGER) or not b.is_tunnel() and u.has_tag(TAG_BUILDER):

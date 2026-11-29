@@ -170,7 +170,7 @@ func train(building: Entity, unit_type: String, ignore_soft := false) -> bool:
 		return false
 	if not can_afford(ud.cost, ignore_soft) or free_supply() < ud.supply:
 		return false
-	if not world.heroes.train_error(player, unit_type).is_empty():
+	if not world.heroes.summon_error(player, building, unit_type).is_empty():
 		return false
 	if not _send(Command.train(world.tick, player, building.id, unit_type)):
 		return false

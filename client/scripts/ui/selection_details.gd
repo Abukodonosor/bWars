@@ -56,12 +56,12 @@ func _ready() -> void:
 	_subtitle = Label.new()
 	_subtitle.theme_type_variation = &"MutedLabel"
 	_subtitle.clip_text = true
-	_subtitle.custom_minimum_size.x = 190
+	_subtitle.custom_minimum_size.x = 170
 	_readable(_subtitle, 15, Color("d6c29c"))
 	add_child(_subtitle)
 	_hp_bar = ProgressBar.new()
 	_hp_bar.show_percentage = false
-	_hp_bar.custom_minimum_size = Vector2(190, 18)
+	_hp_bar.custom_minimum_size = Vector2(170, 18)
 	_hp_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = HP_GREEN.darkened(0.15)
@@ -84,7 +84,7 @@ func _ready() -> void:
 	hp_row.add_child(_status)
 	_mana_bar = ProgressBar.new()
 	_mana_bar.show_percentage = false
-	_mana_bar.custom_minimum_size = Vector2(190, 12)
+	_mana_bar.custom_minimum_size = Vector2(170, 12)
 	_mana_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var mana_fill := StyleBoxFlat.new()
 	mana_fill.bg_color = Color("3a6fd8")
@@ -135,7 +135,7 @@ func _ready() -> void:
 	_stats.mouse_filter = Control.MOUSE_FILTER_PASS
 	# Long stat lines wrap instead of widening the HUD past the screen.
 	_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_stats.custom_minimum_size.x = 190
+	_stats.custom_minimum_size.x = 170
 	_readable(_stats, 15, Color("efe2c4"))
 	add_child(_stats)
 	_extras = HBoxContainer.new()

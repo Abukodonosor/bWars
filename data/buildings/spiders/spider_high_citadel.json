@@ -32,7 +32,11 @@
   },
   "supply": 20,
   "produces": [
-    "spider_spiderling"
+    "spider_spiderling",
+    "hero_matriarch_spider",
+    "hero_mantis_assassin",
+    "hero_mole_cricket_digger",
+    "hero_dung_beetle_forager"
   ],
   "mutates": [],
   "requires": [],

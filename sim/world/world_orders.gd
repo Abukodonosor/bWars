@@ -190,8 +190,8 @@ func _apply_train(cmd: Command) -> void:
 		wo._reject(cmd, "production queue is full")
 	# Hero rules first: "requires a tier 3 building" is the real blocker, not
 	# the supply or the bank that may also be short.
-	elif not wo.heroes.train_error(cmd.player, ud.id).is_empty():
-		wo._reject(cmd, wo.heroes.train_error(cmd.player, ud.id))
+	elif not wo.heroes.summon_error(cmd.player, b, ud.id).is_empty():
+		wo._reject(cmd, wo.heroes.summon_error(cmd.player, b, ud.id))
 	elif not wo._can_afford(cmd.player, ud.cost):
 		wo._reject(cmd, "not enough resources")
 	elif not wo.has_supply_for(cmd.player, ud.supply):

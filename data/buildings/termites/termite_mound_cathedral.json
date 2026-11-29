@@ -21,7 +21,11 @@
   },
   "supply": 10,
   "produces": [
-    "termite_worker"
+    "termite_worker",
+    "hero_termite_queen",
+    "hero_mound_architect",
+    "hero_bloodworm_matriarch",
+    "hero_dung_beetle_forager"
   ],
   "mutates": [],
   "requires": [],

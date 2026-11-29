@@ -30,7 +30,15 @@
   },
   "supply": 20,
   "produces": [
-    "centipede_grub"
+    "centipede_grub",
+    "hero_centipede_warlord",
+    "hero_house_centipede_bladedancer",
+    "hero_stag_beetle_king",
+    "hero_firefly_sage",
+    "hero_dragonfly_skyhunter",
+    "hero_ladybug_warden",
+    "hero_earwig_duelist",
+    "hero_dung_beetle_forager"
   ],
   "mutates": [],
   "requires": [],

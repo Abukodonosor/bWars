@@ -128,3 +128,25 @@ func test_hero_list_orders_by_summon() -> void:
 		["hero_mantis_assassin", "hero_matriarch_spider"], "summon order")
 	check_eq(list.map(func(d: Dictionary) -> String: return d["hotkey"]), ["F1", "F2"], "F keys")
 	check(list[0]["allied"], "Mantis shows as allied")
+
+
+## The first hero comes straight from the main base; the second waits for
+## base tier 2 and the hero building; a fallen hero revives at the base.
+func test_first_hero_at_the_main_base() -> void:
+	var w := _world()
+	var hive := w.spawn_building("ant_hive", 0, H.at(-20, -20))
+	check(w.data.buildings["ant_hive"].produces.has("hero_queen_ant"), "the base lists the heroes")
+	w.issue(Command.train(0, 0, hive.id, "hero_queen_ant"))
+	w.step()
+	check(hive.production.has("hero_queen_ant"), "first hero summoned at the base, no altar")
+	check_eq(w.heroes.summon_error(0, hive, "hero_carpenter_warlord"), "requires base tier 2", "second hero: base T2 first")
+	var t2 := w.spawn_building("ant_great_mound", 0, H.at(20, 20))
+	check_eq(w.heroes.summon_error(0, t2, "hero_carpenter_warlord"), "summon your second hero at the hero building",
+		"even at T2 the base summons only the first")
+	H.run_until_event(w, "trained", 20 * 120)
+	var q: Entity = w.get_entity(H.first_id(w, 0, "hero_queen_ant"))
+	w._kill(q, -1)
+	w.step()
+	w.issue(Command.revive(w.tick, 0, hive.id, "hero_queen_ant"))
+	w.step()
+	check(H.events_of(w, "hero_revive_started").size() == 1, "revives at the main base: %s" % [H.events_of(w, "rejected")])

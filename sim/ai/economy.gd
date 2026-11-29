@@ -121,7 +121,8 @@ func _run_step(step: Dictionary) -> bool:
 	if step.has("hero"):
 		# Production trains the hero; the altar comes from an earlier step.
 		var altar := altar_type()
-		if not altar.is_empty() and owned(altar) == 0:
+		# The main base summons the first hero; the altar is for the second.
+		if not altar.is_empty() and owned(altar) == 0 and not _base_summons():
 			return _try_build(altar, 2, true)
 		return false
 	if step.has("expand"):
@@ -333,3 +334,13 @@ func build_anything() -> void:
 		if owned(id) == 0 and _try_build(id, 0, false):
 			return
 	_try_build(_tower_type, 0, false)
+
+
+## True when a finished own main base can summon a hero (the first one).
+func _base_summons() -> bool:
+	for b: Entity in bot.snap.buildings:
+		var d: GameData.BuildingDef = bot.world.data.buildings[b.type_id]
+		if d.base_tier > 0 and not b.constructing and d.produces.any(func(u: String) -> bool:
+				return bot.world.data.heroes.has(u)):
+			return true
+	return false

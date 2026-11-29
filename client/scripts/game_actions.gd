@@ -58,6 +58,9 @@ func dispatch(action: String, arg: String) -> void:
 			research(arg)
 		"base_upgrade":
 			base_upgrade(arg)
+		"cancel_upgrade":
+			var cancel: Array[Command] = [Command.cancel_build(g.world.tick, g.LOCAL_PLAYER, int(arg))]
+			g._issue(cancel)
 		"rally", "rally_attack":
 			enter_rally(action == "rally_attack")
 		"clear_rally":

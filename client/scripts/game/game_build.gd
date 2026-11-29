@@ -212,6 +212,7 @@ func build() -> void:
 	g.add_child(tab)
 	hud.minimap_ground_clicked.connect(g.game_picking._on_minimap_clicked)
 	hud.minimap_focus_requested.connect(func(p: Vector3) -> void: camera_rig.focus(p))
+	hud.base_requested.connect(func(id: int) -> void: g.game_orders._select_hero(id, true))
 	hud.ability_bar.cast_pressed.connect(_on_ability_pressed)
 	hud.ability_bar.learn_pressed.connect(func(ab: String) -> void:
 		g.game_orders._issue(AbilityOrders.learn(world, Game.LOCAL_PLAYER, hud.ability_bar.shown_unit(), ab)))

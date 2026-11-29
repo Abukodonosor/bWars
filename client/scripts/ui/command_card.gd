@@ -48,6 +48,9 @@ var _page := "main"
 var _build_tab := 0
 ## Action of the button whose mode is armed (input_mode.gd): drawn lit.
 var active_action := ""
+## Buildings the last base upgrade unlocked: their build buttons say NEW
+## until one is placed (game_events.gd fills it).
+var new_unlocks: Array[String] = []
 var _buttons: Array[CommandButton] = []
 
 
@@ -107,6 +110,9 @@ func _fill_pages() -> void:
 	if units.is_empty():
 		if _page == "research" and ResearchPage.building(self) != null:
 			ResearchPage.fill(self)
+			return
+		if _page == "heroes" and CardPages.HeroPage.base(self) != null:
+			CardPages.HeroPage.fill(self)
 			return
 		_page = "main"
 		_fill_building_page()
@@ -183,6 +189,8 @@ func _slot(slot: int, icon: CommandButton.Icon, label: String, action: String, a
 		tip: Dictionary, enabled: bool, glyph: String = "", why_not: String = "", cost: Dictionary = {}) -> void:
 	var b := _buttons[slot]
 	b.set_meta("role", "")
+	b.set_meta("gold", false)
+	b.set_meta("new", new_unlocks.has(arg) and action == "build")
 	b.configure(icon, label, key, action, arg, glyph)
 	b.set_cost(cost, world.players[local_player])
 	var t := tip.duplicate()
@@ -217,6 +225,9 @@ func _on_slot_pressed(b: CommandButton) -> void:
 			refresh()
 		"research_page":
 			_page = "research"
+			refresh()
+		"hero_page":
+			_page = "heroes"
 			refresh()
 		"build_tab":
 			_build_tab = int(b.arg)

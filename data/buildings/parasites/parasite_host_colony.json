@@ -31,7 +31,15 @@
   },
   "supply": 20,
   "produces": [
-    "parasite_louse"
+    "parasite_louse",
+    "hero_tick_matriarch",
+    "hero_flea_prince",
+    "hero_stag_beetle_king",
+    "hero_firefly_sage",
+    "hero_dragonfly_skyhunter",
+    "hero_ladybug_warden",
+    "hero_earwig_duelist",
+    "hero_dung_beetle_forager"
   ],
   "mutates": [],
   "requires": [],

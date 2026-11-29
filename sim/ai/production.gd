@@ -256,13 +256,16 @@ func _train_hero() -> void:
 		return
 	var altar_type: String = bot.economy.altar_type()
 	for b: Entity in bot.snap.buildings:
-		if b.type_id != altar_type or b.constructing:
+		# The first hero comes from the main base, later ones from the altar.
+		var at_base: bool = (bot.world.data.buildings[b.type_id] as GameData.BuildingDef).base_tier > 0
+		if (b.type_id != altar_type and not at_base) or b.constructing:
 			continue
 		var bd: GameData.BuildingDef = bot.world.data.buildings[b.type_id]
 		for h: String in bd.produces:
 			if bot.world.data.heroes.has(h) and bot.train(b, h, true):
 				return
-		return
+		if not at_base:
+			return
 
 
 func _revive_hero() -> void:

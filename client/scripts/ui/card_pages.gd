@@ -4,6 +4,8 @@
 ## of building tooltips.
 extends RefCounted
 
+const BaseUpgrade = preload("base_upgrade_slot.gd")
+const HeroPage = preload("hero_page.gd")
 const CommandCard = preload("res://scripts/ui/command_card.gd")
 const ResearchPage = preload("research_page.gd")
 const GameData = preload("res://sim/game_data.gd")
@@ -142,9 +144,16 @@ func _evolve_slot(cell: int, opt: Dictionary, key: String, aspect: String) -> vo
 func _fill_building_page() -> void:
 	var keys := Hotkeys.PRODUCTION_KEYS
 	var i := 0
+	var hero_base := HeroPage.base(cc) != null
+	var base_card := BaseUpgrade.base(cc) != null
 	for unit_id in Orders.trainable(cc.world, cc.local_player, cc.active):
 		if i >= keys.size():
 			break
+		# A main base keeps its heroes on the Summon Hero page.
+		if hero_base and cc.world.data.heroes.has(unit_id):
+			continue
+		if base_card and i == Hotkeys.BASE_UPGRADE[0]:
+			i += 1
 		var d: GameData.UnitDef = cc.world.data.units[unit_id]
 		var supply_ok := cc.world.has_supply_for(cc.local_player, d.supply)
 		var why := cc.shortfall_text(d.cost) if not cc._affordable(d.cost) else ("" if supply_ok else CommandCard.SUPPLY_FULL)
@@ -171,7 +180,11 @@ func _fill_building_page() -> void:
 			_mutation_slot(i, m, "building_mutate", keys[i], _mutation_why(m, true, affordable))
 			i += 1
 		break
-	_base_upgrade_slot()
+	BaseUpgrade.fill(cc)
+	if hero_base:
+		cc._slot(Hotkeys.SUMMON_HERO[0], CommandButton.Icon.UNIT, "Heroes", "hero_page", "", Hotkeys.SUMMON_HERO[1],
+			{"title": "Summon Hero", "lines": ["The first hero comes straight from the main base: role, cost and key spells."]},
+			true, "H")
 	if ResearchPage.building(cc) != null:
 		cc._slot(Hotkeys.RESEARCH[0], CommandButton.Icon.MUTATE, "Research", "research_page", "", Hotkeys.RESEARCH[1],
 			{"title": "Research", "lines": ["Upgrades this building researches: costs, time and what each level gives."]}, true)
@@ -221,26 +234,6 @@ func _mutation_why(m: GameData.MutationDef, available: bool, affordable: bool) -
 
 ## The main base's Upgrade button: cost, time and what tier 2 unlocks; the
 ## nearest workers build it in place (game_actions.base_upgrade).
-func _base_upgrade_slot() -> void:
-	for id in cc.active:
-		var b := cc.world.get_entity(id)
-		if b == null or b.kind != Entity.Kind.BUILDING or b.owner != cc.local_player or b.constructing:
-			continue
-		var d: GameData.BuildingDef = cc.world.data.buildings[b.type_id]
-		if d.base_tier <= 0 or d.upgrades_to.is_empty():
-			return
-		var up: GameData.BuildingDef = cc.world.data.buildings[d.upgrades_to]
-		var why := cc.shortfall_text(up.cost) if not cc._affordable(up.cost) else ""
-		var unlocks: Array[String] = preload("base_tier_badge.gd").unlocks(cc.world, cc.local_player)
-		cc._slot(Hotkeys.BASE_UPGRADE[0], CommandButton.Icon.BUILD, "Upgrade", "base_upgrade", up.id, Hotkeys.BASE_UPGRADE[1],
-			{"title": "Upgrade to %s (Base T%d)" % [up.name, maxi(up.base_tier, 2)], "cost": up.cost,
-			"time": UnitInfo.secs(up.build_ticks), "why": why, "lines": [UnitInfo.description(up),
-			"Workers build it in place (the base cannot train meanwhile); cancel refunds.",
-			("Unlocks: " + ", ".join(unlocks)) if not unlocks.is_empty() else ""]},
-			why.is_empty(), "T%d" % maxi(up.base_tier, 2), why, up.cost)
-		return
-
-
 func _role_text(b: GameData.BuildingDef) -> String:
 	var parts: Array[String] = []
 	if b.is_dropoff():
