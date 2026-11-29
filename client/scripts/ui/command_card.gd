@@ -363,7 +363,7 @@ func _slot(slot: int, icon: CommandButton.Icon, label: String, action: String, a
 		tip: Dictionary, enabled: bool, glyph: String = "", why_not: String = "", cost: Dictionary = {}) -> void:
 	var b := _buttons[slot]
 	b.configure(icon, label, key, action, arg, glyph)
-	b.cost = cost
+	b.set_cost(cost, world.players[local_player])
 	var t := tip.duplicate()
 	t["key"] = key
 	t["lines"] = (t.get("lines", []) as Array).filter(func(l) -> bool: return not str(l).is_empty())
