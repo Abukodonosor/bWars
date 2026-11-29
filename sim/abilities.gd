@@ -19,6 +19,13 @@
 ## always combine: percent deltas add up (+40% and +20% = +60%), flat adds sum.
 extends RefCounted
 
+# Casts, effects, effect actions, healing and passive triggers live in
+# sim/abilities/; per-tick state and auras stay here (they run every tick).
+const AbilityCast = preload("abilities/ability_cast.gd")
+const AbilityEffects = preload("abilities/ability_effects.gd")
+const AbilityActions = preload("abilities/ability_actions.gd")
+const AbilityHeal = preload("abilities/ability_heal.gd")
+const AbilityPassives = preload("abilities/ability_passives.gd")
 const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
 const Entity = preload("entity.gd")
@@ -82,6 +89,13 @@ var _stateful: Array[Entity] = []
 ## "<ability>#<effect index>" buff keys, built once per ability.
 var _keys := {}
 
+
+## The parts in sim/abilities/ (each holds these Abilities as ax).
+var ability_cast := AbilityCast.new(self)
+var ability_effects := AbilityEffects.new(self)
+var ability_actions := AbilityActions.new(self)
+var ability_heal := AbilityHeal.new(self)
+var ability_passives := AbilityPassives.new(self)
 
 func _init(sim_world) -> void:
 	_world_ref = weakref(sim_world)
@@ -392,521 +406,9 @@ func try_toggle(cmd) -> bool:
 
 # --- Cast orders ---
 
-## Validation for a CAST order record (world._order_from).
-func order_error(cmd, u: Entity) -> String:
-	return cast_error(u, cmd.ability_id, world.get_entity(cmd.target_id), not cmd.queued)
-
-
-## Starts a CAST order; false when it can no longer happen (target gone).
-func start_cast(u: Entity, q: Entity.QueuedOrder) -> bool:
-	var a := def(q.ability_id)
-	if a == null:
-		return false
-	if a.needs_unit() and world.get_entity(q.target_id) == null:
-		return false
-	u.order = Entity.Order.CAST
-	u.ability_id = q.ability_id
-	u.target_id = q.target_id
-	u.target_pos = q.target_pos
-	var s := _state(u)
-	s.cast_phase = AbilityState.CastPhase.APPROACH
-	s.cast_timer = 0
-	s.channel_elapsed = 0
-	return true
-
-
-## world._clear_order calls this while the order is still CAST: a new order
-## (or Stop, or a stun) during windup or channel interrupts the cast.
-func on_cast_cleared(u: Entity) -> void:
-	var s := u.ability_state
-	if s == null:
-		return
-	match s.cast_phase:
-		AbilityState.CastPhase.WINDUP:
-			world._event("cast_cancelled", {"id": u.id, "ability": u.ability_id})
-		AbilityState.CastPhase.CHANNEL:
-			world._event("channel_interrupted", {"id": u.id, "ability": u.ability_id})
-	s.cast_phase = AbilityState.CastPhase.NONE
-	s.cast_timer = 0
-	u.ability_id = ""
-
-
-func update_cast(u: Entity) -> void:
-	var a := def(u.ability_id)
-	var s := u.ability_state
-	var target: Entity = world.get_entity(u.target_id) if a.needs_unit() else null
-	if a.needs_unit() and (target == null or target.hidden or not world.vision.can_see(u.owner, target)):
-		world._clear_order(u)
-		return
-	var aim: Vector2i = target.position if target != null else u.target_pos
-	match s.cast_phase:
-		AbilityState.CastPhase.APPROACH:
-			if a.kind == "target" and a.target != "self":
-				var reach := a.range + u.radius + (target.radius if target != null else 0)
-				if Fixed.dist(u.position, aim) > reach:
-					world._step_unit(u, aim, u.target_id)
-					return
-			var reason := ready_error(u, a.id)
-			if not reason.is_empty():
-				world._reject_unit(u, reason)
-				world._clear_order(u)
-				return
-			s.cast_phase = AbilityState.CastPhase.WINDUP
-			s.cast_timer = a.cast_ticks
-			world._event("cast_started", {"id": u.id, "ability": a.id, "target": u.target_id,
-				"pos": aim, "ticks": a.cast_ticks})
-			if a.cast_ticks > 0:
-				return
-			_finish_windup(u, a, target, aim)
-		AbilityState.CastPhase.WINDUP:
-			s.cast_timer -= 1
-			if s.cast_timer <= 0:
-				_finish_windup(u, a, target, aim)
-		AbilityState.CastPhase.CHANNEL:
-			s.cast_timer -= 1
-			s.channel_elapsed += 1
-			if s.channel_elapsed % a.channel_interval_ticks == 0:
-				_apply_effects(u, a, level_of(u, a.id), target, aim, true)
-				world._event("channel_tick", {"id": u.id, "ability": a.id, "pos": aim})
-			if s.cast_timer <= 0:
-				s.cast_phase = AbilityState.CastPhase.NONE
-				world._event("channel_finished", {"id": u.id, "ability": a.id})
-				world._clear_order(u)
-
-
-## The effect point: pay, start the cooldown, apply, then channel or finish.
-func _finish_windup(u: Entity, a: GameData.AbilityDef, target: Entity, aim: Vector2i) -> void:
-	var s := u.ability_state
-	var reason := ready_error(u, a.id)
-	if not reason.is_empty():
-		world._reject_unit(u, reason)
-		s.cast_phase = AbilityState.CastPhase.NONE
-		world._clear_order(u)
-		return
-	_fire(u, a, target, aim)
-	if a.channel_ticks > 0:
-		s.cast_phase = AbilityState.CastPhase.CHANNEL
-		s.cast_timer = a.channel_ticks
-		s.channel_elapsed = 0
-		return
-	s.cast_phase = AbilityState.CastPhase.NONE
-	world._clear_order(u)
-
-
-func _fire(u: Entity, a: GameData.AbilityDef, target: Entity, aim: Vector2i) -> void:
-	var s := _state(u)
-	var lvl := level_of(u, a.id)
-	s.mana_milli -= a.mana_at(lvl) * 1000
-	world._pay(u.owner, a.cost)
-	s.cooldowns[a.id] = a.cooldown_at(lvl)
-	world._event("ability_cast", {"id": u.id, "player": u.owner, "ability": a.id, "level": lvl,
-		"target": target.id if target != null else -1, "pos": aim, "radius": a.radius})
-	_heal_vfx_event(u, a, lvl, target, aim)
-	_apply_effects(u, a, lvl, target, aim, false)
-
-
 # --- Effects ---
 
-## Applies every effect of `a` that fires now (`channel` picks the channel
-## ones). Targets come from the effect's "affects" and the ability's radius.
-func _apply_effects(caster: Entity, a: GameData.AbilityDef, lvl: int, target: Entity, aim: Vector2i,
-		channel: bool) -> void:
-	for i in a.effects.size():
-		var f: GameData.EffectDef = a.effects[i]
-		if f.channel != channel or lvl < f.min_level:
-			continue
-		match f.type:
-			"summon":
-				_summon(caster, f, lvl, aim if a.needs_point() else caster.position)
-				continue
-			"spawn_eggs":
-				_lay_eggs(caster, a, f, lvl, aim if a.needs_point() else caster.position)
-				continue
-			"dash":
-				if target != null:
-					_dash(caster, target)
-				continue
-			"burrow":
-				_burrow(caster, not caster.burrowed)
-				continue
-			"load":
-				if target != null:
-					carry.load_unit(caster, target)
-				continue
-			"unload":
-				carry.start_unload(caster, aim if a.needs_point() else caster.position, f.delay_ticks,
-					f.at(f.duration_ticks, f.duration_per_level_ticks, lvl))
-				continue
-			"carry":
-				continue
-			"barrage":
-				# Volley: a cluster of ballistic shells over the ability's radius.
-				world.combat.launch_barrage(caster, aim if a.needs_point() else caster.position,
-					f.at(f.count, f.count_per_level, lvl), f.at(f.amount, f.amount_per_level, lvl), a.radius,
-					f.splash, f.speed)
-				continue
-			"heal_zone":
-				var at: Vector2i = aim if a.needs_point() else caster.position
-				var per_sec: int = f.at(f.dps_milli_per_tick, f.dps_per_level_milli_per_tick, lvl) * Fixed.TICK_RATE / 1000
-				zones.append({"owner": caster.owner, "source": caster.id, "pos": at, "radius": a.radius,
-					"per_pulse": per_sec, "ticks": f.at(f.duration_ticks, f.duration_per_level_ticks, lvl),
-					"ability": a.id, "filter": a.target_filter})
-				world._event("heal_zone_started", {"source": caster.id, "pos": at, "radius": a.radius,
-					"ability": a.id, "ticks": f.at(f.duration_ticks, f.duration_per_level_ticks, lvl)})
-				continue
-		for t in _targets(caster, a, f, target, aim):
-			_apply_one(caster, a, i, f, lvl, t, aim)
-
-
-func _targets(caster: Entity, a: GameData.AbilityDef, f: GameData.EffectDef, target: Entity,
-		aim: Vector2i) -> Array[Entity]:
-	var out: Array[Entity] = []
-	if f.affects == "self":
-		out.append(caster)
-		return out
-	if a.radius <= 0:
-		if target != null and _passes_filter(caster, target, a.target_filter, f.affects):
-			out.append(target)
-		elif target == null and a.target == "self" and f.affects != "enemy":
-			out.append(caster)
-		return out
-	var center: Vector2i = aim if a.needs_point() else (target.position if target != null else caster.position)
-	for e: Entity in world.entities():
-		if e.alive and e.is_unit() and Fixed.dist(e.position, center) <= a.radius + e.radius \
-				and _passes_filter(caster, e, a.target_filter, f.affects) \
-				and _area_reaches(caster, e, a.target_filter):
-			out.append(e)
-	return out
-
-
-## Whether `t` is a valid target for `caster` given affects and data filter
-## tags ("ground" / "air" limit layers; "ally" / "enemy" also via affects).
-func _passes_filter(caster: Entity, t: Entity, filter: Array[String], affects: String) -> bool:
-	if t == null or not t.alive or t.hidden or t.burrowed:
-		return false
-	if not t.is_unit():
-		# Repair: own finished buildings, only for abilities that list "structure".
-		return t.kind == Entity.Kind.BUILDING and filter.has("structure") and not t.constructing \
-			and t.owner == caster.owner and affects != "enemy"
-	var ally: bool = world.allied(t.owner, caster.owner)
-	if not ally and world.data.is_invulnerable_unit(t.type_id):
-		return false
-	match affects:
-		"enemy":
-			if ally:
-				return false
-		"ally":
-			if not ally:
-				return false
-	if filter.has("ground") and not filter.has("air") and t.air:
-		return false
-	if filter.has("air") and not filter.has("ground") and not t.air:
-		return false
-	# "diurnal" / "nocturnal" in a filter limit the effect to bugs with that tag.
-	for tag: String in CIRCADIAN_TAGS:
-		if filter.has(tag) and not (world.data.units[t.type_id] as GameData.UnitDef).has_tag(tag):
-			return false
-	return true
-
-
-## Area effects (radius, auras, bursts, ground effects) reach enemy flyers
-## only when the ability's filter names "air": a pool, a stomp or a burst on
-## the ground does not touch a bee overhead. Allies (heals, buffs) are always
-## reached, and single-target spells follow the filter alone.
-func _area_reaches(caster: Entity, t: Entity, filter: Array[String]) -> bool:
-	return not t.air or world.allied(caster.owner, t.owner) or filter.has("air")
-
-
-## The side an ability's unit target must be on, from its first effect.
-func _main_affects(a: GameData.AbilityDef) -> String:
-	if a.target_filter.has("ally"):
-		return "ally"
-	if a.target_filter.has("enemy"):
-		return "enemy"
-	for f in a.effects:
-		if f.affects != "self":
-			return f.affects
-	return "any"
-
-
-func _apply_one(caster: Entity, a: GameData.AbilityDef, index: int, f: GameData.EffectDef, lvl: int,
-		t: Entity, center: Vector2i) -> void:
-	match f.type:
-		"damage":
-			deal_damage(caster, t, f.at(f.amount, f.amount_per_level, lvl), a.id)
-		"heal":
-			heal(caster, t, f.at(f.amount, f.amount_per_level, lvl), a.id)
-		"mana":
-			var s := _state(t)
-			s.mana_milli = mini(max_mana(t) * 1000, s.mana_milli + f.at(f.amount, f.amount_per_level, lvl) * 1000)
-		"knockback":
-			_knockback(t, center if a.radius > 0 else caster.position, f.distance)
-		"taunt":
-			taunt.cast(caster, a.id, f, maxi(1, f.at(f.duration_ticks, f.duration_per_level_ticks, lvl)), t)
-		"attach":
-			attach.cast(caster, a.id, f, t)
-		"plague":
-			plague.add(caster, t, f.params, a.id)
-		"cleanse":
-			plague.cleanse(t)
-			attach.cleanse(t)
-		"aggro_pull":
-			# Taunt-lite: enemies that cannot hit the flyer still chase it.
-			taunt.cast(caster, a.id, f, maxi(1, f.at(f.duration_ticks, f.duration_per_level_ticks, lvl)), t, true)
-		"stat_mod", "dot", "hot", "stun", "root", "ground_flyer", "reveal", "stealth":
-			var ticks := f.at(f.duration_ticks, f.duration_per_level_ticks, lvl)
-			if a.is_aura():
-				ticks = AURA_LINGER_TICKS
-			elif a.toggle and ticks <= 0:
-				ticks = -1
-			elif ticks <= 0:
-				return
-			var key := _buff_key(a.id, index)
-			if a.is_aura() and not f.stacks and t.ability_state != null \
-					and _refresh_aura(t.ability_state, key, caster, f, lvl, ticks):
-				return
-			var b := Buff.new()
-			b.key = key
-			b.ability_id = a.id
-			b.type = f.type
-			b.stat = f.stat
-			b.mul_delta = f.at(f.mul_pct, f.mul_per_level_pct, lvl) - 100
-			b.add_milli = f.at(f.add_milli, f.add_per_level_milli, lvl)
-			b.dot_milli = f.at(f.dps_milli_per_tick, f.dps_per_level_milli_per_tick, lvl)
-			b.ticks_left = ticks
-			b.source_id = caster.id
-			b.level = lvl
-			_add_buff(t, b, f)
-			if f.type == "stun":
-				# A stun interrupts both a spell windup and an attack windup.
-				world.combat.cancel_windup(t)
-				if t.order == Entity.Order.CAST:
-					world._clear_order(t)
-
-
-func _buff_key(ability_id: String, index: int) -> String:
-	var ks: Variant = _keys.get(ability_id)
-	if ks == null:
-		ks = []
-		_keys[ability_id] = ks
-	while (ks as Array).size() <= index:
-		ks.append("%s#%d" % [ability_id, (ks as Array).size()])
-	return ks[index]
-
-
-## Aura refresh, every tick for every unit in range: the same result as
-## _add_buff replacing the old buff with a fresh one (non-stacking, level
-## not lower), but updating the existing buff in place without allocating.
-## Returns false when there is no such buff (first application).
-func _refresh_aura(s: AbilityState, key: String, caster: Entity, f: GameData.EffectDef, lvl: int, ticks: int) -> bool:
-	for old in s.buffs:
-		if old.key != key:
-			continue
-		if lvl < old.level:
-			return false
-		old.type = f.type
-		old.stat = f.stat
-		old.mul_delta = f.at(f.mul_pct, f.mul_per_level_pct, lvl) - 100
-		old.add_milli = f.at(f.add_milli, f.add_per_level_milli, lvl)
-		old.dot_milli = f.at(f.dps_milli_per_tick, f.dps_per_level_milli_per_tick, lvl)
-		old.ticks_left = ticks
-		old.source_id = caster.id
-		old.level = lvl
-		return true
-	return false
-
-
-func _add_buff(t: Entity, b: Buff, f: GameData.EffectDef) -> void:
-	var s := _state(t)
-	var same: Array[Buff] = []
-	for old in s.buffs:
-		if old.key == b.key:
-			same.append(old)
-	if not f.stacks and not same.is_empty():
-		var old: Buff = same[0]
-		if b.level >= old.level:
-			s.buffs[s.buffs.find(old)] = b
-		elif old.ticks_left >= 0:
-			old.ticks_left = maxi(old.ticks_left, b.ticks_left)
-		return
-	if f.stacks and same.size() >= f.max_stacks:
-		s.buffs.erase(same[0])
-	s.buffs.append(b)
-	# Aura buffs refresh every tick; only real applications are news.
-	if not def(b.ability_id).is_aura():
-		world._event("buff_applied", {"id": t.id, "ability": b.ability_id, "type": b.type, "stat": b.stat,
-			"ticks": b.ticks_left})
-
-
-## Spell damage: ignores armor (WC3 magic damage), credits `source` with the kill.
-func deal_damage(source: Entity, t: Entity, amount: int, ability_id: String) -> void:
-	if amount <= 0 or not t.alive:
-		return
-	amount = amount * ignition.taken_pct(t) / 100
-	t.hp -= amount
-	world._event("ability_damage", {"id": t.id, "amount": amount, "ability": ability_id,
-		"source": source.id if source != null else -1})
-	world._wake_on_hit(t)
-	world.defense.on_hit(t, source.id if source != null else -1)
-	if t.hp <= 0:
-		world._kill(t, source.id if source != null else -1)
-
-
-func _summon(caster: Entity, f: GameData.EffectDef, lvl: int, at: Vector2i) -> void:
-	var n := f.at(f.count, f.count_per_level, lvl)
-	for k in n:
-		# Nearest free spot around the ring position: summons never stack.
-		var e: Entity = world.spawn_unit(f.unit, caster.owner, world.free_spot_for(f.unit, at + _ring_offset(k, n)))
-		if f.life_ticks > 0:
-			_state(e).life_left = f.life_ticks
-		world._event("summoned", {"id": e.id, "unit": f.unit, "source": caster.id})
-
-
-func _lay_eggs(caster: Entity, a: GameData.AbilityDef, f: GameData.EffectDef, lvl: int, at: Vector2i) -> void:
-	var n := f.at(f.count, f.count_per_level, lvl)
-	for k in n:
-		var pos := at + _ring_offset(k + eggs.size(), maxi(n, 4))
-		eggs.append({"owner": caster.owner, "pos": pos, "unit": f.unit, "ticks": maxi(1, f.delay_ticks),
-			"total": maxi(1, f.delay_ticks), "life": f.life_ticks, "ability": a.id})
-		world._event("egg_laid", {"player": caster.owner, "pos": pos, "unit": f.unit, "ticks": f.delay_ticks})
-
-
-## Deterministic spread: point k of n on a small ring (integer math via a
-## fixed 8-direction table so no trig enters the sim).
-static func _ring_offset(k: int, n: int) -> Vector2i:
-	if n <= 1 and k == 0:
-		return Vector2i.ZERO
-	const DIRS: Array[Vector2i] = [Vector2i(1000, 0), Vector2i(707, 707), Vector2i(0, 1000), Vector2i(-707, 707),
-		Vector2i(-1000, 0), Vector2i(-707, -707), Vector2i(0, -1000), Vector2i(707, -707)]
-	var ring := 1 + k / 8
-	var d: Vector2i = DIRS[k % 8]
-	return d * SPAWN_SPACING * ring / 1000
-
-
-func _dash(u: Entity, target: Entity) -> void:
-	var d := Fixed.dist(u.position, target.position)
-	var gap := u.radius + target.radius
-	if d <= gap:
-		return
-	var to := target.position + (u.position - target.position) * gap / d
-	# Fliers skip terrain, so only the map edge stops them.
-	u.position = world.clamp_to_map(to) if u.air else world._terrain_step(u.position, to)
-	world._event("dashed", {"id": u.id, "to": u.position})
-
-
-func _knockback(t: Entity, from: Vector2i, distance: int) -> void:
-	var dir := t.position - from
-	var d := Fixed.dist(t.position, from)
-	if d == 0 or distance == 0:
-		return
-	# A pull (negative distance) stops at the source instead of passing it.
-	distance = maxi(distance, -d)
-	var to := t.position + dir * distance / d
-	t.position = world.clamp_to_map(to) if t.air else world._terrain_step(t.position, to)
-	world._event("knocked_back", {"id": t.id, "to": t.position})
-
-
-func _burrow(u: Entity, down: bool) -> void:
-	if u.burrowed == down or u.air:
-		return
-	u.queue.clear()
-	world._clear_order(u)
-	u.burrowed = down
-	world._event("burrowed" if down else "unburrowed", {"id": u.id})
-
-
 # --- Healing ---
-
-## The one way HP is restored by abilities. Applies the anti-sustain rules
-## (data/healing): fatigue from recent healing on this target, and a cut
-## while it was damaged moments ago; never above max HP. Returns HP restored.
-func heal(source: Entity, t: Entity, amount: int, ability_id: String) -> int:
-	if amount <= 0 or t == null or not t.alive:
-		return 0
-	var rules: GameData.HealingRules = world.data.healing
-	var fatigue: int = _fatigue.get(t.id, 0)
-	var eff := 100000 - mini(fatigue, rules.fatigue_max_pct * 1000)
-	if _last_hit.has(t.id) and world.tick - int(_last_hit[t.id]) <= rules.recent_damage_ticks:
-		eff = eff * rules.recent_damage_pct / 100
-	var applied := mini(amount * eff / 100000, max_hp(t) - t.hp)
-	if applied <= 0:
-		return 0
-	t.hp += applied
-	_fatigue[t.id] = mini(fatigue + applied * rules.fatigue_per_100hp_milli / 100, rules.fatigue_max_pct * 1000)
-	world._event("healed", {"id": t.id, "amount": applied, "ability": ability_id,
-		"source": source.id if source != null else -1})
-	return applied
-
-
-## Client VFX hooks: "heal_spit" for a single-target heal (a projectile of
-## fluid / silk from source to target), "heal_pulse" for an area heal burst.
-## amount is the planned healing (before the anti-sustain rules).
-func _heal_vfx_event(u: Entity, a: GameData.AbilityDef, lvl: int, target: Entity, aim: Vector2i) -> void:
-	var planned := 0
-	var heals := false
-	for f in a.effects:
-		match f.type:
-			"heal":
-				heals = true
-				planned += f.at(f.amount, f.amount_per_level, lvl)
-			"hot":
-				heals = true
-				planned += f.at(f.dps_milli_per_tick, f.dps_per_level_milli_per_tick, lvl) \
-					* f.at(f.duration_ticks, f.duration_per_level_ticks, lvl) / 1000
-			"heal_zone":
-				heals = true
-	if not heals:
-		return
-	if a.needs_unit() and target != null:
-		world._event("heal_spit", {"source": u.id, "target": target.id, "amount": planned, "ability": a.id})
-	else:
-		world._event("heal_pulse", {"source": u.id, "pos": aim if a.needs_point() else u.position,
-			"radius": a.radius, "amount": planned, "ability": a.id})
-
-
-## Zones pulse once a second on every ally inside (heal_pulse per pulse).
-func _pulse_zones() -> void:
-	var kept: Array[Dictionary] = []
-	for z in zones:
-		z["ticks"] -= 1
-		if z["ticks"] % HEAL_PULSE_TICKS == 0:
-			var src: Entity = world.get_entity(z["source"])
-			var healed := 0
-			for t: Entity in world.entities():
-				if t.alive and t.is_unit() and world.allied(t.owner, z["owner"]) and not t.hidden \
-						and Fixed.dist(t.position, z["pos"]) <= z["radius"] + t.radius:
-					healed += heal(src, t, z["per_pulse"], z["ability"])
-			world._event("heal_pulse", {"source": z["source"], "pos": z["pos"], "radius": z["radius"],
-				"amount": healed, "ability": z["ability"]})
-		if z["ticks"] > 0:
-			kept.append(z)
-	zones = kept
-
-
-## Marks units hit this tick (combat "damaged", spell damage) for the
-## recently-damaged heal cut.
-func _mark_damaged(limit: int) -> void:
-	for i in limit:
-		var ev: Dictionary = world.events[i]
-		if ev["type"] == "damaged" or ev["type"] == "ability_damage":
-			if int(ev.get("amount", 0)) > 0:
-				_last_hit[ev["id"]] = world.tick
-
-
-## Fatigue recovers over time; stale hit marks are dropped. Id order (keys
-## are inserted in tick order, so sort for a stable walk).
-func _decay_heal_state() -> void:
-	var rules: GameData.HealingRules = world.data.healing
-	for id: int in _fatigue.keys():
-		var v: int = _fatigue[id] - rules.fatigue_decay_milli_per_tick
-		if v <= 0 or world.get_entity(id) == null:
-			_fatigue.erase(id)
-		else:
-			_fatigue[id] = v
-	for id: int in _last_hit.keys():
-		if world.tick - int(_last_hit[id]) > rules.recent_damage_ticks:
-			_last_hit.erase(id)
-
 
 # --- Per-tick ---
 
@@ -1070,49 +572,6 @@ func _derive(e: Entity) -> void:
 	e.air = ud.air and not e.ability_state.has_buff_type("ground_flyer")
 
 
-## On-attack passives from data (e.g. burning venom) ride on this tick's hits:
-## the primary target of a landed melee strike or projectile (not splash).
-func _on_attack_passives(limit: int) -> void:
-	# One WeakRef lookup instead of one per `world.` (hot path).
-	var w = world
-	for i in limit:
-		var ev: Dictionary = w.events[i]
-		if ev["type"] != "damaged" or ev["splash"]:
-			continue
-		var u: Entity = w.get_entity(ev["attacker"])
-		# The target may have died from this hit; its position still counts.
-		var t: Entity = w._by_id.get(ev["id"])
-		# Hits on buildings count too (a kamikaze blows up on a wall); effects
-		# aimed at enemies still only land on units (_passes_filter).
-		if u == null or t == null or not (t.is_unit() or t.kind == Entity.Kind.BUILDING):
-			continue
-		if not u.is_unit():
-			continue
-		for ab in abilities_of(u):
-			var a := def(ab)
-			if a != null and a.is_passive() and a.trigger == "on_attack" and level_of(u, ab) > 0:
-				_apply_effects(u, a, level_of(u, ab), t if t.alive else null, t.position, false)
-
-
-## On-death passives (kamikaze bursts): every unit that died this tick, also
-## one killed by its own blast, fires them around where it fell. Deaths the
-## bursts cause are handled in the same pass (bounded: each unit dies once).
-func _on_death_passives(from: int) -> void:
-	var i := from
-	while i < world.events.size():
-		var ev: Dictionary = world.events[i]
-		i += 1
-		if ev["type"] != "died" or ev["kind"] != Entity.Kind.UNIT:
-			continue
-		var u: Entity = world._by_id.get(ev["id"])
-		if u == null or u.ability_state == null:
-			continue
-		for ab in abilities_of(u):
-			var a := def(ab)
-			if a != null and a.is_passive() and a.trigger == "on_death" and level_of(u, ab) > 0:
-				_apply_effects(u, a, level_of(u, ab), null, ev["pos"], false)
-
-
 func _auras() -> void:
 	# One WeakRef lookup instead of one per `world.` (hot path).
 	var w = world
@@ -1168,72 +627,6 @@ func _has_aura(type_id: String) -> bool:
 	return v
 
 
-func _hatch_eggs() -> void:
-	var kept: Array[Dictionary] = []
-	for egg in eggs:
-		egg["ticks"] -= 1
-		if egg["ticks"] > 0:
-			kept.append(egg)
-			continue
-		var e: Entity = world.spawn_unit(egg["unit"], egg["owner"], world.free_spot_for(egg["unit"], egg["pos"]))
-		if egg["life"] > 0:
-			_state(e).life_left = egg["life"]
-		world._event("egg_hatched", {"id": e.id, "player": egg["owner"], "unit": egg["unit"], "pos": egg["pos"]})
-	eggs = kept
-
-
-## Autocast (abilities flagged autocast in data, switched on per unit): cast
-## without a windup while the unit is idle or fighting, on the obvious target.
-## Data keeps autocast abilities at cast_time 0 so this is the same cast.
-func _autocast() -> void:
-	for u: Entity in _live_stateful():
-		if not u.alive or u.ability_state == null or u.ability_state.autocast.is_empty() or u.hidden:
-			continue
-		if u.order == Entity.Order.CAST or is_stunned(u) or BUSY_ORDERS.has(u.order):
-			continue
-		for ab in u.ability_state.autocast:
-			var a := def(ab)
-			if level_of(u, ab) <= 0 or not ready_error(u, ab).is_empty():
-				continue
-			var target := _autocast_target(u, a)
-			if target == null:
-				continue
-			_fire(u, a, target if a.needs_unit() else null, target.position)
-			break
-
-
-func _autocast_target(u: Entity, a: GameData.AbilityDef) -> Entity:
-	# One WeakRef lookup instead of one per `world.` (hot path).
-	var w = world
-	var affects := _main_affects(a)
-	if affects == "ally":
-		# Not wasteful: only allies below the ability's HP threshold, heroes
-		# first, then the lowest HP fraction (lowest id on ties). Unit and
-		# point heals look within cast range, self-centred ones within radius.
-		var reach := a.range if a.needs_unit() or a.needs_point() else a.radius
-		var best: Entity = null
-		var best_key := 0
-		for t: Entity in w.entities():
-			if not _passes_filter(u, t, a.target_filter, "ally"):
-				continue
-			var m := max_hp(t)
-			if t.hp * 100 >= m * a.autocast_threshold_pct:
-				continue
-			if Fixed.dist(u.position, t.position) > reach + u.radius + t.radius:
-				continue
-			# Lower key wins: heroes get a head start below everyone else.
-			var key := t.hp * 1000 / maxi(m, 1) - (2000 if world.heroes.is_hero(t) else 0)
-			if best == null or key < best_key:
-				best = t
-				best_key = key
-		return best
-	var t: Entity = w.get_entity(u.attack_target)
-	if t == null or not _passes_filter(u, t, a.target_filter, "enemy"):
-		return null
-	var reach := (a.range if a.kind == "target" and a.target != "self" else a.radius) + u.radius + t.radius
-	return t if Fixed.dist(u.position, t.position) <= reach else null
-
-
 func hash_into(h) -> void:
 	taunt.hash_into(h)
 	attach.hash_into(h)
@@ -1263,3 +656,46 @@ func hash_into(h) -> void:
 		h.add_str(egg["unit"])
 		h.add_int(egg["ticks"])
 		h.add_int(egg["life"])
+
+
+# --- Moved to sim/abilities/ (entry points other code calls) ---
+
+func _add_buff(t: Entity, b: Buff, f: GameData.EffectDef) -> void: ability_actions._add_buff(t, b, f)
+
+func _apply_effects(caster: Entity, a: GameData.AbilityDef, lvl: int, target: Entity, aim: Vector2i, channel: bool) -> void: ability_effects._apply_effects(caster, a, lvl, target, aim, channel)
+
+func _apply_one(caster: Entity, a: GameData.AbilityDef, index: int, f: GameData.EffectDef, lvl: int, t: Entity, center: Vector2i) -> void: ability_effects._apply_one(caster, a, index, f, lvl, t, center)
+
+func _area_reaches(caster: Entity, t: Entity, filter: Array[String]) -> bool: return ability_effects._area_reaches(caster, t, filter)
+
+func _autocast() -> void: ability_passives._autocast()
+
+func _burrow(u: Entity, down: bool) -> void: ability_actions._burrow(u, down)
+
+func _decay_heal_state() -> void: ability_heal._decay_heal_state()
+
+func _hatch_eggs() -> void: ability_passives._hatch_eggs()
+
+func _main_affects(a: GameData.AbilityDef) -> String: return ability_effects._main_affects(a)
+
+func _mark_damaged(limit: int) -> void: ability_heal._mark_damaged(limit)
+
+func _on_attack_passives(limit: int) -> void: ability_passives._on_attack_passives(limit)
+
+func _on_death_passives(from: int) -> void: ability_passives._on_death_passives(from)
+
+func _passes_filter(caster: Entity, t: Entity, filter: Array[String], affects: String) -> bool: return ability_effects._passes_filter(caster, t, filter, affects)
+
+func _pulse_zones() -> void: ability_heal._pulse_zones()
+
+func deal_damage(source: Entity, t: Entity, amount: int, ability_id: String) -> void: ability_actions.deal_damage(source, t, amount, ability_id)
+
+func heal(source: Entity, t: Entity, amount: int, ability_id: String) -> int: return ability_heal.heal(source, t, amount, ability_id)
+
+func on_cast_cleared(u: Entity) -> void: ability_cast.on_cast_cleared(u)
+
+func order_error(cmd, u: Entity) -> String: return ability_cast.order_error(cmd, u)
+
+func start_cast(u: Entity, q: Entity.QueuedOrder) -> bool: return ability_cast.start_cast(u, q)
+
+func update_cast(u: Entity) -> void: ability_cast.update_cast(u)
