@@ -1460,6 +1460,16 @@
     "disabled": "orders/disabled/cancel.svg"
    }
   },
+  "cancel_cocoon": {
+   "kind": "orders",
+   "name": "Cancel_Cocoon",
+   "file": "orders/cancel_cocoon.svg",
+   "states": {
+    "hover": "orders/hover/cancel_cocoon.svg",
+    "pressed": "orders/pressed/cancel_cocoon.svg",
+    "disabled": "orders/disabled/cancel_cocoon.svg"
+   }
+  },
   "carpenter_bore_charge": {
    "kind": "abilities",
    "name": "Bore Charge",
@@ -6217,6 +6227,13 @@
    },
    "minimap": "minimap/parasite_bloated_tick.svg"
   },
+  "parasite_blood_mend": {
+   "kind": "abilities",
+   "name": "Blood Mend",
+   "file": "abilities/parasite_blood_mend.svg",
+   "states": {},
+   "school": "heal"
+  },
   "parasite_blood_pool": {
    "kind": "buildings",
    "name": "Blood Pool",
@@ -7630,6 +7647,16 @@
    "name": "Supply",
    "file": "resources/supply.svg",
    "states": {}
+  },
+  "surround": {
+   "kind": "orders",
+   "name": "Surround",
+   "file": "orders/surround.svg",
+   "states": {
+    "hover": "orders/hover/surround.svg",
+    "pressed": "orders/pressed/surround.svg",
+    "disabled": "orders/disabled/surround.svg"
+   }
   },
   "symbiote_deep_roots": {
    "kind": "abilities",
