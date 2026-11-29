@@ -207,8 +207,8 @@ func test_chain_mutation_and_tier_gates() -> void:
 		"right-clicking a worker into the Forge still makes a Soldier")
 	# Worker -> Soldier -> Major chain, and spiders' Weaver -> Snare Weaver.
 	check_eq(w.data.find_mutation("ant_soldier", "ant_caste_chamber").to_unit, "ant_major", "Soldier -> Major")
-	check_eq(w.data.find_mutation("spider_weaver", "spider_silk_loom").to_unit, "spider_snare_weaver", "Weaver -> Snare Weaver")
-	check_eq(w.data.find_mutation("spider_widow", "spider_venom_den").to_unit, "spider_spitting_sniper", "Widow -> Spitting Spider")
+	check_eq(w.data.find_mutation("spider_weaver", "spider_mutation_tower").to_unit, "spider_snare_weaver", "Weaver -> Snare Weaver")
+	check_eq(w.data.find_mutation("spider_widow", "spider_mutation_tower").to_unit, "spider_spitting_sniper", "Widow -> Spitting Spider")
 
 
 func test_roster_shape_per_faction() -> void:
