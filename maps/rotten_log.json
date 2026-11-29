@@ -451,14 +451,18 @@
     {"id": 209, "doodad": "glow_fungus", "x": 159.0, "y": 93.0, "facing": 151.3, "scale": 0.83},
     {"id": 210, "doodad": "glow_fungus", "x": 193.0, "y": 93.0, "facing": 28.7, "scale": 0.83},
     {"id": 211, "doodad": "glow_fungus", "x": 193.0, "y": 99.0, "facing": 331.3, "scale": 0.83},
-    {"id": 212, "doodad": "glow_fungus", "x": 159.0, "y": 99.0, "facing": 208.7, "scale": 0.83}
+    {"id": 212, "doodad": "glow_fungus", "x": 159.0, "y": 99.0, "facing": 208.7, "scale": 0.83},
+    {"id": 213, "doodad": "toadstool_giant", "x": 71.0, "y": 87.0, "facing": 32.9, "scale": 1.7, "blocking": true, "radius": 1.7},
+    {"id": 214, "doodad": "toadstool_giant", "x": 281.0, "y": 87.0, "facing": 147.1, "scale": 1.7, "blocking": true, "radius": 1.7},
+    {"id": 215, "doodad": "toadstool_giant", "x": 281.0, "y": 105.0, "facing": 212.9, "scale": 1.7, "blocking": true, "radius": 1.7},
+    {"id": 216, "doodad": "toadstool_giant", "x": 71.0, "y": 105.0, "facing": 327.1, "scale": 1.7, "blocking": true, "radius": 1.7}
   ],
-  "regions": [{"id": 213, "name": "center", "x": 164.0, "y": 84.0, "w": 24.0, "h": 24.0}],
+  "regions": [{"id": 217, "name": "center", "x": 164.0, "y": 84.0, "w": 24.0, "h": 24.0}],
   "objective_sites": [
-    {"id": 214, "x": 237.0, "y": 69.0, "kind": "objective_site"},
-    {"id": 215, "x": 115.0, "y": 69.0, "kind": "objective_site"},
-    {"id": 216, "x": 115.0, "y": 123.0, "kind": "objective_site"},
-    {"id": 217, "x": 237.0, "y": 123.0, "kind": "objective_site"}
+    {"id": 218, "x": 237.0, "y": 69.0, "kind": "objective_site"},
+    {"id": 219, "x": 115.0, "y": 69.0, "kind": "objective_site"},
+    {"id": 220, "x": 115.0, "y": 123.0, "kind": "objective_site"},
+    {"id": 221, "x": 237.0, "y": 123.0, "kind": "objective_site"}
   ],
   "triggers": []
 }
