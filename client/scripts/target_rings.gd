@@ -44,6 +44,12 @@ func _ready() -> void:
 			"color": Color.WHITE, "id": -1, "at": Vector3.ZERO})
 	for i in PERSISTENT:
 		_held.append(_make(0.55))
+	# Chained ring under encircled units (docs/SURROUND.md).
+	var rings := preload("encircle_rings.gd").new()
+	rings.name = "EncircleRings"
+	rings.world = world
+	rings.views = views
+	add_child(rings)
 
 
 ## Ring radius for an entity: its footprint for buildings, else its radius.
