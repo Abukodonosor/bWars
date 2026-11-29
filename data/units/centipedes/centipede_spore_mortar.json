@@ -51,7 +51,8 @@
   "abilities": [
     "centipede_segments",
     "centipede_spore_cloud",
-    "centipede_oil_glob"
+    "centipede_oil_glob",
+    "centipede_phosphor_glob"
   ],
   "acceleration": 18,
   "turn_rate": 540,

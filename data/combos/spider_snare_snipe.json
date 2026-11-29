@@ -1,0 +1,25 @@
+{
+  "id": "spider_snare_snipe",
+  "name": "Pinned Prey",
+  "race": "spiders",
+  "description": "A Web Trap roots a key target, the Spitting Sniper glues it and the Widow poisons it.",
+  "steps": [
+    {
+      "role": "zone",
+      "unit": "spider_snare_weaver",
+      "ability": "spider_lay_web_trap"
+    },
+    {
+      "role": "control",
+      "unit": "spider_spitting_sniper",
+      "ability": "spider_glue_spit"
+    },
+    {
+      "role": "damage",
+      "unit": "spider_widow",
+      "ability": "spider_neurotoxin"
+    }
+  ],
+  "result": "One enemy is held long enough to die.",
+  "counter": "Scout the trap; heal or cleanse the target."
+}

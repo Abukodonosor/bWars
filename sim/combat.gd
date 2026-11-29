@@ -510,6 +510,8 @@ func _damage(attacker_id: int, ad: GameData.UnitDef, t: Entity, splash: bool, ba
 	var dmg := damage_for(ad, t, world.get_entity(attacker_id), base_override)
 	if pct < 100:
 		dmg = maxi(1, dmg * pct / 100)
+	# Standing in a burning zone (sim/ignition.gd) makes every hit hurt more.
+	dmg = dmg * world.abilities.ignition.taken_pct(t) / 100
 	world._wake_on_hit(t)
 	world.defense.on_hit(t, attacker_id)
 	t.hp -= dmg

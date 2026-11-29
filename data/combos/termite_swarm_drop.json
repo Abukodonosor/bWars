@@ -1,0 +1,30 @@
+{
+  "id": "termite_swarm_drop",
+  "name": "Swarm Drop",
+  "race": "termites",
+  "description": "The Alate swarmer flies three soldiers behind the lines and flutters to pull enemies over burning resin.",
+  "steps": [
+    {
+      "role": "carry",
+      "unit": "termite_alate",
+      "ability": "carry_load"
+    },
+    {
+      "role": "aggro",
+      "unit": "termite_alate",
+      "ability": "termite_alate_lure"
+    },
+    {
+      "role": "zone",
+      "unit": "termite_mud_mason",
+      "ability": "termite_resin_pour"
+    },
+    {
+      "role": "fire",
+      "unit": "termite_acid_sprayer",
+      "ability": "termite_kindling_jet"
+    }
+  ],
+  "result": "Three bugs land at once and the enemy is dragged across the fire.",
+  "counter": "Anti-air on the swarmer; it is the biggest carrier and the slowest."
+}

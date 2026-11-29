@@ -40,6 +40,7 @@ UNITS = {
     "centipede_armored_millipede": ("ant_head", {"mandibles": "huge", "crest": True, "collar": True, "size": 1.087}, "millipede"),
     "centipede_symbiote_medic": ("ant_head", {"mandibles": "small", "prop": "nursedrop", "size": 0.910}, "centipede"),
     "centipede_lacewing": ("bee", {"pose": "lacewing"}, "centipede"),
+    "centipede_glider": ("ant_side", {"legs": "run", "length": 2.0, "gaster": "jelly"}, "millipede"),
     "centipede_brood_carrier": ("ant_side", {"gaster": "jelly", "length": 1.333}, "millipede"),
     "centipede_leviathan": ("ant_head", {"mandibles": "huge", "spikes": 4, "crest": True, "size": 1.136}, "centipede"),
     "centipede_super_leviathan": ("ant_head", {"mandibles": "huge", "spikes": 5, "crest": True, "size": 1.179}, "millipede"),

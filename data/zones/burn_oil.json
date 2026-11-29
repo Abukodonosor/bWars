@@ -1,0 +1,15 @@
+{
+  "id": "burn_oil",
+  "name": "Burning Oil",
+  "description": "The oil slick goes up in flames: a hot, wide fire that spreads fast.",
+  "duration": 5,
+  "dps": 30,
+  "radius": 2.0,
+  "flare_damage": 45,
+  "flare_radius": 3.0,
+  "damage_taken_pct": 125,
+  "spread_radius": 1.5,
+  "spread_delay": 0.5,
+  "friendly_fire": false,
+  "vfx": "vfx_burn_oil"
+}

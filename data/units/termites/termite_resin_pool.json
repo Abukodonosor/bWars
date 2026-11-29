@@ -13,6 +13,11 @@
     "summoned",
     "flammable"
   ],
+  "zone": {
+    "flammable": true,
+    "burn_zone": "burn_resin",
+    "radius": 2.0
+  },
   "cost": {
     "food": 0,
     "minerals": 0

@@ -1,0 +1,15 @@
+{
+  "id": "burn_spores",
+  "name": "Spore Blast",
+  "description": "A cloud of dry spores explodes in one big flash, then smoulders.",
+  "duration": 3,
+  "dps": 18,
+  "radius": 2.0,
+  "flare_damage": 70,
+  "flare_radius": 3.5,
+  "damage_taken_pct": 115,
+  "spread_radius": 2.0,
+  "spread_delay": 0.3,
+  "friendly_fire": false,
+  "vfx": "vfx_burn_spores"
+}

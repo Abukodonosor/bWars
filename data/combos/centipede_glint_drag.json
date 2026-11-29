@@ -1,0 +1,30 @@
+{
+  "id": "centipede_glint_drag",
+  "name": "Glint Drag",
+  "race": "centipedes",
+  "description": "The Kite Centipede drops a Millipede and a Medic, then dives to drag the enemy across burning oil.",
+  "steps": [
+    {
+      "role": "carry",
+      "unit": "centipede_glider",
+      "ability": "carry_load"
+    },
+    {
+      "role": "tank",
+      "unit": "centipede_armored_millipede",
+      "ability": "centipede_cyanide_challenge"
+    },
+    {
+      "role": "heal",
+      "unit": "centipede_symbiote_medic",
+      "ability": "centipede_life_transfer"
+    },
+    {
+      "role": "aggro",
+      "unit": "centipede_glider",
+      "ability": "centipede_glider_lure"
+    }
+  ],
+  "result": "Long 5 s lure through the oil fire while the tank holds the rest.",
+  "counter": "Anti-air on the glider; slime puts the oil out."
+}

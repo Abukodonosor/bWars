@@ -1,0 +1,65 @@
+{
+  "id": "spider_balloon_carrier",
+  "name": "Ballooning Spider",
+  "faction": "spiders",
+  "tier": 2,
+  "hp": 150,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.4,
+  "attack": {
+    "kind": "melee",
+    "dmg": 6,
+    "range": 0.5,
+    "cooldown": 1.2,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "bite"
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
+  "tags": [
+    "air",
+    "support",
+    "carrier",
+    "small",
+    "nocturnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "carry_load",
+    "carry_drop",
+    "spider_balloon_lure"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.5,
+    "mass": 1.5,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "movement": "air",
+  "flight_height": 2.0,
+  "hp_regen": 0.5,
+  "description": "Ballooning Spider: a big spiderling that drifts on silk threads, as real spiderlings ride the wind, with a friend hanging below.",
+  "tooltip": "Carrier flyer: Load lifts one allied ground bug, Drop lets it fall on a spot; Dangling Bait makes ground enemies chase it. Weak in a fight. Mutate a Spiderling in the Silk Loom."
+}

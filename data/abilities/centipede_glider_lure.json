@@ -1,0 +1,34 @@
+{
+  "id": "centipede_glider_lure",
+  "name": "Glint Dive",
+  "kind": "target",
+  "target": "self",
+  "target_filter": [
+    "ground"
+  ],
+  "radius": 3.5,
+  "cooldown": 20,
+  "mana": 0,
+  "max_level": 1,
+  "hotkey": "R",
+  "effects": [
+    {
+      "type": "aggro_pull",
+      "affects": "enemy",
+      "duration": 5,
+      "description": "Lured: chasing the flyer for {duration}s.",
+      "tooltip": "Stun or kill the flyer to break it."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.3,
+      "duration": 2,
+      "affects": "self",
+      "description": "Luring: flying {mul|pct} faster for {duration}s.",
+      "tooltip": "Drag them through your traps."
+    }
+  ],
+  "description": "Glint Dive: the glider dives low with its glowing legs flashing; enemies follow the light.",
+  "tooltip": "Ground enemies within {radius} chase it for {effects.0.duration}s, straight through any ground zone; it flies {effects.1.mul|pct} faster for {effects.1.duration}s. Small pull, long hold. Cooldown {cooldown}s."
+}

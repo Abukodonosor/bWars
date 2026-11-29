@@ -1,0 +1,25 @@
+{
+  "id": "wasp_guard_drop",
+  "name": "Guard Drop",
+  "race": "wasps",
+  "description": "The Hornet drops a Paper Guard onto the enemy healers, the Comb Nurse keeps it alive from behind.",
+  "steps": [
+    {
+      "role": "carry",
+      "unit": "wasp_hornet",
+      "ability": "carry_load"
+    },
+    {
+      "role": "tank",
+      "unit": "wasp_paper_guard",
+      "ability": "wasp_alarm_buzz"
+    },
+    {
+      "role": "heal",
+      "unit": "wasp_comb_nurse",
+      "ability": "wasp_comb_mend"
+    }
+  ],
+  "result": "The guard taunts the backline away from your army.",
+  "counter": "The Hornet carries one bug: kill the guard fast."
+}

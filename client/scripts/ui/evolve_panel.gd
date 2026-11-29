@@ -10,6 +10,7 @@ extends PanelContainer
 const Model = preload("evolve_tree_model.gd")
 const EvolveNode = preload("evolve_node.gd")
 const IconLibrary = preload("icon_library.gd")
+const ComboGuide = preload("res://scripts/techmap/combo_guide.gd")
 
 signal evolve_requested(mutation_id: String, shift: bool)
 signal tech_map_requested
@@ -175,6 +176,13 @@ func _layout(m: Dictionary) -> void:
 		return
 	_title.text = "%s%s" % [m["name"], "  ×%d" % m["count"] if int(m["count"]) > 1 else ""]
 	_hint.text = "Gold: evolve now · click to start, shift-click to queue"
+	# The combo hint (data/combos): full text on hover, the line stays clipped.
+	var combos := ComboGuide.works_with(str(m["type"]), func(id: String) -> String:
+		return str(world.data.units[id].name) if world.data.units.has(id) else id)
+	if not combos.is_empty():
+		_hint.text = combos
+	_hint.tooltip_text = combos
+	_hint.mouse_filter = Control.MOUSE_FILTER_PASS
 	_icon.texture = IconLibrary.icon_sized(m["type"], "", "normal", 52) if IconLibrary.has_icon(m["type"]) else null
 	var rects := {}
 	var used := 0

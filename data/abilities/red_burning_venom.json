@@ -2,6 +2,7 @@
   "id": "red_burning_venom",
   "name": "Burning Venom",
   "kind": "passive",
+  "ignites": true,
   "trigger": "on_attack",
   "cooldown": 0,
   "mana": 0,

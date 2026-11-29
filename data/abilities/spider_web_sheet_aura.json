@@ -1,0 +1,24 @@
+{
+  "id": "spider_web_sheet_aura",
+  "name": "Tangled",
+  "kind": "aura",
+  "radius": 2.0,
+  "target_filter": [
+    "ground"
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 0.6,
+      "affects": "enemy",
+      "description": "Tangled: legs caught in silk, moving {mul|pct} slower.",
+      "tooltip": "Step out of the web."
+    }
+  ],
+  "description": "Tangled: silk threads catch the legs of anything walking through.",
+  "tooltip": "Enemies inside move {effects.0.mul|pct} slower."
+}

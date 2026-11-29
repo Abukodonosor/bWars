@@ -1,0 +1,15 @@
+{
+  "id": "burn_resin",
+  "name": "Burning Resin",
+  "description": "Sticky resin burns long and slow; bugs stuck in it keep burning.",
+  "duration": 6,
+  "dps": 22,
+  "radius": 2.0,
+  "flare_damage": 30,
+  "flare_radius": 2.6,
+  "damage_taken_pct": 120,
+  "spread_radius": 1.0,
+  "spread_delay": 0.8,
+  "friendly_fire": false,
+  "vfx": "vfx_burn_resin"
+}

@@ -27,7 +27,9 @@
     "air",
     "ranged",
     "anti_air",
-    "flammable"
+    "flammable",
+    "carrier",
+    "large"
   ],
   "cost": {
     "food": 0,
@@ -36,7 +38,10 @@
   "build_time": 0,
   "supply": 1,
   "abilities": [
-    "termite_bloodlust"
+    "termite_bloodlust",
+    "carry_load",
+    "carry_drop",
+    "termite_alate_lure"
   ],
   "acceleration": 35,
   "turn_rate": 1080,

@@ -1,0 +1,30 @@
+{
+  "id": "ant_major_drop",
+  "name": "Shield Drop",
+  "race": "ants",
+  "description": "The Alate flies a Major and a Nurse behind the enemy line and drops them on a fresh acid pool.",
+  "steps": [
+    {
+      "role": "carry",
+      "unit": "ant_alate",
+      "ability": "carry_load"
+    },
+    {
+      "role": "tank",
+      "unit": "ant_major",
+      "ability": "ant_major_war_cry"
+    },
+    {
+      "role": "heal",
+      "unit": "ant_nurse",
+      "ability": "ant_nurse_spit"
+    },
+    {
+      "role": "zone",
+      "unit": "ant_resin_layer",
+      "ability": "ant_acid_pool"
+    }
+  ],
+  "result": "The taunt pulls the backline onto the acid while the Nurse keeps the Major up.",
+  "counter": "Shoot down the Alate before the drop; spread the backline."
+}

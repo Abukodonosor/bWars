@@ -1,0 +1,25 @@
+{
+  "id": "centipede_spore_blast",
+  "name": "Spore Blast",
+  "race": "centipedes",
+  "description": "Velvet Worm spore mines go off in one big flash when fire reaches them.",
+  "steps": [
+    {
+      "role": "zone",
+      "unit": "centipede_velvet_worm",
+      "ability": "centipede_spore_mine"
+    },
+    {
+      "role": "fire",
+      "unit": "centipede_spore_mortar",
+      "ability": "centipede_phosphor_glob"
+    },
+    {
+      "role": "taunt",
+      "unit": "centipede_armored_millipede",
+      "ability": "centipede_cyanide_challenge"
+    }
+  ],
+  "result": "The Millipede holds the enemy on the mines, the flare does big burst damage.",
+  "counter": "Detection finds the mines; kill the Millipede's healer."
+}

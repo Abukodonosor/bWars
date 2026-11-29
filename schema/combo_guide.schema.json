@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Combo guide entry",
+  "description": "A unit combo shown in the Tech Map Combos tab and the evolve panel (docs/COMBOS.md). Every step names a real unit and optionally one of its abilities.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "race",
+    "description",
+    "steps",
+    "result",
+    "counter"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "name": {
+      "type": "string"
+    },
+    "race": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "description": {
+      "type": "string"
+    },
+    "result": {
+      "type": "string"
+    },
+    "counter": {
+      "type": "string"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "unit"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "zone",
+              "fire",
+              "taunt",
+              "carry",
+              "aggro",
+              "tank",
+              "heal",
+              "control",
+              "damage"
+            ]
+          },
+          "unit": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "ability": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

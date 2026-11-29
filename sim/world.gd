@@ -1413,6 +1413,9 @@ func _clear_order(u: Entity) -> void:
 func _update_unit(u: Entity) -> void:
 	if u.attack_cooldown > 0:
 		u.attack_cooldown -= 1
+	# Riders in a carrier (sim/carry.gd) only cast cast_from_carrier abilities.
+	if u.hidden and abilities.carry.update_rider(u):
+		return
 	# Stunned units (or rooted ones trying to walk) do nothing this tick.
 	# (Guards skip the calls when they cannot apply: stun and root are buffs.)
 	if u.ability_state != null and not u.ability_state.buffs.is_empty() and abilities.blocks_update(u):
