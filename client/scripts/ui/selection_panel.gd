@@ -144,7 +144,7 @@ func update_values() -> void:
 # --- Single selection ---
 
 func _show_unit(e: Entity) -> void:
-	_name_icon.visible = false
+	preload("res_badges.gd").hide(_name_icon)
 	var d: GameData.UnitDef = world.data.units[e.type_id]
 	_name.text = world.evolution.display_name(e)
 	# Built locally, assigned once: a text that flips mid-frame re-sorts the HUD.
@@ -208,7 +208,7 @@ func _show_chips(s: Dictionary, extra: Array[String]) -> void:
 	c["regen"].tooltip_text = "HP restored per second."
 	c["speed"].text = "%s" % StatLines.modified(s["speed_base"], s["speed"], "%.1f")
 	c["speed"].tooltip_text = "Walking speed (units per second); slows and hastes show in red / green."
-	c["supply"].text = "%d" % s["supply"]
+	c["supply"].text = "[b][color=#ffcf5a]%s[/color][/b]" % ("-%d" % s["supply"] if s["supply"] > 0 else "0")
 	c["supply"].tooltip_text = "Supply this unit uses."
 	c["pool"].visible = not extra.is_empty()
 	c["pool"].text = "  ".join(extra)
@@ -218,7 +218,7 @@ func _show_chips(s: Dictionary, extra: Array[String]) -> void:
 
 
 func _show_building(e: Entity) -> void:
-	_name_icon.visible = false
+	preload("res_badges.gd").building(_name_icon, world.data.buildings[e.type_id], e.constructing)
 	_chips.visible = false
 	_stats.visible = true
 	_mana_bar.visible = false
@@ -265,11 +265,11 @@ func _show_resource(e: Entity) -> void:
 	_extras.visible = false
 	var i := ResourceInfo.info(world, e, local_player)
 	_name.text = i["name"]
-	_name_icon.kind = i["kind"] if i["kind"] in ["food", "minerals"] else "minerals"
+	preload("res_badges.gd").resource(_name_icon, i["kind"])
 	_name_icon.visible = true
 	_subtitle.text = "Resource node  ·  %s" % ("running low" if i["low"] else "%d%% left" % roundi(i["fraction"] * 100.0))
 	_set_hp(i["remaining"], i["max"])
-	_hp_text.text = "%d / %d" % [i["remaining"], i["max"]]
+	preload("cost_row.gd").bold_label(_hp_text, "%d / %d" % [i["remaining"], i["max"]])
 	if i["gatherers"] == 0:
 		_stats.text = "Nobody gathering. Select workers and right-click it to gather."
 		_status.text = ""

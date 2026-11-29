@@ -277,7 +277,7 @@ func _process(delta: float) -> void:
 	# Theme overrides re-lay the label out: set it only when the state flips.
 	if (used > cap) != _supply_over:
 		_supply_over = used > cap
-		supply_label.add_theme_color_override("font_color", Color("e8473a") if _supply_over else Color("f2dcae"))
+		supply_label.add_theme_color_override("font_color", Color("e8473a") if _supply_over else Color("ffcf5a"))
 	var secs := world.tick / World.TICK_RATE
 	clock_label.text = "%02d:%02d" % [secs / 60, secs % 60]
 	top_strip.update(world, delta)
