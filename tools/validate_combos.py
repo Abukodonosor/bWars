@@ -4,7 +4,7 @@ real unit of the combo's race and, when given, one of that unit's abilities."""
 
 from __future__ import annotations
 
-COMBO_RACES = ("ants", "spiders", "termites", "centipedes", "wasps")
+COMBO_RACES = ("ants", "spiders", "termites", "centipedes", "wasps", "parasites")
 MIN_COMBOS_PER_RACE = 3
 
 
@@ -42,7 +42,11 @@ def check_combo_guide(chk, ent) -> None:
 
 
 def check_combo_counts(chk) -> None:
-    per_race: dict[str, int] = {r: 0 for r in COMBO_RACES}
+    """Each playable race in the pack has its combos. A pack with no combo guide
+    at all (a mod, a test pack) is not held to the shipped game's count."""
+    if not chk.index["combo_guide"]:
+        return
+    per_race: dict[str, int] = {r: 0 for r in COMBO_RACES if r in chk.index["faction"]}
     for ent in chk.index["combo_guide"].values():
         race = ent.obj.get("race")
         if race in per_race:
