@@ -5,7 +5,7 @@
   "role": "mutation",
   "tier": 1,
   "description": "Where Worker Bees grow wax armour or thorn quivers: mutates Guard Bees and Stinger Archers.",
-  "hp": 650,
+  "hp": 570,
   "armor": 2,
   "cost": {
     "food": 0,

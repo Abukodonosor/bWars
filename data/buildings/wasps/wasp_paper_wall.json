@@ -5,7 +5,7 @@
   "role": "defense",
   "slot": "defense",
   "tier": 1,
-  "hp": 800,
+  "hp": 480,
   "sight": 8,
   "armor": 4,
   "cost": {

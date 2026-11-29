@@ -6,7 +6,7 @@
   "slot": "capital",
   "tier": 3,
   "hp": 1200,
-  "armor": 5,
+  "armor": 3,
   "cost": {
     "food": 100,
     "minerals": 330

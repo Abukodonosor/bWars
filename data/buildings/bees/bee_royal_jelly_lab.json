@@ -5,8 +5,8 @@
   "role": "mutation",
   "tier": 3,
   "description": "Royal jelly turns bees into giants: the hive's top laboratory.",
-  "hp": 1000,
-  "armor": 4,
+  "hp": 540,
+  "armor": 3,
   "cost": {
     "food": 100,
     "minerals": 300

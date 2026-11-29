@@ -5,7 +5,7 @@
   "role": "defense",
   "slot": "defense",
   "tier": 1,
-  "hp": 1000,
+  "hp": 750,
   "armor": 5,
   "cost": {
     "food": 0,
