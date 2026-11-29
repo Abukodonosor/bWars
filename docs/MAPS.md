@@ -146,6 +146,48 @@ start and site, equal sorted site distances for every start, the natural as the 
 every node on free ground. Twin Hollows and Grand Meadow got sites on their existing base locations
 (`tools/retro_sites.py`; `gen_grand_meadow.py` calls it).
 
+### Compact maps, shortcuts, landmarks, objective spots
+
+The maps look like our world, not a sci-fi one: an insect-scale meadow of roots, mud, moss, stones,
+logs and fungi, with natural boundaries and no hard geometric lines. They are also built for fast games.
+
+- **Compact** (`tools/map_compact.py`): every spec offset from the centre is scaled by 0.72 (0.75 on the
+  two-plateau maps highland_ridges and canyon_run), the map by 0.75 and plateaus by 0.75. Ramp,
+  path and river widths and site rings keep their size, so only distances shrink.
+- **Shortcuts** (`tools/map_extras.py`, `reserve`): one tunnel pair (`neutral_burrow_entrance`) per base
+  from beside the natural to a rich or standard site nearer the middle, so there is a second route past
+  the main lane. Leaf bridges get fallen logs laid along both edges (`log_bridge`, decoration).
+- **Landmarks** (`landmarks`): a centrepiece on free centre ground (giant stump, giant seed or a pebble
+  ruin arch by theme; a ring of small fungi or stones round a central pond or site), a lookout rock
+  beside each natural (blocking; decoration only, the sim has no neutral vision towers) and an
+  ancient clay nest or ruin ring between the natural and the third (walkable). Props: `prop_landmarks.gd`.
+- **Objective spots**: `objective_sites` (4 per generated map, 5 at most) reserve symmetric open spots
+  between the bases for the later Mutagen Crystal (docs/NEXT_MAP_OBJECTIVE.md). Unused by the sim and
+  never drawn; the validator keeps them on free ground, out of colony rings and away from blockers.
+  The cave maps get them too (`gen_cave_map.py`, narrow-tunnel room).
+
+### Frames: soft ground guides
+
+`frames` (schema `map.schema.json`): `{type, style?, width?, closed?, name?, points}` in world units,
+written by `tools/map_frames.py`, checked by `tools/map_frames_check.py`, painted by
+`client/scripts/terrain_frames` and drawn as thin lines on the minimap (`editor/map/minimap_marks.gd`).
+
+| type | look (style) | where |
+|---|---|---|
+| rim | ridge of roots, or stone on dry maps, with a light lip and low root humps or stones along it | round each plateau, open at its ramps |
+| ridge | the same band | over each authored ridge line |
+| slope | fallen-log (or root) slope with rungs | down each ramp |
+| track | worn beetle track (dry earth or sand) with a darker rut | shortest big-unit walking route from each site to its two nearest sites, and from each tunnel end to its site |
+| zone | moss, grass, sand or dry-earth patch, strongest at its edge | round each base area |
+| label | region name (`North-west Hollow`, `Golden Hoard`, `Old Stump`) | mains, gold patches, centre; minimap text is not drawn yet |
+
+- **Visual only**: the sim never reads frames, so units walk across every one. Only blocking props
+  (big mushrooms, big rocks, cacti, the landmarks above) and blocked terrain (cliffs, water) stop them.
+- **Rendering**: one unshadowed vertex-coloured mesh for all frames (one draw), edges fade to nothing and
+  widths wobble with a smooth world noise. Low samples every 3 units, High every 1.4.
+- **Symmetry**: rims, slopes and zones are sampled symmetrically about their own axis, and each track is
+  computed once per orbit and stamped by the group, so frames are as fair as the map.
+
 ### Ambient props (we are bugs, so the world is giant)
 
 Doodad kinds drawn by `client/scripts/props` (one file per family): stones (`boulder_round`,
