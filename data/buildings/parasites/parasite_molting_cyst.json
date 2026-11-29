@@ -42,5 +42,11 @@
   ],
   "sight": 10,
   "description": "Molting Cyst: a tall ribbed cyst hung with shed tick skins.",
-  "tooltip": "Seed Ticks molt into Tick Nymphs (they become Armoured Ticks); Biting Lice become Bed Bug Stalkers. Researches the tiers."
+  "tooltip": "Seed Ticks molt into Tick Nymphs (they become Armoured Ticks); Biting Lice become Bed Bug Stalkers. Researches the tiers.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
 }

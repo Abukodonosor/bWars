@@ -22,7 +22,8 @@
     "melee",
     "larva",
     "parasite",
-    "flammable"
+    "flammable",
+    "small"
   ],
   "cost": {
     "food": 0,

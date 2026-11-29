@@ -37,5 +37,11 @@
     "blocks_pathing": true
   },
   "description": "Bile Cyst: a yellow-green swollen gland that drips into a feeding trough.",
-  "tooltip": "Seed Ticks gorge here into Bloated Ticks. Flammable."
+  "tooltip": "Seed Ticks gorge here into Bloated Ticks. Flammable.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
 }

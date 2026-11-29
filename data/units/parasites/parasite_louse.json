@@ -23,7 +23,8 @@
     "builder",
     "gatherer",
     "parasite",
-    "flammable"
+    "flammable",
+    "small"
   ],
   "cost": {
     "food": 45,

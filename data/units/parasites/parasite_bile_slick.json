@@ -22,6 +22,11 @@
   "abilities": [
     "parasite_bile_slick_aura"
   ],
+  "zone": {
+    "flammable": true,
+    "burn_zone": "burn_bile",
+    "radius": 2.2
+  },
   "acceleration": 45,
   "turn_rate": 1440,
   "collision": {

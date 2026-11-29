@@ -1,0 +1,15 @@
+{
+  "id": "burn_bile",
+  "name": "Burning Bile",
+  "description": "The bile slick flares up: a short, very hot fire that sticks to legs.",
+  "duration": 4,
+  "dps": 32,
+  "radius": 2.2,
+  "flare_damage": 40,
+  "flare_radius": 2.6,
+  "damage_taken_pct": 120,
+  "spread_radius": 1.4,
+  "spread_delay": 0.6,
+  "friendly_fire": false,
+  "vfx": "vfx_burn_oil"
+}

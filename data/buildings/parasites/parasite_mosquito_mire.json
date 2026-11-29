@@ -45,5 +45,11 @@
     "blocks_pathing": true
   },
   "description": "Mosquito Mire: a puddle of stagnant blood under a dome of fur where mosquitoes hatch and heroes rise.",
-  "tooltip": "Hero altar (the Tick Matriarch, the Flea Prince and the shared heroes) and Giant Mosquitoes. Low HP."
+  "tooltip": "Hero altar (the Tick Matriarch, the Flea Prince and the shared heroes) and Giant Mosquitoes. Low HP.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
 }

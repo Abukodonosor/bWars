@@ -25,7 +25,8 @@
     "anti_air",
     "jumper",
     "parasite",
-    "flammable"
+    "flammable",
+    "small"
   ],
   "cost": {
     "food": 0,

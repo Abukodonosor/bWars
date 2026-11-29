@@ -36,5 +36,11 @@
     "blocks_pathing": true
   },
   "description": "Louse Warren: a thicket of matted hair crawling with pale lice.",
-  "tooltip": "Lice Workers become Biting Lice, the cheap swarm. Low armour."
+  "tooltip": "Lice Workers become Biting Lice, the cheap swarm. Low armour.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
 }

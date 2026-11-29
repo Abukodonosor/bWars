@@ -22,7 +22,8 @@
     "melee",
     "armored",
     "tank",
-    "parasite"
+    "parasite",
+    "medium"
   ],
   "cost": {
     "food": 0,

@@ -39,5 +39,11 @@
     "food": 20
   },
   "description": "Blood Pool: a sunken cyst of warm blood fed by a tapped host vein.",
-  "tooltip": "Steady blood income and a drop-off. Host tissue: cysts may grow near it. Flammable."
+  "tooltip": "Steady blood income and a drop-off. Host tissue: cysts may grow near it. Flammable.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
 }

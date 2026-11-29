@@ -42,5 +42,11 @@
     "parasite_upgrade_jump_legs"
   ],
   "description": "Gland Spire: a stack of pulsing glands on a fleshy stalk, breathing through spiracles.",
-  "tooltip": "Research: chitin, proboscis, blood glands, plague and jump legs. Unlocks tier two. Soft tissue."
+  "tooltip": "Research: chitin, proboscis, blood glands, plague and jump legs. Unlocks tier two. Soft tissue.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
 }

@@ -37,5 +37,11 @@
     "blocks_pathing": true
   },
   "description": "Tick Nursery: a warty cyst studded with egg pockets where seed ticks wait to feed.",
-  "tooltip": "Lice Workers become Seed Ticks; Seed Ticks become Burst Ticks once the Gland Spire stands. Slow molts."
+  "tooltip": "Lice Workers become Seed Ticks; Seed Ticks become Burst Ticks once the Gland Spire stands. Slow molts.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
 }

@@ -48,5 +48,11 @@
     "damage_type": "poison"
   },
   "description": "Tissue Wall: a pulsing ridge of scar tissue lined with stinging hairs.",
-  "tooltip": "Cheap wall that pricks attackers. Host tissue: cysts may grow near it. Burns well."
+  "tooltip": "Cheap wall that pricks attackers. Host tissue: cysts may grow near it. Burns well.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
 }

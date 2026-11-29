@@ -36,5 +36,11 @@
     "blocks_pathing": true
   },
   "description": "Leech Bog: a sagging blister of bile and mud where leeches coil.",
-  "tooltip": "Lice Workers become Bile Leeches. The bile inside burns: fire hurts it badly."
+  "tooltip": "Lice Workers become Bile Leeches. The bile inside burns: fire hurts it badly.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
 }

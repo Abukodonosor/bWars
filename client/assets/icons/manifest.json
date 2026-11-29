@@ -6436,7 +6436,7 @@
    "name": "Scent Lure",
    "file": "abilities/parasite_scent_lure.svg",
    "states": {},
-   "school": "shadow"
+   "school": "silk"
   },
   "parasite_seed_tick": {
    "kind": "units",

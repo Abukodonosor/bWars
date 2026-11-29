@@ -41,5 +41,11 @@
   },
   "sight": 7,
   "description": "Transfusion Sac: a clear sac of clean blood with a ring of feeding tubes.",
-  "tooltip": "Up to {garrison.capacity} ground units shelter inside and heal {garrison.heal_per_second} HP a second. Dart Fleas become Plague Doctors. Flammable."
+  "tooltip": "Up to {garrison.capacity} ground units shelter inside and heal {garrison.heal_per_second} HP a second. Dart Fleas become Plague Doctors. Flammable.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
 }

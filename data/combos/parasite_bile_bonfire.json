@@ -1,0 +1,20 @@
+{
+  "id": "parasite_bile_bonfire",
+  "name": "Bile Bonfire",
+  "race": "parasites",
+  "description": "The Bile Leech spills a bile slick, the Bloated Tick lobs burning bile into it.",
+  "steps": [
+    {
+      "role": "zone",
+      "unit": "parasite_bile_leech",
+      "ability": "parasite_bile_slick_spit"
+    },
+    {
+      "role": "fire",
+      "unit": "parasite_bloated_tick",
+      "ability": "parasite_burning_bile"
+    }
+  ],
+  "result": "A short, very hot fire; enemies inside take more damage.",
+  "counter": "Parasites burn too: keep your own bugs out; mud or slime puts it out."
+}

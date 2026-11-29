@@ -4,21 +4,31 @@
   "description": "The giant mosquito trails a cloud of warm host scent: bugs below cannot help but chase it.",
   "kind": "target",
   "target": "self",
-  "radius": 5.0,
-  "cooldown": 20,
+  "radius": 4.5,
+  "cooldown": 18,
   "hotkey": "R",
   "mana": 0,
   "max_level": 1,
   "effects": [
     {
-      "type": "taunt",
+      "type": "aggro_pull",
       "affects": "enemy",
       "duration": 4,
-      "flee": 3,
-      "mul": 1.5,
       "description": "Lured: chasing the mosquito for {duration}s.",
-      "tooltip": "Shoot it down; a stun breaks the lure."
+      "tooltip": "Stun or kill the mosquito to break it."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.4,
+      "duration": 2,
+      "affects": "self",
+      "description": "Luring: flying {mul|pct} faster for {duration}s.",
+      "tooltip": "Drag them through the bile."
     }
   ],
-  "tooltip": "Enemies within {radius} that can hit it must chase it for {effects.0.duration}s; then it flies off faster. Cooldown {cooldown}s."
+  "tooltip": "Ground enemies within {radius} chase it for {effects.0.duration}s, straight through any ground zone; it flies {effects.1.mul|pct} faster for {effects.1.duration}s. Cooldown {cooldown}s.",
+  "target_filter": [
+    "ground"
+  ]
 }

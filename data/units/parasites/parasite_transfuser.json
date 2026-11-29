@@ -12,7 +12,8 @@
     "support",
     "healer",
     "parasite",
-    "flammable"
+    "flammable",
+    "small"
   ],
   "cost": {
     "food": 0,

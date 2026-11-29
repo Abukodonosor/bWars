@@ -47,5 +47,11 @@
     "damage_type": "acid"
   },
   "description": "Saliva Spitter: a spore-crusted wart that spits gobs of numbing saliva, flyers included.",
-  "tooltip": "Holds a choke; hits air. Shorter range than other towers."
+  "tooltip": "Holds a choke; hits air. Shorter range than other towers.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
 }

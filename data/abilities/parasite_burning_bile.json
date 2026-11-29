@@ -29,5 +29,6 @@
       "tooltip": "Step out of the fire."
     }
   ],
-  "tooltip": "Hits for {damage} in {radius} and burns {effects.1.dps} a second for {effects.1.duration}s. Lights bile slicks. Cooldown {cooldown}s."
+  "tooltip": "Hits for {damage} in {radius} and burns {effects.1.dps} a second for {effects.1.duration}s. Lights flammable zones. Cooldown {cooldown}s.",
+  "ignites": true
 }

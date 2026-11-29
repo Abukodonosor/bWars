@@ -1,0 +1,30 @@
+{
+  "id": "parasite_scent_drag",
+  "name": "Scent Drag",
+  "race": "parasites",
+  "description": "Light the bile, then the Giant Mosquito lures the enemy through it while the Armoured Tick holds them.",
+  "steps": [
+    {
+      "role": "zone",
+      "unit": "parasite_bile_leech",
+      "ability": "parasite_bile_slick_spit"
+    },
+    {
+      "role": "fire",
+      "unit": "parasite_bloated_tick",
+      "ability": "parasite_burning_bile"
+    },
+    {
+      "role": "aggro",
+      "unit": "parasite_giant_mosquito",
+      "ability": "parasite_scent_lure"
+    },
+    {
+      "role": "taunt",
+      "unit": "parasite_armoured_tick",
+      "ability": "parasite_tick_challenge"
+    }
+  ],
+  "result": "The enemy chases the mosquito across the fire and stays in it for the tick.",
+  "counter": "Anti-air on the mosquito; stun it or the tick to break the pull."
+}

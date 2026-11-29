@@ -44,7 +44,7 @@ Ground effects: `parasite_blood_puddle` (slow), `parasite_bile_slick` (slow, tag
 Metamorphosis (larva, nymph, adult): Seed Tick -> Tick Nymph (`metamorphosis`, sim/metamorphosis.gd)
 -> Armoured Tick.
 
-## Combo kit (docs/COMBOS.md on feat/combos)
+## Combo kit (docs/COMBOS.md)
 
 | Flyer (carry, lure) | Zone thrower | Fire source | Taunt tank | Healer |
 |---|---|---|---|---|
@@ -53,13 +53,15 @@ Metamorphosis (larva, nymph, adult): Seed Tick -> Tick Nymph (`metamorphosis`, s
 Combos: **Bile Bonfire** (bile slick + burning bile; counter: spread out, mud/slime douses it),
 **Scent Drag** (lure through burning bile + tick taunt; counter: anti-air on the mosquito),
 **Lice Drop** (mosquito drops 2 lice onto healers, they latch; counter: cleanse, splash).
-Until feat/combos lands, the lure is a taunt-type pull and carry is data only.
+Data: `data/combos/parasite_*.json`; the bile slick burns as `data/zones/burn_bile.json` (short, very hot);
+Burning Bile `ignites`; the mosquito has `carry_load`/`carry_drop` (size medium: 2 small riders) and
+Scent Lure is an `aggro_pull`. Small parasites carry the `small` size tag.
 
 ## Buildings (15): cysts on a host
 
-Identity rule **host tissue**: the colony grows as cysts on one living host. Every building must
-sit within 6 of a `host_tissue` building (Host Mound, Blood Pool, Tissue Wall), written as
-`placement.near` once feat/building-identity lands. Cysts are soft and `flammable`, cheap in chitin.
+Identity rule **host tissue**: the colony grows as cysts on one living host. Every building but the
+Host Mound must sit within 6 of a `host_tissue` building (Host Mound, Blood Pool, Tissue Wall):
+`placement: {near: [host_tissue], radius: 6}`. Tissue Walls and Blood Pools extend the host. Cysts are soft and `flammable`, cheap in chitin.
 
 | id | name | slot | tier | crew | drawback |
 |---|---|---|---|---|---|

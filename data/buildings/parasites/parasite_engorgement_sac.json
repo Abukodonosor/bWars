@@ -37,5 +37,11 @@
     "blocks_pathing": true
   },
   "description": "Engorgement Sac: a vast blood-filled bladder where ticks feed until they are hills.",
-  "tooltip": "Two Armoured Ticks and a Lice Worker fuse into the Behemoth Engorged Tick (Molting Cyst tier three). Huge and slow to build."
+  "tooltip": "Two Armoured Ticks and a Lice Worker fuse into the Behemoth Engorged Tick (Molting Cyst tier three). Huge and slow to build.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
 }

@@ -36,5 +36,11 @@
     "blocks_pathing": true
   },
   "description": "Flea Pit: a ribbed hollow in the skin, its floor springy with flea pupae.",
-  "tooltip": "Lice Workers become Dart Fleas. Low HP."
+  "tooltip": "Lice Workers become Dart Fleas. Low HP.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
 }
