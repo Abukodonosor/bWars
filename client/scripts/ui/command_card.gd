@@ -108,6 +108,9 @@ func _fill_pages() -> void:
 		if _page == "research" and ResearchPage.building(self) != null:
 			ResearchPage.fill(self)
 			return
+		if _page == "heroes" and CardPages.HeroPage.base(self) != null:
+			CardPages.HeroPage.fill(self)
+			return
 		_page = "main"
 		_fill_building_page()
 	else:
@@ -217,6 +220,9 @@ func _on_slot_pressed(b: CommandButton) -> void:
 			refresh()
 		"research_page":
 			_page = "research"
+			refresh()
+		"hero_page":
+			_page = "heroes"
 			refresh()
 		"build_tab":
 			_build_tab = int(b.arg)

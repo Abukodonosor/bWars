@@ -32,7 +32,11 @@
   },
   "supply": 20,
   "produces": [
-    "ant_worker"
+    "ant_worker",
+    "hero_queen_ant",
+    "hero_carpenter_warlord",
+    "hero_wood_ant_chemist",
+    "hero_dung_beetle_forager"
   ],
   "mutates": [],
   "requires": [],

@@ -93,6 +93,8 @@ const BUILD := {
 const BACK := [11, "Esc"]
 ## Building card: the main base's in-place Upgrade (tier 2).
 const BASE_UPGRADE := [6, "G"]
+## Main base card: the Summon Hero page (first hero at the base).
+const SUMMON_HERO := [7, "H"]
 ## Building card: the Research page button, then the line keys on that page.
 const RESEARCH := [8, "Z"]
 const RESEARCH_KEYS := ["Q", "W", "E", "R", "T", "A", "S", "D", "F", "G", "Z"]

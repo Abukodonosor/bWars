@@ -32,7 +32,15 @@
   },
   "supply": 20,
   "produces": [
-    "wasp_worker"
+    "wasp_worker",
+    "hero_wasp_queen",
+    "hero_hornet_warlord",
+    "hero_stag_beetle_king",
+    "hero_firefly_sage",
+    "hero_dragonfly_skyhunter",
+    "hero_ladybug_warden",
+    "hero_earwig_duelist",
+    "hero_dung_beetle_forager"
   ],
   "mutates": [],
   "requires": [],

@@ -637,3 +637,7 @@ ultimates of 100-150 s. Run the matrix when the machine is free and tune the out
   (damage, armor), Mastery (cooldowns), Recall (revive cost and time), Aura (radius), Ascension. Ascension I opens
   the level 5 hybrid form, Ascension II the level 10 apex form; both need the base at tier 2 (`base_tier_2`). A hero
   that reaches a form level without it waits ("Needs Ascension I") and evolves when the research finishes.
+- **First hero at the main base.** Every race's main base (T1 and T2) lists its heroes and has a Summon Hero page
+  (H on the base card): the first hero needs no altar. The second hero needs base tier 2 and is summoned at the hero
+  building (decision: the base summons only the first, `heroes.summon_error`). Heroes revive at the base or the hero
+  building; hero research stays at the hero building. The bot summons its first hero at its base.

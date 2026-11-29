@@ -4,6 +4,7 @@
 ## of building tooltips.
 extends RefCounted
 
+const HeroPage = preload("hero_page.gd")
 const CommandCard = preload("res://scripts/ui/command_card.gd")
 const ResearchPage = preload("research_page.gd")
 const GameData = preload("res://sim/game_data.gd")
@@ -142,9 +143,13 @@ func _evolve_slot(cell: int, opt: Dictionary, key: String, aspect: String) -> vo
 func _fill_building_page() -> void:
 	var keys := Hotkeys.PRODUCTION_KEYS
 	var i := 0
+	var hero_base := HeroPage.base(cc) != null
 	for unit_id in Orders.trainable(cc.world, cc.local_player, cc.active):
 		if i >= keys.size():
 			break
+		# A main base keeps its heroes on the Summon Hero page.
+		if hero_base and cc.world.data.heroes.has(unit_id):
+			continue
 		var d: GameData.UnitDef = cc.world.data.units[unit_id]
 		var supply_ok := cc.world.has_supply_for(cc.local_player, d.supply)
 		var why := cc.shortfall_text(d.cost) if not cc._affordable(d.cost) else ("" if supply_ok else CommandCard.SUPPLY_FULL)
@@ -172,6 +177,10 @@ func _fill_building_page() -> void:
 			i += 1
 		break
 	_base_upgrade_slot()
+	if hero_base:
+		cc._slot(Hotkeys.SUMMON_HERO[0], CommandButton.Icon.UNIT, "Heroes", "hero_page", "", Hotkeys.SUMMON_HERO[1],
+			{"title": "Summon Hero", "lines": ["The first hero comes straight from the main base: role, cost and key spells."]},
+			true, "H")
 	if ResearchPage.building(cc) != null:
 		cc._slot(Hotkeys.RESEARCH[0], CommandButton.Icon.MUTATE, "Research", "research_page", "", Hotkeys.RESEARCH[1],
 			{"title": "Research", "lines": ["Upgrades this building researches: costs, time and what each level gives."]}, true)

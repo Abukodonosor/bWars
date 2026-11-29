@@ -562,6 +562,17 @@ func owned_types(player: int) -> Array[String]:
 ## Why `player` may not start `unit_type`, or "" (non-heroes always pass).
 ## Counts living, dead and queued heroes, as WC3 does; one of each hero;
 ## the k-th hero needs a finished building of the faction's hero_tiers[k-1].
+## train_error at a given building: a main base summons only the first hero;
+## the second (base tier 2) comes from the hero building.
+func summon_error(player: int, building: Entity, unit_type: String) -> String:
+	var why := train_error(player, unit_type)
+	if not why.is_empty() or building == null or not world.data.heroes.has(unit_type):
+		return why
+	if (world.data.buildings[building.type_id] as GameData.BuildingDef).base_tier > 0 and not owned_types(player).is_empty():
+		return "summon your second hero at the hero building"
+	return ""
+
+
 func train_error(player: int, unit_type: String) -> String:
 	if not world.data.heroes.has(unit_type):
 		return ""
@@ -615,7 +626,7 @@ func hero_choices(building: Entity, player: int = -2) -> Array[Dictionary]:
 		if not world.data.heroes.has(hid):
 			continue
 		var ud: GameData.UnitDef = world.data.units[hid]
-		var reason := hire_error(who, building, hid) if bd.is_tavern() else train_error(who, hid)
+		var reason := hire_error(who, building, hid) if bd.is_tavern() else summon_error(who, building, hid)
 		if reason.is_empty() and not world._can_afford(who, ud.cost):
 			reason = "not enough resources"
 		out.append({"hero": hid, "name": ud.name, "cost": ud.cost,
@@ -809,7 +820,8 @@ func apply_revive(cmd) -> void:
 	var altar: Entity = world.get_entity(cmd.target_id)
 	var r := _dead_record(cmd.player, cmd.type_id)
 	if altar == null or altar.kind != Entity.Kind.BUILDING or altar.owner != cmd.player or altar.constructing \
-			or not (world.data.buildings[altar.type_id] as GameData.BuildingDef).has_tag(GameData.TAG_ALTAR):
+			or not ((world.data.buildings[altar.type_id] as GameData.BuildingDef).has_tag(GameData.TAG_ALTAR)
+				or (world.data.buildings[altar.type_id] as GameData.BuildingDef).base_tier > 0):
 		world._reject(cmd, "revive at your finished altar")
 	elif r == null:
 		world._reject(cmd, "no dead hero to revive")
