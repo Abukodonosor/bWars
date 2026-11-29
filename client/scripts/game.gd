@@ -699,9 +699,13 @@ func _step_sim() -> void:
 		bot_scheduler.think(world.tick)
 	if tour_player != null:
 		tour_player.before_step()
+	if sandbox_panel != null and sandbox_panel.tools != null:
+		sandbox_panel.tools.before_step()
 	world.step()
 	if tour_player != null:
 		tour_player.after_step(world.events)
+	if sandbox_panel != null and sandbox_panel.tools != null:
+		sandbox_panel.tools.after_step(world.events)
 	# "Ready to evolve" markers for the selection, once a second (it scans buildings).
 	if world.tick % World.TICK_RATE == 0:
 		hud.health_bars.ready_ids = EvolutionLogic.ready_ids(world, LOCAL_PLAYER, selection.ids)

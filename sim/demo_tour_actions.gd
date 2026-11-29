@@ -120,7 +120,7 @@ static func run(tour, index: int, a: Dictionary) -> void:
 		world.issue(SandboxOps.ignite(t, p, ids, pos))
 	elif a.has("combo"):
 		tour.insert_steps(DemoCombo.expand(str(a["combo"]), float(t) / Fixed.TICK_RATE, a.get("at", [0, 0]),
-			str(a.get("enemy", "")), str(a.get("as", a["combo"]))))
+			str(a.get("enemy", "")), str(a.get("as", a["combo"])), world.data))
 	elif a.has("evo_xp"):
 		world.issue(SandboxOps.evo_xp(t, p, who, int(a["evo_xp"])))
 	elif a.has("ui"):

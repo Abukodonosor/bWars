@@ -11,6 +11,7 @@
 extends RefCounted
 
 const DataLoader = preload("data_loader.gd")
+const Carry = preload("carry.gd")
 
 ## Seconds after the spawn at which each role acts.
 const AT := {"zone": 0.6, "carry_load": 0.6, "carry_drop": 2.0, "fire": 1.8, "taunt": 2.4, "charge": 5.0}
@@ -42,7 +43,7 @@ static func missing(data, combo_id: String) -> String:
 
 ## Steps for combo `combo_id` starting at `t0` (seconds) around `at`, against
 ## the tour group `enemy`; `label` names the groups.
-static func expand(combo_id: String, t0: float, at: Array, enemy: String, label: String) -> Array:
+static func expand(combo_id: String, t0: float, at: Array, enemy: String, label: String, data = null) -> Array:
 	var c := read(combo_id)
 	var out: Array = []
 	var spawns: Array = []
@@ -70,7 +71,9 @@ static func expand(combo_id: String, t0: float, at: Array, enemy: String, label:
 			"zone":
 				out.append(_at(t0 + AT["zone"], {"units": g, "cast": ab, "target": enemy}))
 			"carry":
-				var rider := front if not front.is_empty() else _other(group_of, g)
+				var rider := _rider(group_of, g, front, data)
+				if rider.is_empty():
+					continue
 				out.append(_at(t0 + AT["carry_load"], {"units": g, "cast": "carry_load", "target": rider}))
 				out.append(_at(t0 + AT["carry_drop"], {"units": g, "cast": "carry_drop", "target": enemy}))
 			"fire":
@@ -88,8 +91,19 @@ static func _at(t: float, action: Dictionary) -> Dictionary:
 	return {"time": t, "do": [action]}
 
 
-static func _other(group_of: Dictionary, not_this: String) -> String:
-	for g: String in group_of.values():
-		if g != not_this:
+## The group the carrier lifts: the front-line unit when it can be lifted,
+## else the first other liftable one ("" when none: no carry shown).
+static func _rider(group_of: Dictionary, carrier: String, front: String, data) -> String:
+	var order: Array = [front] if not front.is_empty() else []
+	order.append_array(group_of.keys().map(func(u: String) -> String: return group_of[u]))
+	for g: String in order:
+		if g == carrier:
+			continue
+		var unit: String = group_of.find_key(g)
+		if data == null or not data.units.has(unit):
 			return g
-	return not_this
+		var tags: Array = data.units[unit].tags
+		if not tags.any(func(t: String) -> bool: return Carry.UNLIFTABLE.has(t) or t == "large") \
+				and not data.units[unit].air:
+			return g
+	return ""

@@ -41,6 +41,8 @@ var step_index := 0
 ## Client-only cues the tour wants shown ({"ui": "select" | "evolve_panel" |
 ## "close_panel" | "tab", "ids": Array[int]}); the client player pops them.
 var ui_cues: Array[Dictionary] = []
+## True while a step runs (steps it inserts go after it).
+var _in_step := false
 ## Rejections of tour commands (unexpected; tests assert none).
 var errors: Array[String] = []
 ## Spawns waiting for their debug_spawned event: [type|owner, label].
@@ -69,7 +71,9 @@ func done() -> bool:
 ## Call before each world.step(): issues the commands of every step due now.
 func update() -> void:
 	while step_index < steps.size() and int(float(steps[step_index].get("time", 0.0)) * TICK_RATE) <= world.tick:
+		_in_step = true
 		_run_step(step_index, steps[step_index])
+		_in_step = false
 		step_index += 1
 
 
@@ -222,7 +226,7 @@ func _run_action(index: int, a: Dictionary) -> void:
 ## Inserts generated steps (combos) among the steps still to come, by time.
 func insert_steps(more: Array) -> void:
 	for st: Dictionary in more:
-		var j := step_index + 1
+		var j := mini(step_index + (1 if _in_step else 0), steps.size())
 		while j < steps.size() and float(steps[j].get("time", 0.0)) <= float(st["time"]):
 			j += 1
 		steps.insert(j, st)
