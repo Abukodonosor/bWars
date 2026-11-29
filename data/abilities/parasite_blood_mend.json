@@ -1,0 +1,28 @@
+{
+  "id": "parasite_blood_mend",
+  "name": "Blood Mend",
+  "description": "The louse spits a drop of clotting blood over a wound or a torn cyst.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally",
+    "structure"
+  ],
+  "range": 3.0,
+  "cooldown": 4,
+  "mana": 15,
+  "autocast": true,
+  "autocast_threshold": 60,
+  "hotkey": "E",
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "hot",
+      "hps": 5,
+      "duration": 8,
+      "description": "Blood Mend: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks. Units hit a moment ago heal less."
+    }
+  ],
+  "tooltip": "Mends an ally or your building up to {range} away: {hps} HP per second for {duration}s. Costs {mana} energy, which refills only at rest. Autocasts on allies below {threshold}% HP."
+}

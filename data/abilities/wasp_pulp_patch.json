@@ -10,7 +10,7 @@
   ],
   "range": 3.0,
   "cooldown": 4,
-  "mana": 15,
+  "mana": 14,
   "autocast": true,
   "autocast_threshold": 60,
   "hotkey": "E",
