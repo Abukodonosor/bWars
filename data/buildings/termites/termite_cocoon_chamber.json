@@ -29,6 +29,7 @@
     "termite_upgrade_spire",
     "termite_nursery"
   ],
+  "requires_base_tier": 2,
   "tags": [],
   "collision": {
     "footprint": [

@@ -13,5 +13,6 @@
     "centipede_upgrade_spire"
   ],
   "description": "Venom Spitter to Rot Mortar: the venom gland swells into a catapult sac of rot oil.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Mortar Warren. The Spitter is gone for good."
+  "tooltip": "Costs {cost} and takes {time}s inside the Mortar Warren. The Spitter is gone for good.",
+  "requires_base_tier": 2
 }

@@ -10,5 +10,6 @@
   },
   "time": 22,
   "description": "Dart Flea to Plague Doctor Flea: it grows a beaked mouth and a satchel of tincture.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Transfusion Sac."
+  "tooltip": "Costs {cost} and takes {time}s inside the Transfusion Sac.",
+  "requires_base_tier": 2
 }

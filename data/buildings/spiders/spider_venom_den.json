@@ -26,6 +26,7 @@
   "requires": [
     "spider_upgrade_spire"
   ],
+  "requires_base_tier": 2,
   "tags": [],
   "collision": {
     "footprint": [

@@ -5,6 +5,7 @@
   "role": "base",
   "slot": "base",
   "tier": 1,
+  "base_tier": 1,
   "hp": 1500,
   "armor": 5,
   "cost": {
@@ -37,5 +38,6 @@
     "blocks_pathing": true
   },
   "description": "Host Mound: a giant mound of fur and stretched skin over a sleeping host, its veins glowing with blood.",
-  "tooltip": "Hatches Lice Workers, takes in blood and chitin dust, gives supply. Fur burns: keep fire away. Lose every Mound and the brood falls."
+  "tooltip": "Hatches Lice Workers, takes in blood and chitin dust, gives supply. Fur burns: keep fire away. Lose every Mound and the brood falls.",
+  "upgrades_to": "parasite_host_colony"
 }

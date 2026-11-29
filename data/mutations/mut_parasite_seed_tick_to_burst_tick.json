@@ -13,5 +13,6 @@
     "parasite_gland_spire"
   ],
   "description": "Seed Tick to Burst Tick: it gorges until its skin is drum-tight.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Tick Nursery."
+  "tooltip": "Costs {cost} and takes {time}s inside the Tick Nursery.",
+  "requires_base_tier": 2
 }

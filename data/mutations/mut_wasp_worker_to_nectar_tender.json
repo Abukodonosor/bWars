@@ -10,5 +10,6 @@
   "time": 22,
   "tier": 2,
   "description": "Drudge to Nectar Tender: the crop swells with nectar.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Nectar Hall."
+  "tooltip": "Costs {cost} and takes {time}s inside the Nectar Hall.",
+  "requires_base_tier": 2
 }

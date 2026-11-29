@@ -59,7 +59,7 @@ static func _why_not(card, b: GameData.BuildingDef) -> String:
 	var missing: Array = card.world.missing_requirements(card.local_player, b.id)
 	if not missing.is_empty():
 		return "Requires %s" % ", ".join(missing.map(func(m: String) -> String:
-			return card.world.data.buildings[m].name))
+			return card.world.requirement_name(m)))
 	if not card._affordable(b.cost):
 		return card.shortfall_text(b.cost)
 	return ""

@@ -9,5 +9,6 @@
   },
   "time": 70,
   "description": "Worker Ant to Rhino Beetle: the colony's longest mutation turns a worker into a horned siege beast.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Beetle Pen. The worker stops gathering for good. Your most expensive unit: protect it."
+  "tooltip": "Costs {cost} and takes {time}s inside the Beetle Pen. The worker stops gathering for good. Your most expensive unit: protect it.",
+  "requires_base_tier": 2
 }

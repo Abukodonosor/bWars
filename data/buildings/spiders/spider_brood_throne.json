@@ -25,6 +25,7 @@
   "requires": [
     "spider_venom_den"
   ],
+  "requires_base_tier": 2,
   "tags": [],
   "collision": {
     "footprint": [

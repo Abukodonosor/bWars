@@ -6,6 +6,7 @@ Numbers: [catalog.md](catalog.md); looks: [looks.md](looks.md); identity: [../bu
 | id | name | role | tier | cost (f/m) | crew | purpose |
 |---|---|---|---|---|---|---|
 | spider_nest | Web Citadel | base | 1 | 0/365 | 2-4 | Trains Spiderlings and is the main drop-off |
+| spider_high_citadel | High Web Citadel | base | 2 | 150/200 | 2-4 | Main base tier 2, grown in place: +10 supply, a defensive spit; unlocks the tier 2 buildings and castes |
 | spider_snare_line | Snare Line | defense | 1 | 0/55 | 1-3 | Cheap silk wall that nips whatever pushes through it |
 | spider_web_spire | Web Spire | defense | 1 | 40/145 | 1-3 | Good against bees, Alates and Balloon Bombers; useless against ground raids, so pair it with Web Traps |
 | spider_web_trap | Web Trap | defense | 1 | 0/85 | 1-3 | Bursts for {damage} poison damage on every ground enemy within {splash}, then re-arms for {cooldown}s |

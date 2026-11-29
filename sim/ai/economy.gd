@@ -162,6 +162,13 @@ func _try_build(type_id: String, crew: int, save: bool) -> bool:
 ## rest on the far side of the base from the enemy.
 func spot_for(type_id: String) -> Variant:
 	var def: GameData.BuildingDef = bot.world.data.buildings[type_id]
+	# An in-place upgrade (main base tier 2, termite cathedral levels) is
+	# built over the finished building it upgrades.
+	if not def.upgrades_from.is_empty():
+		for e in bot.world.entities():
+			if e.alive and e.owner == bot.player and e.type_id == def.upgrades_from and not e.constructing:
+				return e.position
+		return null
 	var base: Vector2i = bot.snap.main_base(bot.world, bot.start)
 	var anchor: Vector2i
 	if def.role == "defense":

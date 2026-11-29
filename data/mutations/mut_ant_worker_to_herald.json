@@ -13,5 +13,6 @@
     "ant_beetle_pen"
   ],
   "description": "Worker Ant to Herald: the Worker Ant is reshaped inside the Royal Altar.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Royal Altar. The Worker Ant is gone for good. Requires the Beetle Pen. Select it and right-click the building, or press T and pick it."
+  "tooltip": "Costs {cost} and takes {time}s inside the Royal Altar. The Worker Ant is gone for good. Requires the Beetle Pen. Select it and right-click the building, or press T and pick it.",
+  "requires_base_tier": 2
 }

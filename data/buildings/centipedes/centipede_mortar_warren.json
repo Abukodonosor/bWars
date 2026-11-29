@@ -27,6 +27,7 @@
     "centipede_upgrade_spire",
     "centipede_venom_cistern"
   ],
+  "requires_base_tier": 2,
   "tags": [
     "defense"
   ],

@@ -27,6 +27,7 @@
     "wasp_royal_comb",
     "wasp_paper_spire"
   ],
+  "requires_base_tier": 2,
   "tags": [
     "comb"
   ],

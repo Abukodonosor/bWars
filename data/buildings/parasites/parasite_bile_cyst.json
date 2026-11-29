@@ -26,6 +26,7 @@
     "parasite_gland_spire",
     "parasite_tick_nursery"
   ],
+  "requires_base_tier": 2,
   "tags": [
     "flammable"
   ],

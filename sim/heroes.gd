@@ -571,9 +571,10 @@ func train_error(player: int, unit_type: String) -> String:
 	if owned.has(unit_type):
 		return "you already have this hero"
 	var need := tier_for_slot(player, unit_type, owned.size())
-	# Tier 1 is any start: a player always may own a first hero.
-	if need > 1 and player_tier(player) < need:
-		return "requires a tier %d building" % need
+	# Tier 1 is any start: a player always may own a first hero; the next
+	# needs the main base at that tier (base upgrade in place).
+	if need > 1 and world.base_tier(player) < need:
+		return "requires base tier %d" % need
 	return ""
 
 

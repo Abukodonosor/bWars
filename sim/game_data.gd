@@ -203,6 +203,10 @@ class BuildingDef:
 	## Upgrade in place: the next level's id, and the previous level's id
 	## (derived by the loader from the other building's upgrades_to).
 	var upgrades_to: String = ""
+	## Main bases: the base tier this level gives (1, 2); 0 for other buildings.
+	var base_tier: int = 0
+	## Main base tier the player needs to build this (1 = any).
+	var requires_base_tier: int = 1
 	var upgrades_from: String = ""
 	var tavern_hires: int = 1
 
@@ -283,6 +287,8 @@ class MutationDef:
 	var requires: Array[String] = []
 	## Research ids the player must have completed (World.complete_research).
 	var requires_research: Array[String] = []
+	## Main base tier the player needs for this mutation (1 = any).
+	var requires_base_tier: int = 1
 	## Highest level among the player's heroes must reach this (0 = none).
 	var requires_hero_level: int = 0
 	## "day" | "night" | "" (any time): when the building accepts the unit.

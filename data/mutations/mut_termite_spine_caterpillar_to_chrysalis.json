@@ -10,5 +10,6 @@
   "time": 12,
   "tier": 2,
   "description": "Spine Caterpillar to Moth Chrysalis: the caterpillar hangs and hardens into a chrysalis.",
-  "tooltip": "Costs {cost} and takes {time}s to spin. Out comes a pupa that cannot move; guard it until the adult emerges."
+  "tooltip": "Costs {cost} and takes {time}s to spin. Out comes a pupa that cannot move; guard it until the adult emerges.",
+  "requires_base_tier": 2
 }

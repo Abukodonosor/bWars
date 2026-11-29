@@ -124,7 +124,14 @@ func _pending_site(u: Entity) -> Entity:
 ## Walk to the spot, then re-check placement, pay and lay the foundation.
 func _walk_and_place(u: Entity) -> void:
 	var def: GameData.BuildingDef = world.data.buildings[u.build_type]
-	if Fixed.dist(u.position, u.target_pos) > u.radius + def.radius:
+	var base: Entity = PlacementRules.upgrade_base(world, u.owner, def, u.target_pos)
+	if base != null:
+		# An in-place upgrade: walk up to the old building's wall, not into it.
+		if world._surface_dist(base, u.position) > u.radius + Fixed.SCALE / 2:
+			world._step_unit(u, base.position, base.id)
+			if world._surface_dist(base, u.position) > u.radius + Fixed.SCALE / 2:
+				return
+	elif Fixed.dist(u.position, u.target_pos) > u.radius + def.radius:
 		world._step_unit(u, u.target_pos, -1)
 		if Fixed.dist(u.position, u.target_pos) > u.radius + def.radius:
 			return
@@ -137,8 +144,7 @@ func _walk_and_place(u: Entity) -> void:
 		return
 	world._pay(u.owner, def.cost)
 	var site: Entity = PlacementRules.start_upgrade(world, u, def) \
-			if PlacementRules.upgrade_base(world, u.owner, def, u.target_pos) != null \
-			else world.spawn_building(u.build_type, u.owner, u.target_pos, true)
+			if base != null else world.spawn_building(u.build_type, u.owner, u.target_pos, true)
 	u.target_id = site.id
 	world._event("construction_started", {"id": site.id, "builder": u.id, "building": site.type_id,
 		"player": u.owner, "workers_required": def.workers_required, "workers_max": def.workers_max})
@@ -220,6 +226,10 @@ func _finish(b: Entity) -> void:
 	b.build_waiting = false
 	b.upgrade_hp = 0
 	world._event("construction_finished", {"id": b.id, "building": b.type_id, "player": b.owner})
+	# A main base upgrade opens its tier for research gates (base_tier_2).
+	var bdef: GameData.BuildingDef = world.data.buildings[b.type_id]
+	if bdef.base_tier >= 2:
+		world.complete_research(b.owner, "base_tier_%d" % bdef.base_tier)
 	if world._is_entrance(b):
 		world._auto_link(b)
 	_dismiss_crew(b)

@@ -10,5 +10,6 @@
   },
   "time": 18,
   "description": "Grub to Kite Centipede: the Grub molts into a flat glider with skin flaps between its legs.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Molting Pit. The Grub is gone for good. Select it and right-click the building, or press T and pick it."
+  "tooltip": "Costs {cost} and takes {time}s inside the Molting Pit. The Grub is gone for good. Select it and right-click the building, or press T and pick it.",
+  "requires_base_tier": 2
 }

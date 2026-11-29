@@ -13,5 +13,6 @@
     "wasp_paper_spire"
   ],
   "description": "Grub to Hornet Pupa: the grub is sealed in a comb cell and begins to change.",
-  "tooltip": "Costs {cost} and takes {time}s to seal. Out comes a pupa that cannot move; guard it until the Hornet emerges. Needs the Paper Spire."
+  "tooltip": "Costs {cost} and takes {time}s to seal. Out comes a pupa that cannot move; guard it until the Hornet emerges. Needs the Paper Spire.",
+  "requires_base_tier": 2
 }

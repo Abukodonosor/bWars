@@ -13,5 +13,6 @@
     "centipede_upgrade_spire"
   ],
   "description": "Symbiote Grub to Velvet Worm: the slime turns it into a velvet worm with slime nozzles.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Slime Grotto. The grub stops gathering for good. Requires the Lantern Shaft."
+  "tooltip": "Costs {cost} and takes {time}s inside the Slime Grotto. The grub stops gathering for good. Requires the Lantern Shaft.",
+  "requires_base_tier": 2
 }

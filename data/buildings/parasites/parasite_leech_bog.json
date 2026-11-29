@@ -25,6 +25,7 @@
   "requires": [
     "parasite_gland_spire"
   ],
+  "requires_base_tier": 2,
   "tags": [
     "flammable"
   ],

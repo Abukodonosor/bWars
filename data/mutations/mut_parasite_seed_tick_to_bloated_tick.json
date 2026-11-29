@@ -13,5 +13,6 @@
     "parasite_gland_spire"
   ],
   "description": "Seed Tick to Bloated Tick: it swells into a living bile mortar.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Bile Cyst."
+  "tooltip": "Costs {cost} and takes {time}s inside the Bile Cyst.",
+  "requires_base_tier": 2
 }

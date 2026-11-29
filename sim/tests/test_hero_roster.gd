@@ -64,7 +64,7 @@ func test_every_hero_has_ranks_forms_and_affinity() -> void:
 		check_eq(w.abilities.level_of(e, "affinity_" + h.element), 1, "%s: affinity owned at level 1" % hid)
 
 
-func test_second_hero_needs_tier_2_and_two_at_most() -> void:
+func test_second_hero_needs_base_tier_2_and_two_at_most() -> void:
 	var w := _world()
 	w.spawn_building("ant_hive", 0, H.at(-20, -20))
 	var altar := w.spawn_building("ant_royal_altar", 0, H.at(0, 0))
@@ -76,8 +76,8 @@ func test_second_hero_needs_tier_2_and_two_at_most() -> void:
 	w.step()
 	var reasons: Array = H.events_of(w, "rejected").map(func(e) -> String: return e["reason"])
 	check(reasons.has("you already have this hero"), "one of each: %s" % [reasons])
-	check(reasons.has("requires a tier 2 building"), "second hero needs tier 2: %s" % [reasons])
-	w.spawn_building("ant_upgrade_spire", 0, H.at(20, -20))
+	check(reasons.has("requires base tier 2"), "second hero needs base tier 2: %s" % [reasons])
+	w.spawn_building("ant_great_mound", 0, H.at(20, -20))
 	w.issue(Command.train(w.tick, 0, altar.id, "hero_carpenter_warlord"))
 	w.issue(Command.train(w.tick, 0, altar.id, "hero_wood_ant_chemist"))
 	w.step()

@@ -10,5 +10,6 @@
   "time": 12,
   "tier": 2,
   "description": "Bloodworm to Wasp Pupa: the bloodworm spins a cocoon and begins to change.",
-  "tooltip": "Costs {cost} and takes {time}s to spin. Out comes a pupa that cannot move; guard it until the adult emerges."
+  "tooltip": "Costs {cost} and takes {time}s to spin. Out comes a pupa that cannot move; guard it until the adult emerges.",
+  "requires_base_tier": 2
 }

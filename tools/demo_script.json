@@ -33,6 +33,11 @@
    "camera": {"at": [34, 62]},
    "do": [{"spawn": "ant_worker", "at": [30, 58], "count": 3, "as": "builders"}]},
   {"time": 12.5, "do": [{"units": "builders", "build": "ant_feeder", "at": [33, 62], "as": "colony"}]},
+  {"time": 20, "caption": "Base tier 2: workers raise the Queen's Mound in place into the Great Mound. It unlocks the advanced buildings and castes.",
+   "camera": {"at": [16, 40]},
+   "do": [{"cheat": "instant_build"}, {"spawn": "ant_worker", "at": [20, 46], "count": 2, "as": "base_crew"}]},
+  {"time": 20.5, "do": [{"units": "base_crew", "build": "ant_great_mound", "at": [16, 40], "as": "great_mound"}]},
+  {"time": 24, "do": [{"cheat": "instant_build", "on": false}]},
   {"time": 26, "caption": "Evolution: select a worker and open the Evolve panel. The building decides what it becomes.",
    "camera": {"at": [28, 26]},
    "do": [

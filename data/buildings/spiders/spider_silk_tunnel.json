@@ -29,6 +29,7 @@
   "requires": [
     "spider_silk_loom"
   ],
+  "requires_base_tier": 2,
   "tags": [],
   "collision": {
     "footprint": [

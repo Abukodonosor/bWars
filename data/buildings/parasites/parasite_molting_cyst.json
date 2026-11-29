@@ -26,6 +26,7 @@
   "requires": [
     "parasite_tick_nursery"
   ],
+  "requires_base_tier": 2,
   "tags": [
     "mutation_tower",
     "flammable"

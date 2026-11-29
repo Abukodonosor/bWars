@@ -6,6 +6,7 @@ Numbers: [catalog.md](catalog.md); looks: [looks.md](looks.md); identity: [../bu
 | id | name | role | tier | cost (f/m) | crew | purpose |
 |---|---|---|---|---|---|---|
 | ant_hive | Queen's Mound | base | 1 | 0/335 | 2-8 | Trains Worker Ants and is the main drop-off |
+| ant_great_mound | Queen's Great Mound | base | 2 | 150/200 | 2-8 | Main base tier 2, grown in place: +10 supply, a defensive spit; unlocks the tier 2 buildings and castes |
 | ant_spitter_mound | Spitter Mound | defense | 1 | 40/145 | 1-6 | Tower: {damage} acid damage at range {range} every {cooldown}s; hits air and ground |
 | ant_feeder | Aphid Pasture | economy | 1 | 0/115 | 1-6 | Drop-off for gatherers, and +{income} food per minute on its own |
 | ant_satellite_hill | Satellite Hill | economy | 1 | 0/160 | 1-6 | Expansion hill: drop-off, +{supply} supply and a tunnel entrance, so units travel underground between hills |

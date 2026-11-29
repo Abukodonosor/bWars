@@ -24,6 +24,7 @@
   "requires": [
     "termite_mound_cathedral"
   ],
+  "requires_base_tier": 2,
   "tags": [],
   "collision": {
     "footprint": [

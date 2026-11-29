@@ -5,6 +5,7 @@
   "role": "base",
   "slot": "base",
   "tier": 1,
+  "base_tier": 1,
   "hp": 1280,
   "sight": 14,
   "armor": 4,
@@ -37,5 +38,6 @@
     "blocks_pathing": true
   },
   "description": "Web Citadel: a funnel web anchored on stone, the spiders' lair and larder.",
-  "tooltip": "Trains Spiderlings and is the main drop-off. Gives {supply} supply. Needs {workers} to {workers_max} workers to build; more workers build faster. If all your buildings fall, you lose."
+  "tooltip": "Trains Spiderlings and is the main drop-off. Gives {supply} supply. Needs {workers} to {workers_max} workers to build; more workers build faster. If all your buildings fall, you lose.",
+  "upgrades_to": "spider_high_citadel"
 }

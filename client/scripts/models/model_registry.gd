@@ -53,6 +53,11 @@ const BUILDINGS := {
 	"bee_hive": 1.0,
 }
 
+## Main bases at tier 2 (in-place upgrade): the tier 1 model, a size larger.
+const UPGRADED_BASES := {"ant_great_mound": "ant_hive", "spider_high_citadel": "spider_nest",
+	"centipede_deep_hollow": "centipede_hollow", "wasp_paper_palace": "wasp_paper_nest",
+	"parasite_host_colony": "parasite_host_mound"}
+
 ## Resource nodes. The model factory asks for "<kind>_node".
 const RESOURCES := {"food": "food_node", "food_node": "food_node", "minerals": "minerals_node",
 	"minerals_node": "minerals_node", "mineral_crystal": "minerals_node"}
@@ -88,6 +93,11 @@ static func build(unit_id: String, team_color: Color, species := "") -> Node3D:
 ## Like build() but returns null for unknown ids (for callers with their own
 ## fallback, such as the model factory).
 static func try_build(unit_id: String, team_color: Color, species := "") -> Node3D:
+	if UPGRADED_BASES.has(unit_id):
+		var base := try_build(UPGRADED_BASES[unit_id], team_color, species)
+		if base != null:
+			base.scale *= 1.12
+		return base
 	if RESOURCES.has(unit_id):
 		return _script(BUILDING_DIR % RESOURCES[unit_id]).call("build", Color.WHITE, 1.0)
 	if Extra.is_static(unit_id):
@@ -152,7 +162,8 @@ static func is_air(unit_id: String) -> bool:
 
 
 static func has_model(unit_id: String) -> bool:
-	return UNIT_IDS.has(unit_id) or BUILDINGS.has(unit_id) or RESOURCES.has(unit_id) or Extra.has_model(unit_id) \
+	return UNIT_IDS.has(unit_id) or BUILDINGS.has(unit_id) or RESOURCES.has(unit_id) or UPGRADED_BASES.has(unit_id) \
+			or Extra.has_model(unit_id) \
 			or Termites.has_model(unit_id) or Races.has_model(unit_id) or Parasites.has_model(unit_id) \
 			or _proc_has(unit_id)
 
@@ -160,7 +171,7 @@ static func has_model(unit_id: String) -> bool:
 ## Every id this registry answers for (gallery, tests).
 static func all_ids() -> PackedStringArray:
 	var out := PackedStringArray(UNIT_IDS)
-	for d in [BUILDINGS, RESOURCES]:
+	for d in [BUILDINGS, RESOURCES, UPGRADED_BASES]:
 		for k: String in d:
 			out.append(k)
 	out.append_array(Extra.all_ids())

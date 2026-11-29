@@ -22,5 +22,6 @@
   "combine": "max",
   "input_timeout": 30,
   "description": "Feeding: a Bloodworm is fed a living Worker and swells into a Flesh Maggot.",
-  "tooltip": "A Bloodworm and a Worker go into the Nursery together; costs {cost} and takes {time}s. Both are used up."
+  "tooltip": "A Bloodworm and a Worker go into the Nursery together; costs {cost} and takes {time}s. Both are used up.",
+  "requires_base_tier": 2
 }

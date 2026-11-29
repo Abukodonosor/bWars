@@ -13,5 +13,6 @@
     "parasite_gland_spire"
   ],
   "description": "Lice Worker to Bile Leech: it stretches into a slimy, bile-filled leech.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Leech Bog."
+  "tooltip": "Costs {cost} and takes {time}s inside the Leech Bog.",
+  "requires_base_tier": 2
 }

@@ -693,7 +693,46 @@ func missing_requirements(player: int, building_type: String) -> Array[String]:
 	for req in def.requires:
 		if not _has_finished_building(player, req):
 			missing.append(req)
+	_need_base_tier(player, def.requires_base_tier, missing)
 	return missing
+
+
+## Main base tier of `player`: the highest base_tier among their finished
+## bases (1 when none says more).
+func base_tier(player: int) -> int:
+	var best := 1
+	for e in _entities:
+		if e.alive and e.owner == player and e.kind == Entity.Kind.BUILDING and not e.constructing:
+			best = maxi(best, (data.buildings[e.type_id] as GameData.BuildingDef).base_tier)
+	return best
+
+
+## The building that raises `player`'s base to `tier`: the upgrade of their
+## own base, else their faction's base of that tier; "" when there is none.
+func base_upgrade_type(player: int, tier: int) -> String:
+	for e in _entities:
+		if e.alive and e.owner == player and e.kind == Entity.Kind.BUILDING:
+			var d: GameData.BuildingDef = data.buildings[e.type_id]
+			if d.base_tier > 0 and not d.upgrades_to.is_empty() and data.buildings[d.upgrades_to].base_tier == tier:
+				return d.upgrades_to
+	return ""
+
+
+## How a missing requirement reads: "Base T2 (Queen's Great Mound)" for a
+## base tier gate, else the building's name.
+func requirement_name(building_type: String) -> String:
+	var d: GameData.BuildingDef = data.buildings[building_type]
+	return "Base T%d (%s)" % [d.base_tier, d.name] if d.base_tier >= 2 else d.name
+
+
+## A base tier gate shows up as the building that raises the base (the bot
+## builds it, the UI names it "Base T2").
+func _need_base_tier(player: int, need: int, missing: Array[String]) -> void:
+	if need <= 1 or base_tier(player) >= need:
+		return
+	var up := base_upgrade_type(player, need)
+	if not up.is_empty() and not missing.has(up):
+		missing.append(up)
 
 
 ## Building ids a mutation `requires` that the player does not own finished
@@ -703,14 +742,23 @@ func mutation_missing(player: int, m: GameData.MutationDef) -> Array[String]:
 	for req in m.requires:
 		if data.buildings.has(req) and not _has_finished_building(player, req):
 			missing.append(req)
+	_need_base_tier(player, m.requires_base_tier, missing)
 	return missing
 
 
+## True when `player` owns `type_id` finished, or a later level of it (a
+## base upgraded in place still counts as the base it grew from).
 func _has_finished_building(player: int, type_id: String) -> bool:
 	for e in _entities:
-		if e.alive and e.kind == Entity.Kind.BUILDING and e.owner == player and e.type_id == type_id \
-				and not e.constructing:
+		if not e.alive or e.kind != Entity.Kind.BUILDING or e.owner != player or e.constructing:
+			continue
+		if e.type_id == type_id:
 			return true
+		var d: GameData.BuildingDef = data.buildings[e.type_id]
+		while not d.upgrades_from.is_empty():
+			if d.upgrades_from == type_id:
+				return true
+			d = data.buildings[d.upgrades_from]
 	return false
 
 

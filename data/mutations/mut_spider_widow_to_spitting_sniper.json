@@ -16,5 +16,6 @@
   "tooltip": "Costs {cost} and takes {time}s inside the Silk Crucible. The Widow is gone for good. Requires the Brood Throne. Select it and right-click the building, or press T and pick it.",
   "requires_research": [
     "spider_mutation_tower_tier_3"
-  ]
+  ],
+  "requires_base_tier": 2
 }

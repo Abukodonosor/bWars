@@ -76,3 +76,21 @@ Pre-identity table for ants, spiders and bees; current names and looks are in
 
 Each mutation building turns a different unit into a different role (frontline, ranged, elite, raider,
 capital), so even within the `mutation` role no two buildings share a purpose.
+
+## Main base tiers (T1, T2)
+
+Every race has one in-place base upgrade (workers build the next level over the base; it cannot train meanwhile;
+cancel refunds and reverts): +10 supply, more HP and armor, bigger sight, a defensive spit, and it unlocks tier 2.
+Buildings with `requires_base_tier` 2 (every tier 2+ building and the mutation tower) and mutations into tier 2+
+units wait for it; the second hero and Ascension too. Termites: Mound Cathedral is T1, Cathedral Nave is T2, Crown
+Cathedral is a T2+ level (more supply and HP, nothing more to unlock). T2 costs 150 food / 200 minerals and 60 s for
+every race. The top bar shows T1 / T2 beside the supply.
+
+| race | T1 base | T2 base | needs T2 |
+|---|---|---|---|
+| ants | Queen's Mound | Queen's Great Mound | Acid Flak Mound, Beetle Pen, Brood Spire, Caste Chamber, Nurse Gallery, Resin Spire, Sapper Pit, Tunnel Mouth, Tunnel Network |
+| spiders | Web Citadel | High Web Citadel | Brood Throne, Healing Cocoon, Siege Loom, Silk Crucible, Silk Obelisk, Silk Zipline, Venom Den |
+| termites | Mound Cathedral | Cathedral Nave | Acid Cannon Mound, Cocoon Chamber, Metamorph Kiln, Royal Cell, Saliva Spire, Ventilation Shaft |
+| centipedes | Hollow | Deep Hollow | Lantern Shaft, Leviathan Deep, Molt Tower, Mortar Warren, Slime Grotto, Symbiont Bath |
+| wasps | Paper Nest | Paper Palace | Hornet Loft, Hornet Throne, Metamorph Comb, Mud Kiln, Nectar Hall, Paper Spire |
+| parasites | Host Mound | Swollen Host Mound | Bile Cyst, Engorgement Sac, Gland Spire, Leech Bog, Molting Cyst, Transfusion Sac |

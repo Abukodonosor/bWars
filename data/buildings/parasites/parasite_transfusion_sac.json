@@ -25,6 +25,7 @@
   "requires": [
     "parasite_egg_clutch"
   ],
+  "requires_base_tier": 2,
   "tags": [
     "flammable"
   ],

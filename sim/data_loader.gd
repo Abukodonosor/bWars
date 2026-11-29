@@ -756,6 +756,8 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 		b.place_gap = Fixed.from_float(_num(place, "radius", 0.0, path, data))
 		b.place_dig = bool(place.get("dig", false))
 	b.upgrades_to = str(d.get("upgrades_to", ""))
+	b.base_tier = int(_num(d, "base_tier", 0.0, path, data))
+	b.requires_base_tier = maxi(1, int(_num(d, "requires_base_tier", 1.0, path, data)))
 	var tavern: Variant = d.get("tavern")
 	if tavern is Dictionary:
 		b.tavern_radius = Fixed.from_float(_num(tavern, "hire_radius", 8.0, path, data))
@@ -831,6 +833,7 @@ static func _add_mutation(d: Dictionary, id: String, path: String, data: GameDat
 	m.tier = int(_num(d, "tier", 0.0, path, data))
 	m.requires = _str_list(d.get("requires", []))
 	m.requires_research = _str_list(d.get("requires_research", []))
+	m.requires_base_tier = maxi(1, int(_num(d, "requires_base_tier", 1.0, path, data)))
 	m.requires_hero_level = int(_num(d, "requires_hero_level", 0.0, path, data))
 	m.time_of_day = str(d.get("time_of_day", ""))
 	if not m.time_of_day in ["", "day", "night"]:

@@ -10,5 +10,6 @@
   },
   "time": 16,
   "description": "Spiderling to Ballooning Spider: the Spiderling grows long silk glands inside the Silk Loom.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Silk Loom. The Spiderling is gone for good. Select it and right-click the building, or press T and pick it."
+  "tooltip": "Costs {cost} and takes {time}s inside the Silk Loom. The Spiderling is gone for good. Select it and right-click the building, or press T and pick it.",
+  "requires_base_tier": 2
 }

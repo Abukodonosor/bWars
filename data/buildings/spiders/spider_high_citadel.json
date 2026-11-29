@@ -1,0 +1,54 @@
+{
+  "id": "spider_high_citadel",
+  "name": "High Web Citadel",
+  "faction": "spiders",
+  "role": "base",
+  "slot": "base",
+  "tier": 2,
+  "hp": 1600,
+  "sight": 16,
+  "armor": 5,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 14,
+    "range": 7.0,
+    "cooldown": 1.6,
+    "windup": 0.3,
+    "projectile_speed": 12.0,
+    "homing": true,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "acid"
+  },
+  "cost": {
+    "food": 150,
+    "minerals": 200
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 60,
+    "speedup": 40
+  },
+  "supply": 20,
+  "produces": [
+    "spider_spiderling"
+  ],
+  "mutates": [],
+  "requires": [],
+  "tags": [
+    "townhall",
+    "dropoff",
+    "web_node"
+  ],
+  "collision": {
+    "footprint": [
+      5,
+      5
+    ],
+    "blocks_pathing": true
+  },
+  "description": "The Web Citadel raised higher: more silk halls and venom spitters in its crown.",
+  "tooltip": "Upgraded main base: {supply} supply, more HP and armor, a defensive spit. Unlocks the advanced buildings, units and the mutation tower. Workers build it in place over the first base.",
+  "base_tier": 2
+}

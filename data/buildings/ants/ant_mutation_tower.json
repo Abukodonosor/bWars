@@ -32,6 +32,7 @@
   "requires": [
     "ant_chitin_forge"
   ],
+  "requires_base_tier": 2,
   "tags": [
     "mutation_tower"
   ],

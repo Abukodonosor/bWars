@@ -23,6 +23,7 @@ Under *produces / mutates*, `a > b` means a worker or unit `a` mutates into `b` 
 | ant_venom_nest | ants | -red_ants | mutation | ranged | 1 | 1-6 | 0/155 | 34 | ant_hive | ant_worker > ant_spitter |
 | red_ember_nest | ants | +red_ants | mutation | ranged | 1 | 1-6 | 0/155 | 34 | ant_hive | ant_worker > red_fire_spitter |
 | ant_caste_chamber | ants | -yellow_ants | mutation | skirmisher | 2 | 1-6 | 50/210 | 45 | ant_upgrade_spire | ant_soldier > ant_major; ant_worker > ant_jelly_carrier |
+| ant_great_mound | ants |  | base | base | 2 | 2-8 | 150/200 | 60 | ant_hive | ant_worker |
 | ant_healing_den | ants |  | utility | healer | 2 | 1-6 | 25/135 | 30 | ant_house | - |
 | ant_siege_workshop | ants |  | mutation | siege | 2 | 1-6 | 70/190 | 41 | ant_upgrade_spire | ant_worker > ant_catapult_beetle |
 | ant_skyguard_tower | ants |  | defense | defense | 2 | 1-6 | 40/155 | 26 | ant_upgrade_spire | - |
@@ -42,6 +43,7 @@ Under *produces / mutates*, `a > b` means a worker or unit `a` mutates into `b` 
 | spider_web_spire | spiders |  | defense | defense | 1 | 1-3 | 40/145 | 24 | spider_silk_loom | - |
 | spider_web_trap | spiders |  | defense | defense | 1 | 1-3 | 0/85 | 14 | spider_ambush_burrow | - |
 | spider_healing_cocoon | spiders |  | utility | healer | 2 | 1-3 | 25/145 | 28 | spider_house | - |
+| spider_high_citadel | spiders |  | base | base | 2 | 2-4 | 150/200 | 60 | spider_nest | spider_spiderling |
 | spider_siege_loom | spiders |  | mutation | siege | 2 | 1-3 | 70/200 | 38 | spider_upgrade_spire | spider_spiderling > spider_silk_slinger |
 | spider_silk_tunnel | spiders |  | utility | utility | 2 | 1-3 | 0/105 | 18 | spider_silk_loom | - |
 | spider_upgrade_spire | spiders |  | upgrade | upgrade_tower | 2 | 1-3 | 50/145 | 31 | spider_silk_loom | - |
@@ -100,22 +102,25 @@ Under *produces / mutates*, `a > b` means a worker or unit `a` mutates into `b` 
 | wasp_royal_comb | wasps |  | utility | flyer_special | 1 | 2-6 | 0/185 | 35 | wasp_paper_nest | hero_wasp_queen; hero_hornet_warlord; hero_stag_beetle_king; hero_firefly_sage; hero_dragonfly_skyhunter; hero_ladybug_warden; hero_earwig_duelist; hero_dung_beetle_forager; wasp_worker > wasp_larva |
 | wasp_sting_gallery | wasps |  | mutation | ranged | 1 | 2-6 | 0/160 | 29 | wasp_paper_nest | wasp_worker > wasp_sting_lancer |
 | wasp_sting_turret | wasps |  | defense | defense | 1 | 2-6 | 30/145 | 24 | wasp_guard_comb | - |
+| centipede_deep_hollow | centipedes |  | base | base | 2 | 2-5 | 150/200 | 60 | centipede_hollow | centipede_grub |
 | centipede_mortar_warren | centipedes |  | mutation | defense | 2 | 1-3 | 70/195 | 47 | centipede_upgrade_spire, centipede_venom_cistern | centipede_venom_spitter > centipede_spore_mortar |
 | centipede_slime_grotto | centipedes |  | mutation | trap_layer | 2 | 1-3 | 50/200 | 49 | centipede_upgrade_spire | centipede_grub > centipede_velvet_worm |
 | centipede_symbiont_bath | centipedes |  | utility | healer | 2 | 1-3 | 25/145 | 34 | centipede_house | centipede_grub > centipede_lacewing |
 | centipede_upgrade_spire | centipedes |  | upgrade | upgrade_tower | 2 | 1-3 | 50/145 | 38 | centipede_molting_pit | - |
 | parasite_bile_cyst | parasites |  | mutation | siege | 2 | 2-3 | 75/200 | 48 | parasite_gland_spire, parasite_tick_nursery | parasite_seed_tick > parasite_bloated_tick |
 | parasite_gland_spire | parasites |  | upgrade | upgrade_tower | 2 | 3-3 | 50/150 | 45 | parasite_louse_warren | - |
+| parasite_host_colony | parasites |  | base | base | 2 | 3-6 | 150/200 | 60 | parasite_host_mound | parasite_louse |
 | parasite_leech_bog | parasites |  | mutation | trap_layer | 2 | 2-3 | 50/210 | 45 | parasite_gland_spire | parasite_louse > parasite_bile_leech |
 | parasite_transfusion_sac | parasites |  | utility | healer | 2 | 2-3 | 25/150 | 40 | parasite_egg_clutch | parasite_dart_flea > parasite_plague_doctor |
 | termite_acid_cannon_mound | termites |  | mutation | siege | 2 | 2-4 | 65/180 | 77 | termite_upgrade_spire, termite_acid_vault | termite_worker + termite_nasute > termite_acid_sprayer |
-| termite_cathedral_nave | termites |  | base | base | 2 | 2-4 | 45/135 | 100 | termite_upgrade_spire | termite_worker |
+| termite_cathedral_nave | termites |  | base | base | 2 | 2-4 | 150/200 | 60 | termite_mound_cathedral | termite_worker |
 | termite_cocoon_chamber | termites |  | mutation | skirmisher | 2 | 2-4 | 50/170 | 77 | termite_upgrade_spire, termite_nursery | termite_bloodworm > termite_pupa_wasp; termite_spine_caterpillar > termite_chrysalis; termite_maggot > termite_pupa_beetle |
 | termite_upgrade_spire | termites |  | upgrade | upgrade_tower | 2 | 2-4 | 45/135 | 63 | termite_soldier_gallery | - |
 | termite_ventilation_shaft | termites |  | utility | healer | 2 | 2-4 | 20/135 | 30 | termite_mound_cathedral | - |
 | wasp_hornet_loft | wasps |  | mutation | skirmisher | 2 | 2-6 | 50/195 | 40 | wasp_paper_spire | wasp_larva > wasp_pupa_hornet |
 | wasp_mud_kiln | wasps |  | mutation | siege | 2 | 2-6 | 75/205 | 38 | wasp_paper_spire, wasp_sting_gallery | wasp_worker > wasp_mud_dauber; wasp_worker > wasp_potter |
 | wasp_nectar_hall | wasps |  | utility | healer | 2 | 2-6 | 25/155 | 28 | wasp_paper_cell | wasp_worker > wasp_nectar_tender |
+| wasp_paper_palace | wasps |  | base | base | 2 | 3-8 | 150/200 | 60 | wasp_paper_nest | wasp_worker |
 | wasp_paper_spire | wasps |  | upgrade | upgrade_tower | 2 | 2-6 | 50/165 | 31 | wasp_guard_comb | - |
 | centipede_deep_nest | centipedes |  | mutation | capital | 3 | 1-3 | 95/320 | 68 | centipede_millipede_den | centipede_grub > centipede_leviathan |
 | parasite_engorgement_sac | parasites |  | mutation | capital | 3 | 3-3 | 100/330 | 80 | parasite_molting_cyst, parasite_tick_nursery | parasite_armoured_tick + parasite_louse > parasite_behemoth_tick |
@@ -128,10 +133,10 @@ Under *produces / mutates*, `a > b` means a worker or unit `a` mutates into `b` 
 
 | race | core (6) | soldier (5-7) | defense / utility (2-3) | total (14-18) |
 |---|---|---|---|---|
-| ants (base) | 6 | 6 | 4 | 16 |
-| red_ants | 6 | 6 | 4 | 16 |
-| yellow_ants | 6 | 6 | 4 | 16 |
-| spiders (base) | 6 | 6 | 5 | 17 |
+| ants (base) | 7 | 6 | 4 | 17 |
+| red_ants | 7 | 6 | 4 | 17 |
+| yellow_ants | 7 | 6 | 4 | 17 |
+| spiders (base) | 7 | 6 | 5 | 18 |
 
 ## Soldier buildings: what each makes
 

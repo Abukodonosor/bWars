@@ -13,5 +13,6 @@
     "termite_mutation_tower_tier_2"
   ],
   "description": "Nasute to Bombardier Termite: the acid glands swell until they are ready to burst.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Metamorph Kiln. The Nasute is gone for good. Needs Metamorph Kiln tier two."
+  "tooltip": "Costs {cost} and takes {time}s inside the Metamorph Kiln. The Nasute is gone for good. Needs Metamorph Kiln tier two.",
+  "requires_base_tier": 2
 }

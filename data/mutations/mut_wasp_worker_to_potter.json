@@ -13,5 +13,6 @@
     "wasp_paper_spire"
   ],
   "description": "Drudge to Potter Wasp: it learns to shape clay pots and sticky paper.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Mud Kiln. Needs the Paper Spire."
+  "tooltip": "Costs {cost} and takes {time}s inside the Mud Kiln. Needs the Paper Spire.",
+  "requires_base_tier": 2
 }

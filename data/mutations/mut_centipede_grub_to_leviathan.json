@@ -13,5 +13,6 @@
     "centipede_deep_nest"
   ],
   "description": "Symbiote Grub to Leviathan: it grows into a colossal centipede from the deep.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Leviathan Deep. The grub stops gathering for good. Requires the Leviathan Deep."
+  "tooltip": "Costs {cost} and takes {time}s inside the Leviathan Deep. The grub stops gathering for good. Requires the Leviathan Deep.",
+  "requires_base_tier": 2
 }

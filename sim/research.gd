@@ -68,6 +68,8 @@ func error(player: int, b: Entity, line: String) -> String:
 		if world.data.buildings.has(req) and not world._has_finished_building(player, req):
 			return "requires %s" % world.data.buildings[req].name
 	for req: String in next.get("requires_research", []):
+		if req.begins_with("base_tier_") and world.base_tier(player) >= int(req.trim_prefix("base_tier_")):
+			continue
 		if not world.research_of(player).has(req):
 			return "requires %s" % req.replace("_", " ")
 	if not world._can_afford(player, next.get("cost", {})):

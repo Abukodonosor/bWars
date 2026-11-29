@@ -11,6 +11,7 @@
 ## game turns them into Commands or targeting/placement modes.
 extends GridContainer
 
+const CardPages = preload("card_pages.gd")
 const ResearchPage = preload("research_page.gd")
 const World = preload("res://sim/world.gd")
 const GameData = preload("res://sim/game_data.gd")
@@ -49,6 +50,9 @@ var _build_tab := 0
 var active_action := ""
 var _buttons: Array[CommandButton] = []
 
+
+## The page builders (card_pages.gd).
+var pages := CardPages.new(self)
 
 func _ready() -> void:
 	columns = 4
@@ -135,207 +139,7 @@ func handle_hotkey(keycode: Key) -> bool:
 
 # --- Pages ---
 
-func _fill_unit_page(units: Array[int]) -> void:
-	var can_gather := false
-	var can_attack := false
-	var burrowers := 0
-	var burrowed := 0
-	for id in units:
-		var e := world.get_entity(id)
-		var d: GameData.UnitDef = world.data.units[e.type_id]
-		can_gather = can_gather or d.gather_amount > 0
-		can_attack = can_attack or d.attack_damage > 0
-		if d.has_tag(GameData.TAG_BURROW):
-			burrowers += 1
-			if e.burrowed:
-				burrowed += 1
-	var movable := not Orders.own_units(world, local_player, selected).is_empty()
-	if not Orders.own_pupae(world, local_player, units).is_empty():
-		_order("cancel_cocoon", CommandButton.Icon.STOP, "Cancel Cocoon",
-			["Tear the cocoon open: the larva comes back out and the cocoon cost is refunded."], true)
-	_order("move", CommandButton.Icon.MOVE, "Move", ["Order units to a point.", "Shift+click queues waypoints."], movable)
-	_order("stop", CommandButton.Icon.STOP, "Stop", ["Cancel current and queued orders. (X also works)"], movable)
-	_order("hold", CommandButton.Icon.HOLD, "Hold Position", ["Stay on the spot and fight only enemies in reach."], movable)
-	_order("attack", CommandButton.Icon.ATTACK, "Attack",
-		["Then left-click an enemy to attack it, or the ground to attack-move: walk there fighting everything on the way."],
-		movable and can_attack, "This unit cannot attack")
-	_order("surround", CommandButton.Icon.ATTACK, "Surround", ["Ring the enemy under the cursor (or the nearest one): melee at contact, ranged behind.",
-		"A ringed enemy cannot move. Also Ctrl+right-click an enemy."], movable and can_attack, "This unit cannot attack")
-	_order("patrol", CommandButton.Icon.PATROL, "Patrol", ["Walk back and forth to a point, fighting on the way.",
-		"Shift adds more waypoints."], movable)
-	if not _any_hero(units):
-		if can_gather:
-			_order("gather", CommandButton.Icon.GATHER, "Gather", ["Harvest food or minerals and carry them to the nearest drop-off.",
-				"Shortcut: right-click a resource node."], movable)
-		var buildable := _buildable()
-		if not buildable.is_empty():
-			_order("build_page", CommandButton.Icon.BUILD, "Build", ["Open the build menu and place a new building."], true)
-		var options := EvolutionLogic.options(world, local_player, active, species)
-		if not options.is_empty():
-			var ready := options.any(func(o: Dictionary) -> bool: return o["ready"])
-			_order("mutate_page", CommandButton.Icon.MUTATE, "Evolve", ["Pick an evolution, then click the building:",
-				"the unit walks in and comes out evolved (workers and fighters alike).",
-				"Shortcut: right-click a mutation building.", "Ready to evolve now." if ready else ""], true)
-		elif burrowers > 0:
-			var down := burrowed < burrowers
-			_order("burrow" if down else "unburrow", CommandButton.Icon.BURROW, "Burrow" if down else "Unburrow",
-				["Go underground: hidden and safe, but cannot move or attack."] if down else ["Surface again."], true)
-
-
-
-
-
-func _fill_build_page() -> void:
-	BuildMenu.fill(self, _build_tab)
-
-
-func _fill_mutate_page() -> void:
-	# T opens the Evolution Tree from this page (T then T from the main card).
-	var used: Array = ["Esc", Hotkeys.EVOLUTION_TREE]
-	var i := 0
-	for opt in EvolutionLogic.options(world, local_player, active, species):
-		# A fork building on a first visit: one button per element to pick.
-		var picks: Array = [""]
-		if (opt["aspects"] as Array).size() > 1 and _first_visit(opt):
-			picks = opt["aspects"]
-		for pick: String in picks:
-			if i >= SLOTS - 2:
-				break
-			var label: String = opt["short"] if pick.is_empty() else "%s %s" % [world.data.aspects[pick].name, opt["short"]]
-			var key := Hotkeys.pick({}, "", label, used)
-			used.append(key)
-			_evolve_slot(i, opt, key, pick)
-			i += 1
-	_slot(SLOTS - 2, CommandButton.Icon.MUTATE, "Tree", "evolution_tree", "", Hotkeys.EVOLUTION_TREE,
-		{"title": "Evolution Tree", "lines": ["Every evolution of your faction: paths, buildings, elements, the super form."]}, true)
-	_back()
-
-
-func _first_visit(opt: Dictionary) -> bool:
-	for id in active:
-		var e := world.get_entity(id)
-		if e != null and e.type_id == opt["from_type"]:
-			return e.evolution == null or not e.evolution.visited.has(opt["building"])
-	return true
-
-
-## One Evolve button: arg "mutation_id" or "mutation_id@aspect" (a fork pick).
-func _evolve_slot(cell: int, opt: Dictionary, key: String, aspect: String) -> void:
-	var from_def: GameData.UnitDef = world.data.units[opt["from_type"]]
-	var to_def: GameData.UnitDef = world.data.units[opt["to_type"]]
-	var lines: Array = ["%s%s in the %s" % [from_def.name, "" if opt["count"] <= 1 else " x%d" % opt["count"], opt["building_name"]]]
-	if opt["to_type"] != opt["from_type"]:
-		lines.append_array([UnitInfo.description(to_def), "Change: " + UnitInfo.diff_line(from_def, to_def)])
-	lines.insert(0, opt["needs"] if not String(opt["needs"]).is_empty() else FusionLogic.needs_label(world.data, opt["mutation"]))
-	if not String(opt["needs"]).is_empty():
-		var short := FusionLogic.missing_for(world, local_player, active, opt["mutation"])
-		if not short.is_empty():
-			lines.append(short + " (the others wait inside)")
-	var gains: Array[String] = []
-	for t: String in opt["traits"]:
-		gains.append(world.data.traits[t].name)
-	if not gains.is_empty():
-		lines.append("Gains: " + ", ".join(gains))
-	if not aspect.is_empty():
-		lines.append("Element: %s" % world.data.aspects[aspect].name)
-		lines.append_array(EvolutionLogic.matchup_lines(world.data, aspect))
-	elif (opt["aspects"] as Array).size() == 1:
-		lines.append("Element: %s" % world.data.aspects[opt["aspects"][0]].name)
-	for row: Dictionary in opt["rows"]:
-		lines.append("%s %d/%d%s" % [row["label"], row["have"], row["need"], "  ✓" if row["done"] else ""])
-	var why: String = opt["why"]
-	var title: String = opt["title"] + ("" if aspect.is_empty() else " (%s)" % world.data.aspects[aspect].name)
-	_slot(cell, CommandButton.Icon.UNIT, _short(opt["short"]) if aspect.is_empty() else _short(world.data.aspects[aspect].name),
-		"mutate", opt["id"] + ("" if aspect.is_empty() else "@" + aspect), key,
-		{"title": title, "cost": opt["cost"], "supply": to_def.supply - from_def.supply,
-		"time": UnitInfo.secs(opt["ticks"]), "lines": lines, "why": why},
-		why.is_empty(), _initials(opt["short"]), why, opt["cost"])
-
-
-## A selected building: what it trains (W E R ...), then the mutations it
-## offers (pressing one sends the nearest suitable worker in).
-func _fill_building_page() -> void:
-	var keys := Hotkeys.PRODUCTION_KEYS
-	var i := 0
-	for unit_id in Orders.trainable(world, local_player, active):
-		if i >= keys.size():
-			break
-		var d: GameData.UnitDef = world.data.units[unit_id]
-		var supply_ok := world.has_supply_for(local_player, d.supply)
-		var why := shortfall_text(d.cost) if not _affordable(d.cost) else ("" if supply_ok else SUPPLY_FULL)
-		var tip := {"title": "Train %s" % d.name, "cost": d.cost, "supply": d.supply, "time": UnitInfo.secs(d.build_ticks),
-			"lines": [UnitInfo.description(d), UnitInfo.tooltip_line(d), UnitInfo.stats_line(d)], "why": why}
-		var hero = world.data.heroes.get(unit_id)
-		if hero != null:
-			# Hero house: what the hero is for, and its three key spells.
-			tip["role"] = hero.role
-			tip["role_text"] = hero.role_text
-			tip["ability_icons"] = hero.abilities.slice(0, 3)
-		_slot(i, CommandButton.Icon.UNIT, _short(d.name), "train", unit_id, keys[i], tip,
-			why.is_empty(), _initials(d.name), why, d.cost)
-		_buttons[i].set_meta("role", hero.role if hero != null else "")
-		i += 1
-	for id in active:
-		var b := world.get_entity(id)
-		if b == null or b.kind != Entity.Kind.BUILDING or b.owner != local_player or b.constructing:
-			continue
-		for m: GameData.MutationDef in world.data.mutations_for_building(b.type_id):
-			if i >= keys.size() or not world.data.available_to_species(m.id, species):
-				continue
-			var affordable := _affordable(m.cost)
-			_mutation_slot(i, m, "building_mutate", keys[i], _mutation_why(m, true, affordable))
-			i += 1
-		break
-	if ResearchPage.building(self) != null:
-		_slot(Hotkeys.RESEARCH[0], CommandButton.Icon.MUTATE, "Research", "research_page", "", Hotkeys.RESEARCH[1],
-			{"title": "Research", "lines": ["Upgrades this building researches: costs, time and what each level gives."]}, true)
-	if i > 0:
-		_slot(Hotkeys.RALLY[0], CommandButton.Icon.MOVE, "Rally", "rally", "", Hotkeys.RALLY[1],
-			{"title": "Set Rally Point", "lines": ["Then click where new units should go; Shift+click adds more waypoints.",
-			"On a resource node new workers gather there; on one of your units they follow it.",
-			"Right-click with the building selected does the same."]}, true)
-		_slot(Hotkeys.RALLY_ATTACK[0], CommandButton.Icon.ATTACK, "Rally Atk", "rally_attack", "", Hotkeys.RALLY_ATTACK[1],
-			{"title": "Rally (attack-move)", "lines": ["New units attack-move along the route: they fight what they meet."]}, true)
-		var has_route := false
-		for id in active:
-			var b := world.get_entity(id)
-			has_route = has_route or (b != null and b.kind == Entity.Kind.BUILDING and not b.rally_queue.is_empty())
-		if has_route:
-			_slot(Hotkeys.CLEAR_RALLY[0], CommandButton.Icon.STOP, "Clear", "clear_rally", "", Hotkeys.CLEAR_RALLY[1],
-				{"title": "Clear Rally Route", "lines": ["New units stay at the building. (Ctrl+Y does the same.)"]}, true)
-
-
-func _mutation_slot(cell: int, m: GameData.MutationDef, action: String, key: String, why: String) -> void:
-	var from_def: GameData.UnitDef = world.data.units[m.from_unit]
-	var to_def: GameData.UnitDef = world.data.units[m.to_unit]
-	var lines: Array = ["%s → %s in the %s" % [from_def.name, to_def.name, world.data.buildings[m.building].name],
-		UnitInfo.description(to_def), UnitInfo.tooltip_line(to_def), "Change: " + UnitInfo.diff_line(from_def, to_def),
-		UnitInfo.stats_line(to_def)]
-	lines.insert(0, FusionLogic.needs_label(world.data, m))
-	if action == "building_mutate" and m.is_fusion():
-		lines.append("Select those units and right-click this building to feed them in.")
-	elif action == "building_mutate":
-		lines.append("Sends the nearest %s in (or right-click here with units selected)." % from_def.name)
-	_slot(cell, CommandButton.Icon.UNIT, _short(to_def.name), action, m.id, key,
-		{"title": "Mutate into %s" % to_def.name, "cost": m.cost, "supply": to_def.supply - from_def.supply,
-		"time": UnitInfo.secs(m.ticks), "lines": lines, "why": why},
-		why.is_empty(), _initials(to_def.name), why, m.cost)
-
-
-func _mutation_why(m: GameData.MutationDef, available: bool, affordable: bool) -> String:
-	var extra: int = world.data.units[m.to_unit].supply - world.data.units[m.from_unit].supply
-	if not available:
-		return "Requires a finished %s" % world.data.buildings[m.building].name
-	if not affordable:
-		return shortfall_text(m.cost)
-	if not world.has_supply_for(local_player, extra):
-		return SUPPLY_FULL
-	return ""
-
-
 # --- Ability cells ---
-
-
 
 
 # --- Helpers ---
@@ -434,28 +238,6 @@ func _affordable(cost: Dictionary) -> bool:
 	return true
 
 
-func _role_text(b: GameData.BuildingDef) -> String:
-	var parts: Array[String] = []
-	if b.is_dropoff():
-		parts.append("Resource drop-off")
-	if not b.income.is_empty():
-		parts.append("Income: %s per minute" % cost_text(b.income))
-	if b.supply > 0:
-		parts.append("Supply +%d" % b.supply)
-	var muts := world.data.mutations_for_building(b.id)
-	if not muts.is_empty():
-		parts.append("Mutates: " + ", ".join(muts.map(func(m: GameData.MutationDef) -> String:
-			return "%s → %s" % [world.data.units[m.from_unit].name, world.data.units[m.to_unit].name])))
-	if b.has_tag("upgrade"):
-		parts.append("Unlocks upgrades")
-	if b.is_tunnel():
-		parts.append("Tunnel entrance (%ds trip)" % roundi(UnitInfo.secs(b.tunnel_travel_ticks)))
-	var trains := b.produces.filter(func(u: String) -> bool: return world.data.units.has(u))
-	if not trains.is_empty():
-		parts.append("Trains: " + ", ".join(trains.map(func(u: String) -> String: return world.data.units[u].name)))
-	return "  ·  ".join(parts)
-
-
 ## "Not enough minerals" / "Not enough food and minerals" for a cost the
 ## local player cannot pay, naming exactly what is short.
 func shortfall_text(cost: Dictionary) -> String:
@@ -492,3 +274,18 @@ static func _short(name: String) -> String:
 		words.remove_at(words.size() - 1)
 	var s := " ".join(words)
 	return s if s.length() <= 10 else s.substr(0, 9) + "."
+
+
+# --- Moved to scripts/ui/card_pages.gd (entry points other code calls) ---
+
+func _fill_build_page() -> void: pages._fill_build_page()
+
+func _fill_building_page() -> void: pages._fill_building_page()
+
+func _fill_mutate_page() -> void: pages._fill_mutate_page()
+
+func _fill_unit_page(units: Array[int]) -> void: pages._fill_unit_page(units)
+
+func _mutation_slot(cell: int, m: GameData.MutationDef, action: String, key: String, why: String) -> void: pages._mutation_slot(cell, m, action, key, why)
+
+func _role_text(b: GameData.BuildingDef) -> String: return pages._role_text(b)

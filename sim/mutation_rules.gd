@@ -127,7 +127,7 @@ func order_error(u: Entity, building: Entity, m: GameData.MutationDef, aspect :=
 	# Building tier gates from the unit roster (MutationDef.requires).
 	var missing: Array[String] = world.mutation_missing(u.owner, m)
 	if not missing.is_empty():
-		return "requires %s" % world.data.buildings[missing[0]].name
+		return "requires %s" % world.requirement_name(missing[0])
 	why = world.evolution.experience_error(u, m)
 	if not why.is_empty():
 		return "Needs experience: " + why

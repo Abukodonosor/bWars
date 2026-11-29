@@ -22,5 +22,6 @@
   "combine": "max",
   "input_timeout": 30,
   "description": "Worker and Nasute to Acid Sprayer: two bodies fuse around one huge acid cistern.",
-  "tooltip": "A Worker and a Nasute go in together; costs {cost} and takes {time}s. Both are used up."
+  "tooltip": "A Worker and a Nasute go in together; costs {cost} and takes {time}s. Both are used up.",
+  "requires_base_tier": 2
 }

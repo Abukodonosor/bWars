@@ -10,5 +10,6 @@
   },
   "time": 12,
   "description": "Symbiote Grub to Bloat Millipede: it swells into a millipede full of caustic fluid.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Millipede Den."
+  "tooltip": "Costs {cost} and takes {time}s inside the Millipede Den.",
+  "requires_base_tier": 2
 }
