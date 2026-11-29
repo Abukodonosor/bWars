@@ -18,7 +18,7 @@ const History = preload("res://editor/core/history.gd")
 
 enum Brush { RAISE, LOWER, SMOOTH, FLATTEN, PAINT, NOISE }
 
-const LISTS := ["start_locations", "resources", "buildings", "units", "creep_camps", "doodads", "regions", "triggers"]
+const LISTS := ["start_locations", "resources", "buildings", "units", "creep_camps", "doodads", "regions", "expansion_sites", "triggers"]
 
 var map: MapData
 var path := ""

@@ -24,7 +24,8 @@ const MAX_FILE_BYTES := 16 * 1024 * 1024
 const LAYERS: Array[String] = ["ground", "air"]
 const NEUTRAL := -1
 ## Placed-object lists that carry a map-unique int "id".
-const OBJECT_LISTS: Array[String] = ["resources", "buildings", "units", "creep_camps", "doodads", "regions"]
+## expansion_sites last: older maps have none, and to_dict leaves the empty list out.
+const OBJECT_LISTS: Array[String] = ["resources", "buildings", "units", "creep_camps", "doodads", "regions", "expansion_sites"]
 const _B36 := "0123456789abcdefghijklmnopqrstuvwxyz"
 
 var id := "untitled"
@@ -56,6 +57,9 @@ var units: Array[Dictionary] = []
 var creep_camps: Array[Dictionary] = []
 var doodads: Array[Dictionary] = []
 var regions: Array[Dictionary] = []
+## Base locations: [{id, x, y, radius, layout, richness, player?}] (docs/MAPS.md).
+## Colony drop-offs must be built inside one (sim/expansion_sites.gd).
+var expansion_sites: Array[Dictionary] = []
 var triggers: Array[Dictionary] = []
 ## Clock overrides for this map (fields of data/rules day_night), or {}.
 var day_night: Dictionary = {}
@@ -152,6 +156,7 @@ func _read(d: Dictionary) -> void:
 	creep_camps = _dict_list(d, "creep_camps")
 	doodads = _dict_list(d, "doodads")
 	regions = _dict_list(d, "regions")
+	expansion_sites = _dict_list(d, "expansion_sites")
 	triggers = _dict_list(d, "triggers")
 	var dn: Variant = d.get("day_night", {})
 	if dn is Dictionary:
@@ -380,6 +385,8 @@ func to_dict() -> Dictionary:
 	d["terrain"] = rows
 	d["heights"] = hrows
 	for key in ["start_locations"] + OBJECT_LISTS + ["triggers"]:
+		if key == "expansion_sites" and expansion_sites.is_empty():
+			continue
 		d[key] = (get(key) as Array).duplicate(true)
 	return d
 

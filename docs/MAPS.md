@@ -78,3 +78,82 @@ carved widths and links survive.
 - **Limit**: vision has no line-of-sight ray cast. A unit's sight circle still reaches tunnel cells behind a
   thin wall. Thick walls between tunnels keep this small. True line of sight would be
   a per-source shadow-cast in `Vision._apply`, which is a bigger change.
+
+## Expansion maps, sites and ambient props
+
+The game is about fast expansion: maps carry many base locations, and colonies are founded on them.
+
+### Expansion sites
+
+`expansion_sites` (schema `map.schema.json`): `{id, x, y, radius, layout, richness, player?}`. A site
+is a free ring (`radius`, world units) for a colony building plus its own patch of nodes just outside it.
+`layout` names an entry in `data/maps/site_layouts.json`, which sets the node counts and amounts:
+
+| layout | minerals | food | where |
+|---|---|---|---|
+| main | 8 x 900 | 4 x 1400 | start location (`player` = its slot) |
+| natural | 7 x 750 | 3 x 1200 | nearest expansion, below the main's ramp |
+| standard | 6 x 700 | 2 x 1100 | further out |
+| rich | 7 x 1100 | 3 x 1600 | far or contested, exposed |
+| gold | 6 x 1600 | 2 x 2000 | guarded by a hard creep camp on the ring |
+
+Food nodes get a decor prop (berry bush, sap bead, larva nest). Nodes deplete and shrink as they are
+mined (`entity_views.gd`).
+
+- **Colony rule** (`sim/expansion_sites.gd`, called from `World.placement_error`): on a map with sites,
+  a race's colony anchor may only be built inside a site ring. The anchor is the economy drop-off that
+  is not the town hall: `ant_feeder`, `bee_nectar_feeder`, `centipede_feeder`, `spider_feeder`,
+  `termite_fungus_farm`, `wasp_nectar_cache` (120-130 minerals; a town hall costs 350-400). Town halls
+  and every other building are not limited. Maps without sites keep free placement.
+- **Shown** on the minimap and the lobby preview as small rings (mains gold), in the editor as rings,
+  and as pulsing rings on the ground while an anchor is being placed (`client/scripts/site_rings.gd`).
+  The lobby info line lists the site count. The bot expands to them (docs/BOT.md).
+- **Checked** by `tools/validate_maps.py` (`tools/map_sites.py`): known layouts, one main per start on
+  its start location, no overlapping sites, no blocking prop in a ring, and the same resource totals for
+  every site of one layout (so the totals per player are symmetric).
+
+### Generating the expansion maps
+
+```
+python3 tools/gen_expansion_map.py            # writes all six
+python3 tools/gen_expansion_map.py --only expanse_duel
+python3 tools/gen_expansion_map.py --check    # exit 1 if a map on disk is stale
+```
+
+| map | players | sites | symmetry | features |
+|---|---|---|---|---|
+| expanse_duel | 2 | 16 | half turn | high-ground mains, short ridges, central pond |
+| expanse_quad | 4 | 24 | quarter turns | shared edge sites, guarded gold near the middle |
+| expanse_grand | 8 | 32 | all eight | central plateau with four ramps |
+| highland_ridges | 2 | 14 | half turn | ridges with gaps, high-ground mains and thirds |
+| river_delta | 4 | 20 | quarter turns | four streams from a central pool, leaf bridges |
+| mushroom_forest | 2 | 15 | half turn | dense giant mushrooms leave lanes; gold in the middle |
+
+Specs live in `tools/expansion_specs.py` (sites in cells from the map centre, base 0's frame), terrain in
+`expansion_field.py` (plateaus with cliff bands and ramps, ridges, rivers, bridges), sites in
+`expansion_sites.py`, props in `expansion_props.py`. The generator reuses the symmetry groups of
+`cave_carve.py` and asserts exact terrain and prop symmetry, 3-wide paths from every start to every
+start and site, equal sorted site distances for every start, the natural as the nearest expansion, and
+every node on free ground. Twin Hollows and Grand Meadow got sites on their existing base locations
+(`tools/retro_sites.py`; `gen_grand_meadow.py` calls it).
+
+### Ambient props (we are bugs, so the world is giant)
+
+Doodad kinds drawn by `client/scripts/props` (one file per family): stones (`boulder_round`,
+`boulder_angular`, `stone_small`, `pebble`, `moss_patch`), mushrooms (`mushroom_giant`, `mushroom_glow`,
+`mushroom_cluster`), plants (`grass_blade`, `clover_leaf`, `fern`, `flower_big`, `dandelion`, `vine`,
+`root_arch`), litter (`twig_big`, `log_fallen`, `leaf_fallen`, `pebbles`, `dew_drop`, `petal`) and food
+decor (`berry_bush`, `sap_bead`, `larva_nest`).
+
+- **Blocking**: `"blocking": true` with a footprint `radius` (world units, default 0.8 x scale) makes
+  every cell whose centre is inside it a blocked cell in the sim (`sim/terrain_grid.gd`), like a cliff.
+  Big boulders, giant mushroom stems, glow mushrooms, root arches and fallen logs block; the rest is
+  decoration. `map_reach.py` honours the same footprint.
+- **Placement** (generator): clusters per family on one cell per symmetry orbit, never on water, cliffs
+  or bridges, never in a site ring or node patch or within 18 units of a start, and no blocker within 4
+  cells of a lane (each site to its two nearest sites and toward the centre, plus authored lanes).
+- **Rendering** (`prop_field.gd`): one MultiMesh per kind and 128-unit chunk (chunks outside the view
+  are culled), vertex colours, wind sway in `prop_sway.gdshader` on grass, leaves, flowers and petals.
+  Decoration fades out beyond 150 units. Low keeps 35% of the decoration, no sway and no prop shadows;
+  Medium 70%; High and Ultra all. Blocking props are always drawn. The editor draws one node per prop.
+- **Minimap and preview**: blocking props are dark dots (`editor/map/minimap_marks.gd`).

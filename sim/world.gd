@@ -14,6 +14,7 @@ const Entity = preload("entity.gd")
 const Command = preload("command.gd")
 const CommandQueue = preload("command_queue.gd")
 const Pathfinder = preload("pathfinder.gd")
+const ExpansionSites = preload("expansion_sites.gd")
 const SpatialIndex = preload("spatial_index.gd")
 const CollisionDef = preload("collision_def.gd")
 const Abilities = preload("abilities.gd")
@@ -203,6 +204,8 @@ var _diggable := PackedByteArray()
 
 ## Ground pathing over terrain + footprints (see pathfinder.gd).
 var nav := Pathfinder.new()
+## Map base locations; colony drop-offs must stand in one (expansion_sites.gd).
+var expansion := ExpansionSites.new()
 # Rebuilt every tick (units) or when structures change (static).
 var _static_idx := SpatialIndex.new(STATIC_CELL)
 var _target_idx := SpatialIndex.new(TARGET_CELL)
@@ -654,6 +657,9 @@ func placement_error(type_id: String, pos: Vector2i, player: int = -1) -> String
 			return "can't build on water or cliffs"
 	if def.is_tunnel() and not diggable(pos):
 		return "ground here can't be dug"
+	var site_err := expansion.placement_error(def, pos)
+	if not site_err.is_empty():
+		return site_err
 	for e in _entities:
 		if not e.alive:
 			continue

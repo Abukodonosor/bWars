@@ -61,8 +61,14 @@ static func map_entry(j: Dictionary, path: String) -> Dictionary:
 	var players := int(j.get("players", 2))
 	return {"id": str(j.get("id", path.get_file().get_basename())), "path": path, "players": players,
 		"label": str(j.get("name", path.get_file().get_basename())),
-		"info": "%s\n%d players, %dx%d" % [str(j.get("description", "")), players,
-			int(j.get("width", 0)), int(j.get("height", 0))]}
+		"info": "%s\n%d players, %dx%d%s" % [str(j.get("description", "")), players,
+			int(j.get("width", 0)), int(j.get("height", 0)), _sites_note(j)]}
+
+
+## ", 16 expansion sites" for maps with sites (lobby info), else "".
+static func _sites_note(j: Dictionary) -> String:
+	var n: int = (j.get("expansion_sites", []) as Array).size() if j.get("expansion_sites") is Array else 0
+	return ", %d expansion sites" % n if n > 0 else ""
 
 
 ## Faction colours for factions without a species colour (menu swatches).

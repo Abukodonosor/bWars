@@ -1395,6 +1395,18 @@
     {"id": 504, "name": "west_bridge", "x": 56.0, "y": 184.0, "w": 16.0, "h": 16.0},
     {"id": 505, "name": "east_bridge", "x": 184.0, "y": 56.0, "w": 16.0, "h": 16.0}
   ],
+  "expansion_sites": [
+    {"id": 506, "x": 36.0, "y": 36.0, "radius": 18.0, "layout": "main", "richness": "main", "player": 0},
+    {"id": 507, "x": 40.0, "y": 94.0, "radius": 10.0, "layout": "natural", "richness": "natural"},
+    {"id": 508, "x": 104.0, "y": 34.0, "radius": 10.0, "layout": "standard", "richness": "standard"},
+    {"id": 509, "x": 168.0, "y": 30.0, "radius": 10.0, "layout": "rich", "richness": "rich"},
+    {"id": 510, "x": 104.0, "y": 106.0, "radius": 10.0, "layout": "gold", "richness": "gold"},
+    {"id": 511, "x": 220.0, "y": 220.0, "radius": 18.0, "layout": "main", "richness": "main", "player": 1},
+    {"id": 512, "x": 216.0, "y": 162.0, "radius": 10.0, "layout": "natural", "richness": "natural"},
+    {"id": 513, "x": 152.0, "y": 222.0, "radius": 10.0, "layout": "standard", "richness": "standard"},
+    {"id": 514, "x": 88.0, "y": 226.0, "radius": 10.0, "layout": "rich", "richness": "rich"},
+    {"id": 515, "x": 152.0, "y": 150.0, "radius": 10.0, "layout": "gold", "richness": "gold"}
+  ],
   "triggers": [
     {
       "id": "rhino_warning",
