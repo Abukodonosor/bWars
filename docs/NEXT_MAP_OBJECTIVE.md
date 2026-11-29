@@ -24,3 +24,16 @@ Status: NOT STARTED. Do it right after the stabilization work (fix/stabilize) is
 - Carry rule: crew size N (data), speed factor = min(1, workers / 4) with a floor (about 15 percent),
   a visible shard model with a glow, progress and a route line, minimap ping.
 - Bots race for shards and fight over them; fog: the shard is revealed when seen.
+
+## Clarification (user): it is a RADIOACTIVE CRYSTAL that helps bugs MUTATE
+The shard is not an ordinary mineral. It is a crystal with radiation. The radiation is what lets bugs
+mutate: delivered to the base it boosts mutation and tech (faster mutations, the T2 upgrade, extra
+mutation options). Ideas to refine:
+- Name: Mutagen Crystal (or Radiant Shard), glowing green or violet, humming, with a visible aura.
+- Radiation aura around it: nearby units get a small radiation DoT or a mutation-progress bonus;
+  carriers take slow radiation damage, so the crew must rotate (workers heal or are replaced).
+- Delivery effect: a mutation surge at the base for a while: mutation time -30 to -40 percent,
+  one free tier-up of a unit type or a cheaper T2 upgrade; per race flavour (termites: mound
+  glow, spiders: web charge, wasps: comb cells, parasites: host mutation).
+- Combos: carry flyers lift it, taunt and surround protect or steal it, zones and fire interact with
+  the radiation, healers cure radiation sickness.
