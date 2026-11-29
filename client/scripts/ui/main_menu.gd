@@ -1,6 +1,8 @@
-## Main menu (the project's start scene): a procedural night forest floor
-## with parallax and fireflies (main_menu_backdrop.gd, _particles.gd), the
-## gold BUG WARS title (_title.gd), a breathing bug head (_bug.gd) and a
+## Main menu (the project's start scene): an opaque procedural night with
+## silhouettes, mist and green fireflies (main_menu_backdrop.gd,
+## _scenery.gd, _particles.gd) or the player's own art (_art.gd,
+## docs/MENU_ART.md), the mutation emblem (_emblem.gd) beside the gold
+## title block (_title.gd), an evolution strip (_evolution.gd) and a
 ## stack of animated buttons (_button.gd): PLAY (match setup), Watch Demo,
 ## Sandbox, Race Tech Map, Options, Quit; a bottom bar (_bottom_bar.gd) with
 ## a rotating tip, credits and version, sound hooks (_audio.gd). No modes or mods. Each opens a full screen with Back /
@@ -17,7 +19,9 @@ const Style = preload("res://scripts/ui/menu_style.gd")
 const Backdrop = preload("res://scripts/ui/main_menu_backdrop.gd")
 const Particles = preload("res://scripts/ui/main_menu_particles.gd")
 const Title = preload("res://scripts/ui/main_menu_title.gd")
-const Bug = preload("res://scripts/ui/main_menu_bug.gd")
+const Emblem = preload("res://scripts/ui/main_menu_emblem.gd")
+const Evolution = preload("res://scripts/ui/main_menu_evolution.gd")
+const Art = preload("res://scripts/ui/main_menu_art.gd")
 const MainButton = preload("res://scripts/ui/main_menu_button.gd")
 const MenuAudio = preload("res://scripts/ui/main_menu_audio.gd")
 const BottomBar = preload("res://scripts/ui/main_menu_bottom_bar.gd")
@@ -71,7 +75,8 @@ func reload_choices() -> void:
 
 func _build_home() -> void:
 	theme = Style.menu_theme()
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# In the tree already: offsets must follow the anchors, or size stays 0.
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop = Backdrop.new()
 	add_child(backdrop)
 	particles = Particles.new()
@@ -83,31 +88,32 @@ func _build_home() -> void:
 	add_child(audio)
 	home = Control.new()
 	home.name = "Home"
-	home.set_anchors_preset(Control.PRESET_FULL_RECT)
 	home.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(home)
-	var bug := Bug.new()
-	bug.name = "Bug"
-	bug.anchor_left = 0.5
-	bug.anchor_top = 0.06
-	bug.anchor_right = 0.97
-	bug.anchor_bottom = 0.84
-	home.add_child(bug)
+	home.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var hero_art := Art.texture("menu_hero")
+	if hero_art != null:
+		home.add_child(Art.hero(hero_art))
 	var col := _column()
-	col.add_child(Title.new())
-	var tag := Style.text("Every soldier was a worker once.", true, 20)
-	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	tag.add_theme_color_override("font_color", Color("d8bf8a"))
-	tag.add_theme_constant_override("outline_size", 4)
-	tag.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
-	col.add_child(tag)
+	var header := HBoxContainer.new()
+	header.name = "Header"
+	header.add_theme_constant_override("separation", 18)
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(header)
+	var title := Title.new()
+	var emblem := Emblem.new()
+	emblem.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(emblem)
+	header.add_child(title)
+	emblem.visible = not title.logo
+	_add_evolution()
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 10)
 	col.add_child(gap)
 	var stack := VBoxContainer.new()
 	stack.name = "Buttons"
 	stack.add_theme_constant_override("separation", 8)
-	stack.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	stack.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	col.add_child(stack)
 	play_button = _add(stack, MainButton.make("PLAY", "play", open_play,
 		"Pick map, faction and opponent, then START", true, audio))
@@ -135,10 +141,11 @@ func _build_home() -> void:
 ## nothing on a short window instead of pushing the title off).
 func _column() -> VBoxContainer:
 	var margin := MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.name = "SafeArea"
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side: String in ["left", "top", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, {"left": 56, "top": 20, "right": 24, "bottom": 64}[side])
+		margin.add_theme_constant_override("margin_" + side, {"left": 64, "top": 28, "right": 32, "bottom": 72}[side])
 	home.add_child(margin)
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -160,6 +167,20 @@ func _column() -> VBoxContainer:
 	outer.add_child(col)
 	outer.add_child(_spacer())
 	return col
+
+
+## Bottom right, above the bottom bar, clear of the button column.
+func _add_evolution() -> void:
+	var strip := Evolution.new()
+	strip.anchor_left = 1.0
+	strip.anchor_right = 1.0
+	strip.anchor_top = 1.0
+	strip.anchor_bottom = 1.0
+	strip.offset_left = -40.0 - 440.0
+	strip.offset_right = -40.0
+	strip.offset_top = -64.0 - 70.0
+	strip.offset_bottom = -64.0
+	home.add_child(strip)
 
 
 static func _spacer() -> Control:

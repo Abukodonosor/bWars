@@ -1,13 +1,15 @@
-## Drifting fireflies (additive, flickering) and slow pale spores over the
-## main menu's forest, as two CPUParticles2D with a procedural soft dot.
-## Nothing at all on the Low graphics tier (render_settings.gd), so the
-## menu stays cheap on weak machines.
+## A few slow green fireflies over the main menu (additive, flickering),
+## one CPUParticles2D with a procedural soft dot, capped at 30. Nothing at
+## all on the Low graphics tier (render_settings.gd), so the menu stays
+## cheap on weak machines.
 extends Node2D
 
 const RenderSettings = preload("res://scripts/render_settings.gd")
 
+## Never more than this many on screen.
+const MAX_FLIES := 26
+
 var _flies: CPUParticles2D
-var _spores: CPUParticles2D
 
 
 ## True when the player picked Low, or Auto settled on Low last time.
@@ -23,28 +25,21 @@ func _ready() -> void:
 	name = "Particles"
 	if low_tier():
 		return
-	var dot := _dot()
-	_flies = _emitter(dot, 38, 9.0, Vector2(0, -5), Vector2(0.18, 0.45))
+	_flies = _emitter(_dot(), MAX_FLIES, 11.0, Vector2(0, -3), Vector2(0.08, 0.2))
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	_flies.material = add
-	_flies.color = Color(1.0, 0.9, 0.45)
-	_flies.color_ramp = _ramp([0.0, 0.15, 0.3, 0.45, 0.6, 0.78, 1.0], [0.0, 1.0, 0.25, 0.95, 0.35, 1.0, 0.0])
-	_flies.hue_variation_min = -0.04
-	_flies.hue_variation_max = 0.06
-	_spores = _emitter(dot, 64, 16.0, Vector2(5, -2), Vector2(0.06, 0.16))
-	_spores.color = Color(0.92, 0.9, 0.78, 0.4)
-	_spores.color_ramp = _ramp([0.0, 0.2, 0.8, 1.0], [0.0, 1.0, 1.0, 0.0])
-	_spores.angular_velocity_min = -20.0
-	_spores.angular_velocity_max = 20.0
+	_flies.color = Color(0.62, 1.0, 0.55, 0.8)
+	_flies.color_ramp = _ramp([0.0, 0.2, 0.35, 0.55, 0.75, 1.0], [0.0, 0.9, 0.35, 0.85, 0.5, 0.0])
+	_flies.hue_variation_min = -0.03
+	_flies.hue_variation_max = 0.05
 
 
 ## Fills `rect` (call on every resize).
 func fit(rect: Rect2) -> void:
-	for p: CPUParticles2D in [_flies, _spores]:
-		if p != null:
-			p.position = rect.get_center()
-			p.emission_rect_extents = rect.size / 2.0
+	if _flies != null:
+		_flies.position = rect.get_center() + Vector2(0, rect.size.y * 0.15)
+		_flies.emission_rect_extents = rect.size * Vector2(0.5, 0.35)
 
 
 func _emitter(tex: Texture2D, amount: int, life: float, gravity: Vector2, sizes: Vector2) -> CPUParticles2D:
@@ -58,8 +53,8 @@ func _emitter(tex: Texture2D, amount: int, life: float, gravity: Vector2, sizes:
 	p.direction = Vector2(0, -1)
 	p.spread = 180.0
 	p.gravity = gravity
-	p.initial_velocity_min = 3.0
-	p.initial_velocity_max = 14.0
+	p.initial_velocity_min = 2.0
+	p.initial_velocity_max = 9.0
 	p.scale_amount_min = sizes.x
 	p.scale_amount_max = sizes.y
 	p.local_coords = false
