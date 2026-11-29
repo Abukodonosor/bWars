@@ -73,7 +73,7 @@ MAPS = [
          plateaus=[(_MF_MAIN, 12, [(_toward(_MF_MAIN, _MF_NAT), 7)])],
          lanes=[[(-46, -20), (-22, -18), (0, 0)], [(-20, -48), (-22, -18)], [(-54, 10), (-30, 28), (-8, 54)],
                 [(8, -54), (30, -28)], [(-46, -20), (-54, 10)]],
-         forest=0.55, forest_step=4, props={"stones": 0.5, "mushrooms": 1.4, "plants": 0.8, "litter": 0.8}),
+         kit="forest", props={"stones": 0.5, "mushrooms": 1.4, "plants": 0.8, "litter": 0.8}),
 ]
 
 

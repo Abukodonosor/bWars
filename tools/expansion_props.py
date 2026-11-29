@@ -121,34 +121,3 @@ def place(g, spec: dict, sites: list, starts: list, lanes: list, rng_seed: int, 
                     out.append(d)
     return out
 
-
-def forest(g, spec: dict, sites: list, starts: list, lanes: list, cs: float) -> list:
-    """Dense giant-mushroom stands (mushroom_forest): every free canonical spot off the lanes."""
-    rows = []
-    step = spec.get("forest_step", 4)
-    for cy in range(2, g.h - 2, step):
-        for cx in range(2, g.w - 2, step):
-            if not g.canonical(cx, cy):
-                continue
-            if g.cell_noise(cx, cy, 31) < spec.get("forest", 0.0):
-                rows.append((cx, cy))
-    out, seen = [], set()
-    for cx, cy in rows:
-        r = (1.2 + 0.5 * g.cell_noise(cx, cy, 32)) / cs * 1.6
-        x, y = cx + 0.5, cy + 0.5
-        copies = [(m, g.apply(m, x, y)) for m in g.g]
-        free = all(g.get(int(px), int(py)) in WALK - {BRIDGE} and not g.blocked[int(py) * g.w + int(px)]
-                   and all(math.hypot(px - s["x"], py - s["y"]) > s["clear"] + r + 1 for s in sites)
-                   and all(math.hypot(px - p[0], py - p[1]) > 10 for p in starts)
-                   and all(_seg_dist(px, py, a, b) > LANE_HALF + 1.5 + r for a, b in lanes)
-                   for _m, (px, py) in copies)
-        if not free:
-            continue
-        for m, (px, py) in copies:
-            if (round(px, 2), round(py, 2)) in seen:
-                continue
-            seen.add((round(px, 2), round(py, 2)))
-            out.append({"doodad": "mushroom_giant", "x": px, "y": py, "facing": g.turn(m, 40.0),
-                        "scale": round(r * cs / BASE_R["mushroom_giant"], 2), "blocking": True, "radius": round(r * cs, 2)})
-            g.block(px, py, r)
-    return out

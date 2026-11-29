@@ -83,7 +83,6 @@ MAPS = [
          plateaus=[(_D_MAIN, 12, [(_toward(_D_MAIN, (-46, -20)), 7)])],
          lanes=[[(-46, -20), (-22, -18), (0, 0)], [(-20, -48), (-22, -18)], [(-54, 10), (-30, 28), (-8, 54)],
                 [(8, -54), (30, -28)], [(-46, -20), (-54, 10)]],
-         forest=0.35, forest_step=5,
          props={"agaric_stand": 1.2, "glow_patch": 1.3, "fungal_log": 0.8, "mossy_rock": 0.5}),
     dict(_COMMON, id="crystal_flats", name="Crystal Flats", players=8, width=224, height=224, group="d4", seed=9606,
          theme="flats", ground_rule="flats",

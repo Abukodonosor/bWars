@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import expansion_props as props  # noqa: E402
 import map_extras as extras  # noqa: E402
 import map_frames  # noqa: E402
+import prop_walls  # noqa: E402
 import expansion_sites as sitemod  # noqa: E402
 from expansion_field import TERRAIN_TYPES, WATER, Field  # noqa: E402
 from expansion_specs import MAPS  # noqa: E402
@@ -42,10 +43,7 @@ def carve(sp: dict, layouts: dict) -> tuple:
     c = (g.w / 2, g.h / 2)
     at = lambda p: sitemod.snap(c, p[0], p[1])  # noqa: E731
     g.paint_cover()
-    for centre, r, ramps in sp.get("plateaus", []):
-        g.plateau(at(centre), r, ramps)
-    for pts in sp.get("ridges", []):
-        g.ridge([at(p) for p in pts])
+    # No cliffs: plateaus and ridges are walled by big props (tools/prop_walls.py), the ground stays flat.
     for pts in sp.get("rivers", []):
         g.river([at(p) for p in pts])
     for centre, r in sp.get("ponds", []):
@@ -110,7 +108,7 @@ def build(sp: dict, layouts: dict, presets: dict, radii: dict) -> dict:
     # Tunnel shortcuts and objective spots first, kept free of props like the sites (tools/map_extras.py).
     extra = extras.reserve(g, sp, sites)
     keep = sites + extra["reserved"]
-    dds = props.forest(g, sp, keep, starts, lanes, CS) if sp.get("forest") else []
+    dds = prop_walls.build(g, sp, keep, starts, lanes, CS)
     dds += sp.get("place", props.place)(g, sp, keep, starts, lanes, sp["seed"], CS)
     dds += extras.landmarks(g, sp, sites, lanes, extra["reserved"], CS)
     frames, border = map_frames.build(g, sp, sites, extra["burrows"], CS)
@@ -149,6 +147,10 @@ def build(sp: dict, layouts: dict, presets: dict, radii: dict) -> dict:
         if d.get("blocking"):
             o["blocking"] = True
             o["radius"] = d["radius"]
+            if d.get("footprint"):
+                o["footprint"] = [[w(x), w(y), r] for x, y, r in d["footprint"]]
+        if d.get("detail"):
+            o["detail"] = True
         doodads.append(o)
         oid += 1
     n = sp["players"]

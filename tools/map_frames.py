@@ -2,15 +2,14 @@
 
 Painted by client/scripts/terrain_frames and drawn as thin minimap lines. Visual only: the sim never
 reads them, so units walk across every frame; only blocking props and blocked terrain stop them.
-- rim:   a ridge of roots (or stone on dry maps) just outside each plateau's cliff, open at its ramps,
-         with low root humps or small stones along it as border props
-- ridge: the same band over each authored ridge line
-- slope: a fallen-log (or root) slope down each ramp
+- rim, ridge: no longer written. Plateau rims and ridge bands read as a sci-fi high-ground look;
+         big props wall the maps instead (tools/prop_walls.py)
+- slope: a soft fallen-log (or root) guide through each base enclosure opening
 - track: worn beetle tracks on the shortest big-unit walking route from each site to its two nearest
          sites and from each tunnel end to its site
 - zone:  a moss, grass, sand or dry-earth patch round each base area, so you see where it ends
 - label: region names for the minimap (mains, gold patches, the centre)
-Rims, slopes and zones are sampled symmetrically about their own axis, and each track is computed once
+Slopes and zones are sampled symmetrically about their own axis, and each track is computed once
 per orbit and stamped by the symmetry group, so the frames are exactly as symmetric as the map.
 """
 
@@ -18,14 +17,12 @@ from __future__ import annotations
 
 import math
 
-from expansion_field import CLIFF_BAND, RAMP_LEN
+from expansion_field import RAMP_LEN
 from expansion_sites import snap
 
-ROOTS = {"desert": "stone", "canyon": "stone", "flats": "stone"}
 SLOPES = {"desert": "roots", "canyon": "roots", "flats": "roots"}
 TRACKS = {"desert": "sand", "canyon": "sand"}
 ZONES = {"desert": ("dry", "sand"), "canyon": ("dry", "sand"), "flats": ("moss", "dry"), "grove": ("moss", "moss")}
-BORDER = {"stone": ("stone_small", "stone_small"), "roots": ("root_low", "mushroom_cluster")}
 CENTRE_NAME = {"meadow": "Old Stump", "swamp": "Old Stump", "grove": "Seed Crown", "flats": "Seed Crown",
                "desert": "The Ruins", "canyon": "The Ruins"}
 COMPASS = ["East", "South-east", "South", "South-west", "West", "North-west", "North", "North-east"]
@@ -56,46 +53,16 @@ def _plateau_copies(g, sp) -> list:
     return [(p, r, sorted(rs)) for p, r, rs in out.values()]
 
 
-def _rims(g, sp, theme: str, cs: float, sites: list) -> tuple:
-    style = ROOTS.get(theme, "roots")
-    frames, decor = [], []
+def _slopes(g, sp, theme: str, cs: float) -> list:
+    """A soft log (or root) guide through each enclosure opening (the old ramps)."""
+    frames = []
     for c, r, ramps in _plateau_copies(g, sp):
-        R = r + CLIFF_BAND + 0.7
-        a0 = ramps[0][0] if ramps else 0.0
-        n = max(8, 4 * round(2 * math.pi * R / 2.6 / 4))
-        pts = _ring(c, R, a0, n)
-        angs = [a0 + 2 * math.pi * k / n for k in range(n)]
-        gap = [any(abs(math.remainder(t - a, 2 * math.pi)) < math.asin(min(1.0, (wd / 2 + 1.2) / R)) for a, wd in ramps)
-               for t in angs]
-        if not any(gap):
-            frames.append({"type": "rim", "style": style, "width": 2.4, "closed": True, "points": [_w(p, cs) for p in pts]})
-        else:
-            start = gap.index(True)
-            run: list = []
-            for k in range(start, start + n + 1):
-                if gap[k % n]:
-                    if len(run) > 1:
-                        frames.append({"type": "rim", "style": style, "width": 2.4, "points": [_w(p, cs) for p in run]})
-                    run = []
-                else:
-                    run.append(pts[k % n])
-        kinds = BORDER[style]
-        for k, (t, cut) in enumerate(zip(angs, gap)):
-            q = (c[0] + (R + 0.9) * math.cos(t), c[1] + (R + 0.9) * math.sin(t))
-            if not cut and g.ground(int(q[0]), int(q[1])) and all(math.dist(q, (s["x"], s["y"])) > s["clear"] for s in sites):
-                decor.append({"doodad": kinds[k % 2], "x": q[0], "y": q[1], "facing": round((math.degrees(t) + 90) % 360, 1) % 360,
-                              "scale": 1.0 if k % 2 == 0 else 0.8})
         for a, wd in ramps:
             p0 = (c[0] + (r - 1.5) * math.cos(a), c[1] + (r - 1.5) * math.sin(a))
             p1 = (c[0] + (r + RAMP_LEN + 1.5) * math.cos(a), c[1] + (r + RAMP_LEN + 1.5) * math.sin(a))
             frames.append({"type": "slope", "style": SLOPES.get(theme, "log"), "width": round(wd * cs, 1),
                            "points": [_w(p0, cs), _w(p1, cs)]})
-    c0 = (g.w / 2, g.h / 2)
-    for line in sp.get("ridges", []):
-        pts = [snap(c0, *p) for p in line]
-        for m in g.g:
-            frames.append({"type": "ridge", "style": style, "width": 6.4, "points": [_w(g.apply(m, *p), cs) for p in pts]})
-    return frames, decor
+    return frames
 
 
 def _route(g, dist: dict, b) -> list:
@@ -160,7 +127,7 @@ def _compass(c, p) -> str:
 def build(g, sp: dict, sites: list, burrows: list, cs: float) -> tuple:
     """(frames, border decor doodads in cells)."""
     theme = sp.get("theme", "meadow")
-    frames, decor = _rims(g, sp, theme, cs, sites)
+    frames, decor = _slopes(g, sp, theme, cs), []
     c = (g.w / 2, g.h / 2)
     for s in sites:
         p = (s["x"], s["y"])
