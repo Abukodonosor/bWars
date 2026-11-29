@@ -108,9 +108,12 @@ def build(sp: dict, layouts: dict, presets: dict, radii: dict) -> dict:
     # Tunnel shortcuts and objective spots first, kept free of props like the sites (tools/map_extras.py).
     extra = extras.reserve(g, sp, sites)
     keep = sites + extra["reserved"]
-    dds = prop_walls.build(g, sp, keep, starts, lanes, CS)
+    # Landmarks first (centrepiece, lookout rock, ancient nest), then the big-prop walls round them.
+    marks = extras.landmarks(g, sp, sites, lanes, extra["reserved"], CS)
+    keep_marks = keep + [{"x": d["x"], "y": d["y"], "clear": d.get("radius", 2.0) / CS + 1.5} for d in marks
+                         if d["doodad"] != "log_bridge"]
+    dds = marks + prop_walls.build(g, sp, keep_marks, starts, lanes, CS)
     dds += sp.get("place", props.place)(g, sp, keep, starts, lanes, sp["seed"], CS)
-    dds += extras.landmarks(g, sp, sites, lanes, extra["reserved"], CS)
     frames, border = map_frames.build(g, sp, sites, extra["burrows"], CS)
     dds += border
     check(sp, g, starts, sites, nodes)
