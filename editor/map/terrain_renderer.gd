@@ -139,6 +139,12 @@ func set_theme_pattern(pattern: int, tint: Color, wet: float) -> void:
 	_terrain_mat.set_shader_parameter("theme_wet", wet)
 
 
+## Underground floor / wall brightness (theme floor_gain, wall_gain).
+func set_theme_gain(floor_gain: float, wall_gain: float) -> void:
+	_terrain_mat.set_shader_parameter("theme_floor_gain", floor_gain)
+	_terrain_mat.set_shader_parameter("theme_wall_gain", wall_gain)
+
+
 func set_map(m: MapData) -> void:
 	map = m
 	for c: Dictionary in _chunks.values():

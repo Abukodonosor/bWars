@@ -28,6 +28,8 @@ static func apply(game: Node, map) -> Dictionary:
 	if terrain != null and terrain.has_method("set_ground_detail"):
 		terrain.call("set_ground_detail", GroundSplat.detail_for(RenderSettings.current_level))
 	var low := RenderSettings.current_level == "low"
+	if terrain != null and terrain.has_method("set_theme_gain"):
+		terrain.call("set_theme_gain", float(th["floor_gain"]), float(th["wall_gain"]))
 	if not bool(th["underground"]):
 		ThemeOutdoor.apply(game, th, low)
 		return th
@@ -74,3 +76,17 @@ static func _environment(env: Environment, th: Dictionary, low: bool) -> void:
 	if env.glow_enabled:
 		env.glow_intensity = 0.6
 		env.glow_hdr_threshold = 1.1
+
+
+## Safety net: a theme darker than MIN_SHARE_OF_DAY gets the missing
+## brightness as extra ambient light (ambient adds energy * luminance * exposure).
+static func _bright_enough(th: Dictionary) -> Dictionary:
+	var share := Themes.share_of_day(th)
+	if share >= Themes.MIN_SHARE_OF_DAY:
+		return th
+	var day := Themes.DayNightCurve.brightness(Themes.DayNightCurve.KEYS["day"])
+	var per_energy: float = maxf((th["ambient"] as Color).get_luminance() * float(th["exposure"]), 0.05)
+	var out := th.duplicate()
+	out["ambient_energy"] = float(th["ambient_energy"]) + (Themes.MIN_SHARE_OF_DAY - share) * day / per_energy
+	push_warning("map theme '%s' is too dark (%.0f%% of day): ambient raised" % [th["id"], share * 100.0])
+	return out
