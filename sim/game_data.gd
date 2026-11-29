@@ -106,6 +106,9 @@ class UnitDef:
 	## Percent of a taunt's duration ignored; -1 = default (heroes and
 	## bosses 50, others 0). See sim/effects/taunt.gd.
 	var taunt_resist: int = -1
+	## Percent added to the encircle threshold; -1 = default (heroes and
+	## bosses: rules hero_resist_percent, others 0). See sim/encircle.gd.
+	var encircle_resist: int = -1
 	## Neutral creeps (data "creep"; sim/neutral.gd): size class and the
 	## resources paid to the killer's owner. Drops come from sim/loot.gd
 	## tables (creep_<size> tags, docs/LOOT.md); sleeps_at is above.
@@ -808,6 +811,8 @@ var species_removed: Dictionary = {}
 ## World clock settings in seconds (data/rules/rules.json "day_night").
 ## Empty = no rules file: the clock is off (always day).
 var day_night: Dictionary = {}
+## Surround / isolate constants (data/rules/rules.json "encircle").
+var encircle: Dictionary = {}
 ## damage_type -> armor_type -> percent (data/combat/damage_table.json).
 ## Missing pairs (or no table at all) mean 100%.
 var damage_table: Dictionary = {}

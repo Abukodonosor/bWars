@@ -92,6 +92,10 @@
       "description": "XP a hero earns for killing this unit. Default: from the hero's xp rules and this unit's tier.",
       "$ref": "common.schema.json#/$defs/non_negative_int"
     },
+    "encircle_resist": {
+      "description": "Percent added to the encircle threshold (docs/SURROUND.md). Default 0; heroes and bosses default to rules hero_resist_percent.",
+      "$ref": "common.schema.json#/$defs/percent"
+    },
     "armor": {
       "$ref": "common.schema.json#/$defs/non_negative_number"
     },
