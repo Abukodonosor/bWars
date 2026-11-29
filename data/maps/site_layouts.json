@@ -1,20 +1,110 @@
 {
   "_doc": "Resource layouts for expansion sites (docs/MAPS.md). tools/gen_expansion_map.py stamps one per site: minerals on an arc behind the colony ring (away from the map centre), food on its flanks. Amounts are per node. radius = the colony ring (world units). Not loaded by the sim: the generator writes the nodes into the map.",
   "layouts": [
-    {"id": "main", "richness": "main", "radius": 8.0, "node_gap": 1.5,
-     "minerals": {"count": 8, "amount": 900, "node_radius": 0.7},
-     "food": {"count": 4, "amount": 1400, "node_radius": 0.8, "decor": ["berry_bush", "sap_bead", "larva_nest", "berry_bush"]}},
-    {"id": "natural", "richness": "natural", "radius": 6.0, "node_gap": 1.5,
-     "minerals": {"count": 7, "amount": 750, "node_radius": 0.7},
-     "food": {"count": 3, "amount": 1200, "node_radius": 0.8, "decor": ["berry_bush", "sap_bead", "berry_bush"]}},
-    {"id": "standard", "richness": "standard", "radius": 6.0, "node_gap": 1.5,
-     "minerals": {"count": 6, "amount": 700, "node_radius": 0.7},
-     "food": {"count": 2, "amount": 1100, "node_radius": 0.8, "decor": ["berry_bush", "larva_nest"]}},
-    {"id": "rich", "richness": "rich", "radius": 6.0, "node_gap": 1.5,
-     "minerals": {"count": 7, "amount": 1100, "node_radius": 0.75},
-     "food": {"count": 3, "amount": 1600, "node_radius": 0.85, "decor": ["sap_bead", "berry_bush", "larva_nest"]}},
-    {"id": "gold", "richness": "gold", "radius": 6.0, "node_gap": 1.5, "guard": "hard",
-     "minerals": {"count": 6, "amount": 1600, "node_radius": 0.8},
-     "food": {"count": 2, "amount": 2000, "node_radius": 0.9, "decor": ["larva_nest", "sap_bead"]}}
+    {
+      "id": "main",
+      "richness": "main",
+      "radius": 8.0,
+      "node_gap": 1.5,
+      "minerals": {
+        "count": 8,
+        "amount": 900,
+        "node_radius": 0.7
+      },
+      "food": {
+        "count": 4,
+        "amount": 1400,
+        "node_radius": 0.8,
+        "decor": [
+          "berry_bush",
+          "sap_bead",
+          "larva_nest",
+          "berry_bush"
+        ]
+      }
+    },
+    {
+      "id": "natural",
+      "richness": "natural",
+      "radius": 6.0,
+      "node_gap": 1.5,
+      "minerals": {
+        "count": 7,
+        "amount": 750,
+        "node_radius": 0.7
+      },
+      "food": {
+        "count": 3,
+        "amount": 1200,
+        "node_radius": 0.8,
+        "decor": [
+          "berry_bush",
+          "sap_bead",
+          "berry_bush"
+        ]
+      }
+    },
+    {
+      "id": "standard",
+      "richness": "standard",
+      "radius": 6.0,
+      "node_gap": 1.5,
+      "minerals": {
+        "count": 6,
+        "amount": 700,
+        "node_radius": 0.7
+      },
+      "food": {
+        "count": 2,
+        "amount": 1100,
+        "node_radius": 0.8,
+        "decor": [
+          "berry_bush",
+          "larva_nest"
+        ]
+      }
+    },
+    {
+      "id": "rich",
+      "richness": "rich",
+      "radius": 6.0,
+      "node_gap": 1.5,
+      "minerals": {
+        "count": 7,
+        "amount": 1100,
+        "node_radius": 0.75
+      },
+      "food": {
+        "count": 3,
+        "amount": 1600,
+        "node_radius": 0.85,
+        "decor": [
+          "sap_bead",
+          "berry_bush",
+          "larva_nest"
+        ]
+      }
+    },
+    {
+      "id": "gold",
+      "richness": "gold",
+      "radius": 6.0,
+      "node_gap": 1.5,
+      "guard": "hard",
+      "minerals": {
+        "count": 6,
+        "amount": 1600,
+        "node_radius": 0.8
+      },
+      "food": {
+        "count": 2,
+        "amount": 2000,
+        "node_radius": 0.9,
+        "decor": [
+          "larva_nest",
+          "sap_bead"
+        ]
+      }
+    }
   ]
 }

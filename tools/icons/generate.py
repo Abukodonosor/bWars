@@ -37,6 +37,7 @@ import glyphs_race_buildings  # noqa: E402,F401  (registers glyphs)
 import glyphs_creatures  # noqa: E402,F401
 import glyphs_symbols  # noqa: E402,F401
 import glyphs_marked  # noqa: E402,F401
+import glyphs_orders  # noqa: E402,F401
 import style  # noqa: E402
 from glyphs_common import GLYPHS  # noqa: E402
 from svg import Doc, Painter  # noqa: E402

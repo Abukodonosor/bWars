@@ -26,5 +26,7 @@ const SUITES := [
 ]
 
 
-func _init() -> void:
+## _initialize, not _init: the menu layout tests add Controls to the root,
+## which only exists once this SceneTree is the main loop.
+func _initialize() -> void:
 	quit(0 if TestRunner.run(SUITES) == 0 else 1)

@@ -66,8 +66,8 @@ func test_minimap_fog() -> void:
 func test_settings_round_trip() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	var s = FogSettings.load_fog(PATH)
-	# Stage 1 (c852007): fog is off unless the player turns it on.
-	check(s.mode == "off" and not s.reveal and s.vision_ring, "defaults")
+	# Fog of war is always on in the normal game (c6ade7c): Standard by default.
+	check(s.mode == "normal" and not s.reveal and s.vision_ring, "defaults")
 	var cfg := ConfigFile.new()
 	cfg.set_value("camera", "edge_speed", 2.0)
 	cfg.save(PATH)
@@ -82,7 +82,7 @@ func test_settings_round_trip() -> void:
 	check_eq(cfg.get_value("camera", "edge_speed", 0.0), 2.0, "other sections kept")
 	cfg.set_value("fog", "mode", "x-ray")
 	cfg.save(PATH)
-	check_eq(FogSettings.load_fog(PATH).mode, "off", "garbage mode falls back to the default")
+	check_eq(FogSettings.load_fog(PATH).mode, "normal", "garbage mode falls back to the default")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 
 

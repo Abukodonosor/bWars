@@ -8,8 +8,9 @@ const World = preload("res://sim/world.gd")
 const Command = preload("res://sim/command.gd")
 const Entity = preload("res://sim/entity.gd")
 
-## Map hazards and invulnerable ground pools are effects, not units.
-const EXEMPT_TAGS: Array[String] = ["hazard", "ground_effect"]
+## Map hazards and invulnerable ground pools are effects, not units; a pupa
+## is a stationary cocoon with no attack by design (docs/TERMITES.md).
+const EXEMPT_TAGS: Array[String] = ["hazard", "ground_effect", "pupa"]
 
 
 func _world() -> World:

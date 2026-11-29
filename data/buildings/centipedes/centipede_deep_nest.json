@@ -5,7 +5,7 @@
   "role": "mutation",
   "tier": 3,
   "hp": 960,
-  "armor": 5,
+  "armor": 3,
   "cost": {
     "food": 95,
     "minerals": 320

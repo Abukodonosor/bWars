@@ -613,3 +613,69 @@ and the Hornet, which flies low and so takes melee hits today.
   are priced so that they no longer win mixed fights alone (see "Unit roster and the balance matrix").
 - There are no Bees in data yet; when they land they are the first air units and the first real test of
   `can_target_air` and the pierce row.
+
+<!-- building-hp-pass:start -->
+
+### Building HP pace pass (tools/scale_building_hp.py)
+
+Squad = 8 average tier-2 fighters of the race (effective DPS on the building). Targets: walls/traps 12.5 s, defenses 35 s, production 25 s, main base 67.5 s; factor clamped 40-100 %, hp >= 150; production armor capped at 3.
+
+| race | squad DPS (mean) | kind | mean factor | buildings |
+|---|---|---|---|---|
+| ants | 78 | base | 1.00 | 1 |
+| ants | 88 | defense | 1.00 | 2 |
+| ants | 89 | production | 1.00 | 16 |
+| bees | 21 | base | 1.00 | 1 |
+| bees | 23 | defense | 1.00 | 1 |
+| bees | 23 | production | 0.84 | 7 |
+| centipedes | 78 | base | 1.00 | 1 |
+| centipedes | 86 | defense | 1.00 | 1 |
+| centipedes | 88 | production | 1.00 | 14 |
+| centipedes | 75 | wall | 1.00 | 1 |
+| parasites | 60 | base | 1.00 | 1 |
+| parasites | 66 | defense | 1.00 | 1 |
+| parasites | 69 | production | 1.00 | 12 |
+| parasites | 60 | wall | 0.75 | 1 |
+| spiders | 48 | base | 1.00 | 1 |
+| spiders | 57 | defense | 1.00 | 1 |
+| spiders | 55 | production | 1.00 | 13 |
+| spiders | 58 | wall | 1.00 | 2 |
+| termites | 55 | base | 1.00 | 3 |
+| termites | 59 | defense | 1.00 | 1 |
+| termites | 65 | production | 0.99 | 12 |
+| termites | 52 | wall | 0.40 | 1 |
+| wasps | 40 | base | 1.00 | 1 |
+| wasps | 42 | defense | 1.00 | 1 |
+| wasps | 42 | production | 0.99 | 12 |
+| wasps | 38 | wall | 0.60 | 1 |
+
+| building | hp old -> new | armor |
+|---|---|---|
+| ant_beetle_pen | 1020 -> 1020 | 5 -> 3 |
+| ant_caste_chamber | 760 -> 760 | 4 -> 3 |
+| bee_royal_cell | 750 -> 540 | 3 |
+| bee_royal_jelly_lab | 1000 -> 540 | 4 -> 3 |
+| bee_stinger_barracks | 600 -> 570 | 2 |
+| bee_upgrade_spire | 700 -> 570 | 2 |
+| bee_wax_forge | 650 -> 570 | 2 |
+| centipede_deep_nest | 960 -> 960 | 5 -> 3 |
+| parasite_engorgement_sac | 1200 -> 1200 | 5 -> 3 |
+| parasite_tissue_wall | 1000 -> 750 | 5 |
+| spider_brood_throne | 940 -> 940 | 4 -> 3 |
+| termite_acid_cannon_mound | 1330 -> 1330 | 5 -> 3 |
+| termite_acid_vault | 1260 -> 1260 | 5 -> 3 |
+| termite_clay_chamber | 980 -> 980 | 5 -> 3 |
+| termite_cocoon_chamber | 1330 -> 1330 | 5 -> 3 |
+| termite_fungus_farm | 840 -> 840 | 4 -> 3 |
+| termite_mud_wall | 1680 -> 670 | 8 |
+| termite_mutation_tower | 1260 -> 1260 | 5 -> 3 |
+| termite_nuptial_spire | 1190 -> 1190 | 5 -> 3 |
+| termite_nursery | 1190 -> 1190 | 5 -> 3 |
+| termite_royal_cell | 1960 -> 1630 | 7 -> 3 |
+| termite_soldier_gallery | 1400 -> 1400 | 6 -> 3 |
+| termite_upgrade_spire | 1190 -> 1190 | 5 -> 3 |
+| termite_ventilation_shaft | 1000 -> 1000 | 4 -> 3 |
+| wasp_hornet_throne | 1120 -> 1010 | 4 -> 3 |
+| wasp_paper_wall | 800 -> 480 | 4 |
+
+<!-- building-hp-pass:end -->

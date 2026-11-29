@@ -1,89 +1,87 @@
-## Centre of the bottom HUD: a live 3D portrait of the active type
-## (unit_portrait.gd), then an info column with either its details (WC3:
-## name, level, HP and mana with numbers, attributes, damage/armor/speed,
-## status, progress, and for heroes buff icons; no item inventory) or, for a
-## group, the subgroup grid (selection_grid.gd).
-extends HBoxContainer
+## Centre of the bottom HUD, in two rows. Top: a live 3D portrait of the
+## active type (unit_portrait.gd), then either its details and stat chips
+## (selection_details.gd) or, for a group, the subgroup grid
+## (selection_grid.gd). A thin gold divider. Bottom: the spell strip, a dark
+## inset across the full width that ability_bar.gd docks into; it keeps its
+## two-row height even when empty, so the panel never jumps.
+extends VBoxContainer
 
 const World = preload("res://sim/world.gd")
-const EvolutionText = preload("evolution_logic.gd")
 const Entity = preload("res://sim/entity.gd")
 const GameData = preload("res://sim/game_data.gd")
-const ResourceInfo = preload("res://scripts/resource_info.gd")
-const ResourceIcon = preload("resource_icon.gd")
-const StatIcon = preload("stat_icon.gd")
-const StatLines = preload("stat_lines.gd")
-const Orders = preload("res://scripts/orders.gd")
-const UnitInfo = preload("unit_info.gd")
 const UnitPortrait = preload("unit_portrait.gd")
 const SelectionGrid = preload("selection_grid.gd")
+const SelectionDetails = preload("selection_details.gd")
 
 signal tile_clicked(ids: Array[int], shift: bool, ctrl: bool)
 
-const HP_GREEN := Color("4fd64a")
+const GOLD := Color("c9a24a")
+## Spell button side as a share of the frame's inner height (hud_layout.gd).
+const SPELL_SHARE := 0.225
+const SPELL_MIN := 40.0
+const SPELL_MAX := 56.0
+## The portrait never takes the width the details and stat chips need.
+const PORTRAIT_MAX_W := 96.0
 
-var world: World
-var local_player := 0
+var world: World:
+	set(value):
+		world = value
+		if _details != null:
+			_details.world = value
+var local_player := 0:
+	set(value):
+		local_player = value
+		if _details != null:
+			_details.local_player = value
+## Player species (species-only mutations); set by the game.
+var species := ""
 
 var _ids: Array[int] = []
 ## Active subgroup (Tab); its first unit drives the portrait.
 var _active: Array[int] = []
+var _top: HBoxContainer
 var _portrait: UnitPortrait
-var _details: VBoxContainer
-var _name: Label
-## Food leaf / mineral crystal glyph left of the name, for resource nodes.
-var _name_icon: Control
-var _subtitle: Label
-var _hp_bar: ProgressBar
-var _hp_text: Label
-var _stats: Label
-var _status: Label
 ## Gold arrow on the portrait when the unit can evolve (evolve_arrow.gd);
 ## the options themselves are in the Evolve side panel (E).
 var _evo_arrow: Control
-var _progress_box: VBoxContainer
+var _details: SelectionDetails
 var _grid: SelectionGrid
 var _empty_hint: Label
-## Right of the portrait: details or group tiles on top, abilities below.
+## Right of the portrait: details or group tiles.
 var info_column: VBoxContainer
-## Right of the stats: the spell grid (ability_bar.gd docks here) for the
-## active subgroup's hero or caster.
+## The spell strip's content box (ability_bar.gd is added here by hud.gd).
 var spell_area: VBoxContainer
-## Unit stat chips: damage (type, kind), range, DPS, armor (type), regen,
-## speed, supply; each with its own tooltip (damage table, armor formula).
-var _chips: VBoxContainer
-var _chip_labels := {}
-## The icon + label row of each chip: the row hides with its label.
-var _chip_rows := {}
-const STAT_ICON_KIND := {"damage": "damage", "range": "range", "dps": "dps", "armor": "armor",
-	"regen": "regen", "speed": "speed", "supply": "supply", "pool": "magic"}
-var _mana_bar: ProgressBar
-var _mana_text: Label
-## Buff icons under the stats (no item inventory: loot is not carried).
-var _extras: HBoxContainer
-## Player species (species-only mutations); set by the game.
-var species := ""
-var _buffs: HBoxContainer
+var _strip: PanelContainer
+## Status line of the details (tests read it).
+var _status: Label:
+	get:
+		return _details._status
 
 
 func _ready() -> void:
-	add_theme_constant_override("separation", 14)
+	add_theme_constant_override("separation", 3)
+	_top = HBoxContainer.new()
+	_top.name = "TopRow"
+	_top.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_top.add_theme_constant_override("separation", 10)
+	add_child(_top)
 	_build_portrait()
 	var info_row := HBoxContainer.new()
 	info_row.name = "InfoRow"
 	info_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info_row.add_theme_constant_override("separation", 14)
-	add_child(info_row)
+	info_row.add_theme_constant_override("separation", 10)
+	info_row.clip_contents = true
+	_top.add_child(info_row)
 	info_column = VBoxContainer.new()
 	info_column.name = "InfoColumn"
 	info_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info_column.add_theme_constant_override("separation", 4)
+	info_column.add_theme_constant_override("separation", 2)
 	info_row.add_child(info_column)
-	spell_area = VBoxContainer.new()
-	spell_area.name = "SpellArea"
-	spell_area.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	info_row.add_child(spell_area)
-	_build_details()
+	_details = SelectionDetails.new()
+	_details.world = world
+	_details.local_player = local_player
+	info_column.add_child(_details)
+	info_row.add_child(_details.chips)
 	_grid = SelectionGrid.new()
 	_grid.name = "SelectionGrid"
 	info_column.add_child(_grid)
@@ -94,9 +92,32 @@ func _ready() -> void:
 	_empty_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_empty_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_empty_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_readable(_empty_hint, 15, Color("c9b48a"))
-	add_child(_empty_hint)
+	SelectionDetails._readable(_empty_hint, 15, Color("c9b48a"))
+	_top.add_child(_empty_hint)
+	_build_strip()
 	set_selection([] as Array[int])
+
+
+func _build_strip() -> void:
+	var line := ColorRect.new()
+	line.name = "Divider"
+	line.color = Color(GOLD, 0.7)
+	line.custom_minimum_size = Vector2(0, 1)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(line)
+	_strip = PanelContainer.new()
+	_strip.name = "SpellStrip"
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.03, 0.025, 0.02, 0.6)
+	bg.border_color = Color(0, 0, 0, 0.7)
+	bg.set_border_width_all(1)
+	bg.set_corner_radius_all(4)
+	bg.set_content_margin_all(4)
+	_strip.add_theme_stylebox_override("panel", bg)
+	add_child(_strip)
+	spell_area = VBoxContainer.new()
+	spell_area.name = "SpellArea"
+	_strip.add_child(spell_area)
 
 
 func set_selection(ids: Array[int], active: Array[int] = []) -> void:
@@ -111,7 +132,7 @@ func set_selection(ids: Array[int], active: Array[int] = []) -> void:
 	info_column.visible = any
 	info_column.get_parent().visible = any
 	if not any or multi:
-		_chips.visible = false
+		_details.chips.visible = false
 	if multi:
 		_grid.world = world
 		_grid.set_selection(_ids, _active)
@@ -134,262 +155,12 @@ func update_values() -> void:
 		return
 	match e.kind:
 		Entity.Kind.UNIT:
-			_show_unit(e)
+			_details.show_unit(e)
 		Entity.Kind.BUILDING:
-			_show_building(e)
+			_details.show_building(e)
 		Entity.Kind.RESOURCE:
-			_show_resource(e)
+			_details.show_resource(e)
 
-
-# --- Single selection ---
-
-func _show_unit(e: Entity) -> void:
-	preload("res_badges.gd").hide(_name_icon)
-	var d: GameData.UnitDef = world.data.units[e.type_id]
-	_name.text = world.evolution.display_name(e)
-	# Built locally, assigned once: a text that flips mid-frame re-sorts the HUD.
-	var sub := "%s  ·  %s" % [_owner_text(e.owner), _faction_text(d.faction)]
-	var rec = world.heroes.record_of(e)
-	if rec != null:
-		var next: int = world.heroes.xp_to_next(rec)
-		sub = "Level %d hero  ·  %s" % [rec.level, "max level" if next < 0 else "XP %d / %d" % [rec.xp, next]]
-		var st = world.heroes.stats(e)
-		if not st.primary.is_empty():
-			# Primary attribute marked with *, as WC3 shows it in gold.
-			for a: Array in [["STR", st.str_pts, "str"], ["AGI", st.agi_pts, "agi"], ["INT", st.int_pts, "int"]]:
-				sub += "   %s %d%s" % [a[0], a[1], "*" if st.primary == a[2] else ""]
-	_subtitle.text = sub
-	# Current values: hero levels and buffs change them (world / abilities).
-	_set_hp(e.hp, world.max_hp(e))
-	var parts: Array[String] = []
-	var max_mana: int = world.abilities.max_mana(e)
-	if max_mana > 0:
-		# Workers with an "energy" pool (refills while idle) say so; d.get()
-		# keeps this working on data without the field.
-		var pool := "Energy" if d.get("energy") == true else "Mana"
-		parts.append("%s %d / %d" % [pool, world.abilities.mana(e), max_mana])
-	_show_chips(StatLines.unit_stats(world, e), parts)
-	_stats.text = "    ".join(StatLines.lines(StatLines.unit_stats(world, e)))
-	_stats.visible = false
-	_stats.tooltip_text = _unit_tooltip(d)
-	_status.text = _unit_status(e)
-	_set_mana(e)
-	_set_extras(e, rec)
-	# A pupa (termite cocoon) shows how long until the adult emerges.
-	var rows: Array = []
-	if not d.pupa_into.is_empty():
-		rows.append({"label": "Metamorphosis", "elapsed": int(world.metamorphosis.elapsed.get(e.id, 0)),
-			"total": d.pupa_ticks})
-	_set_progress_rows(rows)
-
-
-## Fills the stat chips from stat_lines (modified values in green / red).
-func _show_chips(s: Dictionary, extra: Array[String]) -> void:
-	_chips.visible = true
-	var dmg_col: String = StatLines.damage_color(s["damage_type"]).to_html(false)
-	var arm_col: String = StatLines.armor_color(s["armor_type"]).to_html(false)
-	var c: Dictionary = _chip_labels
-	c["damage"].visible = s["damage"] > 0
-	c["range"].visible = s["damage"] > 0
-	c["dps"].visible = s["damage"] > 0
-	if s["damage"] > 0:
-		c["damage"].text = "%s [color=#%s]%s[/color] (%s)" % [StatLines.modified(s["damage_base"], s["damage"]),
-			dmg_col, s["damage_type"], s["attack_kind"]]
-		c["damage"].tooltip_text = StatLines.damage_tooltip(world.data, s["damage_type"], s["bonus_vs"])
-		c["range"].text = "%s" % s["range_text"]
-		c["range"].tooltip_text = "Attack reach, edge to edge." if s["attack_kind"] == "melee" else \
-			"Fires from %.1f away (edge to edge)." % s["range"]
-		c["dps"].text = "%.1f DPS" % s["dps"]
-		c["dps"].tooltip_text = "Damage per second before armor: %d every %.2fs." % [s["damage"], s["cooldown"]]
-	c["armor"].text = "%s [color=#%s]%s[/color]" % [StatLines.modified(s["armor_base"], s["armor"]), arm_col, s["armor_type"]]
-	c["armor"].tooltip_text = StatLines.armor_tooltip(world.data, s["armor_type"], s["armor"])
-	c["regen"].visible = s["regen"] > 0.0
-	c["regen"].text = "+%.1f/s" % s["regen"]
-	c["regen"].tooltip_text = "HP restored per second."
-	c["speed"].text = "%s" % StatLines.modified(s["speed_base"], s["speed"], "%.1f")
-	c["speed"].tooltip_text = "Walking speed (units per second); slows and hastes show in red / green."
-	c["supply"].text = "[b][color=#ffcf5a]%s[/color][/b]" % ("-%d" % s["supply"] if s["supply"] > 0 else "0")
-	c["supply"].tooltip_text = "Supply this unit uses."
-	c["pool"].visible = not extra.is_empty()
-	c["pool"].text = "  ".join(extra)
-	c["pool"].tooltip_text = "Spent by abilities; refills over time."
-	for key in _chip_rows:
-		_chip_rows[key].visible = _chip_labels[key].visible
-
-
-func _show_building(e: Entity) -> void:
-	preload("res_badges.gd").building(_name_icon, world.data.buildings[e.type_id], e.constructing)
-	_chips.visible = false
-	_stats.visible = true
-	_mana_bar.visible = false
-	_extras.visible = false
-	var d: GameData.BuildingDef = world.data.buildings[e.type_id]
-	_name.text = d.name
-	_subtitle.text = "%s  ·  %s" % [_owner_text(e.owner), _faction_text(d.faction)]
-	_set_hp(e.hp, d.hp)
-	var parts: Array[String] = ["Armor %d" % d.armor]
-	if d.supply > 0:
-		parts.append("Supply +%d" % d.supply)
-	if d.is_dropoff():
-		parts.append("Resource drop-off")
-	_stats.text = "     ".join(parts)
-	if e.constructing:
-		var pct := 100 * e.build_progress / maxi(e.build_total, 1)
-		var crew: Dictionary = preload("health_bars.gd").crew_text(world, e)
-		_status.text = "Under construction  %d%%  ·  %s%s" % [pct, crew["text"],
-			": right-click it with more workers" if crew["short"] else ""]
-		_set_progress_rows([{"label": "Constructing", "elapsed": e.build_progress, "total": e.build_total}])
-		return
-	var rows: Array[Dictionary] = []
-	if e.owner == local_player:
-		rows = world.mutations_in(e.id)
-		for i in e.production.size():
-			var ud: GameData.UnitDef = world.data.units[e.production[i]]
-			rows.append({"to_unit": ud.id, "elapsed": e.production_timer if i == 0 else 0, "total": ud.build_ticks,
-				"label": "%s%s" % [ud.name, "" if i == 0 else "  (queued)"]})
-	var status := "Idle" if rows.is_empty() else ("Training" if not e.production.is_empty() else "Mutating")
-	var offers := world.data.mutations_for_building(e.type_id)
-	if rows.is_empty() and not offers.is_empty() and e.owner == local_player:
-		var names: Array[String] = []
-		for m in offers:
-			names.append("%s → %s" % [world.data.units[m.from_unit].name, world.data.units[m.to_unit].name])
-		status = "Mutates: " + ", ".join(names)
-	_status.text = status
-	_set_progress_rows(rows)
-
-
-func _show_resource(e: Entity) -> void:
-	_chips.visible = false
-	_stats.visible = true
-	_mana_bar.visible = false
-	_extras.visible = false
-	var i := ResourceInfo.info(world, e, local_player)
-	_name.text = i["name"]
-	preload("res_badges.gd").resource(_name_icon, i["kind"])
-	_name_icon.visible = true
-	_subtitle.text = "Resource node  ·  %s" % ("running low" if i["low"] else "%d%% left" % roundi(i["fraction"] * 100.0))
-	_set_hp(i["remaining"], i["max"])
-	preload("cost_row.gd").bold_label(_hp_text, "%d / %d" % [i["remaining"], i["max"]])
-	if i["gatherers"] == 0:
-		_stats.text = "Nobody gathering. Select workers and right-click it to gather."
-		_status.text = ""
-	else:
-		_stats.text = "Gathering: %d worker%s%s   ·   about %d per minute" % [i["gatherers"], "" if i["gatherers"] == 1 else "s",
-			"" if i["own_gatherers"] == i["gatherers"] else " (%d yours)" % i["own_gatherers"], roundi(i["per_minute"])]
-		_status.text = "Depleted in ~%s" % ResourceInfo.format_eta(i["eta_seconds"])
-	_set_progress_rows([])
-
-
-func _set_mana(e: Entity) -> void:
-	var max_mana: int = world.abilities.max_mana(e)
-	_mana_bar.visible = max_mana > 0
-	if max_mana > 0:
-		_mana_bar.max_value = max_mana
-		_mana_bar.value = world.abilities.mana(e)
-		_mana_text.text = "%d / %d" % [world.abilities.mana(e), max_mana]
-
-
-## Active buffs as small icons with their time left (no item inventory:
-## loot is picked up, not carried).
-func _set_extras(e: Entity, _rec) -> void:
-	var buffs: Array = world.abilities.buffs_of(e)
-	while _buffs.get_child_count() < buffs.size():
-		var icon := Label.new()
-		icon.custom_minimum_size = Vector2(24, 24)
-		icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		icon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		icon.mouse_filter = Control.MOUSE_FILTER_PASS
-		icon.add_theme_font_size_override("font_size", 11)
-		var bg := StyleBoxFlat.new()
-		bg.set_corner_radius_all(3)
-		icon.add_theme_stylebox_override("normal", bg)
-		_buffs.add_child(icon)
-	for i in _buffs.get_child_count():
-		var icon: Label = _buffs.get_child(i)
-		icon.visible = i < buffs.size()
-		if i >= buffs.size():
-			continue
-		var b = buffs[i]
-		var a: GameData.AbilityDef = world.data.abilities.get(b.ability_id)
-		var aname: String = a.name if a != null else b.ability_id
-		icon.text = aname.left(2).to_upper()
-		var harmful: bool = b.type in ["dot", "stun", "root"] or b.mul_delta < 0
-		(icon.get_theme_stylebox("normal") as StyleBoxFlat).bg_color = Color("8a2a1a") if harmful else Color("2a6a2a")
-		var left := "" if b.ticks_left < 0 else "  (%ds)" % ceili(float(b.ticks_left) / World.TICK_RATE)
-		icon.tooltip_text = "%s%s\n%s" % [aname, left, a.description if a != null else b.type]
-	_extras.visible = not buffs.is_empty()
-
-
-## Full stats and the data description for hovering the stats line.
-func _unit_tooltip(d: GameData.UnitDef) -> String:
-	var UnitInfo = preload("unit_info.gd")
-	var lines: Array[String] = [d.name]
-	for l in [UnitInfo.description(d), UnitInfo.tooltip_line(d), UnitInfo.stats_line(d)]:
-		if not l.is_empty():
-			lines.append(l)
-	return "\n".join(lines)
-
-
-func _unit_status(e: Entity) -> String:
-	match e.order:
-		Entity.Order.MOVE:
-			return "Moving"
-		Entity.Order.GATHER:
-			var node := world.get_entity(e.target_id)
-			var kind := node.resource_kind if node != null else "resources"
-			match e.gather_phase:
-				Entity.GatherPhase.HARVEST:
-					return "Harvesting %s" % kind
-				Entity.GatherPhase.TO_DROPOFF:
-					return "Returning %d %s" % [e.carry_amount, e.carry_resource]
-			return "Going to gather %s" % kind
-		Entity.Order.MUTATE:
-			if e.mutation_waiting_door:
-				return "Waiting for a free slot"
-			var to: String = e.mutation_to if not e.mutation_to.is_empty() else e.type_id
-			return "Walking in to evolve into %s" % world.data.units[to].name
-	return "Idle" if e.carry_amount == 0 else "Idle, carrying %d %s" % [e.carry_amount, e.carry_resource]
-
-
-func _set_hp(hp: int, max_hp: int) -> void:
-	_hp_bar.max_value = max_hp
-	_hp_bar.value = hp
-	_hp_text.text = "%d / %d" % [hp, max_hp]
-
-
-func _set_progress_rows(rows: Array) -> void:
-	while _progress_box.get_child_count() < rows.size():
-		_progress_box.add_child(_make_progress_row())
-	for i in _progress_box.get_child_count():
-		var row: HBoxContainer = _progress_box.get_child(i)
-		row.visible = i < rows.size()
-		if i < rows.size():
-			var r: Dictionary = rows[i]
-			(row.get_child(0) as Label).text = r["label"] if r.has("label") else world.data.units[r["to_unit"]].name
-			var bar: ProgressBar = row.get_child(1)
-			bar.max_value = r["total"]
-			bar.value = r["elapsed"]
-			var secs := ceili(float(r["total"] - r["elapsed"]) / World.TICK_RATE)
-			(bar.get_child(0) as Label).text = "%ds" % secs
-
-
-func _make_progress_row() -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	var label := Label.new()
-	label.custom_minimum_size.x = 150
-	row.add_child(label)
-	var bar := ProgressBar.new()
-	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(0, 16)
-	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bar.add_child(_centered_label())
-	row.add_child(bar)
-	return row
-
-
-# --- Portrait ---
 
 func _update_portrait() -> void:
 	if world == null or _active.is_empty():
@@ -408,7 +179,7 @@ func _portrait_tip(e: Entity) -> String:
 	var ResourceInfoS = preload("res://scripts/resource_info.gd")
 	match e.kind:
 		Entity.Kind.UNIT:
-			return _unit_tooltip(world.data.units[e.type_id])
+			return _details.unit_tooltip(world.data.units[e.type_id])
 		Entity.Kind.BUILDING:
 			var b: GameData.BuildingDef = world.data.buildings[e.type_id]
 			return "\n".join([b.name, UnitInfo.description(b), UnitInfo.tooltip_line(b)].filter(func(l: String) -> bool: return not l.is_empty()))
@@ -418,159 +189,22 @@ func _portrait_tip(e: Entity) -> String:
 func _build_portrait() -> void:
 	_portrait = UnitPortrait.new()
 	_portrait.name = "Portrait"
-	_portrait.custom_minimum_size = Vector2(170, 190)
-	add_child(_portrait)
+	_portrait.custom_minimum_size = Vector2(80, 80)
+	_top.add_child(_portrait)
 	_evo_arrow = preload("evolve_arrow.gd").new()
 	_evo_arrow.name = "EvolveArrow"
 	_portrait.add_child(_evo_arrow)
 
 
-## hud_layout.gd: the portrait fills the centre frame's inner height.
+## hud_layout.gd: spell buttons scale with the frame's inner height (two rows
+## reserved under the divider); the portrait fills what is left above.
 func fit_height(h: float) -> void:
-	_portrait.custom_minimum_size = Vector2(roundf(h * 0.9), h)
-
-
-# --- Details ---
-
-func _build_details() -> void:
-	_details = VBoxContainer.new()
-	_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_details.add_theme_constant_override("separation", 3)
-	info_column.add_child(_details)
-	var name_row := HBoxContainer.new()
-	name_row.add_theme_constant_override("separation", 6)
-	_details.add_child(name_row)
-	_name_icon = ResourceIcon.new()
-	_name_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_name_icon.visible = false
-	name_row.add_child(_name_icon)
-	_name = Label.new()
-	_name.theme_type_variation = &"TitleLabel"
-	name_row.add_child(_name)
-	_subtitle = Label.new()
-	_subtitle.theme_type_variation = &"MutedLabel"
-	_subtitle.clip_text = true
-	_subtitle.custom_minimum_size.x = 210
-	_readable(_subtitle, 15, Color("d6c29c"))
-	_details.add_child(_subtitle)
-	_hp_bar = ProgressBar.new()
-	_hp_bar.show_percentage = false
-	_hp_bar.custom_minimum_size = Vector2(210, 20)
-	_hp_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = HP_GREEN.darkened(0.15)
-	fill.set_corner_radius_all(3)
-	_hp_bar.add_theme_stylebox_override("fill", fill)
-	_hp_text = _centered_label()
-	_hp_bar.add_child(_hp_text)
-	# Status ("Harvesting minerals") beside the HP bar, not on its own line:
-	# the spell book below needs the height.
-	var hp_row := HBoxContainer.new()
-	hp_row.add_theme_constant_override("separation", 12)
-	_details.add_child(hp_row)
-	hp_row.add_child(_hp_bar)
-	_status = Label.new()
-	_status.theme_type_variation = &"ValueLabel"
-	_status.add_theme_color_override("font_color", Color("e8a33a"))
-	_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_status.clip_text = true
-	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hp_row.add_child(_status)
-	_mana_bar = ProgressBar.new()
-	_mana_bar.show_percentage = false
-	_mana_bar.custom_minimum_size = Vector2(260, 14)
-	_mana_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var mana_fill := StyleBoxFlat.new()
-	mana_fill.bg_color = Color("3a6fd8")
-	mana_fill.set_corner_radius_all(3)
-	_mana_bar.add_theme_stylebox_override("fill", mana_fill)
-	_mana_text = _centered_label()
-	_mana_text.add_theme_font_size_override("font_size", 11)
-	_mana_bar.add_child(_mana_text)
-	_details.add_child(_mana_bar)
-	# Stats as a column, one row each: a drawn icon (sword damage, bow range,
-	# boots speed, ...) and the number. Magic is bigger, like Dota. The column
-	# sits in the info row before the spell book, so the HP area keeps its height.
-	_chips = VBoxContainer.new()
-	_chips.name = "StatChips"
-	_chips.add_theme_constant_override("separation", 1)
-	_chips.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	var info_row: Control = info_column.get_parent()
-	info_row.add_child(_chips)
-	info_row.move_child(_chips, spell_area.get_index())
-	for key in ["damage", "range", "dps", "armor", "regen", "speed", "supply", "pool"]:
-		var big: bool = key == "pool"
-		var row := HBoxContainer.new()
-		row.name = key.capitalize() + "Row"
-		row.add_theme_constant_override("separation", 5)
-		var icon := StatIcon.new(STAT_ICON_KIND[key], 28.0 if big else 18.0)
-		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(icon)
-		var chip := RichTextLabel.new()
-		chip.name = key.capitalize() + "Chip"
-		chip.bbcode_enabled = true
-		chip.fit_content = true
-		chip.autowrap_mode = TextServer.AUTOWRAP_OFF
-		chip.scroll_active = false
-		chip.mouse_filter = Control.MOUSE_FILTER_PASS
-		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		chip.add_theme_font_size_override("normal_font_size", 18 if big else 13)
-		chip.add_theme_color_override("default_color", Color("bfe0ff") if big else Color("efe2c4"))
-		var bg := StyleBoxFlat.new()
-		bg.bg_color = Color(0, 0, 0, 0.35)
-		bg.set_corner_radius_all(3)
-		bg.content_margin_left = 5
-		bg.content_margin_right = 5
-		chip.add_theme_stylebox_override("normal", bg)
-		row.add_child(chip)
-		_chips.add_child(row)
-		_chip_rows[key] = row
-		_chip_labels[key] = chip
-	_stats = Label.new()
-	_stats.mouse_filter = Control.MOUSE_FILTER_PASS
-	# Long stat lines wrap instead of widening the HUD past the screen.
-	_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_stats.custom_minimum_size.x = 210
-	_readable(_stats, 15, Color("efe2c4"))
-	_details.add_child(_stats)
-	_extras = HBoxContainer.new()
-	_extras.add_theme_constant_override("separation", 16)
-	_details.add_child(_extras)
-	_buffs = HBoxContainer.new()
-	_buffs.name = "Buffs"
-	_buffs.add_theme_constant_override("separation", 3)
-	_buffs.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_extras.add_child(_buffs)
-	_progress_box = VBoxContainer.new()
-	_details.add_child(_progress_box)
-
-
-## HUD text over the dark frame: a size and a light colour with a thin
-## black outline, brighter than the theme's muted labels (contrast).
-static func _readable(l: Control, size: int, color: Color) -> void:
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_constant_override("outline_size", 2)
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-
-
-func _centered_label() -> Label:
-	var l := Label.new()
-	l.set_anchors_preset(Control.PRESET_FULL_RECT)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", 13)
-	l.add_theme_constant_override("outline_size", 4)
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	return l
-
-
-func _owner_text(owner: int) -> String:
-	if owner < 0:
-		return "Neutral"
-	return "You" if owner == local_player else "Enemy (Player %d)" % (owner + 1)
-
-
-func _faction_text(faction_id: String) -> String:
-	var f: GameData.FactionDef = world.data.factions.get(faction_id)
-	return f.name if f != null else faction_id.capitalize()
+	var side := clampf(floorf(h * SPELL_SHARE), SPELL_MIN, SPELL_MAX)
+	var bar := spell_area.get_child(0) if spell_area.get_child_count() > 0 else null
+	if bar != null and bar.has_method("dock"):
+		bar.dock(8, Vector2(side, side))
+	# Header line, two rows with their gap, the strip's padding and border.
+	var strip_h := 14.0 + 3.0 + side * 2.0 + 4.0 + 10.0
+	_strip.custom_minimum_size = Vector2(0, strip_h)
+	var top_h := maxf(h - strip_h - 4.0 - 6.0, 60.0)
+	_portrait.custom_minimum_size = Vector2(minf(roundf(top_h * 0.9), PORTRAIT_MAX_W), top_h)

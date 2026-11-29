@@ -5,7 +5,7 @@
   "role": "upgrade",
   "tier": 2,
   "description": "The hive's tech gate, a spire of old comb where royal jelly is refined.",
-  "hp": 700,
+  "hp": 570,
   "armor": 2,
   "cost": {
     "food": 50,

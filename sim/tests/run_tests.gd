@@ -23,6 +23,8 @@ const SUITES := [
 	preload("test_ranged_melee.gd"),
 	preload("test_balance.gd"),
 	preload("test_coop_build.gd"),
+	preload("test_building_crews.gd"),
+	preload("test_coop_build_hash.gd"),
 	preload("test_defenses.gd"),
 	preload("test_day_night.gd"),
 	preload("test_map.gd"),
@@ -37,6 +39,7 @@ const SUITES := [
 	preload("test_micro.gd"),
 	preload("test_loot.gd"),
 	preload("test_healing.gd"),
+	preload("test_healing_data.gd"),
 	preload("test_match_rules.gd"),
 	preload("test_roster.gd"),
 	preload("test_ballistic.gd"),
@@ -50,6 +53,7 @@ const SUITES := [
 	preload("test_demo_tour.gd"),
 	preload("test_neutral.gd"),
 	preload("test_neutral_structures.gd"),
+	preload("test_neutral_plants.gd"),
 	preload("test_raids.gd"),
 ]
 

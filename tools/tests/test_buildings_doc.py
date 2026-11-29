@@ -11,7 +11,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 DOC = REPO / "docs" / "buildings" / "catalog.md"
-BRIEFS = [REPO / "docs" / "buildings" / f"{f}.md" for f in ("ants", "spiders", "bees", "neutral")]
+BRIEFS = [REPO / "docs" / "buildings" / f"{f}.md" for f in ("ants", "spiders", "termites", "centipedes", "wasps", "parasites", "bees", "neutral")]
 DATA = REPO / "data"
 
 
@@ -49,12 +49,17 @@ def _species_marks() -> dict[str, list[str]]:
     return marks
 
 
+def _step(m: dict) -> str:
+    """'from > to'; a fusion recipe has inputs and outputs instead."""
+    src = m.get("from_unit") or " + ".join(i["match"] for i in m.get("inputs", []))
+    dst = m.get("to_unit") or " + ".join(o["unit"] for o in m.get("outputs", []))
+    return f"{src} > {dst}"
+
+
 def _expected(d: dict, mutations: dict, marks: dict) -> dict[str, str]:
     build = d.get("build")
     cost = d.get("cost")
-    outputs = list(d["produces"]) + [
-        f"{mutations[m]['from_unit']} > {mutations[m]['to_unit']}" for m in d["mutates"]
-    ]
+    outputs = list(d["produces"]) + [_step(mutations[m]) for m in d["mutates"]]
     num = lambda v: str(int(v)) if float(v).is_integer() else str(v)  # noqa: E731
     return {
         "faction": d["faction"],

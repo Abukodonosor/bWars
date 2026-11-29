@@ -5,7 +5,7 @@
   "role": "mutation",
   "tier": 1,
   "description": "A paper nest of wasp cells: mutates Wasp Raiders, and Sting Bombers once the Upgrade Spire stands.",
-  "hp": 600,
+  "hp": 570,
   "armor": 2,
   "cost": {
     "food": 0,

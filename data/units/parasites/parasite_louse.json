@@ -32,7 +32,9 @@
   },
   "build_time": 12,
   "supply": 1,
-  "abilities": [],
+  "abilities": [
+    "parasite_blood_mend"
+  ],
   "acceleration": 45,
   "turn_rate": 1440,
   "collision": {
@@ -51,5 +53,8 @@
     "time": 1.5
   },
   "description": "Lice Worker: a flat, pale louse that combs blood and chitin dust out of the host's fur and glues cysts together.",
-  "tooltip": "Gathers {gather} blood or chitin dust per trip and builds. Cheap and fragile ({hp} HP). Every parasite starts as one."
+  "tooltip": "Gathers {gather} blood or chitin dust per trip and builds. Cheap and fragile ({hp} HP). Every parasite starts as one.",
+  "mana": 40,
+  "mana_regen": 1.0,
+  "energy": true
 }

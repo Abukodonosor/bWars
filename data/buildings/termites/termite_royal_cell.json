@@ -5,9 +5,9 @@
   "role": "mutation",
   "slot": "capital",
   "tier": 3,
-  "hp": 1960,
+  "hp": 1630,
   "sight": 12,
-  "armor": 7,
+  "armor": 3,
   "cost": {
     "food": 85,
     "minerals": 290

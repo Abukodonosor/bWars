@@ -92,7 +92,8 @@ class Tree:
             meta = d.units.get(m["to_unit"], {}).get("metamorphosis")
             if meta and d.available(meta["into"], sp):
                 out.append({"id": f"metamorphosis_{m['to_unit']}", "from_unit": m["to_unit"],
-                            "to_unit": meta["into"], "building": m["building"]})
+                            "to_unit": meta["into"], "building": m["building"], "cost": {},
+                            "time": meta.get("time", 0)})
         return out
 
     def roots(self) -> list[str]:

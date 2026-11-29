@@ -9,7 +9,6 @@ const H = preload("helpers.gd")
 const Command = preload("res://sim/command.gd")
 const Entity = preload("res://sim/entity.gd")
 const Fixed = preload("res://sim/fixed.gd")
-const Abilities = preload("res://sim/abilities.gd")
 const CollisionDef = preload("res://sim/collision_def.gd")
 const DataLoader = preload("res://sim/data_loader.gd")
 
@@ -70,10 +69,10 @@ func test_enemy_area_effects_skip_flyers_unless_filtered_air() -> void:
 	var foe_walker := w.spawn_unit("ant_soldier", 1, H.at(3, 20))
 	var none: Array[String] = []
 	var air: Array[String] = ["ground", "air"]
-	check(not Abilities._area_reaches(caster, foe, none), "a ground blast misses the bee overhead")
-	check(Abilities._area_reaches(caster, foe, air), "unless the effect says it reaches air")
-	check(Abilities._area_reaches(caster, friend, none), "ally heals and buffs reach own flyers")
-	check(Abilities._area_reaches(caster, foe_walker, none), "ground enemies are always in reach")
+	check(not w.abilities._area_reaches(caster, foe, none), "a ground blast misses the bee overhead")
+	check(w.abilities._area_reaches(caster, foe, air), "unless the effect says it reaches air")
+	check(w.abilities._area_reaches(caster, friend, none), "ally heals and buffs reach own flyers")
+	check(w.abilities._area_reaches(caster, foe_walker, none), "ground enemies are always in reach")
 
 
 ## Tunnels are dug, not flown: a flyer never digs, even tagged digger.

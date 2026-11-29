@@ -1,5 +1,5 @@
 ## WC3 HUD layout, headless: minimap bottom-left, selection info centre,
-## command card bottom-right with spells in its cells, hero avatars down
+## command card bottom-right, spells in their own strip under the centre stats, hero avatars down
 ## the left edge, resources top-right, clock top-centre; nothing overlaps,
 ## the bottom HUD frames share one height (hud_layout.gd) and fits 16:10 (the HUD is laid out in
 ## 900 px-tall virtual pixels, so only the width varies: 1440 for 16:10).
@@ -73,7 +73,7 @@ func _run() -> void:
 		"frames do not overlap; gaps between them")
 	for r: Rect2 in [mm_frame, centre_frame, card_frame]:
 		check(r.size.x < vp.x * 0.7 and r.size.y <= 250.5, "no frame spans the screen or is taller than 250 px (%s)" % r)
-	check(centre_frame.encloses(centre), "selection info inside the centre frame")
+	check(centre_frame.encloses(centre), "selection info inside the centre frame (%s in %s)" % [centre, centre_frame])
 	var buttons: Control = hud.get_node("%MinimapButtons")
 	check(buttons != null and mm_frame.encloses(buttons.get_global_rect()) and buttons.custom_minimum_size.x >= 24,
 		"room on the minimap frame for map buttons (fog-of-war eye)")
@@ -90,10 +90,10 @@ func _run() -> void:
 	check(av.size.x < 90 and hud.hero_panel.compact, "WC3-size avatar, not a wide card")
 
 	# --- Centre: hero info, mana, stats; no inventory ---
-	check(panel._name.text.contains("Queen") and panel._subtitle.text.begins_with("Level 1 hero"), "centre: name, level")
-	check(panel._subtitle.text.contains("STR"), "centre: attributes (%s)" % panel._subtitle.text)
-	check(panel._mana_bar.visible and panel._mana_text.text.contains("/"), "centre: mana bar with numbers")
-	var chips: Dictionary = panel._chip_labels
+	check(panel._details._name.text.contains("Queen") and panel._details._subtitle.text.begins_with("Level 1 hero"), "centre: name, level")
+	check(panel._details._subtitle.text.contains("STR"), "centre: attributes (%s)" % panel._details._subtitle.text)
+	check(panel._details._mana_bar.visible and panel._details._mana_text.text.contains("/"), "centre: mana bar with numbers")
+	var chips: Dictionary = panel._details._chip_labels
 	var hd = w.data.units[hero.type_id]
 	check(chips["damage"].get_parsed_text().contains(hd.damage_type) and chips["damage"].get_parsed_text().contains("melee"),
 		"damage chip: value, damage type, attack kind (%s)" % chips["damage"].get_parsed_text())
@@ -102,19 +102,20 @@ func _run() -> void:
 	check(chips["armor"].tooltip_text.contains("× armor"), "armor tooltip: types taken and the formula")
 	check(chips["dps"].visible and chips["range"].get_parsed_text() == "Melee", "DPS and 'Melee' range")
 	check(panel.find_child("Inventory", true, false) == null and not "_inventory" in panel, "no inventory slots (loot is picked up, not carried)")
-	check(panel._portrait_frame.get_global_rect().size.y >= 180, "centre: large portrait")
+	check(panel._portrait.get_global_rect().size.y >= 70, "centre: portrait fills the top row")
 
-	# --- Spells: in the centre panel beside the stats; card has orders only ---
+	# --- Spells: own strip under the stats, full panel width; card has orders only ---
 	var spells: Control = panel.spell_area
 	var spell_r: Rect2 = bar.get_global_rect()
 	var stats_r: Rect2 = panel._details.get_global_rect()
-	var portrait_r: Rect2 = panel._portrait_frame.get_global_rect()
+	var portrait_r: Rect2 = panel._portrait.get_global_rect()
 	check(bar.is_visible_in_tree() and panel.is_ancestor_of(bar) and spells.is_ancestor_of(bar),
 		"spell buttons are children of the centre panel")
 	check(centre.grow(0.5).encloses(spell_r), "spells inside the centre panel (%s in %s)" % [spell_r, centre])
-	check(not spell_r.intersects(portrait_r) and not spell_r.intersects(stats_r) and spell_r.position.x >= stats_r.end.x,
-		"spells beside the stats, clear of portrait and stats")
-	check(not spell_r.intersects(card_r), "no spell over the command card")
+	check(not spell_r.intersects(portrait_r) and not spell_r.intersects(stats_r) and spell_r.position.y >= stats_r.end.y,
+		"spells under the stats, clear of portrait and stats")
+	check(bar._slots[0].get_global_rect().size.x >= 40, "spell buttons stay big (%s)" % bar._slots[0].get_global_rect().size)
+	check(not spell_r.intersects(card_r), "no spell over the command card (%s vs %s)" % [spell_r, card_r])
 	var hk: Array = []
 	for i in 4:
 		hk.append(bar._slots[i].hotkey)
@@ -182,6 +183,16 @@ func _run() -> void:
 		check(not str(locked[0].node["why"]).is_empty(), "a locked node says why (%s)" % locked[0].node["why"])
 	ep.set_open(false)
 	await d.frames(12)
+	# A big group: every worker counts as a caster, wherever it sits in the selection.
+	var army: Array[Entity] = [hero]
+	for i in 20:
+		army.append(w.spawn_unit("ant_worker", 0, Vector2i(Fixed.from_float(home.x + i % 5), Fixed.from_float(home.y + 3 + i / 5))))
+	g.selection.box(army, false)
+	await d.frames(2)
+	await d.key(KEY_TAB)
+	await d.frames(3)
+	var spit: int = bar._abilities.find("ant_healing_spit")
+	check(spit >= 0 and bar._slots[spit].caster_count == 20, "21 selected, Tab to workers: Healing Spit for all 20 (%s)" % [bar._abilities])
 	var worker_spells: bool = not g.AbilityOrders.bar_abilities(w, w.get_entity(workers[0])).is_empty()
 	check(bar.is_visible_in_tree() == worker_spells, "the centre shows the workers' own spells, if they have any")
 	check(_unique(card), "no key twice on the worker card")
@@ -201,7 +212,7 @@ func _run() -> void:
 	await d.key(KEY_ESCAPE)
 	await d.frames(2)
 	check(not help.is_open() and not paused, "Esc closes it and resumes")
-	check(panel._portrait_frame.tooltip_text.length() > 20, "portrait tooltip explains the selection")
+	check(panel._portrait.tooltip_text.length() > 20, "portrait tooltip explains the selection")
 
 	print("\n%d checks, %d failed" % [checks, failures.size()])
 	Engine.time_scale = 1.0

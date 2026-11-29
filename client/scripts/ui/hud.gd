@@ -32,7 +32,7 @@ var _card_refresh := 0.0
 @onready var clock_label: Label = %ClockValue
 @onready var message_label: Label = %Message
 @onready var minimap: Control = %Minimap
-@onready var selection_panel: HBoxContainer = %SelectionPanel
+@onready var selection_panel: VBoxContainer = %SelectionPanel
 @onready var command_card: GridContainer = %CommandCard
 @onready var group_bar: HBoxContainer = %GroupBar
 @onready var targeting_hint: Label = %TargetingHint
@@ -179,10 +179,10 @@ func _add_hero_widgets() -> void:
 	ability_bar.name = "AbilityBar"
 	ability_bar.world = world
 	ability_bar.local_player = local_player
-	# Spells sit in the centre panel beside the stats (portrait, stats,
-	# spells); the command card keeps only orders and production.
+	# Spells have their own strip under the stats in the centre panel; the
+	# command card keeps only orders and production.
 	selection_panel.spell_area.add_child(ability_bar)
-	ability_bar.dock()
+	HudLayout.apply(self)
 	hero_panel = HeroPanel.new()
 	hero_panel.name = "HeroPanel"
 	_churn.track("HeroPanel", hero_panel)

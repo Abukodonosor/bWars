@@ -22,7 +22,7 @@ const ANTS := {
 	"red_ants": {"body": COPPER, "head": RED_BRONZE, "gaster": Color(0.49, 0.22, 0.13),
 		"leg": Color(0.2, 0.07, 0.04), "seam": Color(1.0, 0.35, 0.08), "glow": Color(1.0, 0.3, 0.05)},
 	# Brass and gold; head and legs stay dark so they never melt into sand.
-	"yellow_ants": {"body": BRASS, "head": Color(0.5, 0.48, 0.43), "gaster": GOLD,
+	"yellow_ants": {"body": BRASS, "head": Color(0.3, 0.24, 0.14), "gaster": GOLD,
 		"leg": Color(0.2, 0.13, 0.05), "band": Color(0.25, 0.14, 0.04), "seam": Color(1.0, 0.85, 0.3),
 		"glow": Color(1.0, 0.8, 0.25)},
 }
