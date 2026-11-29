@@ -4,7 +4,8 @@
 ## decoration fades out with distance (visibility range LOD); quality tiers
 ## thin it out (Low also stops the wind sway and big-prop shadows). Blocking
 ## props (the sim's obstacles) are always drawn. Kinds this does not know go
-## back to the caller (the per-node doodad path).
+## back to the caller (the per-node doodad path). Kinds in prop_table.gd are
+## built by their family file; older kinds by FAMILIES below.
 extends Node3D
 
 const Stones = preload("prop_stones.gd")
@@ -12,6 +13,7 @@ const Mushrooms = preload("prop_mushrooms.gd")
 const Plants = preload("prop_plants.gd")
 const Litter = preload("prop_litter.gd")
 const SHADER = preload("prop_sway.gdshader")
+const PropTable = preload("prop_table.gd")
 
 const FAMILIES := [Stones, Mushrooms, Plants, Litter]
 ## World units per culling chunk.
@@ -23,12 +25,17 @@ const DECOR_RANGE := 150.0
 
 static var _meshes: Dictionary = {}
 static var _mats: Dictionary = {}
+## Map theme wind (theme files' "wind"): sway speed and strength.
+static var _wind := Vector2(1.3, 1.0)
 
 var drawn := 0
 
 
 ## {big, sway} for a kind this draws, else null.
 static func info(kind: String) -> Variant:
+	var e: Variant = PropTable.entry(kind)
+	if e != null:
+		return {"big": bool(e.get("big", false)), "sway": bool(e.get("sway", false))}
 	for f: Variant in FAMILIES:
 		if f.KINDS.has(kind):
 			return f.KINDS[kind]
@@ -38,9 +45,13 @@ static func info(kind: String) -> Variant:
 static func mesh(kind: String) -> ArrayMesh:
 	if not _meshes.has(kind):
 		var m: ArrayMesh = null
-		for f: Variant in FAMILIES:
-			if f.KINDS.has(kind):
-				m = f.build(kind)
+		var fam: Variant = PropTable.family_of(kind)
+		if fam != null:
+			m = fam.build(kind)
+		else:
+			for f: Variant in FAMILIES:
+				if f.KINDS.has(kind):
+					m = f.build(kind)
 		_meshes[kind] = m
 	return _meshes[kind]
 
@@ -49,9 +60,20 @@ static func material(sway: bool) -> ShaderMaterial:
 	if not _mats.has(sway):
 		var m := ShaderMaterial.new()
 		m.shader = SHADER
-		m.set_shader_parameter("sway_amount", 1.0 if sway else 0.0)
+		m.set_shader_parameter("sway_amount", _wind.y if sway else 0.0)
+		m.set_shader_parameter("wind_speed", _wind.x)
 		_mats[sway] = m
 	return _mats[sway]
+
+
+## Wind for soft plants (map themes): `speed` of the sway, `amount` its
+## strength (1 = default). Applies to materials made before and after.
+static func set_wind(speed: float, amount: float) -> void:
+	_wind = Vector2(speed, amount)
+	for sway: bool in _mats:
+		var m: ShaderMaterial = _mats[sway]
+		m.set_shader_parameter("wind_speed", speed)
+		m.set_shader_parameter("sway_amount", amount if sway else 0.0)
 
 
 ## One prop as a node, for the editor (editor/map/object_visuals.gd via
