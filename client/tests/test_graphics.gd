@@ -249,8 +249,8 @@ func test_ballistic_arc_math() -> void:
 ## luminance from every land terrain colour of the shipped map by a clear
 ## margin (the screenshot showed yellow ants melting into sand).
 func test_yellow_ants_contrast_with_the_ground() -> void:
-	var Ant: GDScript = load("res://scripts/models/ant_anatomy.gd")
-	var pal: Dictionary = (Ant.get("PALETTES") as Dictionary)["yellow_ants"]
+	var Palettes: GDScript = load("res://scripts/models/faction_palettes.gd")
+	var pal: Dictionary = (Palettes.get("ANTS") as Dictionary)["yellow_ants"]
 	var map: Variant = JSON.parse_string(FileAccess.get_file_as_string(
 			ProjectSettings.globalize_path("res://").path_join("../maps/twin_hollows.json").simplify_path()))
 	var lands := 0
