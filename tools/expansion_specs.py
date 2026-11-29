@@ -34,7 +34,7 @@ _MF_MAIN, _MF_NAT = (-46, -46), (-46, -20)
 
 MAPS = [
     dict(id="expanse_duel", name="Expanse Duel", players=2, width=144, height=144, group="c2", seed=8101,
-         description="An open meadow with sixteen base sites. Mains sit on high ground with one ramp; rich patches lie toward the middle, and two gold patches are guarded.",
+         description="An open meadow with sixteen base sites. Mains sit in boulder rings with one opening; rich patches lie toward the middle, and two gold patches are guarded.",
          sites=[(*_DUEL_MAIN, "main"), (*_DUEL_NAT, "natural"), (-18, -46, "standard"), (-20, -14, "rich"),
                 (-54, 8, "standard"), (6, -56, "standard"), (-34, 30, "rich"), (-12, 14, "gold")],
          plateaus=[(_DUEL_MAIN, 12, [(_toward(_DUEL_MAIN, _DUEL_NAT), 7)])],
@@ -46,12 +46,12 @@ MAPS = [
          plateaus=[(_QUAD_MAIN, 12, [(_toward(_QUAD_MAIN, _QUAD_NAT), 7)])],
          ponds=[((-44, -44), 3)], props=MEADOW),
     dict(id="expanse_grand", name="Expanse Grand", players=8, width=224, height=224, group="d4", seed=8303,
-         description="Eight players, thirty-two sites, a high-ground plateau in the middle with four ramps.",
+         description="Eight players, thirty-two sites, a ring of great boulders in the middle with four gaps.",
          sites=[(*_G_MAIN, "main"), (*_G_NAT, "natural"), (*_G_3RD, "standard"), (*_G_IN, "rich")],
          plateaus=[(_G_MAIN, 12, [(_toward(_G_MAIN, _G_NAT), 7)]), ((0, 0), 14, [(0.0, 7)])],
          props=MEADOW),
     dict(id="highland_ridges", name="Highland Ridges", players=2, compact=0.75, width=144, height=128, group="c2", seed=8404,
-         description="Rocky ridges cut the meadow into lanes. Mains and thirds sit on high ground; ramps and gaps make the chokepoints.",
+         description="Walls of great boulders cut the meadow into lanes. Mains and thirds sit in boulder rings; the gaps make the chokepoints.",
          sites=[(*_HR_MAIN, "main"), (*_HR_NAT, "natural"), (*_HR_3RD, "standard"), (-24, -16, "rich"),
                 (-56, 14, "standard"), (4, -48, "rich"), (-10, 12, "gold")],
          plateaus=[(_HR_MAIN, 13, [(_toward(_HR_MAIN, _HR_NAT), 7)]),
