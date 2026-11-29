@@ -6,6 +6,14 @@
 ## The client reads state and pushes Commands; it never writes to entities.
 extends RefCounted
 
+# Cold tick work split by concern (sim/world/): commands, orders, unit
+# behaviour, spots, tunnels. Movement, indices and collisions stay
+# here: they run for every unit every tick and calls through a part cost ~50%.
+const WorldCommands = preload("world/world_commands.gd")
+const WorldOrders = preload("world/world_orders.gd")
+const WorldUnits = preload("world/world_units.gd")
+const WorldSpots = preload("world/world_spots.gd")
+const WorldTunnels = preload("world/world_tunnels.gd")
 const Fixed = preload("fixed.gd")
 const Rng = preload("rng.gd")
 const StateHash = preload("state_hash.gd")
@@ -290,18 +298,13 @@ var _near2: Array = []
 var _wp_final := false
 var _wp_short := false
 
-## Per-system CPU time in microseconds, accumulated while prof_on (stress
-## and bench tools only; play never turns it on). Indexed by PROF_*.
-## Nested systems are exclusive: combat excludes the chasing it triggers
-## (movement), movement excludes path planning.
-enum { PROF_COMMANDS, PROF_PROJECTILES, PROF_INDEX, PROF_COMBAT, PROF_MOVEMENT, PROF_PATHING,
-	PROF_ECONOMY, PROF_BUILDINGS, PROF_ABILITIES, PROF_SEPARATION, PROF_CLEANUP, PROF_COUNT }
-const PROF_NAMES: Array[String] = ["commands", "projectiles", "index", "combat", "movement", "pathing",
-	"economy", "buildings", "abilities", "separation", "cleanup"]
-var prof_on := false
-var prof := PackedInt64Array()
-var _prof_in_move := false
 
+## The parts in sim/world/ (each holds this World as wo).
+var world_commands := WorldCommands.new(self)
+var world_orders := WorldOrders.new(self)
+var world_units := WorldUnits.new(self)
+var world_spots := WorldSpots.new(self)
+var world_tunnels := WorldTunnels.new(self)
 
 func _init(game_data: GameData, seed_value: int, player_count: int = 2, sandbox_mode := false) -> void:
 	data = game_data
@@ -724,9 +727,6 @@ func _begin_tick_events() -> void:
 
 
 func step() -> void:
-	if prof_on:
-		_step_profiled()
-		return
 	_begin_tick_events()
 	# The clock moves first so a new phase's events and modifiers apply to
 	# this whole tick.
@@ -772,73 +772,6 @@ func step() -> void:
 		_check_victory()
 	tick += 1
 	_events_seen = events.size()
-
-
-## step() with per-system timers (prof_on). Must do exactly what step() does.
-func _step_profiled() -> void:
-	if prof.size() != PROF_COUNT:
-		prof.resize(PROF_COUNT)
-		prof.fill(0)
-	var t := Time.get_ticks_usec()
-	_begin_tick_events()
-	nav.begin_tick()
-	for cmd in queue.pop_due(tick):
-		_apply(cmd)
-	if sandbox:
-		debug.tick()
-	t = _prof_lap(PROF_COMMANDS, t)
-	combat.update_projectiles()
-	t = _prof_lap(PROF_PROJECTILES, t)
-	_rebuild_indices()
-	t = _prof_lap(PROF_INDEX, t)
-	for e in _entities.duplicate():
-		if not e.alive:
-			continue
-		if e.kind == Entity.Kind.UNIT:
-			var m0 := prof[PROF_MOVEMENT] + prof[PROF_PATHING]
-			if e.order == Entity.Order.IDLE and not e.queue.is_empty():
-				_start_next_queued(e)
-			_update_unit(e)
-			if e.moved_tick != tick:
-				e.velocity = Vector2i.ZERO
-			var cat := PROF_COMBAT
-			match e.order:
-				Entity.Order.CAST:
-					cat = PROF_ABILITIES
-				Entity.Order.GATHER, Entity.Order.MUTATE, Entity.Order.BUILD, Entity.Order.ENTER_TUNNEL:
-					cat = PROF_ECONOMY
-				Entity.Order.MOVE:
-					cat = PROF_MOVEMENT
-			var now := Time.get_ticks_usec()
-			prof[cat] += now - t - (prof[PROF_MOVEMENT] + prof[PROF_PATHING] - m0)
-			t = now
-		else:
-			if e.kind == Entity.Kind.BUILDING and not e.constructing:
-				_update_production(e)
-				_update_income(e)
-				combat.update_building(e)
-			elif e.kind == Entity.Kind.BUILDING:
-				construction.update_site(e)
-			t = _prof_lap(PROF_BUILDINGS, t)
-	abilities.tick()
-	metamorphosis.tick()
-	t = _prof_lap(PROF_ABILITIES, t)
-	_resolve_collisions()
-	t = _prof_lap(PROF_SEPARATION, t)
-	encircle.tick()
-	_update_unit_nav_blocks()
-	_remove_dead()
-	if not sandbox:
-		_check_victory()
-	tick += 1
-	_events_seen = events.size()
-	_prof_lap(PROF_CLEANUP, t)
-
-
-func _prof_lap(slot: int, since: int) -> int:
-	var now := Time.get_ticks_usec()
-	prof[slot] += now - since
-	return now
 
 
 func run(ticks: int) -> void:
@@ -1029,546 +962,11 @@ func _reject_unit(u: Entity, reason: String) -> void:
 
 # --- Commands ---
 
-func _apply(cmd: Command) -> void:
-	# Commands come from clients, replays and the network: validate the
-	# envelope before any handler indexes players[] (players[-1] would read
-	# the last player's bank in GDScript) or loops over the ids.
-	if cmd.player < 0 or cmd.player >= players.size():
-		_reject(cmd, "unknown player")
-		return
-	if cmd.type < 0 or cmd.type >= Command.Type.size():
-		_reject(cmd, "unknown command")
-		return
-	if cmd.unit_ids.size() > MAX_COMMAND_UNITS:
-		_reject(cmd, "too many units in one command")
-		return
-	match cmd.type:
-		Command.Type.DEBUG:
-			if sandbox:
-				debug.apply(cmd)
-			else:
-				_reject(cmd, "debug commands need sandbox mode")
-		Command.Type.SET_RALLY, Command.Type.CLEAR_RALLY:
-			_apply_rally(cmd)
-		Command.Type.STOP:
-			for u in _commandable_units(cmd):
-				u.queue.clear()
-				_clear_order(u)
-		Command.Type.TRAIN:
-			_apply_train(cmd)
-		Command.Type.BURROW:
-			_apply_burrow(cmd)
-		Command.Type.LINK_TUNNEL:
-			_apply_link(cmd)
-		Command.Type.MUTATE:
-			mutation_rules.apply_command(cmd)
-		Command.Type.CANCEL_MUTATE:
-			mutation_rules.apply_cancel(cmd)
-		Command.Type.CANCEL_BUILD:
-			var reason := construction.cancel(cmd.player, get_entity(cmd.target_id))
-			if not reason.is_empty():
-				_reject(cmd, reason)
-		Command.Type.COLLAPSE_TUNNEL:
-			var e := get_entity(cmd.target_id)
-			if e == null or e.owner != cmd.player or not _is_entrance(e):
-				_reject(cmd, "not your tunnel entrance")
-			else:
-				_collapse(e)
-		Command.Type.LEARN, Command.Type.AUTOCAST:
-			abilities.apply_command(cmd)
-		Command.Type.REVIVE:
-			heroes.apply_revive(cmd)
-		Command.Type.PICKUP:
-			loot.apply_command(cmd)
-		Command.Type.SET_FOG:
-			if not vision.allow_reveal:
-				_reject(cmd, "map reveal is not allowed in this match")
-			else:
-				vision.reveal_map = cmd.type_id == "reveal"
-				_event("fog_changed", {"player": cmd.player, "reveal": vision.reveal_map})
-		Command.Type.HIRE:
-			heroes.apply_hire(cmd)
-		_:
-			if cmd.type == Command.Type.CAST and abilities.try_toggle(cmd):
-				return
-			var orders: Array = []
-			for u in _commandable_units(cmd):
-				var q := _order_from(cmd, u)
-				if q == null:
-					continue
-				if cmd.queued and q.order == Entity.Order.PATROL and MicroOrders.extend_patrol(u, q.target_pos):
-					continue
-				orders.append([u, q])
-			if cmd.type == Command.Type.MOVE or cmd.type == Command.Type.ATTACK_MOVE:
-				_plan_formation(cmd, orders)
-			for pair: Array in orders:
-				_give_order(cmd, pair[0], pair[1])
-
-
-## Shift appends to a busy unit's queue; otherwise the order replaces it.
-func _give_order(cmd: Command, u: Entity, q: Entity.QueuedOrder) -> void:
-	var busy := u.order != Entity.Order.IDLE or not u.queue.is_empty()
-	if cmd.queued and busy:
-		if u.queue.size() >= Entity.MAX_QUEUE:
-			_reject(cmd, "order queue full")
-		else:
-			u.queue.append(q)
-	else:
-		u.queue.clear()
-		_start_order(u, q)
-
-
-## Units in the command that the issuing player may control right now.
-func _commandable_units(cmd: Command) -> Array[Entity]:
-	var out: Array[Entity] = []
-	var seen := {}
-	for id in cmd.unit_ids:
-		# A repeated id would give the same unit two orders (and count twice
-		# in a formation or a build crew).
-		if seen.has(id):
-			continue
-		seen[id] = true
-		var u := get_entity(id)
-		if u == null or not u.is_unit() or u.owner != cmd.player:
-			_reject(cmd, "unit %d not controllable" % id)
-		elif u.mutating:
-			_reject(cmd, "unit is mutating")
-		elif u.in_tunnel:
-			_reject(cmd, "unit is in a tunnel")
-		elif u.burrowed and cmd.type != Command.Type.BURROW and cmd.type != Command.Type.STOP:
-			_reject(cmd, "unit is burrowed")
-		else:
-			out.append(u)
-	return out
-
-
-## Validates a command for one unit and turns it into an order record, or
-## returns null (and emits a rejection).
-func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
-	var q := Entity.QueuedOrder.new()
-	q.target_pos = cmd.target_pos
-	q.target_id = cmd.target_id
-	if cmd.type == Command.Type.MOVE or cmd.type == Command.Type.ATTACK_MOVE or cmd.type == Command.Type.PATROL \
-			or cmd.type == Command.Type.CAST:
-		# A point off the map (minimap edge, out-of-map rally, a bad peer)
-		# walks to the nearest point on it; far-off int32 targets would also
-		# overflow target - position.
-		q.target_pos = clamp_to_map(cmd.target_pos)
-	var reason := ""
-	match cmd.type:
-		Command.Type.MOVE:
-			q.order = Entity.Order.MOVE
-		Command.Type.ATTACK_MOVE:
-			q.order = Entity.Order.ATTACK_MOVE
-		Command.Type.PATROL:
-			q.order = Entity.Order.PATROL
-		Command.Type.CAST:
-			q.order = Entity.Order.CAST
-			q.ability_id = cmd.ability_id
-			reason = abilities.order_error(cmd, u)
-		Command.Type.GATHER:
-			q.order = Entity.Order.GATHER
-			reason = _gather_error(u, get_entity(cmd.target_id))
-		Command.Type.HOLD:
-			q.order = Entity.Order.HOLD
-		Command.Type.SURROUND, Command.Type.HOLD_RING:
-			q.order = Entity.Order.SURROUND if cmd.type == Command.Type.SURROUND else Entity.Order.HOLD_RING
-			reason = surround.order_error(cmd.player, u, get_entity(cmd.target_id))
-		Command.Type.ATTACK:
-			q.order = Entity.Order.ATTACK
-			var t := get_entity(cmd.target_id)
-			if t != null and not is_hostile(cmd.player, t.owner):
-				reason = "cannot attack a friendly target"
-			elif not can_attack(u, t):
-				reason = "cannot attack that"
-			elif not vision.can_see(cmd.player, t):
-				reason = "target is not visible"
-		Command.Type.ENTER_TUNNEL:
-			q.order = Entity.Order.ENTER_TUNNEL
-			reason = _tunnel_error(u, get_entity(cmd.target_id))
-		Command.Type.BUILD:
-			q.order = Entity.Order.BUILD
-			if cmd.target_id >= 0:
-				var site := get_entity(cmd.target_id)
-				if site == null or site.kind != Entity.Kind.BUILDING or site.owner != cmd.player or not site.constructing:
-					reason = "nothing to build there"
-				elif not _can_build(u, site.type_id):
-					reason = "this unit cannot build that"
-			else:
-				q.build_type = cmd.type_id
-				reason = _build_order_error(u, cmd.type_id, cmd.target_pos)
-				q.target_pos = PlacementRules.snap(self, u.owner, cmd.type_id, cmd.target_pos)
-		_:
-			reason = "unsupported command"
-	if not reason.is_empty():
-		_reject(cmd, reason)
-		return null
-	return q
-
-
 const RALLY_KINDS := {"move": Entity.Order.MOVE, "follow": Entity.Order.MOVE,
 	"attack": Entity.Order.ATTACK_MOVE, "gather": Entity.Order.GATHER}
 
 
-func _apply_rally(cmd: Command) -> void:
-	for id in cmd.unit_ids:
-		var b := get_entity(id)
-		if b == null or b.kind != Entity.Kind.BUILDING or b.owner != cmd.player:
-			_reject(cmd, "rally needs your own building")
-			continue
-		if cmd.type == Command.Type.CLEAR_RALLY or not cmd.queued:
-			b.rally_queue.clear()
-		if cmd.type == Command.Type.CLEAR_RALLY:
-			continue
-		for p: Dictionary in cmd.rally:
-			if b.rally_queue.size() >= Entity.MAX_QUEUE:
-				_reject(cmd, "rally route full")
-				break
-			var kind := str(p.get("kind", "move"))
-			if not RALLY_KINDS.has(kind):
-				_reject(cmd, "unknown rally kind %s" % kind)
-				continue
-			var q := Entity.QueuedOrder.new()
-			q.order = RALLY_KINDS[kind]
-			# Rally points arrive in an untyped Dictionary from the client or
-			# the network: a non-Vector2i would raise mid-tick, and an
-			# off-map point would send every new unit off the map.
-			var pos: Variant = p.get("pos", b.position)
-			if typeof(pos) != TYPE_VECTOR2I:
-				_reject(cmd, "bad rally point")
-				continue
-			q.target_pos = clamp_to_map(pos)
-			q.target_id = int(p.get("target_id", -1)) if kind == "gather" or kind == "follow" else -1
-			b.rally_queue.append(q)
-
-
-## A unit that just came out of `b` (trained or mutated) takes the rally
-## route as its orders: the first now, the rest queued. Follow points aim at
-## the followed unit's current spot; gather points become moves for units
-## that cannot gather there.
-func _send_along_rally(u: Entity, b: Entity) -> void:
-	if b == null or b.rally_queue.is_empty():
-		return
-	var started := false
-	for rq in b.rally_queue:
-		var q := Entity.QueuedOrder.new()
-		q.order = rq.order
-		q.target_pos = rq.target_pos
-		q.target_id = rq.target_id
-		if q.order == Entity.Order.MOVE and q.target_id >= 0:
-			var t := get_entity(q.target_id)
-			if t != null:
-				q.target_pos = t.position
-			q.target_id = -1
-		elif q.order == Entity.Order.GATHER and not _gather_error(u, get_entity(q.target_id)).is_empty():
-			q.order = Entity.Order.MOVE
-			q.target_id = -1
-		if not started:
-			started = _start_order(u, q)
-		elif u.queue.size() < Entity.MAX_QUEUE:
-			u.queue.append(q)
-
-
-func _start_next_queued(u: Entity) -> void:
-	while not u.queue.is_empty():
-		var q: Entity.QueuedOrder = u.queue.pop_front()
-		if _start_order(u, q):
-			return
-
-
-## Starts an order now. Returns false (unit stays idle) when a queued order's
-## target has gone away since it was queued.
-func _start_order(u: Entity, q: Entity.QueuedOrder) -> bool:
-	_clear_order(u)
-	match q.order:
-		Entity.Order.HOLD:
-			u.order = Entity.Order.HOLD
-		Entity.Order.MOVE, Entity.Order.ATTACK_MOVE:
-			u.order = q.order
-			u.target_pos = q.target_pos
-			u.speed_cap = q.speed_cap
-			u.move_group = q.group
-			u.group_size = q.group_size
-			u.arrived_group = -1
-		Entity.Order.PATROL:
-			MicroOrders.start_patrol(u, q.target_pos)
-		Entity.Order.SURROUND, Entity.Order.HOLD_RING:
-			return surround.start(u, q)
-		Entity.Order.CAST:
-			return abilities.start_cast(u, q)
-		Entity.Order.GATHER:
-			var node := get_entity(q.target_id)
-			if not _gather_error(u, node).is_empty():
-				return false
-			u.order = Entity.Order.GATHER
-			u.target_id = node.id
-			# Carrying something already: bank it first, as players expect.
-			u.gather_phase = Entity.GatherPhase.TO_DROPOFF if u.carry_amount > 0 else Entity.GatherPhase.TO_NODE
-		Entity.Order.MUTATE:
-			var b := get_entity(q.target_id)
-			var m := data.any_mutation(q.mutation_id)
-			if b == null or b.constructing or m == null:
-				return false
-			u.order = Entity.Order.MUTATE
-			u.target_id = b.id
-			u.mutation_id = q.mutation_id
-			u.mutation_aspect = q.mutation_aspect
-			u.mutation_to = mutation_rules.result_type(u, m)
-		Entity.Order.ATTACK:
-			var t := get_entity(q.target_id)
-			if not can_attack(u, t) or not vision.can_see(u.owner, t):
-				return false
-			u.order = Entity.Order.ATTACK
-			u.attack_target = q.target_id
-		Entity.Order.ENTER_TUNNEL:
-			if not _tunnel_error(u, get_entity(q.target_id)).is_empty():
-				return false
-			u.order = Entity.Order.ENTER_TUNNEL
-			u.target_id = q.target_id
-		Entity.Order.BUILD:
-			if q.target_id >= 0:
-				var site := get_entity(q.target_id)
-				if site == null or not site.constructing:
-					return false
-				u.target_id = site.id
-			u.order = Entity.Order.BUILD
-			u.target_pos = q.target_pos
-			u.build_type = q.build_type
-	return true
-
-
-func _gather_error(u: Entity, node: Entity) -> String:
-	if node == null or node.kind != Entity.Kind.RESOURCE:
-		return "target is not a resource node"
-	if not (data.units[u.type_id] as GameData.UnitDef).can_gather(node.resource_kind):
-		return "this unit cannot gather %s" % node.resource_kind
-	return ""
-
-
-func _can_build(u: Entity, building_type: String) -> bool:
-	var ud: GameData.UnitDef = data.units[u.type_id]
-	var bd: GameData.BuildingDef = data.buildings.get(building_type)
-	if bd == null or bd.faction != ud.faction or bd.build_ticks <= 0:
-		return false
-	# Flyers build only when tagged builder (worker bees), and never dig.
-	if bd.is_tunnel():
-		return ud.has_tag(GameData.TAG_DIGGER) and not ud.air
-	return ud.has_tag(GameData.TAG_BUILDER)
-
-
-## Checked when the order is given and again when the worker arrives, since
-## the site or the bank can change in between.
-func _build_order_error(u: Entity, building_type: String, pos: Vector2i) -> String:
-	if not _can_build(u, building_type):
-		return "this unit cannot build that"
-	var missing := missing_requirements(u.owner, building_type)
-	if not missing.is_empty():
-		return "requires %s" % data.buildings[missing[0]].name
-	return placement_error(building_type, pos, u.owner)
-
-
-func _apply_train(cmd: Command) -> void:
-	var b := get_entity(cmd.target_id)
-	if b != null and b.kind == Entity.Kind.BUILDING and b.owner < 0 and data.buildings[b.type_id].is_mercenary():
-		neutral.hire(cmd, b)
-		return
-	if b == null or b.kind != Entity.Kind.BUILDING or b.owner != cmd.player:
-		_reject(cmd, "target is not your building")
-		return
-	var bd: GameData.BuildingDef = data.buildings[b.type_id]
-	var ud: GameData.UnitDef = data.units.get(cmd.type_id)
-	if b.constructing:
-		_reject(cmd, "building is not finished")
-	elif ud == null or not bd.produces.has(cmd.type_id):
-		_reject(cmd, "%s cannot train %s" % [bd.name, cmd.type_id])
-	elif b.production.size() >= MAX_PRODUCTION:
-		_reject(cmd, "production queue is full")
-	# Hero rules first: "requires a tier 3 building" is the real blocker, not
-	# the supply or the bank that may also be short.
-	elif not heroes.train_error(cmd.player, ud.id).is_empty():
-		_reject(cmd, heroes.train_error(cmd.player, ud.id))
-	elif not _can_afford(cmd.player, ud.cost):
-		_reject(cmd, "not enough resources")
-	elif not has_supply_for(cmd.player, ud.supply):
-		_reject(cmd, "not enough supply")
-	else:
-		_pay(cmd.player, ud.cost)
-		b.production.append(ud.id)
-
-
-func _clear_order(u: Entity) -> void:
-	if u.order == Entity.Order.ENTER_TUNNEL and not u.in_tunnel:
-		_leave_line(u)
-	if u.order == Entity.Order.BUILD:
-		construction.release(u, "reassigned")
-	if u.order == Entity.Order.CAST:
-		abilities.on_cast_cleared(u)
-	if u.order == Entity.Order.MUTATE:
-		mutation_rules.on_order_cleared(u)
-	u.patrol.clear()
-	combat.cancel_windup(u)
-	u.order = Entity.Order.IDLE
-	u.target_id = -1
-	u.timer = 0
-	u.mutation_id = ""
-	u.build_type = ""
-	u.attack_target = -1
-	u.path.clear()
-	u.path_version = -1
-	u.stall_ticks = 0
-	u.best_dist = 0
-	u.speed_cap = 0
-	u.move_group = -1
-	u.group_size = 1
-	u.gather_slot = SLOT_NONE
-	u.dropoff_id = -1
-
-
 # --- Unit behaviour ---
-
-func _update_unit(u: Entity) -> void:
-	if u.attack_cooldown > 0:
-		u.attack_cooldown -= 1
-	# Riders in a carrier (sim/carry.gd) only cast cast_from_carrier abilities.
-	if u.hidden and abilities.carry.update_rider(u):
-		return
-	# Stunned units (or rooted ones trying to walk) do nothing this tick.
-	# (Guards skip the calls when they cannot apply: stun and root are buffs.)
-	if u.ability_state != null and not u.ability_state.buffs.is_empty() and abilities.blocks_update(u):
-		return
-	# Mid-swing units finish (or lose) the attack before doing anything else.
-	if u.windup_timer > 0 and combat.update_windup(u):
-		return
-	# Camp creeps run their own AI (aggro, leash, return home).
-	if u.owner < 0 and neutral.update_creep(u):
-		return
-	match u.order:
-		Entity.Order.IDLE:
-			_engage(u)
-		Entity.Order.HOLD:
-			_hold(u)
-		Entity.Order.ATTACK:
-			var t := get_entity(u.attack_target)
-			if t == null or not can_attack(u, t):
-				_clear_order(u)
-			elif u.encircled and not abilities.taunt._taunted.has(u.id) and combat.gap(u, t) > data.attack_def(u.type_id).attack_range:
-				# Ringed in: drop the out-of-reach target and fight the ring.
-				_clear_order(u)
-			elif not vision.can_see(u.owner, t):
-				# Lost in the fog: attack-move to where it was last seen.
-				var last := t.position
-				_clear_order(u)
-				u.order = Entity.Order.ATTACK_MOVE
-				u.target_pos = last
-			else:
-				_fight(u, t)
-		Entity.Order.ATTACK_MOVE:
-			if _engage(u):
-				return
-			if _move_toward(u, u.target_pos) != MOVING:
-				_finish_move(u)
-		Entity.Order.MOVE:
-			if _move_toward(u, u.target_pos) != MOVING:
-				_finish_move(u)
-		Entity.Order.GATHER:
-			_update_gather(u)
-		Entity.Order.MUTATE:
-			_update_mutate(u)
-		Entity.Order.BUILD:
-			_update_build(u)
-		Entity.Order.ENTER_TUNNEL:
-			_update_tunnel(u)
-		Entity.Order.CAST:
-			abilities.update_cast(u)
-		Entity.Order.PATROL:
-			MicroOrders.update_patrol(self, u)
-		Entity.Order.SURROUND, Entity.Order.HOLD_RING:
-			surround.update(u)
-
-
-## Moves toward `target` until touching it. Returns true once touching.
-func _approach(u: Entity, target: Entity) -> bool:
-	if _touching(u, target, 0):
-		_face(u, target.position)
-		return true
-	if target.kind == Entity.Kind.UNIT:
-		_move_toward(u, target.position, u.radius + target.radius)
-	else:
-		_move_toward(u, target.position, 0, target)
-	return _touching(u, target, 0)
-
-
-## Whether u's edge is within `gap` of t's shape (circle or footprint).
-func _touching(u: Entity, t: Entity, gap: int) -> bool:
-	return _surface_dist(t, u.position) <= u.radius + gap
-
-
-## One tick of walking toward `goal` (combat, abilities and patrol use this).
-## `ignore_id` is the building or resource the unit walks up to, if any.
-func _step_unit(u: Entity, goal: Vector2i, ignore_id: int) -> void:
-	var foot := get_entity(ignore_id) if ignore_id >= 0 else null
-	# Walking up to the footprint itself, or to a point next to it (a
-	# builder's slot): only the former is "reach the shape".
-	if foot != null and (foot.kind == Entity.Kind.UNIT or goal != foot.position):
-		foot = null
-	_move_toward(u, goal, 0, foot)
-
-
-## One tick of closing in on `t` until u's edge is `gap` from t's edge
-## (attack range): stops exactly there instead of walking into the target.
-func _chase(u: Entity, t: Entity, gap: int) -> void:
-	if t.kind == Entity.Kind.UNIT:
-		_move_toward(u, t.position, gap + u.radius + t.radius)
-	else:
-		_move_toward(u, t.position, gap, t)
-
-
-## Possible targets for `u` within `r` (edge distance) of it: enemy units
-## and buildings from the per-tick target index, appended to `out`. Exact
-## superset of what a full entity scan would accept; empty fast when no
-## hostile owner is anywhere near.
-func target_candidates(u: Entity, r: int, out: Array) -> void:
-	if not _enemy_near(u, r):
-		return
-	var p := u.position
-	_ensure_target_index()
-	for q in range(-1, players.size()):
-		if q == u.owner or allied(q, u.owner):
-			continue
-		_target_idx.query(p, r + _max_unit_radius + INDEX_PAD, q + 2, out)
-		_btarget_idx.query(p, r + _max_building_radius + INDEX_PAD, q + 2, out)
-
-
-## Every visible unit (any owner) within about `r` of `p`, from the
-## per-tick target index; callers check exact distances.
-## `owner` other than -999 limits it to that owner's units.
-func units_near(p: Vector2i, r: int, out: Array, owner: int = -999) -> void:
-	_ensure_target_index()
-	for q in range(-1, players.size()):
-		if owner == -999 or q == owner:
-			_target_idx.query(p, r + _max_unit_radius + INDEX_PAD, q + 2, out)
-
-
-## Is anything hostile to u (any other owner) within about `r` of it? One
-## bounding-box test per owner set, from the start of the tick.
-func _enemy_near(u: Entity, r: int) -> bool:
-	var o := u.owner + 1
-	if o < 0 or o >= _enemy_has.size() or not _enemy_has[o]:
-		return false
-	var reach := r + _max_target_radius + INDEX_PAD
-	var p := u.position
-	var lo := _enemy_lo[o]
-	var hi := _enemy_hi[o]
-	return not (p.x + reach < lo.x or p.x - reach > hi.x or p.y + reach < lo.y or p.y - reach > hi.y)
-
-
-func _finish_move(u: Entity) -> void:
-	var group := u.move_group
-	_clear_order(u)
-	u.arrived_group = group
-	if group >= 0:
-		_arrived_groups[group] = true
-
 
 # --- Movement ---
 #
@@ -1797,14 +1195,6 @@ func _turn_toward(u: Entity, heading: int) -> int:
 ## it. Returns MOVING, ARRIVED, or BLOCKED (no progress for STALL_GIVE_UP
 ## ticks, or a dead-end short of an unreachable goal).
 func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, foot: Entity = null) -> int:
-	if prof_on and not _prof_in_move:
-		_prof_in_move = true
-		var p0 := prof[PROF_PATHING]
-		var t0 := Time.get_ticks_usec()
-		var r := _move_toward(u, goal, stop_dist, foot)
-		prof[PROF_MOVEMENT] += Time.get_ticks_usec() - t0 - (prof[PROF_PATHING] - p0)
-		_prof_in_move = false
-		return r
 	u.moved_tick = tick
 	var pos := u.position
 	var max_s := u.speed
@@ -1952,10 +1342,7 @@ func _waypoint(u: Entity, goal: Vector2i, foot: Entity) -> Vector2i:
 		if foot != null:
 			# Plan to just outside the footprint's near side, not into it.
 			plan_goal = _approach_point(foot, u.position, u.radius + nav.cell)
-		var tp := Time.get_ticks_usec() if prof_on else 0
 		var res: Variant = nav.plan(u.position, plan_goal)
-		if prof_on:
-			prof[PROF_PATHING] += Time.get_ticks_usec() - tp
 		if res == null:
 			# Over this tick's planning budget: head straight for now.
 			_wp_final = true
@@ -2477,363 +1864,9 @@ func _update_unit_nav_blocks() -> void:
 
 # --- Free spots ---
 
-## Nearest spot around `b` where a unit of radius `r` stands clear of other
-## units (same layer), footprints and water: rings outward from the
-## building's edge, starting at its front (+y, seeded spread so batches fan
-## out) and alternating sides.
-func _exit_point(b: Entity, r: int = -1, air := false) -> Vector2i:
-	if r < 0:
-		r = _max_unit_radius
-	var spread := Fixed.ANGLE_FULL / 16
-	var base := Fixed.ANGLE_QUARTER + rng.range_int(-spread, spread)
-	var step_out := 2 * r + EXIT_GAP
-	var reach := b.radius + r + EXIT_RINGS * step_out + _max_unit_radius
-	var layer := CollisionDef.LAYER_AIR if air else CollisionDef.LAYER_GROUND
-	var near: Array = []
-	for e in _entities:
-		if e.alive and e.kind == Entity.Kind.UNIT and _collides(e) and _layer_of(e) == layer \
-				and absi(e.position.x - b.position.x) <= reach and absi(e.position.y - b.position.y) <= reach:
-			near.append(e)
-	_ensure_static_index()
-	for ring in EXIT_RINGS:
-		var out := r + EXIT_GAP + ring * step_out
-		var around := b.radius + out
-		var count := maxi(8, around * 6283 / 1000 / step_out)
-		for k in count:
-			var idx := (k + 1) / 2 * (1 if k % 2 == 1 else -1)
-			var ang := base + idx * Fixed.ANGLE_FULL / count
-			var c := Fixed.cos_of(ang)
-			var s := Fixed.sin_of(ang)
-			# Distance from the centre to the footprint edge along (c, s).
-			var edge := b.radius
-			if b.half_extents != Vector2i.ZERO:
-				var tx := b.half_extents.x * Fixed.TRIG_ONE / absi(c) if c != 0 else 1 << 40
-				var ty := b.half_extents.y * Fixed.TRIG_ONE / absi(s) if s != 0 else 1 << 40
-				edge = mini(tx, ty)
-			var p := b.position + Vector2i(c * (edge + out) / Fixed.TRIG_ONE, s * (edge + out) / Fixed.TRIG_ONE)
-			if _spot_free(p, r, air, near):
-				return p
-	return b.position + Vector2i(0, b.radius + r + EXIT_GAP)
-
-
-## Nearest spot to `p` where a new `type_id` unit stands clear of units of
-## its layer, footprints and water: `p` itself, else rings around it.
-## Eggs and summons use this so they never hatch on top of each other.
-func free_spot_for(type_id: String, p: Vector2i) -> Vector2i:
-	var ud: GameData.UnitDef = data.units.get(type_id)
-	if ud == null:
-		return p
-	var r := ud.radius
-	var step_out := 2 * r + EXIT_GAP
-	var reach := (EXIT_RINGS + 1) * step_out + _max_unit_radius
-	var layer := CollisionDef.LAYER_AIR if ud.air else CollisionDef.LAYER_GROUND
-	var near: Array = []
-	for e in _entities:
-		if e.alive and e.kind == Entity.Kind.UNIT and _collides(e) and _layer_of(e) == layer \
-				and absi(e.position.x - p.x) <= reach and absi(e.position.y - p.y) <= reach:
-			near.append(e)
-	_ensure_static_index()
-	if _spot_free(p, r, ud.air, near):
-		return p
-	for ring in range(1, EXIT_RINGS * 2 + 1):
-		var dist := ring * step_out
-		var count := maxi(6, dist * 6283 / 1000 / step_out)
-		for k in count:
-			var ang := k * Fixed.ANGLE_FULL / count + ring * 97
-			var q := p + Vector2i(Fixed.cos_of(ang) * dist / Fixed.TRIG_ONE, Fixed.sin_of(ang) * dist / Fixed.TRIG_ONE)
-			if _spot_free(q, r, ud.air, near):
-				return q
-	return p
-
-
-## Dry ground with room for a circle of radius r clear of every footprint.
-func _point_open(p: Vector2i, r: int) -> bool:
-	if not ground_passable(p):
-		return false
-	_ensure_static_index()
-	var statics: Variant = _static_idx.at(p)
-	if statics != null:
-		for s: Entity in statics:
-			if s.alive and _push_out(s, p, r, 0) != Vector2i.ZERO:
-				return false
-	return true
-
-
-func _spot_free(p: Vector2i, r: int, air: bool, near: Array) -> bool:
-	if not air:
-		if not ground_passable(p):
-			return false
-		var statics: Variant = _static_idx.at(p)
-		if statics != null:
-			for s: Entity in statics:
-				if s.alive and _push_out(s, p, r, 0) != Vector2i.ZERO:
-					return false
-	for n: Entity in near:
-		var reach := r + n.radius
-		if _d2(p, n.position) < reach * reach:
-			return false
-	return true
-
-
 # --- Harvest slots ---
 
-func _slot_count(node: Entity) -> int:
-	var around := node.radius + _max_gatherer_radius
-	return maxi(1, around * 6283 / 1000 / (2 * _max_gatherer_radius + SLOT_GAP))
-
-
-func _slot_point(u: Entity, node: Entity, slot: int) -> Vector2i:
-	var ang := slot * Fixed.ANGLE_FULL / _slot_count(node)
-	var r := node.radius + u.radius
-	return node.position + Vector2i(Fixed.cos_of(ang) * r / Fixed.TRIG_ONE, Fixed.sin_of(ang) * r / Fixed.TRIG_ONE)
-
-
-## Free harvest slot nearest to the worker (lowest index on ties), or -1.
-func _claim_slot(u: Entity, node: Entity) -> int:
-	var best := -1
-	var best_d := 0
-	for s in _slot_count(node):
-		var holder := get_entity(_slot_owner.get(node.id * 256 + s, -1))
-		if holder != null and holder != u and holder.order == Entity.Order.GATHER \
-				and holder.target_id == node.id and holder.gather_slot == s:
-			continue
-		var p := _slot_point(u, node, s)
-		if not u.air and not _slot_open(u, node, p):
-			continue
-		var d := _d2(u.position, p)
-		if best < 0 or d < best_d:
-			best = s
-			best_d = d
-	return best
-
-
-## Walks a gathering worker to its slot: straight in when the slot is close
-## in angle, else along the outer ring in eighth-turn hops (never through
-## the node).
-func _step_to_slot(u: Entity, node: Entity, sp: Vector2i) -> void:
-	var rel := u.position - node.position
-	var cur := Fixed.atan2i(rel.y, rel.x)
-	var want := Fixed.atan2i(sp.y - node.position.y, sp.x - node.position.x)
-	var diff := Fixed.angle_diff(cur, want)
-	var aim := sp
-	if absi(diff) > Fixed.ANGLE_FULL / 8:
-		var ang := cur + (Fixed.ANGLE_FULL / 8 if diff > 0 else -Fixed.ANGLE_FULL / 8)
-		var r := node.radius + 3 * u.radius + SLOT_GAP
-		aim = node.position + Vector2i(Fixed.cos_of(ang) * r / Fixed.TRIG_ONE, Fixed.sin_of(ang) * r / Fixed.TRIG_ONE)
-	var next := Fixed.step_toward(u.position, aim, maxi(u.speed, 1))
-	u.velocity = next - u.position
-	u.moved_tick = tick
-	if u.velocity != Vector2i.ZERO:
-		_turn_toward(u, Fixed.atan2i(u.velocity.y, u.velocity.x))
-	u.position = next if u.air else _terrain_step(u.position, next)
-
-
-## A slot is usable when a worker standing there is on dry ground and clear
-## of every footprint except the node itself.
-func _slot_open(u: Entity, node: Entity, p: Vector2i) -> bool:
-	if not ground_passable(p):
-		return false
-	_ensure_static_index()
-	var statics: Variant = _static_idx.at(p)
-	if statics != null:
-		for s: Entity in statics:
-			if s != node and s.alive and _push_out(s, p, u.radius, 0) != Vector2i.ZERO:
-				return false
-	return true
-
-
 # --- Group moves ---
-
-## Turns one MOVE / ATTACK_MOVE command into per-unit goals, SC2 style: if
-## the target is outside the group's bounding box the group keeps its shape,
-## squeezed to a compact blob; if it is inside, everyone converges on the
-## point. Shift-queued commands use each unit's previous waypoint as its
-## place in the shape, so queued formations stay intact.
-func _plan_formation(cmd: Command, orders: Array) -> void:
-	var n := orders.size()
-	var slowest := 0
-	var max_r := 0
-	for pair: Array in orders:
-		var u: Entity = pair[0]
-		var q: Entity.QueuedOrder = pair[1]
-		q.group = cmd.seq
-		q.group_size = n
-		if slowest == 0 or u.speed < slowest:
-			slowest = u.speed
-		max_r = maxi(max_r, u.radius)
-	if n < 2:
-		return
-	if cmd.keep_pace and slowest > 0:
-		for pair: Array in orders:
-			(pair[1] as Entity.QueuedOrder).speed_cap = slowest
-	var anchors: Array[Vector2i] = []
-	var sum := Vector2i.ZERO
-	# Vector2i is 32-bit: start the box from int32 extremes, not 1 << 60.
-	var lo := Vector2i(2147483647, 2147483647)
-	var hi := Vector2i(-2147483648, -2147483648)
-	for pair: Array in orders:
-		var a := _plan_anchor(pair[0], cmd.queued)
-		anchors.append(a)
-		sum += a
-		lo = Vector2i(mini(lo.x, a.x), mini(lo.y, a.y))
-		hi = Vector2i(maxi(hi.x, a.x), maxi(hi.y, a.y))
-	var t := clamp_to_map(cmd.target_pos)
-	if t.x >= lo.x - FORMATION_BOX_PAD and t.x <= hi.x + FORMATION_BOX_PAD \
-			and t.y >= lo.y - FORMATION_BOX_PAD and t.y <= hi.y + FORMATION_BOX_PAD:
-		return
-	var c := Vector2i(sum.x / n, sum.y / n)
-	var far := 0
-	for a in anchors:
-		far = maxi(far, _dist(a, c))
-	# Radius of n discs packed with a small gap (~ spacing * sqrt(n) / 2).
-	var spacing := max_r * 2 + FORMATION_GAP
-	var allowed := spacing * (Fixed.isqrt(n * 4 / 3) + 1) / 2
-	for i in n:
-		var off := anchors[i] - c
-		if far > allowed:
-			off = Vector2i(off.x * allowed / far, off.y * allowed / far)
-		(orders[i][1] as Entity.QueuedOrder).target_pos = clamp_to_map(t + off)
-
-
-## Where a unit will be when a new order for it starts.
-func _plan_anchor(u: Entity, queued: bool) -> Vector2i:
-	if not queued:
-		return u.position
-	for i in range(u.queue.size() - 1, -1, -1):
-		var q := u.queue[i]
-		if q.order == Entity.Order.MOVE or q.order == Entity.Order.ATTACK_MOVE:
-			return q.target_pos
-		if q.target_id >= 0:
-			var t := get_entity(q.target_id)
-			return t.position if t != null else u.position
-	if u.order == Entity.Order.MOVE or u.order == Entity.Order.ATTACK_MOVE:
-		return u.target_pos
-	return u.position
-
-
-func _update_gather(u: Entity) -> void:
-	var def: GameData.UnitDef = data.units[u.type_id]
-	match u.gather_phase:
-		Entity.GatherPhase.TO_NODE:
-			var node := get_entity(u.target_id)
-			if node == null:
-				_clear_order(u)
-				return
-			if u.gather_slot < 0:
-				# Walk up to the outer ring (passing through other workers),
-				# then take the nearest free slot; with none free, wait there,
-				# solid, clear of the workers harvesting on the inner ring.
-				var queue_gap := 2 * u.radius + SLOT_GAP
-				if not _touching(u, node, queue_gap + 2):
-					_move_toward(u, node.position, queue_gap, node)
-					if not _touching(u, node, queue_gap + 2):
-						return
-				var s := _claim_slot(u, node)
-				u.gather_slot = s if s >= 0 else SLOT_WAITING
-				if s < 0:
-					u.velocity = Vector2i.ZERO
-					return
-				_slot_owner[node.id * 256 + s] = u.id
-			var sp := _slot_point(u, node, u.gather_slot)
-			if u.position != sp:
-				_step_to_slot(u, node, sp)
-				if u.position != sp:
-					return
-			_face(u, node.position)
-			u.gather_phase = Entity.GatherPhase.HARVEST
-			u.timer = def.gather_ticks
-		Entity.GatherPhase.HARVEST:
-			var node := get_entity(u.target_id)
-			if node == null:
-				_clear_order(u)
-				return
-			u.timer -= 1
-			if u.timer > 0:
-				return
-			var amount := mini(def.gather_amount, node.resource_amount)
-			node.resource_amount -= amount
-			if node.resource_amount <= 0:
-				node.alive = false
-				_event("depleted", {"id": node.id})
-			u.carry_resource = node.resource_kind
-			u.carry_amount = amount
-			u.gather_slot = SLOT_NONE
-			u.dropoff_id = -1
-			u.gather_phase = Entity.GatherPhase.TO_DROPOFF
-		Entity.GatherPhase.TO_DROPOFF:
-			# Nearest drop-off, chosen once per trip (not rescanned every tick).
-			var drop := get_entity(u.dropoff_id)
-			if drop == null or drop.owner != u.owner or drop.constructing:
-				drop = _nearest_dropoff(u)
-				u.dropoff_id = drop.id if drop != null else -1
-			if drop == null:
-				_clear_order(u)
-			elif _approach(u, drop):
-				add_resources(u.owner, {u.carry_resource: u.carry_amount})
-				_event("deposited", {"id": u.id, "player": u.owner,
-					"resource": u.carry_resource, "amount": u.carry_amount})
-				u.carry_amount = 0
-				u.carry_resource = ""
-				if get_entity(u.target_id) != null:
-					u.gather_phase = Entity.GatherPhase.TO_NODE
-				else:
-					_clear_order(u)
-
-
-## Nearest own finished drop-off building; ties go to the lower id.
-func _nearest_dropoff(u: Entity) -> Entity:
-	var best: Entity = null
-	var best_d := 0
-	for e in _entities:
-		if not e.alive or e.kind != Entity.Kind.BUILDING or e.owner != u.owner or e.constructing:
-			continue
-		if not data.buildings[e.type_id].is_dropoff():
-			continue
-		var d := Fixed.dist(u.position, e.position)
-		if best == null or d < best_d:
-			best = e
-			best_d = d
-	return best
-
-
-## Walk in, wait for a slot, pay, evolve: rules in mutation_rules.gd.
-func _update_mutate(u: Entity) -> void:
-	mutation_rules.update(u)
-
-
-## Walk to the site, lay the foundation or join it, then build in a slot.
-## Rules in construction.gd.
-func _update_build(u: Entity) -> void:
-	construction.update_worker(u)
-
-
-func _update_production(b: Entity) -> void:
-	if b.production.is_empty():
-		return
-	b.production_timer += 1
-	var ud: GameData.UnitDef = data.units[b.production[0]]
-	if b.production_timer < ud.build_ticks:
-		return
-	b.production.pop_front()
-	b.production_timer = 0
-	var out := spawn_unit(ud.id, b.owner, _exit_point(b, ud.radius, ud.air))
-	out.facing = Fixed.ANGLE_QUARTER
-	_event("trained", {"id": out.id, "unit": ud.id, "building": b.id, "player": b.owner})
-	_send_along_rally(out, b)
-
-
-## Per-minute income, accumulated per tick so it is exact over time and
-## independent of when the building finished.
-func _update_income(b: Entity) -> void:
-	var income: Dictionary = data.buildings[b.type_id].income
-	for r: String in income:
-		var acc: int = b.income_acc.get(r, 0) + income[r]
-		var whole := acc / TICKS_PER_MINUTE
-		if whole > 0:
-			add_resources(b.owner, {r: whole})
-			acc -= whole * TICKS_PER_MINUTE
-		b.income_acc[r] = acc
-
 
 # --- Targeting rules (combat lands in M3 and calls these) ---
 
@@ -2968,129 +2001,6 @@ func _apply_burrow(cmd: Command) -> void:
 
 # --- Tunnels ---
 
-func _is_entrance(e: Entity) -> bool:
-	return e.kind == Entity.Kind.BUILDING and (data.buildings[e.type_id] as GameData.BuildingDef).is_tunnel()
-
-
-## Links two finished own entrances. Each entrance has at most one partner;
-## linking drops any previous partner's link. tunnel_id is the lower id.
-func link_tunnels(a: Entity, b: Entity) -> void:
-	for e: Entity in [a, b]:
-		var old := get_entity(e.linked_to)
-		if old != null:
-			old.linked_to = -1
-			old.tunnel_id = -1
-	a.linked_to = b.id
-	b.linked_to = a.id
-	a.tunnel_id = mini(a.id, b.id)
-	b.tunnel_id = a.tunnel_id
-	_event("tunnel_linked", {"a": a.id, "b": b.id})
-
-
-func _apply_link(cmd: Command) -> void:
-	var a := get_entity(cmd.target_id)
-	var b := get_entity(cmd.unit_ids[0]) if not cmd.unit_ids.is_empty() else null
-	if a == null or b == null or a == b or a.owner != cmd.player or b.owner != cmd.player 			or not _is_entrance(a) or not _is_entrance(b):
-		_reject(cmd, "pick two of your tunnel entrances")
-	elif a.constructing or b.constructing:
-		_reject(cmd, "entrance is not finished")
-	else:
-		link_tunnels(a, b)
-
-
-## A newly dug entrance links itself to the player's oldest unlinked finished
-## entrance, so digging two holes makes a working tunnel without extra clicks.
-func _auto_link(e: Entity) -> void:
-	for other in _entities:
-		if other != e and other.alive and other.owner == e.owner and _is_entrance(other) 				and not other.constructing and other.linked_to < 0:
-			link_tunnels(other, e)
-			return
-
-
-func _collapse(e: Entity) -> void:
-	e.alive = false
-	var partner := get_entity(e.linked_to)
-	if partner != null:
-		partner.linked_to = -1
-		partner.tunnel_id = -1
-	_event("tunnel_collapsed", {"id": e.id})
-
-
-func _tunnel_error(u: Entity, e: Entity) -> String:
-	if u.air:
-		return "flying units cannot use tunnels"
-	if u.encircled and not encircle.tunnel_error(u).is_empty():
-		return encircle.tunnel_error(u)
-	# Neutral (map) entrances are open to every player's ground units.
-	if e == null or (e.owner != u.owner and e.owner >= 0) or not _is_entrance(e):
-		return "not your tunnel entrance"
-	if e.constructing:
-		return "entrance is not finished"
-	if get_entity(e.linked_to) == null:
-		return "entrance is not linked"
-	return ""
-
-
-## Units currently underground on the link that `entrance` belongs to.
-func tunnel_in_transit(entrance: Entity) -> int:
-	var n := 0
-	for e in _entities:
-		if e.alive and e.in_tunnel and (e.tunnel_from == entrance.id or e.tunnel_from == entrance.linked_to):
-			n += 1
-	return n
-
-
-## Walk to the entrance, wait in its FIFO line if the link is at capacity,
-## travel hidden for travel_time, and come out at the linked exit. If the
-## exit collapsed meanwhile the unit comes back out where it went in.
-func _update_tunnel(u: Entity) -> void:
-	if u.in_tunnel:
-		u.timer -= 1
-		if u.timer > 0:
-			return
-		var exit := get_entity(u.target_id)
-		var back := get_entity(u.tunnel_from)
-		var out: Entity = exit if exit != null else back
-		u.in_tunnel = false
-		u.hidden = false
-		if out != null:
-			u.position = _exit_point(out, u.radius, u.air)
-		_event("tunnel_exited", {"id": u.id, "at": out.id if out != null else -1})
-		u.tunnel_from = -1
-		_clear_order(u)
-		return
-	var entrance := get_entity(u.target_id)
-	var reason := _tunnel_error(u, entrance)
-	if not reason.is_empty():
-		_reject_unit(u, reason)
-		_leave_line(u)
-		_clear_order(u)
-		return
-	if not _approach(u, entrance):
-		return
-	if not entrance.tunnel_waiting.has(u.id):
-		entrance.tunnel_waiting.append(u.id)
-	var bd: GameData.BuildingDef = data.buildings[entrance.type_id]
-	var full := bd.tunnel_capacity > 0 and tunnel_in_transit(entrance) >= bd.tunnel_capacity
-	if full or entrance.tunnel_waiting[0] != u.id:
-		return
-	entrance.tunnel_waiting.pop_front()
-	u.queue.clear()
-	u.in_tunnel = true
-	u.hidden = true
-	u.tunnel_from = entrance.id
-	u.target_id = entrance.linked_to
-	u.timer = bd.tunnel_travel_ticks
-	u.position = entrance.position
-	_event("tunnel_entered", {"id": u.id, "entrance": entrance.id})
-
-
-func _leave_line(u: Entity) -> void:
-	for e in _entities:
-		if e.alive and e.kind == Entity.Kind.BUILDING:
-			e.tunnel_waiting.erase(u.id)
-
-
 ## Where a finished unit appears: the building's front edge, spread sideways
 ## by the seeded RNG so a batch does not stack on one spot.
 
@@ -3105,3 +2015,62 @@ func _can_afford(player: int, cost: Dictionary) -> bool:
 func _pay(player: int, cost: Dictionary) -> void:
 	for k: String in cost:
 		players[player][k] = players[player].get(k, 0) - cost[k]
+
+
+# --- Moved to sim/world/ (entry points other code calls) ---
+
+func _apply(cmd: Command) -> void: world_commands._apply(cmd)
+
+func _approach(u: Entity, target: Entity) -> bool: return world_units._approach(u, target)
+
+func _auto_link(e: Entity) -> void: world_tunnels._auto_link(e)
+
+func _build_order_error(u: Entity, building_type: String, pos: Vector2i) -> String: return world_orders._build_order_error(u, building_type, pos)
+
+func _can_build(u: Entity, building_type: String) -> bool: return world_orders._can_build(u, building_type)
+
+func _chase(u: Entity, t: Entity, gap: int) -> void: world_units._chase(u, t, gap)
+
+func _clear_order(u: Entity) -> void: world_orders._clear_order(u)
+
+func _commandable_units(cmd: Command) -> Array[Entity]: return world_commands._commandable_units(cmd)
+
+func _enemy_near(u: Entity, r: int) -> bool: return world_units._enemy_near(u, r)
+
+func _exit_point(b: Entity, r: int = -1, air := false) -> Vector2i: return world_spots._exit_point(b, r, air)
+
+func _give_order(cmd: Command, u: Entity, q: Entity.QueuedOrder) -> void: world_commands._give_order(cmd, u, q)
+
+func _is_entrance(e: Entity) -> bool: return world_tunnels._is_entrance(e)
+
+func _nearest_dropoff(u: Entity) -> Entity: return world_units._nearest_dropoff(u)
+
+func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder: return world_commands._order_from(cmd, u)
+
+func _point_open(p: Vector2i, r: int) -> bool: return world_spots._point_open(p, r)
+
+func _send_along_rally(u: Entity, b: Entity) -> void: world_orders._send_along_rally(u, b)
+
+func _slot_count(node: Entity) -> int: return world_spots._slot_count(node)
+
+func _start_next_queued(u: Entity) -> void: world_orders._start_next_queued(u)
+
+func _start_order(u: Entity, q: Entity.QueuedOrder) -> bool: return world_orders._start_order(u, q)
+
+func _step_unit(u: Entity, goal: Vector2i, ignore_id: int) -> void: world_units._step_unit(u, goal, ignore_id)
+
+func _update_income(b: Entity) -> void: world_units._update_income(b)
+
+func _update_production(b: Entity) -> void: world_units._update_production(b)
+
+func _update_unit(u: Entity) -> void: world_units._update_unit(u)
+
+func free_spot_for(type_id: String, p: Vector2i) -> Vector2i: return world_spots.free_spot_for(type_id, p)
+
+func link_tunnels(a: Entity, b: Entity) -> void: world_tunnels.link_tunnels(a, b)
+
+func target_candidates(u: Entity, r: int, out: Array) -> void: world_units.target_candidates(u, r, out)
+
+func tunnel_in_transit(entrance: Entity) -> int: return world_tunnels.tunnel_in_transit(entrance)
+
+func units_near(p: Vector2i, r: int, out: Array, owner: int = -999) -> void: world_units.units_near(p, r, out, owner)
