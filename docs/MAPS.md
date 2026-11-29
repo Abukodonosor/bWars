@@ -99,13 +99,14 @@ is a free ring (`radius`, world units) for a colony building plus its own patch 
 
 | layout | minerals | food | where |
 |---|---|---|---|
-| main | 8 x 900 | 4 x 1400 | start location (`player` = its slot) |
-| natural | 7 x 750 | 3 x 1200 | nearest expansion, below the main's ramp |
-| standard | 6 x 700 | 2 x 1100 | further out |
-| rich | 7 x 1100 | 3 x 1600 | far or contested, exposed |
-| gold | 6 x 1600 | 2 x 2000 | guarded by a hard creep camp on the ring |
+| main | 5 x 1080 | 4 x 1400 | start location (`player` = its slot) |
+| natural | 4 x 1000 | 3 x 1200 | nearest expansion, below the main's ramp |
+| standard | 4 x 800 | 2 x 1100 | further out |
+| rich | 5 x 1200 | 3 x 1600 | far or contested, exposed |
+| gold | 4 x 1800 | 2 x 2000 | guarded by a hard creep camp on the ring |
 
-Food nodes get a decor prop (berry bush, sap bead, larva nest). Nodes deplete and shrink as they are
+Few, rich mineral nodes (about 75% of the old per-site total) keep a patch readable; the crystal
+model is drawn at 0.7 with a calm glow (`minerals_node.gd`). Food nodes get a decor prop (berry bush, sap bead, larva nest). Nodes deplete and shrink as they are
 mined (`entity_views.gd`).
 
 - **Colony rule** (`sim/expansion_sites.gd`, called from `World.placement_error`): on a map with sites,
