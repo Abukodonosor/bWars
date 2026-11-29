@@ -1,9 +1,11 @@
 # Roadmap
 
-**Stage 1 (now):** a simple, stable classic RTS: ants (red, yellow) and spiders, their heroes, the
-normal bot. Reference feel: tag `classic-stable` (5ea9133). Master takes only fixes and what the
+**Stage 1 (now):** a simple, stable classic RTS with 3 to 6 playable races: ants (red, yellow),
+spiders, termites, centipedes, wasps and parasites, their heroes, the normal bot. Bees and beetles
+stay parked. Reference feel: tag `classic-stable` (5ea9133). Master takes only fixes and what the
 simple game needs. Systems already on master that are parked stay OFF by default (`sim/rules.gd`).
-Fog of war is ON in every normal game (Standard, not a match option).
+Fog of war is ON in every normal game (Standard, not a match option); day/night, raids and loot are
+OFF by default.
 
 ## Parked, in the order we add them back
 
@@ -18,7 +20,7 @@ Fog of war is ON in every normal game (Standard, not a match option).
 | 8 | Neutral raids and pressure | on master | `pressure` off |
 | 9 | Bees (air) | on master (feat/air-bees) | hidden via client/scripts/parked_factions.gd |
 | 10 | Beetles | feat/beetle-faction | branch, not merged |
-| 11 | Centipedes | feat/centipede-faction | branch, not merged |
+| 11 | Centipedes | on master (own data, not the old branch) | playable |
 | 12 | Game modes and mods | on master | PLAY = Classic; Custom Games opt-in |
 | 13 | Damage effects | feat/damage-effects | branch, not merged |
 
