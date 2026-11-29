@@ -24,8 +24,11 @@ const MAX_FILE_BYTES := 16 * 1024 * 1024
 const LAYERS: Array[String] = ["ground", "air"]
 const NEUTRAL := -1
 ## Placed-object lists that carry a map-unique int "id".
-## expansion_sites last: older maps have none, and to_dict leaves the empty list out.
-const OBJECT_LISTS: Array[String] = ["resources", "buildings", "units", "creep_camps", "doodads", "regions", "expansion_sites"]
+## expansion_sites and objective_sites last: older maps have none, and to_dict leaves the empty lists out.
+const OBJECT_LISTS: Array[String] = ["resources", "buildings", "units", "creep_camps", "doodads", "regions", "expansion_sites",
+	"objective_sites"]
+## Lists to_dict leaves out when empty, so older maps save byte for byte.
+const OPTIONAL_LISTS: Array[String] = ["expansion_sites", "objective_sites", "frames"]
 const _B36 := "0123456789abcdefghijklmnopqrstuvwxyz"
 
 var id := "untitled"
@@ -60,6 +63,10 @@ var regions: Array[Dictionary] = []
 ## Base locations: [{id, x, y, radius, layout, richness, player?}] (docs/MAPS.md).
 ## Colony drop-offs must be built inside one (sim/expansion_sites.gd).
 var expansion_sites: Array[Dictionary] = []
+## Reserved spots for the later map objective (docs/NEXT_MAP_OBJECTIVE.md): [{id, x, y, kind?}]. Unused yet.
+var objective_sites: Array[Dictionary] = []
+## Soft ground guides, visual only (client/scripts/terrain_frames): [{type, style?, width?, closed?, name?, points}].
+var frames: Array[Dictionary] = []
 var triggers: Array[Dictionary] = []
 ## Clock overrides for this map (fields of data/rules day_night), or {}.
 var day_night: Dictionary = {}
@@ -157,6 +164,8 @@ func _read(d: Dictionary) -> void:
 	doodads = _dict_list(d, "doodads")
 	regions = _dict_list(d, "regions")
 	expansion_sites = _dict_list(d, "expansion_sites")
+	objective_sites = _dict_list(d, "objective_sites")
+	frames = _dict_list(d, "frames")
 	triggers = _dict_list(d, "triggers")
 	var dn: Variant = d.get("day_night", {})
 	if dn is Dictionary:
@@ -384,8 +393,8 @@ func to_dict() -> Dictionary:
 	d["terrain_types"] = terrain_types.duplicate(true)
 	d["terrain"] = rows
 	d["heights"] = hrows
-	for key in ["start_locations"] + OBJECT_LISTS + ["triggers"]:
-		if key == "expansion_sites" and expansion_sites.is_empty():
+	for key in ["start_locations"] + OBJECT_LISTS + ["frames", "triggers"]:
+		if key in OPTIONAL_LISTS and (get(key) as Array).is_empty():
 			continue
 		d[key] = (get(key) as Array).duplicate(true)
 	return d
@@ -407,7 +416,7 @@ func duplicate_map():
 	m.terrain = terrain.duplicate()
 	m.heights = heights.duplicate()
 	m.day_night = day_night.duplicate()
-	for key in ["start_locations"] + OBJECT_LISTS + ["triggers"]:
+	for key in ["start_locations"] + OBJECT_LISTS + ["frames", "triggers"]:
 		m.set(key, (get(key) as Array).duplicate(true))
 	return m
 
