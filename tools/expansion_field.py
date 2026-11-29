@@ -13,7 +13,10 @@ import math
 from cave_carve import Grid, _seg_dist
 
 CLIFF, GROUND, DIRT, MUD, WATER, ROCK, BRIDGE, MOSS, LEAVES, SAND = range(10)
-WALK = {GROUND, DIRT, MUD, ROCK, BRIDGE, MOSS, LEAVES, SAND}
+# Ground layers used only by the biome maps (tools/gen_biome_map.py), appended so old maps keep their codes.
+GRASS, DRY, CRACKED, GRAVEL, SCORCHED = range(10, 15)
+EXTRA_LAYERS = ["grass", "dry_earth", "cracked_earth", "gravel", "scorched"]
+WALK = {GROUND, DIRT, MUD, ROCK, BRIDGE, MOSS, LEAVES, SAND, GRASS, DRY, CRACKED, GRAVEL, SCORCHED}
 HIGH = 14       # height steps of one high-ground level (sim/vision.gd LEVEL_HEIGHT = 1.0 world unit)
 CLIFF_BAND = 1.8
 RAMP_LEN = 5.0

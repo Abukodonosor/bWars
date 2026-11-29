@@ -57,6 +57,8 @@ def carve(sp: dict, layouts: dict) -> tuple:
     for dx, dy, lid in sp["sites"]:
         lay = layouts[lid]
         g.clear_disc(at((dx, dy)), (lay["radius"] + lay["node_gap"]) / CS + 2.2)
+    if sp.get("ground"):
+        sp["ground"](g, sp, placed["sites"])   # biome maps repaint the ground layers (tools/biome_ground.py)
     g.edge_wall(1)
     return g, placed
 
@@ -104,7 +106,7 @@ def build(sp: dict, layouts: dict, presets: dict, radii: dict) -> dict:
     lanes = props.lanes_for(sites, starts, centre, [[(centre[0] + a[0], centre[1] + a[1]) for a in pts]
                                                       for line in sp.get("lanes", []) for pts in zip(line, line[1:])])
     dds = props.forest(g, sp, sites, starts, lanes, CS) if sp.get("forest") else []
-    dds += props.place(g, sp, sites, starts, lanes, sp["seed"], CS)
+    dds += sp.get("place", props.place)(g, sp, sites, starts, lanes, sp["seed"], CS)
     check(sp, g, starts, sites, nodes)
     oid = 1
     w = lambda v: round(v * CS, 2)  # noqa: E731
@@ -143,15 +145,18 @@ def build(sp: dict, layouts: dict, presets: dict, radii: dict) -> dict:
             o["player"] = s["player"]
         out_sites.append(o)
         oid += 1
-    return {
+    doc = {
         "format": 1, "id": sp["id"], "name": sp["name"], "description": sp["description"], "author": "Bug Wars team",
         "players": n, "width": g.w, "height": g.h, "cell_size": CS, "height_scale": 0.1,
-        "terrain_types": TERRAIN_TYPES, "terrain": g.rows(), "heights": g.heights(),
+        "terrain_types": sp.get("terrain_types", TERRAIN_TYPES), "terrain": g.rows(), "heights": g.heights(),
         "start_locations": [{"player": i, "x": w(x), "y": w(y), "team": 1 + (2 * i) // n} for i, (x, y) in enumerate(starts)],
         "resources": resources, "buildings": [], "units": units, "creep_camps": camps, "doodads": doodads,
         "regions": [{"id": oid, "name": "center", "x": w(centre[0]) - 12, "y": w(centre[1]) - 12, "w": 24.0, "h": 24.0}],
         "expansion_sites": out_sites, "triggers": [],
     }
+    if sp.get("theme"):
+        doc = {**{k: doc[k] for k in ("format", "id", "name", "description", "author")}, "theme": sp["theme"], **doc}
+    return doc
 
 
 def main() -> int:
