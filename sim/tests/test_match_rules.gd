@@ -11,7 +11,7 @@ const Rules = preload("res://sim/rules.gd")
 
 func test_classic_is_the_original_game() -> void:
 	var r = Rules.new()
-	check_eq(r.fog, "off", "no fog")
+	check_eq(r.fog, "normal", "fog of war always on (stage 1)")
 	check(not r.day_night and not r.loot and not r.raids_enabled(), "no clock, loot or raids")
 	check(r.heroes_allowed and r.hero_max_level == 10, "heroes as before")
 	check_eq(r.start_resources_pct, 100, "faction start")
@@ -20,12 +20,12 @@ func test_classic_is_the_original_game() -> void:
 
 
 func test_flag_overrides_classic() -> void:
-	var r = Rules.from_flag('{"fog": "normal", "raids": "low", "nonsense": 1}')
-	check_eq(r.fog, "normal", "fog")
+	var r = Rules.from_flag('{"fog": "off", "raids": "low", "nonsense": 1}')
+	check_eq(r.fog, "off", "fog")
 	check_eq(r.pressure, "low", "raids")
 	check(not r.loot, "rest stays Classic")
 	check_eq(Rules.from_flag("not json").to_dict(), Rules.new().to_dict(), "bad JSON keeps Classic")
-	check_eq(r.diff_from(Rules.new()), {"fog": "normal", "raids": "low"}, "diff")
+	check_eq(r.diff_from(Rules.new()), {"fog": "off", "raids": "low"}, "diff")
 
 
 func test_start_block_scales_resources() -> void:
@@ -39,7 +39,7 @@ func test_options_change_the_hash() -> void:
 	var a := World.new(H.fixture_data(), 1, 2)
 	var b := World.new(H.fixture_data(), 1, 2)
 	a.set_rules(Rules.new())
-	b.set_rules(Rules.from_flag('{"fog": "normal"}'))
+	b.set_rules(Rules.from_flag('{"fog": "off"}'))
 	check(a.state_hash() != b.state_hash(), "options are part of the state hash")
 
 
