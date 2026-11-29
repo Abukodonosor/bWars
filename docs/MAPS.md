@@ -12,6 +12,14 @@ A map's `theme` field picks its look; the sim ignores it. Default `meadow` (open
 | `log` | rotting log: decay, mossy bark, mushrooms, beetle galleries, spores | rotten_log (4) |
 | `anthill` | packed-soil dome, layered galleries (soil strata), pebbles, larvae | anthill_core (8) |
 | `stone` | under a stone: flat damp cavern, pillars, roots, pill-bug tunnels | under_stone (2) |
+| `desert` | sand and dry earth, dunes, hazy warm sun, drifting dust | desert_oasis (2), dune_sea (4) |
+| `canyon` | red rock canyon: mesas, hoodoos, cracked and scorched floor, orange dust | canyon_run (2) |
+| `swamp` | moss, mud and pools, green-grey haze, fireflies | swamp_basin (4) |
+| `grove` | glowing fungal forest at dusk: blue and amber caps, spores, fireflies | mushroom_grove (2) |
+| `flats` | cold gravel flats: crystal boulders, frosted rocks, sparkle | crystal_flats (8) |
+
+Open-air themes (desert, canyon, swamp, grove, flats) keep the sun and the day/night cycle and tint
+them (`theme_outdoor.gd`, `theme_tint.gd`): sun, ambient, fog and sky tint, prop wind, particles.
 
 - **Add a theme**: one file `client/scripts/map_theme/theme_<id>.gd` with `const DATA := {...}`. The keys
   and their defaults are listed in `themes.gd`. `tools/validate_maps.py` fails a map whose theme has no file.
@@ -157,3 +165,36 @@ decor (`berry_bush`, `sap_bead`, `larva_nest`).
   Decoration fades out beyond 150 units. Low keeps 35% of the decoration, no sway and no prop shadows;
   Medium 70%; High and Ultra all. Blocking props are always drawn. The editor draws one node per prop.
 - **Minimap and preview**: blocking props are dark dots (`editor/map/minimap_marks.gd`).
+- **Prop table** (`client/scripts/props/prop_table.gd`): every prop id -> family file, scale range,
+  blocking footprint at scale 1, big / sway, biome tags. Strict JSON between the TABLE markers, so the
+  generator reads the same table (`tools/prop_table.py`). New families: cacti (saguaro, barrel, prickly
+  pear, bloom), rocks (mesa, hoodoo, slate slab, river pebbles, crystal / mossy boulders, stone egg),
+  fungi (glowing blue and amber caps, fly agaric, parasol, bracket fungus, fairy ring, coral fungus),
+  desert (bones, rock arch, dry bush), swamp (cattail, lily pad on water, reed, mangrove root), snow
+  (frozen pebbles, icicles, snow-capped rock) and decals (cracks, scorch, gravel, grass tufts, clods
+  near props). Big cacti, mesas, hoodoos, big boulders, big caps, arches and mangrove roots block.
+
+## Ground layers
+
+The terrain blends up to 12 ground layers per vertex like the colours (`editor/map/ground_splat.gd`),
+picked by the map's terrain type ids from `client/scripts/map_theme/ground_layers.gd`: ground, dirt, mud,
+moss, leaves, sand, rock, grass, dry_earth, cracked_earth (Voronoi plates with curling rims), gravel and
+scorched. Each layer has a colour (also the minimap colour), roughness and detail patterns (cracks,
+fissures, grass blades, gravel, sand ripples, scorch, leaf litter). Low skips the detail, Medium draws
+cracks, grass and ripples only. Sim rules stay the terrain type's: the new layers are normal ground, mud
+keeps its 0.6 speed multiplier. Old maps keep their types and get the matching detail.
+
+## Biome maps
+
+```
+python3 tools/gen_biome_map.py [--only desert_oasis] [--check]
+```
+
+Same layout, symmetry and fairness checks as the expansion maps (it calls `gen_expansion_map.build`),
+specs in `tools/biome_specs.py`. `biome_ground.py` paints the layers per theme: a base layer, symmetric
+noise patches, a mud rim and grass near water, calm layers in site rings (grass near bases in swamp,
+grove and flats; dry earth in deserts), cracked and dry earth in deserts and canyons, mud and moss in
+swamps and groves, and low dune bands (3 height steps, under one vision level) on desert maps.
+`biome_props.py` places table-driven cluster recipes per map with the expansion rules (lily pads on water
+only). Maps: desert_oasis (2), dune_sea (4), canyon_run (2), swamp_basin (4), mushroom_grove (2),
+crystal_flats (8).
