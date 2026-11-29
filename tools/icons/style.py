@@ -4,6 +4,7 @@ variants (hover, pressed, disabled, locked)."""
 
 from __future__ import annotations
 
+import catalog_parasites
 import catalog_races
 import catalog_termites
 
@@ -74,6 +75,8 @@ CREATURES = {
 CREATURES.update(catalog_termites.CREATURES)
 CREATURES.update(catalog_races.CREATURES)
 FACTIONS.update(catalog_races.FACTIONS)
+CREATURES.update(catalog_parasites.CREATURES)
+FACTIONS.update(catalog_parasites.FACTIONS)
 
 # Shared materials for props, buildings and symbols.
 MATERIALS = {

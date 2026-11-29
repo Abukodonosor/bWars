@@ -3167,6 +3167,83 @@
    "file": "resources/food.svg",
    "states": {}
   },
+  "fp_blood_feast": {
+   "kind": "abilities",
+   "name": "Blood Feast",
+   "file": "abilities/fp_blood_feast.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "fp_flea_clutch": {
+   "kind": "abilities",
+   "name": "Flea Clutch",
+   "file": "abilities/fp_flea_clutch.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "fp_flea_court": {
+   "kind": "abilities",
+   "name": "Flea Court",
+   "file": "abilities/fp_flea_court.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "fp_hard_chitin": {
+   "kind": "abilities",
+   "name": "Hard Chitin",
+   "file": "abilities/fp_hard_chitin.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "fp_hunting_brood": {
+   "kind": "abilities",
+   "name": "Hunting Brood",
+   "file": "abilities/fp_hunting_brood.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "fp_pinning_leap": {
+   "kind": "abilities",
+   "name": "Pinning Leap",
+   "file": "abilities/fp_pinning_leap.svg",
+   "states": {},
+   "school": "silk"
+  },
+  "fp_plague_bite": {
+   "kind": "abilities",
+   "name": "Plague Bite",
+   "file": "abilities/fp_plague_bite.svg",
+   "states": {},
+   "school": "poison"
+  },
+  "fp_plague_leap": {
+   "kind": "abilities",
+   "name": "Plague Leap",
+   "file": "abilities/fp_plague_leap.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "fp_princely_spring": {
+   "kind": "abilities",
+   "name": "Princely Spring",
+   "file": "abilities/fp_princely_spring.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "fp_thousand_bites": {
+   "kind": "abilities",
+   "name": "Thousand Bites",
+   "file": "abilities/fp_thousand_bites.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "fp_tick_clutch": {
+   "kind": "abilities",
+   "name": "Tick Clutch",
+   "file": "abilities/fp_tick_clutch.svg",
+   "states": {},
+   "school": "earth"
+  },
   "gather": {
    "kind": "orders",
    "name": "Gather",
@@ -3552,6 +3629,25 @@
    "kind": "heroes",
    "name": "Lampyris Sage",
    "file": "heroes/hero_firefly_sage_hybrid.svg",
+   "states": {}
+  },
+  "hero_flea_prince": {
+   "kind": "heroes",
+   "name": "Flea Prince",
+   "file": "heroes/hero_flea_prince.svg",
+   "states": {},
+   "minimap": "minimap/hero_flea_prince.svg"
+  },
+  "hero_flea_prince_apex": {
+   "kind": "heroes",
+   "name": "Black Death Prince",
+   "file": "heroes/hero_flea_prince_apex.svg",
+   "states": {}
+  },
+  "hero_flea_prince_hybrid": {
+   "kind": "heroes",
+   "name": "Plague Prince",
+   "file": "heroes/hero_flea_prince_hybrid.svg",
    "states": {}
   },
   "hero_giant_wasp_queen": {
@@ -4019,6 +4115,25 @@
    "kind": "heroes",
    "name": "Swollen Queen",
    "file": "heroes/hero_termite_queen_hybrid.svg",
+   "states": {}
+  },
+  "hero_tick_matriarch": {
+   "kind": "heroes",
+   "name": "Tick Matriarch",
+   "file": "heroes/hero_tick_matriarch.svg",
+   "states": {},
+   "minimap": "minimap/hero_tick_matriarch.svg"
+  },
+  "hero_tick_matriarch_apex": {
+   "kind": "heroes",
+   "name": "Gorged Matriarch",
+   "file": "heroes/hero_tick_matriarch_apex.svg",
+   "states": {}
+  },
+  "hero_tick_matriarch_hybrid": {
+   "kind": "heroes",
+   "name": "Swollen Matriarch",
+   "file": "heroes/hero_tick_matriarch_hybrid.svg",
    "states": {}
   },
   "hero_trapdoor_ambusher": {
@@ -5199,6 +5314,138 @@
     "locked": "mutations/locked/mut_centipede_venom_spitter_to_spore_mortar.svg"
    }
   },
+  "mut_parasite_biting_louse_to_bed_bug": {
+   "kind": "mutations",
+   "name": "Mutate into Bed Bug Stalker",
+   "file": "mutations/mut_parasite_biting_louse_to_bed_bug.svg",
+   "states": {
+    "hover": "mutations/hover/mut_parasite_biting_louse_to_bed_bug.svg",
+    "pressed": "mutations/pressed/mut_parasite_biting_louse_to_bed_bug.svg",
+    "disabled": "mutations/disabled/mut_parasite_biting_louse_to_bed_bug.svg",
+    "locked": "mutations/locked/mut_parasite_biting_louse_to_bed_bug.svg"
+   }
+  },
+  "mut_parasite_dart_flea_to_plague_doctor": {
+   "kind": "mutations",
+   "name": "Mutate into Plague Doctor Flea",
+   "file": "mutations/mut_parasite_dart_flea_to_plague_doctor.svg",
+   "states": {
+    "hover": "mutations/hover/mut_parasite_dart_flea_to_plague_doctor.svg",
+    "pressed": "mutations/pressed/mut_parasite_dart_flea_to_plague_doctor.svg",
+    "disabled": "mutations/disabled/mut_parasite_dart_flea_to_plague_doctor.svg",
+    "locked": "mutations/locked/mut_parasite_dart_flea_to_plague_doctor.svg"
+   }
+  },
+  "mut_parasite_fusion_behemoth_tick": {
+   "kind": "mutations",
+   "name": "Mutate into Behemoth Engorged Tick",
+   "file": "mutations/mut_parasite_fusion_behemoth_tick.svg",
+   "states": {
+    "hover": "mutations/hover/mut_parasite_fusion_behemoth_tick.svg",
+    "pressed": "mutations/pressed/mut_parasite_fusion_behemoth_tick.svg",
+    "disabled": "mutations/disabled/mut_parasite_fusion_behemoth_tick.svg",
+    "locked": "mutations/locked/mut_parasite_fusion_behemoth_tick.svg"
+   }
+  },
+  "mut_parasite_louse_to_bile_leech": {
+   "kind": "mutations",
+   "name": "Mutate into Bile Leech",
+   "file": "mutations/mut_parasite_louse_to_bile_leech.svg",
+   "states": {
+    "hover": "mutations/hover/mut_parasite_louse_to_bile_leech.svg",
+    "pressed": "mutations/pressed/mut_parasite_louse_to_bile_leech.svg",
+    "disabled": "mutations/disabled/mut_parasite_louse_to_bile_leech.svg",
+    "locked": "mutations/locked/mut_parasite_louse_to_bile_leech.svg"
+   }
+  },
+  "mut_parasite_louse_to_biting_louse": {
+   "kind": "mutations",
+   "name": "Mutate into Biting Louse",
+   "file": "mutations/mut_parasite_louse_to_biting_louse.svg",
+   "states": {
+    "hover": "mutations/hover/mut_parasite_louse_to_biting_louse.svg",
+    "pressed": "mutations/pressed/mut_parasite_louse_to_biting_louse.svg",
+    "disabled": "mutations/disabled/mut_parasite_louse_to_biting_louse.svg",
+    "locked": "mutations/locked/mut_parasite_louse_to_biting_louse.svg"
+   }
+  },
+  "mut_parasite_louse_to_dart_flea": {
+   "kind": "mutations",
+   "name": "Mutate into Dart Flea",
+   "file": "mutations/mut_parasite_louse_to_dart_flea.svg",
+   "states": {
+    "hover": "mutations/hover/mut_parasite_louse_to_dart_flea.svg",
+    "pressed": "mutations/pressed/mut_parasite_louse_to_dart_flea.svg",
+    "disabled": "mutations/disabled/mut_parasite_louse_to_dart_flea.svg",
+    "locked": "mutations/locked/mut_parasite_louse_to_dart_flea.svg"
+   }
+  },
+  "mut_parasite_louse_to_giant_mosquito": {
+   "kind": "mutations",
+   "name": "Mutate into Giant Mosquito",
+   "file": "mutations/mut_parasite_louse_to_giant_mosquito.svg",
+   "states": {
+    "hover": "mutations/hover/mut_parasite_louse_to_giant_mosquito.svg",
+    "pressed": "mutations/pressed/mut_parasite_louse_to_giant_mosquito.svg",
+    "disabled": "mutations/disabled/mut_parasite_louse_to_giant_mosquito.svg",
+    "locked": "mutations/locked/mut_parasite_louse_to_giant_mosquito.svg"
+   }
+  },
+  "mut_parasite_louse_to_seed_tick": {
+   "kind": "mutations",
+   "name": "Mutate into Seed Tick",
+   "file": "mutations/mut_parasite_louse_to_seed_tick.svg",
+   "states": {
+    "hover": "mutations/hover/mut_parasite_louse_to_seed_tick.svg",
+    "pressed": "mutations/pressed/mut_parasite_louse_to_seed_tick.svg",
+    "disabled": "mutations/disabled/mut_parasite_louse_to_seed_tick.svg",
+    "locked": "mutations/locked/mut_parasite_louse_to_seed_tick.svg"
+   }
+  },
+  "mut_parasite_louse_to_transfuser": {
+   "kind": "mutations",
+   "name": "Mutate into Transfuser",
+   "file": "mutations/mut_parasite_louse_to_transfuser.svg",
+   "states": {
+    "hover": "mutations/hover/mut_parasite_louse_to_transfuser.svg",
+    "pressed": "mutations/pressed/mut_parasite_louse_to_transfuser.svg",
+    "disabled": "mutations/disabled/mut_parasite_louse_to_transfuser.svg",
+    "locked": "mutations/locked/mut_parasite_louse_to_transfuser.svg"
+   }
+  },
+  "mut_parasite_seed_tick_to_bloated_tick": {
+   "kind": "mutations",
+   "name": "Mutate into Bloated Tick",
+   "file": "mutations/mut_parasite_seed_tick_to_bloated_tick.svg",
+   "states": {
+    "hover": "mutations/hover/mut_parasite_seed_tick_to_bloated_tick.svg",
+    "pressed": "mutations/pressed/mut_parasite_seed_tick_to_bloated_tick.svg",
+    "disabled": "mutations/disabled/mut_parasite_seed_tick_to_bloated_tick.svg",
+    "locked": "mutations/locked/mut_parasite_seed_tick_to_bloated_tick.svg"
+   }
+  },
+  "mut_parasite_seed_tick_to_burst_tick": {
+   "kind": "mutations",
+   "name": "Mutate into Burst Tick",
+   "file": "mutations/mut_parasite_seed_tick_to_burst_tick.svg",
+   "states": {
+    "hover": "mutations/hover/mut_parasite_seed_tick_to_burst_tick.svg",
+    "pressed": "mutations/pressed/mut_parasite_seed_tick_to_burst_tick.svg",
+    "disabled": "mutations/disabled/mut_parasite_seed_tick_to_burst_tick.svg",
+    "locked": "mutations/locked/mut_parasite_seed_tick_to_burst_tick.svg"
+   }
+  },
+  "mut_parasite_seed_tick_to_tick_nymph": {
+   "kind": "mutations",
+   "name": "Mutate into Tick Nymph",
+   "file": "mutations/mut_parasite_seed_tick_to_tick_nymph.svg",
+   "states": {
+    "hover": "mutations/hover/mut_parasite_seed_tick_to_tick_nymph.svg",
+    "pressed": "mutations/pressed/mut_parasite_seed_tick_to_tick_nymph.svg",
+    "disabled": "mutations/disabled/mut_parasite_seed_tick_to_tick_nymph.svg",
+    "locked": "mutations/locked/mut_parasite_seed_tick_to_tick_nymph.svg"
+   }
+  },
   "mut_red_worker_to_fire_spitter": {
    "kind": "mutations",
    "name": "Mutate into Fire Spitter",
@@ -5848,6 +6095,438 @@
    "file": "abilities/orbweaver_web_of_fate.svg",
    "states": {},
    "school": "silk"
+  },
+  "parasite_armoured_tick": {
+   "kind": "units",
+   "name": "Armoured Tick",
+   "file": "units/parasite_armoured_tick.svg",
+   "states": {
+    "hover": "units/hover/parasite_armoured_tick.svg",
+    "pressed": "units/pressed/parasite_armoured_tick.svg",
+    "disabled": "units/disabled/parasite_armoured_tick.svg",
+    "locked": "units/locked/parasite_armoured_tick.svg"
+   },
+   "minimap": "minimap/parasite_armoured_tick.svg"
+  },
+  "parasite_bed_bug": {
+   "kind": "units",
+   "name": "Bed Bug Stalker",
+   "file": "units/parasite_bed_bug.svg",
+   "states": {
+    "hover": "units/hover/parasite_bed_bug.svg",
+    "pressed": "units/pressed/parasite_bed_bug.svg",
+    "disabled": "units/disabled/parasite_bed_bug.svg",
+    "locked": "units/locked/parasite_bed_bug.svg"
+   },
+   "minimap": "minimap/parasite_bed_bug.svg"
+  },
+  "parasite_bed_bug_burrow": {
+   "kind": "abilities",
+   "name": "Crevice Hide",
+   "file": "abilities/parasite_bed_bug_burrow.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "parasite_bed_bug_latch": {
+   "kind": "abilities",
+   "name": "Night Feed",
+   "file": "abilities/parasite_bed_bug_latch.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "parasite_behemoth_bloodspray": {
+   "kind": "abilities",
+   "name": "Gorged Eruption",
+   "file": "abilities/parasite_behemoth_bloodspray.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "parasite_behemoth_tick": {
+   "kind": "units",
+   "name": "Behemoth Engorged Tick",
+   "file": "units/parasite_behemoth_tick.svg",
+   "states": {
+    "hover": "units/hover/parasite_behemoth_tick.svg",
+    "pressed": "units/pressed/parasite_behemoth_tick.svg",
+    "disabled": "units/disabled/parasite_behemoth_tick.svg",
+    "locked": "units/locked/parasite_behemoth_tick.svg"
+   },
+   "minimap": "minimap/parasite_behemoth_tick.svg"
+  },
+  "parasite_bile_cyst": {
+   "kind": "buildings",
+   "name": "Bile Cyst",
+   "file": "buildings/parasite_bile_cyst.svg",
+   "states": {},
+   "minimap": "minimap/parasite_bile_cyst.svg"
+  },
+  "parasite_bile_leech": {
+   "kind": "units",
+   "name": "Bile Leech",
+   "file": "units/parasite_bile_leech.svg",
+   "states": {
+    "hover": "units/hover/parasite_bile_leech.svg",
+    "pressed": "units/pressed/parasite_bile_leech.svg",
+    "disabled": "units/disabled/parasite_bile_leech.svg",
+    "locked": "units/locked/parasite_bile_leech.svg"
+   },
+   "minimap": "minimap/parasite_bile_leech.svg"
+  },
+  "parasite_bile_slick": {
+   "kind": "units",
+   "name": "Bile Slick",
+   "file": "units/parasite_bile_slick.svg",
+   "states": {},
+   "minimap": "minimap/parasite_bile_slick.svg"
+  },
+  "parasite_bile_slick_aura": {
+   "kind": "abilities",
+   "name": "Oily Bile",
+   "file": "abilities/parasite_bile_slick_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "parasite_bile_slick_spit": {
+   "kind": "abilities",
+   "name": "Bile Slick",
+   "file": "abilities/parasite_bile_slick_spit.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "parasite_biting_louse": {
+   "kind": "units",
+   "name": "Biting Louse",
+   "file": "units/parasite_biting_louse.svg",
+   "states": {
+    "hover": "units/hover/parasite_biting_louse.svg",
+    "pressed": "units/pressed/parasite_biting_louse.svg",
+    "disabled": "units/disabled/parasite_biting_louse.svg",
+    "locked": "units/locked/parasite_biting_louse.svg"
+   },
+   "minimap": "minimap/parasite_biting_louse.svg"
+  },
+  "parasite_bloated_tick": {
+   "kind": "units",
+   "name": "Bloated Tick",
+   "file": "units/parasite_bloated_tick.svg",
+   "states": {
+    "hover": "units/hover/parasite_bloated_tick.svg",
+    "pressed": "units/pressed/parasite_bloated_tick.svg",
+    "disabled": "units/disabled/parasite_bloated_tick.svg",
+    "locked": "units/locked/parasite_bloated_tick.svg"
+   },
+   "minimap": "minimap/parasite_bloated_tick.svg"
+  },
+  "parasite_blood_pool": {
+   "kind": "buildings",
+   "name": "Blood Pool",
+   "file": "buildings/parasite_blood_pool.svg",
+   "states": {},
+   "minimap": "minimap/parasite_blood_pool.svg"
+  },
+  "parasite_blood_pool_aura": {
+   "kind": "abilities",
+   "name": "Clotting Blood",
+   "file": "abilities/parasite_blood_pool_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "parasite_blood_pool_spit": {
+   "kind": "abilities",
+   "name": "Blood Pool",
+   "file": "abilities/parasite_blood_pool_spit.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "parasite_blood_puddle": {
+   "kind": "units",
+   "name": "Blood Puddle",
+   "file": "units/parasite_blood_puddle.svg",
+   "states": {},
+   "minimap": "minimap/parasite_blood_puddle.svg"
+  },
+  "parasite_blood_sip": {
+   "kind": "abilities",
+   "name": "Blood Sip",
+   "file": "abilities/parasite_blood_sip.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "parasite_burning_bile": {
+   "kind": "abilities",
+   "name": "Burning Bile",
+   "file": "abilities/parasite_burning_bile.svg",
+   "states": {},
+   "school": "fire"
+  },
+  "parasite_burst_death_spray": {
+   "kind": "abilities",
+   "name": "Plague Spray",
+   "file": "abilities/parasite_burst_death_spray.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "parasite_burst_detonate": {
+   "kind": "abilities",
+   "name": "Blood Burst",
+   "file": "abilities/parasite_burst_detonate.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "parasite_burst_tick": {
+   "kind": "units",
+   "name": "Burst Tick",
+   "file": "units/parasite_burst_tick.svg",
+   "states": {
+    "hover": "units/hover/parasite_burst_tick.svg",
+    "pressed": "units/pressed/parasite_burst_tick.svg",
+    "disabled": "units/disabled/parasite_burst_tick.svg",
+    "locked": "units/locked/parasite_burst_tick.svg"
+   },
+   "minimap": "minimap/parasite_burst_tick.svg"
+  },
+  "parasite_dart_flea": {
+   "kind": "units",
+   "name": "Dart Flea",
+   "file": "units/parasite_dart_flea.svg",
+   "states": {
+    "hover": "units/hover/parasite_dart_flea.svg",
+    "pressed": "units/pressed/parasite_dart_flea.svg",
+    "disabled": "units/disabled/parasite_dart_flea.svg",
+    "locked": "units/locked/parasite_dart_flea.svg"
+   },
+   "minimap": "minimap/parasite_dart_flea.svg"
+  },
+  "parasite_egg_clutch": {
+   "kind": "buildings",
+   "name": "Egg Clutch",
+   "file": "buildings/parasite_egg_clutch.svg",
+   "states": {},
+   "minimap": "minimap/parasite_egg_clutch.svg"
+  },
+  "parasite_engorgement_sac": {
+   "kind": "buildings",
+   "name": "Engorgement Sac",
+   "file": "buildings/parasite_engorgement_sac.svg",
+   "states": {},
+   "minimap": "minimap/parasite_engorgement_sac.svg"
+  },
+  "parasite_flea_leap": {
+   "kind": "abilities",
+   "name": "Flea Leap",
+   "file": "abilities/parasite_flea_leap.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "parasite_flea_pit": {
+   "kind": "buildings",
+   "name": "Flea Pit",
+   "file": "buildings/parasite_flea_pit.svg",
+   "states": {},
+   "minimap": "minimap/parasite_flea_pit.svg"
+  },
+  "parasite_giant_mosquito": {
+   "kind": "units",
+   "name": "Giant Mosquito",
+   "file": "units/parasite_giant_mosquito.svg",
+   "states": {
+    "hover": "units/hover/parasite_giant_mosquito.svg",
+    "pressed": "units/pressed/parasite_giant_mosquito.svg",
+    "disabled": "units/disabled/parasite_giant_mosquito.svg",
+    "locked": "units/locked/parasite_giant_mosquito.svg"
+   },
+   "minimap": "minimap/parasite_giant_mosquito.svg"
+  },
+  "parasite_gland_spire": {
+   "kind": "buildings",
+   "name": "Gland Spire",
+   "file": "buildings/parasite_gland_spire.svg",
+   "states": {},
+   "minimap": "minimap/parasite_gland_spire.svg"
+  },
+  "parasite_host_mound": {
+   "kind": "buildings",
+   "name": "Host Mound",
+   "file": "buildings/parasite_host_mound.svg",
+   "states": {},
+   "minimap": "minimap/parasite_host_mound.svg"
+  },
+  "parasite_leech_bog": {
+   "kind": "buildings",
+   "name": "Leech Bog",
+   "file": "buildings/parasite_leech_bog.svg",
+   "states": {},
+   "minimap": "minimap/parasite_leech_bog.svg"
+  },
+  "parasite_louse": {
+   "kind": "units",
+   "name": "Lice Worker",
+   "file": "units/parasite_louse.svg",
+   "states": {
+    "hover": "units/hover/parasite_louse.svg",
+    "pressed": "units/pressed/parasite_louse.svg",
+    "disabled": "units/disabled/parasite_louse.svg",
+    "locked": "units/locked/parasite_louse.svg"
+   },
+   "minimap": "minimap/parasite_louse.svg"
+  },
+  "parasite_louse_latch": {
+   "kind": "abilities",
+   "name": "Louse Latch",
+   "file": "abilities/parasite_louse_latch.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "parasite_louse_warren": {
+   "kind": "buildings",
+   "name": "Louse Warren",
+   "file": "buildings/parasite_louse_warren.svg",
+   "states": {},
+   "minimap": "minimap/parasite_louse_warren.svg"
+  },
+  "parasite_molting_cyst": {
+   "kind": "buildings",
+   "name": "Molting Cyst",
+   "file": "buildings/parasite_molting_cyst.svg",
+   "states": {},
+   "minimap": "minimap/parasite_molting_cyst.svg"
+  },
+  "parasite_mosquito_mire": {
+   "kind": "buildings",
+   "name": "Mosquito Mire",
+   "file": "buildings/parasite_mosquito_mire.svg",
+   "states": {},
+   "minimap": "minimap/parasite_mosquito_mire.svg"
+  },
+  "parasite_plague_dart": {
+   "kind": "abilities",
+   "name": "Plague Dart",
+   "file": "abilities/parasite_plague_dart.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "parasite_plague_doctor": {
+   "kind": "units",
+   "name": "Plague Doctor Flea",
+   "file": "units/parasite_plague_doctor.svg",
+   "states": {
+    "hover": "units/hover/parasite_plague_doctor.svg",
+    "pressed": "units/pressed/parasite_plague_doctor.svg",
+    "disabled": "units/disabled/parasite_plague_doctor.svg",
+    "locked": "units/locked/parasite_plague_doctor.svg"
+   },
+   "minimap": "minimap/parasite_plague_doctor.svg"
+  },
+  "parasite_plague_remedy": {
+   "kind": "abilities",
+   "name": "Plague Remedy",
+   "file": "abilities/parasite_plague_remedy.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "parasite_saliva_spitter": {
+   "kind": "buildings",
+   "name": "Saliva Spitter",
+   "file": "buildings/parasite_saliva_spitter.svg",
+   "states": {},
+   "minimap": "minimap/parasite_saliva_spitter.svg"
+  },
+  "parasite_scent_lure": {
+   "kind": "abilities",
+   "name": "Scent Lure",
+   "file": "abilities/parasite_scent_lure.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "parasite_seed_tick": {
+   "kind": "units",
+   "name": "Seed Tick",
+   "file": "units/parasite_seed_tick.svg",
+   "states": {
+    "hover": "units/hover/parasite_seed_tick.svg",
+    "pressed": "units/pressed/parasite_seed_tick.svg",
+    "disabled": "units/disabled/parasite_seed_tick.svg",
+    "locked": "units/locked/parasite_seed_tick.svg"
+   },
+   "minimap": "minimap/parasite_seed_tick.svg"
+  },
+  "parasite_super_blood_queen": {
+   "kind": "units",
+   "name": "Blood Queen",
+   "file": "units/parasite_super_blood_queen.svg",
+   "states": {
+    "hover": "units/hover/parasite_super_blood_queen.svg",
+    "pressed": "units/pressed/parasite_super_blood_queen.svg",
+    "disabled": "units/disabled/parasite_super_blood_queen.svg",
+    "locked": "units/locked/parasite_super_blood_queen.svg"
+   },
+   "minimap": "minimap/parasite_super_blood_queen.svg"
+  },
+  "parasite_tick_challenge": {
+   "kind": "abilities",
+   "name": "Scutum Challenge",
+   "file": "abilities/parasite_tick_challenge.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "parasite_tick_latch": {
+   "kind": "abilities",
+   "name": "Tick Latch",
+   "file": "abilities/parasite_tick_latch.svg",
+   "states": {},
+   "school": "shadow"
+  },
+  "parasite_tick_nursery": {
+   "kind": "buildings",
+   "name": "Tick Nursery",
+   "file": "buildings/parasite_tick_nursery.svg",
+   "states": {},
+   "minimap": "minimap/parasite_tick_nursery.svg"
+  },
+  "parasite_tick_nymph": {
+   "kind": "units",
+   "name": "Tick Nymph",
+   "file": "units/parasite_tick_nymph.svg",
+   "states": {
+    "hover": "units/hover/parasite_tick_nymph.svg",
+    "pressed": "units/pressed/parasite_tick_nymph.svg",
+    "disabled": "units/disabled/parasite_tick_nymph.svg",
+    "locked": "units/locked/parasite_tick_nymph.svg"
+   },
+   "minimap": "minimap/parasite_tick_nymph.svg"
+  },
+  "parasite_tissue_wall": {
+   "kind": "buildings",
+   "name": "Tissue Wall",
+   "file": "buildings/parasite_tissue_wall.svg",
+   "states": {},
+   "minimap": "minimap/parasite_tissue_wall.svg"
+  },
+  "parasite_transfuser": {
+   "kind": "units",
+   "name": "Transfuser",
+   "file": "units/parasite_transfuser.svg",
+   "states": {
+    "hover": "units/hover/parasite_transfuser.svg",
+    "pressed": "units/pressed/parasite_transfuser.svg",
+    "disabled": "units/disabled/parasite_transfuser.svg",
+    "locked": "units/locked/parasite_transfuser.svg"
+   },
+   "minimap": "minimap/parasite_transfuser.svg"
+  },
+  "parasite_transfusion": {
+   "kind": "abilities",
+   "name": "Transfusion",
+   "file": "abilities/parasite_transfusion.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "parasite_transfusion_sac": {
+   "kind": "buildings",
+   "name": "Transfusion Sac",
+   "file": "buildings/parasite_transfusion_sac.svg",
+   "states": {},
+   "minimap": "minimap/parasite_transfusion_sac.svg"
   },
   "patrol": {
    "kind": "orders",
@@ -7701,6 +8380,83 @@
    "name": "Time",
    "file": "resources/time.svg",
    "states": {}
+  },
+  "tm_armoured_egg": {
+   "kind": "abilities",
+   "name": "Armoured Egg",
+   "file": "abilities/tm_armoured_egg.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "tm_blood_gift": {
+   "kind": "abilities",
+   "name": "Blood Gift",
+   "file": "abilities/tm_blood_gift.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "tm_brood_musk": {
+   "kind": "abilities",
+   "name": "Brood Musk",
+   "file": "abilities/tm_brood_musk.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "tm_endless_clutch": {
+   "kind": "abilities",
+   "name": "Endless Clutch",
+   "file": "abilities/tm_endless_clutch.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "tm_engorged_quake": {
+   "kind": "abilities",
+   "name": "Engorged Quake",
+   "file": "abilities/tm_engorged_quake.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "tm_feeding_frenzy": {
+   "kind": "abilities",
+   "name": "Feeding Frenzy",
+   "file": "abilities/tm_feeding_frenzy.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "tm_hard_scutum": {
+   "kind": "abilities",
+   "name": "Hard Scutum",
+   "file": "abilities/tm_hard_scutum.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "tm_lay_nits": {
+   "kind": "abilities",
+   "name": "Lay Nits",
+   "file": "abilities/tm_lay_nits.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "tm_mosquito_cloud": {
+   "kind": "abilities",
+   "name": "Mosquito Cloud",
+   "file": "abilities/tm_mosquito_cloud.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "tm_seed_tick_egg": {
+   "kind": "abilities",
+   "name": "Seed Tick Egg",
+   "file": "abilities/tm_seed_tick_egg.svg",
+   "states": {},
+   "school": "earth"
+  },
+  "tm_swollen_body": {
+   "kind": "abilities",
+   "name": "Swollen Body",
+   "file": "abilities/tm_swollen_body.svg",
+   "states": {},
+   "school": "physical"
   },
   "tq_beetle_egg": {
    "kind": "abilities",
