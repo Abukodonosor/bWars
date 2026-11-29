@@ -14,7 +14,8 @@ var _layer: Control
 
 func _ready() -> void:
 	name = "Background"
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# In the tree already: offsets must follow the anchors, or size stays 0.
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Opaque base: nothing behind the window may ever show through.
 	var base := ColorRect.new()
