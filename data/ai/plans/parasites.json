@@ -1,0 +1,238 @@
+{
+  "id": "parasites",
+  "faction": "parasites",
+  "description": "Parasite bot plans: biting lice and seed ticks latch in front, dart fleas behind, transfusers, bloated ticks for the late push.",
+  "hero_skills": [
+    "tm_lay_nits",
+    "tm_blood_gift",
+    "tm_lay_nits",
+    "tm_blood_gift",
+    "tm_lay_nits",
+    "tm_mosquito_cloud",
+    "tm_blood_gift",
+    "tm_mosquito_cloud",
+    "tm_feeding_frenzy",
+    "tm_mosquito_cloud"
+  ],
+  "hero_choices": [
+    "tm_hard_scutum"
+  ],
+  "personalities": {
+    "balanced": {
+      "build_order": [
+        {
+          "build": "parasite_egg_clutch",
+          "supply": 8
+        },
+        {
+          "build": "parasite_louse_warren",
+          "supply": 10,
+          "crew": 3
+        },
+        {
+          "build": "parasite_mosquito_mire",
+          "supply": 13,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 14
+        },
+        {
+          "build": "parasite_egg_clutch",
+          "supply": 16
+        },
+        {
+          "build": "parasite_flea_pit",
+          "supply": 18,
+          "crew": 3
+        },
+        {
+          "build": "parasite_gland_spire",
+          "supply": 26,
+          "crew": 3
+        },
+        {
+          "build": "parasite_tick_nursery",
+          "supply": 30,
+          "crew": 3
+        },
+        {
+          "build": "parasite_bile_cyst",
+          "supply": 44,
+          "crew": 3
+        }
+      ],
+      "army": {
+        "melee": 30,
+        "ranged": 45,
+        "healer": 12,
+        "siege": 13
+      },
+      "prefer": {
+        "melee": [
+          "parasite_biting_louse",
+          "parasite_seed_tick"
+        ],
+        "ranged": [
+          "parasite_dart_flea"
+        ],
+        "healer": [
+          "parasite_transfuser"
+        ],
+        "siege": [
+          "parasite_bloated_tick"
+        ]
+      }
+    },
+    "rusher": {
+      "build_order": [
+        {
+          "build": "parasite_louse_warren",
+          "supply": 7,
+          "crew": 3
+        },
+        {
+          "build": "parasite_egg_clutch",
+          "supply": 8
+        },
+        {
+          "build": "parasite_flea_pit",
+          "supply": 10,
+          "crew": 3
+        },
+        {
+          "build": "parasite_egg_clutch",
+          "supply": 13
+        },
+        {
+          "build": "parasite_louse_warren",
+          "supply": 15,
+          "crew": 3
+        },
+        {
+          "build": "parasite_mosquito_mire",
+          "supply": 20,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 22
+        }
+      ],
+      "army": {
+        "melee": 45,
+        "ranged": 45,
+        "healer": 10
+      }
+    },
+    "turtle": {
+      "build_order": [
+        {
+          "build": "parasite_egg_clutch",
+          "supply": 8
+        },
+        {
+          "build": "parasite_louse_warren",
+          "supply": 10,
+          "crew": 3
+        },
+        {
+          "build": "parasite_flea_pit",
+          "supply": 12,
+          "crew": 3
+        },
+        {
+          "build": "parasite_saliva_spitter",
+          "supply": 13
+        },
+        {
+          "build": "parasite_mosquito_mire",
+          "supply": 14,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 15
+        },
+        {
+          "build": "parasite_gland_spire",
+          "supply": 24,
+          "crew": 3
+        },
+        {
+          "build": "parasite_tick_nursery",
+          "supply": 28,
+          "crew": 3
+        },
+        {
+          "build": "parasite_bile_cyst",
+          "supply": 40,
+          "crew": 3
+        }
+      ],
+      "army": {
+        "melee": 30,
+        "ranged": 45,
+        "healer": 12,
+        "siege": 13
+      }
+    },
+    "macro": {
+      "build_order": [
+        {
+          "build": "parasite_egg_clutch",
+          "supply": 8
+        },
+        {
+          "build": "parasite_louse_warren",
+          "supply": 12,
+          "crew": 3
+        },
+        {
+          "build": "parasite_mosquito_mire",
+          "supply": 15,
+          "crew": 2
+        },
+        {
+          "hero": true,
+          "supply": 16
+        },
+        {
+          "build": "parasite_flea_pit",
+          "supply": 20,
+          "crew": 3
+        },
+        {
+          "build": "parasite_gland_spire",
+          "supply": 24,
+          "crew": 3
+        },
+        {
+          "build": "parasite_tick_nursery",
+          "supply": 28,
+          "crew": 3
+        },
+        {
+          "build": "parasite_bile_cyst",
+          "supply": 38,
+          "crew": 3
+        }
+      ],
+      "army": {
+        "melee": 25,
+        "ranged": 45,
+        "healer": 12,
+        "siege": 18
+      }
+    },
+    "harasser": {
+      "army": {
+        "melee": 45,
+        "ranged": 40,
+        "healer": 10,
+        "siege": 5
+      }
+    }
+  }
+}

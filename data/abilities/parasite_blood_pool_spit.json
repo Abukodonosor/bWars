@@ -14,7 +14,7 @@
   "effects": [
     {
       "type": "summon",
-      "unit": "parasite_blood_pool",
+      "unit": "parasite_blood_puddle",
       "count": 1,
       "duration": 12
     }

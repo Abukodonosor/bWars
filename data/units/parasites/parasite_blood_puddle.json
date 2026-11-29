@@ -1,6 +1,6 @@
 {
-  "id": "parasite_blood_pool",
-  "name": "Blood Pool",
+  "id": "parasite_blood_puddle",
+  "name": "Blood Puddle",
   "faction": "parasites",
   "tier": 1,
   "hp": 1,
@@ -30,6 +30,6 @@
     "can_be_pushed": false,
     "blocks_pathing": false
   },
-  "description": "Blood Pool: a clotting puddle that grips every leg.",
+  "description": "Blood Puddle: a clotting puddle that grips every leg.",
   "tooltip": "Ground effect: it cannot be attacked and dries up on its own."
 }

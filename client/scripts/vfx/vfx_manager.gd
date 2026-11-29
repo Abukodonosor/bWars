@@ -264,6 +264,11 @@ func on_events(events: Array[Dictionary]) -> void:
 				var at: Variant = _anchor_pos(ev["id"])
 				if at != null:
 					_play_event(ev["type"], {"pos": at})
+			"attach_started", "attach_ended":
+				# Parasite riders (sim/attach.gd): a blood puff on the host.
+				_play_event(ev["type"], {"anchor": ev["host"]})
+			"plague_spread":
+				_play_event(ev["type"], {"anchor": ev["to"]})
 			"egg_laid", "egg_hatched":
 				_play_event(ev["type"], {"pos": EntityViews.to_3d(ev["pos"])})
 	_update_trails()

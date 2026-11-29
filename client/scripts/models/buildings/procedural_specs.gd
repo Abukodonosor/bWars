@@ -65,6 +65,22 @@ const SPECS := {
 	"wasp_hornet_throne": ["paper_nest", "wasps", Color("ff3a1a"), 1.0],
 	"wasp_paper_wall": ["mud_wall", "wasps", Color(0, 0, 0, 0), 0.6],
 	"wasp_sting_turret": ["spire", "wasps", Color("ff6a2a"), 0.72],
+	# Parasites (docs/PARASITES.md): cysts on a host, skin, veins, blood and bile.
+	"parasite_host_mound": ["ps_host_mound", "parasites", Color("ff2a1a"), 1.0],
+	"parasite_egg_clutch": ["ps_egg_clutch", "parasites", Color("ffe8d0"), 0.9],
+	"parasite_blood_pool": ["ps_blood_pool", "parasites", Color("ff1a10"), 0.85],
+	"parasite_tick_nursery": ["ps_tick_nursery", "parasites", Color("ff5a4a"), 0.95],
+	"parasite_louse_warren": ["ps_louse_warren", "parasites", Color("ffb0a0"), 0.9],
+	"parasite_flea_pit": ["ps_flea_pit", "parasites", Color("ff7a2a"), 0.9],
+	"parasite_leech_bog": ["ps_leech_bog", "parasites", Color("c8f040"), 0.9],
+	"parasite_bile_cyst": ["ps_bile_cyst", "parasites", Color("c8f040"), 0.95],
+	"parasite_engorgement_sac": ["ps_engorgement_sac", "parasites", Color("ff1a3a"), 1.0],
+	"parasite_mosquito_mire": ["ps_mosquito_mire", "parasites", Color("ff4a3a"), 0.95],
+	"parasite_molting_cyst": ["ps_molting_cyst", "parasites", Color("c06aff"), 1.0],
+	"parasite_gland_spire": ["ps_gland_spire", "parasites", Color("ffcf40"), 0.9],
+	"parasite_transfusion_sac": ["ps_transfusion_sac", "parasites", Color("ff6a6a"), 0.85],
+	"parasite_tissue_wall": ["ps_tissue_wall", "parasites", Color(0, 0, 0, 0), 0.6],
+	"parasite_saliva_spitter": ["ps_saliva_spitter", "parasites", Color("e0ff60"), 0.72],
 	# Neutrals (map camps, creeps, obstacles).
 	"neutral_tavern": ["hollow_log", "neutral", Color("ffb347"), 1.0],
 	"neutral_ant_mound": ["mound", "neutral", Color("ff5a1f"), 0.95],
@@ -102,7 +118,7 @@ const KEYWORDS := [
 ]
 
 const PALETTE_PREFIX := {"bee_": "bees", "spider_": "spiders", "ant_": "ants", "red_": "ants", "yellow_": "ants",
-	"centipede_": "centipedes", "termite_": "termites", "wasp_": "wasps", "neutral_": "neutral"}
+	"centipede_": "centipedes", "termite_": "termites", "wasp_": "wasps", "parasite_": "parasites", "neutral_": "neutral"}
 
 
 static func has(id: String) -> bool:

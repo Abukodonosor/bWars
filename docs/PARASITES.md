@@ -40,7 +40,7 @@ Economy: `food` = **Blood**, `minerals` = **Chitin Dust**. Start: Host Mound + 5
 | `parasite_bed_bug` | Bed Bug Stalker | elite ambusher, burrow, latch | Molting Cyst (T2) | biting louse |
 | `parasite_behemoth_tick` | Behemoth Engorged Tick | capital | Engorgement Sac (T3) | 2 armoured ticks + worker |
 
-Ground effects: `parasite_blood_pool` (slow), `parasite_bile_slick` (slow, tag `flammable`).
+Ground effects: `parasite_blood_puddle` (slow), `parasite_bile_slick` (slow, tag `flammable`).
 Metamorphosis (larva, nymph, adult): Seed Tick -> Tick Nymph (`metamorphosis`, sim/metamorphosis.gd)
 -> Armoured Tick.
 

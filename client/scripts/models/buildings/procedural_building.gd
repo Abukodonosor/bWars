@@ -13,9 +13,11 @@ const Specs := preload("res://scripts/models/buildings/procedural_specs.gd")
 const ShapesA := preload("res://scripts/models/buildings/procedural_shapes_a.gd")
 const ShapesB := preload("res://scripts/models/buildings/procedural_shapes_b.gd")
 const ShapesT := preload("res://scripts/models/buildings/procedural_shapes_termites.gd")
+const ShapesP := preload("res://scripts/models/buildings/procedural_shapes_parasites.gd")
+const ShapesP2 := preload("res://scripts/models/buildings/procedural_shapes_parasites_b.gd")
 
 const PALETTE_GLOW := {"bees": Color("ffb347"), "spiders": Color("9b7bff"), "ants": Color("ff7a2a"),
-	"centipedes": Color("5cffb0"), "termites": Color("ffb060"), "wasps": Color("ffb020"), "neutral": Color("e8c070")}
+	"centipedes": Color("5cffb0"), "termites": Color("ffb060"), "wasps": Color("ffb020"), "parasites": Color("ff2a1a"), "neutral": Color("e8c070")}
 
 
 ## `size` <= 0 uses the spec row's size.
@@ -37,6 +39,8 @@ static func build(id: String, team: Color, species := "", size := 0.0) -> Node3D
 		"trim": trim_mat(palette),
 	}
 	var shapes: GDScript = ShapesA if ShapesA.SHAPES.has(shape) else (ShapesT if ShapesT.SHAPES.has(shape) else ShapesB)
+	if ShapesP.SHAPES.has(shape) or ShapesP2.SHAPES.has(shape):
+		shapes = ShapesP if ShapesP.SHAPES.has(shape) else ShapesP2
 	shapes.call(shape, r, ctx)
 	B.use_species("")
 	r.set_meta("procedural_shape", shape)
@@ -55,6 +59,9 @@ static func main_mat(palette: String) -> Material:
 				"pit_scale": 26.0, "band_freq": 14.0, "band_axis": Vector3(0, 1, 0), "band_strength": 0.2, "rim": 0.25})
 		"wasps": return B.Mat.matte(Color(0.6, 0.58, 0.54), {"mottle_scale": 5.0, "mottling": 0.45, "pitting": 0.2,
 				"pit_scale": 30.0, "band_freq": 22.0, "band_axis": Vector3(0, 1, 0), "band_strength": 0.35, "rim": 0.25})
+		"parasites": return B.Mat.matte(Color(0.74, 0.58, 0.56), {"translucency": 0.6, "roughness": 0.35, "clearcoat": 0.6,
+				"mottle_scale": 7.0, "mottling": 0.45, "pitting": 0.15, "pit_scale": 34.0, "emission_color": Color(0.6, 0.05, 0.05),
+				"fresnel_glow": 0.25, "rim": 0.45})
 	return B.Mat.matte(Color(0.33, 0.27, 0.2), {"mottle_scale": 3.0, "mottling": 0.4, "pitting": 0.3, "pit_scale": 24.0,
 			"rim": 0.25})
 
@@ -73,5 +80,7 @@ static func trim_mat(palette: String) -> Material:
 		"spiders": return B.bone()
 		"centipedes": return B.basalt()
 		"termites": return B.bone()
+		"parasites": return B.Mat.chitin(Color(0.14, 0.08, 0.07), Color.WHITE, 0.0, {"metallic": 0.85, "roughness": 0.25,
+				"clearcoat": 1.0, "pitting": 0.2, "rim": 0.4})
 		"wasps": return B.Mat.matte(Color(0.75, 0.48, 0.1), {"roughness": 0.45, "mottling": 0.25, "rim": 0.3})
 	return B.wood()
