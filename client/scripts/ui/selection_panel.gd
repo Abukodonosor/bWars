@@ -21,7 +21,7 @@ const SPELL_SHARE := 0.225
 const SPELL_MIN := 40.0
 const SPELL_MAX := 56.0
 ## The portrait never takes the width the details and stat chips need.
-const PORTRAIT_MAX_W := 96.0
+const PORTRAIT_MAX_W := 80.0
 
 var world: World:
 	set(value):

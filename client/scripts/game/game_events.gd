@@ -130,6 +130,14 @@ func _step_sim() -> void:
 				if ev["player"] == Game.LOCAL_PLAYER:
 					stats["built"] += 1
 					hud.show_message(BuildingNotes.completion_text(world, ev["building"]), 5.0)
+					if world.data.buildings[ev["building"]].base_tier >= 2:
+						hud.show_message("Base upgraded to T%d: new buildings and mutations unlocked" %
+							world.data.buildings[ev["building"]].base_tier, 6.0)
+						hud.command_card.new_unlocks.assign(preload("res://scripts/ui/base_tier_badge.gd").unlock_ids(
+							world, Game.LOCAL_PLAYER))
+			"construction_started":
+				if ev["player"] == Game.LOCAL_PLAYER:
+					hud.command_card.new_unlocks.erase(ev["building"])
 			"trained":
 				if ev["player"] == Game.LOCAL_PLAYER:
 					hud.show_message("%s ready" % world.data.units[ev["unit"]].name, 2.0)

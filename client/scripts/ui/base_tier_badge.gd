@@ -10,7 +10,8 @@ var _tier := -1
 
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_PASS
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	add_theme_font_size_override("font_size", 15)
 	add_theme_color_override("font_color", Color("ffd34a"))
 	var bg := StyleBoxFlat.new()
@@ -31,7 +32,7 @@ func _process(_delta: float) -> void:
 		return
 	_tier = t
 	text = "T%d" % t
-	tooltip_text = tip(hud.world, hud.local_player)
+	tooltip_text = tip(hud.world, hud.local_player) + "\nClick: select the main base (Upgrade on its card, G)."
 
 
 ## "Main base tier N" and, below T2, what upgrading unlocks.
@@ -49,6 +50,15 @@ static func tip(world, player: int) -> String:
 
 ## Names of the player's race buildings that need base tier 2.
 static func unlocks(world, player: int) -> Array[String]:
+	var out: Array[String] = []
+	for id in unlock_ids(world, player):
+		out.append(world.data.buildings[id].name)
+	out.sort()
+	return out
+
+
+## Ids of the player's race buildings that need base tier 2.
+static func unlock_ids(world, player: int) -> Array[String]:
 	var race := ""
 	for e in world.entities():
 		if e.owner == player and e.kind == 1 and (world.data.buildings[e.type_id] as GameData.BuildingDef).base_tier > 0:
@@ -57,6 +67,18 @@ static func unlocks(world, player: int) -> Array[String]:
 	var out: Array[String] = []
 	for b: GameData.BuildingDef in world.data.buildings.values():
 		if b.faction == race and b.requires_base_tier >= 2 and b.base_tier == 0:
-			out.append(b.name)
-	out.sort()
+			out.append(b.id)
 	return out
+
+
+## A click selects the main base (its card shows the Upgrade button) and
+## centres the camera on it.
+func _gui_input(event: InputEvent) -> void:
+	var mb := event as InputEventMouseButton
+	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT or hud == null:
+		return
+	for e in hud.world.entities():
+		if e.owner == hud.local_player and e.kind == 1 and (hud.world.data.buildings[e.type_id] as GameData.BuildingDef).base_tier > 0:
+			hud.base_requested.emit(e.id)
+			accept_event()
+			return

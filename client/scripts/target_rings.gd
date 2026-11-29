@@ -119,6 +119,8 @@ func show_attack_targets(selected: Array[int]) -> void:
 
 
 func _process(delta: float) -> void:
+	# A hitch frame (first build of a model) must not eat a whole pulse.
+	delta = minf(delta, 1.0 / 30.0)
 	for p in _pulses:
 		if p["t"] < 0.0:
 			continue

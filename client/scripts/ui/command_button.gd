@@ -148,8 +148,11 @@ func _draw() -> void:
 	preload("unit_class_badge.gd").draw(self, Rect2(0, cy - 6, size.x, size.y), get_meta("badge", ""), 5.0)
 	# Hero role tag left of the class diamond (hero house summon buttons).
 	preload("hero_role_badge.gd").draw(self, Vector2(size.x - 34, 3), str(get_meta("role", "")), 13.0)
-	if active:
+	if active or get_meta("gold", false):
 		draw_rect(Rect2(Vector2.ONE * 1.5, size - Vector2.ONE * 3), Color("ffd34a"), false, 3.0)
+	if get_meta("new", false):
+		draw_rect(Rect2(size.x - 30, size.y - 46, 28, 13), Color(0.55, 0.38, 0.0, 0.95))
+		draw_string(font, Vector2(size.x - 30, size.y - 36), "NEW", HORIZONTAL_ALIGNMENT_CENTER, 28, 10, Color.WHITE)
 	if not hotkey.is_empty():
 		var w := maxf(15.0, font.get_string_size(hotkey, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 6.0)
 		draw_rect(Rect2(3, 3, w, 15), Color(0, 0, 0, 0.55))
@@ -158,7 +161,7 @@ func _draw() -> void:
 
 ## Icon id for this slot: the unit/building/mutation/ability it names, else the order itself.
 func _icon_texture() -> Texture2D:
-	var id := arg if action in ["train", "build", "mutate", "building_mutate", "learn"] else action
+	var id := arg if action in ["train", "build", "mutate", "building_mutate", "learn", "base_upgrade"] else action
 	if id.is_empty() or not IconLibrary.has_icon(id):
 		return null
 	var state := "disabled" if disabled else ("pressed" if get_draw_mode() == DRAW_PRESSED

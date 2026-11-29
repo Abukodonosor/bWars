@@ -11,6 +11,8 @@ signal action_pressed(action: String, arg: String)
 signal tile_clicked(ids: Array[int], shift: bool, ctrl: bool)
 signal minimap_ground_clicked(world_pos: Vector3, button: int)
 signal minimap_focus_requested(world_pos: Vector3)
+## The top bar's base tier badge was clicked (base_tier_badge.gd).
+signal base_requested(entity_id: int)
 ## Top-bar Menu button: opens the game menu (same as Esc).
 signal menu_pressed
 
