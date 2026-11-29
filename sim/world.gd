@@ -747,14 +747,20 @@ func mutation_missing(player: int, m: GameData.MutationDef) -> Array[String]:
 
 
 ## True when `player` owns `type_id` finished, or a later level of it (a
-## base upgraded in place still counts as the base it grew from).
+## base upgraded in place, or regrowing, still counts as the base it grew from).
 func _has_finished_building(player: int, type_id: String) -> bool:
 	for e in _entities:
-		if not e.alive or e.kind != Entity.Kind.BUILDING or e.owner != player or e.constructing:
+		if not e.alive or e.kind != Entity.Kind.BUILDING or e.owner != player:
 			continue
-		if e.type_id == type_id:
-			return true
 		var d: GameData.BuildingDef = data.buildings[e.type_id]
+		if e.constructing:
+			# A base regrowing in place still is the level it grows from.
+			if e.upgrade_hp > 0 and not d.upgrades_from.is_empty():
+				d = data.buildings[d.upgrades_from]
+			else:
+				continue
+		if d.id == type_id:
+			return true
 		while not d.upgrades_from.is_empty():
 			if d.upgrades_from == type_id:
 				return true

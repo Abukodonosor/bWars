@@ -72,3 +72,18 @@ func test_every_race_has_a_tier_2_base() -> void:
 	for race in ["ants", "spiders", "termites", "centipedes", "wasps", "parasites"]:
 		check(costs.has(race), "%s can upgrade its base" % race)
 	check(costs.values().all(func(c) -> bool: return c == costs["ants"]), "comparable T2 cost: %s" % [costs])
+
+
+## The altar (and anything else that requires the T1 base) stays buildable
+## while the base regrows and after it reached T2.
+func test_altar_buildable_during_and_after_the_upgrade() -> void:
+	var w := _world()
+	var hive := w.spawn_building("ant_hive", 0, H.at(0, 0))
+	check(w.missing_requirements(0, "ant_royal_altar").is_empty(), "altar at T1")
+	w.issue(Command.build_group(0, 0, _workers(w, 2), "ant_great_mound", hive.position))
+	H.run_until_event(w, "construction_started", 20 * 30)
+	check(hive.constructing, "upgrading")
+	check(w.missing_requirements(0, "ant_royal_altar").is_empty(), "altar while the base regrows")
+	H.run_until_event(w, "construction_finished", 20 * 120)
+	check_eq(w.base_tier(0), 2, "T2")
+	check(w.missing_requirements(0, "ant_royal_altar").is_empty(), "altar after T2")
