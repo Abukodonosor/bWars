@@ -1,7 +1,8 @@
 ## The map's frames (schema "frames", docs/MAPS.md) painted on the ground:
-## root and stone ridges round high ground, worn beetle tracks between bases,
-## log or root slopes at ramps, moss, sand or dry-earth patches round base
-## areas. Soft visual guides only: the sim never reads frames, so units walk
+## worn beetle tracks between bases, log or root guides through base
+## openings, moss, sand or dry-earth patches round base areas. Rim and ridge
+## bands are not painted (they read as sci-fi high ground; big props wall the
+## maps now), even on an old map that still lists them. Soft visual guides only: the sim never reads frames, so units walk
 ## across all of them. Built once at match start into a single unshadowed
 ## mesh (one draw call); Low samples the bands more coarsely. Labels are
 ## minimap text, not drawn here.
@@ -32,7 +33,7 @@ func build(frames: Array, height_at: Callable, level: String) -> void:
 				if pts.size() >= 3:
 					FrameMesh.zone(acc, d, pts, height_at)
 					drawn += 1
-			"rim", "ridge", "track", "slope":
+			"track", "slope":
 				if pts.size() >= 2:
 					FrameMesh.ribbon(acc, d, pts, height_at, step)
 					drawn += 1

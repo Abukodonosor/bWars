@@ -17,8 +17,8 @@ const STYLES := {
 ## type -> default style when a frame names none.
 const DEFAULT := {"rim": "roots", "ridge": "roots", "track": "dry", "slope": "log", "zone": "moss"}
 ## Minimap line colour per type (zones and labels draw no line).
-const MINIMAP := {"rim": Color("#3b2a1a"), "ridge": Color("#3b2a1a"), "track": Color("#d9c49a"),
-	"slope": Color("#f0dca0")}
+## Rims and ridges draw no line: big props are the boundaries now.
+const MINIMAP := {"track": Color("#d9c49a"), "slope": Color("#f0dca0")}
 
 
 static func style_of(f: Dictionary) -> Array:
