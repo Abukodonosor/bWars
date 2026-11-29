@@ -10,7 +10,7 @@
   "attack": {
     "kind": "melee",
     "dmg": 60,
-    "range": 1.6,
+    "range": 1.5,
     "cooldown": 1.8,
     "windup": 0.6,
     "can_target_ground": true,
