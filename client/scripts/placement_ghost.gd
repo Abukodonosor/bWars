@@ -4,6 +4,7 @@ extends Node3D
 
 const ModelFactory = preload("res://scripts/model_factory.gd")
 const Fixed = preload("res://sim/fixed.gd")
+const SiteRings = preload("res://scripts/site_rings.gd")
 
 const OK_COLOR := Color(0.3, 1.0, 0.4, 0.45)
 const BAD_COLOR := Color(1.0, 0.25, 0.2, 0.45)
@@ -17,6 +18,8 @@ var dimmed := false
 var _model: Node3D
 var _ring: MeshInstance3D
 var _mat := StandardMaterial3D.new()
+## Pulsing expansion-site rings while a colony anchor is placed.
+var sites := SiteRings.new()
 
 
 func _ready() -> void:
@@ -28,6 +31,7 @@ func _ready() -> void:
 	_mat.no_depth_test = true
 	_mat.render_priority = 10
 	visible = false
+	add_child(sites)
 
 
 func show_for(type_id: String, radius: float) -> void:
@@ -53,6 +57,7 @@ func show_for(type_id: String, radius: float) -> void:
 
 func hide_ghost() -> void:
 	building_type = ""
+	sites.clear()
 	visible = false
 
 

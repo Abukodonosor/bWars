@@ -5,8 +5,12 @@ extends RefCounted
 
 const Rock = preload("props_rock.gd")
 const Organic = preload("props_organic.gd")
+const PropField = preload("res://scripts/props/prop_field.gd")
 
 
 static func make(kind: String) -> Node3D:
 	var n: Node3D = Rock.make(kind)
-	return n if n != null else Organic.make(kind)
+	if n == null:
+		n = Organic.make(kind)
+	# Meadow ambient props (giant stones, mushrooms, plants, litter).
+	return n if n != null else PropField.make_node(kind)

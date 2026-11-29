@@ -83,6 +83,7 @@ func enter_build_place(building_id: String) -> void:
 	g.input_mode.enter_build_place(building_id, def.name)
 	_stamp()
 	g.ghost.show_for(building_id, Fixed.to_float(def.radius))
+	g.ghost.sites.show_for(g.world, building_id)
 	g._sync_pointer()
 	g._update_ghost(g._pointer)
 	g.hud.set_targeting("Place %s: left-click   (Shift keeps placing, right-click or Esc cancels)" % def.name)

@@ -249,6 +249,8 @@ func _rebuild_objects() -> void:
 		_add_visual(u["id"], u, v, radius * 1.6)
 	for c in m.creep_camps:
 		_add_visual(c["id"], c, Visuals.make_camp(float(c.get("guard_radius", 6.0)), int(c.get("level", 1))), 0.8)
+	for s in m.expansion_sites:
+		_add_visual(s["id"], s, Visuals.ring(float(s.get("radius", 6.0)), 0.35, Color("#ffd34a") if s.has("player") else Color("#f2e6b8")), 0.8)
 	for d in m.doodads:
 		_add_visual(d["id"], d, Visuals.make_doodad(str(d["doodad"]), float(d.get("scale", 1.0))), 0.8 * float(d.get("scale", 1.0)))
 	for r in m.regions:

@@ -80,6 +80,8 @@ const MinimapTerrain = preload("res://editor/map/minimap.gd")
 # editor's playtest and the game stay identical; both play the sim/ai bot.
 const TerrainRenderer = preload("res://editor/map/terrain_renderer.gd")
 const ObjectVisuals = preload("res://editor/map/object_visuals.gd")
+const PropField = preload("res://scripts/props/prop_field.gd")
+const RenderSettings = preload("res://scripts/render_settings.gd")
 const Playtest = preload("res://editor/playtest/playtest.gd")
 const LobbyGame = preload("res://scripts/lobby_game.gd")
 const PlayerList = preload("res://scripts/ui/lobby/player_list_panel.gd")
@@ -485,7 +487,10 @@ func _setup_map_match(data: GameData, path: String) -> String:
 	EntityViews.height_at = func(x: float, z: float) -> float: return m.height_at(Vector2(x, z))
 	camera_rig.height_at = EntityViews.height_at
 	camera_rig.terrain_ray = func(o: Vector3, d: Vector3) -> Variant: return terrain.raycast(o, d)
-	for d in map.doodads:
+	# Ambient props as MultiMeshes (client/scripts/props); other kinds one node each.
+	var props := PropField.new()
+	add_child(props)
+	for d in props.build(map.doodads, func(p: Vector2) -> float: return m.height_at(p), RenderSettings.current_level):
 		var v: Node3D = ObjectVisuals.make_doodad(str(d["doodad"]), float(d.get("scale", 1.0)))
 		v.position = Vector3(d["x"], map.height_at(Vector2(d["x"], d["y"])), d["y"])
 		v.rotation.y = -deg_to_rad(float(d.get("facing", 0.0)))

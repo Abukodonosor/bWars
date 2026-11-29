@@ -20,7 +20,7 @@ from cave_carve import _seg_dist
 KINDS = {
     "boulder_round": ((2.2, 4.0), None), "boulder_angular": ((2.0, 3.4), None),
     "stone_small": (None, (0.6, 1.3)), "pebble": (None, (0.8, 1.4)), "moss_patch": (None, (0.8, 1.6)),
-    "mushroom_giant": ((1.0, 1.6), None), "mushroom_glow": ((0.7, 0.9), None), "mushroom_cluster": (None, (0.7, 1.3)),
+    "mushroom_giant": ((1.0, 1.6), None), "mushroom_glow": ((1.0, 1.2), None), "mushroom_cluster": (None, (0.7, 1.3)),
     "grass_blade": (None, (0.8, 1.6)), "clover_leaf": (None, (0.8, 1.5)), "fern": (None, (0.8, 1.4)),
     "flower_big": (None, (0.8, 1.3)), "dandelion": (None, (0.8, 1.3)), "vine": (None, (0.8, 1.3)),
     "root_arch": ((1.3, 1.8), None),

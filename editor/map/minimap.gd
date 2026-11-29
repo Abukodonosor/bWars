@@ -8,6 +8,7 @@ signal jump(world: Vector2)
 const MapData = preload("res://sim/map_data.gd")
 const ETheme = preload("res://editor/ui/editor_theme.gd")
 const Visuals = preload("object_visuals.gd")
+const Marks = preload("minimap_marks.gd")
 
 var map: MapData
 ## Callable() -> Rect2 of the camera's ground footprint.
@@ -77,6 +78,7 @@ static func terrain_image(m: MapData) -> Image:
 			elif _next_to_wall(m, walls, x, y):
 				px = px.lightened(0.3)  # bright rim so tunnels read clearly
 			img.set_pixel(x, y, px)
+	Marks.stamp(img, m.cell_size, m.doodads, m.expansion_sites)
 	return img
 
 

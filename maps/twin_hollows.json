@@ -242,6 +242,12 @@
     {"id": 75, "doodad": "twig", "x": 74.4, "y": 35.1, "facing": 60.0, "scale": 0.8}
   ],
   "regions": [{"id": 78, "name": "center", "x": 52.0, "y": 52.0, "w": 24.0, "h": 24.0}],
+  "expansion_sites": [
+    {"id": 81, "x": 24.0, "y": 24.0, "radius": 14.0, "layout": "main", "richness": "main", "player": 0},
+    {"id": 82, "x": 102.0, "y": 102.0, "radius": 14.0, "layout": "main", "richness": "main", "player": 1},
+    {"id": 83, "x": 110.0, "y": 42.0, "radius": 9.0, "layout": "rich", "richness": "rich"},
+    {"id": 84, "x": 42.0, "y": 110.0, "radius": 9.0, "layout": "rich", "richness": "rich"}
+  ],
   "triggers": [
     {
       "id": "center_warning",

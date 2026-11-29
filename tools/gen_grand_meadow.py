@@ -34,6 +34,7 @@ from collections import deque
 from pathlib import Path
 
 from map_json import dumps
+from retro_sites import with_sites
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = REPO_ROOT / "maps" / "grand_meadow.json"
@@ -553,7 +554,7 @@ class Gen:
             "conditions": [{"type": "owner_is_player", "player": 0}],
             "actions": [{"type": "show_message", "text": "The creek is guarded on both banks...", "seconds": 4}],
         }]
-        return doc
+        return with_sites(doc)
 
 
 def main(argv=None) -> int:
