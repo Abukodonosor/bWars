@@ -1,0 +1,46 @@
+{
+  "id": "spider_web_larder",
+  "name": "Web Larder",
+  "faction": "spiders",
+  "role": "economy",
+  "slot": "feeder",
+  "tier": 1,
+  "hp": 420,
+  "sight": 12,
+  "armor": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 115
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 3,
+    "time": 30,
+    "speedup": 50
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "spider_nest"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Web Larder: a wide catch web hung with wrapped prey, drained slowly for food.",
+  "tooltip": "+{income} food per minute from prey caught in the web. Not a drop-off: spiders have no feeder, so gatherers still walk home.",
+  "income": {
+    "food": 45
+  },
+  "placement": {
+    "near": [
+      "web_node"
+    ],
+    "radius": 7
+  }
+}

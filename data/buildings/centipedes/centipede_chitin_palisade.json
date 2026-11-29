@@ -5,7 +5,7 @@
   "role": "defense",
   "slot": "defense",
   "tier": 1,
-  "hp": 1100,
+  "hp": 880,
   "sight": 8,
   "armor": 6,
   "cost": {
@@ -14,8 +14,8 @@
   },
   "build": {
     "workers_required": 1,
-    "workers_max": 2,
-    "time": 15,
+    "workers_max": 3,
+    "time": 13,
     "speedup": 50
   },
   "supply": 0,
@@ -46,5 +46,8 @@
     "blocks_pathing": true
   },
   "description": "Chitin Palisade: a row of shed centipede rings driven into the ground, barbed and venom-tipped.",
-  "tooltip": "Wall: blocks paths and pricks melee attackers. Cheap and quick; place it to funnel raiders."
+  "tooltip": "Wall: blocks paths and pricks melee attackers. Cheap and quick; place it to funnel raiders.",
+  "placement": {
+    "dig": true
+  }
 }

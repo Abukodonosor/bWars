@@ -1,0 +1,65 @@
+{
+  "id": "centipede_glider",
+  "name": "Kite Centipede",
+  "faction": "centipedes",
+  "tier": 2,
+  "hp": 170,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.3,
+  "attack": {
+    "kind": "melee",
+    "dmg": 6,
+    "range": 0.5,
+    "cooldown": 1.2,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "bite"
+  },
+  "circadian": {
+    "day": {
+      "damage_pct": -10,
+      "speed_pct": -5,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 10,
+      "speed_pct": 10,
+      "vision": 9
+    }
+  },
+  "sleeps_at": "day",
+  "tags": [
+    "air",
+    "support",
+    "carrier",
+    "medium",
+    "nocturnal"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "carry_load",
+    "carry_drop",
+    "centipede_glider_lure"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.5,
+    "mass": 1.5,
+    "layer": "air",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "movement": "air",
+  "flight_height": 2.0,
+  "hp_regen": 0.5,
+  "description": "Kite Centipede: a flat, wide centipede that glides on skin flaps between its legs, its glowing legs lighting the way.",
+  "tooltip": "Carrier flyer: Load lifts two allied ground bugs, Drop lets them fall on a spot; Glint Dive makes ground enemies chase it for a long time. Weak in a fight. Mutate a Grub in the Molting Pit."
+}

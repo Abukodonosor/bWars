@@ -10,6 +10,7 @@ extends PanelContainer
 const Model = preload("evolve_tree_model.gd")
 const EvolveNode = preload("evolve_node.gd")
 const IconLibrary = preload("icon_library.gd")
+const ComboGuide = preload("res://scripts/techmap/combo_guide.gd")
 
 signal evolve_requested(mutation_id: String, shift: bool)
 signal tech_map_requested
@@ -19,8 +20,10 @@ const MARGIN := 8.0
 const ROW_GAP := 26.0
 const COL_GAP := 8.0
 const REFRESH := 0.25
-const LINK := Color(0.62, 0.55, 0.42, 0.8)
-const LINK_READY := Color("ffcf5a")
+const NodeFrame = preload("res://scripts/techmap/node_frame.gd")
+const EdgeCanvas = preload("res://scripts/techmap/edge_canvas.gd")
+const LINK := EdgeCanvas.LINE
+const LINK_READY := EdgeCanvas.PATH
 
 var world
 var local_player := 0
@@ -44,10 +47,10 @@ class TreeCanvas extends Control:
 		for l: Array in links:
 			var a: Rect2 = l[0]
 			var b: Rect2 = l[1]
-			var p0 := Vector2(a.get_center().x, a.end.y)
-			var p1 := Vector2(b.get_center().x, b.position.y)
-			var mid := (p0.y + p1.y) / 2.0
-			draw_polyline(PackedVector2Array([p0, Vector2(p0.x, mid), Vector2(p1.x, mid), p1]), l[2], 2.0, true)
+			# Same line language as the Race Tech Map: rounded elbow, arrowhead.
+			var pts := NodeFrame.elbow(Vector2(a.get_center().x, a.end.y), Vector2(b.get_center().x, b.position.y))
+			draw_polyline(pts, l[2], 2.0, true)
+			NodeFrame.arrow(self, pts[pts.size() - 1], pts[pts.size() - 2], l[2], 4.5)
 
 
 func _ready() -> void:
@@ -175,6 +178,13 @@ func _layout(m: Dictionary) -> void:
 		return
 	_title.text = "%s%s" % [m["name"], "  ×%d" % m["count"] if int(m["count"]) > 1 else ""]
 	_hint.text = "Gold: evolve now · click to start, shift-click to queue"
+	# The combo hint (data/combos): full text on hover, the line stays clipped.
+	var combos := ComboGuide.works_with(str(m["type"]), func(id: String) -> String:
+		return str(world.data.units[id].name) if world.data.units.has(id) else id)
+	if not combos.is_empty():
+		_hint.text = combos
+	_hint.tooltip_text = combos
+	_hint.mouse_filter = Control.MOUSE_FILTER_PASS
 	_icon.texture = IconLibrary.icon_sized(m["type"], "", "normal", 52) if IconLibrary.has_icon(m["type"]) else null
 	var rects := {}
 	var used := 0

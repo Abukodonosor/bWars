@@ -22,7 +22,9 @@
     "air",
     "melee",
     "elite",
-    "flammable"
+    "flammable",
+    "carrier",
+    "small"
   ],
   "cost": {
     "food": 0,
@@ -32,7 +34,10 @@
   "supply": 3,
   "abilities": [
     "wasp_hornet_charge",
-    "wasp_venom_sting"
+    "wasp_venom_sting",
+    "carry_load",
+    "carry_drop",
+    "wasp_hornet_lure"
   ],
   "acceleration": 35,
   "turn_rate": 1080,

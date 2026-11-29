@@ -189,6 +189,9 @@ var build_active: int = 0
 var build_rate: int = 0
 ## On a site: true while construction cannot progress (too few workers).
 var build_waiting := false
+## On a mound regrowing in place (upgrades_to): its HP when the regrowth
+## began, the HP floor while it grows and what a cancel restores. 0 = no.
+var upgrade_hp: int = 0
 ## On a builder: its slot on the site (-1 = none) and whether it has reached
 ## the slot and is working.
 var build_slot: int = -1

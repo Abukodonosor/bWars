@@ -2,6 +2,8 @@
 ## creep and harass; see army_base.gd for the states.
 extends "army_base.gd"
 
+const Expansion = preload("expansion.gd")
+
 # --- Decisions ---
 
 ## Pure: whether to launch a wave (tested). Powers are summed unit powers.
@@ -110,7 +112,8 @@ func _rally(army: Array[Entity]) -> void:
 	var supply := army_supply(army)
 	var est := maxi(bot.perception.enemy_army_power(), bot.seconds() * BLIND_POWER_PER_SECOND)
 	var maxed: bool = bot.snap.supply_used >= bot.world.max_supply - 4
-	if should_attack(my_power, supply, est, attack_ratio_pct(), int(bot.personality["min_attack_supply"]), maxed):
+	if should_attack(my_power, supply, est, attack_ratio_pct(), int(bot.personality["min_attack_supply"]), maxed) \
+			or Expansion.wave_due(bot, _state_tick, supply):
 		_wave_supply = supply
 		target = _attack_target(_centre(army))
 		_set_state("attack")
@@ -243,8 +246,12 @@ func _run_harass() -> void:
 	_send(squad, _harass_target(centre))
 
 
-## Enemy workers seen recently, else the mining area of the enemy start.
+## An enemy colony (maps with sites), else enemy workers seen recently, else
+## the mining area of the enemy start.
 func _harass_target(from: Vector2i) -> Vector2i:
+	var colony: Variant = Expansion.enemy_colony(bot, from)
+	if colony != null:
+		return colony
 	var best: Vector2i = bot.enemy_start
 	var best_d := 1 << 40
 	for id: int in bot.perception.units:

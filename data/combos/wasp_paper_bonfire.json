@@ -1,0 +1,20 @@
+{
+  "id": "wasp_paper_bonfire",
+  "name": "Paper Bonfire",
+  "race": "wasps",
+  "description": "The Potter lays paper snares and an Ember Pot lights them all.",
+  "steps": [
+    {
+      "role": "zone",
+      "unit": "wasp_potter",
+      "ability": "wasp_lay_snare"
+    },
+    {
+      "role": "fire",
+      "unit": "wasp_potter",
+      "ability": "wasp_ember_pot"
+    }
+  ],
+  "result": "Snared enemies burn where they stand.",
+  "counter": "Wasps are flammable too: keep them back; mud puts it out."
+}

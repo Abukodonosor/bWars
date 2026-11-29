@@ -4,17 +4,17 @@
   "faction": "centipedes",
   "role": "mutation",
   "tier": 2,
-  "hp": 900,
+  "hp": 720,
   "armor": 3,
   "cost": {
     "food": 50,
-    "minerals": 210
+    "minerals": 200
   },
   "build": {
-    "workers_required": 2,
-    "workers_max": 4,
-    "time": 58,
-    "speedup": 35
+    "workers_required": 1,
+    "workers_max": 3,
+    "time": 49,
+    "speedup": 40
   },
   "produces": [],
   "mutates": [
@@ -33,5 +33,8 @@
   },
   "description": "A wet grotto curtained with slime. Grubs come out as House Centipedes or Velvet Worms.",
   "tooltip": "Trap layers: a Grub becomes a Velvet Worm that lays slime, venom pools and spore mines.",
-  "slot": "trap_layer"
+  "slot": "trap_layer",
+  "placement": {
+    "dig": true
+  }
 }

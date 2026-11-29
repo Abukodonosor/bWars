@@ -1,0 +1,15 @@
+{
+  "id": "burn_web",
+  "name": "Burning Web",
+  "description": "Silk flashes into a quick, bright fire that leaps to nearby webs.",
+  "duration": 3,
+  "dps": 26,
+  "radius": 1.8,
+  "flare_damage": 35,
+  "flare_radius": 2.6,
+  "damage_taken_pct": 115,
+  "spread_radius": 2.2,
+  "spread_delay": 0.3,
+  "friendly_fire": false,
+  "vfx": "vfx_burn_web"
+}

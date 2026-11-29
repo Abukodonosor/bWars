@@ -39,6 +39,7 @@
     "ranged",
     "diurnal"
   ],
+  "ignites": true,
   "cost": {
     "food": 0,
     "minerals": 0

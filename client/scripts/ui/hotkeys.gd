@@ -53,9 +53,9 @@ const BUILD := {
 	"ant_caste_chamber": "A", "ant_beetle_pen": "B", "ant_royal_altar": "R",
 	"ant_upgrade_spire": "E", "ant_tunnel_entrance": "T", "yellow_tunnel_mouth": "M",
 	"yellow_tunnel_network": "K", "ant_healing_den": "D", "ant_mutation_tower": "U",
-	"ant_siege_workshop": "W", "ant_skyguard_tower": "G",
+	"ant_siege_workshop": "W", "ant_skyguard_tower": "G", "ant_satellite_hill": "L",
 	# Spiders
-	"spider_nest": "N", "spider_house": "H", "spider_feeder": "F", "spider_silk_loom": "L",
+	"spider_nest": "N", "spider_house": "H", "spider_web_larder": "F", "spider_web_hub": "J", "spider_snare_line": "K", "spider_silk_loom": "L",
 	"spider_venom_den": "V", "spider_ambush_burrow": "A", "spider_brood_throne": "B",
 	"spider_shrine": "R", "spider_upgrade_spire": "E", "spider_silk_tunnel": "T",
 	"spider_web_trap": "W", "spider_healing_cocoon": "C", "spider_mutation_tower": "U",
@@ -64,17 +64,17 @@ const BUILD := {
 	"termite_mound_cathedral": "V", "termite_clay_chamber": "H", "termite_fungus_farm": "F",
 	"termite_soldier_gallery": "G", "termite_nursery": "N", "termite_acid_vault": "A",
 	"termite_nuptial_spire": "R", "termite_mutation_tower": "U", "termite_upgrade_spire": "E",
-	"termite_cocoon_chamber": "C", "termite_saliva_crypt": "D", "termite_acid_cannon_mound": "S",
+	"termite_cocoon_chamber": "C", "termite_ventilation_shaft": "D", "termite_cathedral_nave": "Y", "termite_cathedral_crown": "Z", "termite_acid_cannon_mound": "S",
 	"termite_royal_cell": "B", "termite_mud_wall": "W", "termite_spine_tower": "P",
 	# Centipedes
 	"centipede_hollow": "V", "centipede_house": "H", "centipede_feeder": "F", "centipede_molting_pit": "M",
 	"centipede_millipede_den": "N", "centipede_venom_cistern": "C", "centipede_slime_grotto": "G",
 	"centipede_mortar_warren": "S", "centipede_deep_nest": "B", "centipede_mutation_tower": "U",
-	"centipede_upgrade_spire": "E", "centipede_symbiont_bath": "D", "centipede_altar": "R",
+	"centipede_upgrade_spire": "E", "centipede_symbiont_bath": "D", "centipede_glow_spring": "L", "centipede_burrow_hatch": "T", "centipede_altar": "R",
 	"centipede_spore_pod": "P", "centipede_chitin_palisade": "W",
 	# Wasps
 	"wasp_paper_nest": "V", "wasp_paper_cell": "H", "wasp_nectar_cache": "F", "wasp_guard_comb": "G",
-	"wasp_raider_comb": "J", "wasp_sting_gallery": "A", "wasp_potter_cell": "O", "wasp_mud_kiln": "S",
+	"wasp_raider_comb": "J", "wasp_sting_gallery": "A", "wasp_hornet_loft": "O", "wasp_mud_kiln": "S",
 	"wasp_royal_comb": "R", "wasp_mutation_tower": "U", "wasp_paper_spire": "E", "wasp_nectar_hall": "D",
 	"wasp_hornet_throne": "B", "wasp_paper_wall": "W", "wasp_sting_turret": "P",
 	# Parasites

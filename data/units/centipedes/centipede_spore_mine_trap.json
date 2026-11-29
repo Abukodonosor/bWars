@@ -24,6 +24,11 @@
     "invulnerable",
     "summoned"
   ],
+  "zone": {
+    "flammable": true,
+    "burn_zone": "burn_spores",
+    "radius": 1.6
+  },
   "cost": {
     "food": 0,
     "minerals": 0

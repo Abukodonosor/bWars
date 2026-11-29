@@ -4,16 +4,16 @@
   "faction": "centipedes",
   "role": "defense",
   "tier": 1,
-  "hp": 600,
+  "hp": 480,
   "armor": 3,
   "cost": {
     "food": 40,
-    "minerals": 140
+    "minerals": 135
   },
   "build": {
-    "workers_required": 2,
+    "workers_required": 1,
     "workers_max": 3,
-    "time": 35,
+    "time": 30,
     "speedup": 40
   },
   "supply": 0,
@@ -46,5 +46,8 @@
   },
   "description": "A split-open puffball on a segmented stalk that lobs acid spores at anything that comes near, flyers included.",
   "tooltip": "Holds a choke; outranges ranged units but cannot move.",
-  "slot": "defense"
+  "slot": "defense",
+  "placement": {
+    "dig": true
+  }
 }

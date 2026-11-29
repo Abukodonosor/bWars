@@ -12,6 +12,7 @@ const ANATOMY := {
 const UNIT_DIR := "res://scripts/models/units/%s.gd"
 const Wasps := preload("res://scripts/models/model_specs_wasps.gd")
 const Shared := preload("res://scripts/models/model_specs_shared.gd")
+const Combos := preload("res://scripts/models/model_specs_combos.gd")
 const Props := preload("res://scripts/models/termite_props.gd")
 const Extra := preload("res://scripts/models/model_registry_extra.gd")
 
@@ -22,11 +23,12 @@ static func rows() -> Dictionary:
 	if _rows.is_empty():
 		_rows = Wasps.rows()
 		_rows.merge(Shared.rows())
+		_rows.merge(Combos.rows())
 	return _rows
 
 
 static func _statics(id: String) -> Array:
-	return Wasps.STATICS.get(id, Shared.STATICS.get(id, []))
+	return Wasps.STATICS.get(id, Shared.STATICS.get(id, Combos.STATICS.get(id, [])))
 
 
 static func has_model(id: String) -> bool:
@@ -34,7 +36,7 @@ static func has_model(id: String) -> bool:
 
 
 static func is_static(id: String) -> bool:
-	return Wasps.STATICS.has(id) or Shared.STATICS.has(id)
+	return Wasps.STATICS.has(id) or Shared.STATICS.has(id) or Combos.STATICS.has(id)
 
 
 static func build_static(id: String, team: Color) -> Node3D:
@@ -76,4 +78,5 @@ static func all_ids() -> PackedStringArray:
 	var out := PackedStringArray(rows().keys())
 	out.append_array(PackedStringArray(Wasps.STATICS.keys()))
 	out.append_array(PackedStringArray(Shared.STATICS.keys()))
+	out.append_array(PackedStringArray(Combos.STATICS.keys()))
 	return out

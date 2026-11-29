@@ -3,20 +3,20 @@
   "name": "Mortar Warren",
   "faction": "centipedes",
   "role": "mutation",
-  "slot": "siege",
+  "slot": "defense",
   "tier": 2,
-  "hp": 950,
+  "hp": 760,
   "sight": 10,
   "armor": 3,
   "cost": {
-    "food": 75,
-    "minerals": 200
+    "food": 70,
+    "minerals": 195
   },
   "build": {
-    "workers_required": 2,
+    "workers_required": 1,
     "workers_max": 3,
-    "time": 55,
-    "speedup": 35
+    "time": 47,
+    "speedup": 40
   },
   "supply": 0,
   "produces": [],
@@ -27,7 +27,9 @@
     "centipede_upgrade_spire",
     "centipede_venom_cistern"
   ],
-  "tags": [],
+  "tags": [
+    "defense"
+  ],
   "collision": {
     "footprint": [
       4,
@@ -36,5 +38,21 @@
     "blocks_pathing": true
   },
   "description": "Mortar Warren: a sunken pit of rendered fat and rot oil where spitters grow catapult glands.",
-  "tooltip": "Siege: a Venom Spitter becomes a Rot Mortar that lobs oil globs: they slow and leave a flammable slick."
+  "tooltip": "Siege: a Venom Spitter becomes a Rot Mortar that lobs oil globs: they slow and leave a flammable slick.",
+  "attack": {
+    "kind": "ranged",
+    "dmg": 34,
+    "range": 10.0,
+    "cooldown": 4.0,
+    "windup": 0.6,
+    "projectile_speed": 8.0,
+    "homing": false,
+    "splash_radius": 2.0,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "acid"
+  },
+  "placement": {
+    "dig": true
+  }
 }

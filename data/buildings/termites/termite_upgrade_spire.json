@@ -1,21 +1,21 @@
 {
   "id": "termite_upgrade_spire",
-  "name": "Clay Spire",
+  "name": "Saliva Spire",
   "faction": "termites",
   "role": "upgrade",
   "slot": "upgrade_tower",
   "tier": 2,
-  "hp": 850,
+  "hp": 1190,
   "sight": 12,
-  "armor": 3,
+  "armor": 5,
   "cost": {
-    "food": 50,
-    "minerals": 160
+    "food": 45,
+    "minerals": 135
   },
   "build": {
-    "workers_required": 3,
-    "workers_max": 5,
-    "time": 45,
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 63,
     "speedup": 30
   },
   "supply": 0,
@@ -34,7 +34,7 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Clay Spire: the colony's research spire, where mandible, carapace and acid are refined.",
+  "description": "Saliva Spire: the colony's research spire, where mandible, carapace and acid are refined.",
   "tooltip": "Upgrade tower: researches armour, damage, acid, bloodlust and masonry upgrades, level by level. Also the gate to the next tech tier.",
   "researches": [
     "termite_upgrade_carapace",

@@ -59,7 +59,7 @@ func _build() -> void:
 		return
 	if _need_supply() and _try_build(_supply_type, 1, false):
 		return
-	if _feeder_for_far_field():
+	if _feeder_for_far_field() or (Expansion.has_sites(bot) and Expansion.due(bot, false) and _expand()):
 		return
 	var step := current_step()
 	if not step.is_empty() and _run_step(step):
@@ -207,7 +207,8 @@ func _dynamic_builds() -> void:
 			return
 	# Expansion.
 	var p: Dictionary = bot.personality
-	if _halls_owned() < 2 + bot.seconds() / 600 and (bot.snap.supply_used >= int(p["expand_supply"]) or _main_running_dry()):
+	var early: bool = bot.snap.supply_used >= int(p["expand_supply"]) or _main_running_dry()
+	if Expansion.due(bot, early) if Expansion.has_sites(bot) else (_halls_owned() < 2 + bot.seconds() / 600 and early):
 		if _expand():
 			return
 	# More mutation buildings when money floats.
@@ -275,18 +276,20 @@ func _expand() -> bool:
 			if Fixed.dist(camp["pos"], c["pos"]) <= 14 * Fixed.SCALE:
 				bot.army.request_clear(camp["pos"])
 				return false
-		var def: GameData.BuildingDef = bot.world.data.buildings[_hall_type]
+		# On maps with sites the colony anchor (feeder) founds the base, in the site ring.
+		var type := Expansion.anchor_type(bot, _feeder_type, _hall_type)
+		var def: GameData.BuildingDef = bot.world.data.buildings[type]
 		if not bot.can_afford(def.cost, true):
 			bot.soft_reserve = def.cost.duplicate()
 			return true
-		var pos: Variant = placement.find(bot.world, bot.player, _hall_type, c["pos"], c["pos"], [], _planned(),
-			[5, 6, 7, 8, 9, 10])
+		var pos: Variant = placement.find(bot.world, bot.player, type, c["pos"], c["pos"], [], _planned(),
+			Expansion.ANCHOR_RINGS if type != _hall_type else [5, 6, 7, 8, 9, 10])
 		if pos == null:
 			continue
 		var workers := pick_workers(def.workers_required + 1, pos)
 		if workers.size() < def.workers_required:
 			return false
-		return bot.build(workers, _hall_type, pos)
+		return bot.build(workers, type, pos)
 	return false
 
 
@@ -294,7 +297,8 @@ func _expand() -> bool:
 func _taken(c: Dictionary) -> bool:
 	for e: Entity in bot.world.entities():
 		if e.alive and e.kind == Entity.Kind.BUILDING and e.owner >= 0 and Fixed.dist(e.position, c["pos"]) <= 12 * Fixed.SCALE:
-			if (bot.world.data.buildings[e.type_id] as GameData.BuildingDef).has_tag("townhall"):
+			var bd: GameData.BuildingDef = bot.world.data.buildings[e.type_id]
+			if bd.has_tag("townhall") or (bd.is_dropoff() and Expansion.has_sites(bot)):
 				if e.owner == bot.player or bot.perception.sees(e.position) or bot.perception.buildings.has(e.id):
 					return true
 	for j: Dictionary in bot.jobs_of_kind("build"):

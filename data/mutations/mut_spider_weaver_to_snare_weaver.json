@@ -12,8 +12,8 @@
   "requires": [
     "spider_upgrade_spire"
   ],
-  "description": "Silk Weaver to Snare Weaver: the Silk Weaver is reshaped inside the Mutation Tower.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Mutation Tower. The Silk Weaver is gone for good. Requires the Mutation Tower. Select it and right-click the building, or press T and pick it.",
+  "description": "Silk Weaver to Snare Weaver: the Silk Weaver is reshaped inside the Silk Crucible.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Silk Crucible. The Silk Weaver is gone for good. Requires the Silk Crucible. Select it and right-click the building, or press T and pick it.",
   "requires_research": [
     "spider_mutation_tower_tier_2"
   ]

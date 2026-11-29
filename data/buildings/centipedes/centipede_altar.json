@@ -4,17 +4,17 @@
   "faction": "centipedes",
   "role": "utility",
   "tier": 1,
-  "hp": 800,
+  "hp": 640,
   "armor": 3,
   "cost": {
     "food": 0,
-    "minerals": 180
+    "minerals": 175
   },
   "build": {
-    "workers_required": 2,
-    "workers_max": 4,
-    "time": 50,
-    "speedup": 35
+    "workers_required": 1,
+    "workers_max": 3,
+    "time": 42,
+    "speedup": 40
   },
   "produces": [
     "hero_centipede_warlord",
@@ -41,5 +41,8 @@
   },
   "description": "The fossil of a giant centipede coiled around an altar stone. The Warlord is hatched and revived here.",
   "tooltip": "Hero altar: trains and revives the Centipede Warlord, the House Centipede Blade-dancer and the shared heroes.",
-  "slot": "utility"
+  "slot": "utility",
+  "placement": {
+    "dig": true
+  }
 }

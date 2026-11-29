@@ -1,0 +1,43 @@
+{
+  "id": "centipede_burrow_hatch",
+  "name": "Burrow Hatch",
+  "faction": "centipedes",
+  "role": "utility",
+  "tier": 1,
+  "hp": 380,
+  "armor": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 65
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 3,
+    "time": 30,
+    "speedup": 40
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "centipede_hollow"
+  ],
+  "tags": [],
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Burrow Hatch: a ribbed lid over a tunnel that links the pits.",
+  "tooltip": "Tunnel entrance: units travel underground between hatches and pop out where you need them.",
+  "slot": "utility",
+  "tunnel": {
+    "travel_time": 2.5,
+    "capacity": 0
+  },
+  "placement": {
+    "dig": true
+  }
+}

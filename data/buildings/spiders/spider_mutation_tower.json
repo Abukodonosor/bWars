@@ -1,22 +1,22 @@
 {
   "id": "spider_mutation_tower",
-  "name": "Mutation Tower",
+  "name": "Silk Crucible",
   "faction": "spiders",
   "role": "mutation",
   "slot": "mutation_tower",
   "tier": 1,
-  "hp": 850,
+  "hp": 640,
   "sight": 8,
-  "armor": 3,
+  "armor": 2,
   "cost": {
     "food": 50,
-    "minerals": 160
+    "minerals": 155
   },
   "build": {
-    "workers_required": 2,
-    "workers_max": 4,
-    "time": 45,
-    "speedup": 35
+    "workers_required": 1,
+    "workers_max": 3,
+    "time": 31,
+    "speedup": 50
   },
   "supply": 0,
   "produces": [],
@@ -42,6 +42,12 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Mutation Tower: a hanging cocoon tower where spiderlings and hunters are rewoven into rarer kinds.",
-  "tooltip": "Mutation tower: spiderlings and warriors mutate here into upgraded units. Raise its tier to unlock the higher mutations."
+  "description": "Silk Crucible: a hanging cocoon tower where spiderlings and hunters are rewoven into rarer kinds.",
+  "tooltip": "Mutation tower: spiderlings and warriors mutate here into upgraded units. Raise its tier to unlock the higher mutations.",
+  "placement": {
+    "near": [
+      "web_node"
+    ],
+    "radius": 7
+  }
 }

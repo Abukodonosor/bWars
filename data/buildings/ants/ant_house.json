@@ -5,18 +5,18 @@
   "role": "supply",
   "slot": "house",
   "tier": 1,
-  "hp": 450,
+  "hp": 380,
   "sight": 12,
   "armor": 1,
   "cost": {
     "food": 0,
-    "minerals": 100
+    "minerals": 95
   },
   "build": {
     "workers_required": 1,
-    "workers_max": 2,
-    "time": 25,
-    "speedup": 50
+    "workers_max": 6,
+    "time": 19,
+    "speedup": 60
   },
   "supply": 8,
   "produces": [],

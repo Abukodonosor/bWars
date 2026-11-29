@@ -5,18 +5,18 @@
   "role": "mutation",
   "slot": "skirmisher",
   "tier": 1,
-  "hp": 750,
+  "hp": 560,
   "sight": 12,
-  "armor": 3,
+  "armor": 2,
   "cost": {
     "food": 0,
-    "minerals": 160
+    "minerals": 155
   },
   "build": {
-    "workers_required": 2,
-    "workers_max": 4,
-    "time": 45,
-    "speedup": 35
+    "workers_required": 1,
+    "workers_max": 3,
+    "time": 31,
+    "speedup": 50
   },
   "produces": [],
   "mutates": [
@@ -35,5 +35,11 @@
     "blocks_pathing": true
   },
   "description": "Ambush Burrow: a silk-lined pit under a hinged lid, where trapdoor spiders are made.",
-  "tooltip": "Mutation building: a Spiderling comes out as a Trapdoor Spider, your ambusher. Unlocks the Web Trap. Needs {workers} workers to build."
+  "tooltip": "Mutation building: a Spiderling comes out as a Trapdoor Spider, your ambusher. Unlocks the Web Trap. Needs {workers} workers to build.",
+  "placement": {
+    "near": [
+      "web_node"
+    ],
+    "radius": 7
+  }
 }

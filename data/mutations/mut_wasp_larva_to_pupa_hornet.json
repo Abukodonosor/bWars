@@ -1,7 +1,7 @@
 {
   "id": "mut_wasp_larva_to_pupa_hornet",
   "from_unit": "wasp_larva",
-  "building": "wasp_royal_comb",
+  "building": "wasp_hornet_loft",
   "to_unit": "wasp_pupa_hornet",
   "cost": {
     "food": 75,

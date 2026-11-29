@@ -16,7 +16,8 @@ document. `data/buildings/` holds the numbers; the files in [buildings/](buildin
 - **Roster per race (user rule): 12-18 buildings, ants and spiders 15-18.** About six core (base,
   house, feeder, mutation tower, upgrade tower, healer), 5-7 mutation / soldier buildings that each make a
   different fighter class (one of them siege), and 2-3 defense or utility buildings (at least 2 defense).
-  `slot` in data says which; the catalog counts them per race. Today: ants 15, spiders 15, termites 15, centipedes 15, wasps 15 (docs/CENTIPEDES.md, docs/WASPS.md).
+  `slot` in data says which; the catalog counts them per race. Today: ants 16 (+3 species), spiders 17, termites 17, centipedes 17, wasps 15, each with its own
+  rule and composition ([building_identity.md](building_identity.md)); full tech costs about 3100 for every race.
 - **Two key towers:** the upgrade tower (`*_upgrade_spire`, research in levels) and the mutation tower
   (`*_mutation_tower`, mutations unlocked by its tier). See [buildings/towers.md](buildings/towers.md).
 - **Workers** are `build.workers_required`-`build.workers_max` (docs/CONSTRUCTION.md). **Time** is in
@@ -30,8 +31,11 @@ document. `data/buildings/` holds the numbers; the files in [buildings/](buildin
 - Client hooks per id: model (`client/scripts/models/model_registry.gd`, else a spec row in
   `models/buildings/procedural_specs.gd`, shape by role), icon (`python3 tools/icons/generate.py`, role
   glyph fallback), build hotkey (`client/scripts/ui/hotkeys.gd`, unique per race).
-- Purpose and visual brief per building: [ants](buildings/ants.md), [spiders](buildings/spiders.md),
-  [bees](buildings/bees.md), [termites](buildings/termites.md), [neutral](buildings/neutral.md).
+- Per race (rule, drawback, purpose): [ants](buildings/ants.md), [spiders](buildings/spiders.md),
+  [termites](buildings/termites.md), [centipedes](buildings/centipedes.md), [wasps](buildings/wasps.md),
+  [bees](buildings/bees.md), [neutral](buildings/neutral.md). One-line looks: [buildings/looks.md](buildings/looks.md).
+- Race rules and what each race replaces: [building_identity.md](building_identity.md). Race models:
+  `models/buildings/race_shapes_<race>.gd`; race icons: `tools/icons/glyphs_race_buildings.py`.
 
 
 **Renamed ids** (changed once, before this catalog existed; G's model registry should map the new ids):
@@ -56,6 +60,9 @@ silk sheets and guy-lines. Forms are tall, angular, tented and suspended, the op
   layers; team colour on the paper bands. Base glow is **honey gold `#ffc23a`**.
 
 ## Uniqueness check (per faction roster)
+
+Pre-identity table for ants, spiders and bees; current names and looks are in
+[buildings/looks.md](buildings/looks.md).
 
 | role | Ants | Spiders | Bees |
 |---|---|---|---|

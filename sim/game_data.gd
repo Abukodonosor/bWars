@@ -124,6 +124,10 @@ class UnitDef:
 	var worker_flees := false
 	## Optional UI class override: "melee", "ranged" or "magic" (unit_class_badge.gd).
 	var combat_class := ""
+	## Ground zone rules (sim/ignition.gd): {flammable, burn_zone, extinguishes}.
+	var zone: Dictionary = {}
+	## Its attacks set flammable zones on fire where they land.
+	var ignites := false
 	## Pupa stage (data "metamorphosis", sim/metamorphosis.gd): after
 	## pupa_ticks it becomes pupa_into; a cancel turns it back into
 	## pupa_cancel_to and refunds its cost. "" = not a pupa.
@@ -187,6 +191,16 @@ class BuildingDef:
 	## Mercenary tavern: hire radius (fixed-point, 0 = not a tavern) and how
 	## many mercenaries one player may hire here per game.
 	var tavern_radius: int = 0
+	## Race placement rules (sim/placement_rules.gd): must stand within
+	## place_gap (edge to edge, fixed) of an own finished building whose id or
+	## tag is in place_near; place_dig needs diggable ground.
+	var place_near: Array[String] = []
+	var place_gap: int = 0
+	var place_dig := false
+	## Upgrade in place: the next level's id, and the previous level's id
+	## (derived by the loader from the other building's upgrades_to).
+	var upgrades_to: String = ""
+	var upgrades_from: String = ""
 	var tavern_hires: int = 1
 
 	func is_tavern() -> bool:
@@ -554,6 +568,10 @@ class AbilityDef:
 	var autocast := false
 	## Autocast heals only allies below this percent of max HP.
 	var autocast_threshold_pct: int = 75
+	## Fire: a cast (and its burns) sets flammable zones on fire (sim/ignition.gd).
+	var ignites := false
+	## Castable by a unit riding in a carrier (sim/carry.gd).
+	var cast_from_carrier := false
 	## Fixed command-card key for unit abilities ("" = next free bar key).
 	var hotkey: String = ""
 	var max_level: int = 1
@@ -797,6 +815,8 @@ var day_night: Dictionary = {}
 var damage_table: Dictionary = {}
 ## Neutral raid schedule and wave table (data/neutral/raids, sim/raids.gd), raw.
 var raid_rules: Dictionary = {}
+## Burning zone rules by id (data/zones, sim/ignition.gd), raw data dictionaries.
+var burn_zones: Dictionary = {}
 ## Load/validation problems. A non-empty list means the data must not be used.
 var errors: Array[String] = []
 ## Files skipped because their type is not simulated yet (maps, ...).

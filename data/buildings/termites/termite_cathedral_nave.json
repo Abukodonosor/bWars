@@ -1,0 +1,43 @@
+{
+  "id": "termite_cathedral_nave",
+  "name": "Cathedral Nave",
+  "faction": "termites",
+  "role": "base",
+  "slot": "base",
+  "tier": 2,
+  "hp": 2600,
+  "sight": 14,
+  "armor": 6,
+  "cost": {
+    "food": 45,
+    "minerals": 135
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 100,
+    "speedup": 30
+  },
+  "supply": 18,
+  "produces": [
+    "termite_worker"
+  ],
+  "mutates": [],
+  "requires": [
+    "termite_upgrade_spire"
+  ],
+  "tags": [
+    "townhall",
+    "dropoff"
+  ],
+  "collision": {
+    "footprint": [
+      5,
+      5
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Cathedral Nave: the mound grown a storey higher, with a second ring of chimneys.",
+  "tooltip": "Second mound level: +{supply} supply in all. Build it on a finished Mound Cathedral; it regrows in place, keeps its HP, but gives no supply, training or drop-off until done.",
+  "upgrades_to": "termite_cathedral_crown"
+}

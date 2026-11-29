@@ -1,0 +1,20 @@
+{
+  "id": "spider_web_blaze",
+  "name": "Web Blaze",
+  "race": "spiders",
+  "description": "A web sheet slows the army, flash silk sets it alight and the fire jumps to the next web.",
+  "steps": [
+    {
+      "role": "zone",
+      "unit": "spider_snare_weaver",
+      "ability": "spider_spin_web_sheet"
+    },
+    {
+      "role": "fire",
+      "unit": "spider_silk_slinger",
+      "ability": "spider_flash_silk"
+    }
+  ],
+  "result": "Quick, bright fire that spreads across every web in reach.",
+  "counter": "It burns out fast: wait, or walk around the webs."
+}

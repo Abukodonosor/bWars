@@ -91,7 +91,7 @@
         {
           "build": "spider_silk_loom",
           "supply": 7,
-          "crew": 4
+          "crew": 3
         },
         {
           "build": "spider_house",

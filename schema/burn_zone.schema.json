@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Burning zone",
+  "description": "What a flammable ground zone becomes when it ignites (sim/ignition.gd, docs/COMBOS.md).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "description",
+    "duration",
+    "dps"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "duration": {
+      "type": "number",
+      "minimum": 3,
+      "maximum": 6
+    },
+    "dps": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 200
+    },
+    "radius": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 6
+    },
+    "flare_damage": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 300
+    },
+    "flare_radius": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 8
+    },
+    "damage_taken_pct": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 200
+    },
+    "spread_radius": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 4
+    },
+    "spread_delay": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "friendly_fire": {
+      "type": "boolean"
+    },
+    "vfx": {
+      "type": "string"
+    }
+  }
+}

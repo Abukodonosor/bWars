@@ -1,0 +1,47 @@
+{
+  "id": "wasp_hornet_loft",
+  "name": "Hornet Loft",
+  "faction": "wasps",
+  "role": "mutation",
+  "slot": "skirmisher",
+  "tier": 2,
+  "hp": 850,
+  "sight": 10,
+  "armor": 3,
+  "cost": {
+    "food": 50,
+    "minerals": 195
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 6,
+    "time": 40,
+    "speedup": 55
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_wasp_larva_to_pupa_hornet"
+  ],
+  "requires": [
+    "wasp_paper_spire"
+  ],
+  "tags": [
+    "comb"
+  ],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Hornet Loft: a hanging tower of open comb where hornet pupae harden.",
+  "tooltip": "Second flyer building: larvae pupate into Hornets here.",
+  "placement": {
+    "near": [
+      "comb"
+    ],
+    "radius": 3
+  }
+}

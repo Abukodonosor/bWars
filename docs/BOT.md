@@ -93,6 +93,28 @@ budget is in units of work, never wall time, so a slow machine can't change what
 - **Crews.** Each building gets `crew` workers, clamped to the building's limits. Sites that fall short
   of `workers_required` (a builder died) get workers sent to them.
 
+### Expansion and aggression
+
+On maps with `expansion_sites` (docs/MAPS.md) the bot plays for fast expansion and constant pressure
+(`sim/ai/expansion.gd`; maps without sites keep the behaviour above).
+
+- **Sites, not clusters.** The map's sites minus every main base are the expansion list, nearest to
+  the bot's start first.
+- **Clock.** A colony is due at about 2:45 game time at 100% `economy_percent` (Normal; Easy is later),
+  so the second base stands by 3 to 4 minutes, then one more every two minutes, up to 8. Reaching
+  `expand_supply` or a main running dry makes it due early. A due colony comes before the next
+  build-order step.
+- **Colony anchor.** The bot builds its race's feeder (the economy drop-off that is not the town hall)
+  2 to 5 units from the site centre, with a crew. A site counts as taken once anyone's hall or
+  drop-off stands in it. Camps near a site (the gold patches) are cleared by the army first.
+- **Workers.** The worker target counts bases as max(town halls, colonies), so each colony gets
+  gatherers. Defence already covers every own building, so raids on a colony pull the army there.
+- **Waves.** After 40 s in rally (after a retreat, or since the last wave ended), the next wave goes
+  once army supply reaches `min_attack_supply`, even below the attack ratio: retreat, regroup,
+  re-attack.
+- **Harass.** The harass squad goes for the nearest known enemy colony (a drop-off away from the
+  enemy start) before workers or the enemy main.
+
 ### Production and evolution
 
 Units are chosen by role. The roles come from tags (`AiData.role_of`), so new units fit the plan

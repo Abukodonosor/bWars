@@ -1,0 +1,15 @@
+{
+  "id": "burn_paper",
+  "name": "Burning Paper",
+  "description": "Wasp paper catches at once and burns hot for a few seconds.",
+  "duration": 4,
+  "dps": 24,
+  "radius": 2.0,
+  "flare_damage": 35,
+  "flare_radius": 2.6,
+  "damage_taken_pct": 120,
+  "spread_radius": 1.5,
+  "spread_delay": 0.5,
+  "friendly_fire": false,
+  "vfx": "vfx_burn_paper"
+}

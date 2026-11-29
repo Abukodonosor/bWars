@@ -1,0 +1,20 @@
+{
+  "id": "termite_resin_pyre",
+  "name": "Resin Pyre",
+  "race": "termites",
+  "description": "The Mud Mason pours resin, the Acid Sprayer lights it with a kindling jet.",
+  "steps": [
+    {
+      "role": "zone",
+      "unit": "termite_mud_mason",
+      "ability": "termite_resin_pour"
+    },
+    {
+      "role": "fire",
+      "unit": "termite_acid_sprayer",
+      "ability": "termite_kindling_jet"
+    }
+  ],
+  "result": "Long resin fire with a damage-taken bonus.",
+  "counter": "Termites burn too: keep your own bugs out; mud puts it out."
+}

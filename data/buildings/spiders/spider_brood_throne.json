@@ -5,18 +5,18 @@
   "role": "mutation",
   "slot": "capital",
   "tier": 3,
-  "hp": 1250,
+  "hp": 940,
   "sight": 12,
-  "armor": 5,
+  "armor": 4,
   "cost": {
-    "food": 100,
-    "minerals": 330
+    "food": 95,
+    "minerals": 320
   },
   "build": {
-    "workers_required": 2,
-    "workers_max": 4,
-    "time": 80,
-    "speedup": 35
+    "workers_required": 1,
+    "workers_max": 3,
+    "time": 56,
+    "speedup": 50
   },
   "produces": [],
   "mutates": [
@@ -34,5 +34,11 @@
     "blocks_pathing": true
   },
   "description": "Brood Throne: a rock throne heaped with giant egg sacs.",
-  "tooltip": "Tier {tier} mutation building: a Spiderling comes out as a Giant Tarantula, your siege capital. Expensive, so plan for it. Requires the Venom Den."
+  "tooltip": "Tier {tier} mutation building: a Spiderling comes out as a Giant Tarantula, your siege capital. Expensive, so plan for it. Requires the Venom Den.",
+  "placement": {
+    "near": [
+      "web_node"
+    ],
+    "radius": 7
+  }
 }

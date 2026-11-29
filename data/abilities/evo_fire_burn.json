@@ -2,6 +2,7 @@
   "id": "evo_fire_burn",
   "name": "Burn",
   "kind": "passive",
+  "ignites": true,
   "trigger": "on_attack",
   "effects": [
     {

@@ -1,0 +1,23 @@
+{
+  "id": "carry_load",
+  "name": "Load",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally",
+    "ground"
+  ],
+  "range": 1.5,
+  "cooldown": 1,
+  "mana": 0,
+  "max_level": 1,
+  "hotkey": "F",
+  "effects": [
+    {
+      "type": "load",
+      "affects": "ally"
+    }
+  ],
+  "description": "Load: the flyer grabs an allied ground bug and lifts it into the air.",
+  "tooltip": "Lifts an allied ground bug at range {range}. Riders are safe from ground attacks and ride along until dropped. Right-click the flyer with ground bugs selected to board it."
+}

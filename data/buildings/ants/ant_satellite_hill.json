@@ -1,0 +1,43 @@
+{
+  "id": "ant_satellite_hill",
+  "name": "Satellite Hill",
+  "faction": "ants",
+  "role": "economy",
+  "slot": "utility",
+  "tier": 1,
+  "hp": 700,
+  "sight": 12,
+  "armor": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 160
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 6,
+    "time": 30,
+    "speedup": 60
+  },
+  "supply": 4,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "ant_tunnel_entrance"
+  ],
+  "tags": [
+    "dropoff"
+  ],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Satellite Hill: a fresh mound of soil over a side chamber, joined to the colony's tunnels.",
+  "tooltip": "Expansion hill: drop-off, +{supply} supply and a tunnel entrance, so units travel underground between hills. Dig it on soft soil near a far field.",
+  "tunnel": {
+    "travel_time": 3.0,
+    "capacity": 0
+  }
+}

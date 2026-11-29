@@ -4,17 +4,17 @@
   "faction": "centipedes",
   "role": "mutation",
   "tier": 1,
-  "hp": 700,
+  "hp": 560,
   "armor": 3,
   "cost": {
     "food": 0,
-    "minerals": 140
+    "minerals": 135
   },
   "build": {
-    "workers_required": 2,
-    "workers_max": 4,
-    "time": 40,
-    "speedup": 35
+    "workers_required": 1,
+    "workers_max": 3,
+    "time": 34,
+    "speedup": 40
   },
   "produces": [],
   "mutates": [
@@ -33,6 +33,9 @@
     "blocks_pathing": true
   },
   "description": "A pit lined with shed skins. Grubs molt here into Giant Redheads, and Redheads molt again into Stone Centipedes.",
-  "tooltip": "Skirmishers: a Grub molts into a Giant Redhead, and once the Evolution Spire stands into a House Centipede.",
-  "slot": "skirmisher"
+  "tooltip": "Skirmishers: a Grub molts into a Giant Redhead, and once the Lantern Shaft stands into a House Centipede.",
+  "slot": "skirmisher",
+  "placement": {
+    "dig": true
+  }
 }

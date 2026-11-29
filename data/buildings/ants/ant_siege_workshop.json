@@ -1,22 +1,22 @@
 {
   "id": "ant_siege_workshop",
-  "name": "Siege Workshop",
+  "name": "Sapper Pit",
   "faction": "ants",
   "role": "mutation",
   "slot": "siege",
   "tier": 2,
-  "hp": 900,
+  "hp": 760,
   "sight": 8,
   "armor": 3,
   "cost": {
-    "food": 75,
-    "minerals": 200
+    "food": 70,
+    "minerals": 190
   },
   "build": {
-    "workers_required": 2,
-    "workers_max": 4,
-    "time": 55,
-    "speedup": 35
+    "workers_required": 1,
+    "workers_max": 6,
+    "time": 41,
+    "speedup": 60
   },
   "supply": 0,
   "mutates": [
@@ -34,6 +34,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Siege Workshop: a mound of pebble heaps and seed husks where beetles learn to sling stones.",
+  "description": "Sapper Pit: a mound of pebble heaps and seed husks where beetles learn to sling stones.",
   "tooltip": "Fuses a Worker Ant and a Soldier Ant into a Catapult Beetle: long-range siege that cracks buildings and towers."
 }

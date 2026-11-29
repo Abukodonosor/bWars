@@ -7,17 +7,17 @@
   "slot": "defense",
   "tier": 1,
   "description": "Anti-air tower: a silk-wrapped stone spike that shoots sticky strands at anything flying overhead. It cannot hit ground units.",
-  "hp": 550,
-  "armor": 2,
+  "hp": 410,
+  "armor": 1,
   "cost": {
     "food": 40,
-    "minerals": 150
+    "minerals": 145
   },
   "build": {
-    "workers_required": 2,
+    "workers_required": 1,
     "workers_max": 3,
-    "time": 35,
-    "speedup": 40
+    "time": 24,
+    "speedup": 50
   },
   "supply": 0,
   "attack": {
@@ -51,5 +51,11 @@
     ],
     "blocks_pathing": true
   },
-  "tooltip": "Good against bees, Alates and Balloon Bombers; useless against ground raids, so pair it with Web Traps."
+  "tooltip": "Good against bees, Alates and Balloon Bombers; useless against ground raids, so pair it with Web Traps.",
+  "placement": {
+    "near": [
+      "web_node"
+    ],
+    "radius": 7
+  }
 }

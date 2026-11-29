@@ -1,0 +1,21 @@
+{
+  "id": "zone_burning",
+  "name": "Burning Ground",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 20,
+      "duration": 1,
+      "affects": "enemy",
+      "description": "On fire: standing in a burning zone, losing {dps} HP per second and taking more damage.",
+      "tooltip": "Step out of the fire, or put it out with mud or slime."
+    }
+  ],
+  "description": "Burning Ground: a flammable zone set on fire; nothing casts it, the fire does.",
+  "tooltip": "Bugs inside burn every second and take more damage from every hit. Mud and slime put it out."
+}

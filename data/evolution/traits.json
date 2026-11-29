@@ -102,7 +102,7 @@
     "id": "trait_spire_resonance",
     "name": "Spire Resonance",
     "building": "ant_upgrade_spire",
-    "description": "Tuned at the Evolution Spire: +10% attack speed and 0.5 HP a second; the last step before the super form.",
+    "description": "Tuned at the Resin Spire: +10% attack speed and 0.5 HP a second; the last step before the super form.",
     "icon": "trait_spire_resonance",
     "cost": {
       "food": 50,
@@ -220,7 +220,7 @@
     "id": "trait_spider_resonance",
     "name": "Spire Resonance",
     "building": "spider_upgrade_spire",
-    "description": "Tuned at the Evolution Spire: +10% attack speed and 0.5 HP a second; the last step before the super form.",
+    "description": "Tuned at the Silk Obelisk: +10% attack speed and 0.5 HP a second; the last step before the super form.",
     "icon": "trait_spider_resonance",
     "cost": {
       "food": 50,
@@ -315,7 +315,7 @@
     "id": "trait_siege_bracing",
     "name": "Siege Bracing",
     "building": "ant_siege_workshop",
-    "description": "Pebble-sling bracing from the Siege Workshop: a sturdier frame per rank for the long haul.",
+    "description": "Pebble-sling bracing from the Sapper Pit: a sturdier frame per rank for the long haul.",
     "icon": "trait_siege_bracing",
     "cost": {
       "food": 40,
@@ -334,7 +334,7 @@
     "id": "trait_brood_tempering",
     "name": "Brood Tempering",
     "building": "ant_mutation_tower",
-    "description": "Tempered in the Mutation Tower's brood chambers: a little tougher per rank.",
+    "description": "Tempered in the Brood Spire's brood chambers: a little tougher per rank.",
     "icon": "trait_brood_tempering",
     "cost": {
       "food": 40,
@@ -353,7 +353,7 @@
     "id": "trait_cocoon_hardening",
     "name": "Cocoon Hardening",
     "building": "spider_mutation_tower",
-    "description": "A second cocoon in the Mutation Tower hardens the shell: more armor per rank.",
+    "description": "A second cocoon in the Silk Crucible hardens the shell: more armor per rank.",
     "icon": "trait_cocoon_hardening",
     "cost": {
       "food": 40,
@@ -530,7 +530,7 @@
     "id": "trait_clay_resonance",
     "name": "Clay Resonance",
     "building": "termite_upgrade_spire",
-    "description": "Tuned in the Clay Spire: faster attacks and regeneration.",
+    "description": "Tuned in the Saliva Spire: faster attacks and regeneration.",
     "icon": "trait_clay_resonance",
     "cost": {
       "food": 50,
@@ -685,7 +685,7 @@
     "id": "trait_spiral_tuning",
     "name": "Spiral Tuning",
     "building": "centipede_upgrade_spire",
-    "description": "Tuned in the Evolution Spire: faster attacks and regeneration.",
+    "description": "Tuned in the Lantern Shaft: faster attacks and regeneration.",
     "icon": "trait_spiral_tuning",
     "cost": {
       "food": 40,
@@ -761,7 +761,7 @@
   {
     "id": "trait_potter_clay",
     "name": "Potter Clay",
-    "building": "wasp_potter_cell",
+    "building": "wasp_mud_kiln",
     "description": "A clay shell: +30 HP per rank.",
     "icon": "trait_potter_clay",
     "cost": {
@@ -848,6 +848,25 @@
     "stats": {
       "attack_speed_pct": 10,
       "hp_regen": 0.5
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_loft_wings",
+    "name": "Loft Wings",
+    "building": "wasp_hornet_loft",
+    "description": "Wings hardened in the loft: +10 HP per rank.",
+    "icon": "trait_barbed_stinger",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "hp": 10
     },
     "experience": {
       "hits": 5

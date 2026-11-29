@@ -1,22 +1,22 @@
 {
   "id": "wasp_mutation_tower",
-  "name": "Mutation Tower",
+  "name": "Metamorph Comb",
   "faction": "wasps",
   "role": "mutation",
   "slot": "mutation_tower",
   "tier": 1,
-  "hp": 900,
+  "hp": 720,
   "sight": 10,
-  "armor": 3,
+  "armor": 2,
   "cost": {
     "food": 50,
-    "minerals": 160
+    "minerals": 165
   },
   "build": {
     "workers_required": 2,
-    "workers_max": 3,
-    "time": 45,
-    "speedup": 35
+    "workers_max": 6,
+    "time": 31,
+    "speedup": 55
   },
   "supply": 0,
   "produces": [],
@@ -28,7 +28,8 @@
     "wasp_raider_comb"
   ],
   "tags": [
-    "mutation_tower"
+    "mutation_tower",
+    "comb"
   ],
   "researches": [
     "wasp_mutation_tower_tiers"
@@ -40,6 +41,12 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Mutation Tower: a twisted paper spire full of swollen, half-changed wasps.",
-  "tooltip": "Mutation tower: a Yellowjacket becomes a Sting Martyr (tier two), a grub spins a Hunter Pupa (tier three). Researches its own tiers."
+  "description": "Metamorph Comb: a twisted paper spire full of swollen, half-changed wasps.",
+  "tooltip": "Mutation tower: a Yellowjacket becomes a Sting Martyr (tier two), a grub spins a Hunter Pupa (tier three). Researches its own tiers.",
+  "placement": {
+    "near": [
+      "comb"
+    ],
+    "radius": 3
+  }
 }

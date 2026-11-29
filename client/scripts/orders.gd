@@ -9,6 +9,7 @@ const Command = preload("res://sim/command.gd")
 const GameData = preload("res://sim/game_data.gd")
 const Fixed = preload("res://sim/fixed.gd")
 const EvolutionLogic = preload("res://scripts/ui/evolution_logic.gd")
+const CarryOrders = preload("carry_orders.gd")
 
 
 ## Right-click, decided per unit: attack an enemy it can hit; gather from a
@@ -19,6 +20,10 @@ const EvolutionLogic = preload("res://scripts/ui/evolution_logic.gd")
 static func smart(world: World, player: int, ids: Array[int], target: Entity, ground: Vector2i,
 		shift := false) -> Array[Command]:
 	var out: Array[Command] = []
+	if CarryOrders.is_carrier(world, player, target):
+		var board := CarryOrders.board(world, player, target, own_units(world, player, ids), shift)
+		if not board.is_empty():
+			return board
 	var movers: Array[int] = []
 	var gatherers: Array[int] = []
 	var tunnellers: Array[int] = []

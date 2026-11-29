@@ -3,22 +3,22 @@
   "name": "Clay Chamber",
   "faction": "termites",
   "role": "supply",
-  "slot": "house",
+  "slot": "base",
   "tier": 1,
-  "hp": 700,
+  "hp": 980,
   "sight": 8,
-  "armor": 3,
+  "armor": 5,
   "cost": {
     "food": 0,
-    "minerals": 120
+    "minerals": 100
   },
   "build": {
-    "workers_required": 1,
-    "workers_max": 2,
-    "time": 30,
-    "speedup": 50
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 42,
+    "speedup": 30
   },
-  "supply": 10,
+  "supply": 8,
   "produces": [],
   "mutates": [
     "mut_termite_worker_to_nurse"
@@ -26,14 +26,17 @@
   "requires": [
     "termite_mound_cathedral"
   ],
-  "tags": [],
+  "tags": [
+    "dropoff"
+  ],
   "collision": {
     "footprint": [
-      3,
-      3
+      5,
+      5
     ],
     "blocks_pathing": true
   },
   "description": "Clay Chamber: a brood vault of layered clay where nurses tend the eggs.",
-  "tooltip": "Gives {supply} supply. Mutation building: a Worker comes out as a Saliva Nurse, your single-target healer."
+  "tooltip": "Gives {supply} supply. Mutation building: a Worker comes out as a Saliva Nurse, your single-target healer.",
+  "upgrades_to": "termite_mound_cathedral"
 }

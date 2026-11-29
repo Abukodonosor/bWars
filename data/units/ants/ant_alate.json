@@ -27,7 +27,9 @@
     "air",
     "ranged",
     "anti_air",
-    "diurnal"
+    "diurnal",
+    "carrier",
+    "medium"
   ],
   "cost": {
     "food": 0,
@@ -36,7 +38,10 @@
   "build_time": 0,
   "supply": 2,
   "abilities": [
-    "ant_nuptial_flight"
+    "ant_nuptial_flight",
+    "carry_load",
+    "carry_drop",
+    "ant_alate_lure"
   ],
   "acceleration": 45,
   "turn_rate": 1440,

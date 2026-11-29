@@ -1,22 +1,22 @@
 {
   "id": "ant_feeder",
-  "name": "Feeder",
+  "name": "Aphid Pasture",
   "faction": "ants",
   "role": "economy",
   "slot": "feeder",
   "tier": 1,
-  "hp": 500,
+  "hp": 420,
   "sight": 12,
   "armor": 1,
   "cost": {
     "food": 0,
-    "minerals": 120
+    "minerals": 115
   },
   "build": {
     "workers_required": 1,
-    "workers_max": 2,
-    "time": 30,
-    "speedup": 40
+    "workers_max": 6,
+    "time": 22,
+    "speedup": 60
   },
   "supply": 0,
   "income": {
@@ -37,6 +37,6 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Feeder: an outpost mound where foragers drop their loads, with a trough of sweet honeydew.",
+  "description": "Aphid Pasture: an outpost mound where foragers drop their loads, with a trough of sweet honeydew.",
   "tooltip": "Drop-off for gatherers, and +{income} food per minute on its own. Place it next to a far resource field so workers walk less."
 }

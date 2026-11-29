@@ -1,7 +1,7 @@
 {
   "id": "ant_mutation_tower_tiers",
   "faction": "ants",
-  "name": "Mutation Tower Tiers",
+  "name": "Brood Spire Tiers",
   "researched_at": "ant_mutation_tower",
   "levels": [
     {
@@ -27,6 +27,6 @@
       "unlocks": "ant_mutation_tower_tier_3"
     }
   ],
-  "description": "Mutation Tower Tiers: deeper brood chambers for stranger castes.",
-  "tooltip": "Raises the Mutation Tower to tier 2 (needs the Evolution Spire), then tier 3 (needs the Beetle Pen). Each tier unlocks its mutations."
+  "description": "Brood Spire Tiers: deeper brood chambers for stranger castes.",
+  "tooltip": "Raises the Brood Spire to tier 2 (needs the Resin Spire), then tier 3 (needs the Beetle Pen). Each tier unlocks its mutations."
 }

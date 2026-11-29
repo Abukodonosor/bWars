@@ -29,6 +29,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import text_format
+import validate_combos
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -49,6 +50,8 @@ TYPE_DIRS = {
     "loot_tables": "loot_table",
     "camp_presets": "camp_preset",
     "raids": "raid_rules",
+    "zones": "burn_zone",
+    "combos": "combo_guide",
 }
 # Creep size class -> allowed collision radius (world units, inclusive), see docs/NEUTRALS.md.
 CREEP_SIZE_RADIUS = {
@@ -92,7 +95,7 @@ DESCRIBED_TYPES = {"unit", "building", "ability", "hero", "mutation", "pickup"}
 TEXT_LIMITS = {"description": 160, "tooltip": 320}
 GLOSSARY_LIMITS = {"term": 40, "short": 160, "long": 900}
 # Ability effects that leave a status (buff or debuff) on a unit; each explains itself in the buff bar.
-STATUS_EFFECT_TYPES = {"stat_mod", "dot", "stun", "root", "ground_flyer", "burrow", "stealth", "reveal", "hot", "heal_zone", "taunt",
+STATUS_EFFECT_TYPES = {"stat_mod", "dot", "stun", "root", "ground_flyer", "burrow", "stealth", "reveal", "hot", "heal_zone", "taunt", "aggro_pull",
                        "attach", "plague", "cleanse"}
 # Creeps and mercenaries belong to this faction; it has no faction file.
 NEUTRAL_FACTION = "neutral"
@@ -103,7 +106,7 @@ SHARED_FACTION = "any"
 EFFECT_TYPES = {
     "damage", "heal", "dot", "stat_mod", "stun", "root", "summon", "spawn_eggs",
     "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone", "barrage",
-    "taunt", "attach", "plague", "cleanse",
+    "taunt", "load", "unload", "carry", "aggro_pull", "attach", "plague", "cleanse",
 }
 # Command-card keys that are not ability cells (Agent I's card, client/scripts/ui/hotkeys.gd):
 # M move, S stop (X alias), H hold, A attack, P patrol, G gather, B build, T mutate, D burrow,
@@ -504,6 +507,7 @@ class CrossRefChecker:
                 if ent.data_type in DESCRIBED_TYPES:
                     self.described(ent)
         self.check_evolution_trees()
+        validate_combos.check_combo_counts(self)
         rules = self.index["rules"]
         if len(rules) > 1:
             for ent in list(rules.values())[1:]:
@@ -542,8 +546,15 @@ class CrossRefChecker:
         if attack["dmg"] > 0 and attack.get("can_target_air") is False and attack.get("can_target_ground") is False:
             self.error(ent, f"{where}: can target neither air nor ground")
 
+    def check_burn_zone(self, ent: Entity) -> None:
+        pass
+
+    def check_combo_guide(self, ent: Entity) -> None:
+        validate_combos.check_combo_guide(self, ent)
+
     def check_unit(self, ent: Entity) -> None:
         self.faction(ent)
+        validate_combos.check_unit_zone(self, ent)
         self.refs(ent, "abilities", "ability")
         self.attack(ent, ent.obj.get("attack"), "attack")
         self.circadian(ent, ent.obj.get("circadian"), ent.obj.get("tags", []))
@@ -616,6 +627,22 @@ class CrossRefChecker:
         if (layer == "air") != (movement == "air"):
             self.error(ent, f"collision.layer: {layer!r} does not match movement {movement!r}")
 
+    def race_rules(self, ent: Entity) -> None:
+        """placement.near names building ids or tags; upgrades_to keeps faction and footprint (sim/placement_rules.gd)."""
+        near = ent.obj.get("placement", {}).get("near", [])
+        tags = {t for b in self.index["building"].values() for t in b.obj.get("tags", [])}
+        for n in near:
+            if n not in self.index["building"] and n not in tags:
+                self.error(ent, f"placement.near: {n!r} is neither a building id nor a building tag")
+        nxt_id = ent.obj.get("upgrades_to")
+        if nxt_id is None:
+            return
+        nxt = self.ref(ent, "upgrades_to", "building", nxt_id)
+        if nxt and nxt.obj.get("faction") != ent.obj["faction"]:
+            self.error(ent, f"upgrades_to: {nxt_id!r} belongs to another faction")
+        if nxt and nxt.obj["collision"]["footprint"] != ent.obj["collision"]["footprint"]:
+            self.error(ent, f"upgrades_to: {nxt_id!r} needs the same footprint")
+
     def check_building(self, ent: Entity) -> None:
         self.faction(ent)
         self.refs(ent, "researches", "upgrade")
@@ -658,6 +685,7 @@ class CrossRefChecker:
         if "tavern" in ent.obj and ent.obj["faction"] != NEUTRAL_FACTION:
             self.error(ent, f"tavern: taverns are neutral (faction {NEUTRAL_FACTION!r})")
         self.refs(ent, "requires", "building")
+        self.race_rules(ent)
         for mid in ent.obj["mutates"]:
             mutation = self.ref(ent, "mutates", "mutation", mid)
             if mutation and mutation.obj.get("building") != ent.id:

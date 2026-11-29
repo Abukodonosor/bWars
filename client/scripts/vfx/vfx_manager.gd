@@ -249,6 +249,15 @@ func on_events(events: Array[Dictionary]) -> void:
 				if ev.has("ticks"):
 					ctx["duration"] = ev["ticks"] * TICK_SECONDS
 				play(str(ent.get("effect", "")), ctx)
+			"zone_ignited":
+				# Burning zone (sim/ignition.gd): a flare, then fire for its burn time.
+				var at := EntityViews.to_3d(ev["pos"])
+				var r := maxf(Fixed.to_float(ev["radius"]), 1.0)
+				play("ember_burst", {"pos": at, "radius": r * 1.5, "color": table.color("fire")})
+				play(str(table.event_entry("zone_ignited").get("effect", "")), {"pos": at, "radius": r,
+					"color": table.color("fire"), "duration": ev["ticks"] * TICK_SECONDS})
+			"zone_extinguished", "zone_burnt_out":
+				_play_event(ev["type"], {"pos": EntityViews.to_3d(ev["pos"])})
 			"projectile_spawned":
 				if combat_projectiles:
 					_on_projectile_spawned(ev)

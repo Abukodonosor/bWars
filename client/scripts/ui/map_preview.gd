@@ -3,6 +3,8 @@
 ## locations as player-coloured squares. Cached per path.
 extends RefCounted
 
+const Marks = preload("res://editor/map/minimap_marks.gd")
+
 const PLAYER_COLORS: Array[Color] = [Color("e8473a"), Color("4a8ee8"), Color("4ac46a"), Color("e8c84a")]
 const FOOD := Color("9be05a")
 const MINERALS := Color("7fd8ff")
@@ -40,6 +42,7 @@ static func image(m: Dictionary) -> Image:
 			var i := row.unicode_at(x) - 48
 			var c: Color = colors[i] if i >= 0 and i < colors.size() else Color("556b2f")
 			img.set_pixel(x, y, _shade(c, heights, x, y))
+	Marks.stamp(img, cell, m.get("doodads", []), m.get("expansion_sites", []))
 	for r: Variant in m.get("resources", []):
 		if r is Dictionary:
 			var col := FOOD if str(r.get("resource", "")) == "food" else MINERALS

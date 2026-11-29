@@ -1,0 +1,22 @@
+{
+  "id": "spider_spin_web_sheet",
+  "name": "Web Sheet",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 2.0,
+  "hotkey": "E",
+  "cooldown": 10,
+  "mana": 30,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "spider_web_sheet",
+      "count": 1,
+      "duration": 10
+    }
+  ],
+  "description": "Web Sheet: the Snare Weaver throws a sheet of sticky silk over the ground.",
+  "tooltip": "Spins a web sheet at range {range} that lasts {life}s and slows enemies inside. Dry silk burns: light it for a quick fire. Costs {mana} mana."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "centipede_oil_inferno",
+  "name": "Oil Inferno",
+  "race": "centipedes",
+  "description": "The Spore Mortar lobs an oil glob, then a phosphor glob sets the slick on fire.",
+  "steps": [
+    {
+      "role": "zone",
+      "unit": "centipede_spore_mortar",
+      "ability": "centipede_oil_glob"
+    },
+    {
+      "role": "fire",
+      "unit": "centipede_spore_mortar",
+      "ability": "centipede_phosphor_glob"
+    }
+  ],
+  "result": "Hot, wide oil fire that spreads to nearby slicks: the strongest burn.",
+  "counter": "Slow to set up: rush the Mortar or spread out."
+}

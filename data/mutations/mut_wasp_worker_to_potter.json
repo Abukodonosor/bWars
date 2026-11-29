@@ -1,7 +1,7 @@
 {
   "id": "mut_wasp_worker_to_potter",
   "from_unit": "wasp_worker",
-  "building": "wasp_potter_cell",
+  "building": "wasp_mud_kiln",
   "to_unit": "wasp_potter",
   "cost": {
     "food": 40,
@@ -13,5 +13,5 @@
     "wasp_paper_spire"
   ],
   "description": "Drudge to Potter Wasp: it learns to shape clay pots and sticky paper.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Potter Cell. Needs the Paper Spire."
+  "tooltip": "Costs {cost} and takes {time}s inside the Mud Kiln. Needs the Paper Spire."
 }

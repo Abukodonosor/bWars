@@ -12,8 +12,8 @@
   "requires": [
     "spider_brood_throne"
   ],
-  "description": "Needle Spinner to Needle Storm: the Needle Spinner is reshaped inside the Mutation Tower.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Mutation Tower. The Needle Spinner is gone for good. Requires the Brood Throne. Select it and right-click the building, or press T and pick it.",
+  "description": "Needle Spinner to Needle Storm: the Needle Spinner is reshaped inside the Silk Crucible.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Silk Crucible. The Needle Spinner is gone for good. Requires the Brood Throne. Select it and right-click the building, or press T and pick it.",
   "requires_research": [
     "spider_mutation_tower_tier_3"
   ]

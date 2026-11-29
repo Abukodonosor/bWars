@@ -54,7 +54,7 @@ func find(world, player: int, type_id: String, base: Vector2i, anchor: Vector2i,
 			_bad[key] = true
 			continue
 		checks += 1
-		if world.placement_error(type_id, p).is_empty():
+		if world.placement_error(type_id, p, player).is_empty():
 			return p
 		_bad[key] = true
 		if checks >= CHECKS_PER_CALL:

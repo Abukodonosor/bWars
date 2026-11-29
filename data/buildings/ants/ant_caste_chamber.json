@@ -5,18 +5,18 @@
   "role": "mutation",
   "slot": "skirmisher",
   "tier": 2,
-  "hp": 900,
+  "hp": 760,
   "sight": 12,
   "armor": 4,
   "cost": {
     "food": 50,
-    "minerals": 220
+    "minerals": 210
   },
   "build": {
-    "workers_required": 2,
-    "workers_max": 4,
-    "time": 60,
-    "speedup": 35
+    "workers_required": 1,
+    "workers_max": 6,
+    "time": 45,
+    "speedup": 60
   },
   "produces": [],
   "mutates": [
@@ -35,5 +35,5 @@
     "blocks_pathing": true
   },
   "description": "Caste Chamber: a pillared hall where soldiers are fed until they grow into majors.",
-  "tooltip": "Mutation building: a Soldier Ant comes out as a Major Ant, a Worker Ant as a Jelly Carrier (area healer). Requires the Evolution Spire. Not available to Yellow Ants."
+  "tooltip": "Mutation building: a Soldier Ant comes out as a Major Ant, a Worker Ant as a Jelly Carrier (area healer). Requires the Resin Spire. Not available to Yellow Ants."
 }
