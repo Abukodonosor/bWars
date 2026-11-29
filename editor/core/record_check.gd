@@ -3,6 +3,9 @@
 ## of data_repo.gd to keep it short.
 extends RefCounted
 
+## Faction of a shared-pool hero (validate.py SHARED_FACTION).
+const SHARED_FACTION := "any"
+
 
 ## Schema errors plus cross-reference errors for one record, as
 ## [{"path", "message"}] with paths like "$.attack.dmg".
@@ -29,7 +32,8 @@ static func check(repo, data_type: String, data: Dictionary) -> Array[Dictionary
 				out.append({"path": p, "message": "unknown %s id '%s'" % [" or ".join(PackedStringArray(targets)), v]})
 	match data_type:
 		"mutation":
-			if data.get("from_unit") == data.get("to_unit"):
+			# Fusion recipes have inputs/outputs instead of from_unit/to_unit.
+			if data.has("from_unit") and data.get("from_unit") == data.get("to_unit"):
 				out.append({"path": "$.to_unit", "message": "from_unit and to_unit are the same unit"})
 		"building":
 			for i in data.get("mutates", []).size():
@@ -52,10 +56,13 @@ static func check(repo, data_type: String, data: Dictionary) -> Array[Dictionary
 
 ## Faction refs validate.py does not check (keep the two in step): neutral
 ## for anything but a faction hero (tavern and boss heroes are neutral), and
-## a hero's faction still on another branch (pending_faction / depends_on).
+## a hero's faction still on another branch (pending_faction / depends_on),
+## and "any" for a shared-pool hero (hero_pool "shared", every race).
 static func _faction_ref_exempt(repo, data_type: String, data: Dictionary, v: String) -> bool:
 	if data_type != "hero":
 		return v == repo.NEUTRAL
+	if v == SHARED_FACTION:
+		return data.get("hero_pool") == "shared"
 	if v == repo.NEUTRAL:
 		return bool(data.get("mercenary", false)) or data.has("hire")
 	var pending: bool = bool(data.get("pending_faction", false)) or (data.get("depends_on", []) as Array).has(v)
