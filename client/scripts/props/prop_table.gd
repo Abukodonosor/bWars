@@ -70,7 +70,15 @@ const TABLE := {
 	"decal_scorch": {"family": "decals", "scale": [1.0, 1.8], "block": 0, "tags": ["decal", "canyon", "desert"]},
 	"decal_gravel": {"family": "decals", "scale": [0.8, 1.6], "block": 0, "tags": ["decal", "meadow", "canyon", "crystal"]},
 	"decal_tuft": {"family": "decals", "scale": [0.8, 1.4], "block": 0, "sway": true, "tags": ["decal", "meadow", "swamp", "grove"]},
-	"decal_clods": {"family": "decals", "scale": [0.8, 1.4], "block": 0, "tags": ["decal", "desert", "swamp", "meadow"]}
+	"decal_clods": {"family": "decals", "scale": [0.8, 1.4], "block": 0, "tags": ["decal", "desert", "swamp", "meadow"]},
+	"stump_giant": {"family": "landmarks", "scale": [1.0, 1.3], "block": 2.4, "big": true, "tags": ["landmark", "meadow", "swamp"]},
+	"seed_giant": {"family": "landmarks", "scale": [1.0, 1.3], "block": 1.6, "big": true, "tags": ["landmark", "grove", "crystal"]},
+	"ruin_arch": {"family": "landmarks", "scale": [1.0, 1.3], "block": 1.2, "big": true, "tags": ["landmark", "desert", "canyon"]},
+	"lookout_rock": {"family": "landmarks", "scale": [1.0, 1.2], "block": 1.4, "big": true, "tags": ["landmark"]},
+	"nest_ancient": {"family": "landmarks", "scale": [0.9, 1.2], "block": 0, "big": true, "tags": ["landmark", "meadow", "swamp", "grove"]},
+	"ruin_ring": {"family": "landmarks", "scale": [0.9, 1.2], "block": 0, "big": true, "tags": ["landmark", "desert", "canyon", "crystal"]},
+	"log_bridge": {"family": "landmarks", "scale": [0.9, 1.2], "block": 0, "big": true, "tags": ["landmark", "bridge"]},
+	"root_low": {"family": "landmarks", "scale": [0.8, 1.3], "block": 0, "tags": ["landmark", "border"]}
 }
 # END TABLE
 
