@@ -512,6 +512,9 @@ func _damage(attacker_id: int, ad: GameData.UnitDef, t: Entity, splash: bool, ba
 		dmg = maxi(1, dmg * pct / 100)
 	# Standing in a burning zone (sim/ignition.gd) makes every hit hurt more.
 	dmg = dmg * world.abilities.ignition.taken_pct(t) / 100
+	# Ringed in and cut off from friends (sim/encircle.gd): a small payoff.
+	if t.encircled:
+		dmg = dmg * world.encircle.taken_pct(t) / 100
 	world._wake_on_hit(t)
 	world.defense.on_hit(t, attacker_id)
 	t.hp -= dmg

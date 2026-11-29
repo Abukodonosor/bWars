@@ -4,7 +4,7 @@ extends RefCounted
 
 enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL, ATTACK, HOLD,
 	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD, PICKUP, SET_FOG, CANCEL_MUTATE, HIRE, SET_RALLY, CLEAR_RALLY,
-	DEBUG }
+	DEBUG, SURROUND, HOLD_RING }
 
 var type: Type
 ## Tick on which the command takes effect. Lockstep schedules commands a few
@@ -248,6 +248,15 @@ static func stop(at_tick: int, by_player: int, ids: Array[int]):
 ## New types go at the end of the enum so recorded replays keep their meaning.
 static func hold(at_tick: int, by_player: int, ids: Array[int], shift := false):
 	return _make(Type.HOLD, at_tick, by_player, ids, shift)
+
+
+## Ring an enemy unit (sim/surround.gd): evenly spaced at attack range, held
+## and re-formed until it dies. `hold_ring`: keep the ring for the rules'
+## hold_ring_seconds, then stop.
+static func surround(at_tick: int, by_player: int, ids: Array[int], target: int, shift := false, hold_ring := false):
+	var c = _make(Type.HOLD_RING if hold_ring else Type.SURROUND, at_tick, by_player, ids, shift)
+	c.target_id = target
+	return c
 
 
 ## Units walk into `building_id` and evolve. `units` is one id or an array:

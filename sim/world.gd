@@ -35,6 +35,9 @@ const Rules = preload("rules.gd")
 const WinConditions = preload("win_conditions.gd")
 const Sandbox = preload("sandbox.gd")
 const Neutral = preload("neutral.gd")
+const Encircle = preload("encircle.gd")
+const Surround = preload("surround.gd")
+const RingContact = preload("ring_contact.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -183,6 +186,9 @@ var sandbox := false
 var debug: Sandbox = null
 ## Creep camps, bounties, drops and mercenary camps (sim/neutral.gd).
 var neutral: Neutral
+## Ring status and Surround orders (docs/SURROUND.md).
+var encircle: Encircle
+var surround: Surround
 
 ## Ascending by id; ids are never reused, so append keeps it sorted.
 var _entities: Array[Entity] = []
@@ -323,6 +329,8 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2, sandbox_
 	rules = Rules.new()
 	victory = WinConditions.new(self)
 	neutral = Neutral.new(self)
+	encircle = Encircle.new(self, data.encircle)
+	surround = Surround.new(self)
 	for i in player_count:
 		species.append("")
 		research.append([])
@@ -755,6 +763,7 @@ func step() -> void:
 		loot.tick()
 	evolution.count(events)
 	_resolve_collisions()
+	encircle.tick()
 	_update_unit_nav_blocks()
 	neutral.tick()
 	_remove_dead()
@@ -816,6 +825,7 @@ func _step_profiled() -> void:
 	t = _prof_lap(PROF_ABILITIES, t)
 	_resolve_collisions()
 	t = _prof_lap(PROF_SEPARATION, t)
+	encircle.tick()
 	_update_unit_nav_blocks()
 	_remove_dead()
 	if not sandbox:
@@ -868,6 +878,7 @@ func state_hash() -> int:
 	rules.hash_into(h)
 	victory.hash_into(h)
 	neutral.hash_into(h)
+	encircle.hash_into(h)
 	if sandbox:
 		debug.hash_into(h)
 	return h.value
@@ -1160,6 +1171,9 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 			reason = _gather_error(u, get_entity(cmd.target_id))
 		Command.Type.HOLD:
 			q.order = Entity.Order.HOLD
+		Command.Type.SURROUND, Command.Type.HOLD_RING:
+			q.order = Entity.Order.SURROUND if cmd.type == Command.Type.SURROUND else Entity.Order.HOLD_RING
+			reason = surround.order_error(cmd.player, u, get_entity(cmd.target_id))
 		Command.Type.ATTACK:
 			q.order = Entity.Order.ATTACK
 			var t := get_entity(cmd.target_id)
@@ -1278,6 +1292,8 @@ func _start_order(u: Entity, q: Entity.QueuedOrder) -> bool:
 			u.arrived_group = -1
 		Entity.Order.PATROL:
 			MicroOrders.start_patrol(u, q.target_pos)
+		Entity.Order.SURROUND, Entity.Order.HOLD_RING:
+			return surround.start(u, q)
 		Entity.Order.CAST:
 			return abilities.start_cast(u, q)
 		Entity.Order.GATHER:
@@ -1435,6 +1451,9 @@ func _update_unit(u: Entity) -> void:
 			var t := get_entity(u.attack_target)
 			if t == null or not can_attack(u, t):
 				_clear_order(u)
+			elif u.encircled and not abilities.taunt._taunted.has(u.id) and combat.gap(u, t) > data.attack_def(u.type_id).attack_range:
+				# Ringed in: drop the out-of-reach target and fight the ring.
+				_clear_order(u)
 			elif not vision.can_see(u.owner, t):
 				# Lost in the fog: attack-move to where it was last seen.
 				var last := t.position
@@ -1463,6 +1482,8 @@ func _update_unit(u: Entity) -> void:
 			abilities.update_cast(u)
 		Entity.Order.PATROL:
 			MicroOrders.update_patrol(self, u)
+		Entity.Order.SURROUND, Entity.Order.HOLD_RING:
+			surround.update(u)
 
 
 ## Moves toward `target` until touching it. Returns true once touching.
@@ -1789,7 +1810,7 @@ func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, foot: Entity = 
 	var max_s := u.speed
 	if u.speed_cap > 0 and u.speed_cap < max_s:
 		max_s = u.speed_cap
-	if max_s <= 0:
+	if max_s <= 0 or u.encircled and encircle.pinned(u):
 		u.velocity = Vector2i.ZERO
 		return BLOCKED
 	# A new goal (not a chased target drifting) restarts progress tracking.
@@ -1859,7 +1880,17 @@ func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, foot: Entity = 
 		vd = Vector2i(to.x * want / d, to.y * want / d)
 	if u.sep_tick == tick - 1:
 		vd += u.sep_push
-	if u.stall_ticks >= STALL_ARRIVE and d > 0:
+	var esc := to
+	if u.stall_ticks >= STALL_ARRIVE and d > 0 and u.encircle_mask != 0 and not u.air:
+		# Stuck against an enemy ring: head for the nearest open sector, or
+		# stop trying when there is none (no sliding along the ring).
+		esc = encircle.escape_dir(u, to)
+		if esc == Vector2i.ZERO:
+			u.velocity = Vector2i.ZERO
+			return BLOCKED
+		if esc != to:
+			vd = Vector2i(esc.x * max_s / d, esc.y * max_s / d)
+	if u.stall_ticks >= STALL_ARRIVE and d > 0 and esc == to:
 		# Stuck behind something: mostly sideways (full speed across, a
 		# quarter ahead), switching sides every 8 ticks, to get around it.
 		var side := 1 if ((u.id + u.stall_ticks / 8) & 1) == 0 else -1
@@ -2189,7 +2220,8 @@ func _resolve_collisions() -> void:
 		_cflag[n] = (1 if moving else 0) | (2 if idle else 0)
 		# Units on hold position hold it (SC2), and so do workers constructing
 		# from their slot: nobody pushes them, passers-by go around.
-		var planted := order == Entity.Order.HOLD or order == Entity.Order.BUILD and u.build_joined
+		var planted := order == Entity.Order.HOLD or order == Entity.Order.BUILD and u.build_joined \
+			or not moving and (order == Entity.Order.SURROUND or order == Entity.Order.HOLD_RING)
 		var mass := u.mass if u.pushable and not planted else UNPUSHABLE
 		_cmass[n] = mass
 		_cw[n] = UNPUSHABLE if mass == UNPUSHABLE else mass * (WEIGHT_MOVING if moving else (WEIGHT_IDLE if idle else WEIGHT_BUSY))
@@ -2312,6 +2344,9 @@ func _pair(i: int, j: int, ox: int, oy: int, dd: int, reach: int, soft: int) -> 
 		return
 	# +1: integer rounding must never leave a sliver of overlap.
 	var overlap := reach - root + 1
+	if _cown[i] != _cown[j] and RingContact.applies(self, i, j):
+		RingContact.resolve(self, i, j, off, d, overlap)
+		return
 	if _cflag[i] & 1 or _cflag[j] & 1:
 		# Someone is walking: soft separation so crowds can compress through
 		# chokes. The resolved share grows with depth (a quarter of a light
@@ -2984,6 +3019,8 @@ func _collapse(e: Entity) -> void:
 func _tunnel_error(u: Entity, e: Entity) -> String:
 	if u.air:
 		return "flying units cannot use tunnels"
+	if u.encircled and not encircle.tunnel_error(u).is_empty():
+		return encircle.tunnel_error(u)
 	# Neutral (map) entrances are open to every player's ground units.
 	if e == null or (e.owner != u.owner and e.owner >= 0) or not _is_entrance(e):
 		return "not your tunnel entrance"
