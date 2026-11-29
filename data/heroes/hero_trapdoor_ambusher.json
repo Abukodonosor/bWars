@@ -181,5 +181,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Assassin: picks off heroes and casters; weak in a straight brawl."
+  "tooltip": "Assassin: picks off heroes and casters; weak in a straight brawl.",
+  "hero_role": "assassin",
+  "role_text": "Strikes fast from hiding and picks off key targets."
 }

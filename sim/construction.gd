@@ -174,6 +174,7 @@ func release(u: Entity, reason: String) -> void:
 func update_site(b: Entity) -> void:
 	var def: GameData.BuildingDef = world.data.buildings[b.type_id]
 	var active := 0
+	var bonus := 0
 	for i in b.build_slots.size():
 		var wid := b.build_slots[i]
 		if wid < 0:
@@ -187,8 +188,10 @@ func update_site(b: Entity) -> void:
 			continue
 		if w.build_joined:
 			active += 1
+			bonus = maxi(bonus, world.abilities.work_bonus(w, "build"))
 	b.build_active = active
-	var rate := def.build_rate_percent(active)
+	# An eco aura on the crew (stat "build") speeds the whole site by its best bonus.
+	var rate := def.build_rate_percent(active) * (100 + bonus) / 100
 	var waiting := rate == 0
 	if waiting and not b.build_waiting:
 		world._event("construction_paused", {"id": b.id, "active": active, "required": def.workers_required})

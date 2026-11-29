@@ -158,16 +158,26 @@ func max_hp(e: Entity) -> int:
 	var w = world
 	if e.kind == Entity.Kind.BUILDING:
 		return w.data.buildings[e.type_id].hp
-	return w.heroes.max_hp(e)
+	var up: Vector2i = w.research_sys.unit_mods(e, "max_hp")
+	if up == Vector2i.ZERO:
+		return w.heroes.max_hp(e)
+	return w.heroes.max_hp(e) * (100 + up.x) / 100 + up.y / 1000
 
 
 func cooldown_left(e: Entity, ability_id: String) -> int:
 	return e.ability_state.cooldown_left(ability_id) if e.ability_state != null else 0
 
 
+## The ability's cooldown at its rank; hero Mastery research (stat "cooldown")
+## shortens hero cooldowns.
 func cooldown_total(e: Entity, ability_id: String) -> int:
 	var a := def(ability_id)
-	return a.cooldown_at(maxi(1, level_of(e, ability_id))) if a != null else 0
+	if a == null:
+		return 0
+	var cd := a.cooldown_at(maxi(1, level_of(e, ability_id)))
+	if world.data.heroes.has(e.type_id) or world.heroes.record_of(e) != null:
+		cd = cd * maxi(10, 100 + world.research_sys.player_mods(e.owner, "cooldown").x) / 100
+	return cd
 
 
 func autocast_on(e: Entity, ability_id: String) -> bool:
@@ -244,21 +254,32 @@ func ready_error(e: Entity, ability_id: String) -> String:
 
 func attack_damage(u: Entity, base: int) -> int:
 	var dmg: int = base + world.heroes.bonus_damage(u)
-	# Time-of-day bias stacks additively with percent buffs (day_night.gd).
+	# Time-of-day bias stacks additively with percent buffs (day_night.gd);
+	# researched upgrades (research.gd) add theirs the same way.
 	var dn: int = world.day_night.stat_pct(u, "damage")
+	var up: Vector2i = world.research_sys.unit_mods(u, "damage")
 	if u.ability_state == null:
-		return maxi(0, dmg * (100 + dn) / 100)
-	var m := _mods(u, "damage")
+		return maxi(0, dmg * (100 + dn + up.x) / 100 + up.y / 1000)
+	var m := _mods(u, "damage") + up
 	return maxi(0, dmg * (100 + m.x + dn) / 100 + m.y / 1000)
 
 
 func attack_cooldown(u: Entity, base: int) -> int:
+	var up: int = world.research_sys.unit_mods(u, "attack_speed").x
 	if u.ability_state == null and u.evolution == null:
-		return base
+		return base if up == 0 else maxi(1, base * 100 / maxi(MIN_ATTACK_SPEED_PCT, 100 + up))
 	if u.ability_state == null:
-		return maxi(1, base * 100 / maxi(MIN_ATTACK_SPEED_PCT, 100 + world.heroes.stats(u).attack_speed_pct))
-	var pct: int = 100 + _mods(u, "attack_speed").x + world.heroes.stats(u).attack_speed_pct
+		return maxi(1, base * 100 / maxi(MIN_ATTACK_SPEED_PCT, 100 + up + world.heroes.stats(u).attack_speed_pct))
+	var pct: int = 100 + up + _mods(u, "attack_speed").x + world.heroes.stats(u).attack_speed_pct
 	return maxi(1, base * 100 / maxi(MIN_ATTACK_SPEED_PCT, pct))
+
+
+## Work speed buffs (eco auras): "gather" shortens a harvest, "build" speeds
+## a construction crew. Percent deltas; 0 without such a buff.
+func work_bonus(u: Entity, stat: String) -> int:
+	if u.ability_state == null:
+		return 0
+	return _mods(u, stat).x
 
 
 func armor(e: Entity, base: int) -> int:
@@ -267,6 +288,8 @@ func armor(e: Entity, base: int) -> int:
 	var dn: int = world.day_night.stat_pct(e, "armor")
 	if dn != 0:
 		a = maxi(0, (a * (100 + dn) + 50) / 100)
+	if e.is_unit():
+		a += world.research_sys.unit_mods(e, "armor").y / 1000
 	if e.ability_state == null:
 		return a
 	return a + _mods(e, "armor").y / 1000
@@ -533,14 +556,19 @@ func _tick_state(e: Entity) -> void:
 	# Time-of-day regen bias (day_night.gd), on top of data, hero and buffs.
 	var regen_pct: int = 100 + w.day_night.stat_pct(e, "regen")
 	var regen: int = (ud.mana_regen_milli + (hs.mana_regen_milli if hero else 0) \
+		+ w.research_sys.unit_mods(e, "mana_regen").y / Fixed.TICK_RATE \
 		+ (_mods(e, "mana_regen").y / Fixed.TICK_RATE if buffed else 0)) * regen_pct / 100
 	# Energy (workers) refills only while resting: idle or holding position.
 	if ud.energy and e.order != Entity.Order.IDLE and e.order != Entity.Order.HOLD:
 		regen = 0
 	s.mana_milli = clampi(s.mana_milli + regen, 0, (hs.max_mana if hero else ud.mana) * 1000)
-	var hp_regen: int = (ud.hp_regen_milli + (hs.hp_regen_milli if hero else 0) \
+	var up_regen: Vector2i = w.research_sys.unit_mods(e, "hp_regen")
+	var hp_regen: int = (ud.hp_regen_milli + (hs.hp_regen_milli if hero else 0) + up_regen.y / Fixed.TICK_RATE \
 		+ (_mods(e, "hp_regen").y / Fixed.TICK_RATE if buffed else 0)) * regen_pct / 100
 	var top: int = hs.max_hp if hero else ud.hp
+	var up_hp: Vector2i = w.research_sys.unit_mods(e, "max_hp")
+	if up_hp != Vector2i.ZERO:
+		top = top * (100 + up_hp.x) / 100 + up_hp.y / 1000
 	if hp_regen > 0 and e.hp < top:
 		s.hp_acc += hp_regen
 		var gain := s.hp_acc / 1000
@@ -561,14 +589,15 @@ func _derive(e: Entity) -> void:
 	var ud: GameData.UnitDef = w.data.units[e.type_id]
 	if e.ability_state.buffs.is_empty() and not w.data.heroes.has(e.type_id) and e.evolution == null:
 		# No buffs, no hero level, no evolution: the data values, plus the time-of-day bias.
-		e.speed = ud.speed * (100 + w.day_night.stat_pct(e, "speed")) / 100
+		e.speed = ud.speed * (100 + w.day_night.stat_pct(e, "speed") + w.research_sys.unit_mods(e, "speed").x) / 100
 		e.air = ud.air
 		return
 	var base: int = ud.speed + w.heroes.bonus_speed(e)
 	if is_rooted(e) or is_stunned(e):
 		e.speed = 0
 	else:
-		e.speed = base * maxi(MIN_SPEED_PCT, 100 + _mods(e, "speed").x + world.day_night.stat_pct(e, "speed")) / 100
+		e.speed = base * maxi(MIN_SPEED_PCT, 100 + _mods(e, "speed").x + world.day_night.stat_pct(e, "speed")
+			+ w.research_sys.unit_mods(e, "speed").x) / 100
 	e.air = ud.air and not e.ability_state.has_buff_type("ground_flyer")
 
 

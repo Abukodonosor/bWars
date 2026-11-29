@@ -29,13 +29,14 @@ func _world() -> World:
 	return w
 
 
-func test_every_faction_offers_three_heroes() -> void:
+func test_every_faction_offers_its_heroes() -> void:
 	var data = _real()
 	check(data.is_valid(), "data valid: %s" % [data.errors])
 	for pair in [["ants", "ant_royal_altar", COLONY], ["spiders", "spider_shrine", SILK]]:
 		var f = data.factions[pair[0]]
-		check_eq(f.max_heroes, 3, "%s hero limit" % pair[0])
-		check_eq(f.hero_tiers, [1, 2, 3] as Array[int], "%s hero tiers" % pair[0])
+		# Stage 1: two heroes, the second at tier 2.
+		check_eq(f.max_heroes, 2, "%s hero limit" % pair[0])
+		check_eq(f.hero_tiers, [1, 2] as Array[int], "%s hero tiers" % pair[0])
 		for hid: String in pair[2]:
 			check(data.buildings[pair[1]].produces.has(hid), "%s offers %s" % [pair[1], hid])
 	check(data.heroes["hero_mantis_assassin"].allied, "the Mantis is an allied hero")
@@ -63,7 +64,7 @@ func test_every_hero_has_ranks_forms_and_affinity() -> void:
 		check_eq(w.abilities.level_of(e, "affinity_" + h.element), 1, "%s: affinity owned at level 1" % hid)
 
 
-func test_second_and_third_hero_need_tiers_and_are_unique() -> void:
+func test_second_hero_needs_tier_2_and_two_at_most() -> void:
 	var w := _world()
 	w.spawn_building("ant_hive", 0, H.at(-20, -20))
 	var altar := w.spawn_building("ant_royal_altar", 0, H.at(0, 0))
@@ -80,14 +81,12 @@ func test_second_and_third_hero_need_tiers_and_are_unique() -> void:
 	w.issue(Command.train(w.tick, 0, altar.id, "hero_carpenter_warlord"))
 	w.issue(Command.train(w.tick, 0, altar.id, "hero_wood_ant_chemist"))
 	w.step()
-	check_eq(altar.production.size(), 2, "second hero at tier 2, third refused")
-	check(H.events_of(w, "rejected").any(func(e) -> bool: return e["reason"] == "requires a tier 3 building"),
-		"third hero needs tier 3")
-	w.spawn_building("ant_beetle_pen", 0, H.at(20, 20))
+	check_eq(altar.production.size(), 2, "second hero at tier 2, a third refused")
+	check(H.events_of(w, "rejected").any(func(e) -> bool: return e["reason"] == "hero limit reached"),
+		"stage 1: two heroes at most")
 	var choices := w.heroes.hero_choices(altar)
-	check_eq(choices.size(), 3, "three choices")
-	check(choices[2]["available"], "chemist available at tier 3: %s" % [choices[2]])
-	check(not choices[0]["available"], "queen already owned")
+	check_eq(choices.size(), 4, "the three ant heroes and the shared eco Forager")
+	check(choices.all(func(c) -> bool: return not c["available"]), "limit reached: nothing more to summon")
 
 
 func test_tavern_hire_once_and_revive_at_altar() -> void:

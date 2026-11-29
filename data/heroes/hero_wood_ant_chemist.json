@@ -197,5 +197,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Caster hero: acid sprays, fog and rain that melt armor and hold ground. Good against clumped armies and buildings. Weak against fast divers. Summon at the Royal Altar."
+  "tooltip": "Caster hero: acid sprays, fog and rain that melt armor and hold ground. Good against clumped armies and buildings. Weak against fast divers. Summon at the Royal Altar.",
+  "hero_role": "caster",
+  "role_text": "Turns fights with area spells and control."
 }

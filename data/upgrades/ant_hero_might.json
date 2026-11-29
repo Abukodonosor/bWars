@@ -1,0 +1,73 @@
+{
+  "id": "ant_hero_might",
+  "faction": "ants",
+  "name": "Hero Might",
+  "description": "Heroes hit harder and shrug off blows.",
+  "tooltip": "+damage and +armor for all your heroes, each level.",
+  "researched_at": "ant_royal_altar",
+  "affects_tags": [
+    "hero"
+  ],
+  "levels": [
+    {
+      "cost": {
+        "food": 75,
+        "minerals": 100
+      },
+      "time": 40,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "damage",
+          "mul": 1.06
+        },
+        {
+          "type": "stat_mod",
+          "stat": "armor",
+          "add": 1
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 125,
+        "minerals": 150
+      },
+      "time": 55,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "damage",
+          "mul": 1.06
+        },
+        {
+          "type": "stat_mod",
+          "stat": "armor",
+          "add": 1
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 175,
+        "minerals": 225
+      },
+      "time": 70,
+      "requires_research": [
+        "base_tier_2"
+      ],
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "damage",
+          "mul": 1.08
+        },
+        {
+          "type": "stat_mod",
+          "stat": "armor",
+          "add": 1
+        }
+      ]
+    }
+  ]
+}

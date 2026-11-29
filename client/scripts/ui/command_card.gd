@@ -11,6 +11,7 @@
 ## game turns them into Commands or targeting/placement modes.
 extends GridContainer
 
+const ResearchPage = preload("research_page.gd")
 const World = preload("res://sim/world.gd")
 const GameData = preload("res://sim/game_data.gd")
 const Entity = preload("res://sim/entity.gd")
@@ -100,6 +101,9 @@ func refresh() -> void:
 func _fill_pages() -> void:
 	var units := Orders.own_units(world, local_player, selected, true)
 	if units.is_empty():
+		if _page == "research" and ResearchPage.building(self) != null:
+			ResearchPage.fill(self)
+			return
 		_page = "main"
 		_fill_building_page()
 	else:
@@ -259,10 +263,17 @@ func _fill_building_page() -> void:
 		var d: GameData.UnitDef = world.data.units[unit_id]
 		var supply_ok := world.has_supply_for(local_player, d.supply)
 		var why := shortfall_text(d.cost) if not _affordable(d.cost) else ("" if supply_ok else SUPPLY_FULL)
-		_slot(i, CommandButton.Icon.UNIT, _short(d.name), "train", unit_id, keys[i],
-			{"title": "Train %s" % d.name, "cost": d.cost, "supply": d.supply, "time": UnitInfo.secs(d.build_ticks),
-			"lines": [UnitInfo.description(d), UnitInfo.tooltip_line(d), UnitInfo.stats_line(d)], "why": why},
+		var tip := {"title": "Train %s" % d.name, "cost": d.cost, "supply": d.supply, "time": UnitInfo.secs(d.build_ticks),
+			"lines": [UnitInfo.description(d), UnitInfo.tooltip_line(d), UnitInfo.stats_line(d)], "why": why}
+		var hero = world.data.heroes.get(unit_id)
+		if hero != null:
+			# Hero house: what the hero is for, and its three key spells.
+			tip["role"] = hero.role
+			tip["role_text"] = hero.role_text
+			tip["ability_icons"] = hero.abilities.slice(0, 3)
+		_slot(i, CommandButton.Icon.UNIT, _short(d.name), "train", unit_id, keys[i], tip,
 			why.is_empty(), _initials(d.name), why, d.cost)
+		_buttons[i].set_meta("role", hero.role if hero != null else "")
 		i += 1
 	for id in active:
 		var b := world.get_entity(id)
@@ -275,6 +286,9 @@ func _fill_building_page() -> void:
 			_mutation_slot(i, m, "building_mutate", keys[i], _mutation_why(m, true, affordable))
 			i += 1
 		break
+	if ResearchPage.building(self) != null:
+		_slot(Hotkeys.RESEARCH[0], CommandButton.Icon.MUTATE, "Research", "research_page", "", Hotkeys.RESEARCH[1],
+			{"title": "Research", "lines": ["Upgrades this building researches: costs, time and what each level gives."]}, true)
 	if i > 0:
 		_slot(Hotkeys.RALLY[0], CommandButton.Icon.MOVE, "Rally", "rally", "", Hotkeys.RALLY[1],
 			{"title": "Set Rally Point", "lines": ["Then click where new units should go; Shift+click adds more waypoints.",
@@ -364,6 +378,7 @@ func _active_unit_type() -> String:
 func _slot(slot: int, icon: CommandButton.Icon, label: String, action: String, arg: String, key: String,
 		tip: Dictionary, enabled: bool, glyph: String = "", why_not: String = "", cost: Dictionary = {}) -> void:
 	var b := _buttons[slot]
+	b.set_meta("role", "")
 	b.configure(icon, label, key, action, arg, glyph)
 	b.set_cost(cost, world.players[local_player])
 	var t := tip.duplicate()
@@ -395,6 +410,9 @@ func _on_slot_pressed(b: CommandButton) -> void:
 		"build_page":
 			_page = "build"
 			_build_tab = 0
+			refresh()
+		"research_page":
+			_page = "research"
 			refresh()
 		"build_tab":
 			_build_tab = int(b.arg)

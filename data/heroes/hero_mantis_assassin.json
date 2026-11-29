@@ -183,5 +183,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Allied assassin hero: camouflage, a leaping ambush strike and a blade flurry; kills a lone hero fast. Good against casters and stragglers. Weak against stuns and armored lines. Summon at the Matriarch Shrine."
+  "tooltip": "Allied assassin hero: camouflage, a leaping ambush strike and a blade flurry; kills a lone hero fast. Good against casters and stragglers. Weak against stuns and armored lines. Summon at the Matriarch Shrine.",
+  "hero_role": "assassin",
+  "role_text": "Strikes fast from hiding and picks off key targets."
 }

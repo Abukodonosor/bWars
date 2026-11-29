@@ -14,12 +14,13 @@
   "build": {
     "workers_required": 2,
     "workers_max": 4,
-    "time": 50,
+    "time": 45,
     "speedup": 35
   },
   "supply": 0,
   "produces": [
-    "hero_queen_bee"
+    "hero_queen_bee",
+    "hero_dung_beetle_forager"
   ],
   "mutates": [],
   "requires": [

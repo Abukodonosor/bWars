@@ -1,0 +1,29 @@
+{
+  "id": "forager_dung_ball",
+  "name": "Dung Ball",
+  "description": "Rolls a dung ball into an enemy: damage and a hard push away.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy",
+    "ground"
+  ],
+  "range": 5.0,
+  "cooldown": 12,
+  "mana": 75,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 55,
+      "amount_per_level": 30,
+      "affects": "enemy"
+    },
+    {
+      "type": "knockback",
+      "distance": 3.5,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Combo: push the target into burning oil, a web or your surround ring."
+}

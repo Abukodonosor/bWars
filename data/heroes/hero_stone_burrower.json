@@ -183,5 +183,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Ambusher and skirmisher: fast and slippery; fragile."
+  "tooltip": "Ambusher and skirmisher: fast and slippery; fragile.",
+  "hero_role": "assassin",
+  "role_text": "Strikes fast from hiding and picks off key targets."
 }

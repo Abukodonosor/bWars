@@ -90,7 +90,7 @@ func _run() -> void:
 	check(av.size.x < 90 and hud.hero_panel.compact, "WC3-size avatar, not a wide card")
 
 	# --- Centre: hero info, mana, stats; no inventory ---
-	check(panel._details._name.text.contains("Queen") and panel._details._subtitle.text.begins_with("Level 1 hero"), "centre: name, level")
+	check(panel._details._name.text.contains("Queen") and panel._details._subtitle.text.begins_with("Level 1 ") and panel._details._subtitle.text.contains(" hero"), "centre: name, level, role")
 	check(panel._details._subtitle.text.contains("STR"), "centre: attributes (%s)" % panel._details._subtitle.text)
 	check(panel._details._mana_bar.visible and panel._details._mana_text.text.contains("/"), "centre: mana bar with numbers")
 	var chips: Dictionary = panel._details._chip_labels

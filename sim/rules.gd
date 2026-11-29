@@ -22,6 +22,7 @@ const DEFAULTS := {
 	"raids": "off",
 	"heroes": true,
 	"hero_max_level": 10,
+	"hero_limit": 2,
 	"loot": false,
 	"start_resources_percent": 100,
 	"win": "destroy_all_buildings",
@@ -36,6 +37,8 @@ var day_night := false
 var pressure := "off"
 var heroes_allowed := true
 var hero_max_level := 10
+## Most heroes a player may own (stage 1: 2, the second needs base tier 2).
+var hero_limit := 2
 var loot := false
 ## Faction start resources, in percent.
 var start_resources_pct := 100
@@ -106,6 +109,7 @@ func _set_from(d: Dictionary) -> void:
 	pressure = _pick(str(d["raids"]), PRESSURE_LEVELS, "normal")
 	heroes_allowed = bool(d["heroes"])
 	hero_max_level = clampi(int(d["hero_max_level"]), 1, 10)
+	hero_limit = clampi(int(d["hero_limit"]), 0, 5)
 	loot = bool(d["loot"])
 	start_resources_pct = clampi(int(d["start_resources_percent"]), 0, 1000)
 	win = _pick(str(d["win"]), WIN_KINDS, "destroy_all_buildings")

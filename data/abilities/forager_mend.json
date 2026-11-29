@@ -1,0 +1,34 @@
+{
+  "id": "forager_mend",
+  "name": "Packed Dung",
+  "description": "Plasters packed dung over a wound or a broken wall: heal now and over time.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "ally",
+    "structure"
+  ],
+  "range": 4.0,
+  "cooldown": 6,
+  "mana": 50,
+  "max_level": 4,
+  "autocast": true,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 60,
+      "amount_per_level": 35,
+      "affects": "ally"
+    },
+    {
+      "type": "hot",
+      "hps": 5,
+      "hps_per_level": 2,
+      "duration": 6,
+      "affects": "ally",
+      "description": "Packed Dung: heals {hps} HP per second for {duration}s.",
+      "tooltip": "The same heal refreshes rather than stacks."
+    }
+  ],
+  "tooltip": "Repairs buildings too: the colony's mender."
+}

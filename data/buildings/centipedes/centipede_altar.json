@@ -23,7 +23,8 @@
     "hero_firefly_sage",
     "hero_dragonfly_skyhunter",
     "hero_ladybug_warden",
-    "hero_earwig_duelist"
+    "hero_earwig_duelist",
+    "hero_dung_beetle_forager"
   ],
   "mutates": [],
   "requires": [
@@ -44,5 +45,13 @@
   "slot": "utility",
   "placement": {
     "dig": true
-  }
+  },
+  "researches": [
+    "centipede_hero_vigor",
+    "centipede_hero_might",
+    "centipede_hero_mastery",
+    "centipede_hero_recall",
+    "centipede_hero_aura",
+    "centipede_hero_ascension"
+  ]
 }

@@ -181,5 +181,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Duelist: wins long one-on-one fights; weak to stuns and kiting."
+  "tooltip": "Duelist: wins long one-on-one fights; weak to stuns and kiting.",
+  "hero_role": "fighter",
+  "role_text": "Frontline damage that lifts the troops around it."
 }

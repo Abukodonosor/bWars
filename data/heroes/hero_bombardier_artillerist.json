@@ -192,5 +192,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Ranged carry and siege: deadly behind a line; weak when dived."
+  "tooltip": "Ranged carry and siege: deadly behind a line; weak when dived.",
+  "hero_role": "fighter",
+  "role_text": "Frontline damage that lifts the troops around it."
 }

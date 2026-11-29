@@ -114,7 +114,7 @@ EFFECT_TYPES = {
 ORDER_HOTKEYS = set("MSXHAPGBTDKLUV")
 # Passive triggers the sim fires: on a landed hit, and where the unit dies (kamikaze bursts).
 PASSIVE_TRIGGERS = {"on_attack", "on_death", "on_kill"}
-STAT_MOD_STATS = {"damage", "armor", "speed", "attack_speed", "hp_regen", "mana_regen"}
+STAT_MOD_STATS = {"damage", "armor", "speed", "attack_speed", "hp_regen", "mana_regen", "gather", "build"}
 # Pickup fields that only poison uses, and the tooltip placeholders pickups may use.
 POISON_ONLY_FIELDS = ("hits", "hit_duration", "max_hits")
 PICKUP_PLACEHOLDERS = {"amount", "duration", "food", "hits", "hit_duration"}

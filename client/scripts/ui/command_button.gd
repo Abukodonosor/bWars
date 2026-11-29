@@ -146,6 +146,8 @@ func _draw() -> void:
 	var cy := 13.0
 	# Class diamond under the cost (train / mutate slots; command_card sets it).
 	preload("unit_class_badge.gd").draw(self, Rect2(0, cy - 6, size.x, size.y), get_meta("badge", ""), 5.0)
+	# Hero role tag left of the class diamond (hero house summon buttons).
+	preload("hero_role_badge.gd").draw(self, Vector2(size.x - 34, 3), str(get_meta("role", "")), 13.0)
 	if active:
 		draw_rect(Rect2(Vector2.ONE * 1.5, size - Vector2.ONE * 3), Color("ffd34a"), false, 3.0)
 	if not hotkey.is_empty():

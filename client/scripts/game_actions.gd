@@ -54,6 +54,8 @@ func dispatch(action: String, arg: String) -> void:
 				g.evolve_panel.set_open(true)
 		"train":
 			train(arg)
+		"research":
+			research(arg)
 		"rally", "rally_attack":
 			enter_rally(action == "rally_attack")
 		"clear_rally":
@@ -188,3 +190,12 @@ func mutate_from_building(mutation_id: String) -> void:
 		return
 	g._issue(Orders.mutate_at(w, g.LOCAL_PLAYER, [best.id] as Array[int], mutation_id, building), g._ground_under(building), building)
 	g.hud.show_message("%s walks into the %s" % [w.data.units[m.from_unit].name, w.data.buildings[m.building].name], 2.0)
+
+
+## Research card button / hotkey: the next level of `line` at the selected building.
+func research(line: String) -> void:
+	var b: Entity = preload("res://scripts/ui/research_page.gd").building(g.hud.command_card)
+	if b == null:
+		return
+	var cmds: Array[Command] = [Command.research(g.world.tick, g.LOCAL_PLAYER, b.id, line)]
+	g._issue(cmds)

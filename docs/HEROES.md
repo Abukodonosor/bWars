@@ -620,3 +620,20 @@ agility melee heroes (Bullet Ant, Trapdoor Ambusher, Stone Burrower and Wasp Exe
 (2 damage every 1.3 s). The Bullet Ant also got a smaller Agony Sting, Rage and Lingering Venom. The rest is
 tuned by budget only: the same attribute templates, about 60-90 nuke damage per rank-1 regular ability, and
 ultimates of 100-150 s. Run the matrix when the machine is free and tune the out-of-band heroes.
+
+## Hero house (stage 1)
+
+- **Roles.** Every hero has `hero_role` (eco, tank, fighter, assassin, support, caster, summoner, builder) and a
+  one-line `role_text`; `tools/hero_roles.py` proposes missing ones and `--check` fails when a race's hero building
+  lacks an eco hero or offers only one role. The summon buttons, the avatar column and the portrait show the role
+  badge (client/scripts/ui/hero_role_badge.gd); F12 help has the legend. Summon tooltips list the three key spells.
+- **Early heroes.** The hero building is tier 1, cheap and quick (45 s at most); the first hero is summoned at tier 1,
+  the second needs tier 2 (faction `hero_tiers` [1, 2]); at most 2 heroes (`max_heroes` 2, Rules `hero_limit` 2).
+  First hero about 450 resources (3 to 4 basic soldiers), 45 to 55 s; revive scales with level and is never lost.
+- **Eco hero.** The shared Dung Beetle Forager (tier 1) is offered by every race's hero building: Bounty Aura (+20 %
+  gathering and building, +5 % per rank, stats `gather` and `build`), Packed Dung (heals units and repairs
+  buildings), Dung Ball (damage and knockback: push foes into fire or a surround), Rich Soil, Great Haul (ultimate).
+- **Hero research** (data/upgrades `<race>_hero_*`, at the hero building, sim/research.gd): Vigor (HP, regen), Might
+  (damage, armor), Mastery (cooldowns), Recall (revive cost and time), Aura (radius), Ascension. Ascension I opens
+  the level 5 hybrid form, Ascension II the level 10 apex form; both need the base at tier 2 (`base_tier_2`). A hero
+  that reaches a form level without it waits ("Needs Ascension I") and evolves when the research finishes.

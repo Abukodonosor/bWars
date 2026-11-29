@@ -138,3 +138,5 @@ One line per root-cause fix:
 - test_validate_ai: over-crew test uses workers_max + 1 (ant house now takes 6).
 - test_buildings_doc: catalog regenerated; test and generator read fusion recipes (inputs/outputs); new docs/buildings/parasites.md brief; termite/centipede/wasp briefs now checked too.
 - test_evolution_tree / test_roster_doc: pupa metamorphosis edges get cost {} and their time (generator crashed); EVOLUTION_TREES.md and UNIT_ROSTER.md regenerated.
+- Research was data only (no sim system): mutations with requires_research and every upgrade line could never be
+  done in play. sim/research.gd adds it (RESEARCH command, one line per building, stat_mod effects by tag, unlocks).

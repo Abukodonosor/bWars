@@ -142,5 +142,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Fighter hero (Agility): hit, run, and kill the enemy's key units."
+  "tooltip": "Fighter hero (Agility): hit, run, and kill the enemy's key units.",
+  "hero_role": "assassin",
+  "role_text": "Strikes fast from hiding and picks off key targets."
 }

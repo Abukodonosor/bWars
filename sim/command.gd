@@ -4,7 +4,7 @@ extends RefCounted
 
 enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL, ATTACK, HOLD,
 	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD, PICKUP, SET_FOG, CANCEL_MUTATE, HIRE, SET_RALLY, CLEAR_RALLY,
-	DEBUG, SURROUND, HOLD_RING }
+	DEBUG, SURROUND, HOLD_RING, RESEARCH }
 
 var type: Type
 ## Tick on which the command takes effect. Lockstep schedules commands a few
@@ -184,6 +184,14 @@ static func revive(at_tick: int, by_player: int, altar_id: int, hero_type: Strin
 
 
 ## Hire mercenary `hero_type` at neutral tavern `tavern_id` (instant, pays now).
+## Research the next level of `line` (data/upgrades) at `building_id`.
+static func research(at_tick: int, by_player: int, building_id: int, line: String):
+	var c = _make(Type.RESEARCH, at_tick, by_player, [] as Array[int], false)
+	c.target_id = building_id
+	c.ability_id = line
+	return c
+
+
 static func hire(at_tick: int, by_player: int, tavern_id: int, hero_type: String):
 	var c = _make(Type.HIRE, at_tick, by_player, [] as Array[int], false)
 	c.target_id = tavern_id

@@ -190,5 +190,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Tank: very hard to kill; low damage."
+  "tooltip": "Tank: very hard to kill; low damage.",
+  "hero_role": "tank",
+  "role_text": "Holds the front: draws fire and shields the line."
 }

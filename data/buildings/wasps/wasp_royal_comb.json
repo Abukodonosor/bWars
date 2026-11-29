@@ -26,7 +26,8 @@
     "hero_firefly_sage",
     "hero_dragonfly_skyhunter",
     "hero_ladybug_warden",
-    "hero_earwig_duelist"
+    "hero_earwig_duelist",
+    "hero_dung_beetle_forager"
   ],
   "mutates": [
     "mut_wasp_worker_to_larva"
@@ -52,5 +53,13 @@
       "comb"
     ],
     "radius": 3
-  }
+  },
+  "researches": [
+    "wasp_hero_vigor",
+    "wasp_hero_might",
+    "wasp_hero_mastery",
+    "wasp_hero_recall",
+    "wasp_hero_aura",
+    "wasp_hero_ascension"
+  ]
 }

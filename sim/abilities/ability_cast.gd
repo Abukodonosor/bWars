@@ -121,7 +121,7 @@ func _fire(u: Entity, a: GameData.AbilityDef, target: Entity, aim: Vector2i) -> 
 	var lvl := ax.level_of(u, a.id)
 	s.mana_milli -= a.mana_at(lvl) * 1000
 	ax.world._pay(u.owner, a.cost)
-	s.cooldowns[a.id] = a.cooldown_at(lvl)
+	s.cooldowns[a.id] = ax.cooldown_total(u, a.id)
 	ax.world._event("ability_cast", {"id": u.id, "player": u.owner, "ability": a.id, "level": lvl,
 		"target": target.id if target != null else -1, "pos": aim, "radius": a.radius})
 	ax.ability_heal._heal_vfx_event(u, a, lvl, target, aim)

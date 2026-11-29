@@ -91,6 +91,9 @@ const BUILD := {
 
 ## Back / cancel on sub-pages.
 const BACK := [11, "Esc"]
+## Building card: the Research page button, then the line keys on that page.
+const RESEARCH := [8, "Z"]
+const RESEARCH_KEYS := ["Q", "W", "E", "R", "T", "A", "S", "D", "F", "G", "Z"]
 
 
 ## Key for `id` from `table`, else the first letter of `name` not in `used`,

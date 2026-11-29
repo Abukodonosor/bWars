@@ -209,6 +209,8 @@
     "blocks_pathing": false
   },
   "tooltip": "Assassin hero: dives the backline with Venom Lunge, sheds segments to soak, regrows out of focus.",
+  "hero_role": "summoner",
+  "role_text": "Fights with a brood: summons and eggs swell the army.",
   "affinity": {
     "element": "fire",
     "time": "nocturnal"

@@ -191,5 +191,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Army general: strongest with numbers; summons die fast to splash."
+  "tooltip": "Army general: strongest with numbers; summons die fast to splash.",
+  "hero_role": "summoner",
+  "role_text": "Fights with a brood: summons and eggs swell the army."
 }

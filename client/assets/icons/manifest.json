@@ -3177,6 +3177,41 @@
    "file": "resources/food.svg",
    "states": {}
   },
+  "forager_bounty_aura": {
+   "kind": "abilities",
+   "name": "Bounty Aura",
+   "file": "abilities/forager_bounty_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "forager_dung_ball": {
+   "kind": "abilities",
+   "name": "Dung Ball",
+   "file": "abilities/forager_dung_ball.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "forager_great_haul": {
+   "kind": "abilities",
+   "name": "Great Haul",
+   "file": "abilities/forager_great_haul.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "forager_mend": {
+   "kind": "abilities",
+   "name": "Packed Dung",
+   "file": "abilities/forager_mend.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "forager_rich_soil": {
+   "kind": "abilities",
+   "name": "Rich Soil",
+   "file": "abilities/forager_rich_soil.svg",
+   "states": {},
+   "school": "heal"
+  },
   "fp_blood_feast": {
    "kind": "abilities",
    "name": "Blood Feast",
@@ -3601,6 +3636,25 @@
    "kind": "heroes",
    "name": "Emperor Darter",
    "file": "heroes/hero_dragonfly_skyhunter_hybrid.svg",
+   "states": {}
+  },
+  "hero_dung_beetle_forager": {
+   "kind": "heroes",
+   "name": "Dung Beetle Forager",
+   "file": "heroes/hero_dung_beetle_forager.svg",
+   "states": {},
+   "minimap": "minimap/hero_dung_beetle_forager.svg"
+  },
+  "hero_dung_beetle_forager_apex": {
+   "kind": "heroes",
+   "name": "Sacred Scarab",
+   "file": "heroes/hero_dung_beetle_forager_apex.svg",
+   "states": {}
+  },
+  "hero_dung_beetle_forager_hybrid": {
+   "kind": "heroes",
+   "name": "Scarab Provider",
+   "file": "heroes/hero_dung_beetle_forager_hybrid.svg",
    "states": {}
   },
   "hero_earwig_duelist": {

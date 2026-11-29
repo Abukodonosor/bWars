@@ -140,6 +140,9 @@ class HeroCard extends Button:
 		draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(frac, 0.0, 1.0), r.size.y)), color)
 
 
+var _upgrades: Label
+
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_constant_override("separation", 6)
@@ -167,6 +170,7 @@ func _process(_delta: float) -> void:
 		_cards.append(c)
 	for i in _cards.size():
 		_cards[i].visible = i < n
+	_show_upgrades(n)
 	# No heroes: the column takes no room (it would only be an empty strip).
 	if visible != (n > 0):
 		visible = n > 0
@@ -182,6 +186,7 @@ func card_info(i: int) -> Dictionary:
 	var info := {"type": r.type_id, "class": preload("unit_class_badge.gd").classify(world.data, r.type_id),
 		"name": ud.name, "initials": CommandCard._initials(ud.name), "level": r.level,
 		"points": r.points, "dead": r.dead, "selected": selected.has(r.entity_id),
+		"role": world.data.heroes[r.type_id].role if world.data.heroes.has(r.type_id) else "",
 		"color": Color("d8402f") if local_player == 0 else Color("3f7fe8")}
 	if r.dead:
 		if r.altar_id >= 0:
@@ -257,3 +262,31 @@ func _on_card_clicked(i: int, double: bool) -> void:
 			revive_requested.emit(r.type_id)
 	else:
 		hero_selected.emit(r.entity_id, double)
+
+
+## Small badges under the avatars: each hero research line the player has
+## (Vigor II, Mastery I, ...), with the full names in the tooltip.
+func _show_upgrades(n: int) -> void:
+	if _upgrades == null:
+		_upgrades = Label.new()
+		_upgrades.name = "HeroUpgrades"
+		_upgrades.mouse_filter = Control.MOUSE_FILTER_PASS
+		_upgrades.add_theme_font_size_override("font_size", 10)
+		_upgrades.add_theme_color_override("font_color", Color("ffd34a"))
+		add_child(_upgrades)
+	move_child(_upgrades, get_child_count() - 1)
+	var short: Array[String] = []
+	var full: Array[String] = []
+	var lv: Dictionary = world.research_sys.levels[local_player] if local_player < world.research_sys.levels.size() else {}
+	var keys := lv.keys()
+	keys.sort()
+	for line: String in keys:
+		if not line.contains("_hero_"):
+			continue
+		var u: Dictionary = world.data.upgrades.get(line, {})
+		var nm := str(u.get("name", line)).trim_prefix("Hero ")
+		short.append("%s %d" % [nm.left(3), int(lv[line])])
+		full.append("%s level %d: %s" % [u.get("name", line), int(lv[line]), u.get("tooltip", "")])
+	_upgrades.text = "\n".join(short)
+	_upgrades.tooltip_text = "\n".join(full)
+	_upgrades.visible = n > 0 and not short.is_empty()

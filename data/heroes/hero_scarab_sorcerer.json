@@ -190,5 +190,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Caster and sustain: area damage plus army heals."
+  "tooltip": "Caster and sustain: area damage plus army heals.",
+  "hero_role": "support",
+  "role_text": "Keeps the army alive with heals and protective auras."
 }

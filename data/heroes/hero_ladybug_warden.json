@@ -190,5 +190,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Mercenary healer: for factions without a healer hero."
+  "tooltip": "Mercenary healer: for factions without a healer hero.",
+  "hero_role": "support",
+  "role_text": "Keeps the army alive with heals and protective auras."
 }

@@ -189,5 +189,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Agility hero: the fastest hero; flickers onto targets, whirls through crowds and pins a hero with a thousand cuts. Good against casters and ranged lines. Weak against stuns. Needs the Centipede Swarm faction (planned)."
+  "tooltip": "Agility hero: the fastest hero; flickers onto targets, whirls through crowds and pins a hero with a thousand cuts. Good against casters and ranged lines. Weak against stuns. Needs the Centipede Swarm faction (planned).",
+  "hero_role": "assassin",
+  "role_text": "Strikes fast from hiding and picks off key targets."
 }

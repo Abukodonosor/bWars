@@ -1,0 +1,44 @@
+{
+  "id": "termite_hero_aura",
+  "faction": "termites",
+  "name": "Hero Aura",
+  "description": "Hero auras reach further across the army.",
+  "tooltip": "A wider aura for every hero, each level.",
+  "researched_at": "termite_nuptial_spire",
+  "affects_tags": [
+    "hero"
+  ],
+  "levels": [
+    {
+      "cost": {
+        "food": 75,
+        "minerals": 100
+      },
+      "time": 40,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "aura_radius",
+          "add": 1.5
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 125,
+        "minerals": 175
+      },
+      "time": 60,
+      "requires_research": [
+        "base_tier_2"
+      ],
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "aura_radius",
+          "add": 1.5
+        }
+      ]
+    }
+  ]
+}

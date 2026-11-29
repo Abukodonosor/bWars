@@ -219,5 +219,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Intelligence hero, ranged. Web Snare roots a runner or grounds a flyer; Venom Fang poisons and slows; Egg Sac hatches Hatchlings; Great Web (ultimate) roots and slows a whole army. Fragile up close: keep her behind your line. Evolves at levels {forms.0.level} and {forms.1.level}."
+  "tooltip": "Intelligence hero, ranged. Web Snare roots a runner or grounds a flyer; Venom Fang poisons and slows; Egg Sac hatches Hatchlings; Great Web (ultimate) roots and slows a whole army. Fragile up close: keep her behind your line. Evolves at levels {forms.0.level} and {forms.1.level}.",
+  "hero_role": "summoner",
+  "role_text": "Fights with a brood: summons and eggs swell the army."
 }

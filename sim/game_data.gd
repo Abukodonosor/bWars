@@ -629,6 +629,11 @@ class HeroDef:
 	## 3 regular abilities then the ultimate.
 	var abilities: Array[String] = []
 	var aura: String = ""
+	## Hero house badge (data hero_role: eco, tank, fighter, assassin, support,
+	## caster, summoner, builder) and its one line; derived from the primary
+	## attribute when the data has none.
+	var role: String = ""
+	var role_text: String = ""
 	var max_level: int = 6
 	## Hero level needed for the ultimate; regular ability rank n needs 1 + step * (n - 1).
 	var ultimate_level: int = 6
@@ -822,6 +827,8 @@ var damage_table: Dictionary = {}
 var raid_rules: Dictionary = {}
 ## Burning zone rules by id (data/zones, sim/ignition.gd), raw data dictionaries.
 var burn_zones: Dictionary = {}
+## Research lines by id (data/upgrades, sim/research.gd), raw data dictionaries.
+var upgrades: Dictionary = {}
 ## Load/validation problems. A non-empty list means the data must not be used.
 var errors: Array[String] = []
 ## Files skipped because their type is not simulated yet (maps, ...).

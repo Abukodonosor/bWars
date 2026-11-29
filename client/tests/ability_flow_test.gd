@@ -62,6 +62,9 @@ func _run() -> void:
 	w.add_resources(0, {"food": 2000, "minerals": 2000})
 	var base: Vector2 = g.BASES[0]
 	var home := base + Vector2(2, 8)
+	# Hybrid forms wait for the hero building's Ascension research (heroes.gd).
+	w.complete_research(0, "hero_ascension_1")
+	w.complete_research(0, "hero_ascension_2")
 	var hero: Entity = w.spawn_unit("hero_queen_ant", 0, Vector2i(Fixed.from_float(home.x), Fixed.from_float(home.y)))
 	g.camera_rig.focus(Vector3(home.x, 0, home.y + 2))
 	await d.frames(4)

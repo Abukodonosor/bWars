@@ -188,5 +188,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Neutral camp boss, strength. Kill it at its camp and it fights for you once, free. Its pits trap and its sand blinds: bring ranged units and stay out of the funnel."
+  "tooltip": "Neutral camp boss, strength. Kill it at its camp and it fights for you once, free. Its pits trap and its sand blinds: bring ranged units and stay out of the funnel.",
+  "hero_role": "fighter",
+  "role_text": "Frontline damage that lifts the troops around it."
 }

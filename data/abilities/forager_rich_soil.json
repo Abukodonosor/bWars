@@ -1,0 +1,24 @@
+{
+  "id": "forager_rich_soil",
+  "name": "Rich Soil",
+  "description": "Spreads rich dung soil: allies standing in it heal every second.",
+  "kind": "target",
+  "target": "point",
+  "range": 7.0,
+  "radius": 3.0,
+  "cooldown": 20,
+  "mana": 90,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "heal_zone",
+      "hps": 6,
+      "hps_per_level": 3,
+      "duration": 10,
+      "affects": "ally",
+      "description": "Rich Soil: heals {hps} HP per second.",
+      "tooltip": "Stay inside the patch."
+    }
+  ],
+  "tooltip": "Hold a choke or an expansion on fertile ground."
+}

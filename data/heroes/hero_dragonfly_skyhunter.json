@@ -190,5 +190,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Mercenary skirmisher: fast; weak to stuns."
+  "tooltip": "Mercenary skirmisher: fast; weak to stuns.",
+  "hero_role": "assassin",
+  "role_text": "Strikes fast from hiding and picks off key targets."
 }

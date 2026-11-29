@@ -9,6 +9,7 @@ extends RefCounted
 # Cold tick work split by concern (sim/world/): commands, orders, unit
 # behaviour, spots, tunnels. Movement, indices and collisions stay
 # here: they run for every unit every tick and calls through a part cost ~50%.
+const Research = preload("research.gd")
 const WorldCommands = preload("world/world_commands.gd")
 const WorldOrders = preload("world/world_orders.gd")
 const WorldUnits = preload("world/world_units.gd")
@@ -157,6 +158,8 @@ var heroes: Heroes
 var loot: Loot
 ## Fog of war and vision (vision.gd). Off in a bare World; match setup turns
 ## it on with configure_fog().
+## Research lines in progress and done (sim/research.gd, data/upgrades).
+var research_sys: Research
 var vision: Vision
 ## Team per player (player -> team id) for shared vision. Empty = every
 ## player on their own team.
@@ -342,6 +345,7 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2, sandbox_
 			res[r] = 0
 		players.append(res)
 	vision = Vision.new(self)
+	research_sys = Research.new(self, player_count)
 
 
 ## Same player or same team (World.teams, set by vision.set_teams). Allies
@@ -758,6 +762,7 @@ func step() -> void:
 		elif e.kind == Entity.Kind.BUILDING:
 			construction.update_site(e)
 	abilities.tick()
+	research_sys.tick()
 	metamorphosis.tick()
 	if rules.loot:
 		loot.tick()
@@ -812,6 +817,7 @@ func state_hash() -> int:
 	victory.hash_into(h)
 	neutral.hash_into(h)
 	encircle.hash_into(h)
+	research_sys.hash_into(h)
 	if sandbox:
 		debug.hash_into(h)
 	return h.value

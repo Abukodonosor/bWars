@@ -196,5 +196,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Strength hero, melee. Lay Brood spawns Bloodworms; Royal Saliva heals; War Pheromone speeds the army; Nuptial Swarm (ultimate) fills the sky with Alates. Evolves at levels {forms.0.level} and {forms.1.level}."
+  "tooltip": "Strength hero, melee. Lay Brood spawns Bloodworms; Royal Saliva heals; War Pheromone speeds the army; Nuptial Swarm (ultimate) fills the sky with Alates. Evolves at levels {forms.0.level} and {forms.1.level}.",
+  "hero_role": "summoner",
+  "role_text": "Fights with a brood: summons and eggs swell the army."
 }

@@ -194,13 +194,59 @@ static func _add_evolution(st: HeroStats, b: GameData.StatBlock) -> void:
 
 # --- Hybrid forms ---
 
-## The highest form the hero's level has reached, or {} (base form).
+## Research that opens each hybrid form, in form order (hero Ascension at the
+## hero building). A gate only counts when some upgrade unlocks it, so data
+## without Ascension lines keeps the plain level rule.
+const ASCENSION: Array[String] = ["hero_ascension_1", "hero_ascension_2"]
+const ASCENSION_NAMES: Array[String] = ["Ascension I", "Ascension II"]
+var _gates: Variant = null
+
+
+func _gate(i: int) -> String:
+	if _gates == null:
+		var found := {}
+		for u: Dictionary in world.data.upgrades.values():
+			for lv: Dictionary in u.get("levels", []):
+				if ASCENSION.has(str(lv.get("unlocks", ""))):
+					found[str(lv["unlocks"])] = true
+		_gates = found
+	return ASCENSION[i] if i < ASCENSION.size() and (_gates as Dictionary).has(ASCENSION[i]) else ""
+
+
+func _ascended(r: HeroRecord, i: int) -> bool:
+	var need := _gate(i)
+	return need.is_empty() or world.research_of(r.player).has(need)
+
+
+## The highest form the hero's level has reached (and its Ascension allows), or {} (base form).
 func form_of(r: HeroRecord) -> Dictionary:
 	var out := {}
-	for f: Dictionary in def_of(r).forms:
-		if f["level"] <= r.level:
+	var forms: Array = def_of(r).forms
+	for i in forms.size():
+		var f: Dictionary = forms[i]
+		if f["level"] <= r.level and _ascended(r, i):
 			out = f
 	return out
+
+
+## "Needs Ascension I" while the hero's level has reached a form its
+## Ascension research has not opened yet, else "".
+func waiting_form(r: HeroRecord) -> String:
+	var forms: Array = def_of(r).forms
+	for i in forms.size():
+		if forms[i]["level"] <= r.level and not _ascended(r, i):
+			return "Needs " + ASCENSION_NAMES[mini(i, ASCENSION_NAMES.size() - 1)]
+	return ""
+
+
+## A research finished (research.gd): heroes waiting on Ascension evolve now.
+func on_research(player: int) -> void:
+	for r in records:
+		if r.player != player or r.dead:
+			continue
+		var e: Entity = world.get_entity(r.entity_id)
+		if e != null and e.alive:
+			_evolve(e, r)
 
 
 ## Unit type the hero should be right now (base id or the form's id).
@@ -226,9 +272,12 @@ func granted_abilities(e: Entity) -> Array[String]:
 func _grant_order(r: HeroRecord, all: bool) -> Array[String]:
 	var h := def_of(r)
 	var rows: Array = []
-	for f: Dictionary in h.forms:
+	for fi in h.forms.size():
+		var f: Dictionary = h.forms[fi]
+		# A form's spells wait for its Ascension like the form itself.
+		var at: int = f["level"] if all or _ascended(r, fi) else 1 << 30
 		for ab: String in f["abilities"]:
-			rows.append([f["level"], ab])
+			rows.append([at, ab])
 	for i in h.unlocks.size():
 		var u: Dictionary = h.unlocks[i]
 		if u["kind"] == "ability":
@@ -338,6 +387,8 @@ func aura_radius_bonus(e: Entity) -> int:
 	if r != null:
 		for u in _reached(r, "aura_radius"):
 			total += u["radius_bonus"]
+		# Hero Aura research: flat radius in world units (milli = fixed point).
+		total += world.research_sys.player_mods(r.player, "aura_radius").y
 	return total
 
 
@@ -469,12 +520,12 @@ func _faction_def(player: int, hero_type: String) -> GameData.FactionDef:
 
 
 ## Hero limit for `player`: the faction's max_heroes (1 without a faction),
-## or none when the match options turn heroes off.
+## capped by the match's hero_limit, or none when heroes are off.
 func max_heroes(player: int, hero_type: String) -> int:
 	if not world.rules.heroes_allowed:
 		return 0
 	var f := _faction_def(player, hero_type)
-	return f.max_heroes if f != null else 1
+	return mini(f.max_heroes if f != null else 1, world.rules.hero_limit)
 
 
 ## Highest tier among the player's finished buildings (0 = none).
@@ -728,6 +779,8 @@ func revive_cost(r: HeroRecord) -> Dictionary:
 	for u in _reached(r, "revive"):
 		cut += u["cost_percent"]
 	pct = pct * clampi(100 + cut, 10, 100) / 100
+	# Hero Recall research (stat "revive") makes every revive cheaper and faster.
+	pct = pct * clampi(100 + world.research_sys.player_mods(r.player, "revive").x, 10, 100) / 100
 	var out := {}
 	var cost: Dictionary = world.data.units[r.type_id].cost
 	for k: String in cost:
@@ -740,7 +793,8 @@ func revive_ticks(r: HeroRecord) -> int:
 	var cut := 0
 	for u in _reached(r, "revive"):
 		cut += u["time_percent"]
-	return maxi(1, (h.revive_ticks + h.revive_per_level_ticks * (r.level - 1)) * clampi(100 + cut, 10, 100) / 100)
+	var t: int = (h.revive_ticks + h.revive_per_level_ticks * (r.level - 1)) * clampi(100 + cut, 10, 100) / 100
+	return maxi(1, t * clampi(100 + world.research_sys.player_mods(r.player, "revive").x, 10, 100) / 100)
 
 
 func _dead_record(player: int, hero_type: String) -> HeroRecord:

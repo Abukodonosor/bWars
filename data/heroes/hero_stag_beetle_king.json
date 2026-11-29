@@ -195,5 +195,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Mercenary bruiser: throws enemies, cleaves crowds and holds a hero helpless in his grip. Good against melee armies. Weak against kiting and air. Hire at a tavern."
+  "tooltip": "Mercenary bruiser: throws enemies, cleaves crowds and holds a hero helpless in his grip. Good against melee armies. Weak against kiting and air. Hire at a tavern.",
+  "hero_role": "fighter",
+  "role_text": "Frontline damage that lifts the troops around it."
 }

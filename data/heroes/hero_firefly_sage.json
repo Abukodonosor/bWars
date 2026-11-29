@@ -199,5 +199,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Mercenary support: blinding flashes, glowing heals and a lantern aura that refills mana. Good for any army that lacks a healer. Weak against divers. Hire at a tavern."
+  "tooltip": "Mercenary support: blinding flashes, glowing heals and a lantern aura that refills mana. Good for any army that lacks a healer. Weak against divers. Hire at a tavern.",
+  "hero_role": "support",
+  "role_text": "Keeps the army alive with heals and protective auras."
 }

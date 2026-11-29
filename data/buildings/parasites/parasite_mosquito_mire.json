@@ -14,7 +14,7 @@
   "build": {
     "workers_required": 2,
     "workers_max": 3,
-    "time": 50,
+    "time": 45,
     "speedup": 35
   },
   "supply": 0,
@@ -25,7 +25,8 @@
     "hero_firefly_sage",
     "hero_dragonfly_skyhunter",
     "hero_ladybug_warden",
-    "hero_earwig_duelist"
+    "hero_earwig_duelist",
+    "hero_dung_beetle_forager"
   ],
   "mutates": [
     "mut_parasite_louse_to_giant_mosquito"
@@ -51,5 +52,13 @@
       "host_tissue"
     ],
     "radius": 6
-  }
+  },
+  "researches": [
+    "parasite_hero_vigor",
+    "parasite_hero_might",
+    "parasite_hero_mastery",
+    "parasite_hero_recall",
+    "parasite_hero_aura",
+    "parasite_hero_ascension"
+  ]
 }

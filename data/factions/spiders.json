@@ -27,10 +27,9 @@
     "hero_mantis_assassin",
     "hero_mole_cricket_digger"
   ],
-  "max_heroes": 3,
+  "max_heroes": 2,
   "hero_tiers": [
     1,
-    2,
-    3
+    2
   ]
 }

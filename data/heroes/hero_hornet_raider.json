@@ -188,5 +188,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Mercenary flying skirmisher: venom stings, a mark for focus fire and a deadly sting over time; hit and run. Flies low, so ground attacks can still reach it. Good against casters. Weak against ranged focus. Hire at a tavern."
+  "tooltip": "Mercenary flying skirmisher: venom stings, a mark for focus fire and a deadly sting over time; hit and run. Flies low, so ground attacks can still reach it. Good against casters. Weak against ranged focus. Hire at a tavern.",
+  "hero_role": "fighter",
+  "role_text": "Frontline damage that lifts the troops around it."
 }

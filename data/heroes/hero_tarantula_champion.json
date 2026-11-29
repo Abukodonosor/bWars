@@ -189,5 +189,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Tank and initiator: holds the line; slow and easy to kite."
+  "tooltip": "Tank and initiator: holds the line; slow and easy to kite.",
+  "hero_role": "fighter",
+  "role_text": "Frontline damage that lifts the troops around it."
 }

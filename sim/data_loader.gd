@@ -36,6 +36,7 @@ const _CATEGORY_BY_DIR := {
 	"maps": "",
 	"evolution": "evolution",
 	"zones": "burn_zone",
+	"upgrades": "upgrade",
 	"combos": "",
 }
 ## data/evolution/<stem>.json -> category (one folder, one file per kind).
@@ -195,6 +196,8 @@ static func _load_def(item: Variant, category: String, path: String, data: GameD
 				data.day_night = (dn as Dictionary).duplicate()
 		"burn_zone":
 			data.burn_zones[id] = d.duplicate(true)
+		"upgrade":
+			data.upgrades[id] = d.duplicate(true)
 		"pickup":
 			LootDefs.add_pickup(d, id, path, data)
 		"loot_table":
@@ -416,7 +419,7 @@ static func _effect(e: Dictionary, a: GameData.AbilityDef, default_duration: flo
 	f.amount = int(roundf(_snum(e, "amount", 0.0, path, data)))
 	f.amount_per_level = int(roundf(_snum(e, "amount_per_level", 0.0, path, data)))
 	f.stat = str(e.get("stat", ""))
-	if f.type == "stat_mod" and not ["damage", "armor", "speed", "attack_speed", "hp_regen", "mana_regen"].has(f.stat):
+	if f.type == "stat_mod" and not ["damage", "armor", "speed", "attack_speed", "hp_regen", "mana_regen", "gather", "build"].has(f.stat):
 		data.errors.append("%s: stat_mod stat '%s' is not supported" % [path, f.stat])
 	f.mul_pct = int(roundf(_snum(e, "mul", 1.0, path, data) * 100.0))
 	f.mul_per_level_pct = int(roundf(_snum(e, "mul_per_level", 0.0, path, data) * 100.0))
@@ -504,6 +507,8 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		h.time_affinity = str((aff as Dictionary).get("time", ""))
 	h.abilities = _str_list(d.get("abilities", []))
 	h.aura = str(d.get("aura", ""))
+	h.role = str(d.get("hero_role", ""))
+	h.role_text = str(d.get("role_text", ""))
 	h.max_level = maxi(1, int(_num(d, "max_level", 10.0, path, data)))
 	h.ultimate_level = maxi(1, int(_num(d, "ultimate_level", 6.0, path, data)))
 	h.ability_level_step = maxi(1, int(_num(d, "ability_level_step", 2.0, path, data)))
@@ -535,6 +540,8 @@ static func _add_hero(d: Dictionary, id: String, path: String, data: GameData) -
 		h.mana_per_int = int(_num(rules, "mana_per_int", 15.0, path, data))
 		h.mana_regen_per_int_milli = int(roundf(_num(rules, "mana_regen_per_int", 0.05, path, data) * 1000.0))
 		h.damage_per_primary_milli = int(roundf(_num(rules, "damage_per_primary", 1.0, path, data) * 1000.0))
+	if h.role.is_empty():
+		h.role = {"str": "fighter", "agi": "assassin", "int": "caster"}.get(h.primary, "fighter")
 	var xp: Variant = d.get("xp", {})
 	if xp is Dictionary:
 		var table: Array[int] = []

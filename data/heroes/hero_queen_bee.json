@@ -145,5 +145,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Aura and summon hero (Intelligence): strongest at the heart of a big swarm."
+  "tooltip": "Aura and summon hero (Intelligence): strongest at the heart of a big swarm.",
+  "hero_role": "summoner",
+  "role_text": "Fights with a brood: summons and eggs swell the army."
 }

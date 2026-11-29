@@ -1,0 +1,73 @@
+{
+  "id": "ant_hero_vigor",
+  "faction": "ants",
+  "name": "Hero Vigor",
+  "description": "Hardier heroes: more HP and faster regeneration for every hero you own.",
+  "tooltip": "+HP and HP regeneration for all your heroes, each level.",
+  "researched_at": "ant_royal_altar",
+  "affects_tags": [
+    "hero"
+  ],
+  "levels": [
+    {
+      "cost": {
+        "food": 75,
+        "minerals": 75
+      },
+      "time": 40,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "max_hp",
+          "add": 75
+        },
+        {
+          "type": "stat_mod",
+          "stat": "hp_regen",
+          "add": 0.5
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 125,
+        "minerals": 125
+      },
+      "time": 55,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "max_hp",
+          "add": 75
+        },
+        {
+          "type": "stat_mod",
+          "stat": "hp_regen",
+          "add": 0.5
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 175,
+        "minerals": 175
+      },
+      "time": 70,
+      "requires_research": [
+        "base_tier_2"
+      ],
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "max_hp",
+          "add": 100
+        },
+        {
+          "type": "stat_mod",
+          "stat": "hp_regen",
+          "add": 0.5
+        }
+      ]
+    }
+  ]
+}

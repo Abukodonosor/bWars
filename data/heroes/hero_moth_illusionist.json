@@ -190,5 +190,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Neutral camp boss. Kill her at her glade and she fights for you once, free. Her scales blind and her illusions confuse: focus her quickly before the night mirage lands."
+  "tooltip": "Neutral camp boss. Kill her at her glade and she fights for you once, free. Her scales blind and her illusions confuse: focus her quickly before the night mirage lands.",
+  "hero_role": "caster",
+  "role_text": "Turns fights with area spells and control."
 }

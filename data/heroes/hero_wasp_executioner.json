@@ -183,5 +183,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Hero hunter: burst and chase; fragile."
+  "tooltip": "Hero hunter: burst and chase; fragile.",
+  "hero_role": "assassin",
+  "role_text": "Strikes fast from hiding and picks off key targets."
 }
