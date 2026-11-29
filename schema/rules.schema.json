@@ -9,6 +9,23 @@
   "properties": {
     "id": { "$ref": "common.schema.json#/$defs/id" },
     "description": { "$ref": "common.schema.json#/$defs/text" },
-    "day_night": { "$ref": "common.schema.json#/$defs/day_night" }
+    "day_night": { "$ref": "common.schema.json#/$defs/day_night" },
+    "encircle": {
+      "description": "Surround and isolate constants (data/rules/rules.json encircle, docs/SURROUND.md).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sectors": { "description": "Angular sectors around a unit (4 to 32).", "type": "integer", "minimum": 4, "maximum": 32 },
+        "threshold_percent": { "description": "Blocked share of sectors that encircles a unit.", "$ref": "common.schema.json#/$defs/percent" },
+        "hero_resist_percent": { "description": "Default encircle_resist for heroes and bosses (added to the threshold).", "$ref": "common.schema.json#/$defs/percent" },
+        "reach": { "description": "World units between edges within which a body or wall counts.", "$ref": "common.schema.json#/$defs/positive_number" },
+        "isolation_radius": { "description": "No friendly unit within this many world units: isolated.", "$ref": "common.schema.json#/$defs/positive_number" },
+        "isolated_damage_percent": { "description": "Extra damage taken while encircled and isolated.", "$ref": "common.schema.json#/$defs/percent" },
+        "interval_ticks": { "description": "Ticks between evaluations of one unit.", "$ref": "common.schema.json#/$defs/positive_int" },
+        "bot_escape_percent": { "description": "Coverage at which the bot pulls a unit toward friends.", "$ref": "common.schema.json#/$defs/percent" },
+        "bot_min_melee": { "description": "Melee units the bot needs nearby before it surrounds.", "$ref": "common.schema.json#/$defs/positive_int" },
+        "hold_ring_seconds": { "description": "How long a Hold Ring order keeps its formation.", "$ref": "common.schema.json#/$defs/positive_number" }
+      }
+    }
   }
 }

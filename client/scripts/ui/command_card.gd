@@ -155,6 +155,8 @@ func _fill_unit_page(units: Array[int]) -> void:
 	_order("attack", CommandButton.Icon.ATTACK, "Attack",
 		["Then left-click an enemy to attack it, or the ground to attack-move: walk there fighting everything on the way."],
 		movable and can_attack, "This unit cannot attack")
+	_order("surround", CommandButton.Icon.ATTACK, "Surround", ["Ring the enemy under the cursor (or the nearest one): melee at contact, ranged behind.",
+		"A ringed enemy cannot move. Also Ctrl+right-click an enemy."], movable and can_attack, "This unit cannot attack")
 	_order("patrol", CommandButton.Icon.PATROL, "Patrol", ["Walk back and forth to a point, fighting on the way.",
 		"Shift adds more waypoints."], movable)
 	if not _any_hero(units):

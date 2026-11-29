@@ -187,7 +187,10 @@ static func _load_def(item: Variant, category: String, path: String, data: GameD
 		"damage_table":
 			_add_damage_table(d, path, data)
 		"rules":
-			var dn: Variant = d.get("day_night", {})
+			# Only the sections a rules file has are set.
+			var dn: Variant = d.get("day_night")
+			if d.get("encircle") is Dictionary:
+				data.encircle = (d["encircle"] as Dictionary).duplicate()
 			if dn is Dictionary:
 				data.day_night = (dn as Dictionary).duplicate()
 		"burn_zone":
@@ -291,6 +294,7 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.hp_regen_milli = _per_tick_milli(_num(d, "hp_regen", 0.0, path, data))
 	u.abilities = _str_list(d.get("abilities", []))
 	u.xp_bounty = int(_num(d, "xp", -1.0, path, data)) if d.has("xp") else -1
+	u.encircle_resist = clampi(int(_num(d, "encircle_resist", -1.0, path, data)), -1, 100) if d.has("encircle_resist") else -1
 	u.taunt_resist = clampi(int(_num(d, "taunt_resist", -1.0, path, data)), -1, 100) if d.has("taunt_resist") else -1
 	u.energy = bool(d.get("energy", false))
 	u.worker_flees = bool(d.get("worker_flees", false))

@@ -10,7 +10,7 @@ const EvoRecord = preload("evo_record.gd")
 const EvoExperience = preload("evo_experience.gd")
 
 enum Kind { UNIT, BUILDING, RESOURCE }
-enum Order { IDLE, MOVE, GATHER, MUTATE, ATTACK_MOVE, BUILD, ENTER_TUNNEL, ATTACK, HOLD, CAST, PATROL }
+enum Order { IDLE, MOVE, GATHER, MUTATE, ATTACK_MOVE, BUILD, ENTER_TUNNEL, ATTACK, HOLD, CAST, PATROL, SURROUND, HOLD_RING }
 enum GatherPhase { TO_NODE, HARVEST, TO_DROPOFF }
 
 var id: int
@@ -113,6 +113,12 @@ var windup_target: int = -1
 # Tunnels. On entrances: tunnel_id (shared by linked ends) and linked_to (the
 # other entrance's id), the same names the map format uses. On a travelling
 # unit: in_tunnel, target_id = exit entrance, tunnel_from = entry entrance.
+## Ring status (sim/encircle.gd, docs/SURROUND.md): blocked sectors bitmask,
+## blocked share in percent, and the flags the client reads.
+var encircle_mask: int = 0
+var encircle_pct: int = 0
+var encircled := false
+var isolated := false
 var tunnel_id: int = -1
 var linked_to: int = -1
 var in_tunnel := false

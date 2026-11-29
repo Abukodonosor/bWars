@@ -13,6 +13,7 @@ const Fixed = preload("res://sim/fixed.gd")
 const Orders = preload("res://scripts/orders.gd")
 const InputMode = preload("res://scripts/ui/input_mode.gd")
 const FusionLogic = preload("res://scripts/ui/fusion_logic.gd")
+const SurroundOrders = preload("res://scripts/surround_orders.gd")
 
 const ORDER_MODES := {"move": InputMode.Mode.MOVE, "gather": InputMode.Mode.GATHER_PICK,
 	"attack": InputMode.Mode.ATTACK_MOVE, "patrol": InputMode.Mode.PATROL}
@@ -32,6 +33,8 @@ func dispatch(action: String, arg: String) -> void:
 			g._issue(Orders.stop(g.world, g.LOCAL_PLAYER, g.selection.ids))
 		"hold":
 			g._issue(Orders.hold(g.world, g.LOCAL_PLAYER, g.selection.ids))
+		"surround":
+			surround()
 		"cancel_cocoon":
 			g._issue(Orders.cancel_cocoon(g.world, g.LOCAL_PLAYER, g.selection.ids))
 		"burrow", "unburrow":
@@ -55,6 +58,13 @@ func dispatch(action: String, arg: String) -> void:
 			enter_rally(action == "rally_attack")
 		"clear_rally":
 			clear_rally()
+
+
+## Surround (U): rings the enemy under the cursor, else the nearest one.
+func surround() -> void:
+	var t: Entity = SurroundOrders.button_target(g.world, g.LOCAL_PLAYER, g.selection.ids, g.get("_hovered"))
+	g._issue(SurroundOrders.surround(g.world, g.LOCAL_PLAYER, g.selection.ids, t, Input.is_key_pressed(KEY_SHIFT)), null, t)
+	_stamp()
 
 
 func _stamp() -> void:

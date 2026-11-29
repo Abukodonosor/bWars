@@ -54,7 +54,10 @@ static func smart(world: World, player: int, ids: Array[int], target: Entity, gr
 	out.append_array(evo_cmds)
 	if not gatherers.is_empty():
 		out.append(Command.gather(world.tick, player, gatherers, target.id, shift))
-	if not attackers.is_empty():
+	if not attackers.is_empty() and Input.is_key_pressed(KEY_CTRL) and target.is_unit():
+		# Ctrl+right-click an enemy: Surround it (surround_orders.gd).
+		out.append_array(preload("surround_orders.gd").surround(world, player, attackers, target, shift))
+	elif not attackers.is_empty():
 		out.append(Command.attack(world.tick, player, attackers, target.id, shift))
 	if not tunnellers.is_empty():
 		out.append(Command.enter_tunnel(world.tick, player, tunnellers, target.id, shift))

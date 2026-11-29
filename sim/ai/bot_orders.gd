@@ -54,6 +54,15 @@ func attack(units: Array, target: Entity) -> bool:
 	return not ids.is_empty() and _send(Command.attack(world.tick, player, ids, target.id))
 
 
+## Surround (sim/surround.gd): checked with the sim's own order rules.
+func surround(units: Array, target: Entity, hold_ring := false) -> bool:
+	var ids: Array[int] = []
+	for u: Entity in units:
+		if commandable(u) and world.surround.order_error(player, u, target).is_empty():
+			ids.append(u.id)
+	return not ids.is_empty() and _send(Command.surround(world.tick, player, ids, target.id, false, hold_ring))
+
+
 func gather(u: Entity, node: Entity) -> bool:
 	if not commandable(u) or node == null or not node.alive or node.kind != Entity.Kind.RESOURCE:
 		return false

@@ -125,6 +125,8 @@ static func detail_lines(world: World, e: Entity, player: int, creep_level := 0)
 		if not scout.is_empty():
 			var vs := preload("ui/evolution_logic.gd").matchup_lines(world.data, world.evolution.element_of(e))
 			out.append("Element: %s%s" % [scout["name"], ("  (" + "; ".join(vs) + ")") if not vs.is_empty() else ""])
+	if is_unit and e.encircled:
+		out.append(preload("surround_orders.gd").hint(world, e))
 	if kind == Kind.FRIENDLY:
 		out.append("Doing: " + order_text(world, e))
 		if e.carry_amount > 0:
@@ -156,6 +158,10 @@ static func order_text(world: World, e: Entity) -> String:
 			return "mutating"
 		Entity.Order.HOLD:
 			return "holding position"
+		Entity.Order.SURROUND:
+			return "surrounding"
+		Entity.Order.HOLD_RING:
+			return "holding the ring"
 		Entity.Order.IDLE:
 			return "idle"
 	return "busy"

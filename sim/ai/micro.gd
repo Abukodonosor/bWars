@@ -14,6 +14,11 @@
 ## The scoring functions are static so tests can check them in isolation.
 extends "micro_casts.gd"
 
+const MicroSurround = preload("micro_surround.gd")
+
+## Ring play: surround isolated valuable targets, escape closing rings.
+var _rings: MicroSurround = null
+
 # --- The pass ---
 
 func run() -> void:
@@ -36,11 +41,15 @@ func run() -> void:
 		if r == "healer" or r == "siege" or r == "hero":
 			protect.append(u)
 		group_dps += Metrics.dps_milli(bot.unit_def(u))
+	if _rings == null:
+		_rings = MicroSurround.new(bot)
+	var ringed := _rings.run(members)
 	var fighters: Array = []
 	var candidates := {}
 	var splash_near := false
 	for u in members:
-		if u.windup_timer > 0 or u.order == Entity.Order.CAST:
+		if u.windup_timer > 0 or u.order == Entity.Order.CAST or ringed.has(u.id) \
+				or u.order == Entity.Order.SURROUND or u.order == Entity.Order.HOLD_RING:
 			continue
 		var ud: GameData.UnitDef = bot.unit_def(u)
 		var role := str(bot.snap.role.get(u.id, ""))
@@ -60,6 +69,8 @@ func run() -> void:
 		if _tmp.is_empty():
 			continue
 		if role == "worker" and not army.is_defender(u):
+			continue
+		if _rings.escape(u, members):
 			continue
 		if should_retreat(u.hp, hp_max, retreat_pct, threat != null and _threat_reaches(threat, u)):
 			if bot.move([u], _retreat_point(u, healers)):

@@ -8,5 +8,17 @@
     "twilight_seconds": 30,
     "start_seconds": 60,
     "frozen": false
+  },
+  "encircle": {
+    "sectors": 12,
+    "threshold_percent": 75,
+    "hero_resist_percent": 15,
+    "reach": 0.5,
+    "isolation_radius": 6,
+    "isolated_damage_percent": 15,
+    "interval_ticks": 5,
+    "bot_escape_percent": 50,
+    "bot_min_melee": 4,
+    "hold_ring_seconds": 12
   }
 }
