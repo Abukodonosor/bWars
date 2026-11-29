@@ -28,6 +28,7 @@
     "wasp_paper_spire",
     "wasp_sting_gallery"
   ],
+  "requires_base_tier": 2,
   "tags": [
     "comb"
   ],

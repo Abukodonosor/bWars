@@ -21,6 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "client" / "scripts"
 HOTKEYS = SCRIPTS / "ui" / "hotkeys.gd"
 CARD = SCRIPTS / "ui" / "command_card.gd"
+# The card's pages (unit, build, mutate, building) live in card_pages.gd.
+CARD_PAGES = SCRIPTS / "ui" / "card_pages.gd"
 BUILD_MENU = SCRIPTS / "ui" / "build_menu.gd"
 ACTIONS = SCRIPTS / "game_actions.gd"
 GAME = SCRIPTS / "game.gd"
@@ -60,7 +62,7 @@ def dispatch_actions(actions_src: str) -> dict[str, str]:
 
 
 def check_hotkey_table(errors: list[str]) -> None:
-    hk, card, acts = read(HOTKEYS), read(CARD), read(ACTIONS)
+    hk, card, acts = read(HOTKEYS), read(CARD) + read(CARD_PAGES), read(ACTIONS)
     dispatch = dispatch_actions(acts)
     for action in re.findall(r"\"([a-z_]+)\":\s*\[\d+,\s*\"[A-Z]\"\]", dict_block(hk, "ORDERS")):
         if f'_order("{action}"' not in card and f'"{action}"' not in card:

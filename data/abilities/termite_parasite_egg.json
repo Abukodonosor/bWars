@@ -10,7 +10,7 @@
   "effects": [
     {
       "type": "dot",
-      "dps": 7,
+      "dps": 8,
       "duration": 5,
       "affects": "enemy",
       "description": "Parasite Egg: a larva eats it from inside, {dps} HP per second for {duration}s.",

@@ -16,7 +16,7 @@
     },
     {
       "type": "damage",
-      "amount": 60,
+      "amount": 66,
       "affects": "enemy"
     },
     {

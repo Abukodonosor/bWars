@@ -1,0 +1,44 @@
+{
+  "id": "parasite_hero_mastery",
+  "faction": "parasites",
+  "name": "Hero Mastery",
+  "description": "Heroes recover their spells sooner.",
+  "tooltip": "Shorter cooldowns on every hero ability, each level.",
+  "researched_at": "parasite_mosquito_mire",
+  "affects_tags": [
+    "hero"
+  ],
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 125
+      },
+      "time": 50,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "cooldown",
+          "mul": 0.9
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 200
+      },
+      "time": 70,
+      "requires_research": [
+        "base_tier_2"
+      ],
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "cooldown",
+          "mul": 0.9
+        }
+      ]
+    }
+  ]
+}

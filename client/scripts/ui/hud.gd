@@ -87,34 +87,8 @@ func _ready() -> void:
 	_churn = churn
 	get_viewport().size_changed.connect(layout_bottom)
 	layout_bottom.call_deferred()
-	# Spell out each resource next to its icon and number: new players should
-	# never have to guess which counter is minerals.
-	for pair in [["FoodValue", "Food"], ["MineralsValue", "Minerals"], ["SupplyValue", "Supply"]]:
-		var value: Label = get_node("%" + pair[0])
-		value.add_theme_font_size_override("font_size", 21)
-		value.custom_minimum_size.x = 0
-		var caption := Label.new()
-		caption.name = pair[1] + "Caption"
-		caption.text = pair[1]
-		caption.theme_type_variation = &"MutedLabel"
-		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var row := value.get_parent()
-		row.add_child(caption)
-		row.move_child(caption, value.get_index())
-		value.custom_minimum_size.x = 58 if pair[0] != "SupplyValue" else 70
-		if pair[0] != "SupplyValue":
-			var rate := Label.new()
-			rate.name = pair[1] + "Income"
-			rate.theme_type_variation = &"MutedLabel"
-			rate.tooltip_text = "%s gathered per minute (last minute) plus building income" % pair[1]
-			rate.mouse_filter = Control.MOUSE_FILTER_PASS
-			rate.custom_minimum_size.x = 64
-			row.add_child(rate)
-			row.move_child(rate, value.get_index() + 1)
-			if pair[0] == "FoodValue":
-				food_income = rate
-			else:
-				minerals_income = rate
+	# Resource captions and income, and the main base tier badge (hud_top_bar.gd).
+	preload("hud_top_bar.gd").setup(self)
 	top_strip = TopStrip.new()
 	$Root.add_child(top_strip)
 	top_strip.build(top_bar, clock_label, top_bar.get_node("Row/ClockIcon"))

@@ -34,6 +34,7 @@ const SUITES := [
 	preload("test_game_speed.gd"),
 	preload("test_separation.gd"),
 	preload("test_heroes.gd"),
+	preload("test_hero_forms.gd"),
 	preload("test_hero_roster.gd"),
 	preload("test_abilities.gd"),
 	preload("test_micro.gd"),
@@ -55,6 +56,8 @@ const SUITES := [
 	preload("test_neutral_structures.gd"),
 	preload("test_neutral_plants.gd"),
 	preload("test_raids.gd"),
+	preload("test_research.gd"),
+	preload("test_base_tier.gd"),
 ]
 
 

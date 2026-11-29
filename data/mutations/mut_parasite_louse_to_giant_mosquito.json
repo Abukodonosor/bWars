@@ -10,5 +10,6 @@
   },
   "time": 24,
   "description": "Lice Worker to Giant Mosquito: it pupates in the mire and rises on glassy wings.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Mosquito Mire."
+  "tooltip": "Costs {cost} and takes {time}s inside the Mosquito Mire.",
+  "requires_base_tier": 2
 }

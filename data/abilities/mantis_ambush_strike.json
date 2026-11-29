@@ -18,8 +18,8 @@
     },
     {
       "type": "damage",
-      "amount": 80,
-      "amount_per_level": 40
+      "amount": 88,
+      "amount_per_level": 44
     },
     {
       "type": "stun",

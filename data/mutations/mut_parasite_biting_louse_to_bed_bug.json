@@ -13,5 +13,6 @@
     "parasite_mutation_tower_tier_2"
   ],
   "description": "Biting Louse to Bed Bug Stalker: it flattens, darkens and learns to hide.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Molting Cyst."
+  "tooltip": "Costs {cost} and takes {time}s inside the Molting Cyst.",
+  "requires_base_tier": 2
 }

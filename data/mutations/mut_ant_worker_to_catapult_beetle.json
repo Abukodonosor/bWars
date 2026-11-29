@@ -10,5 +10,6 @@
   },
   "time": 28,
   "description": "Worker Ant to Catapult Beetle: a worker is fused with a Soldier's frame into a siege beetle.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Sapper Pit. Design input: a Worker Ant and a Soldier Ant (fusion; the engine takes the worker until fusion inputs land)."
+  "tooltip": "Costs {cost} and takes {time}s inside the Sapper Pit. Design input: a Worker Ant and a Soldier Ant (fusion; the engine takes the worker until fusion inputs land).",
+  "requires_base_tier": 2
 }

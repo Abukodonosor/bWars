@@ -13,5 +13,6 @@
     "ant_upgrade_spire"
   ],
   "description": "Worker Ant to Burster: the Worker Ant is reshaped inside the Chitin Forge.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Chitin Forge. The Worker Ant is gone for good. Requires the Resin Spire. Select it and right-click the building, or press T and pick it."
+  "tooltip": "Costs {cost} and takes {time}s inside the Chitin Forge. The Worker Ant is gone for good. Requires the Resin Spire. Select it and right-click the building, or press T and pick it.",
+  "requires_base_tier": 2
 }

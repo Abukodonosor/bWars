@@ -6,6 +6,7 @@ Numbers: [catalog.md](catalog.md); identity: [../PARASITES.md](../PARASITES.md).
 | id | name | role | tier | cost (f/m) | crew | purpose |
 |---|---|---|---|---|---|---|
 | parasite_host_mound | Host Mound | base | 1 | 0/360 | 3-6 | A giant mound of fur and stretched skin over a sleeping host, its veins glowing with blood |
+| parasite_host_colony | Swollen Host Mound | base | 2 | 150/200 | 3-6 | Main base tier 2, grown in place: +10 supply, a defensive spit; unlocks the tier 2 buildings and castes |
 | parasite_saliva_spitter | Saliva Spitter | defense | 1 | 40/140 | 1-3 | A spore-crusted wart that spits gobs of numbing saliva, flyers included |
 | parasite_tissue_wall | Tissue Wall | defense | 1 | 0/55 | 1-2 | A pulsing ridge of scar tissue lined with stinging hairs |
 | parasite_blood_pool | Blood Pool | economy | 1 | 0/120 | 1-2 | A sunken cyst of warm blood fed by a tapped host vein |

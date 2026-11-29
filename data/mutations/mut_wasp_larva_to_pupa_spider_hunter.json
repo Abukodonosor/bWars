@@ -13,5 +13,6 @@
     "wasp_mutation_tower_tier_3"
   ],
   "description": "Grub to Hunter Pupa: fed on paralysed spiders, the grub seals itself in clay.",
-  "tooltip": "Costs {cost} and takes {time}s to seal. Guard the pupa until the Tarantula Hawk emerges. Needs Metamorph Comb tier three."
+  "tooltip": "Costs {cost} and takes {time}s to seal. Guard the pupa until the Tarantula Hawk emerges. Needs Metamorph Comb tier three.",
+  "requires_base_tier": 2
 }

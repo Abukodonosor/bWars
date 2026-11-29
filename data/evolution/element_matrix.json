@@ -10,7 +10,7 @@
       "metal": 155
     },
     "water": {
-      "fire": 130,
+      "fire": 115,
       "water": 100,
       "earth": 80,
       "metal": 100
@@ -24,7 +24,7 @@
     "metal": {
       "fire": 80,
       "water": 100,
-      "earth": 110,
+      "earth": 120,
       "metal": 100
     }
   },

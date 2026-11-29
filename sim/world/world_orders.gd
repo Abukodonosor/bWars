@@ -168,7 +168,7 @@ func _build_order_error(u: Entity, building_type: String, pos: Vector2i) -> Stri
 		return "this unit cannot build that"
 	var missing := wo.missing_requirements(u.owner, building_type)
 	if not missing.is_empty():
-		return "requires %s" % wo.data.buildings[missing[0]].name
+		return "requires %s" % wo.requirement_name(missing[0])
 	return wo.placement_error(building_type, pos, u.owner)
 
 

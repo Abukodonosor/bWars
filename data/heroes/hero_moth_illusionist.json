@@ -25,7 +25,7 @@
     "speed": 3.1,
     "attack": {
       "kind": "ranged",
-      "dmg": 4,
+      "dmg": 5,
       "range": 4.5,
       "cooldown": 1.45,
       "windup": 0.45,
@@ -190,5 +190,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Neutral camp boss. Kill her at her glade and she fights for you once, free. Her scales blind and her illusions confuse: focus her quickly before the night mirage lands."
+  "tooltip": "Neutral camp boss. Kill her at her glade and she fights for you once, free. Her scales blind and her illusions confuse: focus her quickly before the night mirage lands.",
+  "hero_role": "caster",
+  "role_text": "Turns fights with area spells and control."
 }

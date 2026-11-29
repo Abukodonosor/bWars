@@ -13,5 +13,6 @@
     "centipede_symbiont_bath"
   ],
   "description": "Symbiote Grub to Lacewing: it pupates and hatches as a golden-eyed Lacewing.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Symbiont Bath."
+  "tooltip": "Costs {cost} and takes {time}s inside the Symbiont Bath.",
+  "requires_base_tier": 2
 }

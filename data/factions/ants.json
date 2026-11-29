@@ -27,10 +27,9 @@
     "hero_carpenter_warlord",
     "hero_wood_ant_chemist"
   ],
-  "max_heroes": 3,
+  "max_heroes": 2,
   "hero_tiers": [
     1,
-    2,
-    3
+    2
   ]
 }

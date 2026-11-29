@@ -21,8 +21,8 @@
     },
     {
       "type": "damage",
-      "amount": 250,
-      "amount_per_level": 125,
+      "amount": 275,
+      "amount_per_level": 138,
       "affects": "enemy"
     },
     {

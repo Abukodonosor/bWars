@@ -26,5 +26,6 @@
     "parasite_mutation_tower_tier_3"
   ],
   "description": "Two Armoured Ticks and a Lice Worker to Behemoth Engorged Tick: three bodies gorge into one hill of a tick.",
-  "tooltip": "Two Armoured Ticks and a Lice Worker go in together; costs {cost} and takes {time}s. All are used up. Needs Molting Cyst tier three."
+  "tooltip": "Two Armoured Ticks and a Lice Worker go in together; costs {cost} and takes {time}s. All are used up. Needs Molting Cyst tier three.",
+  "requires_base_tier": 2
 }

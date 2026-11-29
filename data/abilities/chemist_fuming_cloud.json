@@ -19,7 +19,7 @@
     },
     {
       "type": "dot",
-      "dps": 25,
+      "dps": 28,
       "duration": 4,
       "description": "Burning: takes {dps} damage per second for {duration}s.",
       "tooltip": "Heal it or pull it back until the burn ends."

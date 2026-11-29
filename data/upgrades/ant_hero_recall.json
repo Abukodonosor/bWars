@@ -1,0 +1,41 @@
+{
+  "id": "ant_hero_recall",
+  "faction": "ants",
+  "name": "Hero Recall",
+  "description": "Fallen heroes come back sooner and cheaper.",
+  "tooltip": "Cheaper and faster revives at the hero building, each level.",
+  "researched_at": "ant_royal_altar",
+  "affects_tags": [
+    "hero"
+  ],
+  "levels": [
+    {
+      "cost": {
+        "food": 50,
+        "minerals": 75
+      },
+      "time": 35,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "revive",
+          "mul": 0.8
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 125
+      },
+      "time": 50,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "revive",
+          "mul": 0.8
+        }
+      ]
+    }
+  ]
+}

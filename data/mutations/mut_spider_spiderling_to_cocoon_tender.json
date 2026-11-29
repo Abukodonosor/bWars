@@ -12,5 +12,6 @@
     "spider_mutation_tower_tier_2"
   ],
   "description": "Spiderling to Cocoon Tender: the spiderling learns to spin healing cocoons.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Silk Crucible. The Spiderling stops gathering for good."
+  "tooltip": "Costs {cost} and takes {time}s inside the Silk Crucible. The Spiderling stops gathering for good.",
+  "requires_base_tier": 2
 }

@@ -234,6 +234,13 @@
    "states": {},
    "school": "fire"
   },
+  "ant_great_mound": {
+   "kind": "buildings",
+   "name": "Queen's Great Mound",
+   "file": "buildings/ant_great_mound.svg",
+   "states": {},
+   "minimap": "minimap/ant_great_mound.svg"
+  },
   "ant_healing_den": {
    "kind": "buildings",
    "name": "Nurse Gallery",
@@ -1660,6 +1667,13 @@
    "file": "abilities/centipede_cyanide_challenge.svg",
    "states": {},
    "school": "shadow"
+  },
+  "centipede_deep_hollow": {
+   "kind": "buildings",
+   "name": "Deep Hollow",
+   "file": "buildings/centipede_deep_hollow.svg",
+   "states": {},
+   "minimap": "minimap/centipede_deep_hollow.svg"
   },
   "centipede_deep_nest": {
    "kind": "buildings",
@@ -3177,6 +3191,41 @@
    "file": "resources/food.svg",
    "states": {}
   },
+  "forager_bounty_aura": {
+   "kind": "abilities",
+   "name": "Bounty Aura",
+   "file": "abilities/forager_bounty_aura.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "forager_dung_ball": {
+   "kind": "abilities",
+   "name": "Dung Ball",
+   "file": "abilities/forager_dung_ball.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "forager_great_haul": {
+   "kind": "abilities",
+   "name": "Great Haul",
+   "file": "abilities/forager_great_haul.svg",
+   "states": {},
+   "school": "physical"
+  },
+  "forager_mend": {
+   "kind": "abilities",
+   "name": "Packed Dung",
+   "file": "abilities/forager_mend.svg",
+   "states": {},
+   "school": "heal"
+  },
+  "forager_rich_soil": {
+   "kind": "abilities",
+   "name": "Rich Soil",
+   "file": "abilities/forager_rich_soil.svg",
+   "states": {},
+   "school": "heal"
+  },
   "fp_blood_feast": {
    "kind": "abilities",
    "name": "Blood Feast",
@@ -3601,6 +3650,25 @@
    "kind": "heroes",
    "name": "Emperor Darter",
    "file": "heroes/hero_dragonfly_skyhunter_hybrid.svg",
+   "states": {}
+  },
+  "hero_dung_beetle_forager": {
+   "kind": "heroes",
+   "name": "Dung Beetle Forager",
+   "file": "heroes/hero_dung_beetle_forager.svg",
+   "states": {},
+   "minimap": "minimap/hero_dung_beetle_forager.svg"
+  },
+  "hero_dung_beetle_forager_apex": {
+   "kind": "heroes",
+   "name": "Sacred Scarab",
+   "file": "heroes/hero_dung_beetle_forager_apex.svg",
+   "states": {}
+  },
+  "hero_dung_beetle_forager_hybrid": {
+   "kind": "heroes",
+   "name": "Scarab Provider",
+   "file": "heroes/hero_dung_beetle_forager_hybrid.svg",
    "states": {}
   },
   "hero_earwig_duelist": {
@@ -6361,6 +6429,13 @@
    "states": {},
    "minimap": "minimap/parasite_gland_spire.svg"
   },
+  "parasite_host_colony": {
+   "kind": "buildings",
+   "name": "Swollen Host Mound",
+   "file": "buildings/parasite_host_colony.svg",
+   "states": {},
+   "minimap": "minimap/parasite_host_colony.svg"
+  },
   "parasite_host_mound": {
    "kind": "buildings",
    "name": "Host Mound",
@@ -7044,6 +7119,13 @@
     "locked": "buildings/locked/spider_healing_cocoon.svg"
    },
    "minimap": "minimap/spider_healing_cocoon.svg"
+  },
+  "spider_high_citadel": {
+   "kind": "buildings",
+   "name": "High Web Citadel",
+   "file": "buildings/spider_high_citadel.svg",
+   "states": {},
+   "minimap": "minimap/spider_high_citadel.svg"
   },
   "spider_house": {
    "kind": "buildings",
@@ -9093,6 +9175,13 @@
     "locked": "buildings/locked/wasp_paper_nest.svg"
    },
    "minimap": "minimap/wasp_paper_nest.svg"
+  },
+  "wasp_paper_palace": {
+   "kind": "buildings",
+   "name": "Paper Palace",
+   "file": "buildings/wasp_paper_palace.svg",
+   "states": {},
+   "minimap": "minimap/wasp_paper_palace.svg"
   },
   "wasp_paper_snare": {
    "kind": "units",

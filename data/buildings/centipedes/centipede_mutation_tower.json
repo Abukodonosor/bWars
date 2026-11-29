@@ -27,6 +27,7 @@
   "requires": [
     "centipede_molting_pit"
   ],
+  "requires_base_tier": 2,
   "tags": [
     "mutation_tower"
   ],

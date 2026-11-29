@@ -9,7 +9,7 @@
   "effects": [
     {
       "type": "dot",
-      "dps": 14,
+      "dps": 15,
       "affects": "enemy",
       "description": "Venom Pool: takes {dps} damage a second while standing in it.",
       "tooltip": "Step out of it."

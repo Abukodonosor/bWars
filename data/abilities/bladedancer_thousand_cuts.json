@@ -25,8 +25,8 @@
     },
     {
       "type": "damage",
-      "amount": 20,
-      "amount_per_level": 10,
+      "amount": 22,
+      "amount_per_level": 11,
       "channel": true
     }
   ],

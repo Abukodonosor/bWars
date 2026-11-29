@@ -25,7 +25,7 @@
     "speed": 3.15,
     "attack": {
       "kind": "ranged",
-      "dmg": 4,
+      "dmg": 5,
       "range": 4.0,
       "cooldown": 1.45,
       "windup": 0.45,
@@ -192,5 +192,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Poison stacker: wins long fights; weak to burst."
+  "tooltip": "Poison stacker: wins long fights; weak to burst.",
+  "hero_role": "caster",
+  "role_text": "Turns fights with area spells and control."
 }

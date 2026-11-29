@@ -1,0 +1,187 @@
+{
+  "id": "hero_dung_beetle_forager",
+  "name": "Dung Beetle Forager",
+  "description": "A broad dung beetle that rolls food home for every colony: its aura speeds gathering and building, and it patches walls and expansions with packed dung.",
+  "faction": "any",
+  "hero_pool": "shared",
+  "hire": {
+    "source": "tavern",
+    "free_hire_on_kill": false
+  },
+  "unlock_tier": 1,
+  "requires": [],
+  "cost": {
+    "food": 150,
+    "minerals": 250
+  },
+  "build_time": 45,
+  "supply": 4,
+  "max_level": 10,
+  "base_stats": {
+    "hp": 140,
+    "mana": 0,
+    "armor": 1,
+    "armor_type": "hero",
+    "speed": 3.0,
+    "attack": {
+      "kind": "melee",
+      "dmg": 6,
+      "range": 1.0,
+      "cooldown": 1.4,
+      "windup": 0.4,
+      "can_target_ground": true,
+      "can_target_air": false,
+      "damage_type": "chitin"
+    },
+    "mana_regen": 0,
+    "hp_regen": 0
+  },
+  "per_level": {
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "str",
+    "str": {
+      "base": 20,
+      "per_level": 2.4
+    },
+    "agi": {
+      "base": 12,
+      "per_level": 1.2
+    },
+    "int": {
+      "base": 18,
+      "per_level": 2.2
+    }
+  },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_dung_beetle_forager_hybrid",
+      "name": "Scarab Provider",
+      "description": "A bigger shell and a bigger dung ball.",
+      "element": "earth",
+      "speed_bonus": 0.2,
+      "attributes": {
+        "str": 6,
+        "int": 4
+      },
+      "abilities": [],
+      "tooltip": "+{attributes.str} Strength, +{attributes.int} Intelligence, +{speed_bonus} speed."
+    },
+    {
+      "level": 10,
+      "id": "hero_dung_beetle_forager_apex",
+      "name": "Sacred Scarab",
+      "description": "The apex Forager: a sun-gold scarab the whole colony follows.",
+      "element": "earth",
+      "radius": 1.2,
+      "speed_bonus": 0.2,
+      "attributes": {
+        "str": 12,
+        "agi": 4,
+        "int": 8
+      },
+      "abilities": [],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed, a bigger body."
+    }
+  ],
+  "abilities": [
+    "forager_dung_ball",
+    "forager_mend",
+    "forager_rich_soil",
+    "forager_great_haul"
+  ],
+  "aura": "forager_bounty_aura",
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "xp": {
+    "table": [
+      200,
+      500,
+      900,
+      1400,
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
+    ],
+    "radius": 12.0,
+    "unit_base": 10,
+    "unit_per_tier": 15,
+    "hero_per_level": 100,
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
+  },
+  "revive": {
+    "cost_percent": 40,
+    "cost_per_level_percent": 10,
+    "time": 20,
+    "time_per_level": 5
+  },
+  "unlocks": [
+    {
+      "level": 2,
+      "kind": "revive",
+      "name": "Rolled Home",
+      "description": "Revive costs {cost_percent|abs}% less and takes {time_percent|abs}% less time.",
+      "cost_percent": -20,
+      "time_percent": -25
+    },
+    {
+      "level": 3,
+      "kind": "aura_radius",
+      "name": "Wider Bounty",
+      "description": "The hero's aura reaches {radius_bonus} further.",
+      "radius_bonus": 1.5
+    },
+    {
+      "level": 4,
+      "kind": "item_slot",
+      "name": "Pouch",
+      "description": "A second item slot."
+    },
+    {
+      "level": 6,
+      "kind": "item_slot",
+      "name": "Trophy Pouch",
+      "description": "A third item slot."
+    },
+    {
+      "level": 7,
+      "kind": "choice",
+      "description": "Pick one, for good.",
+      "options": [
+        "hero_choice_deep_reserves",
+        "hero_choice_rally_pheromone"
+      ]
+    },
+    {
+      "level": 9,
+      "kind": "aura_radius",
+      "name": "Wider Bounty II",
+      "description": "The hero's aura reaches another {radius_bonus} further.",
+      "radius_bonus": 1.5
+    },
+    {
+      "level": 10,
+      "kind": "revive",
+      "name": "Rolled Home II",
+      "description": "Revive costs another {cost_percent|abs}% less and takes another {time_percent|abs}% less time.",
+      "cost_percent": -20,
+      "time_percent": -25
+    }
+  ],
+  "collision": {
+    "radius": 1.0,
+    "mass": 10,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Economy hero for every race: summon it early to gather and build faster.",
+  "hero_role": "eco",
+  "role_text": "Speeds gathering and building, repairs, pushes foes into traps."
+}

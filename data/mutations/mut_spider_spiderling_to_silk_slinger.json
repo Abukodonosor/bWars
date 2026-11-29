@@ -10,5 +10,6 @@
   },
   "time": 32,
   "description": "Spiderling to Silk Slinger: the Spiderling is reshaped inside the Siege Loom.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Siege Loom. The Spiderling is gone for good. Select it and right-click the building, or press T and pick it."
+  "tooltip": "Costs {cost} and takes {time}s inside the Siege Loom. The Spiderling is gone for good. Select it and right-click the building, or press T and pick it.",
+  "requires_base_tier": 2
 }

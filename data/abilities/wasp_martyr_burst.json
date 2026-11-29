@@ -10,12 +10,12 @@
   "effects": [
     {
       "type": "damage",
-      "amount": 45,
+      "amount": 50,
       "affects": "enemy"
     },
     {
       "type": "dot",
-      "dps": 5,
+      "dps": 6,
       "duration": 4,
       "affects": "enemy",
       "description": "Venom Burst: loses {dps} HP per second for {duration}s.",

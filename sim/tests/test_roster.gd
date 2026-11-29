@@ -192,7 +192,8 @@ func test_healing_worker_heals_a_wounded_soldier() -> void:
 func test_chain_mutation_and_tier_gates() -> void:
 	var w := _world()
 	var forge := w.spawn_building("ant_chitin_forge", 0, H.at(0, 0))
-	w.spawn_building("ant_hive", 0, H.at(-12, 0))
+	# Tier 2 castes need the main base at tier 2 (the in-place upgrade).
+	w.spawn_building("ant_great_mound", 0, H.at(-12, 0))
 	var soldier := w.spawn_unit("ant_soldier", 0, H.at(4, 0))
 	w.issue(Command.mutate(0, 0, soldier.id, forge.id, "mut_ant_soldier_to_bullet_ant"))
 	w.step()

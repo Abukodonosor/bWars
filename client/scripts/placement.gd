@@ -27,7 +27,7 @@ static func check(world: World, player: int, building_type: String, ground: Vect
 		return reason
 	var missing := world.missing_requirements(player, building_type)
 	if not missing.is_empty():
-		return "requires %s" % world.data.buildings[missing[0]].name
+		return "requires %s" % world.requirement_name(missing[0])
 	var cost: Dictionary = world.data.buildings[building_type].cost
 	for r: String in cost:
 		if world.players[player].get(r, 0) < cost[r]:

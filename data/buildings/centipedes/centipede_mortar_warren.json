@@ -27,6 +27,7 @@
     "centipede_upgrade_spire",
     "centipede_venom_cistern"
   ],
+  "requires_base_tier": 2,
   "tags": [
     "defense"
   ],
@@ -41,7 +42,7 @@
   "tooltip": "Siege: a Venom Spitter becomes a Rot Mortar that lobs oil globs: they slow and leave a flammable slick.",
   "attack": {
     "kind": "ranged",
-    "dmg": 34,
+    "dmg": 39,
     "range": 10.0,
     "cooldown": 4.0,
     "windup": 0.6,

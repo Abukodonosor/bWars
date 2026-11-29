@@ -7,58 +7,158 @@
   "$defs": {
     "attribute": {
       "type": "object",
-      "required": ["base", "per_level"],
+      "required": [
+        "base",
+        "per_level"
+      ],
       "additionalProperties": false,
       "properties": {
-        "base": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-        "per_level": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+        "base": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
+        "per_level": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        }
       }
     }
   },
-  "required": ["id", "faction", "base_stats", "per_level", "abilities", "aura", "collision", "description", "tooltip"],
+  "required": [
+    "id",
+    "faction",
+    "base_stats",
+    "per_level",
+    "abilities",
+    "aura",
+    "collision",
+    "description",
+    "tooltip"
+  ],
   "additionalProperties": false,
   "properties": {
-    "id": { "$ref": "common.schema.json#/$defs/id" },
-    "faction": { "$ref": "common.schema.json#/$defs/id" },
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "faction": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
     "hero_pool": {
       "description": "shared: one of the heroes every race may summon at its altar (faction \"any\"); listed in each opting race's altar produces (docs/HEROES.md).",
-      "enum": ["shared"]
+      "enum": [
+        "shared"
+      ]
     },
-    "name": { "$ref": "common.schema.json#/$defs/text" },
-    "description": { "$ref": "common.schema.json#/$defs/text" },
-    "tooltip": { "$ref": "common.schema.json#/$defs/text" },
+    "name": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "description": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "tooltip": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "hero_role": {
+      "description": "What the hero is for, shown as a badge in the hero house: eco, tank, fighter, assassin, support, caster, summoner, builder.",
+      "enum": [
+        "eco",
+        "tank",
+        "fighter",
+        "assassin",
+        "support",
+        "caster",
+        "summoner",
+        "builder"
+      ]
+    },
+    "role_text": {
+      "description": "One line under the role badge: what this hero does for the army.",
+      "type": "string",
+      "maxLength": 90
+    },
     "affinity": {
       "description": "Element and time of day the hero leans to. element picks the level 1 affinity passive (affinity_<element>) and, once the element matrix exists, the hero's element for it; time is the circadian bias (diurnal / nocturnal), turned into a circadian block when day and night lands (docs/HEROES.md).",
       "type": "object",
-      "required": ["element", "time"],
+      "required": [
+        "element",
+        "time"
+      ],
       "additionalProperties": false,
       "properties": {
-        "element": { "enum": ["fire", "water", "earth", "metal"] },
-        "time": { "enum": ["diurnal", "nocturnal"] }
+        "element": {
+          "enum": [
+            "fire",
+            "water",
+            "earth",
+            "metal"
+          ]
+        },
+        "time": {
+          "enum": [
+            "diurnal",
+            "nocturnal"
+          ]
+        }
       }
     },
-    "allied": { "description": "An allied bug of another kin who fights for this faction (e.g. the Mantis for the Silk Court). Text and hero card only.", "type": "boolean" },
-    "mercenary": { "description": "Hired at a neutral tavern by any faction (faction must be \"neutral\"). Counts toward the hero limit; one hire per player per game.", "type": "boolean" },
-    "pending_faction": { "description": "The hero's faction pack lives on an unmerged branch: the validator accepts the missing faction file. Remove when the faction merges.", "type": "boolean" },
-    "cost": { "$ref": "common.schema.json#/$defs/cost" },
-    "build_time": { "$ref": "common.schema.json#/$defs/non_negative_number" },
+    "allied": {
+      "description": "An allied bug of another kin who fights for this faction (e.g. the Mantis for the Silk Court). Text and hero card only.",
+      "type": "boolean"
+    },
+    "mercenary": {
+      "description": "Hired at a neutral tavern by any faction (faction must be \"neutral\"). Counts toward the hero limit; one hire per player per game.",
+      "type": "boolean"
+    },
+    "pending_faction": {
+      "description": "The hero's faction pack lives on an unmerged branch: the validator accepts the missing faction file. Remove when the faction merges.",
+      "type": "boolean"
+    },
+    "cost": {
+      "$ref": "common.schema.json#/$defs/cost"
+    },
+    "build_time": {
+      "$ref": "common.schema.json#/$defs/non_negative_number"
+    },
     "supply": {
       "description": "Supply this hero USES, like unit.supply. Sim default 1.",
       "$ref": "common.schema.json#/$defs/non_negative_int"
     },
-    "max_level": { "description": "Level cap. Sim default 10.", "type": "integer", "minimum": 1, "maximum": 100 },
-    "ultimate_level": { "description": "Hero level needed for the ultimate. Sim default 6.", "type": "integer", "minimum": 1, "maximum": 100 },
-    "ability_level_step": { "description": "Hero levels between ability ranks. Sim default 2.", "type": "integer", "minimum": 1, "maximum": 10 },
-    "radius": { "description": "Footprint radius in world units. Sim default 0.8.", "$ref": "common.schema.json#/$defs/positive_number" },
-    "flight_height": { "description": "Flying heroes (collision layer air): drawn height in world units (client). Sim default 2.5.", "$ref": "common.schema.json#/$defs/positive_number" },
+    "max_level": {
+      "description": "Level cap. Sim default 10.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "ultimate_level": {
+      "description": "Hero level needed for the ultimate. Sim default 6.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "ability_level_step": {
+      "description": "Hero levels between ability ranks. Sim default 2.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "radius": {
+      "description": "Footprint radius in world units. Sim default 0.8.",
+      "$ref": "common.schema.json#/$defs/positive_number"
+    },
+    "flight_height": {
+      "description": "Flying heroes (collision layer air): drawn height in world units (client). Sim default 2.5.",
+      "$ref": "common.schema.json#/$defs/positive_number"
+    },
     "tags": {
       "description": "Extra unit tags for the hero (e.g. diurnal, nocturnal); hero and ground are always added.",
       "$ref": "common.schema.json#/$defs/id_list"
     },
-    "circadian": { "$ref": "common.schema.json#/$defs/circadian" },
+    "circadian": {
+      "$ref": "common.schema.json#/$defs/circadian"
+    },
     "unlock_tier": {
       "description": "Tech tier that unlocks this hero for hire (1 = from the start, 2 and 3 need the buildings in requires). Pools of 5-6 heroes per faction open up as the player techs; up to 3 heroes per game.",
-      "type": "integer", "minimum": 1, "maximum": 3
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
     },
     "requires": {
       "description": "Building ids the player must own (finished) to train this hero, on top of the altar that produces it. Enforced by the sim once heroes gate on it (see docs/HEROES.md, Engine needs (extra)).",
@@ -71,30 +171,76 @@
     "hire": {
       "description": "Neutral heroes only (faction neutral): how any faction gets them. tavern = hired for cost at a tavern; boss_camp = guards a creep camp at boss_level, gives XP when killed, and free_hire_on_kill lets the killer hire it once for free.",
       "type": "object",
-      "required": ["source"],
+      "required": [
+        "source"
+      ],
       "additionalProperties": false,
       "properties": {
-        "source": { "enum": ["tavern", "boss_camp"] },
-        "boss_level": { "description": "Level the boss spawns at in its camp (boss_camp only).", "type": "integer", "minimum": 1, "maximum": 100 },
-        "free_hire_on_kill": { "description": "The player who kills it may hire it once for free.", "type": "boolean" }
+        "source": {
+          "enum": [
+            "tavern",
+            "boss_camp"
+          ]
+        },
+        "boss_level": {
+          "description": "Level the boss spawns at in its camp (boss_camp only).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "free_hire_on_kill": {
+          "description": "The player who kills it may hire it once for free.",
+          "type": "boolean"
+        }
       }
     },
-    "collision": { "$ref": "common.schema.json#/$defs/unit_collision" },
+    "collision": {
+      "$ref": "common.schema.json#/$defs/unit_collision"
+    },
     "base_stats": {
       "type": "object",
-      "required": ["hp", "mana", "armor", "speed", "attack"],
+      "required": [
+        "hp",
+        "mana",
+        "armor",
+        "speed",
+        "attack"
+      ],
       "additionalProperties": false,
       "properties": {
-        "hp": { "$ref": "common.schema.json#/$defs/positive_int" },
-        "mana": { "$ref": "common.schema.json#/$defs/non_negative_int" },
-        "armor": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-        "armor_type": { "$ref": "common.schema.json#/$defs/armor_type" },
-        "speed": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-        "sight": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-        "detection": { "description": "Detector radius in world units (fog of war). Default 0.", "$ref": "common.schema.json#/$defs/non_negative_number" },
-        "mana_regen": { "description": "Mana per second.", "$ref": "common.schema.json#/$defs/non_negative_number" },
-        "hp_regen": { "description": "HP per second.", "$ref": "common.schema.json#/$defs/non_negative_number" },
-        "attack": { "$ref": "common.schema.json#/$defs/attack" }
+        "hp": {
+          "$ref": "common.schema.json#/$defs/positive_int"
+        },
+        "mana": {
+          "$ref": "common.schema.json#/$defs/non_negative_int"
+        },
+        "armor": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
+        "armor_type": {
+          "$ref": "common.schema.json#/$defs/armor_type"
+        },
+        "speed": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
+        "sight": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
+        "detection": {
+          "description": "Detector radius in world units (fog of war). Default 0.",
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
+        "mana_regen": {
+          "description": "Mana per second.",
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
+        "hp_regen": {
+          "description": "HP per second.",
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
+        "attack": {
+          "$ref": "common.schema.json#/$defs/attack"
+        }
       }
     },
     "per_level": {
@@ -102,31 +248,62 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "hp": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-        "mana": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-        "armor": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-        "dmg": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-        "speed": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+        "hp": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
+        "mana": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
+        "armor": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
+        "dmg": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
+        "speed": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        }
       }
     },
     "abilities": {
       "type": "array",
-      "items": { "$ref": "common.schema.json#/$defs/id" },
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
       "minItems": 4,
       "maxItems": 4,
       "uniqueItems": true
     },
-    "aura": { "$ref": "common.schema.json#/$defs/id" },
+    "aura": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
     "attributes": {
       "description": "WC3-style Strength / Agility / Intelligence. Strength adds HP and HP regen, Agility armor and attack speed, Intelligence mana and mana regen; the primary attribute also adds damage (see attribute_rules). With attributes, base_stats hp / mana / armor / attack.dmg are the values before attributes.",
       "type": "object",
-      "required": ["primary", "str", "agi", "int"],
+      "required": [
+        "primary",
+        "str",
+        "agi",
+        "int"
+      ],
       "additionalProperties": false,
       "properties": {
-        "primary": { "enum": ["str", "agi", "int"] },
-        "str": { "$ref": "#/$defs/attribute" },
-        "agi": { "$ref": "#/$defs/attribute" },
-        "int": { "$ref": "#/$defs/attribute" }
+        "primary": {
+          "enum": [
+            "str",
+            "agi",
+            "int"
+          ]
+        },
+        "str": {
+          "$ref": "#/$defs/attribute"
+        },
+        "agi": {
+          "$ref": "#/$defs/attribute"
+        },
+        "int": {
+          "$ref": "#/$defs/attribute"
+        }
       }
     },
     "forms": {
@@ -134,31 +311,67 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["level", "id", "description", "tooltip"],
+        "required": [
+          "level",
+          "id",
+          "description",
+          "tooltip"
+        ],
         "additionalProperties": false,
         "properties": {
-          "level": { "type": "integer", "minimum": 2, "maximum": 100 },
-          "id": { "$ref": "common.schema.json#/$defs/id" },
-          "name": { "$ref": "common.schema.json#/$defs/text" },
-          "description": { "$ref": "common.schema.json#/$defs/text" },
-          "tooltip": { "$ref": "common.schema.json#/$defs/text" },
+          "level": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 100
+          },
+          "id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "name": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "description": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "tooltip": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
           "element": {
             "description": "Element affinity of this form (fire, water, earth, metal; the evolution ring). Read by the evolution / element matrix once it is merged; the sim ignores it today.",
-            "enum": ["fire", "water", "earth", "metal"]
+            "enum": [
+              "fire",
+              "water",
+              "earth",
+              "metal"
+            ]
           },
-          "radius": { "$ref": "common.schema.json#/$defs/positive_number" },
-          "speed_bonus": { "type": "number" },
-          "attack": { "type": "object" },
+          "radius": {
+            "$ref": "common.schema.json#/$defs/positive_number"
+          },
+          "speed_bonus": {
+            "type": "number"
+          },
+          "attack": {
+            "type": "object"
+          },
           "attributes": {
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "str": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-              "agi": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-              "int": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+              "str": {
+                "$ref": "common.schema.json#/$defs/non_negative_number"
+              },
+              "agi": {
+                "$ref": "common.schema.json#/$defs/non_negative_number"
+              },
+              "int": {
+                "$ref": "common.schema.json#/$defs/non_negative_number"
+              }
             }
           },
-          "abilities": { "$ref": "common.schema.json#/$defs/id_list" }
+          "abilities": {
+            "$ref": "common.schema.json#/$defs/id_list"
+          }
         }
       }
     },
@@ -167,20 +380,58 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["level", "kind"],
+        "required": [
+          "level",
+          "kind"
+        ],
         "additionalProperties": false,
         "properties": {
-          "level": { "type": "integer", "minimum": 1, "maximum": 100 },
-          "kind": { "enum": ["ability", "choice", "aura_radius", "mutation_speed", "item_slot", "revive"] },
-          "name": { "$ref": "common.schema.json#/$defs/text" },
-          "description": { "$ref": "common.schema.json#/$defs/text" },
-          "ability": { "$ref": "common.schema.json#/$defs/id" },
-          "options": { "$ref": "common.schema.json#/$defs/id_list" },
-          "radius_bonus": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-          "percent": { "$ref": "common.schema.json#/$defs/non_negative_int" },
-          "radius": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-          "cost_percent": { "type": "integer", "minimum": -90, "maximum": 100 },
-          "time_percent": { "type": "integer", "minimum": -90, "maximum": 100 }
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "kind": {
+            "enum": [
+              "ability",
+              "choice",
+              "aura_radius",
+              "mutation_speed",
+              "item_slot",
+              "revive"
+            ]
+          },
+          "name": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "description": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "ability": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "options": {
+            "$ref": "common.schema.json#/$defs/id_list"
+          },
+          "radius_bonus": {
+            "$ref": "common.schema.json#/$defs/non_negative_number"
+          },
+          "percent": {
+            "$ref": "common.schema.json#/$defs/non_negative_int"
+          },
+          "radius": {
+            "$ref": "common.schema.json#/$defs/non_negative_number"
+          },
+          "cost_percent": {
+            "type": "integer",
+            "minimum": -90,
+            "maximum": 100
+          },
+          "time_percent": {
+            "type": "integer",
+            "minimum": -90,
+            "maximum": 100
+          }
         }
       }
     },
@@ -189,13 +440,27 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "hp_per_str": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-        "hp_regen_per_str": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-        "armor_per_agi": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-        "attack_speed_percent_per_agi": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-        "mana_per_int": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-        "mana_regen_per_int": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-        "damage_per_primary": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+        "hp_per_str": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
+        "hp_regen_per_str": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
+        "armor_per_agi": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
+        "attack_speed_percent_per_agi": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
+        "mana_per_int": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
+        "mana_regen_per_int": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
+        "damage_per_primary": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        }
       }
     },
     "xp": {
@@ -206,14 +471,26 @@
         "table": {
           "description": "Total XP needed for level 2, 3, ... (at least max_level - 1 entries, increasing).",
           "type": "array",
-          "items": { "$ref": "common.schema.json#/$defs/positive_int" },
+          "items": {
+            "$ref": "common.schema.json#/$defs/positive_int"
+          },
           "minItems": 1
         },
-        "radius": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-        "unit_base": { "$ref": "common.schema.json#/$defs/non_negative_int" },
-        "unit_per_tier": { "$ref": "common.schema.json#/$defs/non_negative_int" },
-        "hero_per_level": { "$ref": "common.schema.json#/$defs/non_negative_int" },
-        "creep_percent": { "$ref": "common.schema.json#/$defs/non_negative_int" },
+        "radius": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
+        "unit_base": {
+          "$ref": "common.schema.json#/$defs/non_negative_int"
+        },
+        "unit_per_tier": {
+          "$ref": "common.schema.json#/$defs/non_negative_int"
+        },
+        "hero_per_level": {
+          "$ref": "common.schema.json#/$defs/non_negative_int"
+        },
+        "creep_percent": {
+          "$ref": "common.schema.json#/$defs/non_negative_int"
+        },
         "level_falloff_percent": {
           "description": "Kill XP drops this percent per level the hero is above the victim (unit level = its level field, else tier; hero = its level).",
           "$ref": "common.schema.json#/$defs/non_negative_int"
@@ -229,10 +506,18 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "cost_percent": { "$ref": "common.schema.json#/$defs/non_negative_int" },
-        "cost_per_level_percent": { "$ref": "common.schema.json#/$defs/non_negative_int" },
-        "time": { "$ref": "common.schema.json#/$defs/non_negative_number" },
-        "time_per_level": { "$ref": "common.schema.json#/$defs/non_negative_number" }
+        "cost_percent": {
+          "$ref": "common.schema.json#/$defs/non_negative_int"
+        },
+        "cost_per_level_percent": {
+          "$ref": "common.schema.json#/$defs/non_negative_int"
+        },
+        "time": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        },
+        "time_per_level": {
+          "$ref": "common.schema.json#/$defs/non_negative_number"
+        }
       }
     }
   }

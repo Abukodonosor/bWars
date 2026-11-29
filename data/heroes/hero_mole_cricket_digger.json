@@ -23,7 +23,7 @@
     "sight": 12,
     "attack": {
       "kind": "melee",
-      "dmg": 3,
+      "dmg": 4,
       "range": 1.0,
       "cooldown": 1.4,
       "windup": 0.4,
@@ -189,5 +189,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Burrow hero: hides underground, erupts under enemies and shakes the ground in a long earthquake. Good against slow armies and siege. Weak against air. Summon at the Matriarch Shrine."
+  "tooltip": "Burrow hero: hides underground, erupts under enemies and shakes the ground in a long earthquake. Good against slow armies and siege. Weak against air. Summon at the Matriarch Shrine.",
+  "hero_role": "fighter",
+  "role_text": "Frontline damage that lifts the troops around it."
 }

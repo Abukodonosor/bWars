@@ -17,8 +17,8 @@
   "effects": [
     {
       "type": "damage",
-      "amount": 25,
-      "amount_per_level": 15,
+      "amount": 28,
+      "amount_per_level": 17,
       "channel": true
     },
     {

@@ -38,7 +38,7 @@
     "sight": 12,
     "attack": {
       "kind": "melee",
-      "dmg": 2,
+      "dmg": 3,
       "range": 1.0,
       "cooldown": 1.35,
       "windup": 0.4,
@@ -212,5 +212,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Strength hero, melee. Lay Eggs adds free Broodlings; Formic Spray burns armor off a clump; Royal Jelly heals; Swarm Call (ultimate) frenzies the army and summons waves of brood. Strong in long fights, weak if caught alone. Evolves at levels {forms.0.level} and {forms.1.level}."
+  "tooltip": "Strength hero, melee. Lay Eggs adds free Broodlings; Formic Spray burns armor off a clump; Royal Jelly heals; Swarm Call (ultimate) frenzies the army and summons waves of brood. Strong in long fights, weak if caught alone. Evolves at levels {forms.0.level} and {forms.1.level}.",
+  "hero_role": "summoner",
+  "role_text": "Fights with a brood: summons and eggs swell the army."
 }

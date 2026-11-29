@@ -11,12 +11,12 @@
   "effects": [
     {
       "type": "damage",
-      "amount": 15,
+      "amount": 17,
       "affects": "enemy"
     },
     {
       "type": "dot",
-      "dps": 6,
+      "dps": 7,
       "duration": 4,
       "affects": "enemy",
       "stacks": false,

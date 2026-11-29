@@ -23,7 +23,7 @@
     "speed": 3.0,
     "attack": {
       "kind": "ranged",
-      "dmg": 4,
+      "dmg": 5,
       "range": 5.0,
       "cooldown": 1.45,
       "windup": 0.45,
@@ -194,5 +194,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Controller: decides fights from range; fragile when caught."
+  "tooltip": "Controller: decides fights from range; fragile when caught.",
+  "hero_role": "caster",
+  "role_text": "Turns fights with area spells and control."
 }

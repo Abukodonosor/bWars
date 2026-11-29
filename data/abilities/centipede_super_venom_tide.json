@@ -11,12 +11,12 @@
   "effects": [
     {
       "type": "damage",
-      "amount": 50,
+      "amount": 55,
       "affects": "enemy"
     },
     {
       "type": "dot",
-      "dps": 10,
+      "dps": 11,
       "duration": 4,
       "affects": "enemy",
       "description": "Venom Tide: takes {dps} poison damage a second for {duration}s.",

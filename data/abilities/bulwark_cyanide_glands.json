@@ -12,8 +12,8 @@
   "effects": [
     {
       "type": "dot",
-      "dps": 8,
-      "dps_per_level": 5,
+      "dps": 9,
+      "dps_per_level": 6,
       "duration": 5,
       "affects": "enemy",
       "description": "Cyanide Glands: loses {dps} HP per second for {duration}s.",

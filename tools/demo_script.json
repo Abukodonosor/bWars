@@ -33,6 +33,11 @@
    "camera": {"at": [34, 62]},
    "do": [{"spawn": "ant_worker", "at": [30, 58], "count": 3, "as": "builders"}]},
   {"time": 12.5, "do": [{"units": "builders", "build": "ant_feeder", "at": [33, 62], "as": "colony"}]},
+  {"time": 20, "caption": "Base tier 2: workers raise the Queen's Mound in place into the Great Mound. It unlocks the advanced buildings and castes.",
+   "camera": {"at": [16, 40]},
+   "do": [{"cheat": "instant_build"}, {"spawn": "ant_worker", "at": [20, 46], "count": 2, "as": "base_crew"}]},
+  {"time": 20.5, "do": [{"units": "base_crew", "build": "ant_great_mound", "at": [16, 40], "as": "great_mound"}]},
+  {"time": 24, "do": [{"cheat": "instant_build", "on": false}]},
   {"time": 26, "caption": "Evolution: select a worker and open the Evolve panel. The building decides what it becomes.",
    "camera": {"at": [28, 26]},
    "do": [
@@ -84,10 +89,10 @@
   {"time": 65.5, "do": [{"units": "queen", "cast": "queen_formic_spray", "target": "pack"}]},
   {"time": 69, "do": [{"units": "queen", "attack_move": [44, 61]}]},
   {"time": 76, "caption": "Healers: nurses spit healing on wounded allies on their own (autocast).",
-   "camera": {"at": [40, 44]},
+   "camera": {"at": [34, 49]},
    "do": [
-    {"spawn": "ant_soldier", "at": [40, 44], "count": 3, "as": "wounded"},
-    {"spawn": "ant_nurse", "at": [37, 46], "count": 2, "as": "nurses"}
+    {"spawn": "ant_soldier", "at": [34, 49], "count": 3, "as": "wounded"},
+    {"spawn": "ant_nurse", "at": [31, 51], "count": 2, "as": "nurses"}
    ]},
   {"time": 76.5, "do": [{"units": "wounded", "set_hp": 30}]},
   {"time": 86, "caption": "Combo: a resin layer pours sticky resin, the fire spitter lights it, the Alate lures and the Major taunts: the spiders run through the fire.",

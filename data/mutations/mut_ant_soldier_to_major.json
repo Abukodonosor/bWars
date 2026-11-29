@@ -12,5 +12,6 @@
   "tooltip": "Costs {cost} and takes {time}s inside the Caste Chamber. Needs a Soldier Ant, not a worker, so it spends no extra gatherer.",
   "experience": {
     "hits": 10
-  }
+  },
+  "requires_base_tier": 2
 }

@@ -24,7 +24,7 @@
     "sight": 9.0,
     "attack": {
       "kind": "ranged",
-      "dmg": 3,
+      "dmg": 4,
       "range": 4.5,
       "cooldown": 1.6,
       "windup": 0.4,
@@ -192,5 +192,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Healer hero: transfers life, blooms healing spores and drains enemies; her ultimate saves a losing fight. Good in long fights. Weak against burst and divers. Needs the Centipede Swarm faction (planned)."
+  "tooltip": "Healer hero: transfers life, blooms healing spores and drains enemies; her ultimate saves a losing fight. Good in long fights. Weak against burst and divers. Needs the Centipede Swarm faction (planned).",
+  "hero_role": "support",
+  "role_text": "Keeps the army alive with heals and protective auras."
 }

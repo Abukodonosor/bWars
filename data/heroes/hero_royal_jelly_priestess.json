@@ -23,7 +23,7 @@
     "speed": 3.0,
     "attack": {
       "kind": "ranged",
-      "dmg": 4,
+      "dmg": 5,
       "range": 4.5,
       "cooldown": 1.45,
       "windup": 0.45,
@@ -190,5 +190,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Healer: keeps heroes alive; weak alone."
+  "tooltip": "Healer: keeps heroes alive; weak alone.",
+  "hero_role": "support",
+  "role_text": "Keeps the army alive with heals and protective auras."
 }

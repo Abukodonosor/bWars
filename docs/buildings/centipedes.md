@@ -6,6 +6,7 @@ Numbers: [catalog.md](catalog.md); looks: [looks.md](looks.md); identity: [../bu
 | id | name | role | tier | cost (f/m) | crew | purpose |
 |---|---|---|---|---|---|---|
 | centipede_hollow | Hollow | base | 1 | 0/345 | 2-5 | Build more near new resource fields to shorten grub trips |
+| centipede_deep_hollow | Deep Hollow | base | 2 | 150/200 | 2-5 | Main base tier 2, grown in place: +10 supply, a defensive spit; unlocks the tier 2 buildings and castes |
 | centipede_chitin_palisade | Chitin Palisade | defense | 1 | 0/60 | 1-3 | Wall: blocks paths and pricks melee attackers |
 | centipede_spore_pod | Spore Pod | defense | 1 | 40/135 | 1-3 | Holds a choke; outranges ranged units but cannot move |
 | centipede_feeder | Rot Pit | economy | 1 | 0/115 | 1-3 | A second drop-off for far fields, with passive food income |

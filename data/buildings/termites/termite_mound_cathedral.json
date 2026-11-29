@@ -5,6 +5,7 @@
   "role": "base",
   "slot": "base",
   "tier": 1,
+  "base_tier": 1,
   "hp": 2940,
   "sight": 14,
   "armor": 7,

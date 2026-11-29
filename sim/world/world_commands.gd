@@ -74,6 +74,8 @@ func _apply(cmd: Command) -> void:
 				wo._event("fog_changed", {"player": cmd.player, "reveal": wo.vision.reveal_map})
 		Command.Type.HIRE:
 			wo.heroes.apply_hire(cmd)
+		Command.Type.RESEARCH:
+			wo.research_sys.apply(cmd)
 		_:
 			if cmd.type == Command.Type.CAST and wo.abilities.try_toggle(cmd):
 				return

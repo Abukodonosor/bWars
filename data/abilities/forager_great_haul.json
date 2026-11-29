@@ -1,0 +1,46 @@
+{
+  "id": "forager_great_haul",
+  "name": "Great Haul",
+  "description": "Ultimate. The whole colony hauls at once: nearby allies work much faster and gain armor for a while.",
+  "kind": "target",
+  "ultimate": true,
+  "target": "self",
+  "radius": 10.0,
+  "cooldown": 120,
+  "cooldown_per_level": -15,
+  "mana": 150,
+  "max_level": 3,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "gather",
+      "mul": 1.5,
+      "mul_per_level": 0.15,
+      "duration": 20,
+      "affects": "ally",
+      "description": "Great Haul: gathers {mul} faster for {duration}s.",
+      "tooltip": "Time it for a new expansion."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "build",
+      "mul": 1.5,
+      "mul_per_level": 0.15,
+      "duration": 20,
+      "affects": "ally",
+      "description": "Great Haul: builds {mul} faster for {duration}s.",
+      "tooltip": "Time it for a new expansion."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 2,
+      "add_per_level": 1,
+      "duration": 20,
+      "affects": "ally",
+      "description": "Great Haul: +{add} armor for {duration}s.",
+      "tooltip": "Fades after the haul."
+    }
+  ],
+  "tooltip": "Expansion burst: a colony goes up in half the time."
+}

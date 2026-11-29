@@ -5,6 +5,7 @@
   "role": "base",
   "slot": "base",
   "tier": 1,
+  "base_tier": 1,
   "hp": 1440,
   "sight": 14,
   "armor": 3,
@@ -37,5 +38,6 @@
     "blocks_pathing": true
   },
   "description": "Paper Nest: the Queen's great grey comb tower, layer on layer of chewed paper.",
-  "tooltip": "Town hall: trains Paper Drudges and takes nectar and pulp. +{supply} supply."
+  "tooltip": "Town hall: trains Paper Drudges and takes nectar and pulp. +{supply} supply.",
+  "upgrades_to": "wasp_paper_palace"
 }

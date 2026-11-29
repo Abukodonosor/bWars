@@ -21,7 +21,7 @@
     "speed": 3.2,
     "attack": {
       "kind": "melee",
-      "dmg": 2,
+      "dmg": 3,
       "range": 1.0,
       "cooldown": 1.3,
       "windup": 0.35,
@@ -181,5 +181,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Assassin: picks off heroes and casters; weak in a straight brawl."
+  "tooltip": "Assassin: picks off heroes and casters; weak in a straight brawl.",
+  "hero_role": "assassin",
+  "role_text": "Strikes fast from hiding and picks off key targets."
 }

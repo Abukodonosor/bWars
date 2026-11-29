@@ -10,5 +10,6 @@
   },
   "time": 20,
   "description": "Worker Ant to Resin Layer: the Worker Ant is reshaped inside the Brood Spire.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Brood Spire. The Worker Ant is gone for good. Select it and right-click the building, or press T and pick it."
+  "tooltip": "Costs {cost} and takes {time}s inside the Brood Spire. The Worker Ant is gone for good. Select it and right-click the building, or press T and pick it.",
+  "requires_base_tier": 2
 }

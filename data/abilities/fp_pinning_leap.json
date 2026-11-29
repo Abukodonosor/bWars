@@ -21,7 +21,7 @@
     },
     {
       "type": "dot",
-      "dps": 25,
+      "dps": 28,
       "duration": 2.5,
       "affects": "enemy",
       "description": "Pinning Leap: takes {dps} damage a second for {duration}s.",

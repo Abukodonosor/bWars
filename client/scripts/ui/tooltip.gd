@@ -71,6 +71,7 @@ static func build(tip: Dictionary) -> Control:
 	if costs.get_child_count() > 0:
 		col.add_child(costs)
 	ResBadges.tooltip_badges(col, tip)
+	preload("hero_role_badge.gd").tooltip_rows(col, tip)
 	for l in tip.get("lines", []):
 		col.add_child(_line(str(l), MUTED if str(l).begins_with("Hotkey") else INK))
 	if not str(tip.get("why", "")).is_empty():

@@ -23,7 +23,7 @@
     "speed": 2.95,
     "attack": {
       "kind": "ranged",
-      "dmg": 3,
+      "dmg": 4,
       "range": 5.0,
       "cooldown": 1.35,
       "windup": 0.4,
@@ -192,5 +192,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Ranged carry and siege: deadly behind a line; weak when dived."
+  "tooltip": "Ranged carry and siege: deadly behind a line; weak when dived.",
+  "hero_role": "fighter",
+  "role_text": "Frontline damage that lifts the troops around it."
 }

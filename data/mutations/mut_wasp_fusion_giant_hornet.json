@@ -21,5 +21,6 @@
   "combine": "max",
   "input_timeout": 40,
   "description": "Two Hornets to Giant Hornet: two elites fuse into one murder hornet.",
-  "tooltip": "Two Hornets go in together; costs {cost} and takes {time}s. Both are used up."
+  "tooltip": "Two Hornets go in together; costs {cost} and takes {time}s. Both are used up.",
+  "requires_base_tier": 2
 }

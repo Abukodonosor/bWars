@@ -18,7 +18,11 @@ static func show_unit(v, e: Entity) -> void:
 	var rec = v.world.heroes.record_of(e)
 	if rec != null:
 		var next: int = v.world.heroes.xp_to_next(rec)
-		sub = "Level %d hero  ·  %s" % [rec.level, "max level" if next < 0 else "XP %d / %d" % [rec.xp, next]]
+		var role: String = preload("hero_role_badge.gd").label(v.world.data.heroes[rec.type_id].role)
+		sub = "Level %d %s hero  ·  %s" % [rec.level, role.to_lower(), "max level" if next < 0 else "XP %d / %d" % [rec.xp, next]]
+		var wait: String = v.world.heroes.waiting_form(rec)
+		if not wait.is_empty():
+			sub += "  ·  " + wait
 		var st = v.world.heroes.stats(e)
 		if not st.primary.is_empty():
 			# Primary attribute marked with *, as WC3 shows it in gold.

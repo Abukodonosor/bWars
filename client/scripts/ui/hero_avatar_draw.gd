@@ -34,6 +34,7 @@ static func draw(card: Control, info: Dictionary, tex: Texture2D) -> void:
 	card.draw_string(font, Vector2(1, 12), "F%d" % (card.get("index") + 1), HORIZONTAL_ALIGNMENT_CENTER, 20, 10,
 		Color("e8a33a"))
 	Badge.draw(card, box, info.get("class", ""), 4.5, 3.0)
+	preload("hero_role_badge.gd").draw(card, Vector2(2, side - 16), str(info.get("role", "")), 14.0)
 	var lv := Vector2(side - 11, side - 11)
 	card.draw_circle(lv, 10.0, Color("2a1a08"))
 	card.draw_arc(lv, 10.0, 0, TAU, 20, Color("e8a33a"), 1.5, true)

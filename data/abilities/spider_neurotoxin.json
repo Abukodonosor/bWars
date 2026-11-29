@@ -9,7 +9,7 @@
   "effects": [
     {
       "type": "dot",
-      "dps": 8,
+      "dps": 9,
       "duration": 4,
       "affects": "enemy",
       "stacks": false,

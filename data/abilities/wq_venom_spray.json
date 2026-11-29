@@ -12,7 +12,7 @@
   "effects": [
     {
       "type": "dot",
-      "dps": 8,
+      "dps": 9,
       "dps_per_level": 4,
       "duration": 5,
       "affects": "enemy",

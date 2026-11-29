@@ -12,7 +12,7 @@
   "effects": [
     {
       "type": "damage",
-      "amount": 150
+      "amount": 165
     },
     {
       "type": "knockback",

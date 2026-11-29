@@ -54,6 +54,10 @@ func dispatch(action: String, arg: String) -> void:
 				g.evolve_panel.set_open(true)
 		"train":
 			train(arg)
+		"research":
+			research(arg)
+		"base_upgrade":
+			base_upgrade(arg)
 		"rally", "rally_attack":
 			enter_rally(action == "rally_attack")
 		"clear_rally":
@@ -188,3 +192,44 @@ func mutate_from_building(mutation_id: String) -> void:
 		return
 	g._issue(Orders.mutate_at(w, g.LOCAL_PLAYER, [best.id] as Array[int], mutation_id, building), g._ground_under(building), building)
 	g.hud.show_message("%s walks into the %s" % [w.data.units[m.from_unit].name, w.data.buildings[m.building].name], 2.0)
+
+
+## Research card button / hotkey: the next level of `line` at the selected building.
+func research(line: String) -> void:
+	var b: Entity = preload("res://scripts/ui/research_page.gd").building(g.hud.command_card)
+	if b == null:
+		return
+	var cmds: Array[Command] = [Command.research(g.world.tick, g.LOCAL_PLAYER, b.id, line)]
+	g._issue(cmds)
+
+
+## Base card Upgrade: the nearest own workers (up to the crew) build the next
+## base level in place over the selected base.
+func base_upgrade(type_id: String) -> void:
+	var w = g.world
+	var def: GameData.BuildingDef = w.data.buildings.get(type_id)
+	var base: Entity = null
+	for id in g.selection.ids:
+		var e: Entity = w.get_entity(id)
+		if e != null and e.kind == Entity.Kind.BUILDING and def != null and e.type_id == def.upgrades_from:
+			base = e
+	if base == null:
+		return
+	var workers: Array[Entity] = []
+	for e: Entity in w.entities():
+		if e.alive and e.owner == g.LOCAL_PLAYER and e.is_unit() and w.data.units[e.type_id].has_tag("builder"):
+			workers.append(e)
+	workers.sort_custom(func(a: Entity, b: Entity) -> bool:
+		return Fixed.dist(a.position, base.position) < Fixed.dist(b.position, base.position))
+	var ids: Array[int] = []
+	for e in workers.slice(0, maxi(def.workers_required, mini(def.workers_max, 3))):
+		ids.append(e.id)
+	if ids.is_empty():
+		g.hud.show_error("No worker to build the upgrade")
+		return
+	var cmds: Array[Command] = [Command.build_group(w.tick, g.LOCAL_PLAYER, ids, type_id, base.position)]
+	g._issue(cmds, _to_3d(base.position), base)
+
+
+static func _to_3d(p: Vector2i) -> Vector3:
+	return preload("res://scripts/entity_views.gd").to_3d(p)

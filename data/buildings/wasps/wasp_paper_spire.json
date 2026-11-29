@@ -24,6 +24,7 @@
   "requires": [
     "wasp_guard_comb"
   ],
+  "requires_base_tier": 2,
   "tags": [
     "upgrade",
     "comb"

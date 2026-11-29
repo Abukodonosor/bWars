@@ -28,6 +28,7 @@
   "requires": [
     "yellow_tunnel_network"
   ],
+  "requires_base_tier": 2,
   "tags": [],
   "collision": {
     "footprint": [

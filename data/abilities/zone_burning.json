@@ -9,7 +9,7 @@
   "effects": [
     {
       "type": "dot",
-      "dps": 20,
+      "dps": 22,
       "duration": 1,
       "affects": "enemy",
       "description": "On fire: standing in a burning zone, losing {dps} HP per second and taking more damage.",

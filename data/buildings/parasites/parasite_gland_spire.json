@@ -23,6 +23,7 @@
   "requires": [
     "parasite_louse_warren"
   ],
+  "requires_base_tier": 2,
   "tags": [
     "upgrade",
     "flammable"

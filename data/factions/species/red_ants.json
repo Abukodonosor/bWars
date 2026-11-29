@@ -33,7 +33,7 @@
     "units": {
       "ant_soldier": {
         "attack": {
-          "dmg": 15
+          "dmg": 17
         }
       },
       "ant_burster": {
@@ -44,7 +44,7 @@
       },
       "ant_bullet_ant": {
         "attack": {
-          "dmg": 26
+          "dmg": 30
         }
       }
     },

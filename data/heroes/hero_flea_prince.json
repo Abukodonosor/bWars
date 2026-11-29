@@ -33,7 +33,7 @@
     "speed": 3.3,
     "attack": {
       "kind": "melee",
-      "dmg": 5,
+      "dmg": 6,
       "range": 1.0,
       "cooldown": 1.2,
       "windup": 0.35,
@@ -209,6 +209,8 @@
     "blocks_pathing": false
   },
   "tooltip": "Agility hero, melee. Plague Leap jumps in; Flea Court drops lice; Blood Feast heals; Thousand Bites (ultimate) stuns all around. Evolves at levels {forms.0.level} and {forms.1.level}.",
+  "hero_role": "summoner",
+  "role_text": "Fights with a brood: summons and eggs swell the army.",
   "affinity": {
     "element": "fire",
     "time": "nocturnal"

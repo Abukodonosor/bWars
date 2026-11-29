@@ -13,5 +13,6 @@
     "parasite_mutation_tower_tier_2"
   ],
   "description": "Seed Tick to Tick Nymph: it seals into a hard nymph skin.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Molting Cyst."
+  "tooltip": "Costs {cost} and takes {time}s inside the Molting Cyst.",
+  "requires_base_tier": 2
 }

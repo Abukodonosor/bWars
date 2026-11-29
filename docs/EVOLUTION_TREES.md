@@ -855,9 +855,9 @@ Percent of a basic attack's damage, attacker element (row) against target elemen
 | attacker \ target | Fire | Water | Earth | Metal |
 |---|---|---|---|---|
 | Fire | 100 | 70 | 100 | 155 |
-| Water | 130 | 100 | 80 | 100 |
+| Water | 115 | 100 | 80 | 100 |
 | Earth | 100 | 120 | 100 | 90 |
-| Metal | 80 | 100 | 110 | 100 |
+| Metal | 80 | 100 | 120 | 100 |
 
 Element hooks:
 

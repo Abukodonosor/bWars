@@ -23,5 +23,6 @@
   "combine": "max",
   "input_timeout": 40,
   "description": "Two Soldiers and a Worker to Queen's Guard: the royal colossus is grown from three bodies.",
-  "tooltip": "Two Soldier Termites and a Worker go in together; costs {cost} and takes {time}s. All are used up."
+  "tooltip": "Two Soldier Termites and a Worker go in together; costs {cost} and takes {time}s. All are used up.",
+  "requires_base_tier": 2
 }

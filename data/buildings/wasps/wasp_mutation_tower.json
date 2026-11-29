@@ -27,6 +27,7 @@
   "requires": [
     "wasp_raider_comb"
   ],
+  "requires_base_tier": 2,
   "tags": [
     "mutation_tower",
     "comb"

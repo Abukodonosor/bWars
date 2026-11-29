@@ -12,5 +12,6 @@
     "termite_upgrade_spire"
   ],
   "description": "Worker to Alate: wings sprout for the nuptial flight.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Nuptial Spire. The Worker stops gathering for good. Requires the Saliva Spire."
+  "tooltip": "Costs {cost} and takes {time}s inside the Nuptial Spire. The Worker stops gathering for good. Requires the Saliva Spire.",
+  "requires_base_tier": 2
 }

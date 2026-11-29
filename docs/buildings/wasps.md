@@ -6,6 +6,7 @@ Numbers: [catalog.md](catalog.md); looks: [looks.md](looks.md); identity: [../bu
 | id | name | role | tier | cost (f/m) | crew | purpose |
 |---|---|---|---|---|---|---|
 | wasp_paper_nest | Paper Nest | base | 1 | 0/390 | 3-8 | Town hall: trains Paper Drudges and takes nectar and pulp |
+| wasp_paper_palace | Paper Palace | base | 2 | 150/200 | 3-8 | Main base tier 2, grown in place: +10 supply, a defensive spit; unlocks the tier 2 buildings and castes |
 | wasp_paper_wall | Paper Wall | defense | 1 | 0/50 | 1-6 | Wall: blocks paths and stings melee attackers |
 | wasp_sting_turret | Sting Turret | defense | 1 | 30/145 | 2-6 | Tower: shoots barbs at ground and air |
 | wasp_nectar_cache | Nectar Cache | economy | 1 | 0/130 | 2-6 | Second drop-off and +{income.food} nectar a minute |

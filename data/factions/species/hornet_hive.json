@@ -9,7 +9,7 @@
       "bee_wasp_raider": {
         "attack": {
           "kind": "melee",
-          "dmg": 17,
+          "dmg": 20,
           "range": 0.6,
           "cooldown": 0.85,
           "windup": 0.25,
@@ -24,7 +24,7 @@
       "bee_hornet": {
         "attack": {
           "kind": "melee",
-          "dmg": 27,
+          "dmg": 31,
           "range": 0.8,
           "cooldown": 1.0,
           "windup": 0.25,

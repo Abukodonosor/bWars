@@ -189,7 +189,7 @@ func _update_gather(u: Entity) -> void:
 					return
 			wo._face(u, node.position)
 			u.gather_phase = Entity.GatherPhase.HARVEST
-			u.timer = def.gather_ticks
+			u.timer = maxi(1, def.gather_ticks * 100 / maxi(20, 100 + wo.abilities.work_bonus(u, "gather")))
 		Entity.GatherPhase.HARVEST:
 			var node := wo.get_entity(u.target_id)
 			if node == null:

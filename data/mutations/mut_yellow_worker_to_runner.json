@@ -9,5 +9,6 @@
   },
   "time": 18,
   "description": "Worker Ant to Runner Ant: a Yellow Ant worker grows long legs for raiding.",
-  "tooltip": "Yellow Ants only. Costs {cost} and takes {time}s inside the Tunnel Network. The worker stops gathering for good."
+  "tooltip": "Yellow Ants only. Costs {cost} and takes {time}s inside the Tunnel Network. The worker stops gathering for good.",
+  "requires_base_tier": 2
 }

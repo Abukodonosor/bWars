@@ -128,7 +128,7 @@ static func buff_icon_id(type: String, stat: String = "", delta: int = 0, abilit
 					return "damage_up" if up else "damage_down"
 				"hp_regen", "mana_regen":
 					return "regen_up" if up else "regen_down"
-				"speed":
+				"speed", "gather", "build":
 					return "haste" if up else "slow"
 	return "unknown"
 

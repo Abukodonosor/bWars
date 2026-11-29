@@ -27,8 +27,8 @@
     },
     {
       "type": "dot",
-      "dps": 25,
-      "dps_per_level": 15,
+      "dps": 28,
+      "dps_per_level": 17,
       "duration": 8,
       "affects": "enemy",
       "description": "Death Mark: loses {dps} HP per second for {duration}s.",

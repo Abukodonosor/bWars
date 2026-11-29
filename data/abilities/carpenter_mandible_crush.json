@@ -12,8 +12,8 @@
   "effects": [
     {
       "type": "damage",
-      "amount": 75,
-      "amount_per_level": 40
+      "amount": 83,
+      "amount_per_level": 44
     },
     {
       "type": "stun",

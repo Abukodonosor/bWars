@@ -39,7 +39,7 @@
   "tooltip": "Shoots barbed spines for {damage} pierce at range {range}, at ground and air alike. Good against raiders and flyers.",
   "attack": {
     "kind": "ranged",
-    "dmg": 17,
+    "dmg": 20,
     "range": 7.0,
     "cooldown": 1.4,
     "windup": 0.3,

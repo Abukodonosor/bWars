@@ -4,6 +4,7 @@
   "faction": "centipedes",
   "role": "base",
   "tier": 1,
+  "base_tier": 1,
   "hp": 1200,
   "armor": 5,
   "cost": {
@@ -35,5 +36,6 @@
   },
   "description": "A rotting hollow log ringed by chitin arches: the swarm's heart. It hatches Symbiote Grubs, takes in food and minerals, and provides supply.",
   "tooltip": "Build more near new resource fields to shorten grub trips. Lose every Hollow and the swarm falls.",
-  "slot": "base"
+  "slot": "base",
+  "upgrades_to": "centipede_deep_hollow"
 }

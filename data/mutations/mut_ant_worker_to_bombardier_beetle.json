@@ -10,5 +10,6 @@
   },
   "time": 32,
   "description": "Worker Ant to Bombardier Beetle: the Worker Ant is reshaped inside the Beetle Pen.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Beetle Pen. The Worker Ant is gone for good. Select it and right-click the building, or press T and pick it."
+  "tooltip": "Costs {cost} and takes {time}s inside the Beetle Pen. The Worker Ant is gone for good. Select it and right-click the building, or press T and pick it.",
+  "requires_base_tier": 2
 }

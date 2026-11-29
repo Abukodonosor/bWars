@@ -1,0 +1,35 @@
+{
+  "id": "ant_hero_ascension",
+  "faction": "ants",
+  "name": "Ascension",
+  "description": "Opens your heroes' upgraded forms: Ascension I the hybrid form, Ascension II the apex form.",
+  "tooltip": "A hero that reaches its form level evolves only after the matching Ascension. Needs the base at tier 2.",
+  "researched_at": "ant_royal_altar",
+  "affects_tags": [
+    "hero"
+  ],
+  "levels": [
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 250
+      },
+      "time": 60,
+      "requires_research": [
+        "base_tier_2"
+      ],
+      "unlocks": "hero_ascension_1"
+    },
+    {
+      "cost": {
+        "food": 250,
+        "minerals": 400
+      },
+      "time": 90,
+      "requires_research": [
+        "base_tier_2"
+      ],
+      "unlocks": "hero_ascension_2"
+    }
+  ]
+}

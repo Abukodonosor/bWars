@@ -13,5 +13,6 @@
     "wasp_mutation_tower_tier_2"
   ],
   "description": "Yellowjacket to Sting Martyr: the venom sac swells past saving.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Metamorph Comb. Needs Metamorph Comb tier two."
+  "tooltip": "Costs {cost} and takes {time}s inside the Metamorph Comb. Needs Metamorph Comb tier two.",
+  "requires_base_tier": 2
 }

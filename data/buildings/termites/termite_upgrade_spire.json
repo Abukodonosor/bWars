@@ -24,6 +24,7 @@
   "requires": [
     "termite_soldier_gallery"
   ],
+  "requires_base_tier": 2,
   "tags": [
     "upgrade"
   ],

@@ -23,7 +23,7 @@
     "sight": 12,
     "attack": {
       "kind": "melee",
-      "dmg": 5,
+      "dmg": 6,
       "range": 1.1,
       "cooldown": 1.5,
       "windup": 0.45,
@@ -194,5 +194,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Tank hero: stuns, charges and armor for the army; his jaws crack walls. Good against armored lines and buildings. Weak against kiting casters. Summon at the Royal Altar."
+  "tooltip": "Tank hero: stuns, charges and armor for the army; his jaws crack walls. Good against armored lines and buildings. Weak against kiting casters. Summon at the Royal Altar.",
+  "hero_role": "tank",
+  "role_text": "Holds the front: draws fire and shields the line."
 }

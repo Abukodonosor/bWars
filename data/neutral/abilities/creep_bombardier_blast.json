@@ -12,7 +12,7 @@
   "effects": [
     {
       "type": "damage",
-      "amount": 70,
+      "amount": 77,
       "affects": "enemy"
     }
   ]

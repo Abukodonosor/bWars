@@ -1,0 +1,31 @@
+{
+  "id": "forager_bounty_aura",
+  "name": "Bounty Aura",
+  "description": "Aura: nearby workers gather and build faster.",
+  "kind": "aura",
+  "radius": 9.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "gather",
+      "mul": 1.2,
+      "mul_per_level": 0.05,
+      "affects": "ally",
+      "description": "Bounty Aura: gathers {mul} faster.",
+      "tooltip": "Lost when the unit leaves the aura."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "build",
+      "mul": 1.2,
+      "mul_per_level": 0.05,
+      "affects": "ally",
+      "description": "Bounty Aura: builds {mul} faster.",
+      "tooltip": "Lost when the unit leaves the aura."
+    }
+  ],
+  "tooltip": "Economy aura: keep the Forager by the mines, the build sites and new colonies."
+}

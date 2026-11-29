@@ -16,7 +16,7 @@
     },
     {
       "type": "dot",
-      "dps": 6,
+      "dps": 7,
       "duration": 3,
       "affects": "enemy",
       "description": "Burning.",

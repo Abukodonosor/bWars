@@ -23,7 +23,7 @@
     "sight": 12,
     "attack": {
       "kind": "melee",
-      "dmg": 3,
+      "dmg": 4,
       "range": 1.0,
       "cooldown": 1.35,
       "windup": 0.4,
@@ -196,5 +196,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Strength hero, melee. Lay Nits hatches Biting Lice; Blood Gift heals; Feeding Frenzy speeds attacks; Mosquito Cloud (ultimate) raises Giant Mosquitoes. Evolves at levels {forms.0.level} and {forms.1.level}."
+  "tooltip": "Strength hero, melee. Lay Nits hatches Biting Lice; Blood Gift heals; Feeding Frenzy speeds attacks; Mosquito Cloud (ultimate) raises Giant Mosquitoes. Evolves at levels {forms.0.level} and {forms.1.level}.",
+  "hero_role": "summoner",
+  "role_text": "Fights with a brood: summons and eggs swell the army."
 }

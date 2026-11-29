@@ -19,7 +19,7 @@
   "supply": 0,
   "attack": {
     "kind": "ranged",
-    "dmg": 17,
+    "dmg": 20,
     "range": 6.0,
     "cooldown": 1.8,
     "windup": 0.3,

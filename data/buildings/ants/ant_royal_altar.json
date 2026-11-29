@@ -21,7 +21,8 @@
   "produces": [
     "hero_queen_ant",
     "hero_carpenter_warlord",
-    "hero_wood_ant_chemist"
+    "hero_wood_ant_chemist",
+    "hero_dung_beetle_forager"
   ],
   "mutates": [
     "mut_ant_worker_to_alate",
@@ -41,5 +42,13 @@
     "blocks_pathing": true
   },
   "description": "Summons and revives the Colony's heroes: the Queen Mother, the Carpenter Warlord and the Wood Ant Chemist.",
-  "tooltip": "Build early: a hero gains levels the longer she fights."
+  "tooltip": "Build early: a hero gains levels the longer she fights.",
+  "researches": [
+    "ant_hero_vigor",
+    "ant_hero_might",
+    "ant_hero_mastery",
+    "ant_hero_recall",
+    "ant_hero_aura",
+    "ant_hero_ascension"
+  ]
 }

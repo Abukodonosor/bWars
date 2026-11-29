@@ -23,7 +23,7 @@
     "speed": 3.0,
     "attack": {
       "kind": "ranged",
-      "dmg": 4,
+      "dmg": 5,
       "range": 4.0,
       "cooldown": 1.45,
       "windup": 0.45,
@@ -190,5 +190,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Support: makes the army last; weak alone."
+  "tooltip": "Support: makes the army last; weak alone.",
+  "hero_role": "eco",
+  "role_text": "Speeds the economy: gathering, building and new colonies."
 }

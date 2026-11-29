@@ -44,6 +44,8 @@ var _portrait: UnitPortrait
 ## Gold arrow on the portrait when the unit can evolve (evolve_arrow.gd);
 ## the options themselves are in the Evolve side panel (E).
 var _evo_arrow: Control
+var _role_tag: Control
+var _role := ""
 var _details: SelectionDetails
 var _grid: SelectionGrid
 var _empty_hint: Label
@@ -170,6 +172,9 @@ func _update_portrait() -> void:
 		return
 	_portrait.world = world
 	_portrait.show_entity(e)
+	var h = world.data.heroes.get(e.type_id)
+	_role = str(h.role) if h != null else ""
+	_role_tag.queue_redraw()
 	_portrait.tooltip_text = _portrait_tip(e)
 
 
@@ -194,6 +199,14 @@ func _build_portrait() -> void:
 	_evo_arrow = preload("evolve_arrow.gd").new()
 	_evo_arrow.name = "EvolveArrow"
 	_portrait.add_child(_evo_arrow)
+	# Hero role badge in the portrait's bottom-left corner (hero_role_badge.gd).
+	_role_tag = Control.new()
+	_role_tag.name = "RoleTag"
+	_role_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_role_tag.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_role_tag.draw.connect(func() -> void:
+		preload("hero_role_badge.gd").draw(_role_tag, Vector2(3, _role_tag.size.y - 19), _role, 16.0))
+	_portrait.add_child(_role_tag)
 
 
 ## hud_layout.gd: spell buttons scale with the frame's inner height (two rows

@@ -21,7 +21,8 @@
   "produces": [
     "hero_matriarch_spider",
     "hero_mantis_assassin",
-    "hero_mole_cricket_digger"
+    "hero_mole_cricket_digger",
+    "hero_dung_beetle_forager"
   ],
   "mutates": [
     "mut_spider_spiderling_to_orb_weaver"
@@ -46,5 +47,13 @@
       "web_node"
     ],
     "radius": 7
-  }
+  },
+  "researches": [
+    "spider_hero_vigor",
+    "spider_hero_might",
+    "spider_hero_mastery",
+    "spider_hero_recall",
+    "spider_hero_aura",
+    "spider_hero_ascension"
+  ]
 }

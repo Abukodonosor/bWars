@@ -23,7 +23,7 @@
     "sight": 12,
     "attack": {
       "kind": "ranged",
-      "dmg": 4,
+      "dmg": 5,
       "range": 5.0,
       "cooldown": 1.6,
       "windup": 0.4,
@@ -198,5 +198,7 @@
     "can_be_pushed": true,
     "blocks_pathing": false
   },
-  "tooltip": "Intelligence hero, ranged. Clay Mortar shells buildings; Mud Bulwark armours the army; Rebuild repairs; Mound Collapse (ultimate) buries an area. Evolves at levels {forms.0.level} and {forms.1.level}."
+  "tooltip": "Intelligence hero, ranged. Clay Mortar shells buildings; Mud Bulwark armours the army; Rebuild repairs; Mound Collapse (ultimate) buries an area. Evolves at levels {forms.0.level} and {forms.1.level}.",
+  "hero_role": "builder",
+  "role_text": "Raises and mends the colony's buildings and defences."
 }

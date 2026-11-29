@@ -12,7 +12,7 @@
   "effects": [
     {
       "type": "dot",
-      "dps": 14,
+      "dps": 15,
       "affects": "enemy",
       "description": "Acid burn: taking {dps} damage a second.",
       "tooltip": "Step out of the puddle."

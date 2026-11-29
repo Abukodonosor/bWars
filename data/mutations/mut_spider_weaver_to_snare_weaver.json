@@ -16,5 +16,6 @@
   "tooltip": "Costs {cost} and takes {time}s inside the Silk Crucible. The Silk Weaver is gone for good. Requires the Silk Crucible. Select it and right-click the building, or press T and pick it.",
   "requires_research": [
     "spider_mutation_tower_tier_2"
-  ]
+  ],
+  "requires_base_tier": 2
 }

@@ -39,7 +39,7 @@
   "tooltip": "Cheap silk wall that nips whatever pushes through it. Fire and siege cut it fast.",
   "attack": {
     "kind": "melee",
-    "dmg": 10,
+    "dmg": 12,
     "range": 1.0,
     "cooldown": 1.5,
     "windup": 0.1,

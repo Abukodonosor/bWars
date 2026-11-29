@@ -10,7 +10,7 @@
   "effects": [
     {
       "type": "dot",
-      "dps": 5,
+      "dps": 6,
       "duration": 4,
       "affects": "enemy",
       "description": "Spine Venom: loses {dps} HP per second for {duration}s.",

@@ -1,0 +1,55 @@
+{
+  "id": "parasite_host_colony",
+  "name": "Swollen Host Mound",
+  "faction": "parasites",
+  "role": "base",
+  "slot": "base",
+  "tier": 2,
+  "hp": 1880,
+  "armor": 6,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 14,
+    "range": 7.0,
+    "cooldown": 1.6,
+    "windup": 0.3,
+    "projectile_speed": 12.0,
+    "homing": true,
+    "can_target_ground": true,
+    "can_target_air": true,
+    "damage_type": "acid"
+  },
+  "cost": {
+    "food": 150,
+    "minerals": 200
+  },
+  "build": {
+    "workers_required": 3,
+    "workers_max": 6,
+    "time": 60,
+    "speedup": 30
+  },
+  "supply": 20,
+  "produces": [
+    "parasite_louse"
+  ],
+  "mutates": [],
+  "requires": [],
+  "tags": [
+    "townhall",
+    "dropoff",
+    "host_tissue",
+    "flammable"
+  ],
+  "collision": {
+    "footprint": [
+      5,
+      5
+    ],
+    "blocks_pathing": true
+  },
+  "description": "The host swells: more cysts on its back and bile spitters along its spine.",
+  "tooltip": "Upgraded main base: {supply} supply, more HP and armor, a defensive spit. Unlocks the advanced buildings, units and the mutation tower. Workers build it in place over the first base.",
+  "base_tier": 2,
+  "sight": 16
+}

@@ -9,6 +9,7 @@ extends RefCounted
 # Cold tick work split by concern (sim/world/): commands, orders, unit
 # behaviour, spots, tunnels. Movement, indices and collisions stay
 # here: they run for every unit every tick and calls through a part cost ~50%.
+const Research = preload("research.gd")
 const WorldCommands = preload("world/world_commands.gd")
 const WorldOrders = preload("world/world_orders.gd")
 const WorldUnits = preload("world/world_units.gd")
@@ -157,6 +158,8 @@ var heroes: Heroes
 var loot: Loot
 ## Fog of war and vision (vision.gd). Off in a bare World; match setup turns
 ## it on with configure_fog().
+## Research lines in progress and done (sim/research.gd, data/upgrades).
+var research_sys: Research
 var vision: Vision
 ## Team per player (player -> team id) for shared vision. Empty = every
 ## player on their own team.
@@ -342,6 +345,7 @@ func _init(game_data: GameData, seed_value: int, player_count: int = 2, sandbox_
 			res[r] = 0
 		players.append(res)
 	vision = Vision.new(self)
+	research_sys = Research.new(self, player_count)
 
 
 ## Same player or same team (World.teams, set by vision.set_teams). Allies
@@ -689,7 +693,46 @@ func missing_requirements(player: int, building_type: String) -> Array[String]:
 	for req in def.requires:
 		if not _has_finished_building(player, req):
 			missing.append(req)
+	_need_base_tier(player, def.requires_base_tier, missing)
 	return missing
+
+
+## Main base tier of `player`: the highest base_tier among their finished
+## bases (1 when none says more).
+func base_tier(player: int) -> int:
+	var best := 1
+	for e in _entities:
+		if e.alive and e.owner == player and e.kind == Entity.Kind.BUILDING and not e.constructing:
+			best = maxi(best, (data.buildings[e.type_id] as GameData.BuildingDef).base_tier)
+	return best
+
+
+## The building that raises `player`'s base to `tier`: the upgrade of their
+## own base, else their faction's base of that tier; "" when there is none.
+func base_upgrade_type(player: int, tier: int) -> String:
+	for e in _entities:
+		if e.alive and e.owner == player and e.kind == Entity.Kind.BUILDING:
+			var d: GameData.BuildingDef = data.buildings[e.type_id]
+			if d.base_tier > 0 and not d.upgrades_to.is_empty() and data.buildings[d.upgrades_to].base_tier == tier:
+				return d.upgrades_to
+	return ""
+
+
+## How a missing requirement reads: "Base T2 (Queen's Great Mound)" for a
+## base tier gate, else the building's name.
+func requirement_name(building_type: String) -> String:
+	var d: GameData.BuildingDef = data.buildings[building_type]
+	return "Base T%d (%s)" % [d.base_tier, d.name] if d.base_tier >= 2 else d.name
+
+
+## A base tier gate shows up as the building that raises the base (the bot
+## builds it, the UI names it "Base T2").
+func _need_base_tier(player: int, need: int, missing: Array[String]) -> void:
+	if need <= 1 or base_tier(player) >= need:
+		return
+	var up := base_upgrade_type(player, need)
+	if not up.is_empty() and not missing.has(up):
+		missing.append(up)
 
 
 ## Building ids a mutation `requires` that the player does not own finished
@@ -699,14 +742,29 @@ func mutation_missing(player: int, m: GameData.MutationDef) -> Array[String]:
 	for req in m.requires:
 		if data.buildings.has(req) and not _has_finished_building(player, req):
 			missing.append(req)
+	_need_base_tier(player, m.requires_base_tier, missing)
 	return missing
 
 
+## True when `player` owns `type_id` finished, or a later level of it (a
+## base upgraded in place, or regrowing, still counts as the base it grew from).
 func _has_finished_building(player: int, type_id: String) -> bool:
 	for e in _entities:
-		if e.alive and e.kind == Entity.Kind.BUILDING and e.owner == player and e.type_id == type_id \
-				and not e.constructing:
+		if not e.alive or e.kind != Entity.Kind.BUILDING or e.owner != player:
+			continue
+		var d: GameData.BuildingDef = data.buildings[e.type_id]
+		if e.constructing:
+			# A base regrowing in place still is the level it grows from.
+			if e.upgrade_hp > 0 and not d.upgrades_from.is_empty():
+				d = data.buildings[d.upgrades_from]
+			else:
+				continue
+		if d.id == type_id:
 			return true
+		while not d.upgrades_from.is_empty():
+			if d.upgrades_from == type_id:
+				return true
+			d = data.buildings[d.upgrades_from]
 	return false
 
 
@@ -758,6 +816,7 @@ func step() -> void:
 		elif e.kind == Entity.Kind.BUILDING:
 			construction.update_site(e)
 	abilities.tick()
+	research_sys.tick()
 	metamorphosis.tick()
 	if rules.loot:
 		loot.tick()
@@ -812,6 +871,7 @@ func state_hash() -> int:
 	victory.hash_into(h)
 	neutral.hash_into(h)
 	encircle.hash_into(h)
+	research_sys.hash_into(h)
 	if sandbox:
 		debug.hash_into(h)
 	return h.value
