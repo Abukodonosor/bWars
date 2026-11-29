@@ -38,32 +38,52 @@ static func add_lights(game: Node, map, th: Dictionary, low: bool) -> void:
 		root.add_child(l)
 
 
-## Drips, dust or spores in a box that follows the camera rig.
+## Particle kinds: amount, lifetime, box height, emitter height, direction,
+## speed max, gravity, quad size, emissive, billboard mode.
+const KINDS := {
+	"drip": [70, 2.2, 1.0, 12.0, Vector3.DOWN, 2.0, -9.0, Vector2(0.05, 0.35), false, true],
+	"dust": [70, 2.2, 1.0, 12.0, Vector3.DOWN, 2.0, -2.5, Vector2(0.09, 0.09), false, false],
+	"spores": [90, 4.0, 1.0, 1.0, Vector3.UP, 0.8, 0.25, Vector2(0.09, 0.09), true, false],
+	"fireflies": [60, 5.0, 2.0, 1.5, Vector3.UP, 0.4, 0.05, Vector2(0.12, 0.12), true, false],
+	"sparkle": [80, 1.6, 4.0, 3.0, Vector3.UP, 0.3, 0.0, Vector2(0.07, 0.07), true, false],
+}
+
+
+## Drips, dust, spores, fireflies or sparkle in a box that follows the camera rig.
 static func add_particles(rig: Node3D, th: Dictionary) -> void:
 	var kind := str(th["particles"])
-	if kind.is_empty():
+	if not KINDS.has(kind):
 		return
+	var k: Array = KINDS[kind]
 	var p := CPUParticles3D.new()
 	p.name = "ThemeParticles"
 	p.local_coords = false
-	p.amount = 90 if kind == "spores" else 70
-	p.lifetime = 4.0 if kind == "spores" else 2.2
+	p.amount = k[0]
+	p.lifetime = k[1]
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	p.emission_box_extents = Vector3(36, 1, 26)
-	p.position = Vector3(0, 12 if kind != "spores" else 1, 0)
-	p.direction = Vector3.UP if kind == "spores" else Vector3.DOWN
-	p.spread = 25.0
-	p.initial_velocity_min = 0.2
-	p.initial_velocity_max = 0.8 if kind == "spores" else 2.0
-	p.gravity = Vector3(0, 0.25, 0) if kind == "spores" else Vector3(0, -9.0 if kind == "drip" else -2.5, 0)
+	p.emission_box_extents = Vector3(36, k[2], 26)
+	p.position = Vector3(0, k[3], 0)
+	p.direction = k[4]
+	p.spread = 25.0 if kind != "fireflies" else 180.0
+	p.initial_velocity_min = 0.2 if kind != "sparkle" else 0.0
+	p.initial_velocity_max = k[5]
+	p.gravity = Vector3(0, k[6], 0)
+	if kind == "sparkle" or kind == "fireflies":
+		# Twinkle: fade in and out over the particle's life.
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 0))
+		g.add_point(0.5, Color(1, 1, 1, 1))
+		g.set_color(g.get_point_count() - 1, Color(1, 1, 1, 0))
+		p.color_ramp = g
 	var q := QuadMesh.new()
-	q.size = Vector2(0.05, 0.35) if kind == "drip" else Vector2(0.09, 0.09)
+	q.size = k[7]
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y if kind == "drip" else BaseMaterial3D.BILLBOARD_ENABLED
+	m.vertex_color_use_as_albedo = p.color_ramp != null
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y if k[9] else BaseMaterial3D.BILLBOARD_ENABLED
 	m.albedo_color = th["particle_color"]
-	m.emission_enabled = kind == "spores"
+	m.emission_enabled = k[8]
 	m.emission = (th["particle_color"] as Color)
 	q.material = m
 	p.mesh = q

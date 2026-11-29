@@ -13,7 +13,7 @@
     "description": { "$ref": "common.schema.json#/$defs/text" },
     "author": { "$ref": "common.schema.json#/$defs/text" },
     "theme": {
-      "description": "Look of the map: terrain shading, lighting, fog colour, particles (client/scripts/map_theme/theme_<id>.gd, docs/MAPS.md). Known: meadow (default), cave, nest, tree, log, anthill, stone. Visual only; the sim ignores it.",
+      "description": "Look of the map: terrain shading, lighting, fog colour, particles (client/scripts/map_theme/theme_<id>.gd, docs/MAPS.md). Known: meadow (default), cave, nest, tree, log, anthill, stone, desert, swamp, canyon, grove, flats. Visual only; the sim ignores it.",
       "$ref": "common.schema.json#/$defs/id"
     },
     "players": { "description": "Player count = number of start locations (lobby slots), 2 to 8.", "type": "integer", "minimum": 2, "maximum": 8 },

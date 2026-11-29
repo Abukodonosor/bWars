@@ -14,10 +14,14 @@
 ##   lights        Array[Color]  point-light colours: [bases, centre, crystal side caves]
 ##   light_energy, light_range      point lights (never cast shadows)
 ##   glow          bool   bloom on emissive props (not on the Low tier)
-##   particles     String "", "drip", "dust" or "spores" (not on the Low tier)
+##   particles     String "", "drip", "dust", "spores", "fireflies" or "sparkle" (not on Low)
 ##   particle_color Color
 ##   pattern, pattern_tint, wet     terrain pattern (theme_pattern.gd)
 ##   night_glow    float  eyes and bioluminescent sacs glow (0 day .. 1 night)
+## Open-air themes only (theme_outdoor.gd; absent = untouched, as meadow):
+##   sun_tint, sky_tint, fog_tint   Color multipliers on the day/night light
+##   haze, haze_begin               depth-fog density and start distance
+##   wind          [speed, amount]  prop sway
 extends RefCounted
 
 const DIR := "res://scripts/map_theme/theme_%s.gd"
