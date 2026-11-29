@@ -23,6 +23,8 @@ const SUITES := [
 	preload("test_ranged_melee.gd"),
 	preload("test_balance.gd"),
 	preload("test_coop_build.gd"),
+	preload("test_building_crews.gd"),
+	preload("test_coop_build_hash.gd"),
 	preload("test_defenses.gd"),
 	preload("test_day_night.gd"),
 	preload("test_map.gd"),
