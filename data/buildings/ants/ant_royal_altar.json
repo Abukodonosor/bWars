@@ -5,18 +5,18 @@
   "role": "utility",
   "slot": "flyer_special",
   "tier": 1,
-  "hp": 800,
+  "hp": 680,
   "sight": 12,
   "armor": 3,
   "cost": {
     "food": 0,
-    "minerals": 180
+    "minerals": 170
   },
   "build": {
-    "workers_required": 2,
-    "workers_max": 4,
-    "time": 50,
-    "speedup": 35
+    "workers_required": 1,
+    "workers_max": 6,
+    "time": 38,
+    "speedup": 60
   },
   "produces": [
     "hero_queen_ant",

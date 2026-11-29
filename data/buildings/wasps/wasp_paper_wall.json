@@ -5,17 +5,17 @@
   "role": "defense",
   "slot": "defense",
   "tier": 1,
-  "hp": 1000,
+  "hp": 800,
   "sight": 8,
-  "armor": 5,
+  "armor": 4,
   "cost": {
     "food": 0,
     "minerals": 50
   },
   "build": {
     "workers_required": 1,
-    "workers_max": 2,
-    "time": 12,
+    "workers_max": 6,
+    "time": 8,
     "speedup": 50
   },
   "supply": 0,
@@ -46,5 +46,11 @@
     "blocks_pathing": true
   },
   "description": "Paper Wall: a quick screen of layered grey paper, stiff as bark.",
-  "tooltip": "Wall: blocks paths and stings melee attackers. Very cheap and quick to raise. Burns easily."
+  "tooltip": "Wall: blocks paths and stings melee attackers. Very cheap and quick to raise. Burns easily.",
+  "placement": {
+    "near": [
+      "comb"
+    ],
+    "radius": 3
+  }
 }

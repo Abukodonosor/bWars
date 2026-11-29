@@ -5,29 +5,32 @@
   "role": "mutation",
   "slot": "siege",
   "tier": 2,
-  "hp": 950,
+  "hp": 760,
   "sight": 10,
-  "armor": 3,
+  "armor": 2,
   "cost": {
     "food": 75,
-    "minerals": 200
+    "minerals": 205
   },
   "build": {
     "workers_required": 2,
-    "workers_max": 3,
-    "time": 55,
-    "speedup": 35
+    "workers_max": 6,
+    "time": 38,
+    "speedup": 55
   },
   "supply": 0,
   "produces": [],
   "mutates": [
-    "mut_wasp_worker_to_mud_dauber"
+    "mut_wasp_worker_to_mud_dauber",
+    "mut_wasp_worker_to_potter"
   ],
   "requires": [
     "wasp_paper_spire",
     "wasp_sting_gallery"
   ],
-  "tags": [],
+  "tags": [
+    "comb"
+  ],
   "collision": {
     "footprint": [
       4,
@@ -36,5 +39,11 @@
     "blocks_pathing": true
   },
   "description": "Mud Kiln: a dried clay chimney where daubers knead their mud balls.",
-  "tooltip": "Siege: a Drudge becomes a Mud Dauber that lobs slowing mud over walls."
+  "tooltip": "Siege: a Drudge becomes a Mud Dauber that lobs slowing mud over walls.",
+  "placement": {
+    "near": [
+      "comb"
+    ],
+    "radius": 3
+  }
 }

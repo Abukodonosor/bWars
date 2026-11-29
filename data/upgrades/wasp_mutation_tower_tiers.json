@@ -1,7 +1,7 @@
 {
   "id": "wasp_mutation_tower_tiers",
   "faction": "wasps",
-  "name": "Mutation Tower Tiers",
+  "name": "Metamorph Comb Tiers",
   "researched_at": "wasp_mutation_tower",
   "levels": [
     {
@@ -27,6 +27,6 @@
       "unlocks": "wasp_mutation_tower_tier_3"
     }
   ],
-  "description": "Mutation Tower Tiers: older venom, stranger brood.",
-  "tooltip": "Raises the Mutation Tower to tier two (needs the Paper Spire), then tier three (needs the Hornet Throne)."
+  "description": "Metamorph Comb Tiers: older venom, stranger brood.",
+  "tooltip": "Raises the Metamorph Comb to tier two (needs the Paper Spire), then tier three (needs the Hornet Throne)."
 }

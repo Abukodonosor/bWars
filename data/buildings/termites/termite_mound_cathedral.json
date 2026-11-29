@@ -5,18 +5,18 @@
   "role": "base",
   "slot": "base",
   "tier": 1,
-  "hp": 2100,
+  "hp": 2940,
   "sight": 14,
-  "armor": 5,
+  "armor": 7,
   "cost": {
     "food": 0,
-    "minerals": 400
+    "minerals": 340
   },
   "build": {
     "workers_required": 3,
-    "workers_max": 6,
-    "time": 100,
-    "speedup": 30
+    "workers_max": 5,
+    "time": 140,
+    "speedup": 25
   },
   "supply": 10,
   "produces": [
@@ -36,5 +36,6 @@
     "blocks_pathing": true
   },
   "description": "Mound Cathedral: a towering spired mound of chewed wood and saliva-cemented clay, home of the colony.",
-  "tooltip": "Trains Termite Workers and is the main drop-off for wood pulp and clay. Gives {supply} supply. Needs {workers} to {workers_max} workers to build. If all your buildings fall, you lose."
+  "tooltip": "Trains Termite Workers and is the main drop-off for wood pulp and clay. Gives {supply} supply. Needs {workers} to {workers_max} workers to build. If all your buildings fall, you lose.",
+  "upgrades_to": "termite_cathedral_nave"
 }

@@ -5,18 +5,18 @@
   "role": "utility",
   "slot": "utility",
   "tier": 2,
-  "hp": 400,
+  "hp": 340,
   "sight": 12,
   "armor": 1,
   "cost": {
     "food": 0,
-    "minerals": 75
+    "minerals": 70
   },
   "build": {
     "workers_required": 1,
-    "workers_max": 2,
-    "time": 20,
-    "speedup": 50
+    "workers_max": 6,
+    "time": 15,
+    "speedup": 60
   },
   "supply": 0,
   "tunnel": {

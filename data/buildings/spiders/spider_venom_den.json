@@ -5,18 +5,18 @@
   "role": "mutation",
   "slot": "ranged",
   "tier": 2,
-  "hp": 900,
+  "hp": 680,
   "sight": 12,
-  "armor": 3,
+  "armor": 2,
   "cost": {
     "food": 50,
-    "minerals": 230
+    "minerals": 220
   },
   "build": {
-    "workers_required": 2,
-    "workers_max": 4,
-    "time": 60,
-    "speedup": 35
+    "workers_required": 1,
+    "workers_max": 3,
+    "time": 42,
+    "speedup": 50
   },
   "produces": [],
   "mutates": [
@@ -35,5 +35,11 @@
     "blocks_pathing": true
   },
   "description": "Venom Den: a dark rock den of swollen venom sacs.",
-  "tooltip": "Mutation building: a Spiderling comes out as a Widow, your poison ranged unit. Requires the Evolution Spire; unlocks the Brood Throne."
+  "tooltip": "Mutation building: a Spiderling comes out as a Widow, your poison ranged unit. Requires the Silk Obelisk; unlocks the Brood Throne.",
+  "placement": {
+    "near": [
+      "web_node"
+    ],
+    "radius": 7
+  }
 }

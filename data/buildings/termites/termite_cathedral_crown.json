@@ -1,0 +1,42 @@
+{
+  "id": "termite_cathedral_crown",
+  "name": "Crown Cathedral",
+  "faction": "termites",
+  "role": "base",
+  "slot": "base",
+  "tier": 3,
+  "hp": 3100,
+  "sight": 14,
+  "armor": 7,
+  "cost": {
+    "food": 85,
+    "minerals": 170
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 4,
+    "time": 100,
+    "speedup": 30
+  },
+  "supply": 28,
+  "produces": [
+    "termite_worker"
+  ],
+  "mutates": [],
+  "requires": [
+    "termite_cocoon_chamber"
+  ],
+  "tags": [
+    "townhall",
+    "dropoff"
+  ],
+  "collision": {
+    "footprint": [
+      5,
+      5
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Crown Cathedral: a towering clay crown of chimneys venting the whole colony.",
+  "tooltip": "Top mound level: +{supply} supply in all. Grows on a finished Cathedral Nave and is closed while it grows."
+}

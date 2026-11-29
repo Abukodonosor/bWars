@@ -5,18 +5,18 @@
   "role": "mutation",
   "slot": "skirmisher",
   "tier": 2,
-  "hp": 850,
+  "hp": 720,
   "sight": 12,
   "armor": 3,
   "cost": {
     "food": 50,
-    "minerals": 200
+    "minerals": 190
   },
   "build": {
-    "workers_required": 2,
-    "workers_max": 4,
-    "time": 55,
-    "speedup": 35
+    "workers_required": 1,
+    "workers_max": 6,
+    "time": 41,
+    "speedup": 60
   },
   "tunnel": {
     "travel_time": 2,
@@ -39,5 +39,5 @@
     "blocks_pathing": true
   },
   "description": "Tunnel Network: the Yellow Ants' wax-sealed galleries, dug for speed.",
-  "tooltip": "Yellow Ants only. A fast tunnel hub ({travel_time}s, {capacity} at a time) that links with Tunnel Mouths, and a mutation building: a Worker Ant comes out as a Runner Ant or a Jelly Carrier. Requires the Evolution Spire."
+  "tooltip": "Yellow Ants only. A fast tunnel hub ({travel_time}s, {capacity} at a time) that links with Tunnel Mouths, and a mutation building: a Worker Ant comes out as a Runner Ant or a Jelly Carrier. Requires the Resin Spire."
 }

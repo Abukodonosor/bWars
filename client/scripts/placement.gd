@@ -22,7 +22,7 @@ static func to_fixed(p: Vector3) -> Vector2i:
 
 ## "" when the ghost should be green, else the reason (shown as a tooltip line).
 static func check(world: World, player: int, building_type: String, ground: Vector3) -> String:
-	var reason := world.placement_error(building_type, to_fixed(snap(ground)))
+	var reason := world.placement_error(building_type, to_fixed(snap(ground)), player)
 	if not reason.is_empty():
 		return reason
 	var missing := world.missing_requirements(player, building_type)

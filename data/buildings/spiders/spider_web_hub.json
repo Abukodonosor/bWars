@@ -1,0 +1,45 @@
+{
+  "id": "spider_web_hub",
+  "name": "Web Hub",
+  "faction": "spiders",
+  "role": "utility",
+  "slot": "utility",
+  "tier": 1,
+  "description": "Web Hub: a silk anchor post with strands fanned out over the ground.",
+  "hp": 260,
+  "sight": 10,
+  "armor": 0,
+  "cost": {
+    "food": 0,
+    "minerals": 65
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 3,
+    "time": 20,
+    "speedup": 50
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "spider_nest"
+  ],
+  "tags": [
+    "web_node"
+  ],
+  "collision": {
+    "footprint": [
+      2,
+      2
+    ],
+    "blocks_pathing": true
+  },
+  "tooltip": "Web node: every spider building must stand close to the Web Citadel or a Web Hub, and hubs chain to carry the web outward. Kill a hub and the spiders cannot build past it.",
+  "placement": {
+    "near": [
+      "web_node"
+    ],
+    "radius": 7
+  }
+}

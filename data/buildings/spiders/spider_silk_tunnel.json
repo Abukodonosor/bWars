@@ -1,22 +1,22 @@
 {
   "id": "spider_silk_tunnel",
-  "name": "Silk Tunnel",
+  "name": "Silk Zipline",
   "faction": "spiders",
   "role": "utility",
   "slot": "utility",
   "tier": 2,
-  "description": "Silk Tunnel: a silk-tented burrow for moving hunters unseen.",
-  "hp": 500,
+  "description": "Silk Zipline: a silk-tented burrow for moving hunters unseen.",
+  "hp": 380,
   "sight": 12,
-  "armor": 2,
+  "armor": 1,
   "cost": {
     "food": 0,
-    "minerals": 110
+    "minerals": 105
   },
   "build": {
     "workers_required": 1,
-    "workers_max": 2,
-    "time": 25,
+    "workers_max": 3,
+    "time": 18,
     "speedup": 50
   },
   "supply": 0,
@@ -37,5 +37,11 @@
     ],
     "blocks_pathing": true
   },
-  "tooltip": "Dig two and they link: ground units that enter one come out of the other after {travel_time}s, {capacity} at a time. Great for redeploying Trapdoor Spiders. Requires the Silk Loom."
+  "tooltip": "Dig two and they link: ground units that enter one come out of the other after {travel_time}s, {capacity} at a time. Great for redeploying Trapdoor Spiders. Requires the Silk Loom.",
+  "placement": {
+    "near": [
+      "web_node"
+    ],
+    "radius": 7
+  }
 }

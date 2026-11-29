@@ -13,5 +13,5 @@
     "termite_mutation_tower_tier_3"
   ],
   "description": "Flesh Maggot to Beetle Pupa: the maggot seals itself in mud and silk.",
-  "tooltip": "Costs {cost} and takes {time}s to spin. Out comes a pupa that cannot move; guard it until the adult emerges. Needs Mutation Tower tier three."
+  "tooltip": "Costs {cost} and takes {time}s to spin. Out comes a pupa that cannot move; guard it until the adult emerges. Needs Metamorph Kiln tier three."
 }

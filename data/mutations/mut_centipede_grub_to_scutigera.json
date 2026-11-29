@@ -13,5 +13,5 @@
     "centipede_upgrade_spire"
   ],
   "description": "Symbiote Grub to House Centipede: it grows long, fast legs.",
-  "tooltip": "Costs {cost} and takes {time}s inside the Molting Pit. Needs the Evolution Spire."
+  "tooltip": "Costs {cost} and takes {time}s inside the Molting Pit. Needs the Lantern Shaft."
 }

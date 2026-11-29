@@ -1,22 +1,22 @@
 {
   "id": "spider_upgrade_spire",
-  "name": "Evolution Spire",
+  "name": "Silk Obelisk",
   "faction": "spiders",
   "role": "upgrade",
   "slot": "upgrade_tower",
   "tier": 2,
-  "hp": 800,
+  "hp": 600,
   "sight": 12,
-  "armor": 2,
+  "armor": 1,
   "cost": {
     "food": 50,
-    "minerals": 150
+    "minerals": 145
   },
   "build": {
-    "workers_required": 3,
-    "workers_max": 5,
-    "time": 45,
-    "speedup": 30
+    "workers_required": 1,
+    "workers_max": 3,
+    "time": 31,
+    "speedup": 50
   },
   "supply": 0,
   "produces": [],
@@ -34,7 +34,7 @@
     ],
     "blocks_pathing": true
   },
-  "description": "Evolution Spire: the brood's research needle, where chitin, fang, venom, leg and silk are refined.",
+  "description": "Silk Obelisk: the brood's research needle, where chitin, fang, venom, leg and silk are refined.",
   "tooltip": "Upgrade tower: researches armor, damage, speed and ability upgrades, level by level. Also the gate to the next tech tier.",
   "researches": [
     "spider_upgrade_chitin",
@@ -42,5 +42,11 @@
     "spider_upgrade_venom_sacs",
     "spider_upgrade_silk_legs",
     "spider_upgrade_ritual_silk"
-  ]
+  ],
+  "placement": {
+    "near": [
+      "web_node"
+    ],
+    "radius": 7
+  }
 }

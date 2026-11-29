@@ -1,7 +1,7 @@
 {
   "id": "termite_mutation_tower_tiers",
   "faction": "termites",
-  "name": "Mutation Tower Tiers",
+  "name": "Metamorph Kiln Tiers",
   "researched_at": "termite_mutation_tower",
   "levels": [
     {
@@ -27,6 +27,6 @@
       "unlocks": "termite_mutation_tower_tier_3"
     }
   ],
-  "description": "Mutation Tower Tiers: deeper fungus, older brood.",
-  "tooltip": "Raises the Mutation Tower to tier two (needs the Clay Spire), then tier three (needs the Cocoon Chamber). Each tier unlocks its mutations."
+  "description": "Metamorph Kiln Tiers: deeper fungus, older brood.",
+  "tooltip": "Raises the Metamorph Kiln to tier two (needs the Saliva Spire), then tier three (needs the Cocoon Chamber). Each tier unlocks its mutations."
 }

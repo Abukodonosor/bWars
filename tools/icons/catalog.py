@@ -12,6 +12,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+import catalog_race_buildings
 import catalog_races
 import catalog_termites
 import defaults
@@ -91,7 +92,6 @@ BUILDINGS = {
     "neutral_burrow_entrance": ("tunnel", {"style": "stone"}),
     "spider_nest": ("web_nest", {}),
     "spider_house": ("cocoon_larder", {}),
-    "spider_feeder": ("feeder", {"style": "spider"}),
     "spider_silk_loom": ("silk_loom", {}),
     "spider_venom_den": ("venom_den", {}),
     "spider_ambush_burrow": ("ambush_burrow", {}),
@@ -101,6 +101,9 @@ BUILDINGS = {
     "spider_silk_tunnel": ("tunnel", {"style": "silk"}),
     "spider_web_trap": ("web_trap", {}),
 }
+
+# Race buildings (docs/building_identity.md): race backdrop + role prop.
+BUILDINGS.update(catalog_race_buildings.BUILDINGS)
 
 HERO_GLYPH = {"hero_queen_ant": ("queen", "ant"), "hero_matriarch_spider": ("matriarch", "spider")}
 

@@ -1,25 +1,26 @@
 # Buildings: ants
 
-Purpose and look of every ants building (Agent G models from these). Numbers:
-[catalog.md](catalog.md); rules and materials: [../BUILDINGS.md](../BUILDINGS.md).
+Rule: Tunnels link hills; cheap, 1 worker starts, big crews speed it up a lot; lower HP. Drawback: Low HP everywhere: raids and splash wreck a sprawling colony.
+Numbers: [catalog.md](catalog.md); looks: [looks.md](looks.md); identity: [../building_identity.md](../building_identity.md).
 
-| id | name | purpose (why it exists) | visual brief: silhouette / materials / glow |
-|---|---|---|---|
-| ant_hive | Hive | Town hall. Trains workers, is the main drop-off, +10 supply. Losing every hall loses the game. | The largest ant structure: a stepped dome mound in three tiers with a ring of six entrance holes at the base. Resin-glazed crown with team-colour chitin plates. Amber light spills from every entrance. |
-| ant_house | Fungus Garden | Supply: +8 cap, cheap and quick (1 worker). Ants fill supply with many small bodies. | Low, wide, flat mound (knee height), covered in pale mushroom caps of mixed sizes. Soft cream-white fungal glow on the caps, no amber holes. Reads as "farm", not "fortress". |
-| ant_feeder | Feeder | Economy: a second drop-off for far fields, plus +30 food a minute passively. | Small rounded mound topped by an open trough of glossy amber nectar, with seed and leaf piles leaning on its sides. The nectar pool glows honey-amber. |
-| ant_chitin_forge | Chitin Forge | Mutation, frontline: Worker -> Soldier. The first army building. | Squat, wide, armoured: a mound roofed with ribbed team-colour chitin plates like a shield wall, with a central vent chimney. Hot orange glow and sparks from the vent (plates being hardened). |
-| ant_venom_nest | Venom Nest | Mutation, ranged: Worker -> Spitter (acid). | A tall narrow spout mound like a chimney or termite stack, with green acid dripping down grooves on its sides. Acid-green glow at the spout mouth. The tallest *thin* T1 ant building. |
-| red_ember_nest | Ember Nest | Red Ants' ranged mutation: Worker -> Fire Spitter. Replaces the Venom Nest. | A cracked kiln-like cone of scorched clay with ember fissures and a thin smoke plume. Ember red-orange glow through the cracks. Same height as the Venom Nest but cone-shaped and charred, not dripping. |
-| ant_royal_altar | Royal Altar | Utility: trains and revives the Queen Ant hero. | Raised terrace of honeycomb wax tiles with a carved resin crown or queen effigy on a pedestal at the centre. Gold-amber glow from the crown. Ceremonial and symmetrical, the only ant building with straight terraces. |
-| ant_spitter_mound | Spitter Mound | Defense: a stationary acid tower (range 6, hits air) that holds a choke. | Compact round mound with a crenellated rim and three spout holes facing outward, with spitter heads peeking out. Acid-green muzzle glow in the holes. Smaller footprint (radius 1.5). |
-| ant_upgrade_spire | Evolution Spire | **Upgrade tower**: researches carapace, mandibles, acid glands, swift legs and royal glands in 3 levels; gate to tier 2. | A tall earthen spire ringed by resin bands that narrow toward the top, team-colour chitin plates on each ring. Amber glow pulsing up a spiral groove. The tallest ant building. |
-| ant_tunnel_entrance | Tunnel Entrance | Utility: a plain tunnel pair (4 s, 3 at a time) that any ant colony can dig. | Minimal: a low dirt ring around a dark round hole, with two small spoil heaps beside it. Only a faint amber glow deep inside. Deliberately humble next to Yellow's tunnels. |
-| ant_caste_chamber | Caste Chamber | Mutation, elite T2: Soldier -> Major. | A domed chamber ringed by a colonnade of standing chitin pillars, with team-colour plates on the pillar tops. Amber light inside the arches. Reads as a barracks or temple for elites. |
-| yellow_tunnel_network | Tunnel Network | Yellow's T2 mutation (Worker -> Runner) and a fast tunnel hub (2 s, 6 at a time). | A broad ring-mound hub with three tunnel arches radiating outward, each sealed with yellow wax rings. Sulphur-yellow glow from every arch. |
-| yellow_tunnel_mouth | Tunnel Mouth | Yellow utility: a cheap extra entrance on the network. | A single reinforced shaft with a raised wax-ringed collar and a small glowing lantern beetle perched on the rim. Sulphur-yellow glow. Clearly a "network node", tidier than the plain Tunnel Entrance. |
-| ant_beetle_pen | Beetle Pen | Mutation, capital T3: Worker -> Rhino Beetle. | A big open corral of curved horn-like ribs arching over a sunken pit, heavy and low. Deep amber glow rising from the pit. The widest ant building after the Hive. |
-| ant_mutation_tower | Mutation Tower | **Mutation tower**: Worker -> Thorn Archer / Resin Layer at tier 1, Thorn Archer -> Marksman (T2) / Volleyer (T3); tiers are research at the tower. | A ringed brood tower: stacked clay rings with brood cells bulging between them, a cocoon crown on top. Violet-amber glow seeping from the cells. Stouter than the Evolution Spire. |
-| ant_healing_den | Healing Den | **Healer building**: up to 6 ground units shelter inside, cannot be hit and heal. | A mossy sunken burrow: a low earth rim around a wide damp hollow, moss and dew on the lip. Soft green glow from below. Lower and greener than any other ant building. |
-| ant_siege_workshop | Siege Workshop | **Siege**: fuses a Worker and a Soldier into the Catapult Beetle, long-range artillery against buildings and towers. | A horseshoe of pebble heaps and seed husks around a resin sling frame, a stone cradle loaded on top, smoke from a side vent. Warm orange glow from the vent. |
-| ant_skyguard_tower | Skyguard Tower | Defense, anti-air: fast homing thorn darts at fliers (range 8); cannot hit ground units. | A thin thorn spire with guard ants clinging near the top and dart quivers of thorns. Cold blue glow at the tip. Much slimmer than the Spitter Mound. |
+| id | name | role | tier | cost (f/m) | crew | purpose |
+|---|---|---|---|---|---|---|
+| ant_hive | Queen's Mound | base | 1 | 0/335 | 2-8 | Trains Worker Ants and is the main drop-off |
+| ant_spitter_mound | Spitter Mound | defense | 1 | 40/145 | 1-6 | Tower: {damage} acid damage at range {range} every {cooldown}s; hits air and ground |
+| ant_feeder | Aphid Pasture | economy | 1 | 0/115 | 1-6 | Drop-off for gatherers, and +{income} food per minute on its own |
+| ant_satellite_hill | Satellite Hill | economy | 1 | 0/160 | 1-6 | Expansion hill: drop-off, +{supply} supply and a tunnel entrance, so units travel underground between hills |
+| ant_chitin_forge | Chitin Forge | mutation | 1 | 0/135 | 1-6 | Mutation building: a Worker Ant that walks in comes out as a Soldier Ant |
+| ant_mutation_tower | Brood Spire | mutation | 1 | 50/155 | 1-6 | Mutation tower: workers and warriors mutate here into upgraded units |
+| ant_venom_nest | Venom Nest | mutation | 1 | 0/155 | 1-6 | Mutation building: a Worker Ant comes out as a Spitter, your ranged acid unit |
+| red_ember_nest | Ember Nest | mutation | 1 | 0/155 | 1-6 | Red Ants only |
+| ant_house | Fungus Garden | supply | 1 | 0/95 | 1-6 | Raises your supply cap by {supply}, and mutates a Worker Ant into a Nurse Ant, your healer |
+| ant_royal_altar | Royal Altar | utility | 1 | 0/170 | 1-6 | Build early: a hero gains levels the longer she fights |
+| ant_tunnel_entrance | Tunnel Entrance | utility | 1 | 0/95 | 1-6 | Dig two and they link: ground units that enter one come out of the other after {travel_time}s, {capacity} at a time |
+| ant_skyguard_tower | Acid Flak Mound | defense | 2 | 40/155 | 1-6 | Anti-air only: fast homing thorn darts ({damage}, small splash), range {range} |
+| ant_caste_chamber | Caste Chamber | mutation | 2 | 50/210 | 1-6 | Mutation building: a Soldier Ant comes out as a Major Ant, a Worker Ant as a Jelly Carrier (area healer) |
+| ant_siege_workshop | Sapper Pit | mutation | 2 | 70/190 | 1-6 | Fuses a Worker Ant and a Soldier Ant into a Catapult Beetle: long-range siege that cracks buildings and towers |
+| yellow_tunnel_network | Tunnel Network | mutation | 2 | 50/190 | 1-6 | Yellow Ants only |
+| ant_upgrade_spire | Resin Spire | upgrade | 2 | 50/145 | 1-6 | Upgrade tower: researches armor, damage, speed and ability upgrades, level by level |
+| ant_healing_den | Nurse Gallery | utility | 2 | 25/135 | 1-6 | Up to {garrison.capacity} ground units can shelter inside |
+| yellow_tunnel_mouth | Tunnel Mouth | utility | 2 | 0/70 | 1-6 | Yellow Ants only |
+| ant_beetle_pen | Beetle Pen | mutation | 3 | 95/305 | 1-6 | Tier {tier} mutation building: a Worker Ant comes out as a Rhino Beetle, your siege capital |

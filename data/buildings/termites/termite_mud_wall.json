@@ -5,18 +5,18 @@
   "role": "defense",
   "slot": "defense",
   "tier": 1,
-  "hp": 1200,
+  "hp": 1680,
   "sight": 8,
-  "armor": 6,
+  "armor": 8,
   "cost": {
     "food": 0,
-    "minerals": 60
+    "minerals": 50
   },
   "build": {
     "workers_required": 1,
-    "workers_max": 2,
-    "time": 15,
-    "speedup": 50
+    "workers_max": 3,
+    "time": 21,
+    "speedup": 40
   },
   "supply": 0,
   "produces": [],
