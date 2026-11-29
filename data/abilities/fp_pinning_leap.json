@@ -1,0 +1,34 @@
+{
+  "id": "fp_pinning_leap",
+  "name": "Pinning Leap",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy",
+    "ground"
+  ],
+  "range": 2.0,
+  "cast_time": 0.3,
+  "cooldown": 30,
+  "mana": 100,
+  "effects": [
+    {
+      "type": "stun",
+      "duration": 2.5,
+      "affects": "enemy",
+      "description": "Pinning Leap: stunned for {duration}s.",
+      "tooltip": "Kill the Plague Prince or wait it out."
+    },
+    {
+      "type": "dot",
+      "dps": 25,
+      "duration": 2.5,
+      "affects": "enemy",
+      "description": "Pinning Leap: takes {dps} damage a second for {duration}s.",
+      "tooltip": "Heal the crushed bug."
+    }
+  ],
+  "max_level": 1,
+  "description": "The Plague Prince lands on one enemy and pins it: a long stun and heavy bleeding.",
+  "tooltip": "Removes one enemy from the fight."
+}

@@ -1,0 +1,23 @@
+{
+  "id": "fp_plague_bite",
+  "name": "Plague Bite",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "effects": [
+    {
+      "type": "dot",
+      "dps": 6,
+      "duration": 4,
+      "affects": "enemy",
+      "stacks": true,
+      "max_stacks": 3,
+      "description": "Prince Venom: takes {dps} damage a second for {duration}s; stacks up to {max_stacks} doses.",
+      "tooltip": "Break off from the Prince to stop new doses."
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Passive. The Prince's bites stack plague on his target.",
+  "tooltip": "Stay on one target: up to {effects.0.max_stacks} doses stack."
+}

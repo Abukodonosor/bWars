@@ -1,0 +1,49 @@
+{
+  "id": "parasite_bed_bug",
+  "name": "Bed Bug Stalker",
+  "faction": "parasites",
+  "tier": 2,
+  "hp": 280,
+  "armor": 2,
+  "armor_type": "medium",
+  "speed": 3.4,
+  "attack": {
+    "kind": "melee",
+    "dmg": 18,
+    "range": 0.9,
+    "cooldown": 0.9,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "ambusher",
+    "burrow",
+    "elite",
+    "parasite"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 2,
+  "abilities": [
+    "parasite_bed_bug_burrow",
+    "parasite_bed_bug_latch"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.45,
+    "mass": 2,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Bed Bug Stalker: a flat rust-red bug that hides in cracks and feeds on whatever sleeps nearby.",
+  "tooltip": "Elite ambusher: Crevice Hide burrows it; Night Feed latches, weakens and sickens the host. Mutate a Biting Louse in the Molting Cyst."
+}

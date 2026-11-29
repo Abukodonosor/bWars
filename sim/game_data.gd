@@ -543,6 +543,8 @@ class EffectDef:
 	## (fixed-point per tick); the spread is the ability's radius.
 	var splash: int = 0
 	var speed: int = 0
+	## attach / plague: the raw effect data, read once per cast by their modules.
+	var params: Dictionary = {}
 
 	func at(base: int, per_level: int, level: int) -> int:
 		return base + per_level * (level - 1)

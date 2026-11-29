@@ -1,0 +1,50 @@
+{
+  "id": "parasite_egg_clutch",
+  "name": "Egg Clutch",
+  "faction": "parasites",
+  "role": "supply",
+  "slot": "house",
+  "tier": 1,
+  "hp": 400,
+  "armor": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 100
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 2,
+    "time": 24,
+    "speedup": 50
+  },
+  "supply": 9,
+  "produces": [],
+  "mutates": [
+    "mut_parasite_louse_to_transfuser"
+  ],
+  "requires": [
+    "parasite_host_mound"
+  ],
+  "tags": [
+    "supply",
+    "flammable"
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "income": {
+    "food": 10
+  },
+  "description": "Egg Clutch: rows of pearly nits glued to a tuft of hair.",
+  "tooltip": "Gives supply and a trickle of blood; Transfusers are bred here. Low HP: raiders pop it fast.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
+}

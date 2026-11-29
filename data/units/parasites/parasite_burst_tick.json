@@ -1,0 +1,49 @@
+{
+  "id": "parasite_burst_tick",
+  "name": "Burst Tick",
+  "faction": "parasites",
+  "tier": 2,
+  "hp": 150,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.8,
+  "attack": {
+    "kind": "melee",
+    "dmg": 1,
+    "range": 0.3,
+    "cooldown": 1.0,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "kamikaze",
+    "parasite",
+    "flammable",
+    "small"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "parasite_burst_detonate",
+    "parasite_burst_death_spray"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.4,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Burst Tick: a tick gorged until its skin is drum-tight.",
+  "tooltip": "Kamikaze: pops on its first hit and splashes plague. Shoot it down early. Molt a Seed Tick in the Tick Nursery."
+}

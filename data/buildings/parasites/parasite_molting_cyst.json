@@ -1,0 +1,52 @@
+{
+  "id": "parasite_molting_cyst",
+  "name": "Molting Cyst",
+  "faction": "parasites",
+  "role": "mutation",
+  "slot": "mutation_tower",
+  "tier": 1,
+  "hp": 900,
+  "armor": 3,
+  "cost": {
+    "food": 50,
+    "minerals": 160
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 45,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_parasite_seed_tick_to_tick_nymph",
+    "mut_parasite_biting_louse_to_bed_bug"
+  ],
+  "requires": [
+    "parasite_tick_nursery"
+  ],
+  "tags": [
+    "mutation_tower",
+    "flammable"
+  ],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "researches": [
+    "parasite_mutation_tower_tiers"
+  ],
+  "sight": 10,
+  "description": "Molting Cyst: a tall ribbed cyst hung with shed tick skins.",
+  "tooltip": "Seed Ticks molt into Tick Nymphs (they become Armoured Ticks); Biting Lice become Bed Bug Stalkers. Researches the tiers.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
+}

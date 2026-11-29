@@ -77,6 +77,11 @@ const BUILD := {
 	"wasp_raider_comb": "J", "wasp_sting_gallery": "A", "wasp_hornet_loft": "O", "wasp_mud_kiln": "S",
 	"wasp_royal_comb": "R", "wasp_mutation_tower": "U", "wasp_paper_spire": "E", "wasp_nectar_hall": "D",
 	"wasp_hornet_throne": "B", "wasp_paper_wall": "W", "wasp_sting_turret": "P",
+	# Parasites
+	"parasite_host_mound": "V", "parasite_egg_clutch": "H", "parasite_blood_pool": "F", "parasite_tick_nursery": "N",
+	"parasite_louse_warren": "L", "parasite_flea_pit": "J", "parasite_leech_bog": "G", "parasite_bile_cyst": "S",
+	"parasite_engorgement_sac": "B", "parasite_mosquito_mire": "R", "parasite_molting_cyst": "U",
+	"parasite_gland_spire": "E", "parasite_transfusion_sac": "D", "parasite_tissue_wall": "W", "parasite_saliva_spitter": "P",
 	# Bees
 	"bee_hive": "V", "bee_honeycomb": "H", "bee_nectar_feeder": "F", "bee_royal_cell": "R",
 	"bee_royal_jelly_lab": "J", "bee_stinger_barracks": "B", "bee_upgrade_spire": "E",

@@ -1,0 +1,14 @@
+{
+  "id": "mut_parasite_dart_flea_to_plague_doctor",
+  "from_unit": "parasite_dart_flea",
+  "building": "parasite_transfusion_sac",
+  "to_unit": "parasite_plague_doctor",
+  "tier": 2,
+  "cost": {
+    "food": 30,
+    "minerals": 50
+  },
+  "time": 22,
+  "description": "Dart Flea to Plague Doctor Flea: it grows a beaked mouth and a satchel of tincture.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Transfusion Sac."
+}

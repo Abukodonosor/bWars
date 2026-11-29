@@ -1,0 +1,216 @@
+{
+  "id": "hero_flea_prince",
+  "name": "Flea Prince",
+  "description": "Flea Prince: a rat-flea lord with spring legs, a crown of bristles and a plague in every bite.",
+  "faction": "parasites",
+  "cost": {
+    "food": 150,
+    "minerals": 300
+  },
+  "build_time": 55,
+  "supply": 4,
+  "tags": [
+    "nocturnal"
+  ],
+  "circadian": {
+    "day": {
+      "damage_pct": -8,
+      "regen_pct": -15,
+      "vision": 6
+    },
+    "night": {
+      "damage_pct": 8,
+      "regen_pct": 15,
+      "vision": 9
+    }
+  },
+  "max_level": 10,
+  "base_stats": {
+    "hp": 100,
+    "mana": 0,
+    "armor": 0,
+    "armor_type": "hero",
+    "speed": 3.3,
+    "attack": {
+      "kind": "melee",
+      "dmg": 5,
+      "range": 1.0,
+      "cooldown": 1.2,
+      "windup": 0.35,
+      "can_target_ground": true,
+      "can_target_air": false,
+      "damage_type": "poison"
+    },
+    "mana_regen": 0,
+    "hp_regen": 0.5
+  },
+  "per_level": {
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "agi",
+    "str": {
+      "base": 18,
+      "per_level": 2.0
+    },
+    "agi": {
+      "base": 22,
+      "per_level": 2.8
+    },
+    "int": {
+      "base": 14,
+      "per_level": 1.6
+    }
+  },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_flea_prince_hybrid",
+      "name": "Plague Prince",
+      "description": "At level {level} his bites carry the plague.",
+      "speed_bonus": 0.3,
+      "attributes": {
+        "str": 2,
+        "agi": 6
+      },
+      "abilities": [
+        "fp_plague_bite"
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.agi} Agility, +{speed_bonus} speed. Gains Prince Venom: his bites stack venom."
+    },
+    {
+      "level": 10,
+      "id": "hero_flea_prince_apex",
+      "name": "Black Death Prince",
+      "description": "At level {level} he is the plague itself.",
+      "radius": 1.3,
+      "speed_bonus": 0.4,
+      "attack": {
+        "splash_radius": 1.0
+      },
+      "attributes": {
+        "str": 10,
+        "agi": 8,
+        "int": 4
+      },
+      "abilities": [
+        "fp_pinning_leap"
+      ],
+      "tooltip": "Splash radius {attack.splash_radius}, +{attributes.str} Strength, +{attributes.agi} Agility, +{attributes.int} Intelligence, +{speed_bonus} speed. Gains Coil Crush: stuns and crushes one enemy."
+    }
+  ],
+  "abilities": [
+    "fp_plague_leap",
+    "fp_flea_court",
+    "fp_blood_feast",
+    "fp_thousand_bites"
+  ],
+  "aura": "fp_princely_spring",
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "xp": {
+    "table": [
+      200,
+      500,
+      900,
+      1400,
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
+    ],
+    "radius": 12.0,
+    "unit_base": 10,
+    "unit_per_tier": 15,
+    "hero_per_level": 100,
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
+  },
+  "revive": {
+    "cost_percent": 40,
+    "cost_per_level_percent": 10,
+    "time": 20,
+    "time_per_level": 5
+  },
+  "unlocks": [
+    {
+      "level": 1,
+      "kind": "ability",
+      "ability": "affinity_fire"
+    },
+    {
+      "level": 2,
+      "kind": "aura_radius",
+      "name": "Wider Musk",
+      "description": "Frenzy Musk reaches further.",
+      "radius_bonus": 1.5
+    },
+    {
+      "level": 3,
+      "kind": "ability",
+      "ability": "fp_flea_clutch"
+    },
+    {
+      "level": 4,
+      "kind": "item_slot",
+      "name": "Shed Pouch",
+      "description": "An item slot."
+    },
+    {
+      "level": 5,
+      "kind": "revive",
+      "name": "Molting Rebirth",
+      "description": "He regrows from a cast skin: revive takes less time.",
+      "time_percent": -30
+    },
+    {
+      "level": 6,
+      "kind": "choice",
+      "description": "Pick one, for good: a harder shell for himself, or a faster hunt for the brood.",
+      "options": [
+        "fp_hard_chitin",
+        "fp_hunting_brood"
+      ]
+    },
+    {
+      "level": 7,
+      "kind": "mutation_speed",
+      "name": "Brood Warren",
+      "description": "Grubs mutating in buildings near him finish faster.",
+      "percent": 25,
+      "radius": 10.0
+    },
+    {
+      "level": 8,
+      "kind": "ability",
+      "ability": "fp_tick_clutch"
+    },
+    {
+      "level": 9,
+      "kind": "item_slot",
+      "name": "Shed Pouch II",
+      "description": "A second item slot."
+    },
+    {
+      "level": 10,
+      "kind": "revive",
+      "name": "Undying Coil",
+      "description": "Revive costs less.",
+      "cost_percent": -20
+    }
+  ],
+  "collision": {
+    "radius": 1.0,
+    "mass": 10,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Agility hero, melee. Plague Leap jumps in; Flea Court drops lice; Blood Feast heals; Thousand Bites (ultimate) stuns all around. Evolves at levels {forms.0.level} and {forms.1.level}.",
+  "affinity": {
+    "element": "fire",
+    "time": "nocturnal"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "mut_parasite_fusion_behemoth_tick",
+  "building": "parasite_engorgement_sac",
+  "cost": {
+    "food": 150,
+    "minerals": 300
+  },
+  "time": 50,
+  "inputs": [
+    {
+      "match": "parasite_armoured_tick",
+      "count": 2
+    },
+    {
+      "match": "parasite_louse"
+    }
+  ],
+  "outputs": [
+    {
+      "unit": "parasite_behemoth_tick"
+    }
+  ],
+  "combine": "max",
+  "input_timeout": 40,
+  "requires_research": [
+    "parasite_mutation_tower_tier_3"
+  ],
+  "description": "Two Armoured Ticks and a Lice Worker to Behemoth Engorged Tick: three bodies gorge into one hill of a tick.",
+  "tooltip": "Two Armoured Ticks and a Lice Worker go in together; costs {cost} and takes {time}s. All are used up. Needs Molting Cyst tier three."
+}

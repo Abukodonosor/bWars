@@ -1,0 +1,41 @@
+{
+  "id": "parasite_bile_slick",
+  "name": "Bile Slick",
+  "faction": "parasites",
+  "tier": 1,
+  "hp": 1,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 0,
+  "tags": [
+    "ground_effect",
+    "invulnerable",
+    "summoned",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 0,
+  "abilities": [
+    "parasite_bile_slick_aura"
+  ],
+  "zone": {
+    "flammable": true,
+    "burn_zone": "burn_bile",
+    "radius": 2.2
+  },
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.3,
+    "mass": 0.1,
+    "layer": "burrowed",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  },
+  "description": "Bile Slick: a yellow-green film of oily bile.",
+  "tooltip": "Ground effect: it cannot be attacked and dries up on its own. Flammable."
+}

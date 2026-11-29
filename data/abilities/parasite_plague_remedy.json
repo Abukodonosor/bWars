@@ -1,0 +1,36 @@
+{
+  "id": "parasite_plague_remedy",
+  "name": "Plague Remedy",
+  "description": "The Plague Doctor beats its wings and sprays a bitter tincture over the brood.",
+  "kind": "target",
+  "target": "self",
+  "radius": 4.0,
+  "cooldown": 6,
+  "mana": 40,
+  "autocast": true,
+  "autocast_threshold": 80,
+  "hotkey": "R",
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 55,
+      "affects": "ally"
+    },
+    {
+      "type": "hot",
+      "hps": 8,
+      "duration": 5,
+      "affects": "ally",
+      "description": "Remedy: heals {hps} a second for {duration}s.",
+      "tooltip": "Stay near the Plague Doctor."
+    },
+    {
+      "type": "cleanse",
+      "affects": "ally",
+      "description": "Cleansed: plague cured, riders popped off.",
+      "tooltip": "Clump up around it."
+    }
+  ],
+  "tooltip": "Heals {heal} to every ally around it, more over time, and cleanses plague. Cooldown {cooldown}s."
+}

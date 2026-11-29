@@ -1,0 +1,24 @@
+{
+  "id": "tm_lay_nits",
+  "name": "Lay Nits",
+  "description": "The Matriarch glues a clutch of nits to the ground; Biting Lice hatch hungry.",
+  "kind": "target",
+  "target": "point",
+  "range": 5.0,
+  "cast_time": 0.5,
+  "cooldown": 14,
+  "mana": 60,
+  "max_level": 4,
+  "hotkey": "Q",
+  "effects": [
+    {
+      "type": "spawn_eggs",
+      "unit": "parasite_biting_louse",
+      "count": 2,
+      "count_per_level": 1,
+      "delay": 5,
+      "duration": 45
+    }
+  ],
+  "tooltip": "Lays {count} eggs up to {range} away: Biting Lice hatch after {hatch}s and live {life}s. Costs {mana} mana; cooldown {cooldown}s."
+}

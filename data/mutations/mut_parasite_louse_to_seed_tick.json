@@ -1,0 +1,14 @@
+{
+  "id": "mut_parasite_louse_to_seed_tick",
+  "from_unit": "parasite_louse",
+  "building": "parasite_tick_nursery",
+  "to_unit": "parasite_seed_tick",
+  "tier": 1,
+  "cost": {
+    "food": 40,
+    "minerals": 50
+  },
+  "time": 18,
+  "description": "Lice Worker to Seed Tick: it sheds its legs for six barbed ones and a feeding mouth.",
+  "tooltip": "Costs {cost} and takes {time}s inside the Tick Nursery."
+}

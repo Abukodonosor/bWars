@@ -1,0 +1,46 @@
+{
+  "id": "parasite_louse_warren",
+  "name": "Louse Warren",
+  "faction": "parasites",
+  "role": "mutation",
+  "slot": "skirmisher",
+  "tier": 1,
+  "hp": 650,
+  "armor": 2,
+  "cost": {
+    "food": 0,
+    "minerals": 130
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 38,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_parasite_louse_to_biting_louse"
+  ],
+  "requires": [
+    "parasite_host_mound"
+  ],
+  "tags": [
+    "flammable"
+  ],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Louse Warren: a thicket of matted hair crawling with pale lice.",
+  "tooltip": "Lice Workers become Biting Lice, the cheap swarm. Low armour.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
+}

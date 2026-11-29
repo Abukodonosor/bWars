@@ -12,7 +12,7 @@
 extends RefCounted
 
 ## Effect types that hurt or hinder: no friendly fire on "any" (see _effect).
-const HARMFUL_EFFECTS: Array[String] = ["damage", "dot", "stun", "root", "knockback", "barrage", "taunt", "aggro_pull"]
+const HARMFUL_EFFECTS: Array[String] = ["damage", "dot", "stun", "root", "knockback", "barrage", "taunt", "attach", "plague", "aggro_pull"]
 const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
 const CollisionDef = preload("collision_def.gd")
@@ -72,7 +72,7 @@ const DEFAULT_XP_RADIUS := 12.0
 ## hides it from enemies without detection (vision.gd).
 const EFFECT_TYPES: Array[String] = ["damage", "heal", "dot", "stat_mod", "stun", "root", "summon",
 	"spawn_eggs", "knockback", "dash", "burrow", "ground_flyer", "reveal", "stealth", "mana", "hot", "heal_zone", "barrage", "taunt",
-	"load", "unload", "carry", "aggro_pull"]
+	"load", "unload", "carry", "aggro_pull", "attach", "plague", "cleanse"]
 ## Legacy attacks without "kind" longer than this are ranged (world units).
 const LEGACY_MELEE_MAX_RANGE := 1.5
 ## Peak height of a ballistic arc when the data gives none (world units).
@@ -436,6 +436,9 @@ static func _effect(e: Dictionary, a: GameData.AbilityDef, default_duration: flo
 	f.flee_ticks = _ticks(_num(e, "flee", 0.0, path, data))
 	f.splash = Fixed.from_float(_num(e, "splash", 0.0, path, data))
 	f.speed = maxi(1, Fixed.speed_per_tick(_num(e, "speed", 9.0, path, data)))
+	# attach / plague read their own keys (sim/attach.gd, sim/effects/plague.gd).
+	if f.type in ["attach", "plague"]:
+		f.params = e
 	var duration := _num(e, "duration", default_duration, path, data)
 	var duration_step := _snum(e, "duration_per_level", 0.0, path, data)
 	if f.type in ["heal", "hot", "heal_zone"]:

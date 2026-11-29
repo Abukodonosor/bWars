@@ -1,0 +1,22 @@
+{
+  "id": "parasite_bile_slick_spit",
+  "name": "Bile Slick",
+  "description": "The leech spills oily yellow bile: it slows and burns hot when lit.",
+  "kind": "target",
+  "target": "point",
+  "range": 6.0,
+  "radius": 2.2,
+  "cooldown": 12,
+  "mana": 40,
+  "hotkey": "W",
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "summon",
+      "unit": "parasite_bile_slick",
+      "count": 1,
+      "duration": 14
+    }
+  ],
+  "tooltip": "Leaves a flammable Bile Slick for {effects.0.duration}s. Cooldown {cooldown}s."
+}

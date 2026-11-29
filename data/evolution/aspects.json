@@ -20,7 +20,9 @@
       "centipede_venom_cistern",
       "centipede_mortar_warren",
       "wasp_sting_gallery",
-      "wasp_mud_kiln"
+      "wasp_mud_kiln",
+      "parasite_bile_cyst",
+      "parasite_flea_pit"
     ],
     "stats": {
       "attack_speed_pct": 12
@@ -50,7 +52,9 @@
       "centipede_slime_grotto",
       "centipede_upgrade_spire",
       "wasp_mud_kiln",
-      "wasp_paper_spire"
+      "wasp_paper_spire",
+      "parasite_leech_bog",
+      "parasite_gland_spire"
     ],
     "stats": {
       "hp": 35
@@ -81,7 +85,9 @@
       "centipede_millipede_den",
       "centipede_deep_nest",
       "wasp_guard_comb",
-      "wasp_hornet_throne"
+      "wasp_hornet_throne",
+      "parasite_tick_nursery",
+      "parasite_engorgement_sac"
     ],
     "stats": {
       "hp": 35,
@@ -114,7 +120,9 @@
       "centipede_molting_pit",
       "centipede_mutation_tower",
       "wasp_raider_comb",
-      "wasp_mutation_tower"
+      "wasp_mutation_tower",
+      "parasite_molting_cyst",
+      "parasite_louse_warren"
     ],
     "stats": {
       "armor": 1,

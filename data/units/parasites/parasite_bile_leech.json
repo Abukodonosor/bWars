@@ -1,0 +1,54 @@
+{
+  "id": "parasite_bile_leech",
+  "name": "Bile Leech",
+  "faction": "parasites",
+  "tier": 2,
+  "hp": 130,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 2.9,
+  "attack": {
+    "kind": "ranged",
+    "dmg": 8,
+    "range": 4.0,
+    "cooldown": 1.4,
+    "windup": 0.35,
+    "projectile_speed": 12.0,
+    "homing": true,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "poison"
+  },
+  "tags": [
+    "ground",
+    "ranged",
+    "trapper",
+    "fluid",
+    "amphibious",
+    "parasite",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "parasite_blood_pool_spit",
+    "parasite_bile_slick_spit"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.4,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "mana": 120,
+  "mana_regen": 2.0,
+  "description": "Bile Leech: a slimy segmented leech with a sucker at each end, swollen with bile.",
+  "tooltip": "Zone thrower: Blood Pool slows, Bile Slick slows and burns when lit. Keep it behind the line. Mutate a Lice Worker in the Leech Bog."
+}

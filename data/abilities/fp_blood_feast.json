@@ -1,0 +1,22 @@
+{
+  "id": "fp_blood_feast",
+  "name": "Blood Feast",
+  "kind": "target",
+  "target": "self",
+  "cooldown": 20,
+  "mana": 70,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "hot",
+      "hps": 12,
+      "hps_per_level": 8,
+      "duration": 5,
+      "affects": "self",
+      "description": "Blood Feast: heals {hps} a second for {duration}s.",
+      "tooltip": "Burst the Prince while he regrows."
+    }
+  ],
+  "description": "He gulps stored blood: he heals over a few seconds.",
+  "tooltip": "Use it after a dive, out of focus fire."
+}

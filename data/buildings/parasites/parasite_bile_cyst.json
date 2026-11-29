@@ -1,0 +1,47 @@
+{
+  "id": "parasite_bile_cyst",
+  "name": "Bile Cyst",
+  "faction": "parasites",
+  "role": "mutation",
+  "slot": "siege",
+  "tier": 2,
+  "hp": 950,
+  "armor": 3,
+  "cost": {
+    "food": 75,
+    "minerals": 200
+  },
+  "build": {
+    "workers_required": 2,
+    "workers_max": 3,
+    "time": 48,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_parasite_seed_tick_to_bloated_tick"
+  ],
+  "requires": [
+    "parasite_gland_spire",
+    "parasite_tick_nursery"
+  ],
+  "tags": [
+    "flammable"
+  ],
+  "collision": {
+    "footprint": [
+      4,
+      4
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Bile Cyst: a yellow-green swollen gland that drips into a feeding trough.",
+  "tooltip": "Seed Ticks gorge here into Bloated Ticks. Flammable.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
+}

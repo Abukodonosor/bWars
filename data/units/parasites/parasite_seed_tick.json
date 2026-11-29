@@ -1,0 +1,48 @@
+{
+  "id": "parasite_seed_tick",
+  "name": "Seed Tick",
+  "faction": "parasites",
+  "tier": 1,
+  "hp": 140,
+  "armor": 1,
+  "armor_type": "light",
+  "speed": 2.9,
+  "attack": {
+    "kind": "melee",
+    "dmg": 9,
+    "range": 0.9,
+    "cooldown": 1.0,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "larva",
+    "parasite",
+    "flammable",
+    "small"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "parasite_tick_latch"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.36,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "description": "Seed Tick: a six-legged tick larva, flat and hungry until it feeds.",
+  "tooltip": "Latches and swells: each drained chunk makes it hit harder and armours it. Molts into the Armoured Tick, Bloated Tick or Burst Tick. Mutate a Lice Worker in the Tick Nursery."
+}

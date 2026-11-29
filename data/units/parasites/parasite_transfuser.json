@@ -1,0 +1,40 @@
+{
+  "id": "parasite_transfuser",
+  "name": "Transfuser",
+  "faction": "parasites",
+  "tier": 1,
+  "hp": 85,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 2.9,
+  "tags": [
+    "ground",
+    "support",
+    "healer",
+    "parasite",
+    "flammable",
+    "small"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "parasite_transfusion"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.36,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "mana": 100,
+  "mana_regen": 2.0,
+  "description": "Transfuser: a pale louse with a glass-clear belly full of clean blood.",
+  "tooltip": "Single-target healer: Transfusion heals and cleanses plague and riders. Mutate a Lice Worker in the Egg Clutch."
+}

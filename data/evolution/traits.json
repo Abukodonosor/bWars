@@ -871,5 +871,156 @@
     "experience": {
       "hits": 5
     }
+  },
+  {
+    "id": "trait_nursery_barbs",
+    "name": "Nursery Barbs",
+    "building": "parasite_tick_nursery",
+    "description": "Barbed mouthparts from the Nursery: +2 damage.",
+    "icon": "trait_nursery_barbs",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "damage": 2
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_louse_claws",
+    "name": "Louse Claws",
+    "building": "parasite_louse_warren",
+    "description": "Hooked louse claws: faster attacks.",
+    "icon": "trait_louse_claws",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "attack_speed_pct": 10
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_spring_pads",
+    "name": "Spring Pads",
+    "building": "parasite_flea_pit",
+    "description": "Resilin pads from the Flea Pit: +30 HP per rank.",
+    "icon": "trait_spring_pads",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "hp": 30
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_leech_slime",
+    "name": "Leech Slime",
+    "building": "parasite_leech_bog",
+    "description": "Coated in bog slime: regenerates faster.",
+    "icon": "trait_leech_slime",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "hp_regen": 0.5
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_bile_gut",
+    "name": "Bile Gut",
+    "building": "parasite_bile_cyst",
+    "description": "A gut full of bile: +40 HP per rank.",
+    "icon": "trait_bile_gut",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "hp": 40
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_shed_scutum",
+    "name": "Shed Scutum",
+    "building": "parasite_molting_cyst",
+    "description": "Wears an old tick skin: +40 HP and a bigger body per rank.",
+    "icon": "trait_shed_scutum",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "hp": 40,
+      "scale_pct": 10
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_engorged",
+    "name": "Engorged",
+    "building": "parasite_engorgement_sac",
+    "description": "Fed in the Sac: +50 HP and a bigger body per rank.",
+    "icon": "trait_engorged",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "max_rank": 2,
+    "stats": {
+      "hp": 50,
+      "scale_pct": 10
+    },
+    "experience": {
+      "hits": 5
+    }
+  },
+  {
+    "id": "trait_gland_tuning",
+    "name": "Gland Tuning",
+    "building": "parasite_gland_spire",
+    "description": "Tuned in the Gland Spire: faster attacks and regeneration.",
+    "icon": "trait_gland_tuning",
+    "cost": {
+      "food": 40,
+      "minerals": 40
+    },
+    "time": 12,
+    "stats": {
+      "attack_speed_pct": 10,
+      "hp_regen": 0.5
+    },
+    "experience": {
+      "hits": 5
+    }
   }
 ]

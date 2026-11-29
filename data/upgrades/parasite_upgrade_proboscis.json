@@ -1,0 +1,58 @@
+{
+  "id": "parasite_upgrade_proboscis",
+  "faction": "parasites",
+  "name": "Barbed Proboscis",
+  "researched_at": "parasite_gland_spire",
+  "affects_tags": [
+    "melee"
+  ],
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 100
+      },
+      "time": 45,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "damage",
+          "mul": 1.05
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 175
+      },
+      "time": 60,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "damage",
+          "mul": 1.05
+        }
+      ],
+      "requires": [
+        "parasite_molting_cyst"
+      ]
+    },
+    {
+      "cost": {
+        "food": 200,
+        "minerals": 250
+      },
+      "time": 75,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "damage",
+          "mul": 1.05
+        }
+      ]
+    }
+  ],
+  "description": "Barbed Proboscis: mouthparts that cut deeper.",
+  "tooltip": "+5% damage per level for melee units. Level two needs the Molting Cyst."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "fp_hunting_brood",
+  "name": "Hunting Brood",
+  "kind": "aura",
+  "radius": 7.0,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "mul": 1.1,
+      "affects": "ally",
+      "description": "Hunting Brood: moves {mul|pct} faster.",
+      "tooltip": "Stay near the Prince."
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "Aura. The brood around the Prince moves faster.",
+  "tooltip": "Pick for a faster army."
+}

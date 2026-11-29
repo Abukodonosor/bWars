@@ -1,0 +1,25 @@
+{
+  "id": "parasite_lice_drop",
+  "name": "Lice Drop",
+  "race": "parasites",
+  "description": "The Giant Mosquito flies two Biting Lice over the enemy healers and drops them; they latch at once.",
+  "steps": [
+    {
+      "role": "carry",
+      "unit": "parasite_giant_mosquito",
+      "ability": "carry_load"
+    },
+    {
+      "role": "carry",
+      "unit": "parasite_giant_mosquito",
+      "ability": "carry_drop"
+    },
+    {
+      "role": "zone",
+      "unit": "parasite_biting_louse",
+      "ability": "parasite_louse_latch"
+    }
+  ],
+  "result": "Healers are drained and plagued behind their own lines.",
+  "counter": "Cleanse the hosts and splash the lice; shoot the mosquito first."
+}

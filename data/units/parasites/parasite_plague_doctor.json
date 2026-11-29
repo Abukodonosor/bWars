@@ -1,0 +1,40 @@
+{
+  "id": "parasite_plague_doctor",
+  "name": "Plague Doctor Flea",
+  "faction": "parasites",
+  "tier": 2,
+  "hp": 140,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.2,
+  "tags": [
+    "ground",
+    "support",
+    "healer",
+    "jumper",
+    "parasite",
+    "flammable"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 1,
+  "abilities": [
+    "parasite_plague_remedy"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.4,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "mana": 120,
+  "mana_regen": 2.5,
+  "description": "Plague Doctor Flea: an old flea with a long beaked mouthpart and a satchel-sac of bitter tincture.",
+  "tooltip": "AoE healer: Plague Remedy heals and cleanses every ally around it. Mutate a Dart Flea in the Transfusion Sac."
+}

@@ -1,0 +1,25 @@
+{
+  "id": "fp_tick_clutch",
+  "name": "Tick Clutch",
+  "kind": "target",
+  "target": "point",
+  "range": 4.0,
+  "cast_time": 0.5,
+  "cooldown": 45,
+  "mana": 120,
+  "cost": {
+    "food": 60,
+    "minerals": 60
+  },
+  "effects": [
+    {
+      "type": "spawn_eggs",
+      "unit": "parasite_armoured_tick",
+      "count": 1,
+      "delay": 10
+    }
+  ],
+  "max_level": 1,
+  "description": "He drops a clutch that hatches into an Armoured Tick.",
+  "tooltip": "A tank for food and minerals, no louse needed."
+}

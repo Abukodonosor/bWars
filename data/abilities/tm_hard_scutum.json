@@ -1,0 +1,21 @@
+{
+  "id": "tm_hard_scutum",
+  "name": "Hard Scutum",
+  "description": "Her back plate hardens like old horn.",
+  "kind": "aura",
+  "radius": 0.0,
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "affects": "self",
+      "add": 4,
+      "description": "Hard Scutum: +{add} armour.",
+      "tooltip": "Permanent."
+    }
+  ],
+  "tooltip": "Choice: for the Matriarch alone, +{effects.0.add} armour for good."
+}

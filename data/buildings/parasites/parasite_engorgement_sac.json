@@ -1,0 +1,47 @@
+{
+  "id": "parasite_engorgement_sac",
+  "name": "Engorgement Sac",
+  "faction": "parasites",
+  "role": "mutation",
+  "slot": "capital",
+  "tier": 3,
+  "hp": 1200,
+  "armor": 5,
+  "cost": {
+    "food": 100,
+    "minerals": 330
+  },
+  "build": {
+    "workers_required": 3,
+    "workers_max": 3,
+    "time": 80,
+    "speedup": 35
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [
+    "mut_parasite_fusion_behemoth_tick"
+  ],
+  "requires": [
+    "parasite_molting_cyst",
+    "parasite_tick_nursery"
+  ],
+  "tags": [
+    "flammable"
+  ],
+  "collision": {
+    "footprint": [
+      5,
+      5
+    ],
+    "blocks_pathing": true
+  },
+  "description": "Engorgement Sac: a vast blood-filled bladder where ticks feed until they are hills.",
+  "tooltip": "Two Armoured Ticks and a Lice Worker fuse into the Behemoth Engorged Tick (Molting Cyst tier three). Huge and slow to build.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
+}

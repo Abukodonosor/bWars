@@ -1,0 +1,27 @@
+{
+  "id": "parasite_flea_leap",
+  "name": "Flea Leap",
+  "description": "The flea folds its huge legs and springs over walls and bodies onto a target.",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy",
+    "ground"
+  ],
+  "range": 7.0,
+  "cooldown": 12,
+  "hotkey": "W",
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "dash"
+    },
+    {
+      "type": "damage",
+      "amount": 12,
+      "affects": "enemy"
+    }
+  ],
+  "tooltip": "Leaps onto an enemy up to {range} away for {damage}. Cooldown {cooldown}s. Use it to hit and run."
+}

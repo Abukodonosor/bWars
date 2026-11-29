@@ -1,0 +1,29 @@
+{
+  "id": "fp_hard_chitin",
+  "name": "Hard Chitin",
+  "kind": "aura",
+  "radius": 0.0,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "armor",
+      "add": 3,
+      "affects": "self",
+      "description": "Hard Chitin: +{add} armor.",
+      "tooltip": "Picked at level six; lasts for good."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "add": 3,
+      "affects": "self",
+      "description": "Hard Chitin: regenerates {add} HP a second.",
+      "tooltip": "Picked at level six; lasts for good."
+    }
+  ],
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "description": "He molts into a harder shell: more armour and faster healing, for good.",
+  "tooltip": "Pick to keep the Prince alive in long fights."
+}

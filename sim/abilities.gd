@@ -27,6 +27,8 @@ const Command = preload("command.gd")
 const Buff = AbilityState.Buff
 const DayNight = preload("day_night.gd")
 const Taunt = preload("effects/taunt.gd")
+const Attach = preload("attach.gd")
+const Plague = preload("effects/plague.gd")
 const OnKill = preload("effects/on_kill.gd")
 const Ignition = preload("ignition.gd")
 const Carry = preload("carry.gd")
@@ -65,6 +67,9 @@ const HEAL_PULSE_TICKS := Fixed.TICK_RATE
 var _fatigue: Dictionary = {}
 ## Forced aggro from "taunt" effects (sim/effects/taunt.gd).
 var taunt: Taunt
+## Parasite riders and plague (sim/attach.gd, sim/effects/plague.gd).
+var attach: Attach
+var plague: Plague
 ## Burning zones (sim/ignition.gd) and flyers carrying bugs (sim/carry.gd).
 var ignition: Ignition
 var carry: Carry
@@ -81,6 +86,8 @@ var _keys := {}
 func _init(sim_world) -> void:
 	_world_ref = weakref(sim_world)
 	taunt = Taunt.new(sim_world)
+	attach = Attach.new(sim_world)
+	plague = Plague.new(sim_world)
 	ignition = Ignition.new(sim_world)
 	carry = Carry.new(sim_world)
 
@@ -636,6 +643,13 @@ func _apply_one(caster: Entity, a: GameData.AbilityDef, index: int, f: GameData.
 			_knockback(t, center if a.radius > 0 else caster.position, f.distance)
 		"taunt":
 			taunt.cast(caster, a.id, f, maxi(1, f.at(f.duration_ticks, f.duration_per_level_ticks, lvl)), t)
+		"attach":
+			attach.cast(caster, a.id, f, t)
+		"plague":
+			plague.add(caster, t, f.params, a.id)
+		"cleanse":
+			plague.cleanse(t)
+			attach.cleanse(t)
 		"aggro_pull":
 			# Taunt-lite: enemies that cannot hit the flyer still chase it.
 			taunt.cast(caster, a.id, f, maxi(1, f.at(f.duration_ticks, f.duration_per_level_ticks, lvl)), t, true)
@@ -910,6 +924,8 @@ func tick() -> void:
 		if e.alive and e.ability_state != null and not _quiet(e, heroes_d):
 			_tick_state(e)
 	taunt.tick()
+	attach.tick()
+	plague.tick()
 	_on_attack_passives(events_before)
 	_auras()
 	_hatch_eggs()
@@ -1220,6 +1236,8 @@ func _autocast_target(u: Entity, a: GameData.AbilityDef) -> Entity:
 
 func hash_into(h) -> void:
 	taunt.hash_into(h)
+	attach.hash_into(h)
+	plague.hash_into(h)
 	for dict: Dictionary in [_fatigue, _last_hit]:
 		var keys := dict.keys()
 		keys.sort()

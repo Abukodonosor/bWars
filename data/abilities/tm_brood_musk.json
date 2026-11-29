@@ -1,0 +1,31 @@
+{
+  "id": "tm_brood_musk",
+  "name": "Brood Musk",
+  "description": "Her musk keeps the brood fed and furious.",
+  "kind": "aura",
+  "radius": 8.0,
+  "max_level": 3,
+  "cooldown": 0,
+  "mana": 0,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "hp_regen",
+      "affects": "ally",
+      "add": 1.0,
+      "add_per_level": 0.5,
+      "description": "Brood Musk: +{add} HP per second near the Matriarch.",
+      "tooltip": "Lost when the unit leaves her aura."
+    },
+    {
+      "type": "stat_mod",
+      "stat": "attack_speed",
+      "affects": "ally",
+      "mul": 1.08,
+      "mul_per_level": 0.04,
+      "description": "Brood Musk: attacking {mul|pct} faster near the Matriarch.",
+      "tooltip": "Lost outside her aura."
+    }
+  ],
+  "tooltip": "Aura: allies within {radius} regenerate +{effects.0.add} HP per second and attack {effects.1.mul|pct} faster."
+}

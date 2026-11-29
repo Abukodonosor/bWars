@@ -1,0 +1,50 @@
+{
+  "id": "parasite_behemoth_tick",
+  "name": "Behemoth Engorged Tick",
+  "faction": "parasites",
+  "tier": 3,
+  "hp": 950,
+  "armor": 5,
+  "armor_type": "armored",
+  "speed": 2.3,
+  "attack": {
+    "kind": "melee",
+    "dmg": 46,
+    "range": 1.5,
+    "cooldown": 1.9,
+    "windup": 0.7,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "chitin",
+    "splash_radius": 1.0
+  },
+  "tags": [
+    "ground",
+    "melee",
+    "armored",
+    "capital",
+    "parasite"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 7,
+  "abilities": [
+    "parasite_tick_challenge",
+    "parasite_behemoth_bloodspray"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 1.5,
+    "mass": 22,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "hp_regen": 2.0,
+  "description": "Behemoth Engorged Tick: a tick the size of a hill, its body a taut blood-red dome on eight short armoured legs.",
+  "tooltip": "Capital: huge HP, splash bites, Gorged Eruption plagues everything around it. Grown in the Engorgement Sac from two Armoured Ticks and a worker."
+}

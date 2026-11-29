@@ -1,0 +1,55 @@
+{
+  "id": "parasite_louse",
+  "name": "Lice Worker",
+  "faction": "parasites",
+  "tier": 1,
+  "hp": 60,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 3.0,
+  "attack": {
+    "kind": "melee",
+    "dmg": 5,
+    "range": 0.9,
+    "cooldown": 1.2,
+    "windup": 0.3,
+    "can_target_ground": true,
+    "can_target_air": false,
+    "damage_type": "bite"
+  },
+  "tags": [
+    "ground",
+    "worker",
+    "builder",
+    "gatherer",
+    "parasite",
+    "flammable",
+    "small"
+  ],
+  "cost": {
+    "food": 45,
+    "minerals": 0
+  },
+  "build_time": 12,
+  "supply": 1,
+  "abilities": [],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.36,
+    "mass": 1,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "gather": {
+    "resources": [
+      "food",
+      "minerals"
+    ],
+    "amount": 5,
+    "time": 1.5
+  },
+  "description": "Lice Worker: a flat, pale louse that combs blood and chitin dust out of the host's fur and glues cysts together.",
+  "tooltip": "Gathers {gather} blood or chitin dust per trip and builds. Cheap and fragile ({hp} HP). Every parasite starts as one."
+}

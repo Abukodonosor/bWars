@@ -1,0 +1,58 @@
+{
+  "id": "parasite_upgrade_chitin",
+  "faction": "parasites",
+  "name": "Hard Chitin",
+  "researched_at": "parasite_gland_spire",
+  "affects_tags": [
+    "ground"
+  ],
+  "levels": [
+    {
+      "cost": {
+        "food": 100,
+        "minerals": 100
+      },
+      "time": 45,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "armor",
+          "add": 1
+        }
+      ]
+    },
+    {
+      "cost": {
+        "food": 150,
+        "minerals": 175
+      },
+      "time": 60,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "armor",
+          "add": 1
+        }
+      ],
+      "requires": [
+        "parasite_molting_cyst"
+      ]
+    },
+    {
+      "cost": {
+        "food": 200,
+        "minerals": 250
+      },
+      "time": 75,
+      "effects": [
+        {
+          "type": "stat_mod",
+          "stat": "armor",
+          "add": 1
+        }
+      ]
+    }
+  ],
+  "description": "Hard Chitin: thicker plates on every leg and scutum.",
+  "tooltip": "+1 armour per level for ground units. Level two needs the Molting Cyst."
+}

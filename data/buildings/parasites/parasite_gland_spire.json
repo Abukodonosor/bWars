@@ -1,0 +1,52 @@
+{
+  "id": "parasite_gland_spire",
+  "name": "Gland Spire",
+  "faction": "parasites",
+  "role": "upgrade",
+  "slot": "upgrade_tower",
+  "tier": 2,
+  "hp": 800,
+  "armor": 2,
+  "cost": {
+    "food": 50,
+    "minerals": 150
+  },
+  "build": {
+    "workers_required": 3,
+    "workers_max": 3,
+    "time": 45,
+    "speedup": 30
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "parasite_louse_warren"
+  ],
+  "tags": [
+    "upgrade",
+    "flammable"
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "researches": [
+    "parasite_upgrade_chitin",
+    "parasite_upgrade_proboscis",
+    "parasite_upgrade_blood_glands",
+    "parasite_upgrade_plague",
+    "parasite_upgrade_jump_legs"
+  ],
+  "description": "Gland Spire: a stack of pulsing glands on a fleshy stalk, breathing through spiracles.",
+  "tooltip": "Research: chitin, proboscis, blood glands, plague and jump legs. Unlocks tier two. Soft tissue.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "parasite_plague_dart",
+  "name": "Plague Dart",
+  "description": "Passive. Each dart carries a dose of flea plague.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "plague",
+      "dps": 1,
+      "duration": 6,
+      "max_stacks": 5,
+      "jump": 3,
+      "jump_every": 3,
+      "affects": "enemy",
+      "description": "Plague: {dps} damage a second per stack, jumps to allies near it.",
+      "tooltip": "A healer's cleanse cures it."
+    }
+  ],
+  "tooltip": "Every hit adds a plague stack (up to {effects.0.max_stacks})."
+}

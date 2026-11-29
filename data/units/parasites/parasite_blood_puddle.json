@@ -1,0 +1,35 @@
+{
+  "id": "parasite_blood_puddle",
+  "name": "Blood Puddle",
+  "faction": "parasites",
+  "tier": 1,
+  "hp": 1,
+  "armor": 0,
+  "armor_type": "light",
+  "speed": 0,
+  "tags": [
+    "ground_effect",
+    "invulnerable",
+    "summoned"
+  ],
+  "cost": {
+    "food": 0,
+    "minerals": 0
+  },
+  "build_time": 0,
+  "supply": 0,
+  "abilities": [
+    "parasite_blood_pool_aura"
+  ],
+  "acceleration": 45,
+  "turn_rate": 1440,
+  "collision": {
+    "radius": 0.3,
+    "mass": 0.1,
+    "layer": "burrowed",
+    "can_be_pushed": false,
+    "blocks_pathing": false
+  },
+  "description": "Blood Puddle: a clotting puddle that grips every leg.",
+  "tooltip": "Ground effect: it cannot be attacked and dries up on its own."
+}

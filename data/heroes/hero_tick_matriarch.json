@@ -1,0 +1,200 @@
+{
+  "id": "hero_tick_matriarch",
+  "name": "Tick Matriarch",
+  "description": "Tick Matriarch: a hard tick gorged to the size of a beetle, the mother of every seed tick in the brood.",
+  "faction": "parasites",
+  "affinity": {
+    "element": "earth",
+    "time": "nocturnal"
+  },
+  "cost": {
+    "food": 150,
+    "minerals": 300
+  },
+  "build_time": 55,
+  "supply": 4,
+  "max_level": 10,
+  "base_stats": {
+    "hp": 110,
+    "mana": 30,
+    "armor": 1,
+    "armor_type": "hero",
+    "speed": 2.9,
+    "sight": 12,
+    "attack": {
+      "kind": "melee",
+      "dmg": 3,
+      "range": 1.0,
+      "cooldown": 1.35,
+      "windup": 0.4,
+      "can_target_ground": true,
+      "can_target_air": false,
+      "damage_type": "bite"
+    },
+    "mana_regen": 0,
+    "hp_regen": 0
+  },
+  "per_level": {
+    "speed": 0.02
+  },
+  "attributes": {
+    "primary": "str",
+    "str": {
+      "base": 24,
+      "per_level": 2.8
+    },
+    "agi": {
+      "base": 10,
+      "per_level": 1.3
+    },
+    "int": {
+      "base": 18,
+      "per_level": 2.0
+    }
+  },
+  "forms": [
+    {
+      "level": 5,
+      "id": "hero_tick_matriarch_hybrid",
+      "name": "Swollen Matriarch",
+      "description": "At level {level} the Matriarch swells with blood.",
+      "radius": 1.1,
+      "speed_bonus": 0.2,
+      "attributes": {
+        "str": 6,
+        "int": 2
+      },
+      "abilities": [
+        "tm_swollen_body"
+      ],
+      "tooltip": "+{attributes.str} Strength, +{speed_bonus} speed. Gains Swollen Gaster: her hits slow."
+    },
+    {
+      "level": 10,
+      "id": "hero_tick_matriarch_apex",
+      "name": "Gorged Matriarch",
+      "description": "At level {level} she is a living blood bladder.",
+      "radius": 1.3,
+      "speed_bonus": 0.3,
+      "attributes": {
+        "str": 14,
+        "int": 6
+      },
+      "abilities": [
+        "tm_engorged_quake"
+      ],
+      "tooltip": "+{attributes.str} Strength, +{attributes.int} Intelligence and a bigger body. Gains Cathedral Roar: area damage and a stun."
+    }
+  ],
+  "abilities": [
+    "tm_lay_nits",
+    "tm_blood_gift",
+    "tm_feeding_frenzy",
+    "tm_mosquito_cloud"
+  ],
+  "aura": "tm_brood_musk",
+  "ultimate_level": 6,
+  "ability_level_step": 2,
+  "xp": {
+    "table": [
+      200,
+      500,
+      900,
+      1400,
+      2000,
+      2700,
+      3500,
+      4400,
+      5400
+    ],
+    "radius": 12.0,
+    "unit_base": 10,
+    "unit_per_tier": 15,
+    "hero_per_level": 100,
+    "creep_percent": 120,
+    "level_falloff_percent": 10,
+    "min_percent": 20
+  },
+  "revive": {
+    "cost_percent": 40,
+    "cost_per_level_percent": 10,
+    "time": 20,
+    "time_per_level": 5
+  },
+  "unlocks": [
+    {
+      "level": 1,
+      "kind": "ability",
+      "ability": "affinity_earth"
+    },
+    {
+      "level": 2,
+      "kind": "revive",
+      "name": "Royal Succession",
+      "description": "Revive costs {cost_percent|abs}% less and takes {time_percent|abs}% less time.",
+      "cost_percent": -20,
+      "time_percent": -25
+    },
+    {
+      "level": 3,
+      "kind": "ability",
+      "ability": "tm_seed_tick_egg"
+    },
+    {
+      "level": 4,
+      "kind": "aura_radius",
+      "name": "Wider Brood Aura",
+      "description": "Brood Aura reaches {radius_bonus} further.",
+      "radius_bonus": 2.0
+    },
+    {
+      "level": 5,
+      "kind": "item_slot",
+      "name": "Royal Satchel",
+      "description": "One more item slot."
+    },
+    {
+      "level": 6,
+      "kind": "mutation_speed",
+      "name": "Royal Nursery",
+      "description": "Mutations in your buildings within {radius} finish {percent}% faster.",
+      "percent": 25,
+      "radius": 10.0
+    },
+    {
+      "level": 7,
+      "kind": "choice",
+      "description": "Pick one, for good: a harder shell for herself, or more brood.",
+      "options": [
+        "tm_hard_scutum",
+        "tm_endless_clutch"
+      ]
+    },
+    {
+      "level": 8,
+      "kind": "ability",
+      "ability": "tm_armoured_egg"
+    },
+    {
+      "level": 9,
+      "kind": "item_slot",
+      "name": "Royal Satchel II",
+      "description": "Another item slot."
+    },
+    {
+      "level": 10,
+      "kind": "revive",
+      "name": "Eternal Mound",
+      "description": "Revive costs another {cost_percent|abs}% less.",
+      "cost_percent": -20
+    }
+  ],
+  "collision": {
+    "radius": 1.1,
+    "mass": 10,
+    "layer": "ground",
+    "can_be_pushed": true,
+    "blocks_pathing": false
+  },
+  "tooltip": "Strength hero, melee. Lay Nits hatches Biting Lice; Blood Gift heals; Feeding Frenzy speeds attacks; Mosquito Cloud (ultimate) raises Giant Mosquitoes. Evolves at levels {forms.0.level} and {forms.1.level}."
+}

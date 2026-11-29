@@ -1,0 +1,22 @@
+{
+  "id": "tm_swollen_body",
+  "name": "Swollen Body",
+  "description": "Her blood-heavy body crushes and slows whatever she strikes.",
+  "kind": "passive",
+  "trigger": "on_attack",
+  "cooldown": 0,
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "stat_mod",
+      "stat": "speed",
+      "affects": "enemy",
+      "mul": 0.8,
+      "duration": 1.5,
+      "description": "Swollen Body: {mul|pct} slower for {duration}s.",
+      "tooltip": "Keep away from the swollen Matriarch."
+    }
+  ],
+  "tooltip": "Swollen Matriarch form, passive. Each hit slows the target by {slow} for {duration}s."
+}

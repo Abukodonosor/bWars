@@ -1,0 +1,27 @@
+{
+  "id": "tm_engorged_quake",
+  "name": "Engorged Quake",
+  "description": "She drops her full weight: the ground shakes and bugs around her reel.",
+  "kind": "target",
+  "target": "self",
+  "radius": 4.0,
+  "cooldown": 30,
+  "mana": 100,
+  "hotkey": "F",
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 120,
+      "affects": "enemy"
+    },
+    {
+      "type": "stun",
+      "duration": 1.5,
+      "affects": "enemy",
+      "description": "Engorged Quake: stunned for {duration}s.",
+      "tooltip": "Spread out around the Gorged Matriarch."
+    }
+  ],
+  "tooltip": "Gorged Matriarch form. Deals {damage} and stuns for {stun}s every enemy within {radius}. Cooldown {cooldown}s, {mana} mana."
+}

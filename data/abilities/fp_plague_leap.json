@@ -1,0 +1,35 @@
+{
+  "id": "fp_plague_leap",
+  "name": "Plague Leap",
+  "kind": "target",
+  "target": "unit",
+  "target_filter": [
+    "enemy",
+    "ground"
+  ],
+  "range": 5.0,
+  "cooldown": 10,
+  "mana": 75,
+  "max_level": 4,
+  "effects": [
+    {
+      "type": "dash"
+    },
+    {
+      "type": "damage",
+      "amount": 40,
+      "amount_per_level": 30,
+      "affects": "enemy"
+    },
+    {
+      "type": "dot",
+      "dps": 10,
+      "duration": 4,
+      "affects": "enemy",
+      "description": "Plague Leap: takes {dps} damage a second for {duration}s.",
+      "tooltip": "Heal it off or let it run out."
+    }
+  ],
+  "description": "The Prince springs over everything onto one enemy and sinks a plagued bite in.",
+  "tooltip": "Dive the backline: kills healers and casters."
+}

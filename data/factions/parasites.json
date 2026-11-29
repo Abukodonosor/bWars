@@ -1,0 +1,40 @@
+{
+  "id": "parasites",
+  "name": "Parasite Brood",
+  "description": "Tiny, many and cunning bloodsuckers that latch onto hosts, drain them and spread plague. Fragile one by one, slow to start; weak to splash, fire and cleansing.",
+  "resources": [
+    "food",
+    "minerals"
+  ],
+  "worker": "parasite_louse",
+  "start": {
+    "resources": {
+      "food": 200,
+      "minerals": 200
+    },
+    "buildings": [
+      "parasite_host_mound"
+    ],
+    "units": [
+      {
+        "id": "parasite_louse",
+        "count": 5
+      }
+    ]
+  },
+  "heroes": [
+    "hero_tick_matriarch",
+    "hero_flea_prince",
+    "hero_stag_beetle_king",
+    "hero_firefly_sage",
+    "hero_dragonfly_skyhunter",
+    "hero_ladybug_warden",
+    "hero_earwig_duelist"
+  ],
+  "max_heroes": 3,
+  "hero_tiers": [
+    1,
+    2,
+    3
+  ]
+}

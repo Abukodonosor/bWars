@@ -1,0 +1,32 @@
+{
+  "id": "parasite_behemoth_bloodspray",
+  "name": "Gorged Eruption",
+  "description": "The Behemoth squeezes its swollen body: a fountain of plagued blood soaks everything around it.",
+  "kind": "target",
+  "target": "self",
+  "radius": 3.5,
+  "cooldown": 16,
+  "autocast": true,
+  "hotkey": "Q",
+  "mana": 0,
+  "max_level": 1,
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 40,
+      "affects": "enemy"
+    },
+    {
+      "type": "plague",
+      "dps": 2,
+      "duration": 10,
+      "max_stacks": 5,
+      "jump": 3.5,
+      "jump_every": 2,
+      "affects": "enemy",
+      "description": "Plague: {dps} damage a second per stack, jumps to allies near it.",
+      "tooltip": "A healer's cleanse cures it."
+    }
+  ],
+  "tooltip": "Hits enemies within {radius} for {damage} and gives them plague. Cooldown {cooldown}s."
+}

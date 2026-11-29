@@ -1,0 +1,49 @@
+{
+  "id": "parasite_blood_pool",
+  "name": "Blood Pool",
+  "faction": "parasites",
+  "role": "economy",
+  "slot": "feeder",
+  "tier": 1,
+  "hp": 500,
+  "armor": 1,
+  "cost": {
+    "food": 0,
+    "minerals": 120
+  },
+  "build": {
+    "workers_required": 1,
+    "workers_max": 2,
+    "time": 30,
+    "speedup": 40
+  },
+  "supply": 0,
+  "produces": [],
+  "mutates": [],
+  "requires": [
+    "parasite_host_mound"
+  ],
+  "tags": [
+    "dropoff",
+    "host_tissue",
+    "flammable"
+  ],
+  "collision": {
+    "footprint": [
+      3,
+      3
+    ],
+    "blocks_pathing": true
+  },
+  "income": {
+    "food": 20
+  },
+  "description": "Blood Pool: a sunken cyst of warm blood fed by a tapped host vein.",
+  "tooltip": "Steady blood income and a drop-off. Host tissue: cysts may grow near it. Flammable.",
+  "placement": {
+    "near": [
+      "host_tissue"
+    ],
+    "radius": 6
+  }
+}
