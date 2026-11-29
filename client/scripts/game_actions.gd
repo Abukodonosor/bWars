@@ -48,7 +48,7 @@ func dispatch(action: String, arg: String) -> void:
 		"building_mutate":
 			mutate_from_building(arg)
 		"evolution_tree":
-			g._toggle_evolution_tree()
+			g.game_ui._toggle_evolution_tree()
 		"evolve_panel":
 			if g.evolve_panel != null:
 				g.evolve_panel.set_open(true)
@@ -94,8 +94,8 @@ func enter_build_place(building_id: String) -> void:
 	_stamp()
 	g.ghost.show_for(building_id, Fixed.to_float(def.radius))
 	g.ghost.sites.show_for(g.world, building_id)
-	g._sync_pointer()
-	g._update_ghost(g._pointer)
+	g.game_ui._sync_pointer()
+	g.game_orders._update_ghost(g._pointer)
 	g.hud.set_targeting("Place %s: left-click   (Shift keeps placing, right-click or Esc cancels)" % def.name)
 
 
@@ -106,7 +106,7 @@ func enter_mutate_pick(arg: String) -> void:
 	var parts := arg.split("@")
 	var m: GameData.MutationDef = g.world.data.any_mutation(parts[0])
 	g._mutate_aspect = parts[1] if parts.size() > 1 else ""
-	var what: String = g._step_name(m)
+	var what: String = g.game_ui._step_name(m)
 	g.input_mode.enter(InputMode.Mode.MUTATE_PICK, parts[0], what)
 	_stamp()
 	g.hud.set_targeting("%s: left-click your %s   (right-click or Esc cancels)" % [

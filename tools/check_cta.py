@@ -4,7 +4,7 @@
 Reads the GDScript sources (nothing is run) and fails when:
   * a hotkey-table entry (client/scripts/ui/hotkeys.gd) has no command-card
     button, or its action has no single function in game_actions.gd;
-  * a direct key handler in game.gd's _handle_key calls a function that no
+  * a direct key handler in game_input.gd's _handle_key calls a function that no
     button / pressed signal calls too (keyboard-only path);
   * a HUD button may take keyboard focus (focus_mode not NONE) or uses
     button_down instead of the pressed signal.
@@ -24,6 +24,9 @@ CARD = SCRIPTS / "ui" / "command_card.gd"
 BUILD_MENU = SCRIPTS / "ui" / "build_menu.gd"
 ACTIONS = SCRIPTS / "game_actions.gd"
 GAME = SCRIPTS / "game.gd"
+# game.gd is split by concern: key handling and scene wiring live in scripts/game/.
+GAME_INPUT = SCRIPTS / "game" / "game_input.gd"
+GAME_BUILD = SCRIPTS / "game" / "game_build.gd"
 
 # Card actions that only switch the card's page (handled in the card itself).
 PAGE_ACTIONS = {"build_page", "mutate_page", "back"}
@@ -79,13 +82,13 @@ def check_hotkey_table(errors: list[str]) -> None:
     if "const BUILD :=" in hk and ('Hotkeys.pick(Hotkeys.BUILD' not in build_menu or dispatch.get("build") != "enter_build_place"):
         errors.append("hotkeys.BUILD: build menu buttons must dispatch to enter_build_place")
     if "IDLE_WORKERS" in hk:
-        game = read(GAME)
-        if "select_next.connect(select_next_idle_worker)" not in game:
+        game = read(GAME_BUILD)
+        if not re.search(r"select_next\.connect\((?:[\w.]+\.)?select_next_idle_worker\)", game):
             errors.append("hotkeys.IDLE_WORKERS: the idle-worker button must call select_next_idle_worker")
 
 
 def check_key_handlers(errors: list[str]) -> None:
-    game = read(GAME)
+    game = read(GAME_INPUT)
     m = re.search(r"func _handle_key\(.*?\n(.*?)\n\n\n", game, re.S)
     body = m.group(1) if m else ""
     sources = "\n".join(read(p) for p in SCRIPTS.rglob("*.gd"))
@@ -101,7 +104,7 @@ def check_key_handlers(errors: list[str]) -> None:
         # signal connect on one line (named or inline func).
         bound = fn in dispatch.values() or re.search(r"\.connect\([^\n]*\b%s\b" % fn, sources)
         if not bound:
-            errors.append(f"game._handle_key: '{fn}' is keyboard-only (no button calls it)")
+            errors.append(f"game_input._handle_key: '{fn}' is keyboard-only (no button calls it)")
 
 
 # Start-menu screens: never shown during a match, and keyboard navigation
@@ -110,7 +113,7 @@ MENU_SCREENS = {"main_menu.gd", "menu_style.gd", "side_picker.gd"}
 
 
 def check_buttons(errors: list[str]) -> None:
-    for p in sorted((SCRIPTS / "ui").glob("*.gd")) + [SCRIPTS / "game.gd"]:
+    for p in sorted((SCRIPTS / "ui").glob("*.gd")) + [GAME] + sorted((SCRIPTS / "game").glob("*.gd")):
         if p.name in MENU_SCREENS:
             continue
         src = read(p)
