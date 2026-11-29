@@ -463,5 +463,11 @@
     {"id": 157, "doodad": "hanging_roots", "x": 177.0, "y": 181.0, "facing": 117.8, "scale": 0.84}
   ],
   "regions": [{"id": 158, "name": "center", "x": 116.0, "y": 116.0, "w": 24.0, "h": 24.0}],
+  "objective_sites": [
+    {"id": 159, "x": 139.0, "y": 103.0, "kind": "objective_site"},
+    {"id": 160, "x": 153.0, "y": 139.0, "kind": "objective_site"},
+    {"id": 161, "x": 117.0, "y": 153.0, "kind": "objective_site"},
+    {"id": 162, "x": 103.0, "y": 117.0, "kind": "objective_site"}
+  ],
   "triggers": []
 }

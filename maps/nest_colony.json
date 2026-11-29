@@ -702,5 +702,11 @@
     {"id": 328, "doodad": "larva", "x": 137.0, "y": 165.0, "facing": 6.6, "scale": 0.83}
   ],
   "regions": [{"id": 329, "name": "center", "x": 148.0, "y": 148.0, "w": 24.0, "h": 24.0}],
+  "objective_sites": [
+    {"id": 330, "x": 217.0, "y": 217.0, "kind": "objective_site"},
+    {"id": 331, "x": 103.0, "y": 217.0, "kind": "objective_site"},
+    {"id": 332, "x": 103.0, "y": 103.0, "kind": "objective_site"},
+    {"id": 333, "x": 217.0, "y": 103.0, "kind": "objective_site"}
+  ],
   "triggers": []
 }

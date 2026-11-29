@@ -73,7 +73,7 @@ def _clear_at(sites: list, p) -> float:
 def reserve(g, sp: dict, sites: list) -> dict:
     centre = (g.w / 2, g.h / 2)
     pts = _spec_pts(g, sp)
-    taken, burrows, objectives = [], [], []
+    taken, burrows = [], []
     # Tunnel pair: natural -> the farthest rich or standard site that lies nearer the middle.
     nat = pts[1][0]
     far = [p for p, lid in pts[2:] if lid in ("rich", "standard") and math.dist(p, centre) < math.dist(nat, centre)]
@@ -97,23 +97,30 @@ def reserve(g, sp: dict, sites: list) -> dict:
                 pair = (g.apply(m, *ends[0]), g.apply(m, *ends[1]))
                 if all(math.dist(pair[0], o[0]) > 1e-6 for o in burrows):
                     burrows.append(pair)
-    # Objective spots: between bases, at a few radii; two orbits on a duel map.
-    main = pts[0][0]
+    objectives = objective_spots(g, pts[0][0], sp["group"], sites, taken)
+    return {"burrows": burrows, "objectives": objectives, "reserved": taken}
+
+
+def objective_spots(g, main, group: str, sites: list, taken: list, room: float = 2.5) -> list:
+    """4 (at most 5) objective spots between bases at a few radii, two orbits on a duel map; appends
+    their discs to taken. Shared with tools/gen_cave_map.py."""
+    centre = (g.w / 2, g.h / 2)
+    out: list = []
     vx, vy = main[0] - centre[0], main[1] - centre[1]
-    for tm in (1.0, 0.5, 1.5, 0.25, 1.75):
-        turn = math.radians(OBJ_TURN.get(sp["group"], 90.0) * tm)
+    for tm in (1.0, 0.5, 1.5, 0.25, 1.75, 0.75, 1.25, 0.0, 0.125, 1.875):
+        turn = math.radians(OBJ_TURN.get(group, 90.0) * tm)
         rx, ry = vx * math.cos(turn) - vy * math.sin(turn), vx * math.sin(turn) + vy * math.cos(turn)
-        for f in (0.55, 0.4, 0.7, 0.3, 0.85, 0.48, 0.62):
-            if len(objectives) >= 4:
-                break
+        for f in (0.55, 0.4, 0.7, 0.3, 0.85, 0.48, 0.62, 0.2, 0.25, 0.35, 0.45, 0.5, 0.6, 0.65, 0.75, 0.8):
+            if len(out) >= 4:
+                return out
             p = _cell((centre[0] + rx * f, centre[1] + ry * f))
             cps = _copies(g, p)
-            if len(objectives) + len(cps) > 5 or not _spread(cps, 10):
+            if len(out) + len(cps) > 5 or not _spread(cps, 10):
                 continue
-            if all(_open(g, q, 2.5, sites, taken, 2.0) and g.wide(int(q[0]), int(q[1])) for _m, q in cps):
-                objectives += [q for _m, q in cps]
+            if all(_open(g, q, room, sites, taken, 2.0) and g.wide(int(q[0]), int(q[1])) for _m, q in cps):
+                out += [q for _m, q in cps]
                 taken += [{"x": q[0], "y": q[1], "clear": 3.5} for _m, q in cps]
-    return {"burrows": burrows, "objectives": objectives, "reserved": taken}
+    return out
 
 
 def _put(g, out: list, kind: str, p, facing: float, scale: float, block_r: float = 0.0) -> None:
