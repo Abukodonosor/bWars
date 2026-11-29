@@ -39,7 +39,7 @@
   "tooltip": "Blocks the path and bites any ground enemy that touches it for {damage}. Cheap and tough; burns and melts under fire and acid.",
   "attack": {
     "kind": "melee",
-    "dmg": 8,
+    "dmg": 9,
     "range": 1.0,
     "cooldown": 2.0,
     "windup": 0.2,

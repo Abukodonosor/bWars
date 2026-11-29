@@ -13,10 +13,10 @@
   "effects": [
     {
       "type": "dot",
-      "dps": 15,
+      "dps": 17,
       "duration": 8,
       "affects": "enemy",
-      "dps_per_level": 10,
+      "dps_per_level": 11,
       "description": "Venom Fang: loses {dps} HP per second for {duration}s.",
       "tooltip": "Heal the target or pull it back out of her range."
     },

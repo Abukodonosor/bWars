@@ -9,7 +9,7 @@
   "speed": 2.9,
   "attack": {
     "kind": "ranged",
-    "dmg": 8,
+    "dmg": 9,
     "range": 4.0,
     "cooldown": 1.4,
     "windup": 0.35,

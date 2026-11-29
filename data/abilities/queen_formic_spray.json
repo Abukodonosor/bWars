@@ -11,9 +11,9 @@
   "effects": [
     {
       "type": "damage",
-      "amount": 90,
+      "amount": 99,
       "affects": "enemy",
-      "amount_per_level": 55
+      "amount_per_level": 61
     },
     {
       "type": "stat_mod",

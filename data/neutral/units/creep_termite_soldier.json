@@ -14,7 +14,7 @@
   "sight": 7.0,
   "attack": {
     "kind": "melee",
-    "dmg": 14,
+    "dmg": 16,
     "range": 0.8,
     "cooldown": 1.4,
     "windup": 0.35,

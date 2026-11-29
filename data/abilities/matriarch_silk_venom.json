@@ -10,7 +10,7 @@
   "effects": [
     {
       "type": "dot",
-      "dps": 8,
+      "dps": 9,
       "duration": 3,
       "affects": "enemy",
       "description": "Silk venom: loses {dps} HP per second for {duration}s.",

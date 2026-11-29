@@ -6,7 +6,7 @@
   "effects": [
     {
       "type": "dot",
-      "dps": 6,
+      "dps": 7,
       "duration": 4,
       "affects": "enemy",
       "stacks": true,

@@ -17,7 +17,7 @@
   "effects": [
     {
       "type": "attach",
-      "dps": 7,
+      "dps": 8,
       "food_pct": 30,
       "slow": 0.85,
       "weaken": 0.85,

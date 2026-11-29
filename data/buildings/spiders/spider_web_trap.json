@@ -23,7 +23,7 @@
   "supply": 0,
   "attack": {
     "kind": "melee",
-    "dmg": 45,
+    "dmg": 52,
     "range": 1.0,
     "cooldown": 4.0,
     "windup": 0.2,

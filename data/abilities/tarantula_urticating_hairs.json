@@ -23,7 +23,7 @@
     },
     {
       "type": "dot",
-      "dps": 8,
+      "dps": 9,
       "dps_per_level": 4,
       "duration": 6,
       "affects": "enemy",

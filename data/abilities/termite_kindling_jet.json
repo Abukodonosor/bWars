@@ -16,12 +16,12 @@
   "effects": [
     {
       "type": "damage",
-      "amount": 20,
+      "amount": 22,
       "affects": "enemy"
     },
     {
       "type": "dot",
-      "dps": 7,
+      "dps": 8,
       "duration": 3,
       "affects": "enemy",
       "description": "Burning: loses {dps} HP per second for {duration}s.",

@@ -341,12 +341,12 @@ func test_mother_attributes_from_data() -> void:
 	check_eq(w.max_hp(q), 650, "100 + 22 str * 25")
 	check_eq(w.abilities.max_mana(q), 300, "30 + 18 int * 15")
 	check_eq(w._armor(q), 3, "12 agi * 0.3")
-	check_eq(w.abilities.attack_damage(q, data.units["hero_queen_ant"].attack_damage), 24, "2 + 22 primary")
+	check_eq(w.abilities.attack_damage(q, data.units["hero_queen_ant"].attack_damage), 25, "3 + 22 primary")
 	var m := w.spawn_unit("hero_matriarch_spider", 1, Vector2i(10000, 0))
 	check_eq(w.heroes.stats(m).primary, "int", "matriarch is an intelligence caster")
 	check_eq(w.max_hp(m), 575, "100 + 19 str * 25")
 	check_eq(w.abilities.max_mana(m), 330, "22 int * 15")
-	check_eq(w.abilities.attack_damage(m, data.units["hero_matriarch_spider"].attack_damage), 26, "4 + 22 primary")
+	check_eq(w.abilities.attack_damage(m, data.units["hero_matriarch_spider"].attack_damage), 27, "5 + 22 primary")
 
 
 ## Hybrid evolution: at 5 the test queen becomes its hybrid form (own unit

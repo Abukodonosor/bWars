@@ -10,7 +10,7 @@
   "speed": 2.6,
   "attack": {
     "kind": "melee",
-    "dmg": 80,
+    "dmg": 92,
     "range": 1.2,
     "cooldown": 1.9,
     "windup": 0.7,

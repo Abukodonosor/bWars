@@ -84,7 +84,7 @@ func test_real_data_resolves() -> void:
 	var buff := TF.effect_text("queen_formic_spray", 1, "description", 2)
 	check(not buff.is_empty() and buff.find("{") < 0, "status text filled: %s" % buff)
 	check_eq(str(TF.glossary("supply").get("term", "")), "Supply", "glossary entry")
-	check_eq(TF.text("ability", "queen_formic_spray", "tooltip", 2).find("145 damage") >= 0, true, "rank 2 value")
+	check_eq(TF.text("ability", "queen_formic_spray", "tooltip", 2).find("160 damage") >= 0, true, "rank 2 value (99 + 61 after the damage pass)")
 
 
 func test_every_data_text_fills() -> void:

@@ -27,7 +27,8 @@ func test_attack_profiles_are_sane() -> void:
 		var u: GameData.UnitDef = data.units[id]
 		if u.attack_damage <= 0:
 			continue
-		check(Balance.dps(u) > 0.5 and Balance.dps(u) < 60.0, "%s DPS %.1f" % [id, Balance.dps(u)])
+		# 70: the damage pass (x1.15) lifted the kamikaze one-shots past the old 60.
+		check(Balance.dps(u) > 0.5 and Balance.dps(u) < 70.0, "%s DPS %.1f" % [id, Balance.dps(u)])
 		check(u.attack_windup_ticks < u.attack_cooldown_ticks, "%s windup shorter than cooldown" % id)
 		if u.is_ranged():
 			check(u.attack_range > Fixed.SCALE * 3 / 2, "%s ranged reach" % id)

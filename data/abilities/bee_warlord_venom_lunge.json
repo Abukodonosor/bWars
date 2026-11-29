@@ -17,13 +17,13 @@
     },
     {
       "type": "damage",
-      "amount": 60,
-      "amount_per_level": 30,
+      "amount": 66,
+      "amount_per_level": 33,
       "affects": "enemy"
     },
     {
       "type": "dot",
-      "dps": 8,
+      "dps": 9,
       "duration": 4,
       "affects": "enemy",
       "stacks": false,

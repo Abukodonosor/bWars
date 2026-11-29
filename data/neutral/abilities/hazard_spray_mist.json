@@ -11,7 +11,7 @@
   "effects": [
     {
       "type": "dot",
-      "dps": 20,
+      "dps": 22,
       "affects": "enemy",
       "description": "Burning.",
       "tooltip": "Takes {dps} damage per second while nearby."

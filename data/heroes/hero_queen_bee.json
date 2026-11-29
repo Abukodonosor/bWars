@@ -36,7 +36,7 @@
     "hp_regen": 0,
     "attack": {
       "kind": "ranged",
-      "dmg": 8,
+      "dmg": 9,
       "range": 4.0,
       "cooldown": 1.3,
       "windup": 0.35,

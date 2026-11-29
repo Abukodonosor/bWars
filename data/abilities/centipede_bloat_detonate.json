@@ -6,7 +6,7 @@
   "effects": [
     {
       "type": "damage",
-      "amount": 9999,
+      "amount": 10999,
       "affects": "self"
     }
   ],

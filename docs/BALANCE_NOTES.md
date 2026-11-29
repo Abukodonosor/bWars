@@ -679,3 +679,19 @@ Squad = 8 average tier-2 fighters of the race (effective DPS on the building). T
 | wasp_paper_wall | 800 -> 480 | 4 |
 
 <!-- building-hp-pass:end -->
+
+<!-- damage-pass:start -->
+
+### Damage pass (tools/scale_damage.py)
+
+Attack dmg x1.15 (attacks under 10: at least +1) for units, heroes, creeps, towers and species overrides; damage-dealing ability and zone effects x1.1 (damage, barrage, dot, plague, attach, burning zones). Healing, shields, slows and durations unchanged. Same factors for every race. Changed: 239 attacks, 289 effect values in 427 files.
+
+<!-- damage-pass:end -->
+
+Damage pass sanity (1v1 basic soldiers, from 12 units apart, seconds incl. the walk-in; before -> after):
+ants v ants 16.3 -> 14.4, ants v spiders 9.0 -> 7.9, spiders v spiders 11.2 -> 10.8, centipedes mirror 12.7 -> 11.2,
+wasps mirror 8.9 -> 8.0, termites mirror 24.6 -> 22.4, parasites mirror 16.4 (latch, unchanged). A basic soldier kills an
+enemy worker in 2.4-10 s (ants 5.0-7.8, termites 6.2-10.1). DPS per 100 cost rises 13-15 % for every race (ants 7.3,
+spiders 8.0, centipedes 7.4, termites 6.5, wasps 5.4, parasites 5.5). Re-tuned with it: element ring water->fire 130 -> 115,
+metal->earth 110 -> 120 (test_element_balance window 60-75 %). Wasp yellowjackets still cannot reach termite and spider
+workers or termite soldiers in a 1v1 (timeouts, not damage): open item.

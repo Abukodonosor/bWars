@@ -36,7 +36,7 @@
     "hp_regen": 0,
     "attack": {
       "kind": "melee",
-      "dmg": 14,
+      "dmg": 16,
       "range": 0.9,
       "cooldown": 1.1,
       "windup": 0.3,

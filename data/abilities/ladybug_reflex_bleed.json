@@ -12,8 +12,8 @@
   "effects": [
     {
       "type": "dot",
-      "dps": 10,
-      "dps_per_level": 6,
+      "dps": 11,
+      "dps_per_level": 7,
       "duration": 4,
       "affects": "enemy",
       "description": "Reflex Bleed: loses {dps} HP per second for {duration}s.",

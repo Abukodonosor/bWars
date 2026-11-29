@@ -17,13 +17,13 @@
     },
     {
       "type": "damage",
-      "amount": 40,
-      "amount_per_level": 30,
+      "amount": 44,
+      "amount_per_level": 33,
       "affects": "enemy"
     },
     {
       "type": "dot",
-      "dps": 10,
+      "dps": 11,
       "duration": 4,
       "affects": "enemy",
       "description": "Plague Leap: takes {dps} damage a second for {duration}s.",

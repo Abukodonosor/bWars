@@ -15,8 +15,8 @@
       "type": "barrage",
       "count": 4,
       "count_per_level": 1,
-      "amount": 30,
-      "amount_per_level": 10,
+      "amount": 33,
+      "amount_per_level": 11,
       "splash": 1.2,
       "speed": 9.0
     }

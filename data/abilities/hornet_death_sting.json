@@ -17,12 +17,12 @@
   "effects": [
     {
       "type": "damage",
-      "amount": 50
+      "amount": 55
     },
     {
       "type": "dot",
-      "dps": 45,
-      "dps_per_level": 20,
+      "dps": 50,
+      "dps_per_level": 22,
       "duration": 6,
       "description": "Burning: takes {dps} damage per second for {duration}s.",
       "tooltip": "Heal it or pull it back until the burn ends."

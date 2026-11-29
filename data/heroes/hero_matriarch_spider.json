@@ -38,7 +38,7 @@
     "sight": 12,
     "attack": {
       "kind": "ranged",
-      "dmg": 4,
+      "dmg": 5,
       "range": 4.0,
       "cooldown": 1.45,
       "windup": 0.45,

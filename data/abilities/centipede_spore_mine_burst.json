@@ -7,7 +7,7 @@
   "effects": [
     {
       "type": "dot",
-      "dps": 8,
+      "dps": 9,
       "duration": 3,
       "affects": "enemy",
       "description": "Spores: takes {dps} damage a second for {duration}s.",
@@ -24,7 +24,7 @@
     },
     {
       "type": "damage",
-      "amount": 9999,
+      "amount": 10999,
       "affects": "self"
     }
   ],
