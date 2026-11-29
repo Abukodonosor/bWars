@@ -409,9 +409,9 @@ func _parse_args() -> void:
 		opts["seed"] = int(script.get("seed", MATCH_SEED))
 		opts["no-ai"] = true
 		opts["sandbox"] = false
-		# Fog off: the tour shows both sides, and plays like its headless test
-		# (a bare World has no fog).
-		opts["fog"] = "off"
+		# The script picks the fog mode ("normal": it reveals the map itself and
+		# drops the reveal for its fog scene); without one, fog stays off.
+		opts["fog"] = str(script.get("fog", "off"))
 	elif bool(opts["arena"]):
 		if str(opts["map"]).is_empty():
 			opts["map"] = _repo_path(ARENA_MAP)

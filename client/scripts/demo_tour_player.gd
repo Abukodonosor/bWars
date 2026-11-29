@@ -4,6 +4,7 @@
 extends CanvasLayer
 
 const DemoTour = preload("res://sim/demo_tour.gd")
+const Entity = preload("res://sim/entity.gd")
 
 const SCRIPT_PATH := "../tools/demo_script.json"
 ## Camera catch-up rate (1/s): higher snaps faster.
@@ -64,6 +65,8 @@ func _process(delta: float) -> void:
 	if tour == null:
 		return
 	caption.text = tour.caption
+	while not tour.ui_cues.is_empty():
+		_cue(tour.ui_cues.pop_front())
 	var p: Variant = tour.camera_point()
 	if p != null:
 		var target: Vector2 = p
@@ -78,3 +81,28 @@ func _process(delta: float) -> void:
 		if _outro <= 0.0 and is_inside_tree():
 			game._back_to_menu()
 			_outro = INF
+
+
+## Client-only tour cues (sim/demo_tour.gd ui_cues): the selection, the
+## Evolve side panel and Tab subgroups, shown as a player would see them.
+func _cue(c: Dictionary) -> void:
+	var ids: Array = c.get("ids", [])
+	var sel: Object = game.get("selection")
+	var panel: Object = game.get("evolve_panel")
+	match str(c.get("ui", "")):
+		"select", "evolve_panel":
+			if sel != null and not ids.is_empty():
+				var picked: Array[Entity] = []
+				for id: int in ids:
+					var e: Entity = game.world.get_entity(id)
+					if e != null:
+						picked.append(e)
+				sel.call("box", picked, false)
+			if str(c["ui"]) == "evolve_panel" and panel != null:
+				panel.call("set_open", true)
+		"close_panel":
+			if panel != null:
+				panel.call("set_open", false)
+		"tab":
+			if sel != null:
+				sel.call("cycle_subgroup")
