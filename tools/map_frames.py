@@ -83,7 +83,7 @@ def _rims(g, sp, theme: str, cs: float, sites: list) -> tuple:
         for k, (t, cut) in enumerate(zip(angs, gap)):
             q = (c[0] + (R + 0.9) * math.cos(t), c[1] + (R + 0.9) * math.sin(t))
             if not cut and g.ground(int(q[0]), int(q[1])) and all(math.dist(q, (s["x"], s["y"])) > s["clear"] for s in sites):
-                decor.append({"doodad": kinds[k % 2], "x": q[0], "y": q[1], "facing": round(math.degrees(t) + 90, 1) % 360,
+                decor.append({"doodad": kinds[k % 2], "x": q[0], "y": q[1], "facing": round((math.degrees(t) + 90) % 360, 1) % 360,
                               "scale": 1.0 if k % 2 == 0 else 0.8})
         for a, wd in ramps:
             p0 = (c[0] + (r - 1.5) * math.cos(a), c[1] + (r - 1.5) * math.sin(a))

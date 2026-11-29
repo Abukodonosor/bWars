@@ -118,7 +118,7 @@ def reserve(g, sp: dict, sites: list) -> dict:
 
 def _put(g, out: list, kind: str, p, facing: float, scale: float, block_r: float = 0.0) -> None:
     for m, q in _copies(g, p):
-        d = {"doodad": kind, "x": q[0], "y": q[1], "facing": round(g.turn(m, facing), 1) % 360, "scale": round(scale, 2)}
+        d = {"doodad": kind, "x": q[0], "y": q[1], "facing": round(g.turn(m, facing) % 360, 1) % 360, "scale": round(scale, 2)}
         if block_r > 0:
             d["blocking"] = True
             d["radius"] = round(block_r, 2)
