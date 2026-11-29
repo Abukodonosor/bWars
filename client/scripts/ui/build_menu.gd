@@ -51,7 +51,7 @@ static func fill(card, tab: int) -> void:
 		card._slot(TAB_SLOT[0], CommandButton.Icon.BUILD, TABS[other], "build_tab", str(other), TAB_SLOT[1],
 			{"title": "%s buildings (%d)" % [TABS[other], count],
 			"lines": ["Advanced: mutation chambers and upgrade spires." if other == 1
-				else "Basic: base, supply, economy, defense and utility buildings."]}, true)
+				else "Basic: base, supply, economy, defense and utility buildings."], "legend": true}, true)
 	card._back()
 
 
@@ -79,4 +79,7 @@ static func tip(card, b: GameData.BuildingDef, why: String) -> Dictionary:
 	if not b.requires.is_empty():
 		lines.append("Requires: " + ", ".join(b.requires.map(func(r: String) -> String:
 			return card.world.data.buildings[r].name if card.world.data.buildings.has(r) else r)))
-	return {"title": b.name, "cost": b.cost, "time": UnitInfo.secs(b.build_ticks), "lines": lines, "why": why}
+	# role / dropoff / gives draw the button's tag and badges (res_badges.gd);
+	# legend puts the resource colour key at the foot of the tooltip.
+	return {"title": b.name, "cost": b.cost, "time": UnitInfo.secs(b.build_ticks), "lines": lines, "why": why,
+		"role": b.role, "dropoff": b.is_dropoff(), "gives": b.supply, "legend": true}

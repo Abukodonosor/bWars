@@ -3,9 +3,10 @@
 extends Button
 
 enum Icon { NONE, MOVE, STOP, GATHER, MUTATE, BACK, UNIT, ATTACK, BUILD, BURROW, STRUCTURE, HOLD, PATROL }
-const RESOURCE_COLORS := {"food": Color("74d64e"), "minerals": Color("5cb8ff")}
 const Tooltip = preload("tooltip.gd")
 const IconLibrary = preload("icon_library.gd")
+const CostRow = preload("cost_row.gd")
+const ResBadges = preload("res_badges.gd")
 
 const AMBER := Color("e8a33a")
 const INK := Color("f2dcae")
@@ -19,6 +20,8 @@ var action := ""
 var arg := ""
 ## Resource cost drawn in the corner (build/mutate/train slots), or empty.
 var cost: Dictionary = {}
+## The local player's resources, so short costs draw red (set_cost).
+var have: Dictionary = {}
 ## WC3-style tooltip content (see tooltip.gd), or empty.
 var tip: Dictionary = {}
 ## Lit while its mode is armed (input_mode.gd).
@@ -134,13 +137,13 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	var label: String = get_meta("label", "")
 	draw_string(font, Vector2(0, size.y - 6), label, HORIZONTAL_ALIGNMENT_CENTER, size.x, 11, col)
-	# Cost in the top-right corner, one coloured number per resource.
+	# Cost badge row along the bottom of the icon (cost_row.gd), red when short.
+	if not cost.is_empty() or tip.has("supply") or int(tip.get("gives", 0)) > 0:
+		var strip := Rect2(2, size.y - 31, size.x - 4, 14)
+		draw_rect(strip.grow(1.0), Color(0, 0, 0, 0.6))
+		CostRow.draw_row(self, strip, cost, _row_opt())
+	ResBadges.draw_build_badges(self, tip, disabled)
 	var cy := 13.0
-	for r: String in ["food", "minerals"]:
-		if int(cost.get(r, 0)) > 0:
-			draw_string(font, Vector2(0, cy), str(cost[r]), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 3, 11,
-				RESOURCE_COLORS[r] if not disabled else RESOURCE_COLORS[r].darkened(0.45))
-			cy += 11.0
 	# Class diamond under the cost (train / mutate slots; command_card sets it).
 	preload("unit_class_badge.gd").draw(self, Rect2(0, cy - 6, size.x, size.y), get_meta("badge", ""), 5.0)
 	if active:
@@ -161,6 +164,22 @@ func _icon_texture() -> Texture2D:
 	return IconLibrary.icon_sized(id, "", state, int(minf(size.x - 10.0, size.y - 18.0)))
 
 
+func set_cost(c: Dictionary, player_resources: Dictionary) -> void:
+	cost = c
+	have = player_resources
+
+
+func _row_opt() -> Dictionary:
+	var o := Tooltip.row_opt(tip, 14)
+	o["font"] = 12
+	o["have"] = have
+	o["time"] = 0.0
+	o["dim"] = disabled and not o["supply_short"] and not str(tip.get("why", "")).begins_with("Not enough")
+	if action != "train" and int(tip.get("supply", 0)) == 0:
+		o.erase("supply")
+	return o
+
+
 func plain_tip() -> String:
 	return Tooltip.plain(tip) if not tip.is_empty() else ""
 
@@ -168,4 +187,6 @@ func plain_tip() -> String:
 func _make_custom_tooltip(for_text: String) -> Object:
 	if tip.is_empty():
 		return null
-	return Tooltip.build(tip)
+	var t := tip.duplicate()
+	t["have"] = have
+	return Tooltip.build(t)

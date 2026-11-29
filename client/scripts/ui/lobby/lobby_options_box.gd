@@ -9,6 +9,7 @@ extends VBoxContainer
 const MatchOptions = preload("res://scripts/ui/match_options.gd")
 const Settings = preload("res://scripts/settings.gd")
 const LT = preload("res://scripts/ui/lobby/lobby_theme.gd")
+const ResBadges = preload("res://scripts/ui/res_badges.gd")
 
 ## Emitted by "Handicap (all slots)": the screen applies it to every slot.
 signal handicap_all(pct: int)
@@ -81,7 +82,7 @@ func _row(parent: Container, o: Array, w: float, labelled := false) -> void:
 		l.tooltip_text = str(o[4]) if not str(o[4]).is_empty() else str(o[1])
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		l.custom_minimum_size.x = 132
-		parent.add_child(l)
+		parent.add_child(ResBadges.lead(l, id))
 	var c: Control
 	match str(o[2]):
 		"enum":

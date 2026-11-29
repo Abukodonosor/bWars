@@ -7,8 +7,13 @@
 extends HBoxContainer
 
 const DayDial = preload("day_dial.gd")
+const CostRow = preload("cost_row.gd")
+const ResGlyphs = preload("res_glyphs.gd")
 
 const COMPACT_WIDTH := 1500.0
+const RES_TIPS := {"Food": "Food (green leaf): gathered from food sources, spent on units and buildings.",
+	"Minerals": "Minerals (blue crystal): mined from crystal patches, spent on units and buildings.",
+	"Supply": "Supply (gold bug head): used / cap. Units use it; supply buildings raise the cap."}
 const MARGIN := 8.0
 
 var left: HBoxContainer
@@ -55,9 +60,24 @@ func build(top_bar: Control, clock_label: Label, clock_icon: Control) -> void:
 	_top_bar = top_bar
 	top_bar.reparent(right, false)
 	top_bar.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_style_resources(top_bar)
 	var sep: Node = top_bar.get_node_or_null("Row/Sep")
 	if sep != null:
 		sep.queue_free()
+
+
+## 24 px glyphs and bold outlined numbers in each resource's colour.
+func _style_resources(top_bar: Control) -> void:
+	for r: String in RES_TIPS:
+		var icon := top_bar.get_node_or_null("Row/%sIcon" % r) as Control
+		var value := top_bar.get_node_or_null("Row/%sValue" % r) as Label
+		if icon != null:
+			icon.custom_minimum_size = Vector2(24, 24)
+			icon.tooltip_text = RES_TIPS[r]
+			icon.mouse_filter = Control.MOUSE_FILTER_PASS
+		if value != null:
+			CostRow.style_label(value, ResGlyphs.COLORS[r.to_lower()], value.get_theme_font_size("font_size"))
+			value.tooltip_text = RES_TIPS[r]
 
 
 func _column(align: BoxContainer.AlignmentMode) -> HBoxContainer:

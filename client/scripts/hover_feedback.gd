@@ -16,6 +16,7 @@ const Entity = preload("res://sim/entity.gd")
 const HoverInfo = preload("hover_info.gd")
 const CursorArt = preload("cursor_art.gd")
 const EntityViews = preload("entity_views.gd")
+const ResBillboards = preload("res_billboards.gd")
 
 const REFRESH := 0.2
 ## Seconds the cursor rests on a thing before its tooltip card shows.
@@ -38,6 +39,8 @@ var details := PackedStringArray()
 var _reach: MeshInstance3D
 var _sight: MeshInstance3D
 var _heal: MeshInstance3D
+## Resource glyphs over hovered / selected nodes and busy drop-offs.
+var _glyphs: Node3D
 var _age := 0.0
 var _dwell := 0.0
 var _applied_cursor := -1
@@ -48,6 +51,8 @@ func _ready() -> void:
 	_reach = _make_ring(Color(1, 0.3, 0.25, 0.9))
 	_sight = _make_ring(Color(1, 1, 1, 0.35))
 	_heal = _make_ring(Color(0.4, 1, 0.5, 0.9))
+	_glyphs = ResBillboards.new()
+	add_child(_glyphs)
 
 
 ## e: entity under the cursor (or null); context for the cursor table.
@@ -71,6 +76,8 @@ func update(e: Entity, shift_held: bool, units: bool, workers: bool, can_attack:
 	views.hovered = id
 	views.hover_color = color
 	_place_rings(e)
+	if not _headless:
+		_glyphs.update(world, views, local_player, id, delta)
 
 
 func _place_rings(e: Entity) -> void:

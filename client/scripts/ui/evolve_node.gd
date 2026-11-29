@@ -7,6 +7,7 @@
 extends Button
 
 const IconLibrary = preload("icon_library.gd")
+const CostRow = preload("cost_row.gd")
 const GraphModel = preload("res://scripts/techmap/graph_model.gd")
 const ComboGuide = preload("res://scripts/techmap/combo_guide.gd")
 const GameData = preload("res://sim/game_data.gd")
@@ -18,7 +19,6 @@ const SIZE := Vector2(78, 92)
 const GOLD := Color("ffcf5a")
 const INK := Color("f2dcae")
 const DIM := Color(0.5, 0.45, 0.38)
-const RES_COLORS := {"food": Color("8fe36b"), "minerals": Color("6cc6ff")}
 
 var node: Dictionary = {}
 var data: GameData
@@ -91,12 +91,9 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	var col := INK if lit else DIM
 	draw_string(font, Vector2(2, 66), str(node["title"]), HORIZONTAL_ALIGNMENT_CENTER, size.x - 4, 11, col)
-	var cy := 13.0
-	for r: String in ["food", "minerals"]:
-		if int(node["cost"].get(r, 0)) > 0:
-			draw_string(font, Vector2(0, cy), str(node["cost"][r]), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 4, 11,
-				RES_COLORS[r] if lit else DIM)
-			cy += 11.0
+	# Shared cost row (cost_row.gd) along the bottom of the portrait.
+	CostRow.draw_row(self, Rect2(4, at.y + side - 14, size.x - 8, 14), node["cost"],
+		{"font": 12, "dim": not lit, "have": node.get("have", {})})
 	_draw_pips(int(node["rank"]), int(node["max_rank"]), col)
 	_draw_bar(node["rows"])
 
