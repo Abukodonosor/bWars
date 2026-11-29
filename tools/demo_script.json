@@ -1,100 +1,151 @@
 {
- "about": "Demo tour script (Watch demo). Edit to add showcase steps; reference: docs/DEMO.md. time = game seconds from the start; steps whose ids are missing from data/ are skipped with a note.",
+ "about": "Demo tour script (Watch demo), about 3.5 minutes. Edit to add showcase steps; reference: docs/DEMO.md. time = game seconds from the start; steps whose ids are missing from data/ are skipped with a note. Combos come from data/combos.",
  "map": "demo_arena",
  "you": "red_ants",
  "ai": "spiders",
  "seed": 7,
- "end": 112,
+ "fog": "normal",
+ "end": 214,
  "steps": [
-  {"time": 0, "caption": "Welcome to Bug Wars. Every soldier was a worker once: let's see how a colony grows.",
+  {"time": 0, "caption": "Welcome to Bug Wars. Every soldier was a worker once: let's watch a colony grow.",
    "camera": {"at": [22, 40]},
    "do": [
-    {"cheat": "resources", "amount": 3000},
+    {"fog": "reveal"},
+    {"cheat": "resources", "amount": 6000},
     {"cheat": "passive", "target": 1},
-    {"spawn": "ant_worker", "at": [24, 36], "count": 2, "as": "food_crew"},
-    {"spawn": "ant_worker", "at": [24, 44], "count": 2, "as": "mineral_crew"}
+    {"spawn": "ant_house", "at": [8, 56], "as": "houses"},
+    {"spawn": "ant_house", "at": [14, 60], "as": "houses"},
+    {"spawn": "ant_house", "at": [20, 64], "as": "houses"},
+    {"spawn": "ant_worker", "at": [24, 36], "count": 3, "as": "food_crew"},
+    {"spawn": "ant_worker", "at": [38, 60], "count": 3, "as": "site_crew"},
+    {"spawn": "ant_worker", "at": [70, 20], "count": 2, "as": "far_crew"}
    ]},
-  {"time": 1, "caption": "Workers gather food and minerals and carry them home to the hive.",
+  {"time": 1, "caption": "Workers gather food and minerals at home and at the expansion sites (the glowing rings).",
    "camera": {"follow": "food_crew"},
    "do": [
     {"units": "food_crew", "gather": "food"},
-    {"units": "mineral_crew", "gather": "minerals"}
+    {"units": "site_crew", "gather": "minerals"},
+    {"units": "far_crew", "gather": "minerals"}
    ]},
-  {"time": 9, "caption": "Several workers build a house together: more builders, faster construction. Houses raise the supply cap.",
-   "camera": {"at": [27, 50]},
+  {"time": 7, "caption": "Expansion sites: each ring holds its own patch. Crews spread out to mine them.",
+   "camera": {"at": [40, 62]}},
+  {"time": 12, "caption": "A colony goes on a site ring: three workers build a Feeder together, faster than one.",
+   "camera": {"at": [34, 62]},
+   "do": [{"spawn": "ant_worker", "at": [30, 58], "count": 3, "as": "builders"}]},
+  {"time": 12.5, "do": [{"units": "builders", "build": "ant_feeder", "at": [33, 62], "as": "colony"}]},
+  {"time": 26, "caption": "Evolution: select a worker and open the Evolve panel. The building decides what it becomes.",
+   "camera": {"at": [28, 26]},
    "do": [
-    {"spawn": "ant_worker", "at": [24, 48], "count": 2, "as": "builders"}
-   ]},
-  {"time": 9.5, "do": [
-    {"units": "builders", "build": "ant_house", "at": [28, 52], "as": "house"}
-   ]},
-  {"time": 30, "caption": "Mutation: a worker walks into the Chitin Forge and comes out a soldier. The building decides what it becomes.",
-   "camera": {"at": [30, 28]},
-   "do": [
+    {"cheat": "instant_mutation"},
     {"spawn": "ant_chitin_forge", "at": [30, 26], "as": "forge"},
-    {"spawn": "ant_worker", "at": [26, 32], "as": "recruit"}
+    {"spawn": "ant_caste_chamber", "at": [22, 20], "as": "chamber"},
+    {"spawn": "ant_worker", "at": [26, 32], "as": "recruit"},
+    {"spawn": "ant_soldier", "at": [24, 28], "as": "veteran"}
    ]},
-  {"time": 30.5, "do": [
-    {"units": "recruit", "mutate": "mut_ant_worker_to_soldier"}
-   ]},
-  {"time": 54, "caption": "The army: soldiers fight up close, spitters shoot from behind. The spiders answer with widows (ranged) and trapdoors (melee).",
-   "camera": {"follow": "army"},
+  {"time": 27, "do": [{"units": "recruit", "ui": "evolve_panel"}]},
+  {"time": 29, "caption": "Worker to Soldier: it walks into the Chitin Forge and comes out with mandibles.",
+   "do": [{"units": "recruit", "mutate": "mut_ant_worker_to_soldier"}]},
+  {"time": 35, "caption": "Soldier to Major: a fighter that has seen battle (experience) evolves again into a stronger caste.",
+   "camera": {"at": [23, 22]},
+   "do": [{"units": "veteran", "ui": "evolve_panel"}]},
+  {"time": 36, "do": [{"units": "veteran", "evo_xp": 50}]},
+  {"time": 36.5, "do": [{"units": "veteran", "mutate": "mut_ant_soldier_to_major"}]},
+  {"time": 43, "do": [{"ui": "close_panel"}, {"cheat": "instant_mutation", "on": false}]},
+  {"time": 44, "caption": "Fog of war: only what your bugs see is lit. A fast runner scouts and the map reveals as it goes.",
+   "camera": {"follow": "scouts"},
    "do": [
-    {"cheat": "passive", "target": 1, "on": false},
+    {"fog": "normal"},
+    {"spawn": "yellow_runner", "at": [36, 40], "count": 2, "as": "scouts"}
+   ]},
+  {"time": 44.5, "do": [{"units": "scouts", "move": [92, 18]}]},
+  {"time": 57, "do": [{"fog": "reveal"}]},
+  {"time": 58, "caption": "Tab switches subgroups: one selection, soldiers and spitters, each type's commands in turn.",
+   "camera": {"at": [36, 40]},
+   "do": [
     {"spawn": "ant_soldier", "at": [36, 38], "count": 4, "as": "army"},
-    {"spawn": "ant_spitter", "at": [33, 40], "count": 3, "as": "army"},
-    {"spawn": "spider_widow", "owner": 1, "at": [50, 40], "count": 2, "as": "spiders"},
-    {"spawn": "spider_trapdoor", "owner": 1, "at": [48, 38], "count": 2, "as": "spiders"}
+    {"spawn": "ant_spitter", "at": [33, 40], "count": 3, "as": "army"}
    ]},
-  {"time": 54.5, "do": [
-    {"units": "army", "attack_move": [50, 40]}
-   ]},
-  {"time": 68, "caption": "Heroes level up and learn abilities. The Queen Ant, now level 6, sprays formic acid on a spider pack.",
+  {"time": 59, "do": [{"units": "army", "ui": "select"}]},
+  {"time": 60.5, "do": [{"ui": "tab"}]},
+  {"time": 62, "do": [{"ui": "tab"}]},
+  {"time": 64, "caption": "Heroes level up and learn abilities. The Queen Ant, now level 6, sprays formic acid on a spider pack.",
    "camera": {"follow": "queen"},
    "do": [
+    {"ui": "close_panel"},
     {"spawn": "hero_queen_ant", "at": [36, 60], "as": "queen"},
     {"spawn": "spider_spiderling", "owner": 1, "at": [42, 61], "count": 4, "as": "pack"}
    ]},
-  {"time": 68.5, "do": [
-    {"units": "queen", "hero_level": 6}
-   ]},
-  {"time": 69, "do": [
+  {"time": 64.5, "do": [{"units": "queen", "hero_level": 6}]},
+  {"time": 65, "do": [
     {"units": "queen", "learn": "queen_formic_spray"},
     {"units": "queen", "learn": "queen_formic_spray"},
     {"units": "queen", "learn": "queen_formic_spray"}
    ]},
-  {"time": 69.5, "do": [
-    {"units": "queen", "cast": "queen_formic_spray", "target": "pack"}
-   ]},
-  {"time": 73, "do": [
-    {"units": "queen", "attack_move": [44, 61]}
-   ]},
-  {"time": 80, "caption": "Healers: nurses spit healing on wounded allies on their own (autocast).",
+  {"time": 65.5, "do": [{"units": "queen", "cast": "queen_formic_spray", "target": "pack"}]},
+  {"time": 69, "do": [{"units": "queen", "attack_move": [44, 61]}]},
+  {"time": 76, "caption": "Healers: nurses spit healing on wounded allies on their own (autocast).",
    "camera": {"at": [40, 44]},
    "do": [
     {"spawn": "ant_soldier", "at": [40, 44], "count": 3, "as": "wounded"},
     {"spawn": "ant_nurse", "at": [37, 46], "count": 2, "as": "nurses"}
    ]},
-  {"time": 80.5, "do": [
-    {"units": "wounded", "set_hp": 30}
+  {"time": 76.5, "do": [{"units": "wounded", "set_hp": 30}]},
+  {"time": 86, "caption": "Combo: a resin layer pours sticky resin, the fire spitter lights it, the Alate lures and the Major taunts: the spiders run through the fire.",
+   "camera": {"at": [42, 40]},
+   "do": [
+    {"cheat": "passive", "target": 1, "on": false},
+    {"spawn": "spider_trapdoor", "owner": 1, "at": [47, 40], "count": 3, "as": "prey"},
+    {"spawn": "spider_widow", "owner": 1, "at": [49, 42], "count": 2, "as": "prey"}
    ]},
-  {"time": 92, "caption": "Siege: a catapult shells a tower from range.",
-   "needs": ["ant_catapult"],
+  {"time": 86.5, "do": [{"combo": "ant_lure_through_fire", "at": [40, 40], "enemy": "prey", "as": "lure"}]},
+  {"time": 89, "do": [{"ignite_at": "prey"}]},
+  {"time": 90, "caption": "Carry: an Alate lifts a Major, flies it over the fire and drops it on the spiders.",
+   "do": [
+    {"spawn": "ant_alate", "at": [38, 45], "as": "carrier"},
+    {"spawn": "ant_major", "at": [38, 46], "as": "drop"}
+   ]},
+  {"time": 90.5, "do": [{"units": "carrier", "cast": "carry_load", "target": "drop"}]},
+  {"time": 93, "do": [{"units": "carrier", "cast": "carry_drop", "target": "prey"}]},
+  {"time": 102, "caption": "Siege: a Catapult Beetle shells a tower from range, a Rhino Beetle smashes a web trap.",
    "camera": {"at": [44, 24]},
    "do": [
-    {"spawn": "ant_catapult", "at": [36, 24], "as": "catapult"},
-    {"spawn": "ant_spitter_mound", "owner": 1, "at": [48, 24], "as": "tower"}
+    {"spawn": "ant_catapult_beetle", "at": [34, 24], "as": "catapult"},
+    {"spawn": "spider_web_spire", "owner": 1, "at": [48, 20], "as": "tower"},
+    {"spawn": "spider_web_trap", "owner": 1, "at": [48, 27], "as": "trap"},
+    {"spawn": "ant_rhino_beetle", "at": [40, 27], "as": "siege"}
    ]},
-  {"time": 92, "caption": "Siege: a Rhino Beetle, the ants' siege capital, smashes a spider web trap (a defensive structure).",
-   "camera": {"at": [44, 24]},
-   "do": [
-    {"spawn": "spider_web_trap", "owner": 1, "at": [48, 24], "as": "trap"},
-    {"spawn": "ant_rhino_beetle", "at": [38, 24], "as": "siege"}
-   ]},
-  {"time": 92.5, "do": [
+  {"time": 102.5, "do": [
+    {"units": "catapult", "attack": "tower"},
     {"units": "siege", "attack": "trap"}
    ]},
-  {"time": 104, "caption": "That's the tour. Start Demo / Sandbox and press Ctrl+Shift+D (or the Sandbox button) to try all of it yourself.",
-   "camera": {"at": [44, 40]}}
+  {"time": 116, "caption": "Base attack: the army crosses the bridge and hits the spider colony.",
+   "camera": {"follow": "raid"},
+   "do": [
+    {"spawn": "ant_soldier", "at": [66, 40], "count": 8, "as": "raid"},
+    {"spawn": "ant_spitter", "at": [64, 42], "count": 4, "as": "raid"},
+    {"spawn": "ant_rhino_beetle", "at": [64, 38], "as": "raid"}
+   ]},
+  {"time": 116.5, "do": [{"units": "raid", "attack_move": [96, 40]}]},
+  {"time": 134, "caption": "Spiders: Web Blaze. A snare weaver spins a web sheet, the silk slinger's flash silk sets it alight.",
+   "camera": {"at": [40, 14]},
+   "do": [
+    {"cheat": "passive", "target": 1},
+    {"spawn": "ant_soldier", "owner": 1, "at": [46, 14], "count": 4, "as": "dummies_s"}
+   ]},
+  {"time": 134.5, "do": [{"combo": "spider_web_blaze", "at": [38, 14], "enemy": "dummies_s", "as": "web"}]},
+  {"time": 148, "caption": "Termites: Mud Wall. Masons pour mud, the Queen's Guard challenges the enemy, nurses keep it standing.",
+   "camera": {"at": [40, 70]},
+   "do": [{"spawn": "ant_soldier", "owner": 1, "at": [46, 70], "count": 4, "as": "dummies_t"}]},
+  {"time": 148.5, "do": [{"combo": "termite_mud_wall", "at": [38, 70], "enemy": "dummies_t", "as": "mud"}]},
+  {"time": 162, "caption": "Centipedes: Oil Inferno. The spore mortar lobs an oil glob, then a phosphor glob sets it ablaze.",
+   "camera": {"at": [72, 64]},
+   "do": [{"spawn": "ant_soldier", "owner": 1, "at": [78, 64], "count": 4, "as": "dummies_c"}]},
+  {"time": 162.5, "do": [{"combo": "centipede_oil_inferno", "at": [70, 64], "enemy": "dummies_c", "as": "oil"}]},
+  {"time": 176, "caption": "Wasps: Guard Drop. A hornet carries a paper guard and drops it on the enemy, the guard's alarm buzz pulls them in.",
+   "camera": {"at": [72, 30]},
+   "do": [{"spawn": "ant_soldier", "owner": 1, "at": [78, 30], "count": 4, "as": "dummies_w"}]},
+  {"time": 176.5, "do": [{"combo": "wasp_guard_drop", "at": [68, 30], "enemy": "dummies_w", "as": "guard"}]},
+  {"time": 192, "caption": "Five races, one rule: every soldier was a worker. Start Demo / Sandbox (Ctrl+Shift+D) to try all of it yourself.",
+   "camera": {"at": [56, 40]}}
  ]
 }

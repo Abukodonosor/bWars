@@ -47,6 +47,8 @@ GROUND, DIRT, LEAVES, MOSS, SAND, WATER = range(6)
 RIVER_X = (27, 29)  # water cells, inclusive
 BRIDGES = [(8, 10), (29, 31)]  # bridge rows, inclusive
 STARTS = [(16.0, 40.0), (96.0, 40.0)]
+EXPANSIONS = [(40.0, 64.0), (72.0, 16.0)]  # contested mineral + food patches
+SITE_RADIUS = 7.0
 
 
 def build(seed: int) -> dict:
@@ -94,9 +96,11 @@ def build(seed: int) -> dict:
                                      (2, -11, "minerals", 2500), (2, 11, "minerals", 2500)]:
             resources.append({"id": next(next_id), "resource": kind, "amount": amount,
                               "x": sx + dx * side, "y": sy + dy})
-    # A contested mineral patch in each open field.
-    resources.append({"id": next(next_id), "resource": "minerals", "amount": 2000, "x": 40.0, "y": 64.0})
-    resources.append({"id": next(next_id), "resource": "minerals", "amount": 2000, "x": 72.0, "y": 16.0})
+    # A contested expansion in each open field (minerals and food); the demo tour and the sandbox
+    # site selector use them (colony anchors such as ant_feeder only go inside a site ring).
+    for (sx, sy), side in zip(EXPANSIONS, (1, -1)):
+        resources.append({"id": next(next_id), "resource": "minerals", "amount": 2000, "x": sx, "y": sy})
+        resources.append({"id": next(next_id), "resource": "food", "amount": 2000, "x": sx - 5.0 * side, "y": sy + 4.0 * side})
 
     camps, units = [], []
     for name, cx, cy, level, members in [
@@ -143,6 +147,10 @@ def build(seed: int) -> dict:
         "creep_camps": camps,
         "doodads": doodads,
         "regions": [{"id": next(next_id), "name": "arena", "x": 32.0, "y": 8.0, "w": 48.0, "h": 64.0}],
+        "expansion_sites": [{"id": next(next_id), "x": x, "y": y, "radius": 9.0, "layout": "main", "richness": "main",
+                             "player": i} for i, (x, y) in enumerate(STARTS)]
+        + [{"id": next(next_id), "x": x - 2.5 * side, "y": y + 2.0 * side, "radius": SITE_RADIUS, "layout": "natural",
+            "richness": "natural"} for (x, y), side in zip(EXPANSIONS, (1, -1))],
         "triggers": [],
     }
 

@@ -18,6 +18,7 @@ extends RefCounted
 const Entity = preload("entity.gd")
 const GameData = preload("game_data.gd")
 const Command = preload("command.gd")
+const SandboxOps = preload("sandbox_ops.gd")
 
 const SNAPSHOT_FORMAT := 1
 ## What "unlimited resources" tops every resource up to.
@@ -132,7 +133,8 @@ func apply(cmd: Command) -> void:
 			for e: Entity in _targets(cmd):
 				_set_flag(god, e.id, cmd.amount != 0)
 		_:
-			w._reject(cmd, "unknown debug command '%s'" % cmd.debug_op)
+			if not SandboxOps.apply(w, cmd):
+				w._reject(cmd, "unknown debug command '%s'" % cmd.debug_op)
 
 
 ## Live units and buildings named by the command (any owner: it is a sandbox).

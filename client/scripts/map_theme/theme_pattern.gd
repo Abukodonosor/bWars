@@ -19,6 +19,8 @@ const UNIFORMS := """
 uniform int theme_pattern = 0;
 uniform vec3 theme_tint = vec3(1.0);
 uniform float theme_wet = 0.0;
+uniform float theme_floor_gain = 1.0;
+uniform float theme_wall_gain = 1.0;
 float hex_edge(vec2 p) {
 	vec2 r = vec2(1.0, 1.732);
 	vec2 a = mod(p, r) - r * 0.5;
@@ -32,6 +34,8 @@ float hex_edge(vec2 p) {
 const APPLY := """
 	float wall = max(smoothstep(0.8, 2.0, world_pos.y), smoothstep(0.3, 0.65, slope));
 	float rough = 0.92;
+	// Underground: lighter floors, darker walls, so tunnels read (1.0 open air).
+	base *= mix(theme_floor_gain, theme_wall_gain, wall);
 	if (theme_pattern == 1) {
 		base = mix(base, base * theme_tint, hex_edge(world_pos.xz * 0.9) * wall);
 		base *= mix(1.0, 0.75 + 0.5 * hex_edge(world_pos.xz * 0.9 + 0.3), wall * 0.4);

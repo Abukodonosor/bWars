@@ -7,6 +7,7 @@ extends Node3D
 
 const MapData = preload("res://sim/map_data.gd")
 const ThemePattern = preload("res://scripts/map_theme/theme_pattern.gd")
+const GroundSplat = preload("ground_splat.gd")
 
 const CHUNK := 16
 ## World height of open water (rivers and lakes carved below it).
@@ -30,10 +31,12 @@ float vnoise(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
+//GROUND_UNIFORMS
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	slope = 1.0 - NORMAL.y;
+//GROUND_VERTEX
 }
 
 void fragment() {
@@ -51,6 +54,7 @@ void fragment() {
 	// Cliffs read as bare earth.
 	base = mix(base, vec3(0.11, 0.08, 0.055), smoothstep(0.3, 0.65, slope));
 //THEME_APPLY
+//GROUND_APPLY
 	vec2 edge = min(world_pos.xz, map_size - world_pos.xz);
 	base *= mix(0.55, 1.0, smoothstep(0.0, 3.0, min(edge.x, edge.y)));
 	if (show_grid) {
@@ -108,15 +112,24 @@ var _water_mat := ShaderMaterial.new()
 var _chunks: Dictionary = {}
 var _colors: Array[Color] = []
 var _water: Array[bool] = []
+## Ground splat detail per terrain type (ground_splat.gd).
+var _splat: Array = []
 
 
 func _init() -> void:
 	var s := Shader.new()
-	s.code = TERRAIN_SHADER.replace("//THEME_UNIFORMS", ThemePattern.UNIFORMS).replace("//THEME_APPLY", ThemePattern.APPLY)
+	s.code = TERRAIN_SHADER.replace("//THEME_UNIFORMS", ThemePattern.UNIFORMS).replace("//THEME_APPLY", ThemePattern.APPLY) \
+		.replace("//GROUND_UNIFORMS", GroundSplat.UNIFORMS).replace("//GROUND_VERTEX", GroundSplat.VERTEX) \
+		.replace("//GROUND_APPLY", GroundSplat.APPLY)
 	_terrain_mat.shader = s
 	var w := Shader.new()
 	w.code = WATER_SHADER
 	_water_mat.shader = w
+
+
+## Ground layer detail: 0 none (Low), 1 some, 2 all (ground_splat.gd).
+func set_ground_detail(level: int) -> void:
+	_terrain_mat.set_shader_parameter("ground_detail", level)
 
 
 ## Map theme look (client/scripts/map_theme): pattern id, tint, wetness 0..1.
@@ -124,6 +137,12 @@ func set_theme_pattern(pattern: int, tint: Color, wet: float) -> void:
 	_terrain_mat.set_shader_parameter("theme_pattern", pattern)
 	_terrain_mat.set_shader_parameter("theme_tint", Vector3(tint.r, tint.g, tint.b))
 	_terrain_mat.set_shader_parameter("theme_wet", wet)
+
+
+## Underground floor / wall brightness (theme floor_gain, wall_gain).
+func set_theme_gain(floor_gain: float, wall_gain: float) -> void:
+	_terrain_mat.set_shader_parameter("theme_floor_gain", floor_gain)
+	_terrain_mat.set_shader_parameter("theme_wall_gain", wall_gain)
 
 
 func set_map(m: MapData) -> void:
@@ -151,6 +170,7 @@ func hide_brush() -> void:
 func _refresh_palette() -> void:
 	_colors.clear()
 	_water.clear()
+	_splat = GroundSplat.palette(map.terrain_types)
 	for t in map.terrain_types:
 		var c := Color(str(t.get("color", "#808080")))
 		# Solid no-ground terrain (rock walls, chasms) says liquid false.
@@ -216,6 +236,8 @@ func _build_chunk(key: Vector2i) -> void:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
+	var c0 := PackedFloat32Array()
+	var c1 := PackedFloat32Array()
 	var idx := PackedInt32Array()
 	var cols := x1 - x0 + 1
 	for y in range(y0, y1 + 1):
@@ -223,6 +245,7 @@ func _build_chunk(key: Vector2i) -> void:
 			verts.append(_pos(x, y))
 			normals.append(_normal(x, y))
 			colors.append(_vertex_color(x, y))
+			GroundSplat.append_vertex(map, _splat, x, y, c0, c1)
 	for y in range(y1 - y0):
 		for x in range(x1 - x0):
 			var a := y * cols + x
@@ -240,9 +263,11 @@ func _build_chunk(key: Vector2i) -> void:
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_CUSTOM0] = c0
+	arrays[Mesh.ARRAY_CUSTOM1] = c1
 	arrays[Mesh.ARRAY_INDEX] = idx
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, GroundSplat.FORMAT)
 	mesh.surface_set_material(0, _terrain_mat)
 	var entry: Dictionary = _chunks.get(key, {})
 	if entry.is_empty():

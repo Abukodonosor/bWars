@@ -409,9 +409,9 @@ func _parse_args() -> void:
 		opts["seed"] = int(script.get("seed", MATCH_SEED))
 		opts["no-ai"] = true
 		opts["sandbox"] = false
-		# Fog off: the tour shows both sides, and plays like its headless test
-		# (a bare World has no fog).
-		opts["fog"] = "off"
+		# The script picks the fog mode ("normal": it reveals the map itself and
+		# drops the reveal for its fog scene); without one, fog stays off.
+		opts["fog"] = str(script.get("fog", "off"))
 	elif bool(opts["arena"]):
 		if str(opts["map"]).is_empty():
 			opts["map"] = _repo_path(ARENA_MAP)
@@ -699,9 +699,13 @@ func _step_sim() -> void:
 		bot_scheduler.think(world.tick)
 	if tour_player != null:
 		tour_player.before_step()
+	if sandbox_panel != null and sandbox_panel.tools != null:
+		sandbox_panel.tools.before_step()
 	world.step()
 	if tour_player != null:
 		tour_player.after_step(world.events)
+	if sandbox_panel != null and sandbox_panel.tools != null:
+		sandbox_panel.tools.after_step(world.events)
 	# "Ready to evolve" markers for the selection, once a second (it scans buildings).
 	if world.tick % World.TICK_RATE == 0:
 		hud.health_bars.ready_ids = EvolutionLogic.ready_ids(world, LOCAL_PLAYER, selection.ids)

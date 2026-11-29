@@ -1,5 +1,6 @@
 ## Applies a map's theme at match start (game.gd calls apply() once the map,
-## sky cycle and fog are set up). Meadow only resets the terrain pattern.
+## sky cycle and fog are set up). Meadow only resets the terrain pattern;
+## other open-air themes tint light, haze and wind (theme_outdoor.gd).
 ##
 ## Underground themes: the sun is switched off and the day/night cycle stops
 ## driving the light (sky_cycle.locked); the Fill light becomes a soft
@@ -12,6 +13,8 @@ extends RefCounted
 
 const Themes = preload("themes.gd")
 const ThemeFx = preload("theme_fx.gd")
+const ThemeOutdoor = preload("theme_outdoor.gd")
+const GroundSplat = preload("res://editor/map/ground_splat.gd")
 const RenderSettings = preload("res://scripts/render_settings.gd")
 
 
@@ -22,9 +25,14 @@ static func apply(game: Node, map) -> Dictionary:
 	var terrain: Object = game.get("terrain")
 	if terrain != null and terrain.has_method("set_theme_pattern"):
 		terrain.call("set_theme_pattern", int(th["pattern"]), th["pattern_tint"], float(th["wet"]))
-	if not bool(th["underground"]):
-		return th
+	if terrain != null and terrain.has_method("set_ground_detail"):
+		terrain.call("set_ground_detail", GroundSplat.detail_for(RenderSettings.current_level))
 	var low := RenderSettings.current_level == "low"
+	if terrain != null and terrain.has_method("set_theme_gain"):
+		terrain.call("set_theme_gain", float(th["floor_gain"]), float(th["wall_gain"]))
+	if not bool(th["underground"]):
+		ThemeOutdoor.apply(game, th, low)
+		return th
 	var sky: Object = game.get("sky_cycle")
 	if sky != null:
 		sky.set("locked", true)
@@ -68,3 +76,17 @@ static func _environment(env: Environment, th: Dictionary, low: bool) -> void:
 	if env.glow_enabled:
 		env.glow_intensity = 0.6
 		env.glow_hdr_threshold = 1.1
+
+
+## Safety net: a theme darker than MIN_SHARE_OF_DAY gets the missing
+## brightness as extra ambient light (ambient adds energy * luminance * exposure).
+static func _bright_enough(th: Dictionary) -> Dictionary:
+	var share := Themes.share_of_day(th)
+	if share >= Themes.MIN_SHARE_OF_DAY:
+		return th
+	var day := Themes.DayNightCurve.brightness(Themes.DayNightCurve.KEYS["day"])
+	var per_energy: float = maxf((th["ambient"] as Color).get_luminance() * float(th["exposure"]), 0.05)
+	var out := th.duplicate()
+	out["ambient_energy"] = float(th["ambient_energy"]) + (Themes.MIN_SHARE_OF_DAY - share) * day / per_energy
+	push_warning("map theme '%s' is too dark (%.0f%% of day): ambient raised" % [th["id"], share * 100.0])
+	return out

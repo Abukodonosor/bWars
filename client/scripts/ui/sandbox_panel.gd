@@ -13,6 +13,7 @@ const Entity = preload("res://sim/entity.gd")
 const Fixed = preload("res://sim/fixed.gd")
 const GameData = preload("res://sim/game_data.gd")
 
+const SandboxTools = preload("sandbox_tools.gd")
 const SNAPSHOT_PATH := "user://sandbox_snapshot.json"
 const OWNERS: Array = [["You", 0], ["Enemy", 1], ["Neutral", -1]]
 const SPEEDS: Array[int] = [1, 2, 4]
@@ -39,6 +40,8 @@ var ai_check: CheckBox
 var passive_check: CheckBox
 var fog_button: Button
 var speed_buttons: Array[Button] = []
+## Zones, carry and combo presets (sandbox_tools.gd); game.gd steps its runner.
+var tools: Node
 ## Filter options: [label, kind ("all" | "faction" | "species"), id].
 var _filters: Array = []
 var _shown: Array[Dictionary] = []
@@ -411,6 +414,9 @@ func _build() -> void:
 	_btn(r, "Reset", reset_arena)
 	_btn(r, "Save snapshot", func() -> void: save_snapshot())
 	_btn(r, "Load snapshot", func() -> void: load_snapshot())
+	tools = SandboxTools.new()
+	tools.panel = self
+	col.add_child(tools)
 
 
 ## Mirrors the game's current switches into the checkboxes (no signals).
