@@ -70,6 +70,16 @@ Under *produces / mutates*, `a > b` means a worker or unit `a` mutates into `b` 
 | centipede_mutation_tower | centipedes |  | mutation | mutation_tower | 1 | 1-3 | 50/155 | 38 | centipede_molting_pit | centipede_redhead > centipede_lithobius; centipede_grub > centipede_brood_carrier |
 | centipede_spore_pod | centipedes |  | defense | defense | 1 | 1-3 | 40/135 | 30 | centipede_molting_pit | - |
 | centipede_venom_cistern | centipedes |  | mutation | ranged | 1 | 1-3 | 0/150 | 37 | centipede_hollow | centipede_grub > centipede_venom_spitter |
+| parasite_blood_pool | parasites |  | economy | feeder | 1 | 1-2 | 0/120 | 30 | parasite_host_mound | - |
+| parasite_egg_clutch | parasites |  | supply | house | 1 | 1-2 | 0/100 | 24 | parasite_host_mound | parasite_louse > parasite_transfuser |
+| parasite_flea_pit | parasites |  | mutation | ranged | 1 | 2-3 | 0/150 | 40 | parasite_host_mound | parasite_louse > parasite_dart_flea |
+| parasite_host_mound | parasites |  | base | base | 1 | 3-6 | 0/360 | 92 | - | parasite_louse |
+| parasite_louse_warren | parasites |  | mutation | skirmisher | 1 | 2-3 | 0/130 | 38 | parasite_host_mound | parasite_louse > parasite_biting_louse |
+| parasite_molting_cyst | parasites |  | mutation | mutation_tower | 1 | 2-3 | 50/160 | 45 | parasite_tick_nursery | parasite_seed_tick > parasite_tick_nymph; parasite_biting_louse > parasite_bed_bug |
+| parasite_mosquito_mire | parasites |  | utility | utility | 1 | 2-3 | 0/180 | 50 | parasite_host_mound | hero_tick_matriarch; hero_flea_prince; hero_stag_beetle_king; hero_firefly_sage; hero_dragonfly_skyhunter; hero_ladybug_warden; hero_earwig_duelist; parasite_louse > parasite_giant_mosquito |
+| parasite_saliva_spitter | parasites |  | defense | defense | 1 | 1-3 | 40/140 | 35 | parasite_louse_warren | - |
+| parasite_tick_nursery | parasites |  | mutation | melee_tank | 1 | 2-3 | 0/160 | 42 | parasite_host_mound | parasite_louse > parasite_seed_tick; parasite_seed_tick > parasite_burst_tick |
+| parasite_tissue_wall | parasites |  | defense | defense | 1 | 1-2 | 0/55 | 15 | parasite_host_mound | - |
 | termite_acid_vault | termites |  | mutation | ranged | 1 | 2-4 | 0/135 | 63 | termite_soldier_gallery | termite_worker > termite_nasute |
 | termite_clay_chamber | termites |  | supply | base | 1 | 2-4 | 0/100 | 42 | termite_mound_cathedral | termite_worker > termite_nurse |
 | termite_fungus_farm | termites |  | economy | feeder | 1 | 2-4 | 0/110 | 42 | termite_mound_cathedral | - |
@@ -94,6 +104,10 @@ Under *produces / mutates*, `a > b` means a worker or unit `a` mutates into `b` 
 | centipede_slime_grotto | centipedes |  | mutation | trap_layer | 2 | 1-3 | 50/200 | 49 | centipede_upgrade_spire | centipede_grub > centipede_velvet_worm |
 | centipede_symbiont_bath | centipedes |  | utility | healer | 2 | 1-3 | 25/145 | 34 | centipede_house | centipede_grub > centipede_lacewing |
 | centipede_upgrade_spire | centipedes |  | upgrade | upgrade_tower | 2 | 1-3 | 50/145 | 38 | centipede_molting_pit | - |
+| parasite_bile_cyst | parasites |  | mutation | siege | 2 | 2-3 | 75/200 | 48 | parasite_gland_spire, parasite_tick_nursery | parasite_seed_tick > parasite_bloated_tick |
+| parasite_gland_spire | parasites |  | upgrade | upgrade_tower | 2 | 3-3 | 50/150 | 45 | parasite_louse_warren | - |
+| parasite_leech_bog | parasites |  | mutation | trap_layer | 2 | 2-3 | 50/210 | 45 | parasite_gland_spire | parasite_louse > parasite_bile_leech |
+| parasite_transfusion_sac | parasites |  | utility | healer | 2 | 2-3 | 25/150 | 40 | parasite_egg_clutch | parasite_dart_flea > parasite_plague_doctor |
 | termite_acid_cannon_mound | termites |  | mutation | siege | 2 | 2-4 | 65/180 | 77 | termite_upgrade_spire, termite_acid_vault | termite_worker + termite_nasute > termite_acid_sprayer |
 | termite_cathedral_nave | termites |  | base | base | 2 | 2-4 | 45/135 | 100 | termite_upgrade_spire | termite_worker |
 | termite_cocoon_chamber | termites |  | mutation | skirmisher | 2 | 2-4 | 50/170 | 77 | termite_upgrade_spire, termite_nursery | termite_bloodworm > termite_pupa_wasp; termite_spine_caterpillar > termite_chrysalis; termite_maggot > termite_pupa_beetle |
@@ -104,6 +118,7 @@ Under *produces / mutates*, `a > b` means a worker or unit `a` mutates into `b` 
 | wasp_nectar_hall | wasps |  | utility | healer | 2 | 2-6 | 25/155 | 28 | wasp_paper_cell | wasp_worker > wasp_nectar_tender |
 | wasp_paper_spire | wasps |  | upgrade | upgrade_tower | 2 | 2-6 | 50/165 | 31 | wasp_guard_comb | - |
 | centipede_deep_nest | centipedes |  | mutation | capital | 3 | 1-3 | 95/320 | 68 | centipede_millipede_den | centipede_grub > centipede_leviathan |
+| parasite_engorgement_sac | parasites |  | mutation | capital | 3 | 3-3 | 100/330 | 80 | parasite_molting_cyst, parasite_tick_nursery | parasite_armoured_tick + parasite_louse > parasite_behemoth_tick |
 | termite_cathedral_crown | termites |  | base | base | 3 | 2-4 | 85/170 | 100 | termite_cocoon_chamber | termite_worker |
 | termite_royal_cell | termites |  | mutation | capital | 3 | 2-4 | 85/290 | 112 | termite_cocoon_chamber | termite_soldier + termite_worker > termite_queens_guard |
 | wasp_hornet_throne | wasps |  | mutation | capital | 3 | 2-6 | 105/350 | 56 | wasp_royal_comb, wasp_paper_spire | wasp_hornet > wasp_giant_hornet |

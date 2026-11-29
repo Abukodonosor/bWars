@@ -39,6 +39,11 @@ def _step(m: dict) -> str:
     return f"{src} > {dst}"
 
 
+def _made(m: dict) -> list[str]:
+    """The units a mutation or fusion recipe makes."""
+    return [m["to_unit"]] if "to_unit" in m else [o["unit"] for o in m.get("outputs", [])]
+
+
 def _load(sub: str) -> dict[str, dict]:
     out = {}
     for p in sorted((DATA / sub).rglob("*.json")):
@@ -114,7 +119,7 @@ def rosters(buildings: dict, mutations: dict, marks: dict) -> str:
                     d = buildings[b]
                     if d.get("slot") not in SOLDIER:
                         continue
-                    made = [name(u) for u in d["produces"]] + [name(mutations[m]["to_unit"]) for m in d["mutates"]]
+                    made = [name(u) for u in d["produces"]] + [name(u) for m in d["mutates"] for u in _made(mutations[m])]
                     soldiers.append(f"| {faction} | {d.get('name', b)} (`{b}`) | {d['slot']} | {', '.join(made) or '-'} |")
     out += ["", "## Soldier buildings: what each makes", "", "| race | building | fighter class | makes |",
             "|---|---|---|---|"] + soldiers

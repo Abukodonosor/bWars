@@ -32,7 +32,7 @@ document. `data/buildings/` holds the numbers; the files in [buildings/](buildin
   `models/buildings/procedural_specs.gd`, shape by role), icon (`python3 tools/icons/generate.py`, role
   glyph fallback), build hotkey (`client/scripts/ui/hotkeys.gd`, unique per race).
 - Per race (rule, drawback, purpose): [ants](buildings/ants.md), [spiders](buildings/spiders.md),
-  [termites](buildings/termites.md), [centipedes](buildings/centipedes.md), [wasps](buildings/wasps.md),
+  [termites](buildings/termites.md), [centipedes](buildings/centipedes.md), [wasps](buildings/wasps.md), [parasites](buildings/parasites.md),
   [bees](buildings/bees.md), [neutral](buildings/neutral.md). One-line looks: [buildings/looks.md](buildings/looks.md).
 - Race rules and what each race replaces: [building_identity.md](building_identity.md). Race models:
   `models/buildings/race_shapes_<race>.gd`; race icons: `tools/icons/glyphs_race_buildings.py`.
