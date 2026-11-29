@@ -112,3 +112,29 @@ Test-only fixes: fusion fixtures split out of the evolution fixtures; stale expe
 Classic and stage 1 default changes and the all-units-attack rule; tests now opt in to parked features (`H.with_rules`).
 Docs: the building catalog is generated (`tools/gen_buildings_catalog.py`) and split into `docs/buildings/`.
 Still over 300 lines (not split here): `tools/gen_grand_meadow.py` (585), `docs/UNIT_ROSTER.md` (430, generated).
+
+## Stabilization 2026-11-29 (Agent AY, fix/stabilize)
+
+Baseline master af893a3: sim 468/12 fail (1 suite did not compile), client 105/8, editor 26/3, python 37 fail + 20 errors.
+After: sim 485/0, client 113/0, editor 29/0, python 213 OK, data checks OK.
+One line per root-cause fix:
+
+- test_air_layer: `_area_reaches` became an instance method (alliances); the test calls it on `w.abilities`.
+- test_balance: Blood Queen melee reach 1.6 -> 1.5 (melee cap); Rhino Beetle hp 540 -> 580 (lost to 3 Trapdoors by 2% after the fog sight change).
+- test_coop_build: crews are per-race since 609959a; the shipped-crew test checks shape (range, feeder helper, town hall biggest crew); split into test_building_crews / test_coop_build_hash.
+- test_healing: Lice Worker had no worker heal (new `parasite_blood_mend`); Cocoon Tender regains its tier-2 gate (`spider_mutation_tower_tier_2`); wasp worker heal cost 15 -> 14 (39% -> 42% of the Comb Nurse); test reads research tier gates.
+- test_match_rules: Classic now has fog "normal" (stage 1); override and hash tests flip fog to "off".
+- test_roster: Snare Weaver / Spitting Sniper mutations are looked up at spider_mutation_tower (moved in 7cc8f51).
+- test_defender: six centipede/parasite/wasp healers get the 3-damage healer bite; pupae (stationary cocoons, no attack by design) are exempt.
+- test_neutral_structures: under real rules fog is on, so the cache attack is issued after one step (was rejected "target is not visible"); plant tests split to test_neutral_plants.
+- test_graphics: palettes moved to faction_palettes.gd; yellow ant head darkened to bronze (lum 0.48 -> 0.25, it matched grass/dirt/rock).
+- test_icons: new order glyphs for `surround` and `cancel_cocoon` (glyphs_orders.py), icon for parasite_blood_mend; catalog tables split to catalog_tables.py.
+- test_match_options / test_fog_client: fog is always on (default "normal", not a match option); saved-values test uses raids.
+- test_menu_layout: the null root was the runner, not the menus: client run_tests/run_one now run in `_initialize` (main loop set); all three screens fit.
+- test_json_io: data/maps/site_layouts.json was hand-wrapped; rewritten in the shared layout.
+- test_schema: editor record check treated fusion recipes (no from/to) as self-mutations and rejected shared-pool heroes (faction "any"); fixed in record_check.gd.
+- test_map_io: gen_map.py and gen_cave_map.py used json indent=1; they now use map_json.dumps and the ten maps are regenerated (same content).
+- python test_validate (30 tests): combo-count check ran on packs without combos; now skipped there, counted only for factions in the pack, parasites added.
+- test_validate_ai: over-crew test uses workers_max + 1 (ant house now takes 6).
+- test_buildings_doc: catalog regenerated; test and generator read fusion recipes (inputs/outputs); new docs/buildings/parasites.md brief; termite/centipede/wasp briefs now checked too.
+- test_evolution_tree / test_roster_doc: pupa metamorphosis edges get cost {} and their time (generator crashed); EVOLUTION_TREES.md and UNIT_ROSTER.md regenerated.
