@@ -66,8 +66,10 @@ class BotDataTest(unittest.TestCase):
         self.assertTrue(any("evolve is for fighters" in e for e in self._errors()))
 
     def test_crew_is_bounded_by_build_slots(self) -> None:
+        house = json.loads((self.data / "buildings" / "ants" / "ant_house.json").read_text())
+        crew = house["build"]["workers_max"] + 1  # crews are per race, so read the slot count
         self._edit("ai/plans/ants.json",
-                   lambda o: o["personalities"]["balanced"]["build_order"].append({"build": "ant_house", "crew": 5}))
+                   lambda o: o["personalities"]["balanced"]["build_order"].append({"build": "ant_house", "crew": crew}))
         self.assertTrue(any("build slots" in e for e in self._errors()))
 
     def test_map_reveal_only_on_the_hardest_difficulty(self) -> None:
