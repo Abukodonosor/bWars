@@ -75,7 +75,8 @@ func _run() -> void:
 	var wbar = g.hud.ability_bar
 	check(wbar.visible and wbar._slots[0].ability_id == "ant_healing_spit", "worker bar shows Healing Spit")
 	check(wbar._slots[0].hotkey == "E", "on E (a free card key)")
-	check(wbar._title.text.contains("Energy 45/45"), "energy shown: %s" % wbar._title.text)
+	var pool: String = g.hud.selection_panel._details._chip_labels["pool"].get_parsed_text()
+	check(pool.contains("Energy 45 / 45"), "energy shown: %s" % pool)
 	await d.key(KEY_E)
 	check(g.ability_input.is_active(), "E arms Healing Spit")
 	await d.click(d.screen_of(patient.id))

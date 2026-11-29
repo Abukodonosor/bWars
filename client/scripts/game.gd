@@ -23,6 +23,8 @@ const Command = preload("res://sim/command.gd")
 const Fixed = preload("res://sim/fixed.gd")
 const Selection = preload("res://scripts/selection.gd")
 const Orders = preload("res://scripts/orders.gd")
+## Tests and tools reach these through the game node (g.AbilityOrders).
+const AbilityOrders = preload("res://scripts/ability_orders.gd")
 const GameActions = preload("res://scripts/game_actions.gd")
 const EntityViews = preload("res://scripts/entity_views.gd")
 const VfxManager = preload("res://scripts/vfx/vfx_manager.gd")

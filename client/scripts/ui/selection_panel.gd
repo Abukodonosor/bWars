@@ -17,9 +17,11 @@ signal tile_clicked(ids: Array[int], shift: bool, ctrl: bool)
 
 const GOLD := Color("c9a24a")
 ## Spell button side as a share of the frame's inner height (hud_layout.gd).
-const SPELL_SHARE := 0.235
+const SPELL_SHARE := 0.225
 const SPELL_MIN := 40.0
 const SPELL_MAX := 56.0
+## The portrait never takes the width the details and stat chips need.
+const PORTRAIT_MAX_W := 96.0
 
 var world: World:
 	set(value):
@@ -202,7 +204,7 @@ func fit_height(h: float) -> void:
 	if bar != null and bar.has_method("dock"):
 		bar.dock(8, Vector2(side, side))
 	# Header line, two rows with their gap, the strip's padding and border.
-	var strip_h := 16.0 + 3.0 + side * 2.0 + 4.0 + 10.0
+	var strip_h := 14.0 + 3.0 + side * 2.0 + 4.0 + 10.0
 	_strip.custom_minimum_size = Vector2(0, strip_h)
 	var top_h := maxf(h - strip_h - 4.0 - 6.0, 60.0)
-	_portrait.custom_minimum_size = Vector2(roundf(top_h * 0.9), top_h)
+	_portrait.custom_minimum_size = Vector2(minf(roundf(top_h * 0.9), PORTRAIT_MAX_W), top_h)
