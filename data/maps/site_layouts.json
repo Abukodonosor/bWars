@@ -1,5 +1,5 @@
 {
-  "_doc": "Resource layouts for expansion sites (docs/MAPS.md). tools/gen_expansion_map.py stamps one per site: minerals on an arc behind the colony ring (away from the map centre), food on its flanks. Amounts are per node. radius = the colony ring (world units). Not loaded by the sim: the generator writes the nodes into the map.",
+  "_doc": "Resource layouts for expansion sites (docs/MAPS.md). tools/gen_expansion_map.py stamps one per site: minerals on an arc behind the colony ring (away from the map centre), food on its flanks. Amounts are per node. radius = the colony ring (world units). Not loaded by the sim: the generator writes the nodes into the map. Few, rich mineral nodes (about 75% of the old per-site total) keep patches readable.",
   "layouts": [
     {
       "id": "main",
@@ -7,9 +7,9 @@
       "radius": 8.0,
       "node_gap": 1.5,
       "minerals": {
-        "count": 8,
-        "amount": 900,
-        "node_radius": 0.7
+        "count": 5,
+        "amount": 1080,
+        "node_radius": 0.6
       },
       "food": {
         "count": 4,
@@ -29,9 +29,9 @@
       "radius": 6.0,
       "node_gap": 1.5,
       "minerals": {
-        "count": 7,
-        "amount": 750,
-        "node_radius": 0.7
+        "count": 4,
+        "amount": 1000,
+        "node_radius": 0.6
       },
       "food": {
         "count": 3,
@@ -50,9 +50,9 @@
       "radius": 6.0,
       "node_gap": 1.5,
       "minerals": {
-        "count": 6,
-        "amount": 700,
-        "node_radius": 0.7
+        "count": 4,
+        "amount": 800,
+        "node_radius": 0.6
       },
       "food": {
         "count": 2,
@@ -70,9 +70,9 @@
       "radius": 6.0,
       "node_gap": 1.5,
       "minerals": {
-        "count": 7,
-        "amount": 1100,
-        "node_radius": 0.75
+        "count": 5,
+        "amount": 1200,
+        "node_radius": 0.65
       },
       "food": {
         "count": 3,
@@ -92,9 +92,9 @@
       "node_gap": 1.5,
       "guard": "hard",
       "minerals": {
-        "count": 6,
-        "amount": 1600,
-        "node_radius": 0.8
+        "count": 4,
+        "amount": 1800,
+        "node_radius": 0.7
       },
       "food": {
         "count": 2,

@@ -23,11 +23,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import validate  # noqa: E402
 from map_reach import reach_errors  # noqa: E402
+from map_frames_check import frame_errors  # noqa: E402
 from map_sites import site_errors  # noqa: E402
 
 REPO_ROOT = validate.REPO_ROOT
 B36 = "0123456789abcdefghijklmnopqrstuvwxyz"
-OBJECT_LISTS = ("resources", "buildings", "units", "creep_camps", "doodads", "regions", "expansion_sites")
+OBJECT_LISTS = ("resources", "buildings", "units", "creep_camps", "doodads", "regions", "expansion_sites", "objective_sites")
 BASE_RESOURCES = {"food", "minerals"}
 NEUTRAL = -1
 # One client file per theme (client/scripts/map_theme/theme_<id>.gd); absent = meadow.
@@ -62,7 +63,7 @@ def check_map(doc, schemas: validate.SchemaSet, data: DataIndex | None) -> list[
     # A map's day_night overrides data/rules field by field, so check it on top of those rules.
     rules = next(iter(data.ids.get("rules", {}).values()), {}) if data else {}
     clock = validate.day_night_errors(doc.get("day_night"), "day_night", rules.get("day_night"))
-    return _check_grid(doc) + _check_objects(doc) + _check_starts(doc) + _check_theme(doc) + clock + site_errors(doc) \
+    return _check_grid(doc) + _check_objects(doc) + _check_starts(doc) + _check_theme(doc) + clock + site_errors(doc) + frame_errors(doc) \
         + (_check_refs(doc, data) if data else [])
 
 
@@ -199,7 +200,8 @@ def _check_ground(doc: dict, data: DataIndex) -> list[str]:
         t = types[B36.index(doc["terrain"][cy][cx])]
         return "ground" in t["pathing"], t["id"]
 
-    for list_name in ("units", "buildings", "resources", "creep_camps", "start_locations", "expansion_sites"):
+    for list_name in ("units", "buildings", "resources", "creep_camps", "start_locations", "expansion_sites",
+                      "objective_sites"):
         for i, obj in enumerate(doc.get(list_name, [])):
             if list_name == "units" and data.ids.get("unit", {}).get(obj["unit"], {}).get("movement") == "air":
                 continue

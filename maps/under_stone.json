@@ -405,5 +405,11 @@
     {"id": 152, "doodad": "damp_moss", "x": 115.0, "y": 19.0, "facing": 2.0, "scale": 0.89}
   ],
   "regions": [{"id": 153, "name": "center", "x": 92.0, "y": 92.0, "w": 24.0, "h": 24.0}],
+  "objective_sites": [
+    {"id": 154, "x": 129.0, "y": 79.0, "kind": "objective_site"},
+    {"id": 155, "x": 79.0, "y": 129.0, "kind": "objective_site"},
+    {"id": 156, "x": 137.0, "y": 71.0, "kind": "objective_site"},
+    {"id": 157, "x": 71.0, "y": 137.0, "kind": "objective_site"}
+  ],
   "triggers": []
 }

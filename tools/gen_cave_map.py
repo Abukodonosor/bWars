@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cave_carve import WALL, FLOOR, MUD, WATER, CHASM, GROUND, Grid  # noqa: E402
 from cave_layouts import LAYOUTS  # noqa: E402
 from cave_themes import DOODADS, terrain_types  # noqa: E402
+from map_extras import objective_spots  # noqa: E402
 from map_json import dumps  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -176,6 +177,10 @@ def build(sp: dict) -> dict:
                 buildings.append({"id": oid + k, "building": BURROW, "owner": -1, "x": x * CS, "y": y * CS,
                                   "tunnel_id": tid, "linked_to": oid + 1 - k})
             oid += 2
+    # Reserved spots for the later Mutagen Crystal objective (docs/NEXT_MAP_OBJECTIVE.md), off bases and patches.
+    avoid = [{"x": x, "y": y, "clear": 9.0} for x, y in starts] + [{"x": r[2], "y": r[3], "clear": 3.0} for r in res] \
+        + [{"x": b["x"] / CS, "y": b["y"] / CS, "clear": 3.0} for b in buildings]
+    objectives = objective_spots(g, starts[0], sp["group"], avoid, [], room=1.0)  # tunnels are narrow
     dds = []
     for d in doodads(sp, g, plan, starts, res):
         dds.append(dict({"id": oid}, **d))
@@ -193,6 +198,8 @@ def build(sp: dict) -> dict:
                             for i, (x, y) in enumerate(starts)],
         "resources": resources, "buildings": buildings, "units": [], "creep_camps": [], "doodads": dds,
         "regions": [{"id": oid, "name": "center", "x": w / 2 - 12, "y": h / 2 - 12, "w": 24.0, "h": 24.0}],
+        "objective_sites": [{"id": oid + 1 + k, "x": x * CS, "y": y * CS, "kind": "objective_site"}
+                            for k, (x, y) in enumerate(objectives)],
         "triggers": [],
     }
 

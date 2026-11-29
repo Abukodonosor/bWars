@@ -385,5 +385,11 @@
     {"id": 116, "doodad": "chewed_wood", "x": 151.0, "y": 43.0, "facing": 348.7, "scale": 0.83}
   ],
   "regions": [{"id": 117, "name": "center", "x": 100.0, "y": 100.0, "w": 24.0, "h": 24.0}],
+  "objective_sites": [
+    {"id": 118, "x": 155.0, "y": 69.0, "kind": "objective_site"},
+    {"id": 119, "x": 69.0, "y": 155.0, "kind": "objective_site"},
+    {"id": 120, "x": 113.0, "y": 63.0, "kind": "objective_site"},
+    {"id": 121, "x": 111.0, "y": 161.0, "kind": "objective_site"}
+  ],
   "triggers": []
 }

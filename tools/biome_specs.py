@@ -12,6 +12,7 @@ import biome_ground
 import biome_props
 from expansion_field import EXTRA_LAYERS, TERRAIN_TYPES
 from expansion_specs import _toward, polar
+from map_compact import compact
 from prop_table import terrain_types
 
 RECIPES = {
@@ -58,7 +59,7 @@ MAPS = [
                 (-64, 0, "standard"), (-26, -26, "gold")],
          plateaus=[(_Q_MAIN, 12, [(_toward(_Q_MAIN, _Q_NAT), 7)])], ponds=[((-44, -44), 3)],
          props={"cactus_stand": 0.7, "bone_yard": 0.8, "desert_rock": 0.7, "scrub": 0.5}),
-    dict(_COMMON, id="canyon_run", name="Canyon Run", players=2, width=144, height=128, group="c2", seed=9303,
+    dict(_COMMON, id="canyon_run", name="Canyon Run", players=2, compact=0.75, width=144, height=128, group="c2", seed=9303,
          theme="canyon", ground_rule="canyon",
          description="A red rock canyon: mesas and hoodoos, mains on high ground, cliff walls that cut the floor into runs.",
          sites=[(*_C_MAIN, "main"), (*_C_NAT, "natural"), (*_C_3RD, "standard"), (-24, -16, "rich"),
@@ -91,3 +92,7 @@ MAPS = [
          plateaus=[(_G_MAIN, 12, [(_toward(_G_MAIN, _G_NAT), 7)]), ((0, 0), 14, [(0.0, 7)])],
          props={"crystal_rock": 1.2, "frost_rock": 0.8, "egg_nest": 0.7}),
 ]
+
+
+# Compact maps: shorter distances between bases (tools/map_compact.py).
+MAPS = [compact(m) for m in MAPS]

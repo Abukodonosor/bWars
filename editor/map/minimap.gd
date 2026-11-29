@@ -78,7 +78,7 @@ static func terrain_image(m: MapData) -> Image:
 			elif _next_to_wall(m, walls, x, y):
 				px = px.lightened(0.3)  # bright rim so tunnels read clearly
 			img.set_pixel(x, y, px)
-	Marks.stamp(img, m.cell_size, m.doodads, m.expansion_sites)
+	Marks.stamp(img, m.cell_size, m.doodads, m.expansion_sites, m.frames)
 	return img
 
 

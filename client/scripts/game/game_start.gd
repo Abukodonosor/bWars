@@ -37,6 +37,7 @@ const Launcher = preload("res://scripts/match_launcher.gd")
 const TerrainRenderer = preload("res://editor/map/terrain_renderer.gd")
 const ObjectVisuals = preload("res://editor/map/object_visuals.gd")
 const PropField = preload("res://scripts/props/prop_field.gd")
+const TerrainFrames = preload("res://scripts/terrain_frames/terrain_frames.gd")
 const RenderSettings = preload("res://scripts/render_settings.gd")
 const Playtest = preload("res://editor/playtest/playtest.gd")
 const LobbyGame = preload("res://scripts/lobby_game.gd")
@@ -206,6 +207,10 @@ func _setup_map_match(data: GameData, path: String) -> String:
 		v.position = Vector3(d["x"], map.height_at(Vector2(d["x"], d["y"])), d["y"])
 		v.rotation.y = -deg_to_rad(float(d.get("facing", 0.0)))
 		g.add_child(v)
+	# Soft ground guides (ridges, tracks, slopes, zones): visual only, nothing blocks.
+	var frames := TerrainFrames.new()
+	g.add_child(frames)
+	frames.build(map.frames, func(p: Vector2) -> float: return m.height_at(p), RenderSettings.current_level)
 	if bool(opts["arena"]) and not Game.pending_snapshot.is_empty():
 		var snap := Game.pending_snapshot
 		Game.pending_snapshot = {}

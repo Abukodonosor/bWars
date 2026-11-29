@@ -24,6 +24,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import expansion_props as props  # noqa: E402
+import map_extras as extras  # noqa: E402
+import map_frames  # noqa: E402
 import expansion_sites as sitemod  # noqa: E402
 from expansion_field import TERRAIN_TYPES, WATER, Field  # noqa: E402
 from expansion_specs import MAPS  # noqa: E402
@@ -105,8 +107,14 @@ def build(sp: dict, layouts: dict, presets: dict, radii: dict) -> dict:
     centre = (g.w / 2, g.h / 2)
     lanes = props.lanes_for(sites, starts, centre, [[(centre[0] + a[0], centre[1] + a[1]) for a in pts]
                                                       for line in sp.get("lanes", []) for pts in zip(line, line[1:])])
-    dds = props.forest(g, sp, sites, starts, lanes, CS) if sp.get("forest") else []
-    dds += sp.get("place", props.place)(g, sp, sites, starts, lanes, sp["seed"], CS)
+    # Tunnel shortcuts and objective spots first, kept free of props like the sites (tools/map_extras.py).
+    extra = extras.reserve(g, sp, sites)
+    keep = sites + extra["reserved"]
+    dds = props.forest(g, sp, keep, starts, lanes, CS) if sp.get("forest") else []
+    dds += sp.get("place", props.place)(g, sp, keep, starts, lanes, sp["seed"], CS)
+    dds += extras.landmarks(g, sp, sites, lanes, extra["reserved"], CS)
+    frames, border = map_frames.build(g, sp, sites, extra["burrows"], CS)
+    dds += border
     check(sp, g, starts, sites, nodes)
     oid = 1
     w = lambda v: round(v * CS, 2)  # noqa: E731
@@ -115,6 +123,12 @@ def build(sp: dict, layouts: dict, presets: dict, radii: dict) -> dict:
         resources.append({"id": oid, "resource": n["resource"], "amount": n["amount"], "x": w(n["x"]), "y": w(n["y"]),
                           "radius": n["radius"]})
         oid += 1
+    buildings = []
+    for tid, (a, b) in enumerate(extra["burrows"], 1):
+        for k, (x, y) in enumerate((a, b)):
+            buildings.append({"id": oid + k, "building": extras.BURROW, "owner": -1, "x": w(x), "y": w(y),
+                              "tunnel_id": tid, "linked_to": oid + 1 - k})
+        oid += 2
     camps, units = [], []
     for camp in sitemod.guard_camps(sites, presets, radii, GUARD_PRESET, CS):
         p = camp["preset"]
@@ -145,14 +159,18 @@ def build(sp: dict, layouts: dict, presets: dict, radii: dict) -> dict:
             o["player"] = s["player"]
         out_sites.append(o)
         oid += 1
+    objectives = []
+    for x, y in extra["objectives"]:
+        objectives.append({"id": oid, "x": w(x), "y": w(y), "kind": "objective_site"})
+        oid += 1
     doc = {
         "format": 1, "id": sp["id"], "name": sp["name"], "description": sp["description"], "author": "Bug Wars team",
         "players": n, "width": g.w, "height": g.h, "cell_size": CS, "height_scale": 0.1,
         "terrain_types": sp.get("terrain_types", TERRAIN_TYPES), "terrain": g.rows(), "heights": g.heights(),
         "start_locations": [{"player": i, "x": w(x), "y": w(y), "team": 1 + (2 * i) // n} for i, (x, y) in enumerate(starts)],
-        "resources": resources, "buildings": [], "units": units, "creep_camps": camps, "doodads": doodads,
+        "resources": resources, "buildings": buildings, "units": units, "creep_camps": camps, "doodads": doodads,
         "regions": [{"id": oid, "name": "center", "x": w(centre[0]) - 12, "y": w(centre[1]) - 12, "w": 24.0, "h": 24.0}],
-        "expansion_sites": out_sites, "triggers": [],
+        "expansion_sites": out_sites, "objective_sites": objectives, "frames": frames, "triggers": [],
     }
     if sp.get("theme"):
         doc = {**{k: doc[k] for k in ("format", "id", "name", "description", "author")}, "theme": sp["theme"], **doc}

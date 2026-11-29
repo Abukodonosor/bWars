@@ -221,6 +221,44 @@
         }
       }
     },
+    "objective_sites": {
+      "description": "Reserved spots for a later map objective (the radioactive Mutagen Crystal, docs/NEXT_MAP_OBJECTIVE.md). Not used by the sim yet and never drawn in the game.",
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "required": ["id", "x", "y"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/object_id" },
+          "x": { "$ref": "#/$defs/coord" },
+          "y": { "$ref": "#/$defs/coord" },
+          "kind": { "description": "Which objective may use the spot.", "enum": ["objective_site"] }
+        }
+      }
+    },
+    "frames": {
+      "description": "Soft visual guides painted on the ground (client/scripts/terrain_frames) and drawn as thin minimap lines: root and stone ridges round high ground (rim, ridge), worn beetle tracks between bases (track), fallen-log or root slopes at ramps (slope), moss, sand or dry-earth patches round base areas (zone) and region names (label). Visual only: units walk across every frame; only blocking props and blocked terrain stop them.",
+      "type": "array",
+      "maxItems": 1024,
+      "items": {
+        "type": "object",
+        "required": ["type", "points"],
+        "additionalProperties": false,
+        "properties": {
+          "type": { "enum": ["rim", "ridge", "track", "slope", "zone", "label"] },
+          "style": { "description": "Look: roots, stone, log, moss, sand, dry, grass.", "enum": ["roots", "stone", "log", "moss", "sand", "dry", "grass"] },
+          "width": { "description": "Band width in world units (ignored by zone and label).", "type": "number", "exclusiveMinimum": 0, "maximum": 40 },
+          "closed": { "description": "The polyline closes into a loop (zones always do).", "type": "boolean" },
+          "name": { "description": "Label text (type label).", "$ref": "common.schema.json#/$defs/text" },
+          "points": {
+            "description": "Polyline or polygon in world units; one point for a label.",
+            "type": "array", "minItems": 1, "maxItems": 256,
+            "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/coord" } }
+          }
+        }
+      }
+    },
     "regions": {
       "description": "Named rectangles for triggers (x, y = top-left corner).",
       "type": "array",

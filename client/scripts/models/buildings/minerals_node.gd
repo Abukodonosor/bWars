@@ -1,17 +1,23 @@
 ## Minerals resource node: a cracked rock bursting with blue crystals,
-## chips scattered around, lit from inside. Untinted (neutral).
+## chips scattered around, lit from inside. Untinted (neutral). Drawn at 0.7
+## with a calm glow: patches hold fewer, richer nodes and must not dominate a base.
 extends RefCounted
 
 const B := preload("res://scripts/models/buildings/building_kit.gd")
 const Kit := preload("res://scripts/models/mesh_kit.gd")
+const SCALE := 0.7
 
 
 static func build(_team := Color.WHITE, _size := 1.0) -> Node3D:
 	var r := B.root("MineralsNode", 1.0, "neutral")
-	var b := r.body
+	# Inner node, so the depletion scale on the root and build anims on the body keep the 0.7.
+	var b := Node3D.new()
+	b.name = "Crystals"
+	b.scale = Vector3.ONE * SCALE
+	r.body.add_child(b)
 	var stone := B.Mat.matte(B.STONE.darkened(0.1), {"mottle_scale": 3.0, "pitting": 0.3, "pit_scale": 26.0})
-	var crystal := B.Mat.glow(Color(0.2, 0.65, 1.0), 0.3, {"base_color": Color(0.08, 0.4, 0.8),
-			"fresnel_glow": 0.9, "roughness": 0.08, "rim": 0.6, "mottling": 0.15, "translucency": 0.8})
+	var crystal := B.Mat.glow(Color(0.2, 0.6, 0.95), 0.16, {"base_color": Color(0.08, 0.38, 0.75),
+			"fresnel_glow": 0.45, "roughness": 0.08, "rim": 0.6, "mottling": 0.15, "translucency": 0.8})
 	var rock := PackedVector2Array([Vector2(1.0, 0), Vector2(0.95, 0.15), Vector2(0.7, 0.35),
 		Vector2(0.3, 0.45), Vector2(0.0, 0.48)])
 	B.part(b, B.mesh("min_rock", func(): return Kit.lathe(rock, 16, 0.3, 12)), stone, Vector3.ZERO)
@@ -30,5 +36,5 @@ static func build(_team := Color.WHITE, _size := 1.0) -> Node3D:
 		B.part(b, B.mesh("crystal_chip_%d" % (i % 3), func(): return Kit.crystal(0.05 + (i % 3) * 0.015,
 				0.14 + (i % 3) * 0.05, 5)), crystal, Vector3(cos(a) * d, 0.0, sin(a) * d),
 				Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.BACK, rng.randf_range(-0.6, 0.6)))
-	B.light(b, Color(0.35, 0.75, 1.0), 0.8, 2.5, Vector3(0, 0.9, 0))
+	B.light(b, Color(0.35, 0.75, 1.0), 0.4, 1.8, Vector3(0, 0.9, 0))
 	return r

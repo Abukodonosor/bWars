@@ -376,5 +376,11 @@
     {"id": 107, "doodad": "stalagmite", "x": 141.0, "y": 35.0, "facing": 239.8, "scale": 0.99}
   ],
   "regions": [{"id": 108, "name": "center", "x": 100.0, "y": 100.0, "w": 24.0, "h": 24.0}],
+  "objective_sites": [
+    {"id": 109, "x": 151.0, "y": 73.0, "kind": "objective_site"},
+    {"id": 110, "x": 73.0, "y": 151.0, "kind": "objective_site"},
+    {"id": 111, "x": 129.0, "y": 95.0, "kind": "objective_site"},
+    {"id": 112, "x": 95.0, "y": 129.0, "kind": "objective_site"}
+  ],
   "triggers": []
 }

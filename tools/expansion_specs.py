@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import math
 
+from map_compact import compact
+
 
 def polar(r: float, deg: float) -> tuple:
     a = math.radians(deg)
@@ -48,7 +50,7 @@ MAPS = [
          sites=[(*_G_MAIN, "main"), (*_G_NAT, "natural"), (*_G_3RD, "standard"), (*_G_IN, "rich")],
          plateaus=[(_G_MAIN, 12, [(_toward(_G_MAIN, _G_NAT), 7)]), ((0, 0), 14, [(0.0, 7)])],
          props=MEADOW),
-    dict(id="highland_ridges", name="Highland Ridges", players=2, width=144, height=128, group="c2", seed=8404,
+    dict(id="highland_ridges", name="Highland Ridges", players=2, compact=0.75, width=144, height=128, group="c2", seed=8404,
          description="Rocky ridges cut the meadow into lanes. Mains and thirds sit on high ground; ramps and gaps make the chokepoints.",
          sites=[(*_HR_MAIN, "main"), (*_HR_NAT, "natural"), (*_HR_3RD, "standard"), (-24, -16, "rich"),
                 (-56, 14, "standard"), (4, -48, "rich"), (-10, 12, "gold")],
@@ -73,3 +75,7 @@ MAPS = [
                 [(8, -54), (30, -28)], [(-46, -20), (-54, 10)]],
          forest=0.55, forest_step=4, props={"stones": 0.5, "mushrooms": 1.4, "plants": 0.8, "litter": 0.8}),
 ]
+
+
+# Compact maps: shorter distances between bases (tools/map_compact.py).
+MAPS = [compact(m) for m in MAPS]
