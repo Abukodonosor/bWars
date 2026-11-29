@@ -11,13 +11,13 @@ const PATH := "user://test_match_options.cfg"
 
 func test_defaults_are_classic() -> void:
 	var d := MatchOptions.defaults()
-	check_eq(d["fog"], "off", "no fog")
+	check(not d.has("fog"), "fog is not a match option (always on)")
 	check_eq(d["raids"], "off", "no raids")
 	check(not d["day_night"] and not d["loot"], "no clock, no loot")
 	check(d["heroes"], "heroes")
 	check_eq(d["speed"], "", "saved speed")
 	check(MatchOptions.to_rules(d).is_empty(), "defaults = no overrides")
-	check_eq(MatchOptions.flags(d), PackedStringArray(["--fog=off"]), "PLAY flags")
+	check_eq(MatchOptions.flags(d), PackedStringArray(["--fog=normal"]), "PLAY flags: fog always on")
 
 
 func test_options_to_flags() -> void:
@@ -39,9 +39,9 @@ func test_saved_values() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	check(MatchOptions.load_saved(PATH).is_empty(), "nothing saved")
 	var v := MatchOptions.defaults()
-	v["fog"] = "normal"
+	v["raids"] = "low"
 	check_eq(MatchOptions.save(v, PATH), OK, "saved")
-	check_eq(MatchOptions.load_saved(PATH), {"fog": "normal"}, "only changes are kept")
+	check_eq(MatchOptions.load_saved(PATH), {"raids": "low"}, "only changes are kept")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 
 
