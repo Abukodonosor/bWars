@@ -6,14 +6,14 @@
   "hp": 250,
   "armor": 1,
   "armor_type": "medium",
-  "speed": 2.6,
+  "speed": 3.38,
   "attack": {
     "kind": "ranged",
     "dmg": 39,
     "range": 9.0,
     "cooldown": 3.2,
     "windup": 0.8,
-    "projectile_speed": 10.0,
+    "projectile_speed": 11.5,
     "homing": false,
     "can_target_ground": true,
     "can_target_air": false,
@@ -54,8 +54,8 @@
     "centipede_oil_glob",
     "centipede_phosphor_glob"
   ],
-  "acceleration": 18,
-  "turn_rate": 540,
+  "acceleration": 23.4,
+  "turn_rate": 702,
   "collision": {
     "radius": 0.85,
     "mass": 6,

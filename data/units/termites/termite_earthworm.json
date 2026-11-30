@@ -6,7 +6,7 @@
   "hp": 230,
   "armor": 0,
   "armor_type": "medium",
-  "speed": 2.8,
+  "speed": 3.64,
   "sight": 8,
   "attack": {
     "kind": "melee",
@@ -34,8 +34,8 @@
     "termite_worm_burrow",
     "termite_blood_drain"
   ],
-  "acceleration": 35,
-  "turn_rate": 1080,
+  "acceleration": 45.5,
+  "turn_rate": 1404,
   "collision": {
     "radius": 0.45,
     "mass": 2,

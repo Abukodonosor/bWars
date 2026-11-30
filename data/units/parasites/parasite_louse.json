@@ -6,7 +6,7 @@
   "hp": 60,
   "armor": 0,
   "armor_type": "light",
-  "speed": 3.0,
+  "speed": 3.75,
   "attack": {
     "kind": "melee",
     "dmg": 6,
@@ -35,8 +35,8 @@
   "abilities": [
     "parasite_blood_mend"
   ],
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 56.25,
+  "turn_rate": 1800,
   "collision": {
     "radius": 0.36,
     "mass": 1,

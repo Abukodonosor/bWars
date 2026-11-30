@@ -6,7 +6,7 @@
   "hp": 120,
   "armor": 0,
   "armor_type": "light",
-  "speed": 4.2,
+  "speed": 5.04,
   "sight": 9,
   "attack": {
     "kind": "melee",
@@ -34,8 +34,8 @@
     "wasp_martyr_dive",
     "wasp_martyr_burst"
   ],
-  "acceleration": 35,
-  "turn_rate": 1080,
+  "acceleration": 42.0,
+  "turn_rate": 1296,
   "collision": {
     "radius": 0.45,
     "mass": 1.2,

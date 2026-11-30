@@ -6,7 +6,7 @@
   "hp": 150,
   "armor": 0,
   "armor_type": "light",
-  "speed": 3.9,
+  "speed": 4.68,
   "sight": 9,
   "attack": {
     "kind": "melee",
@@ -34,8 +34,8 @@
     "wasp_hit_and_run",
     "wasp_venom_sting"
   ],
-  "acceleration": 35,
-  "turn_rate": 1080,
+  "acceleration": 42.0,
+  "turn_rate": 1296,
   "collision": {
     "radius": 0.45,
     "mass": 1.2,

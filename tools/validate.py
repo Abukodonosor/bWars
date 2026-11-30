@@ -58,7 +58,7 @@ CREEP_SIZE_RADIUS = {
     "tiny": (0.2, 0.35), "small": (0.35, 0.55), "medium": (0.55, 0.8), "large": (0.8, 1.2), "huge": (1.2, 2.0),
 }
 # Files directly in the data root -> data type.
-ROOT_FILES = {"glossary.json": "glossary"}
+ROOT_FILES = {"glossary.json": "glossary", "tuning.json": "tuning"}
 # data/evolution/<stem>.json -> data type: one folder, one file per kind (docs/EVOLUTION_TREES.md).
 EVOLUTION_DIR = "evolution"
 EVOLUTION_FILES = {
@@ -895,6 +895,12 @@ class CrossRefChecker:
             owner = self.loot_for.setdefault(matcher, ent)
             if owner is not ent:
                 self.error(ent, f"for: {matcher!r} is already covered by loot table {owner.id!r}")
+
+    def check_tuning(self, ent: Entity) -> None:
+        """The schema bounds every multiplier; a preset may not be empty-named."""
+        for name in ent.obj.get("presets", {}):
+            if not name.isidentifier() or name != name.lower():
+                self.error(ent, f"tuning preset {name!r}: use a lowercase id")
 
     def check_glossary(self, ent: Entity) -> None:
         for name, limit in GLOSSARY_LIMITS.items():

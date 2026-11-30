@@ -6,7 +6,7 @@
   "hp": 260,
   "armor": 1,
   "armor_type": "medium",
-  "speed": 2.2,
+  "speed": 2.86,
   "sight": 9,
   "attack": {
     "kind": "ranged",
@@ -14,7 +14,7 @@
     "range": 8.5,
     "cooldown": 3.6,
     "windup": 0.4,
-    "projectile_speed": 8.0,
+    "projectile_speed": 9.2,
     "homing": false,
     "can_target_ground": true,
     "can_target_air": false,
@@ -43,8 +43,8 @@
   "abilities": [
     "wasp_mud_ball"
   ],
-  "acceleration": 35,
-  "turn_rate": 1080,
+  "acceleration": 45.5,
+  "turn_rate": 1404,
   "collision": {
     "radius": 0.7,
     "mass": 4,

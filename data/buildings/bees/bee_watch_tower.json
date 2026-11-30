@@ -24,7 +24,7 @@
     "range": 6.5,
     "cooldown": 1.5,
     "windup": 0.3,
-    "projectile_speed": 14.0,
+    "projectile_speed": 16.1,
     "homing": true,
     "can_target_ground": true,
     "can_target_air": true,

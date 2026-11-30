@@ -6,7 +6,7 @@
   "hp": 140,
   "armor": 1,
   "armor_type": "light",
-  "speed": 2.9,
+  "speed": 3.77,
   "attack": {
     "kind": "melee",
     "dmg": 10,
@@ -34,8 +34,8 @@
   "abilities": [
     "parasite_tick_latch"
   ],
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 58.5,
+  "turn_rate": 1872,
   "collision": {
     "radius": 0.36,
     "mass": 1,

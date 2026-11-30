@@ -6,7 +6,7 @@
   "hp": 390,
   "armor": 1,
   "armor_type": "medium",
-  "speed": 2.4,
+  "speed": 3.12,
   "sight": 8,
   "attack": {
     "kind": "melee",
@@ -34,8 +34,8 @@
     "termite_flesh_drain",
     "termite_berserk"
   ],
-  "acceleration": 35,
-  "turn_rate": 1080,
+  "acceleration": 45.5,
+  "turn_rate": 1404,
   "collision": {
     "radius": 0.6,
     "mass": 3,

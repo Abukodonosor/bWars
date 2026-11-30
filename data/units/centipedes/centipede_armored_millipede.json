@@ -6,7 +6,7 @@
   "hp": 440,
   "armor": 5,
   "armor_type": "armored",
-  "speed": 2.7,
+  "speed": 3.51,
   "attack": {
     "kind": "melee",
     "dmg": 25,
@@ -51,8 +51,8 @@
     "centipede_millipede_coil",
     "centipede_millipede_roll"
   ],
-  "acceleration": 18,
-  "turn_rate": 540,
+  "acceleration": 23.4,
+  "turn_rate": 702,
   "collision": {
     "radius": 0.9,
     "mass": 8,

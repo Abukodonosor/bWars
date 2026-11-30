@@ -10,7 +10,7 @@
   "hp": 1800,
   "armor": 4,
   "armor_type": "armored",
-  "speed": 4.5,
+  "speed": 5.85,
   "sight": 8.0,
   "attack": {
     "kind": "ranged",
@@ -21,7 +21,7 @@
     "can_target_ground": true,
     "can_target_air": true,
     "damage_type": "pierce",
-    "projectile_speed": 20.0
+    "projectile_speed": 23.0
   },
   "tags": [
     "ground",

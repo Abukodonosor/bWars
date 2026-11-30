@@ -3,6 +3,7 @@
   "name": "Hive",
   "faction": "bees",
   "role": "base",
+  "is_main_base": true,
   "tier": 1,
   "description": "The hive: a hanging comb of wax and paper. Trains Worker Bees, takes in nectar and wax, and provides supply.",
   "hp": 1400,

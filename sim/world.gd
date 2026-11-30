@@ -47,6 +47,11 @@ const Neutral = preload("neutral.gd")
 const Encircle = preload("encircle.gd")
 const Surround = preload("surround.gd")
 const RingContact = preload("ring_contact.gd")
+const MoveStep = preload("move_step.gd")
+const TuningApply = preload("tuning_apply.gd")
+const Cancellation = preload("cancellation.gd")
+const ForceAttack = preload("force_attack.gd")
+const Follow = preload("follow.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -115,6 +120,9 @@ const MAX_COMMAND_UNITS := 512
 var data: GameData
 ## Match setting, not data: the hard ceiling on supply cap (WC3: 100).
 var max_supply: int = 100
+## Tuning multipliers in milli (sim/tuning.gd), fixed by set_rules; data is
+## then a tuned copy of the loaded definitions.
+var tuning: Dictionary = {}
 ## Match setting: buildings must be placed inside this rect (fixed-point).
 var map_bounds := Rect2i(-1_000_000_000, -1_000_000_000, 2_000_000_000, 2_000_000_000)
 var tick: int = 0
@@ -313,6 +321,13 @@ var world_orders := WorldOrders.new(self)
 var world_units := WorldUnits.new(self)
 var world_spots := WorldSpots.new(self)
 var world_tunnels := WorldTunnels.new(self)
+var move_step := MoveStep.new(self)
+## Cancel and demolish with race costs (sim/cancellation.gd).
+var cancellation := Cancellation.new(self)
+## Forced attacks on friendlies (sim/force_attack.gd).
+var force_attack := ForceAttack.new(self)
+## Follow orders (sim/follow.gd).
+var follow := Follow.new(self)
 
 func _init(game_data: GameData, seed_value: int, player_count: int = 2, sandbox_mode := false) -> void:
 	data = game_data
@@ -424,6 +439,7 @@ func spawn_building(type_id: String, owner: int, pos: Vector2i, constructing: bo
 func spawn_resource(resource_kind: String, amount: int, pos: Vector2i, radius: int = Fixed.SCALE) -> Entity:
 	var e := _new_entity(Entity.Kind.RESOURCE, resource_kind + "_node", -1, pos)
 	e.resource_kind = resource_kind
+	amount = TuningApply.resource_amount(self, amount)
 	e.resource_amount = amount
 	e.resource_max = amount
 	e.radius = radius
@@ -456,6 +472,7 @@ func add_resources(player: int, amounts: Dictionary) -> void:
 ## clock, fog, raids, loot, heroes and the win condition read them.
 func set_rules(r: Rules) -> void:
 	rules = r
+	TuningApply.install(self, r)
 	configure_day_night(r.day_night_settings(data.day_night))
 	configure_fog({"mode": r.fog})
 
@@ -822,6 +839,10 @@ func step() -> void:
 			construction.update_site(e)
 	abilities.tick()
 	research_sys.tick()
+	cancellation.tick()
+	follow.tick()
+	if tick % TICK_RATE == 0:
+		force_attack.prune()
 	metamorphosis.tick()
 	if rules.loot:
 		loot.tick()
@@ -877,6 +898,9 @@ func state_hash() -> int:
 	neutral.hash_into(h)
 	encircle.hash_into(h)
 	research_sys.hash_into(h)
+	cancellation.hash_into(h)
+	force_attack.hash_into(h)
+	follow.hash_into(h)
 	if sandbox:
 		debug.hash_into(h)
 	return h.value
@@ -1377,8 +1401,7 @@ func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, foot: Entity = 
 			next = pos + Vector2i(to.x * m / d, to.y * m / d)
 		status = ARRIVED
 	if not u.air:
-		next = _collide_static(u, pos, next, foot.id if foot != null else -1)
-		next = _terrain_step(pos, next)
+		next = move_step.advance(u, pos, next, foot.id if foot != null else -1)
 	u.position = next
 	if status == ARRIVED and stop_dist == 0 and next != aim:
 		status = MOVING
@@ -1956,7 +1979,8 @@ func can_attack(attacker: Entity, target: Entity) -> bool:
 		return false
 	# Same owner never fights; neutral (-1) creeps fight players and players
 	# fight creeps, like WC3 creep camps. Resources are never targets.
-	return combat.can_damage(attacker.owner, ad, target)
+	return combat.can_damage(attacker.owner, ad, target) or force_attack.allows(attacker, target) \
+		and combat.can_damage(attacker.owner, ad, target, true)
 
 
 # --- Combat ---
@@ -2032,13 +2056,17 @@ func _kill(t: Entity, killer_id: int) -> void:
 		return
 	t.alive = false
 	t.hp = 0
+	# Friendly kills (force attack) give no credit: no XP, bounty, loot or combo.
+	var credited := force_attack.credit(killer_id, t)
+	var friendly := credited != killer_id
+	killer_id = credited
 	if t.kind == Entity.Kind.BUILDING and _is_entrance(t):
 		var partner := get_entity(t.linked_to)
 		if partner != null:
 			partner.linked_to = -1
 			partner.tunnel_id = -1
 	_event("died", {"id": t.id, "type_id": t.type_id, "kind": t.kind, "owner": t.owner,
-		"killer": killer_id, "pos": t.position})
+		"killer": killer_id, "pos": t.position, "friendly_fire": friendly})
 
 
 ## The rules' win condition (win_conditions.gd).

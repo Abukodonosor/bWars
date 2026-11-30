@@ -46,7 +46,7 @@
     "range": 10.0,
     "cooldown": 4.0,
     "windup": 0.6,
-    "projectile_speed": 8.0,
+    "projectile_speed": 9.2,
     "homing": false,
     "splash_radius": 2.0,
     "can_target_ground": true,

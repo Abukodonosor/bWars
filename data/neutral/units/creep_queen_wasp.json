@@ -10,7 +10,7 @@
   "hp": 2600,
   "armor": 5,
   "armor_type": "armored",
-  "speed": 3.0,
+  "speed": 3.9,
   "sight": 8.0,
   "attack": {
     "kind": "ranged",
@@ -21,7 +21,7 @@
     "can_target_ground": true,
     "can_target_air": true,
     "damage_type": "poison",
-    "projectile_speed": 18.0
+    "projectile_speed": 20.7
   },
   "tags": [
     "ground",

@@ -6,7 +6,7 @@
   "hp": 170,
   "armor": 0,
   "armor_type": "light",
-  "speed": 2.6,
+  "speed": 3.38,
   "sight": 10,
   "attack": {
     "kind": "ranged",
@@ -14,7 +14,7 @@
     "range": 5.0,
     "cooldown": 1.4,
     "windup": 0.45,
-    "projectile_speed": 11.0,
+    "projectile_speed": 12.65,
     "homing": true,
     "can_target_ground": true,
     "can_target_air": true,
@@ -35,8 +35,8 @@
     "termite_sticky_spray",
     "termite_bloodlust"
   ],
-  "acceleration": 35,
-  "turn_rate": 1080,
+  "acceleration": 45.5,
+  "turn_rate": 1404,
   "collision": {
     "radius": 0.45,
     "mass": 1.5,

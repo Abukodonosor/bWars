@@ -6,7 +6,7 @@
   "hp": 600,
   "armor": 4,
   "armor_type": "armored",
-  "speed": 2.6,
+  "speed": 3.38,
   "sight": 10,
   "attack": {
     "kind": "melee",
@@ -52,8 +52,8 @@
     "spider_tarantula_stomp",
     "spider_tarantula_challenge"
   ],
-  "acceleration": 12,
-  "turn_rate": 360,
+  "acceleration": 15.6,
+  "turn_rate": 468,
   "collision": {
     "radius": 1.6,
     "mass": 24,

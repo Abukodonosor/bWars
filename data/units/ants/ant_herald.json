@@ -7,7 +7,7 @@
   "hp": 200,
   "armor": 1,
   "armor_type": "light",
-  "speed": 3.0,
+  "speed": 3.9,
   "attack": {
     "kind": "melee",
     "dmg": 7,
@@ -36,8 +36,8 @@
     "ant_war_pheromone",
     "ant_alarm_pheromone"
   ],
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 58.5,
+  "turn_rate": 1872,
   "collision": {
     "radius": 0.5,
     "mass": 2,

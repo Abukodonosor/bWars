@@ -19,7 +19,7 @@
     "mana": 0,
     "armor": 0,
     "armor_type": "hero",
-    "speed": 3.0,
+    "speed": 3.9,
     "sight": 12,
     "attack": {
       "kind": "melee",
@@ -35,7 +35,7 @@
     "hp_regen": 0.25
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "str",
@@ -58,7 +58,7 @@
       "id": "hero_mole_cricket_digger_hybrid",
       "name": "Tunnel Cricket",
       "description": "Broader shovels and a hardened pronotum: he rushes through the soil to his prey.",
-      "speed_bonus": 0.2,
+      "speed_bonus": 0.26,
       "attributes": {
         "str": 4,
         "agi": 4
@@ -74,7 +74,7 @@
       "name": "Earthshaker",
       "description": "The apex Digger: a cricket the size of a beetle whose chirp shakes the ground itself.",
       "radius": 1.2,
-      "speed_bonus": 0.3,
+      "speed_bonus": 0.39,
       "attributes": {
         "str": 12,
         "agi": 8

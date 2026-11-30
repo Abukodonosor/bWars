@@ -7,7 +7,7 @@
   "hp": 70,
   "armor": 0,
   "armor_type": "light",
-  "speed": 3.2,
+  "speed": 3.84,
   "attack": {
     "kind": "melee",
     "dmg": 63,
@@ -35,8 +35,8 @@
     "spider_balloon_detonate",
     "spider_balloon_web_burst"
   ],
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 54.0,
+  "turn_rate": 1728,
   "collision": {
     "radius": 0.4,
     "mass": 0.5,

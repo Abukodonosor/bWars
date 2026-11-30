@@ -19,7 +19,7 @@
     "mana": 30,
     "armor": 1,
     "armor_type": "hero",
-    "speed": 2.9,
+    "speed": 3.77,
     "sight": 12,
     "attack": {
       "kind": "melee",
@@ -35,7 +35,7 @@
     "hp_regen": 0
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "str",
@@ -59,7 +59,7 @@
       "name": "Swollen Queen",
       "description": "At level {level} the Queen's gaster swells with eggs: slower to fall, and her blows crush.",
       "radius": 1.1,
-      "speed_bonus": 0.2,
+      "speed_bonus": 0.26,
       "attributes": {
         "str": 6,
         "int": 2
@@ -75,7 +75,7 @@
       "name": "Cathedral Empress",
       "description": "At level {level} she becomes the Cathedral Empress, the living heart of the mound.",
       "radius": 1.3,
-      "speed_bonus": 0.3,
+      "speed_bonus": 0.39,
       "attributes": {
         "str": 14,
         "int": 6

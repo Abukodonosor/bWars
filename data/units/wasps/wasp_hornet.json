@@ -6,7 +6,7 @@
   "hp": 340,
   "armor": 2,
   "armor_type": "medium",
-  "speed": 3.8,
+  "speed": 4.56,
   "sight": 10,
   "attack": {
     "kind": "melee",
@@ -39,8 +39,8 @@
     "carry_drop",
     "wasp_hornet_lure"
   ],
-  "acceleration": 35,
-  "turn_rate": 1080,
+  "acceleration": 42.0,
+  "turn_rate": 1296,
   "collision": {
     "radius": 0.6,
     "mass": 2.5,

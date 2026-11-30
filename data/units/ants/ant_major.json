@@ -6,7 +6,7 @@
   "hp": 400,
   "armor": 4,
   "armor_type": "armored",
-  "speed": 2.9,
+  "speed": 3.77,
   "sight": 10,
   "attack": {
     "kind": "melee",
@@ -47,8 +47,8 @@
     "ant_major_shield_wall",
     "ant_major_war_cry"
   ],
-  "acceleration": 30,
-  "turn_rate": 1080,
+  "acceleration": 39.0,
+  "turn_rate": 1404,
   "collision": {
     "radius": 0.7,
     "mass": 4,

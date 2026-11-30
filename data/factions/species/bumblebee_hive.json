@@ -25,10 +25,10 @@
         "hp": 680
       },
       "bee_wasp_raider": {
-        "speed": 4.2
+        "speed": 5.04
       },
       "bee_stinger_archer": {
-        "speed": 3.4
+        "speed": 4.08
       }
     }
   }

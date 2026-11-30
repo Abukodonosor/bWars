@@ -10,7 +10,7 @@ const EvoRecord = preload("evo_record.gd")
 const EvoExperience = preload("evo_experience.gd")
 
 enum Kind { UNIT, BUILDING, RESOURCE }
-enum Order { IDLE, MOVE, GATHER, MUTATE, ATTACK_MOVE, BUILD, ENTER_TUNNEL, ATTACK, HOLD, CAST, PATROL, SURROUND, HOLD_RING }
+enum Order { IDLE, MOVE, GATHER, MUTATE, ATTACK_MOVE, BUILD, ENTER_TUNNEL, ATTACK, HOLD, CAST, PATROL, SURROUND, HOLD_RING, FOLLOW }
 enum GatherPhase { TO_NODE, HARVEST, TO_DROPOFF }
 
 var id: int

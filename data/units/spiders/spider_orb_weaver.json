@@ -7,14 +7,14 @@
   "hp": 260,
   "armor": 1,
   "armor_type": "medium",
-  "speed": 2.7,
+  "speed": 3.51,
   "attack": {
     "kind": "ranged",
     "dmg": 12,
     "range": 4.5,
     "cooldown": 1.4,
     "windup": 0.4,
-    "projectile_speed": 14.0,
+    "projectile_speed": 16.1,
     "homing": true,
     "can_target_ground": true,
     "can_target_air": true,
@@ -36,8 +36,8 @@
   "abilities": [
     "spider_orb_web"
   ],
-  "acceleration": 30,
-  "turn_rate": 1080,
+  "acceleration": 39.0,
+  "turn_rate": 1404,
   "collision": {
     "radius": 0.6,
     "mass": 3,

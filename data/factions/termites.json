@@ -7,6 +7,22 @@
     "minerals"
   ],
   "worker": "termite_worker",
+  "cancel_rules": {
+    "construction": {
+      "refund_pct": 50,
+      "worker_loss": "none"
+    },
+    "upgrade": {
+      "refund_pct": 90
+    },
+    "queue": {
+      "refund_pct": 90
+    },
+    "demolish": {
+      "refund_pct": 30,
+      "time": 10
+    }
+  },
   "start": {
     "resources": {
       "food": 200,

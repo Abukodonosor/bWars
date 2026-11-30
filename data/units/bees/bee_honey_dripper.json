@@ -6,14 +6,14 @@
   "hp": 120,
   "armor": 0,
   "armor_type": "light",
-  "speed": 3.4,
+  "speed": 4.08,
   "attack": {
     "kind": "ranged",
     "dmg": 10,
     "range": 4.0,
     "cooldown": 1.4,
     "windup": 0.25,
-    "projectile_speed": 14.0,
+    "projectile_speed": 16.1,
     "homing": true,
     "can_target_ground": true,
     "can_target_air": false,
@@ -34,8 +34,8 @@
   "abilities": [
     "bee_honey_drop"
   ],
-  "acceleration": 60,
-  "turn_rate": 1800,
+  "acceleration": 72.0,
+  "turn_rate": 2160,
   "collision": {
     "radius": 0.45,
     "mass": 1.2,

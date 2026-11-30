@@ -3,6 +3,7 @@
   "name": "Hollow",
   "faction": "centipedes",
   "role": "base",
+  "is_main_base": true,
   "tier": 1,
   "base_tier": 1,
   "hp": 1200,

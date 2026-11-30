@@ -21,7 +21,7 @@
     "can_target_ground": true,
     "can_target_air": true,
     "damage_type": "poison",
-    "projectile_speed": 10.0
+    "projectile_speed": 11.5
   },
   "tags": [
     "ground",

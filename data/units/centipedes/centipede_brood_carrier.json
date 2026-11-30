@@ -6,7 +6,7 @@
   "hp": 260,
   "armor": 1,
   "armor_type": "medium",
-  "speed": 3.0,
+  "speed": 3.9,
   "attack": {
     "kind": "melee",
     "dmg": 9,
@@ -48,8 +48,8 @@
     "centipede_segments",
     "centipede_brood_guard"
   ],
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 58.5,
+  "turn_rate": 1872,
   "collision": {
     "radius": 0.55,
     "mass": 2,

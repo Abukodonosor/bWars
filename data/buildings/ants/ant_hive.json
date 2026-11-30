@@ -3,6 +3,7 @@
   "name": "Queen's Mound",
   "faction": "ants",
   "role": "base",
+  "is_main_base": true,
   "slot": "base",
   "tier": 1,
   "base_tier": 1,

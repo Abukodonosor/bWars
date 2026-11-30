@@ -7,7 +7,7 @@
   "hp": 110,
   "armor": 1,
   "armor_type": "light",
-  "speed": 2.5,
+  "speed": 3.25,
   "attack": {
     "kind": "melee",
     "dmg": 4,
@@ -44,8 +44,8 @@
     "blocks_pathing": false
   },
   "tooltip": "Area healer, no attack. Regen Cocoon (R) spins a zone that heals every ally inside each second. Fight inside it, but splash punishes the crowd. Slow and fragile. Mutate a Spiderling in the Evolution Spire.",
-  "acceleration": 30,
-  "turn_rate": 1080,
+  "acceleration": 39.0,
+  "turn_rate": 1404,
   "circadian": {
     "day": {
       "damage_pct": -10,

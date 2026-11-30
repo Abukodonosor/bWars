@@ -6,7 +6,7 @@
   "hp": 1900,
   "armor": 6,
   "armor_type": "armored",
-  "speed": 3.0,
+  "speed": 3.9,
   "attack": {
     "kind": "melee",
     "dmg": 69,
@@ -36,8 +36,8 @@
     "parasite_tick_challenge",
     "parasite_behemoth_bloodspray"
   ],
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 58.5,
+  "turn_rate": 1872,
   "collision": {
     "radius": 1.6,
     "mass": 24,

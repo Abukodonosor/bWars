@@ -6,14 +6,14 @@
   "hp": 130,
   "armor": 0,
   "armor_type": "light",
-  "speed": 2.9,
+  "speed": 3.77,
   "attack": {
     "kind": "ranged",
     "dmg": 9,
     "range": 4.0,
     "cooldown": 1.4,
     "windup": 0.35,
-    "projectile_speed": 12.0,
+    "projectile_speed": 13.8,
     "homing": true,
     "can_target_ground": true,
     "can_target_air": false,
@@ -38,8 +38,8 @@
     "parasite_blood_pool_spit",
     "parasite_bile_slick_spit"
   ],
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 58.5,
+  "turn_rate": 1872,
   "collision": {
     "radius": 0.4,
     "mass": 1,

@@ -269,6 +269,7 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.speed = Fixed.speed_per_tick(_num(d, "speed", DEFAULT_SPEED, path, data))
 	u.acceleration = Fixed.accel_per_tick(_num(d, "acceleration", DEFAULT_ACCELERATION, path, data))
 	u.turn_rate = Fixed.turn_rate_per_tick(_num(d, "turn_rate", DEFAULT_TURN_RATE, path, data))
+	u.follow_match_speed = bool(d.get("follow_match_speed", false))
 	u.radius = Fixed.from_float(CollisionDef.unit_radius(d))
 	u.mass = maxi(1, roundi(CollisionDef.unit_mass(d) * 100.0))
 	u.layer = CollisionDef.LAYERS[CollisionDef.unit_layer(d)]
@@ -769,6 +770,8 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 	b.tags = _str_list(d.get("tags", []))
 	b.armor_type = _enum(d, "armor_type", "structure", GameData.ARMOR_TYPES, path, data)
 	b.role = _enum(d, "role", "", GameData.BUILDING_ROLES, path, data)
+	b.is_main_base = bool(d.get("is_main_base", false))
+	b.cancel_rules = d.get("cancel_rules", {}) if d.get("cancel_rules") is Dictionary else {}
 	# Main buildings (role "base": hive, nest) see farther.
 	var default_sight := DEFAULT_BUILDING_SIGHT
 	if b.role == "base":
@@ -1096,6 +1099,7 @@ static func _add_faction(d: Dictionary, id: String, path: String, data: GameData
 	f.name = str(d.get("name", id))
 	f.worker = str(d.get("worker", ""))
 	f.max_heroes = int(_num(d, "max_heroes", 1.0, path, data))
+	f.cancel_rules = d.get("cancel_rules", {}) if d.get("cancel_rules") is Dictionary else {}
 	var tiers: Variant = d.get("hero_tiers")
 	if tiers is Array:
 		f.hero_tiers.clear()

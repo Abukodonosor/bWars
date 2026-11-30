@@ -30,7 +30,7 @@
     "mana": 0,
     "armor": 0,
     "armor_type": "hero",
-    "speed": 3.3,
+    "speed": 4.29,
     "attack": {
       "kind": "melee",
       "dmg": 6,
@@ -45,7 +45,7 @@
     "hp_regen": 0.5
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "agi",
@@ -68,7 +68,7 @@
       "id": "hero_centipede_warlord_hybrid",
       "name": "Scolopendra Warlord",
       "description": "Molts into a longer, faster body whose venom stacks.",
-      "speed_bonus": 0.3,
+      "speed_bonus": 0.39,
       "attributes": {
         "str": 2,
         "agi": 6
@@ -84,7 +84,7 @@
       "name": "Thousand-Leg Tyrant",
       "description": "The apex Warlord: a colossal centipede whose claws cleave and whose coils crush.",
       "radius": 1.3,
-      "speed_bonus": 0.4,
+      "speed_bonus": 0.52,
       "attack": {
         "splash_radius": 1.0
       },

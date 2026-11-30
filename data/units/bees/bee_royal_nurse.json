@@ -6,7 +6,7 @@
   "hp": 75,
   "armor": 0,
   "armor_type": "light",
-  "speed": 3.2,
+  "speed": 3.84,
   "attack": {
     "kind": "melee",
     "dmg": 4,
@@ -32,8 +32,8 @@
   "abilities": [
     "bee_royal_jelly"
   ],
-  "acceleration": 60,
-  "turn_rate": 1800,
+  "acceleration": 72.0,
+  "turn_rate": 2160,
   "collision": {
     "radius": 0.4,
     "mass": 1.0,

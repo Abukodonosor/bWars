@@ -15,7 +15,7 @@ func test_classic_is_the_original_game() -> void:
 	check(not r.day_night and not r.loot and not r.raids_enabled(), "no clock, loot or raids")
 	check(r.heroes_allowed and r.hero_max_level == 10, "heroes as before")
 	check_eq(r.start_resources_pct, 100, "faction start")
-	check_eq(r.win, "destroy_all_buildings", "win")
+	check_eq(r.win, "base_loss_or_all_buildings", "win (user order: base loss or every building)")
 	check_eq(r.game_speed, "", "saved speed")
 
 
@@ -61,14 +61,15 @@ func test_destroy_all_buildings() -> void:
 
 func test_destroy_main_base() -> void:
 	var w := H.make_world(1)
-	w.set_rules(Rules.from_dict({"win": "destroy_main_base"}))
+	# Old name for base_loss_only: the main base gone for baseless_seconds.
+	w.set_rules(Rules.from_dict({"win": "destroy_main_base", "baseless_seconds": 1}))
 	w.step()
 	_kill_all(w, 1, func(e: Entity) -> bool: return e.type_id == "chitin_forge")
-	w.step()
+	w.run(8)
 	check(not w.game_over, "a side building is not the main base")
 	_kill_all(w, 1, func(e: Entity) -> bool: return e.type_id == "ant_hive")
-	w.step()
-	check(w.game_over and w.winner == 0, "hive down: player 0 wins")
+	w.run(30)
+	check(w.game_over and w.winner == 0, "hive down for a second: player 0 wins")
 
 
 func test_survive() -> void:

@@ -78,6 +78,7 @@ var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": 
 	"seed": MATCH_SEED, "no-ai": false, "demo": false, "smartcast": false, "speed": "",
 	"fog": "", "no-reveal": false,
 	"rules": "",
+	"tuning": "",
 	"difficulty": "", "personality": "balanced", "arena": false, "tour": false, "spectate": false,
 	"bot-log": false, "lobby": ""}
 ## Game speed (GameSpeed.Speed) and the real seconds between sim ticks. The

@@ -6,7 +6,7 @@
   "hp": 140,
   "armor": 1,
   "armor_type": "light",
-  "speed": 4.5,
+  "speed": 5.4,
   "attack": {
     "kind": "melee",
     "dmg": 17,
@@ -35,8 +35,8 @@
   "abilities": [
     "bee_wasp_dart"
   ],
-  "acceleration": 60,
-  "turn_rate": 1800,
+  "acceleration": 72.0,
+  "turn_rate": 2160,
   "collision": {
     "radius": 0.45,
     "mass": 1.5,

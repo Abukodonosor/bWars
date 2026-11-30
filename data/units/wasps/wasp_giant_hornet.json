@@ -6,7 +6,7 @@
   "hp": 900,
   "armor": 4,
   "armor_type": "armored",
-  "speed": 2.9,
+  "speed": 3.48,
   "sight": 11,
   "attack": {
     "kind": "melee",
@@ -37,8 +37,8 @@
     "wasp_hornet_frenzy",
     "wasp_venom_sting"
   ],
-  "acceleration": 35,
-  "turn_rate": 1080,
+  "acceleration": 42.0,
+  "turn_rate": 1296,
   "collision": {
     "radius": 1.2,
     "mass": 14,

@@ -22,14 +22,14 @@
     "mana": 20,
     "armor": 0,
     "armor_type": "hero",
-    "speed": 3.4,
+    "speed": 4.42,
     "attack": {
       "kind": "ranged",
       "dmg": 4,
       "range": 3.5,
       "cooldown": 1.25,
       "windup": 0.3,
-      "projectile_speed": 14.0,
+      "projectile_speed": 16.1,
       "homing": true,
       "can_target_ground": true,
       "can_target_air": true,
@@ -39,7 +39,7 @@
     "hp_regen": 0
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "agi",
@@ -63,7 +63,7 @@
       "name": "Emperor Darter",
       "description": "Longer wings and a raptor's grip.",
       "element": "water",
-      "speed_bonus": 0.3,
+      "speed_bonus": 0.39,
       "attributes": {
         "str": 2,
         "agi": 6
@@ -80,7 +80,7 @@
       "description": "The apex Skyhunter: a giant ancient griffinfly.",
       "element": "water",
       "radius": 1.2,
-      "speed_bonus": 0.3,
+      "speed_bonus": 0.39,
       "attack": {
         "range": 4.5
       },
