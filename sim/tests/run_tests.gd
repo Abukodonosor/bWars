@@ -29,6 +29,7 @@ const SUITES := [
 	preload("test_coop_build_hash.gd"),
 	preload("test_defenses.gd"),
 	preload("test_day_night.gd"),
+	preload("test_day_night_2.gd"),
 	preload("test_map.gd"),
 	preload("test_teams.gd"),
 	preload("test_terrain.gd"),
