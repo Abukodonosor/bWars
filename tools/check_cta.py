@@ -31,6 +31,8 @@ GAME = SCRIPTS / "game.gd"
 # game.gd is split by concern: key handling and scene wiring live in scripts/game/.
 GAME_INPUT = SCRIPTS / "game" / "game_input.gd"
 GAME_BUILD = SCRIPTS / "game" / "game_build.gd"
+# game_build.gd hands the HUD signal wiring to game_hud_wire.gd.
+GAME_HUD_WIRE = SCRIPTS / "game" / "game_hud_wire.gd"
 
 # Card actions that only switch the card's page (handled in the card itself).
 PAGE_ACTIONS = {"build_page", "mutate_page", "back"}
@@ -86,7 +88,7 @@ def check_hotkey_table(errors: list[str]) -> None:
     if "const BUILD :=" in hk and ('Hotkeys.pick(Hotkeys.BUILD' not in build_menu or dispatch.get("build") != "enter_build_place"):
         errors.append("hotkeys.BUILD: build menu buttons must dispatch to enter_build_place")
     if "IDLE_WORKERS" in hk:
-        game = read(GAME_BUILD)
+        game = read(GAME_BUILD) + "\n" + read(GAME_HUD_WIRE)
         if not re.search(r"select_next\.connect\((?:[\w.]+\.)?select_next_idle_worker\)", game):
             errors.append("hotkeys.IDLE_WORKERS: the idle-worker button must call select_next_idle_worker")
 

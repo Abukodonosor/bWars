@@ -35,12 +35,6 @@ const MapSetup = preload("res://sim/map_setup.gd")
 const Rules = preload("res://sim/rules.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Launcher = preload("res://scripts/match_launcher.gd")
-const TerrainRenderer = preload("res://editor/map/terrain_renderer.gd")
-const ObjectVisuals = preload("res://editor/map/object_visuals.gd")
-const PropField = preload("res://scripts/props/prop_field.gd")
-const PropHover = preload("res://scripts/props/prop_hover.gd")
-const TerrainFrames = preload("res://scripts/terrain_frames/terrain_frames.gd")
-const RenderSettings = preload("res://scripts/render_settings.gd")
 const Playtest = preload("res://editor/playtest/playtest.gd")
 const LobbyGame = preload("res://scripts/lobby_game.gd")
 const Sandbox = preload("res://sim/sandbox.gd")
@@ -48,6 +42,7 @@ const DemoTourPlayer = preload("res://scripts/demo_tour_player.gd")
 const Bot = preload("res://sim/ai/bot.gd")
 const BotLogFile = preload("res://scripts/bot_log_file.gd")
 const OpponentSetup = preload("res://scripts/ui/opponent_setup.gd")
+const MapView = preload("game_map_view.gd")
 
 const FIXTURE_DIR := "res://sim/tests/fixtures"
 const DEFAULT_MAP := "../maps/twin_hollows.json"
@@ -177,6 +172,7 @@ func _setup_map_match(data: GameData, path: String) -> String:
 		bool(opts["arena"]) or bool(opts["tour"]))
 	world.set_rules(_match_rules())
 	LobbyGame.apply(world, lobby)
+	await g.game_build.step("Placing units", 0.25)
 	# populate() also installs the terrain grid (water/cliffs, diggable).
 	var res := MapSetup.populate(world, map, factions, MapSetup.read_faction_starts(DataLoader.default_data_dir()))
 	for e: String in res["errors"]:
@@ -193,34 +189,10 @@ func _setup_map_match(data: GameData, path: String) -> String:
 	var size := map.world_size()
 	world.map_bounds = Rect2i(0, 0, Fixed.from_float(size.x), Fixed.from_float(size.y))
 	camera_rig.bounds = Rect2(Vector2.ZERO, size)
-	# Terrain replaces the flat demo ground; heights flow through one hook.
-	g.get_node("Ground").visible = false
-	terrain = TerrainRenderer.new()
-	g.add_child(terrain)
-	terrain.set_map(map)
-	var m := map
-	EntityViews.height_at = func(x: float, z: float) -> float: return m.height_at(Vector2(x, z))
-	camera_rig.height_at = EntityViews.height_at
-	camera_rig.terrain_ray = func(o: Vector3, d: Vector3) -> Variant: return terrain.raycast(o, d)
-	# Ambient props as MultiMeshes (client/scripts/props); other kinds one node each.
-	var props := PropField.new()
-	g.add_child(props)
-	for d in props.build(map.doodads, func(p: Vector2) -> float: return m.height_at(p), RenderSettings.current_level):
-		var v: Node3D = ObjectVisuals.make_doodad(str(d["doodad"]), float(d.get("scale", 1.0)))
-		v.position = Vector3(d["x"], map.height_at(Vector2(d["x"], d["y"])), d["y"])
-		v.rotation.y = -deg_to_rad(float(d.get("facing", 0.0)))
-		g.add_child(v)
-	# Name plate over the big props that wall the map ("Giant Toadstool").
-	var prop_hover := PropHover.new()
-	prop_hover.terrain_ray = camera_rig.terrain_ray
-	prop_hover.busy = func(p: Vector2) -> bool: return (g.hud != null and g.hud.is_over_hud(p)) \
-		or (g.hover != null and g.hover.hovered_id >= 0)
-	g.add_child(prop_hover)
-	prop_hover.set_props(map.doodads)
-	# Soft ground guides (tracks, slopes, zones): visual only, nothing blocks.
-	var frames := TerrainFrames.new()
-	g.add_child(frames)
-	frames.build(map.frames, func(p: Vector2) -> float: return m.height_at(p), RenderSettings.current_level)
+	await g.game_build.step("Building terrain", 0.4)
+	MapView.build_terrain(g, map)
+	await g.game_build.step("Placing props", 0.55)
+	MapView.build_props(g, map)
 	if bool(opts["arena"]) and not Game.pending_snapshot.is_empty():
 		var snap := Game.pending_snapshot
 		Game.pending_snapshot = {}

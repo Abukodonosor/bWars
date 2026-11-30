@@ -28,6 +28,9 @@ func start(args: PackedStringArray = []) -> void:
 	# Scripted runs have no real cursor (headless starts it at 0,0, a screen
 	# corner), so edge scrolling would drift the camera between steps.
 	game.camera_rig.edge_pan_enabled = false
+	# The match builds in steps behind the loader (game_build.gd); wait for it.
+	if not game.game_build.done:
+		await game.game_build.finished
 	game.camera_rig.focus(game.camera_rig.position)
 	await frames(5)
 

@@ -8,6 +8,7 @@ extends Node
 const MatchSettings = preload("res://scripts/ui/match_settings.gd")
 const GAME_SCENE := "res://scenes/main.tscn"
 const MENU_SCENE := "res://scenes/start_menu.tscn"
+const LoadingScreen = preload("res://scripts/ui/loading_screen.gd")
 
 ## The settings of the next / running match (null for a raw-flags launch).
 static var settings: RefCounted = null
@@ -64,6 +65,7 @@ func to_menu() -> void:
 	get_tree().change_scene_to_file(MENU_SCENE)
 
 
+## The loader goes up on the click, before any heavy work (loading_screen.gd).
 func _go() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file(GAME_SCENE)
+	LoadingScreen.go_to(get_tree(), GAME_SCENE, settings)
