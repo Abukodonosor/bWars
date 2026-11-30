@@ -168,6 +168,7 @@ func _game_tab(g: GridContainer) -> void:
 	language_pick = Style.row(g, "Language", Style.options(LANGUAGES, LANGUAGE_NAMES)) as OptionButton
 	language_pick.select(maxi(0, LANGUAGES.find(load_language())))
 	language_pick.item_selected.connect(func(i: int) -> void: save_language(LANGUAGES[i]))
+	preload("res://scripts/ui/beginner/beginner_settings.gd").option_row(g, Style)
 
 
 func _audio_tab(g: GridContainer) -> void:

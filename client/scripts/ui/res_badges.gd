@@ -43,7 +43,13 @@ static func badge_row(kinds: Array, text: String, color: Color, px: int) -> HBox
 ## glyphs left under the hotkey. Reads the slot's tip (build_menu.tip).
 static func draw_build_badges(ci: Control, tip: Dictionary, dim: bool) -> void:
 	var role := str(tip.get("role", ""))
-	if ROLE_TAGS.has(role):
+	# The role glyph (building_roles.gd) in its colour; the text tag only
+	# where no role key was given.
+	if tip.has("role_key") and not str(tip["role_key"]).is_empty():
+		var g := Rect2(ci.size.x - 18.0, 3.0, 15.0, 15.0)
+		ci.draw_rect(g.grow(1.0), Color(0, 0, 0, 0.65))
+		preload("building_roles.gd").draw(ci, g.grow(-1.5), str(tip["role_key"]), dim)
+	elif ROLE_TAGS.has(role):
 		var font := CostRow.bold_font()
 		var text: String = ROLE_TAGS[role]
 		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x + 6.0

@@ -1,0 +1,14 @@
+[
+  {"id": "supply_almost_full", "trigger": "supply_almost_full", "seconds": 8,
+   "text": "Supply is almost full: build a supply building now, or you cannot train more units."},
+  {"id": "idle_workers", "trigger": "idle_workers", "seconds": 7,
+   "text": "A worker is idle. Press F8 to select it (F8 twice: every idle worker) and send it to gather."},
+  {"id": "base_upgrade_ready", "trigger": "base_upgrade_ready", "seconds": 8,
+   "text": "You can upgrade your base to T2: select it and press the gold Upgrade button. It opens new buildings."},
+  {"id": "hero_ready", "trigger": "hero_ready", "seconds": 8,
+   "text": "Your hero is ready: select your main base and open Heroes (H) to summon one."},
+  {"id": "tab_groups", "trigger": "tab_groups", "seconds": 7,
+   "text": "Mixed selection: Tab switches the active group, so its spells and orders are on the card."},
+  {"id": "follow", "trigger": "follow", "seconds": 7,
+   "text": "Double right-click a friendly unit to follow it (or press F, then click the unit)."}
+]
