@@ -1,6 +1,12 @@
 ## Scene setup for game.gd (its _ready): selection, views, effects, fog,
 ## HUD wiring, evolution screens, ability input and the sandbox UI.
+## Built in steps across frames behind the loader (loading_screen.gd): the
+## match subtree does not process until it is complete, each step moves the
+## bar and awaits a frame so the window never hangs, and `finished` fires
+## once the first frame is ready (tests wait on it).
 extends RefCounted
+
+signal finished
 
 const Game = preload("res://scripts/game.gd")
 const GameData = preload("res://sim/game_data.gd")
@@ -17,10 +23,8 @@ const SkyCycle = preload("res://scripts/daynight/sky_cycle.gd")
 const MapTheme = preload("res://scripts/map_theme/theme_apply.gd")
 const CollisionOverlay = preload("res://scripts/collision_overlay.gd")
 const AbilityInput = preload("res://scripts/ability_input.gd")
-const AbilityOrders = preload("res://scripts/ability_orders.gd")
 const MapData = preload("res://sim/map_data.gd")
 const MatchRulesView = preload("res://scripts/match_rules_view.gd")
-const MatchReport = preload("res://scripts/match_report.gd")
 const PauseMenu = preload("res://scripts/ui/pause_menu.gd")
 const Settings = preload("res://scripts/settings.gd")
 const HoverFeedback = preload("res://scripts/hover_feedback.gd")
@@ -32,6 +36,8 @@ const LobbyGame = preload("res://scripts/lobby_game.gd")
 const PlayerList = preload("res://scripts/ui/lobby/player_list_panel.gd")
 const Bot = preload("res://sim/ai/bot.gd")
 const GameSpeed = preload("res://sim/game_speed.gd")
+const LoadingScreen = preload("res://scripts/ui/loading_screen.gd")
+const HudWire = preload("game_hud_wire.gd")
 
 ## The match (game.gd).
 var g: Node3D
@@ -106,20 +112,51 @@ var pause_menu: Control:
 	set(value): g.pause_menu = value
 
 
+## True once the match is built and running (`finished` has fired).
+var done := false
+var _loader: CanvasLayer
+
+
 func _init(game: Node3D) -> void:
 	g = game
 
 
+## One loader step: name it, move the bar, let a frame draw. The map name
+## and races go up as soon as they are known.
+func step(label: String, frac: float) -> void:
+	if _loader != null and is_instance_valid(_loader):
+		if map != null:
+			_loader.set_info(map.name, _races())
+		_loader.progress(label, frac)
+	await g.get_tree().process_frame
+
+
+func _races() -> String:
+	return "%s vs %s" % [str(opts["you"]).replace("_", " ").capitalize(), str(opts["ai"]).replace("_", " ").capitalize()]
+
+
 func build() -> void:
+	# Nothing in the match runs (input, frame updates) until it is complete.
+	g.process_mode = Node.PROCESS_MODE_DISABLED
+	_loader = LoadingScreen.open(g.get_tree())
+	await step("Loading data", 0.05)
+	if not _alive():
+		return
 	g.game_start._parse_args()
+	_loader.set_info("", _races())
 	var speed := Settings.load_speed() if str(opts["speed"]).is_empty() else GameSpeed.from_name(str(opts["speed"]))
 	g.set_game_speed(speed, false)
 	var data: GameData = g.game_start._load_data()
 	var start_focus := Vector3(Game.BASES[Game.LOCAL_PLAYER].x, 0, Game.BASES[Game.LOCAL_PLAYER].y)
 	var map_path: String = g.game_start._map_path()
 	var map_error := ""
+	await step("Loading map", 0.15)
+	if not _alive():
+		return
 	if not map_path.is_empty():
-		map_error = g.game_start._setup_map_match(data, map_path)
+		map_error = await g.game_start._setup_map_match(data, map_path)
+		if not _alive():
+			return
 		if map_error.is_empty():
 			start_focus = g.game_start._map_focus()
 	if map_path.is_empty() or not map_error.is_empty():
@@ -183,6 +220,9 @@ func build() -> void:
 	hover.local_player = Game.LOCAL_PLAYER
 	hover.creep_levels = _creep_levels
 	g.add_child(hover)
+	await step("Setting up the HUD", 0.7)
+	if not _alive():
+		return
 	_settings = Settings.load_settings()
 	camera_rig.apply_settings(_settings)
 	hud.setup(world, Game.LOCAL_PLAYER, views, camera_rig)
@@ -215,41 +255,28 @@ func build() -> void:
 	hud.menu_pressed.connect(func() -> void: pause_menu.open())
 	pause_menu.help_requested.connect(func() -> void: hud.help_panel.open_panel())
 	g._update_mouse_mode()
-	hud.tile_clicked.connect(g.game_picking._on_tile_clicked)
-	var tab := preload("res://scripts/ui/subgroup_tab.gd").new()
-	tab.selection = selection
-	tab.hud = hud
-	g.add_child(tab)
-	hud.minimap_ground_clicked.connect(g.game_picking._on_minimap_clicked)
-	hud.minimap_focus_requested.connect(func(p: Vector3) -> void: camera_rig.focus(p))
-	hud.base_requested.connect(func(id: int) -> void: g.game_orders._select_hero(id, true))
-	hud.ability_bar.cast_pressed.connect(_on_ability_pressed)
-	hud.ability_bar.learn_pressed.connect(func(ab: String) -> void:
-		g.game_orders._issue(AbilityOrders.learn(world, Game.LOCAL_PLAYER, hud.ability_bar.shown_unit(), ab)))
-	hud.ability_bar.autocast_pressed.connect(func(ab: String) -> void:
-		g.game_orders._issue(AbilityOrders.toggle_autocast(world, Game.LOCAL_PLAYER, selection.active_ids(), ab)))
-	hud.hero_panel.hero_selected.connect(func(id: int, _double: bool) -> void: g.game_orders._select_hero(id, true))
-	input_mode.changed.connect(g.game_orders._on_mode_changed)
-	hud.idle_button.select_next.connect(g.game_frame.select_next_idle_worker)
-	hud.idle_button.select_all.connect(g.game_frame.select_all_idle_workers)
-	hud.hero_panel.revive_requested.connect(func(t: String) -> void:
-		var cmds := AbilityOrders.revive(world, Game.LOCAL_PLAYER, t)
-		if cmds.is_empty():
-			hud.show_message("Build an altar to revive your hero")
-		g.game_orders._issue(cmds))
-	if not map_error.is_empty():
-		hud.show_message("Map failed, playing the demo base: %s" % map_error, 8.0)
-	elif map != null:
-		hud.show_message("%s: %s vs %s%s" % [map.name, str(opts["you"]).capitalize(), str(opts["ai"]).capitalize(),
-			"" if ai != null else " (no AI)"], 5.0)
-	else:
-		hud.show_message("Demo base (data: %s)" % _data_source, 4.0)
-	# One console line with every applied option, and the top-left banner.
-	print(MatchReport.line(g))
-	MatchReport.show_banner(hud, MatchReport.banner_text(g))
+	HudWire.wire(g, _on_ability_pressed)
+	HudWire.announce(g, map_error, _data_source)
 	if world.sandbox:
 		g.game_ui._setup_sandbox_ui()
 	g.game_picking._on_selection_changed()
+	# Models: every entity's view is made now, behind the loader, instead
+	# of in the first visible frame.
+	await step("Building models", 0.85)
+	if not _alive():
+		return
+	views.sync(0.0, selection.ids)
+	g.process_mode = Node.PROCESS_MODE_INHERIT
+	await step("Ready", 1.0)
+	if _loader != null and is_instance_valid(_loader):
+		_loader.finish()
+	done = true
+	finished.emit()
+
+
+## False when the match was left (scene changed) while it was being built.
+func _alive() -> bool:
+	return is_instance_valid(g) and g.is_inside_tree()
 
 
 func _setup_abilities() -> void:

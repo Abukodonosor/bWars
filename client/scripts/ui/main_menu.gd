@@ -290,8 +290,9 @@ func _launch(args: PackedStringArray) -> void:
 	_go()
 
 
+## The loader goes up on the click, before any heavy work (loading_screen.gd).
 func _go() -> void:
-	get_tree().change_scene_to_file(Launcher.GAME_SCENE)
+	Launcher.LoadingScreen.go_to(get_tree(), Launcher.GAME_SCENE, Launcher.settings)
 
 
 ## Sandbox: the demo arena, red ants vs spiders (docs/DEMO.md).
