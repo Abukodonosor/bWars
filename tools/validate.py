@@ -58,8 +58,7 @@ CREEP_SIZE_RADIUS = {
     "tiny": (0.2, 0.35), "small": (0.35, 0.55), "medium": (0.55, 0.8), "large": (0.8, 1.2), "huge": (1.2, 2.0),
 }
 # Files directly in the data root -> data type.
-ROOT_FILES = {"glossary.json": "glossary", "tuning.json": "tuning"}
-ROOT_FILES = {"glossary.json": "glossary", "hints.json": "hint"}
+ROOT_FILES = {"glossary.json": "glossary", "hints.json": "hint", "tuning.json": "tuning"}
 # data/evolution/<stem>.json -> data type: one folder, one file per kind (docs/EVOLUTION_TREES.md).
 EVOLUTION_DIR = "evolution"
 EVOLUTION_FILES = {
