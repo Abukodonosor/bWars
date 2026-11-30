@@ -51,6 +51,7 @@ const MoveStep = preload("move_step.gd")
 const TuningApply = preload("tuning_apply.gd")
 const Cancellation = preload("cancellation.gd")
 const ForceAttack = preload("force_attack.gd")
+const Follow = preload("follow.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -325,6 +326,8 @@ var move_step := MoveStep.new(self)
 var cancellation := Cancellation.new(self)
 ## Forced attacks on friendlies (sim/force_attack.gd).
 var force_attack := ForceAttack.new(self)
+## Follow orders (sim/follow.gd).
+var follow := Follow.new(self)
 
 func _init(game_data: GameData, seed_value: int, player_count: int = 2, sandbox_mode := false) -> void:
 	data = game_data
@@ -837,6 +840,7 @@ func step() -> void:
 	abilities.tick()
 	research_sys.tick()
 	cancellation.tick()
+	follow.tick()
 	if tick % TICK_RATE == 0:
 		force_attack.prune()
 	metamorphosis.tick()
@@ -896,6 +900,7 @@ func state_hash() -> int:
 	research_sys.hash_into(h)
 	cancellation.hash_into(h)
 	force_attack.hash_into(h)
+	follow.hash_into(h)
 	if sandbox:
 		debug.hash_into(h)
 	return h.value

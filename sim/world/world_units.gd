@@ -73,6 +73,8 @@ func _update_unit(u: Entity) -> void:
 			MicroOrders.update_patrol(wo, u)
 		Entity.Order.SURROUND, Entity.Order.HOLD_RING:
 			wo.surround.update(u)
+		Entity.Order.FOLLOW:
+			wo.follow.update(u)
 
 
 ## Moves toward `target` until touching it. Returns true once touching.

@@ -100,6 +100,8 @@ func _start_order(u: Entity, q: Entity.QueuedOrder) -> bool:
 			MicroOrders.start_patrol(u, q.target_pos)
 		Entity.Order.SURROUND, Entity.Order.HOLD_RING:
 			return wo.surround.start(u, q)
+		Entity.Order.FOLLOW:
+			return wo.follow.start(u, q)
 		Entity.Order.CAST:
 			return wo.abilities.start_cast(u, q)
 		Entity.Order.GATHER:

@@ -269,6 +269,7 @@ static func _add_unit(d: Dictionary, id: String, path: String, data: GameData) -
 	u.speed = Fixed.speed_per_tick(_num(d, "speed", DEFAULT_SPEED, path, data))
 	u.acceleration = Fixed.accel_per_tick(_num(d, "acceleration", DEFAULT_ACCELERATION, path, data))
 	u.turn_rate = Fixed.turn_rate_per_tick(_num(d, "turn_rate", DEFAULT_TURN_RATE, path, data))
+	u.follow_match_speed = bool(d.get("follow_match_speed", false))
 	u.radius = Fixed.from_float(CollisionDef.unit_radius(d))
 	u.mass = maxi(1, roundi(CollisionDef.unit_mass(d) * 100.0))
 	u.layer = CollisionDef.LAYERS[CollisionDef.unit_layer(d)]

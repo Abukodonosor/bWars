@@ -174,6 +174,9 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 		Command.Type.SURROUND, Command.Type.HOLD_RING:
 			q.order = Entity.Order.SURROUND if cmd.type == Command.Type.SURROUND else Entity.Order.HOLD_RING
 			reason = wo.surround.order_error(cmd.player, u, wo.get_entity(cmd.target_id))
+		Command.Type.FOLLOW:
+			q.order = Entity.Order.FOLLOW
+			reason = wo.follow.order_error(cmd.player, u, wo.get_entity(cmd.target_id))
 		Command.Type.ATTACK:
 			q.order = Entity.Order.ATTACK
 			var t := wo.get_entity(cmd.target_id)

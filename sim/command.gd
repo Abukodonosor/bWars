@@ -4,7 +4,7 @@ extends RefCounted
 
 enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL, ATTACK, HOLD,
 	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD, PICKUP, SET_FOG, CANCEL_MUTATE, HIRE, SET_RALLY, CLEAR_RALLY,
-	DEBUG, SURROUND, HOLD_RING, RESEARCH, CANCEL_QUEUE_SLOT, CANCEL_UPGRADE, DEMOLISH }
+	DEBUG, SURROUND, HOLD_RING, RESEARCH, CANCEL_QUEUE_SLOT, CANCEL_UPGRADE, DEMOLISH, FOLLOW }
 
 var type: Type
 ## Tick on which the command takes effect. Lockstep schedules commands a few
@@ -109,6 +109,14 @@ static func join_build(at_tick: int, by_player: int, ids: Array[int], building_i
 static func cancel_build(at_tick: int, by_player: int, building_id: int):
 	var c = _make(Type.CANCEL_BUILD, at_tick, by_player, [] as Array[int], false)
 	c.target_id = building_id
+	return c
+
+
+## Follow a unit (sim/follow.gd): escort a friendly at follow distance, or
+## chase a hostile and attack it in range. Ends when it dies or is lost.
+static func follow(at_tick: int, by_player: int, ids: Array[int], target: int, shift := false):
+	var c = _make(Type.FOLLOW, at_tick, by_player, ids, shift)
+	c.target_id = target
 	return c
 
 
