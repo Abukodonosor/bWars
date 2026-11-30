@@ -34,6 +34,7 @@ const SUITES := [
 	preload("test_teams.gd"),
 	preload("test_terrain.gd"),
 	preload("test_movement.gd"),
+	preload("test_movement_2.gd"),
 	preload("test_game_speed.gd"),
 	preload("test_separation.gd"),
 	preload("test_heroes.gd"),
