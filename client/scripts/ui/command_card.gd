@@ -146,7 +146,7 @@ func handle_hotkey(keycode: Key) -> bool:
 
 # --- Helpers ---
 
-func _any_hero(units: Array[int]) -> bool:
+func _any_hero(_units: Array[int]) -> bool:
 	for id in active:
 		var e := world.get_entity(id)
 		if e != null and world.heroes.record_of(e) != null:

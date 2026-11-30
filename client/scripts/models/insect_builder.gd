@@ -110,7 +110,7 @@ static func add_body_wings(rig: Rig, tmpl: Dictionary, mat: Material) -> void:
 
 ## Silk veil (the Matriarch): a translucent web sheet draped from the head
 ## back over the body, riding the Head bone.
-static func add_veil(rig: Rig, tmpl: Dictionary) -> void:
+static func add_veil(rig: Rig, _tmpl: Dictionary) -> void:
 	var BK: GDScript = load("res://scripts/models/buildings/building_kit.gd")
 	var mount := BoneAttachment3D.new()
 	mount.name = "VeilMount"

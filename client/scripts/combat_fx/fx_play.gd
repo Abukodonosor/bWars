@@ -21,7 +21,7 @@ func cancel_windup(id: int) -> void:
 
 
 ## The attack itself: lunge and bite, or the spit/sting release.
-func play_strike(attacker_id: int, target_id := -1, kind := "") -> void:
+func play_strike(attacker_id: int, _target_id := -1, kind := "") -> void:
 	_windups.erase(attacker_id)
 	var rig := _rig(attacker_id)
 	if rig != null:

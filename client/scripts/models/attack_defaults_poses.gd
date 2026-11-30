@@ -45,7 +45,7 @@ static func _recoil(s: float, r: float) -> float:
 # --- melee ---
 
 ## Bite lunge: head pulls up and jaws gape, then the whole body drives in.
-static func _gen_bite_lunge(w: float, s: float, r: float, h: float, p) -> void:
+static func _gen_bite_lunge(w: float, _s: float, _r: float, h: float, p) -> void:
 	p.body.z = w * 0.06 - h * 0.15
 	p.pitch = w * 0.12 - h * 0.1
 	p.head_pitch = -w * 0.3 + h * 0.35
@@ -54,7 +54,7 @@ static func _gen_bite_lunge(w: float, s: float, r: float, h: float, p) -> void:
 
 ## Claw lunge (spiders, centipedes): forelegs cock high, then rake down
 ## while the body lunges and the fangs close.
-static func _gen_claw_lunge(w: float, s: float, r: float, h: float, p) -> void:
+static func _gen_claw_lunge(w: float, _s: float, _r: float, h: float, p) -> void:
 	p.raise_front = w * 0.9
 	p.slam = h * 0.8
 	p.reach = h * 0.12
@@ -64,7 +64,7 @@ static func _gen_claw_lunge(w: float, s: float, r: float, h: float, p) -> void:
 
 
 ## Sting: abdomen curls under the body and thrusts forward.
-static func _gen_sting_thrust(w: float, s: float, r: float, h: float, p) -> void:
+static func _gen_sting_thrust(w: float, _s: float, _r: float, h: float, p) -> void:
 	p.curl = w * 1.2 + h * 0.6
 	p.pitch = -w * 0.1 + h * 0.12
 	p.body.y = w * 0.04 - h * 0.03
@@ -72,7 +72,7 @@ static func _gen_sting_thrust(w: float, s: float, r: float, h: float, p) -> void
 
 
 ## Slam: rears up on the hind legs, then crashes the front end down.
-static func _gen_slam_rear(w: float, s: float, r: float, h: float, p) -> void:
+static func _gen_slam_rear(w: float, _s: float, _r: float, h: float, p) -> void:
 	p.pitch = w * 0.5 - h * 0.35
 	p.body.y = w * 0.1 - h * 0.08
 	p.raise_front = w
@@ -83,7 +83,7 @@ static func _gen_slam_rear(w: float, s: float, r: float, h: float, p) -> void:
 
 
 ## Flyer dive: climbs and tips nose-down, swoops through the target, pulls up.
-static func _gen_flyer_dive(w: float, s: float, r: float, h: float, p) -> void:
+static func _gen_flyer_dive(w: float, s: float, _r: float, h: float, p) -> void:
 	p.body.y = w * 0.12 - h * 0.16
 	p.pitch = w * 0.25 - h * 0.5
 	p.body.z = w * 0.04 - h * 0.25
@@ -92,14 +92,14 @@ static func _gen_flyer_dive(w: float, s: float, r: float, h: float, p) -> void:
 
 
 ## Worker: a small, quick bite.
-static func _gen_worker_bite(w: float, s: float, r: float, h: float, p) -> void:
+static func _gen_worker_bite(w: float, _s: float, _r: float, h: float, p) -> void:
 	p.body.z = w * 0.03 - h * 0.06
 	p.head_pitch = -w * 0.18 + h * 0.22
 	p.jaw = w * 0.8 - h * 0.25
 
 
 ## Worms and leeches: the front end rears into an S, then strikes forward.
-static func _gen_worm_lunge(w: float, s: float, r: float, h: float, p) -> void:
+static func _gen_worm_lunge(w: float, _s: float, _r: float, h: float, p) -> void:
 	p.pitch = w * 0.4 - h * 0.4
 	p.head_pitch = -w * 0.35 + h * 0.45
 	p.body.z = w * 0.06 - h * 0.2
@@ -108,7 +108,7 @@ static func _gen_worm_lunge(w: float, s: float, r: float, h: float, p) -> void:
 
 
 ## Healer: a soft rise and a slow sac pulse, no lunge.
-static func _gen_healer_pulse(w: float, s: float, r: float, h: float, p) -> void:
+static func _gen_healer_pulse(w: float, s: float, _r: float, _h: float, p) -> void:
 	var pulse := sin(s * PI) if s > 0.0 else 0.0
 	p.body.y = w * 0.03
 	p.pitch = w * 0.08
@@ -118,7 +118,7 @@ static func _gen_healer_pulse(w: float, s: float, r: float, h: float, p) -> void
 
 
 ## Kamikaze: swells and shudders through the windup, bursts on the frame.
-static func _gen_kamikaze_burst(w: float, s: float, r: float, h: float, p) -> void:
+static func _gen_kamikaze_burst(w: float, _s: float, _r: float, h: float, p) -> void:
 	var shake := sin(w * PI * 9.0) * w * 0.06
 	p.pump = w * 0.6 + h * 0.6
 	p.roll = shake
@@ -128,7 +128,7 @@ static func _gen_kamikaze_burst(w: float, s: float, r: float, h: float, p) -> vo
 
 
 ## Plants and fungi (rooted creeps, see rooted_strike.gd): lean back, snap.
-static func _gen_rooted_snap(w: float, s: float, r: float, h: float, p) -> void:
+static func _gen_rooted_snap(w: float, _s: float, _r: float, h: float, p) -> void:
 	p.pitch = w * 0.25 - h * 0.35
 	p.body.z = w * 0.04 - h * 0.08
 	p.jaw = w * 1.0 - h * 0.6
@@ -207,7 +207,7 @@ static func _gen_mortar_arc(w: float, s: float, r: float, h: float, p) -> void:
 
 
 ## Beam: braced and still, jaws wide, a held tremble while it fires.
-static func _gen_beam(w: float, s: float, r: float, h: float, p) -> void:
+static func _gen_beam(w: float, s: float, r: float, _h: float, p) -> void:
 	var hum := sin(s * PI * 14.0) * 0.015 if s > 0.0 and r <= 0.0 else 0.0
 	p.head_yaw = _aim(w)
 	p.body.y = -w * 0.03

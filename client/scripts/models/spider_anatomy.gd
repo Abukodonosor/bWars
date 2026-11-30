@@ -86,7 +86,7 @@ static func build(spec: Dictionary, team: Color) -> Node3D:
 ## The sling: two taut teal silk bands from the palps up to a glowing silk
 ## ball held above the fangs. Returned as the rig's payload (hidden when
 ## fired, reloaded during recovery).
-static func _add_sling(rig: Rig, team: Color) -> Node3D:
+static func _add_sling(rig: Rig, _team: Color) -> Node3D:
 	var mount := BoneAttachment3D.new()
 	mount.name = "SlingMount"
 	rig.skeleton.add_child(mount)
