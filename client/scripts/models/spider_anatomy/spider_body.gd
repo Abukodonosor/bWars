@@ -35,7 +35,6 @@ static func _template(sp: Dictionary) -> Dictionary:
 	var hair: float = sp.get("hair", 1.0)
 	var fs: float = sp.get("fang", 1.0)
 	var hip_h: float = sp.get("stance", 0.22)
-	var k := I.shape_key(sp, SHAPE_KEYS)
 	var body := b.bone("Body", 0, Transform3D(Basis.IDENTITY, Vector3(0, hip_h, 0)))
 	# Prosoma.
 	b.add(body, I._cached("sp_pro|%s|%s" % [ps, shape], func() -> Mesh:
