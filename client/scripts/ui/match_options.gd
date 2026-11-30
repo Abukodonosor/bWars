@@ -6,6 +6,7 @@ extends RefCounted
 
 const Rules = preload("res://sim/rules.gd")
 const Settings = preload("res://scripts/settings.gd")
+const TuningView = preload("res://scripts/tuning_view.gd")
 
 const SECTION := "match"
 
@@ -20,11 +21,15 @@ const OPTIONS := [
 	["resources", "Starting resources (%)", "int", [25, 400, 25], "Of the faction's normal start.", "start_resources_percent"],
 	["win", "Win condition", "enum", ["destroy_all_buildings", "destroy_main_base", "survive"], "", "win"],
 	["survive_minutes", "Survive (minutes)", "int", [5, 60, 5], "Used by the Survive win condition.", "survive_minutes"],
+	["tuning", "Tuning preset", "enum", TuningView.PRESET_NAMES, "Classic as designed, Faster, Brutal or Epic "
+		+ "(Options > Tuning fine-tunes on top).", "tuning_preset"],
 ]
+## Values of rules keys a Rules without them (older sim) still needs.
+const FALLBACK := {"tuning_preset": "classic"}
 const LABELS := {"": "Default", "normal": "Normal", "explored": "Explored only", "off": "Off", "low": "Low",
 	"high": "High", "slow": "Slow", "fast": "Fast", "faster": "Faster",
 	"destroy_all_buildings": "Destroy all buildings", "destroy_main_base": "Destroy the main base",
-	"survive": "Survive N minutes"}
+	"survive": "Survive N minutes", "classic": "Classic", "brutal": "Brutal", "epic": "Epic"}
 
 
 static func option(id: String) -> Array:
@@ -43,7 +48,7 @@ static func defaults() -> Dictionary:
 	var d: Dictionary = Rules.new().to_dict()
 	var out := {}
 	for o: Array in OPTIONS:
-		out[o[0]] = d[o[5]]
+		out[o[0]] = d.get(o[5], FALLBACK.get(o[5]))
 	return out
 
 
@@ -62,6 +67,9 @@ static func to_rules(values: Dictionary) -> Dictionary:
 ## normal game, user decision; not a match option), --rules when an option differs, --speed when one is picked.
 static func flags(values: Dictionary) -> PackedStringArray:
 	var patch := to_rules(values)
+	var tuned := TuningView.rules_patch("", TuningView.load_overrides())
+	if tuned.has("tuning"):
+		patch["tuning"] = tuned["tuning"]
 	var r = Rules.new()
 	r.apply_overrides(patch)
 	var out := PackedStringArray(["--fog=%s" % r.fog])

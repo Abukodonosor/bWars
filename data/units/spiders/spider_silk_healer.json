@@ -7,7 +7,7 @@
   "hp": 90,
   "armor": 0,
   "armor_type": "light",
-  "speed": 2.8,
+  "speed": 3.64,
   "attack": {
     "kind": "melee",
     "dmg": 4,
@@ -44,8 +44,8 @@
     "blocks_pathing": false
   },
   "tooltip": "Healer, no attack. Silk Wrap (E) heals one ally, then heals over time and adds armor while wrapped; it autocasts on hurt allies. Fragile ({hp} HP) and limited by mana: protect it. Mutate a Spiderling in the Cocoon Larder.",
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 58.5,
+  "turn_rate": 1872,
   "circadian": {
     "day": {
       "damage_pct": -10,

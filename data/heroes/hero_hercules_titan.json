@@ -20,7 +20,7 @@
     "mana": 30,
     "armor": 0,
     "armor_type": "hero",
-    "speed": 2.85,
+    "speed": 3.705,
     "attack": {
       "kind": "melee",
       "dmg": 3,
@@ -35,7 +35,7 @@
     "hp_regen": 0
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "str",
@@ -76,7 +76,7 @@
       "description": "The apex Titan: the largest beetle alive.",
       "element": "metal",
       "radius": 1.5,
-      "speed_bonus": 0.2,
+      "speed_bonus": 0.26,
       "attack": {
         "splash_radius": 1.2
       },

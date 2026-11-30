@@ -10,6 +10,7 @@ const Fixed = preload("../fixed.gd")
 const GameData = preload("../game_data.gd")
 const Entity = preload("../entity.gd")
 const ExpansionSites = preload("../expansion_sites.gd")
+const MainBase = preload("../main_base.gd")
 
 ## Seconds of game time before the first colony at 100 % economy (Normal).
 const FIRST_COLONY_S := 165
@@ -70,7 +71,10 @@ static func due(bot, early: bool) -> bool:
 
 ## The building that founds a colony for this bot (its feeder), else the hall.
 static func anchor_type(bot, feeder: String, hall: String) -> String:
-	if has_sites(bot) and not feeder.is_empty() and ExpansionSites.is_anchor(bot.world.data.buildings[feeder]):
+	# Without sites a new hall founds the colony, unless the match forbids a
+	# second main base (sim/main_base.gd): then the feeder does.
+	var hall_ok: bool = MainBase.build_error(bot.world, bot.player, hall).is_empty()
+	if (has_sites(bot) or not hall_ok) and not feeder.is_empty() and ExpansionSites.is_anchor(bot.world.data.buildings[feeder]):
 		return feeder
 	return hall
 

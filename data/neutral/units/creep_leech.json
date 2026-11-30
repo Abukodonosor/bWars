@@ -10,7 +10,7 @@
   "hp": 260,
   "armor": 0,
   "armor_type": "light",
-  "speed": 2.2,
+  "speed": 2.86,
   "sight": 7.0,
   "attack": {
     "kind": "melee",

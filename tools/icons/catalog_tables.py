@@ -46,7 +46,6 @@ UNIT_CREATURE.update({k: c for k, (_g, _prm, c) in catalog_parasites.UNITS.items
 BUILDINGS = {
     "ant_hive": ("hive", {}),
     "ant_house": ("fungus_garden", {}),
-    "ant_feeder": ("feeder", {"style": "ant"}),
     "ant_chitin_forge": ("chitin_forge", {}),
     "ant_venom_nest": ("nest_mound", {"emblem": "acid"}),
     "red_ember_nest": ("nest_mound", {"emblem": "fire"}),
@@ -90,6 +89,9 @@ ORDERS = {
     "cancel": ("order", {"what": "cancel"}),
     "cancel_cocoon": ("order_cancel_cocoon", {}),
     "surround": ("order_surround", {}),
+    "follow": ("order_follow", {}),
+    "force_attack": ("order_force_attack", {}),
+    "demolish": ("order_demolish", {}),
 }
 
 RESOURCES = ("food", "minerals", "supply", "time")

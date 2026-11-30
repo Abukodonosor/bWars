@@ -695,3 +695,13 @@ enemy worker in 2.4-10 s (ants 5.0-7.8, termites 6.2-10.1). DPS per 100 cost ris
 spiders 8.0, centipedes 7.4, termites 6.5, wasps 5.4, parasites 5.5). Re-tuned with it: element ring water->fire 130 -> 115,
 metal->earth 110 -> 120 (test_element_balance window 60-75 %). Wasp yellowjackets still cannot reach termite and spider
 workers or termite soldiers in a 1v1 (timeouts, not damage): open item.
+
+<!-- speed-pass:start -->
+
+### Speed pass (tools/scale_speed.py)
+
+Bugs move faster. Movement speed: ground units and heroes x1.3 (hero per-level speed and form speed bonuses too), workers x1.25, flyers x1.2; acceleration and turn rate scale with the unit's speed factor where data sets them (the code defaults, 20 u/s² and 720 °/s, already reach top speed in a few ticks and are unchanged). Projectile speeds x1.15 (attack projectile_speed, barrage effects). Flat evolution speed bonuses x1.3. Attack speeds, slows and haste percents are unchanged. Changed: 586 movement values and 79 projectile speeds in 246 files.
+
+Movement stays stable at the higher speeds (sim/move_step.gd): a ground step longer than 3/4 of the smallest unit collision radius in the data is split into sub-steps, each checked against footprints and terrain (no tunnelling through thin footprints); the build-slot arrival tolerance grows with the per-tick step; surround slots and the final leg still land exactly on the goal (no overshoot).
+
+<!-- speed-pass:end -->

@@ -16,6 +16,7 @@ const GameInput = preload("res://scripts/game/game_input.gd")
 const GameOrders = preload("res://scripts/game/game_orders.gd")
 const GamePicking = preload("res://scripts/game/game_picking.gd")
 const GameDemo = preload("res://scripts/game/game_demo.gd")
+const MatchEnd = preload("res://scripts/game/match_end.gd")
 const GameData = preload("res://sim/game_data.gd")
 const World = preload("res://sim/world.gd")
 const Entity = preload("res://sim/entity.gd")
@@ -78,6 +79,7 @@ var opts := {"map": "", "you": "ants", "ai": "spiders", "focus": "", "sandbox": 
 	"seed": MATCH_SEED, "no-ai": false, "demo": false, "smartcast": false, "speed": "",
 	"fog": "", "no-reveal": false,
 	"rules": "",
+	"tuning": "",
 	"difficulty": "", "personality": "balanced", "arena": false, "tour": false, "spectate": false,
 	"bot-log": false, "lobby": ""}
 ## Game speed (GameSpeed.Speed) and the real seconds between sim ticks. The
@@ -149,6 +151,7 @@ var game_input := GameInput.new(self)
 var game_orders := GameOrders.new(self)
 var game_picking := GamePicking.new(self)
 var game_demo := GameDemo.new(self)
+var match_end := MatchEnd.new(self)
 
 @onready var camera_rig: Node3D = $CameraRig
 @onready var views: Node3D = $Entities

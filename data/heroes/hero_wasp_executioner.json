@@ -20,7 +20,7 @@
     "mana": 20,
     "armor": 0,
     "armor_type": "hero",
-    "speed": 3.35,
+    "speed": 4.355,
     "attack": {
       "kind": "melee",
       "dmg": 3,
@@ -35,7 +35,7 @@
     "hp_regen": 0
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "agi",
@@ -59,7 +59,7 @@
       "name": "Paper Hunter",
       "description": "Lean, barbed and fast.",
       "element": "fire",
-      "speed_bonus": 0.3,
+      "speed_bonus": 0.39,
       "attributes": {
         "str": 2,
         "agi": 6
@@ -76,7 +76,7 @@
       "description": "The apex Executioner: a huge black-and-red wasp.",
       "element": "fire",
       "radius": 1.1,
-      "speed_bonus": 0.3,
+      "speed_bonus": 0.39,
       "attributes": {
         "str": 8,
         "agi": 12,

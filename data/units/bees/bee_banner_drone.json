@@ -6,7 +6,7 @@
   "hp": 190,
   "armor": 1,
   "armor_type": "light",
-  "speed": 3.4,
+  "speed": 4.08,
   "attack": {
     "kind": "melee",
     "dmg": 7,
@@ -32,8 +32,8 @@
   "abilities": [
     "bee_pheromone_banner"
   ],
-  "acceleration": 60,
-  "turn_rate": 1800,
+  "acceleration": 72.0,
+  "turn_rate": 2160,
   "collision": {
     "radius": 0.5,
     "mass": 1.5,

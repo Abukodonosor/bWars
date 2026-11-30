@@ -5,7 +5,10 @@
 ## thin it out (Low also stops the wind sway and big-prop shadows). Blocking
 ## props (the sim's obstacles) are always drawn. Kinds this does not know go
 ## back to the caller (the per-node doodad path). Kinds in prop_table.gd are
-## built by their family file; older kinds by FAMILIES below.
+## built by their family file; older kinds by FAMILIES below. Big prop kit
+## families (const LOD) build a half-segment mesh on Low; wall fillers marked
+## "detail" are thinned like decoration, but blockers are never thinned, so
+## pathing never depends on quality.
 extends Node3D
 
 const Stones = preload("prop_stones.gd")
@@ -42,18 +45,19 @@ static func info(kind: String) -> Variant:
 	return null
 
 
-static func mesh(kind: String) -> ArrayMesh:
-	if not _meshes.has(kind):
+static func mesh(kind: String, lod := 0) -> ArrayMesh:
+	var key := kind if lod == 0 else "%s@%d" % [kind, lod]
+	if not _meshes.has(key):
 		var m: ArrayMesh = null
 		var fam: Variant = PropTable.family_of(kind)
 		if fam != null:
-			m = fam.build(kind)
+			m = fam.build_lod(kind, lod) if (fam as GDScript).get_script_constant_map().has("LOD") else fam.build(kind)
 		else:
 			for f: Variant in FAMILIES:
 				if f.KINDS.has(kind):
 					m = f.build(kind)
-		_meshes[kind] = m
-	return _meshes[kind]
+		_meshes[key] = m
+	return _meshes[key]
 
 
 static func material(sway: bool) -> ShaderMaterial:
@@ -94,6 +98,7 @@ func build(doodads: Array, height_at: Callable, level: String) -> Array:
 	var rest: Array = []
 	var groups := {}
 	var keep: float = KEEP.get(level, 1.0)
+	var lod := 1 if level == "low" else 0
 	for i in doodads.size():
 		var d: Dictionary = doodads[i]
 		var kind := str(d.get("doodad", ""))
@@ -101,7 +106,8 @@ func build(doodads: Array, height_at: Callable, level: String) -> Array:
 		if inf == null or mesh(kind) == null:
 			rest.append(d)
 			continue
-		var big: bool = inf.get("big", false) or bool(d.get("blocking", false))
+		var blocks := bool(d.get("blocking", false))
+		var big: bool = (inf.get("big", false) and not bool(d.get("detail", false))) or blocks
 		if not big and _hash01(int(d.get("id", i))) > keep:
 			continue
 		var p := Vector2(float(d["x"]), float(d["y"]))
@@ -118,7 +124,7 @@ func build(doodads: Array, height_at: Callable, level: String) -> Array:
 		var list: Array = groups[key]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = mesh(kind)
+		mm.mesh = mesh(kind, lod)
 		mm.instance_count = list.size()
 		for j in list.size():
 			mm.set_instance_transform(j, list[j])

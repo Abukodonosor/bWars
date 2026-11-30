@@ -4,7 +4,7 @@ extends RefCounted
 
 enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL, ATTACK, HOLD,
 	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD, PICKUP, SET_FOG, CANCEL_MUTATE, HIRE, SET_RALLY, CLEAR_RALLY,
-	DEBUG, SURROUND, HOLD_RING, RESEARCH }
+	DEBUG, SURROUND, HOLD_RING, RESEARCH, CANCEL_QUEUE_SLOT, CANCEL_UPGRADE, DEMOLISH, FOLLOW }
 
 var type: Type
 ## Tick on which the command takes effect. Lockstep schedules commands a few
@@ -30,6 +30,9 @@ var rally: Array[Dictionary] = []
 ## MOVE / ATTACK_MOVE with several units: everyone moves at the slowest
 ## unit's speed so the group arrives together (WC3-style formation move).
 var keep_pace := false
+## ATTACK on an own unit or building (or an ally's with allow_ally_attack):
+## only accepted with force (sim/force_attack.gd, A-click / Ctrl+right-click).
+var force := false
 ## Set by CommandQueue; breaks ties so same-tick commands apply in issue order.
 var seq: int = -1
 ## DEBUG only: the sandbox operation (sim/sandbox.gd OPS) and its number
@@ -53,10 +56,12 @@ static func attack_move(at_tick: int, by_player: int, ids: Array[int], pos: Vect
 	return c
 
 
-## Attack one enemy unit or building until it dies (chasing it).
-static func attack(at_tick: int, by_player: int, ids: Array[int], target: int, shift := false):
+## Attack one enemy unit or building until it dies (chasing it). force:
+## the target may be friendly (docs/FORCE_ATTACK.md).
+static func attack(at_tick: int, by_player: int, ids: Array[int], target: int, shift := false, force := false):
 	var c = _make(Type.ATTACK, at_tick, by_player, ids, shift)
 	c.target_id = target
+	c.force = force
 	return c
 
 
@@ -103,6 +108,38 @@ static func join_build(at_tick: int, by_player: int, ids: Array[int], building_i
 ## of its cost and sends its builders idle.
 static func cancel_build(at_tick: int, by_player: int, building_id: int):
 	var c = _make(Type.CANCEL_BUILD, at_tick, by_player, [] as Array[int], false)
+	c.target_id = building_id
+	return c
+
+
+## Follow a unit (sim/follow.gd): escort a friendly at follow distance, or
+## chase a hostile and attack it in range. Ends when it dies or is lost.
+static func follow(at_tick: int, by_player: int, ids: Array[int], target: int, shift := false):
+	var c = _make(Type.FOLLOW, at_tick, by_player, ids, shift)
+	c.target_id = target
+	return c
+
+
+## Cancels one production queue slot (0 = the unit in training) for the
+## race's queue refund (sim/cancellation.gd).
+static func cancel_queue_slot(at_tick: int, by_player: int, building_id: int, slot: int):
+	var c = _make(Type.CANCEL_QUEUE_SLOT, at_tick, by_player, [] as Array[int], false)
+	c.target_id = building_id
+	c.amount = slot
+	return c
+
+
+## Cancels the research in progress, or a base regrowing to its next level.
+static func cancel_upgrade(at_tick: int, by_player: int, building_id: int):
+	var c = _make(Type.CANCEL_UPGRADE, at_tick, by_player, [] as Array[int], false)
+	c.target_id = building_id
+	return c
+
+
+## Demolishes a finished building over time for the race's demolish refund;
+## cancel_build on it stops the demolition.
+static func demolish(at_tick: int, by_player: int, building_id: int):
+	var c = _make(Type.DEMOLISH, at_tick, by_player, [] as Array[int], false)
 	c.target_id = building_id
 	return c
 
@@ -431,6 +468,8 @@ func to_dict() -> Dictionary:
 		d["queued"] = true
 	if keep_pace:
 		d["pace"] = true
+	if force:
+		d["force"] = true
 	return d
 
 
@@ -458,6 +497,7 @@ static func from_dict(d: Dictionary):
 				q["target_id"] = int(q["target_id"])
 			c.rally.append(q)
 	c.keep_pace = bool(d.get("pace", false))
+	c.force = bool(d.get("force", false))
 	return c
 
 

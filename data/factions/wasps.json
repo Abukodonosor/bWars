@@ -7,6 +7,22 @@
     "minerals"
   ],
   "worker": "wasp_worker",
+  "cancel_rules": {
+    "construction": {
+      "refund_pct": 60,
+      "worker_loss": 0.3
+    },
+    "upgrade": {
+      "refund_pct": 90
+    },
+    "queue": {
+      "refund_pct": 100
+    },
+    "demolish": {
+      "refund_pct": 30,
+      "time": 10
+    }
+  },
   "start": {
     "resources": {
       "food": 200,

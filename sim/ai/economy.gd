@@ -5,6 +5,8 @@
 ## expansions. Buildings get a crew sized from the plan and the building.
 extends "economy_workers.gd"
 
+const BaseRebuild = preload("base_rebuild.gd")
+
 func think() -> void:
 	bot.soft_reserve.clear()
 	_release_borrowed()
@@ -56,6 +58,8 @@ func _planned() -> Array:
 
 func _build() -> void:
 	if worker_type.is_empty():
+		return
+	if BaseRebuild.run(self):
 		return
 	if _need_supply() and _try_build(_supply_type, 1, false):
 		return

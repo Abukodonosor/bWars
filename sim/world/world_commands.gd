@@ -54,6 +54,18 @@ func _apply(cmd: Command) -> void:
 			var reason := wo.construction.cancel(cmd.player, wo.get_entity(cmd.target_id))
 			if not reason.is_empty():
 				wo._reject(cmd, reason)
+		Command.Type.CANCEL_QUEUE_SLOT, Command.Type.CANCEL_UPGRADE, Command.Type.DEMOLISH:
+			var b := wo.get_entity(cmd.target_id)
+			var why: String
+			match cmd.type:
+				Command.Type.CANCEL_QUEUE_SLOT:
+					why = wo.cancellation.cancel_queue_slot(cmd.player, b, cmd.amount)
+				Command.Type.CANCEL_UPGRADE:
+					why = wo.cancellation.cancel_upgrade(cmd.player, b)
+				_:
+					why = wo.cancellation.demolish(cmd.player, b)
+			if not why.is_empty():
+				wo._reject(cmd, why)
 		Command.Type.COLLAPSE_TUNNEL:
 			var e := wo.get_entity(cmd.target_id)
 			if e == null or e.owner != cmd.player or not wo.world_tunnels._is_entrance(e):
@@ -162,15 +174,21 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 		Command.Type.SURROUND, Command.Type.HOLD_RING:
 			q.order = Entity.Order.SURROUND if cmd.type == Command.Type.SURROUND else Entity.Order.HOLD_RING
 			reason = wo.surround.order_error(cmd.player, u, wo.get_entity(cmd.target_id))
+		Command.Type.FOLLOW:
+			q.order = Entity.Order.FOLLOW
+			reason = wo.follow.order_error(cmd.player, u, wo.get_entity(cmd.target_id))
 		Command.Type.ATTACK:
 			q.order = Entity.Order.ATTACK
 			var t := wo.get_entity(cmd.target_id)
-			if t != null and not wo.is_hostile(cmd.player, t.owner):
+			var forced := t != null and not wo.is_hostile(cmd.player, t.owner)
+			if forced and not wo.force_attack.can_force_attack(u, t, cmd.force):
 				reason = "cannot attack a friendly target"
-			elif not wo.can_attack(u, t):
+			elif not (wo.force_attack.order_ok(u, t) if forced else wo.can_attack(u, t)):
 				reason = "cannot attack that"
 			elif not wo.vision.can_see(cmd.player, t):
 				reason = "target is not visible"
+			elif forced:
+				wo.force_attack.register(u, t.id)
 		Command.Type.ENTER_TUNNEL:
 			q.order = Entity.Order.ENTER_TUNNEL
 			reason = wo.world_tunnels._tunnel_error(u, wo.get_entity(cmd.target_id))

@@ -1689,7 +1689,7 @@
   },
   "centipede_feeder": {
    "kind": "buildings",
-   "name": "Rot Pit",
+   "name": "Carrion Pit",
    "file": "buildings/centipede_feeder.svg",
    "states": {
     "hover": "buildings/hover/centipede_feeder.svg",
@@ -2951,6 +2951,16 @@
    "states": {},
    "harmful": false
   },
+  "demolish": {
+   "kind": "orders",
+   "name": "Demolish",
+   "file": "orders/demolish.svg",
+   "states": {
+    "hover": "orders/hover/demolish.svg",
+    "pressed": "orders/pressed/demolish.svg",
+    "disabled": "orders/disabled/demolish.svg"
+   }
+  },
   "earwig_brood_guardian": {
    "kind": "abilities",
    "name": "Brood Guardian",
@@ -3185,6 +3195,16 @@
    "states": {},
    "school": "fire"
   },
+  "follow": {
+   "kind": "orders",
+   "name": "Follow",
+   "file": "orders/follow.svg",
+   "states": {
+    "hover": "orders/hover/follow.svg",
+    "pressed": "orders/pressed/follow.svg",
+    "disabled": "orders/disabled/follow.svg"
+   }
+  },
   "food": {
    "kind": "resources",
    "name": "Food",
@@ -3225,6 +3245,16 @@
    "file": "abilities/forager_rich_soil.svg",
    "states": {},
    "school": "heal"
+  },
+  "force_attack": {
+   "kind": "orders",
+   "name": "Force_Attack",
+   "file": "orders/force_attack.svg",
+   "states": {
+    "hover": "orders/hover/force_attack.svg",
+    "pressed": "orders/pressed/force_attack.svg",
+    "disabled": "orders/disabled/force_attack.svg"
+   }
   },
   "fp_blood_feast": {
    "kind": "abilities",
@@ -6306,7 +6336,12 @@
    "kind": "buildings",
    "name": "Blood Pool",
    "file": "buildings/parasite_blood_pool.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/parasite_blood_pool.svg",
+    "pressed": "buildings/pressed/parasite_blood_pool.svg",
+    "disabled": "buildings/disabled/parasite_blood_pool.svg",
+    "locked": "buildings/locked/parasite_blood_pool.svg"
+   },
    "minimap": "minimap/parasite_blood_pool.svg"
   },
   "parasite_blood_pool_aura": {

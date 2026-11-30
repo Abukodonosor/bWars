@@ -22,7 +22,7 @@
     "mana": 30,
     "armor": 0,
     "armor_type": "hero",
-    "speed": 3.0,
+    "speed": 3.9,
     "attack": {
       "kind": "melee",
       "dmg": 3,
@@ -37,7 +37,7 @@
     "hp_regen": 0
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "str",
@@ -78,7 +78,7 @@
       "description": "The apex Trapper: the winged adult, still a hunter.",
       "element": "earth",
       "radius": 1.2,
-      "speed_bonus": 0.4,
+      "speed_bonus": 0.52,
       "attack": {
         "splash_radius": 0.8
       },

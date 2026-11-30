@@ -6,7 +6,7 @@
   "hp": 255,
   "armor": 2,
   "armor_type": "medium",
-  "speed": 3.15,
+  "speed": 4.095,
   "sight": 8,
   "attack": {
     "kind": "melee",
@@ -49,8 +49,8 @@
   "abilities": [
     "spider_burrow"
   ],
-  "acceleration": 30,
-  "turn_rate": 1080,
+  "acceleration": 39.0,
+  "turn_rate": 1404,
   "collision": {
     "radius": 0.65,
     "mass": 3,

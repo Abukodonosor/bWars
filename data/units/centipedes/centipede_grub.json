@@ -6,7 +6,7 @@
   "hp": 65,
   "armor": 0,
   "armor_type": "light",
-  "speed": 2.9,
+  "speed": 3.625,
   "attack": {
     "kind": "melee",
     "dmg": 6,
@@ -45,8 +45,8 @@
   "abilities": [
     "centipede_symbiote_sap"
   ],
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 56.25,
+  "turn_rate": 1800,
   "collision": {
     "radius": 0.38,
     "mass": 1,

@@ -12,6 +12,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+import catalog_food
 import catalog_race_buildings
 import catalog_combos
 import catalog_parasites
@@ -46,6 +47,8 @@ def _p(d: dict | None) -> tuple:
 
 # Race buildings (docs/building_identity.md): race backdrop + role prop.
 BUILDINGS.update(catalog_race_buildings.BUILDINGS)
+# Food drop-offs: the race's food in a low basin, like the models.
+BUILDINGS.update(catalog_food.BUILDINGS)
 
 HERO_GLYPH = {"hero_queen_ant": ("queen", "ant"), "hero_matriarch_spider": ("matriarch", "spider")}
 

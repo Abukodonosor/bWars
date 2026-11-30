@@ -46,7 +46,7 @@ Worker `centipede_grub`. Summons and ground effects: `centipede_segmentling`, `c
 |---|---|---|---|---|
 | `centipede_hollow` | Hollow | base | 1 | 3/6 |
 | `centipede_house` | Symbiont Garden | house (+food trickle) | 1 | 1/2 |
-| `centipede_feeder` | Rot Pit | feeder | 1 | 1/2 |
+| `centipede_feeder` | Carrion Pit | feeder | 1 | 1/2 |
 | `centipede_molting_pit` | Molting Pit | skirmisher | 1 | 2/4 |
 | `centipede_millipede_den` | Millipede Den | melee_tank | 1 | 2/4 |
 | `centipede_venom_cistern` | Venom Cistern | ranged | 1 | 2/4 |

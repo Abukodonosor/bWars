@@ -24,6 +24,8 @@ extends Node3D
 const Mat := preload("res://scripts/models/chitin_materials.gd")
 const FxParams := preload("res://scripts/models/fx_params.gd")
 const Anims := preload("res://scripts/models/attack_anims.gd")
+const Defaults := preload("res://scripts/models/attack_defaults.gd")
+const FoodLooks := preload("res://scripts/models/food_looks.gd")
 const WorkAnims := preload("res://scripts/models/work_anims.gd")
 const KitW := preload("res://scripts/models/mesh_kit.gd")
 
@@ -57,6 +59,11 @@ var mandible_open := 0.3
 var siege := false
 var payload: Node3D
 var muzzle := Vector3.ZERO
+## Fallback animation data (attack_defaults.gd): per-unit timing from the
+## data attack, and the muzzle bone and offset ranged shots leave from.
+var attack_timing := {}
+var muzzle_bone := ""
+var muzzle_offset := Vector3.ZERO
 var _deploy := 0.0
 var _since_shot := 99.0
 
@@ -120,6 +127,9 @@ var _work_ph := 0.0
 var _drop_t := -1.0
 ## Cargo (set_cargo): what is carried and how much (drives a heavier walk).
 var _cargo_kind := ""
+var _last_cargo := ""
+## Race whose food this worker carries (food_looks.gd); "" = the generic bundle.
+var food_look := ""
 var _cargo_amount := 0
 var _cargo_node: MeshInstance3D
 static var _cargo_meshes: Dictionary = {}
@@ -213,9 +223,9 @@ func strike(kind := "") -> void:
 	_strike = 1.0
 	# The lunge already played inside a timed windup: the hit event is the
 	# peak, so go straight into recovery. Otherwise play the whole strike.
-	_strike_t = float(Anims.timing(_anim_id()).strike) if _pre_s > 0.6 else 0.0
+	_strike_t = float(_timing().strike) if _pre_s > 0.6 else 0.0
 	_since_shot = 0.0
-	if siege:
+	if siege or _strike_kind == "ranged":
 		_muzzle_puff()
 	_pre_s = 0.0
 	_windup_target = 0.0
@@ -249,6 +259,8 @@ func play_cast(_ability := "", phase := "start") -> void:
 func play_work(kind := "") -> void:
 	if kind == "drop":
 		_drop_t = 0.0
+		if _last_cargo == "food" and food_look != "":
+			FoodLooks.delivery(self)
 		return
 	if kind != _work:
 		_work = kind
@@ -272,6 +284,8 @@ func set_cargo(kind := "", amount := 0) -> void:
 		return
 	_cargo_kind = kind
 	_cargo_amount = amount
+	if kind != "":
+		_last_cargo = kind
 	var show := kind != "" and amount > 0
 	if show and _cargo_node == null and skeleton != null:
 		var mount := BoneAttachment3D.new()
@@ -286,8 +300,9 @@ func set_cargo(kind := "", amount := 0) -> void:
 	_cargo_node.visible = show
 	if not show:
 		return
-	_cargo_node.mesh = _cargo_mesh(kind)
-	_cargo_node.material_override = _cargo_mat(kind)
+	var own_food := kind == "food" and food_look != ""
+	_cargo_node.mesh = FoodLooks.cargo_mesh(food_look) if own_food else _cargo_mesh(kind)
+	_cargo_node.material_override = FoodLooks.cargo_mat(food_look) if own_food else _cargo_mat(kind)
 	var s := 0.7 + 0.5 * clampf(amount / 10.0, 0.0, 1.0)
 	var at := Vector3(0, -0.04, -0.42) if work_style == "ant" else Vector3(0, 0.16, 0.12)
 	_cargo_node.transform = Transform3D(Basis.from_scale(Vector3.ONE * s), at)
@@ -322,7 +337,16 @@ func stop_cast() -> void:
 
 ## How hard this unit's hits knock the victim (attack_anims impact).
 func attack_impact() -> float:
-	return float(Anims.timing(_anim_id()).get("impact", 1.0))
+	return float(_timing().get("impact", 1.0))
+
+
+func _timing() -> Dictionary:
+	return attack_timing if not attack_timing.is_empty() else Anims.timing(_anim_id())
+
+
+## World point ranged shots start from (combat_fx spawns projectiles here).
+func muzzle_world() -> Vector3:
+	return Defaults.muzzle_world(self)
 
 
 func _anim_id() -> String:
@@ -633,7 +657,7 @@ func _pose_ground(delta: float) -> void:
 ## Advances the strike/recovery clock and fills the attack pose for this
 ## frame (from the unit's animation, or the cast gesture while casting).
 func _update_attack(delta: float) -> void:
-	var tm := Anims.timing(_anim_id())
+	var tm := _timing()
 	var st: float = tm.strike
 	var rt: float = tm.recover
 	var s := 0.0
@@ -693,7 +717,12 @@ func _muzzle_puff() -> void:
 	if not is_inside_tree():
 		return
 	var Burst: GDScript = load("res://scripts/fx_burst.gd")
-	var at := global_transform * muzzle
+	var at := muzzle_world()
+	if not siege:
+		var fx: Node3D = Burst.call("smoke", at, 0.15)   # a small puff, no ground splat
+		if fx != null:
+			add_child(fx)
+		return
 	for i in 2:
 		var fx: Node3D = Burst.call("smoke", at + Vector3(randf_range(-0.1, 0.1), 0, randf_range(-0.1, 0.1)), 0.6)
 		if fx != null:

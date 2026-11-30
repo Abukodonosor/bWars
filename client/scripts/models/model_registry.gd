@@ -47,6 +47,8 @@ const BUILDINGS := {
 	"spider_nest": 1.0, "spider_house": 0.9, "spider_silk_loom": 0.9,
 	"spider_ambush_burrow": 0.85, "spider_shrine": 0.9, "spider_web_trap": 0.5, "spider_upgrade_spire": 0.9,
 	"spider_silk_tunnel": 0.75, "spider_venom_den": 0.9, "spider_brood_throne": 1.0,
+	# Food drop-offs of the newer races (low, wide, buildings/food_kit.gd).
+	"spider_web_larder": 0.85, "termite_fungus_farm": 0.85, "wasp_nectar_cache": 0.85, "parasite_blood_pool": 0.85,
 	# Neutral map tunnel: the value is its footprint radius, not a scale.
 	"neutral_burrow_entrance": 1.5,
 	# PLACEHOLDER: bees have no buildings in data yet; shows the wax language.

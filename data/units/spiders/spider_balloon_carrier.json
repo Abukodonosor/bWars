@@ -6,7 +6,7 @@
   "hp": 150,
   "armor": 0,
   "armor_type": "light",
-  "speed": 3.4,
+  "speed": 4.08,
   "attack": {
     "kind": "melee",
     "dmg": 7,
@@ -48,8 +48,8 @@
     "carry_drop",
     "spider_balloon_lure"
   ],
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 54.0,
+  "turn_rate": 1728,
   "collision": {
     "radius": 0.5,
     "mass": 1.5,

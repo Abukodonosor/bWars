@@ -7,7 +7,7 @@
   "hp": 1650,
   "armor": 8,
   "armor_type": "armored",
-  "speed": 2.5,
+  "speed": 3.25,
   "attack": {
     "kind": "melee",
     "dmg": 109,
@@ -37,8 +37,8 @@
     "ant_beetle_charge",
     "ant_super_quake"
   ],
-  "acceleration": 12,
-  "turn_rate": 360,
+  "acceleration": 15.6,
+  "turn_rate": 468,
   "collision": {
     "radius": 1.4,
     "mass": 20,

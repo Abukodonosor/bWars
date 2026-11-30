@@ -21,7 +21,7 @@
     "mana": 0,
     "armor": 1,
     "armor_type": "hero",
-    "speed": 2.9,
+    "speed": 3.77,
     "sight": 8.0,
     "attack": {
       "kind": "melee",
@@ -37,7 +37,7 @@
     "hp_regen": 0.25
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "str",
@@ -61,7 +61,7 @@
       "name": "Antlered Lord",
       "description": "His mandibles grow into a full rack of antlers; he can raise them as a guard.",
       "radius": 1.2,
-      "speed_bonus": 0.1,
+      "speed_bonus": 0.13,
       "attributes": {
         "str": 5,
         "agi": 2
@@ -77,7 +77,7 @@
       "name": "Lucanus Rex",
       "description": "The apex King: a colossus of the oak woods whose blows split the ground.",
       "radius": 1.4,
-      "speed_bonus": 0.2,
+      "speed_bonus": 0.26,
       "attack": {
         "splash_radius": 1.0
       },

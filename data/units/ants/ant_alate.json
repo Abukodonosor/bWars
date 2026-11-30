@@ -7,14 +7,14 @@
   "hp": 120,
   "armor": 0,
   "armor_type": "light",
-  "speed": 3.6,
+  "speed": 4.32,
   "attack": {
     "kind": "ranged",
     "dmg": 13,
     "range": 3.5,
     "cooldown": 1.0,
     "windup": 0.25,
-    "projectile_speed": 14.0,
+    "projectile_speed": 16.1,
     "homing": true,
     "can_target_ground": true,
     "can_target_air": true,
@@ -43,8 +43,8 @@
     "carry_drop",
     "ant_alate_lure"
   ],
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 54.0,
+  "turn_rate": 1728,
   "collision": {
     "radius": 0.5,
     "mass": 1.5,

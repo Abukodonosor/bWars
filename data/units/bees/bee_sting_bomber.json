@@ -6,7 +6,7 @@
   "hp": 65,
   "armor": 0,
   "armor_type": "light",
-  "speed": 3.8,
+  "speed": 4.56,
   "attack": {
     "kind": "melee",
     "dmg": 57,
@@ -34,8 +34,8 @@
     "bee_sting_bomber_dive",
     "bee_sting_bomber_burst"
   ],
-  "acceleration": 60,
-  "turn_rate": 1800,
+  "acceleration": 72.0,
+  "turn_rate": 2160,
   "collision": {
     "radius": 0.4,
     "mass": 0.6,

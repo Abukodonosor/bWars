@@ -33,10 +33,12 @@ const EntityViews = preload("res://scripts/entity_views.gd")
 const MapData = preload("res://sim/map_data.gd")
 const MapSetup = preload("res://sim/map_setup.gd")
 const Rules = preload("res://sim/rules.gd")
+const Tuning = preload("res://sim/tuning.gd")
 const Launcher = preload("res://scripts/match_launcher.gd")
 const TerrainRenderer = preload("res://editor/map/terrain_renderer.gd")
 const ObjectVisuals = preload("res://editor/map/object_visuals.gd")
 const PropField = preload("res://scripts/props/prop_field.gd")
+const PropHover = preload("res://scripts/props/prop_hover.gd")
 const TerrainFrames = preload("res://scripts/terrain_frames/terrain_frames.gd")
 const RenderSettings = preload("res://scripts/render_settings.gd")
 const Playtest = preload("res://editor/playtest/playtest.gd")
@@ -170,6 +172,7 @@ func _setup_map_match(data: GameData, path: String) -> String:
 		if not data.factions.has(factions[p]):
 			map = null
 			return "unknown faction '%s'" % factions[p]
+	g.match_end.factions = factions
 	world = World.new(data, int(opts["seed"]), maxi(map.players, 2) if lobby.is_empty() else lobby.size(),
 		bool(opts["arena"]) or bool(opts["tour"]))
 	world.set_rules(_match_rules())
@@ -207,7 +210,14 @@ func _setup_map_match(data: GameData, path: String) -> String:
 		v.position = Vector3(d["x"], map.height_at(Vector2(d["x"], d["y"])), d["y"])
 		v.rotation.y = -deg_to_rad(float(d.get("facing", 0.0)))
 		g.add_child(v)
-	# Soft ground guides (ridges, tracks, slopes, zones): visual only, nothing blocks.
+	# Name plate over the big props that wall the map ("Giant Toadstool").
+	var prop_hover := PropHover.new()
+	prop_hover.terrain_ray = camera_rig.terrain_ray
+	prop_hover.busy = func(p: Vector2) -> bool: return (g.hud != null and g.hud.is_over_hud(p)) \
+		or (g.hover != null and g.hover.hovered_id >= 0)
+	g.add_child(prop_hover)
+	prop_hover.set_props(map.doodads)
+	# Soft ground guides (tracks, slopes, zones): visual only, nothing blocks.
 	var frames := TerrainFrames.new()
 	g.add_child(frames)
 	frames.build(map.frames, func(p: Vector2) -> float: return m.height_at(p), RenderSettings.current_level)
@@ -280,7 +290,11 @@ func _match_rules() -> Rules:
 		return Rules.new()
 	if bool(opts["arena"]):
 		return Rules.from_dict(SANDBOX_RULES)
-	return Rules.from_flag(str(opts["rules"]))
+	var r: Rules = Rules.from_flag(str(opts["rules"]))
+	# --tuning=path.json (sim/tuning.gd, docs/TUNING.md) on top of --rules.
+	if not str(opts["tuning"]).is_empty():
+		r.apply_overrides(Tuning.rules_patch_from_file(str(opts["tuning"])))
+	return r
 
 
 static func _repo_path(rel: String) -> String:

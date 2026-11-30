@@ -14,6 +14,7 @@
 ## workers beyond workers_max are turned away ("site is full").
 extends RefCounted
 
+const MoveStep = preload("move_step.gd")
 const BuildSlots = preload("build_slots.gd")
 const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
@@ -111,9 +112,10 @@ func update_worker(u: Entity) -> void:
 		return
 	var slot := slot_position(site, u.build_slot, u.radius)
 	var before := u.position
-	if Fixed.dist(u.position, slot) > ARRIVE_TOLERANCE:
+	var tol := MoveStep.reach(u, ARRIVE_TOLERANCE)
+	if Fixed.dist(u.position, slot) > tol:
 		world._step_unit(u, slot, site.id)
-	var at_slot := Fixed.dist(u.position, slot) <= ARRIVE_TOLERANCE
+	var at_slot := Fixed.dist(u.position, slot) <= tol
 	# Blocked = really stuck next to the site (steering's stall counter), not
 	# one still tick while turning or being bumped.
 	var blocked := (u.position == before or u.stall_ticks > 0) and u.stall_ticks >= BLOCKED_STALL_TICKS \
@@ -267,19 +269,6 @@ func _dismiss_crew(b: Entity) -> void:
 	b.build_active = 0
 
 
-## CANCEL_BUILD: refund part of the cost, dismiss the crew, remove the site.
+## CANCEL_BUILD (sim/cancellation.gd: race refunds, worker loss, upgrades).
 func cancel(player: int, b: Entity) -> String:
-	if b == null or b.kind != Entity.Kind.BUILDING or b.owner != player or not b.constructing:
-		return "not your unfinished building"
-	var def: GameData.BuildingDef = world.data.buildings[b.type_id]
-	var refund := {}
-	for k: String in def.cost:
-		refund[k] = int(def.cost[k]) * def.cancel_refund / 100
-	world.add_resources(player, refund)
-	_dismiss_crew(b)
-	if b.upgrade_hp > 0:
-		PlacementRules.revert_upgrade(world, b)
-	else:
-		b.alive = false
-	world._event("construction_cancelled", {"id": b.id, "building": b.type_id, "player": player, "refund": refund})
-	return ""
+	return world.cancellation.cancel_build(player, b)

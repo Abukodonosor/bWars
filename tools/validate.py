@@ -58,7 +58,7 @@ CREEP_SIZE_RADIUS = {
     "tiny": (0.2, 0.35), "small": (0.35, 0.55), "medium": (0.55, 0.8), "large": (0.8, 1.2), "huge": (1.2, 2.0),
 }
 # Files directly in the data root -> data type.
-ROOT_FILES = {"glossary.json": "glossary"}
+ROOT_FILES = {"glossary.json": "glossary", "hints.json": "hint", "tuning.json": "tuning"}
 # data/evolution/<stem>.json -> data type: one folder, one file per kind (docs/EVOLUTION_TREES.md).
 EVOLUTION_DIR = "evolution"
 EVOLUTION_FILES = {
@@ -110,8 +110,10 @@ EFFECT_TYPES = {
 }
 # Command-card keys that are not ability cells (Agent I's card, client/scripts/ui/hotkeys.gd):
 # M move, S stop (X alias), H hold, A attack, P patrol, G gather, B build, T mutate, D burrow,
-# K spell book, L learn; U and V were mutate and burrow before. Unit ability hotkeys must avoid them.
-ORDER_HOTKEYS = set("MSXHAPGBTDKLUV")
+# K spell book; U and V were mutate and burrow before. Unit ability hotkeys must avoid them.
+# L is free again (learning is Ctrl+key on the spell strip): carry Load uses it, so F can be
+# Follow on the card. F is not reserved here: hero spells on F keep priority over Follow.
+ORDER_HOTKEYS = set("MSXHAPGBTDKUV")
 # Passive triggers the sim fires: on a landed hit, and where the unit dies (kamikaze bursts).
 PASSIVE_TRIGGERS = {"on_attack", "on_death", "on_kill"}
 STAT_MOD_STATS = {"damage", "armor", "speed", "attack_speed", "hp_regen", "mana_regen", "gather", "build"}
@@ -896,6 +898,12 @@ class CrossRefChecker:
             if owner is not ent:
                 self.error(ent, f"for: {matcher!r} is already covered by loot table {owner.id!r}")
 
+    def check_tuning(self, ent: Entity) -> None:
+        """The schema bounds every multiplier; a preset may not be empty-named."""
+        for name in ent.obj.get("presets", {}):
+            if not name.isidentifier() or name != name.lower():
+                self.error(ent, f"tuning preset {name!r}: use a lowercase id")
+
     def check_glossary(self, ent: Entity) -> None:
         for name, limit in GLOSSARY_LIMITS.items():
             value = ent.obj[name]
@@ -907,6 +915,14 @@ class CrossRefChecker:
                 self.error(ent, f"glossary {ent.id!r} {name}: placeholders need a data object; glossary text has none")
         for other in ent.obj.get("see_also", []):
             self.ref(ent, "see_also", "glossary", other)
+
+    def check_hint(self, ent: Entity) -> None:
+        """Beginner hints (data/hints.json): plain text, short enough for one HUD line pair."""
+        text = ent.obj["text"]
+        for problem in plain_text_problems(text):
+            self.error(ent, f"hint {ent.id!r} text: {problem}")
+        if len(text) > 160:
+            self.error(ent, f"hint {ent.id!r} text: {len(text)} characters, at most 160")
 
     def check_upgrade(self, ent: Entity) -> None:
         self.faction(ent, allow_neutral=False)

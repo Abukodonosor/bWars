@@ -40,6 +40,7 @@ func _ready() -> void:
 
 func configure(kind: Icon, label: String, key: String, action_id: String, action_arg: String = "", unit_glyph: String = "") -> void:
 	icon_kind = kind
+	set_meta("movement", "")   # the hero summon page sets it after configure
 	text = ""
 	hotkey = key
 	action = action_id
@@ -148,6 +149,7 @@ func _draw() -> void:
 	preload("unit_class_badge.gd").draw(self, Rect2(0, cy - 6, size.x, size.y), get_meta("badge", ""), 5.0)
 	# Hero role tag left of the class diamond (hero house summon buttons).
 	preload("hero_role_badge.gd").draw(self, Vector2(size.x - 34, 3), str(get_meta("role", "")), 13.0)
+	preload("beginner/movement_glyph.gd").draw(self, Vector2(size.x - 50, 3), str(get_meta("movement", "")))
 	if active or get_meta("gold", false):
 		draw_rect(Rect2(Vector2.ONE * 1.5, size - Vector2.ONE * 3), Color("ffd34a"), false, 3.0)
 	if get_meta("new", false):

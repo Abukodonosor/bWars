@@ -6,7 +6,7 @@
   "hp": 300,
   "armor": 3,
   "armor_type": "medium",
-  "speed": 3.1,
+  "speed": 4.03,
   "attack": {
     "kind": "melee",
     "dmg": 28,
@@ -51,8 +51,8 @@
     "centipede_segments",
     "centipede_burrow"
   ],
-  "acceleration": 30,
-  "turn_rate": 1080,
+  "acceleration": 39.0,
+  "turn_rate": 1404,
   "collision": {
     "radius": 0.6,
     "mass": 3,

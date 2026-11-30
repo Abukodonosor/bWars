@@ -6,7 +6,7 @@
   "hp": 210,
   "armor": 1,
   "armor_type": "medium",
-  "speed": 2.5,
+  "speed": 3.25,
   "sight": 8,
   "attack": {
     "kind": "melee",
@@ -35,8 +35,8 @@
     "termite_resin_pour",
     "termite_bloodlust"
   ],
-  "acceleration": 35,
-  "turn_rate": 1080,
+  "acceleration": 45.5,
+  "turn_rate": 1404,
   "collision": {
     "radius": 0.5,
     "mass": 2,

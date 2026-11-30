@@ -6,7 +6,7 @@
   "hp": 310,
   "armor": 3,
   "armor_type": "armored",
-  "speed": 2.5,
+  "speed": 3.25,
   "sight": 8,
   "attack": {
     "kind": "melee",
@@ -34,8 +34,8 @@
     "termite_blood_frenzy",
     "termite_berserk"
   ],
-  "acceleration": 35,
-  "turn_rate": 1080,
+  "acceleration": 45.5,
+  "turn_rate": 1404,
   "collision": {
     "radius": 0.6,
     "mass": 4,

@@ -7,7 +7,7 @@
   "hp": 240,
   "armor": 1,
   "armor_type": "medium",
-  "speed": 3.4,
+  "speed": 4.42,
   "attack": {
     "kind": "melee",
     "dmg": 24,
@@ -35,8 +35,8 @@
     "ant_bullet_frenzy",
     "ant_bullet_last_stand"
   ],
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 58.5,
+  "turn_rate": 1872,
   "collision": {
     "radius": 0.55,
     "mass": 2.5,

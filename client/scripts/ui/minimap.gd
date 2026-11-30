@@ -151,6 +151,8 @@ func _draw() -> void:
 				var s := maxf(6.0, Fixed.to_float(e.radius) / map_rect.size.x * size.x * 2.0)
 				draw_rect(Rect2(p - Vector2(s, s) / 2.0, Vector2(s, s)), EntityViews.player_color(e.owner))
 				draw_rect(Rect2(p - Vector2(s, s) / 2.0, Vector2(s, s)), Color(0, 0, 0, 0.6), false, 1.0)
+				preload("building_roles.gd").draw_minimap(self, world.data, e, Rect2(p - Vector2(s, s) / 2.0,
+					Vector2(s, s)), e.owner == local_player)
 			Entity.Kind.UNIT:
 				if selected.has(e.id):
 					draw_circle(p, 3.2, Color.WHITE)

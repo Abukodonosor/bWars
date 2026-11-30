@@ -3,6 +3,7 @@
   "name": "Web Citadel",
   "faction": "spiders",
   "role": "base",
+  "is_main_base": true,
   "slot": "base",
   "tier": 1,
   "base_tier": 1,

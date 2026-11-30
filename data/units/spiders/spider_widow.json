@@ -6,7 +6,7 @@
   "hp": 280,
   "armor": 1,
   "armor_type": "medium",
-  "speed": 3.0,
+  "speed": 3.9,
   "sight": 10,
   "attack": {
     "kind": "ranged",
@@ -14,7 +14,7 @@
     "range": 4.0,
     "cooldown": 1.45,
     "windup": 0.5,
-    "projectile_speed": 11.0,
+    "projectile_speed": 12.65,
     "homing": true,
     "can_target_ground": true,
     "can_target_air": true,
@@ -47,8 +47,8 @@
   "abilities": [
     "spider_neurotoxin"
   ],
-  "acceleration": 30,
-  "turn_rate": 1080,
+  "acceleration": 39.0,
+  "turn_rate": 1404,
   "collision": {
     "radius": 0.75,
     "mass": 3.5,

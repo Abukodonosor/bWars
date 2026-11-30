@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import json
 import math
+
+from map_reach import circles
 from pathlib import Path
 
 LAYOUTS = Path(__file__).resolve().parent.parent / "data" / "maps" / "site_layouts.json"
@@ -38,7 +40,8 @@ def site_errors(doc: dict) -> list[str]:
             if math.dist((s["x"], s["y"]), (o["x"], o["y"])) < s["radius"] + o["radius"]:
                 errors.append(f"$.expansion_sites[{i}]: overlaps site {o['id']}")
         for d in doc.get("doodads", []):
-            if d.get("blocking") and math.dist((s["x"], s["y"]), (d["x"], d["y"])) < s["radius"]:
+            if d.get("blocking") and any(math.dist((s["x"], s["y"]), (cx, cy)) < s["radius"]
+                                         for cx, cy, _r in circles(d)):
                 errors.append(f"$.expansion_sites[{i}]: blocking doodad {d['id']} inside the colony ring")
     for st in doc.get("start_locations", []):
         mains = [s for s in sites if s.get("player") == st["player"]]

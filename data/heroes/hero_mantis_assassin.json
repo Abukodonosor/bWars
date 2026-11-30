@@ -20,7 +20,7 @@
     "mana": 0,
     "armor": 0,
     "armor_type": "hero",
-    "speed": 3.3,
+    "speed": 4.29,
     "sight": 12,
     "attack": {
       "kind": "melee",
@@ -36,7 +36,7 @@
     "hp_regen": 0.25
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "agi",
@@ -59,7 +59,7 @@
       "id": "hero_mantis_assassin_hybrid",
       "name": "Ghost Mantis",
       "description": "She grows leaf-like lobes and a crown: harder to see and quicker to grip.",
-      "speed_bonus": 0.3,
+      "speed_bonus": 0.39,
       "attributes": {
         "str": 2,
         "agi": 6
@@ -75,7 +75,7 @@
       "name": "Devil's Flower Mantis",
       "description": "The apex Mantis, like the great flower mantis: a vivid threat display that freezes prey in fear.",
       "radius": 1.0,
-      "speed_bonus": 0.4,
+      "speed_bonus": 0.52,
       "attributes": {
         "str": 6,
         "agi": 6,

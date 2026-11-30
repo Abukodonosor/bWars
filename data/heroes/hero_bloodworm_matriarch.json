@@ -19,7 +19,7 @@
     "mana": 30,
     "armor": 1,
     "armor_type": "hero",
-    "speed": 3.3,
+    "speed": 4.29,
     "sight": 12,
     "attack": {
       "kind": "melee",
@@ -35,7 +35,7 @@
     "hp_regen": 0
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "agi",
@@ -59,7 +59,7 @@
       "name": "Leech Matriarch",
       "description": "At level {level} her mouth becomes a leech's ring of teeth.",
       "radius": 1.0,
-      "speed_bonus": 0.4,
+      "speed_bonus": 0.52,
       "attributes": {
         "agi": 6,
         "str": 2
@@ -75,7 +75,7 @@
       "name": "Crimson Worm Queen",
       "description": "At level {level} she becomes the Crimson Worm Queen, a tide of blood with a mouth.",
       "radius": 1.3,
-      "speed_bonus": 0.5,
+      "speed_bonus": 0.65,
       "attributes": {
         "agi": 12,
         "str": 8

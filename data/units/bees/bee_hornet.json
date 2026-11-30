@@ -6,7 +6,7 @@
   "hp": 280,
   "armor": 2,
   "armor_type": "medium",
-  "speed": 4.0,
+  "speed": 4.8,
   "attack": {
     "kind": "melee",
     "dmg": 28,
@@ -32,8 +32,8 @@
   "abilities": [
     "bee_stinger_burst"
   ],
-  "acceleration": 60,
-  "turn_rate": 1800,
+  "acceleration": 72.0,
+  "turn_rate": 2160,
   "collision": {
     "radius": 0.6,
     "mass": 2.5,

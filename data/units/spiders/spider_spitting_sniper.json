@@ -7,14 +7,14 @@
   "hp": 240,
   "armor": 0,
   "armor_type": "light",
-  "speed": 2.8,
+  "speed": 3.64,
   "attack": {
     "kind": "ranged",
     "dmg": 81,
     "range": 8.5,
     "cooldown": 2.8,
     "windup": 0.9,
-    "projectile_speed": 16.0,
+    "projectile_speed": 18.4,
     "homing": true,
     "can_target_ground": true,
     "can_target_air": true,
@@ -36,8 +36,8 @@
   "abilities": [
     "spider_glue_spit"
   ],
-  "acceleration": 30,
-  "turn_rate": 1080,
+  "acceleration": 39.0,
+  "turn_rate": 1404,
   "collision": {
     "radius": 0.55,
     "mass": 2.5,

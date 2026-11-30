@@ -6,7 +6,7 @@
   "hp": 600,
   "armor": 4,
   "armor_type": "armored",
-  "speed": 2.9,
+  "speed": 3.77,
   "attack": {
     "kind": "melee",
     "dmg": 48,
@@ -35,8 +35,8 @@
   "abilities": [
     "bee_buzz_shield"
   ],
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 58.5,
+  "turn_rate": 1872,
   "collision": {
     "radius": 1.1,
     "mass": 8.0,

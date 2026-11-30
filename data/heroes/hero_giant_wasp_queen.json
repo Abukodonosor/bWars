@@ -22,7 +22,7 @@
     "mana": 30,
     "armor": 0,
     "armor_type": "hero",
-    "speed": 3.2,
+    "speed": 4.16,
     "attack": {
       "kind": "melee",
       "dmg": 3,
@@ -37,7 +37,7 @@
     "hp_regen": 0
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "str",
@@ -62,7 +62,7 @@
       "description": "Swollen venom sac and armoured thorax.",
       "element": "fire",
       "radius": 1.1,
-      "speed_bonus": 0.2,
+      "speed_bonus": 0.26,
       "attributes": {
         "str": 6,
         "agi": 2
@@ -79,7 +79,7 @@
       "description": "The apex Wasp Queen: a giant murder-hornet queen.",
       "element": "fire",
       "radius": 1.3,
-      "speed_bonus": 0.3,
+      "speed_bonus": 0.39,
       "attack": {
         "splash_radius": 1.0
       },

@@ -6,7 +6,7 @@
   "hp": 920,
   "armor": 6,
   "armor_type": "armored",
-  "speed": 2.1,
+  "speed": 2.73,
   "sight": 8,
   "attack": {
     "kind": "melee",
@@ -33,8 +33,8 @@
     "termite_mud_shell",
     "termite_bloodlust"
   ],
-  "acceleration": 35,
-  "turn_rate": 1080,
+  "acceleration": 45.5,
+  "turn_rate": 1404,
   "collision": {
     "radius": 0.9,
     "mass": 8,

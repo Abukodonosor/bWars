@@ -6,7 +6,7 @@
   "hp": 185,
   "armor": 0,
   "armor_type": "light",
-  "speed": 4.6,
+  "speed": 5.98,
   "attack": {
     "kind": "melee",
     "dmg": 17,
@@ -47,8 +47,8 @@
     "centipede_segments",
     "centipede_flicker"
   ],
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 58.5,
+  "turn_rate": 1872,
   "collision": {
     "radius": 0.4,
     "mass": 1,

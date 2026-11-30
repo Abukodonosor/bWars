@@ -96,34 +96,17 @@ static func set_mana(v, e: Entity) -> void:
 		v._mana_text.text = "%d / %d" % [v.world.abilities.mana(e), max_mana]
 
 
-## Active buffs as small icons with their time left (no item inventory:
-## loot is picked up, not carried).
+## Active buffs and debuffs as icons with their seconds left (buff_icon.gd;
+## no item inventory: loot is picked up, not carried).
 static func set_extras(v, e: Entity, _rec) -> void:
 	var buffs: Array = v.world.abilities.buffs_of(e)
 	while v._buffs.get_child_count() < buffs.size():
-		var icon := Label.new()
-		icon.custom_minimum_size = Vector2(24, 24)
-		icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		icon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		icon.mouse_filter = Control.MOUSE_FILTER_PASS
-		icon.add_theme_font_size_override("font_size", 11)
-		var bg := StyleBoxFlat.new()
-		bg.set_corner_radius_all(3)
-		icon.add_theme_stylebox_override("normal", bg)
-		v._buffs.add_child(icon)
+		v._buffs.add_child(preload("buff_icon.gd").new())
 	for i in v._buffs.get_child_count():
-		var icon: Label = v._buffs.get_child(i)
+		var icon: Control = v._buffs.get_child(i)
 		icon.visible = i < buffs.size()
-		if i >= buffs.size():
-			continue
-		var b = buffs[i]
-		var a: GameData.AbilityDef = v.world.data.abilities.get(b.ability_id)
-		var aname: String = a.name if a != null else b.ability_id
-		icon.text = aname.left(2).to_upper()
-		var harmful: bool = b.type in ["dot", "stun", "root"] or b.mul_delta < 0
-		(icon.get_theme_stylebox("normal") as StyleBoxFlat).bg_color = Color("8a2a1a") if harmful else Color("2a6a2a")
-		var left := "" if b.ticks_left < 0 else "  (%ds)" % ceili(float(b.ticks_left) / World.TICK_RATE)
-		icon.tooltip_text = "%s%s\n%s" % [aname, left, a.description if a != null else b.type]
+		if i < buffs.size():
+			icon.show_buff(buffs[i], v.world.data.abilities.get(buffs[i].ability_id), World.TICK_RATE)
 	v._extras.visible = not buffs.is_empty()
 
 

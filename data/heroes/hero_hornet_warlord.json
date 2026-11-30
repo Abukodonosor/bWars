@@ -31,7 +31,7 @@
     "mana": 30,
     "armor": 2,
     "armor_type": "hero",
-    "speed": 3.8,
+    "speed": 4.94,
     "mana_regen": 0,
     "hp_regen": 0,
     "attack": {
@@ -46,7 +46,7 @@
     }
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "agi",
@@ -70,7 +70,7 @@
       "name": "Hornet Reaver",
       "description": "Its chitin hardens into barbed plates: faster and deadlier.",
       "radius": 0.9,
-      "speed_bonus": 0.3,
+      "speed_bonus": 0.39,
       "attributes": {
         "agi": 6,
         "str": 2
@@ -83,7 +83,7 @@
       "name": "Sky Tyrant",
       "description": "The apex Warlord: a hornet the size of a bird that owns the sky.",
       "radius": 1.05,
-      "speed_bonus": 0.45,
+      "speed_bonus": 0.585,
       "attributes": {
         "agi": 14,
         "str": 6

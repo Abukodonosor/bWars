@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tuning.schema.json",
+  "title": "Tuning layer",
+  "description": "data/tuning.json: named gameplay multipliers (1.0 = data as shipped). defaults apply to every match, presets are lobby choices; a match's own overrides go on top. The sim scales a copy of the definitions at world creation (sim/tuning.gd, docs/TUNING.md).",
+  "type": "object",
+  "required": [
+    "id",
+    "defaults",
+    "presets"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "const": "tuning"
+    },
+    "description": {
+      "type": "string"
+    },
+    "defaults": {
+      "$ref": "#/$defs/block"
+    },
+    "presets": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/block"
+      }
+    }
+  },
+  "$defs": {
+    "mult": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10
+    },
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "move_speed": {
+          "$ref": "#/$defs/mult"
+        },
+        "worker_speed": {
+          "$ref": "#/$defs/mult"
+        },
+        "flyer_speed": {
+          "$ref": "#/$defs/mult"
+        },
+        "projectile_speed": {
+          "$ref": "#/$defs/mult"
+        },
+        "unit_hp": {
+          "$ref": "#/$defs/mult"
+        },
+        "building_hp": {
+          "$ref": "#/$defs/mult"
+        },
+        "unit_damage": {
+          "$ref": "#/$defs/mult"
+        },
+        "ability_damage": {
+          "$ref": "#/$defs/mult"
+        },
+        "healing": {
+          "$ref": "#/$defs/mult"
+        },
+        "attack_speed": {
+          "$ref": "#/$defs/mult"
+        },
+        "build_time": {
+          "$ref": "#/$defs/mult"
+        },
+        "mutation_time": {
+          "$ref": "#/$defs/mult"
+        },
+        "training_time": {
+          "$ref": "#/$defs/mult"
+        },
+        "gather_rate": {
+          "$ref": "#/$defs/mult"
+        },
+        "resource_amounts": {
+          "$ref": "#/$defs/mult"
+        },
+        "income": {
+          "$ref": "#/$defs/mult"
+        },
+        "supply_cap": {
+          "$ref": "#/$defs/mult"
+        },
+        "hero_xp": {
+          "$ref": "#/$defs/mult"
+        },
+        "hero_damage": {
+          "$ref": "#/$defs/mult"
+        },
+        "vision_range": {
+          "$ref": "#/$defs/mult"
+        },
+        "unit_scale_visual": {
+          "$ref": "#/$defs/mult"
+        },
+        "game_speed": {
+          "$ref": "#/$defs/mult"
+        }
+      }
+    }
+  }
+}

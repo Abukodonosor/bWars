@@ -231,6 +231,9 @@ func spawn_projectile(attacker_id: int, target_id := -1, style := "", aim: Varia
 	if style == "":
 		style = _style_of(type_id, "")
 	var start := (a as Vector3) + Vector3(0, _height_of(attacker_id) * 0.6, 0)
+	var rig := _rig(attacker_id)
+	if rig != null and rig.has_method("muzzle_world") and (rig as Node3D).is_inside_tree():
+		start = rig.call("muzzle_world")   # mouth, sting tip, spine launcher or catapult cup
 	if aim == null:
 		var tp: Variant = views.interpolated_position(target_id)
 		if tp == null:

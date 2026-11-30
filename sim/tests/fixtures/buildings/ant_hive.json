@@ -1,6 +1,7 @@
 {
   "id": "ant_hive",
   "faction": "ants",
+  "is_main_base": true,
   "hp": 1500,
   "produces": [
     "ant_worker"

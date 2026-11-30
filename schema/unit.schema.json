@@ -114,6 +114,10 @@
       "description": "Degrees per second the unit can turn; it slows down while facing away from where it is going. Sim default 720.",
       "$ref": "common.schema.json#/$defs/positive_number"
     },
+    "follow_match_speed": {
+      "description": "Follow orders (sim/follow.gd): near its follow slot the unit moves no faster than the unit it follows, so an escort keeps pace instead of surging and stopping.",
+      "type": "boolean"
+    },
     "sight": {
       "description": "Vision radius in world units (fog of war) and the range at which it notices enemies. Sim default 8. Day/night may change it (circadian vision).",
       "$ref": "common.schema.json#/$defs/non_negative_number"

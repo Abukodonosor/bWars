@@ -6,7 +6,7 @@
   "hp": 150,
   "armor": 0,
   "armor_type": "light",
-  "speed": 3.8,
+  "speed": 4.94,
   "attack": {
     "kind": "melee",
     "dmg": 2,
@@ -35,8 +35,8 @@
     "parasite_burst_detonate",
     "parasite_burst_death_spray"
   ],
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 58.5,
+  "turn_rate": 1872,
   "collision": {
     "radius": 0.4,
     "mass": 1,

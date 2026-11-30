@@ -7,6 +7,7 @@ const GameData = preload("res://sim/game_data.gd")
 const Entity = preload("res://sim/entity.gd")
 const Command = preload("res://sim/command.gd")
 const MicroOrders = preload("res://sim/micro_orders.gd")
+const MainBase = preload("res://sim/main_base.gd")
 
 var wo: World
 
@@ -99,6 +100,8 @@ func _start_order(u: Entity, q: Entity.QueuedOrder) -> bool:
 			MicroOrders.start_patrol(u, q.target_pos)
 		Entity.Order.SURROUND, Entity.Order.HOLD_RING:
 			return wo.surround.start(u, q)
+		Entity.Order.FOLLOW:
+			return wo.follow.start(u, q)
 		Entity.Order.CAST:
 			return wo.abilities.start_cast(u, q)
 		Entity.Order.GATHER:
@@ -121,7 +124,7 @@ func _start_order(u: Entity, q: Entity.QueuedOrder) -> bool:
 			u.mutation_to = wo.mutation_rules.result_type(u, m)
 		Entity.Order.ATTACK:
 			var t := wo.get_entity(q.target_id)
-			if not wo.can_attack(u, t) or not wo.vision.can_see(u.owner, t):
+			if not (wo.can_attack(u, t) or wo.force_attack.starts(u, t)) or not wo.vision.can_see(u.owner, t):
 				return false
 			u.order = Entity.Order.ATTACK
 			u.attack_target = q.target_id
@@ -169,6 +172,9 @@ func _build_order_error(u: Entity, building_type: String, pos: Vector2i) -> Stri
 	var missing := wo.missing_requirements(u.owner, building_type)
 	if not missing.is_empty():
 		return "requires %s" % wo.requirement_name(missing[0])
+	var base_err := MainBase.build_error(wo, u.owner, building_type)
+	if not base_err.is_empty():
+		return base_err
 	return wo.placement_error(building_type, pos, u.owner)
 
 
@@ -184,6 +190,8 @@ func _apply_train(cmd: Command) -> void:
 	var ud: GameData.UnitDef = wo.data.units.get(cmd.type_id)
 	if b.constructing:
 		wo._reject(cmd, "building is not finished")
+	elif wo.cancellation.is_demolishing(b):
+		wo._reject(cmd, "building is being demolished")
 	elif ud == null or not bd.produces.has(cmd.type_id):
 		wo._reject(cmd, "%s cannot train %s" % [bd.name, cmd.type_id])
 	elif b.production.size() >= World.MAX_PRODUCTION:

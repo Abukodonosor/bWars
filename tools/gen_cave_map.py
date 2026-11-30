@@ -23,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import cave_pillars  # noqa: E402
 from cave_carve import WALL, FLOOR, MUD, WATER, CHASM, GROUND, Grid  # noqa: E402
 from cave_layouts import LAYOUTS  # noqa: E402
 from cave_themes import DOODADS, terrain_types  # noqa: E402
@@ -181,8 +182,20 @@ def build(sp: dict) -> dict:
     avoid = [{"x": x, "y": y, "clear": 9.0} for x, y in starts] + [{"x": r[2], "y": r[3], "clear": 3.0} for r in res] \
         + [{"x": b["x"] / CS, "y": b["y"] / CS, "clear": 3.0} for b in buildings]
     objectives = objective_spots(g, starts[0], sp["group"], avoid, [], room=1.0)  # tunnels are narrow
+    # Rock pillars and fungus stands in the wide chambers (big prop kit); the checks run again with them walled.
+    keep = [(x, y, 12.0) for x, y in starts] + [(r[2], r[3], 5.0) for r in res] \
+        + [(b["x"] / CS, b["y"] / CS, 5.0) for b in buildings] + [(x, y, 6.0) for x, y in objectives]
+    def passes(dds: list) -> bool:
+        with cave_pillars.with_pillars(g, dds, CS):
+            try:
+                check(sp, g, plan, starts, res)
+            except AssertionError:
+                return False
+        return True
+
+    pillars = cave_pillars.place(g, sp["theme"], keep, CS, ok=passes)
     dds = []
-    for d in doodads(sp, g, plan, starts, res):
+    for d in doodads(sp, g, plan, starts, res) + pillars:
         dds.append(dict({"id": oid}, **d))
         oid += 1
     n = sp["players"]

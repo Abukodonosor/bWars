@@ -6,7 +6,7 @@
   "hp": 620,
   "armor": 4,
   "armor_type": "armored",
-  "speed": 2.7,
+  "speed": 3.51,
   "attack": {
     "kind": "melee",
     "dmg": 51,
@@ -52,8 +52,8 @@
     "centipede_leviathan_venom",
     "centipede_leviathan_split"
   ],
-  "acceleration": 12,
-  "turn_rate": 360,
+  "acceleration": 15.6,
+  "turn_rate": 468,
   "collision": {
     "radius": 1.5,
     "mass": 22,

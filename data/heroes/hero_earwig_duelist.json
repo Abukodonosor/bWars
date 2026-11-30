@@ -22,7 +22,7 @@
     "mana": 30,
     "armor": 0,
     "armor_type": "hero",
-    "speed": 3.15,
+    "speed": 4.095,
     "attack": {
       "kind": "melee",
       "dmg": 3,
@@ -37,7 +37,7 @@
     "hp_regen": 0
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "str",
@@ -61,7 +61,7 @@
       "name": "Forked Duelist",
       "description": "Longer, serrated forceps.",
       "element": "metal",
-      "speed_bonus": 0.1,
+      "speed_bonus": 0.13,
       "attributes": {
         "str": 6,
         "agi": 2
@@ -78,7 +78,7 @@
       "description": "The apex Duelist: scarred and iron-forceped.",
       "element": "metal",
       "radius": 1.1,
-      "speed_bonus": 0.2,
+      "speed_bonus": 0.26,
       "attack": {
         "splash_radius": 0.8
       },

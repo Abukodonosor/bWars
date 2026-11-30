@@ -18,7 +18,7 @@
       "amount": 33,
       "amount_per_level": 11,
       "splash": 1.2,
-      "speed": 9.0
+      "speed": 10.35
     }
   ],
   "tooltip": "Lobs a volley of clay shells over an area of radius {radius} up to {range} away. Good against buildings and clumps. Cooldown {cooldown}s, {mana} mana."

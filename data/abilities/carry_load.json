@@ -11,7 +11,7 @@
   "cooldown": 1,
   "mana": 0,
   "max_level": 1,
-  "hotkey": "F",
+  "hotkey": "L",
   "effects": [
     {
       "type": "load",

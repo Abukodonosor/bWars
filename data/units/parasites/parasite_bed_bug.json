@@ -6,7 +6,7 @@
   "hp": 280,
   "armor": 2,
   "armor_type": "medium",
-  "speed": 3.4,
+  "speed": 4.42,
   "attack": {
     "kind": "melee",
     "dmg": 21,
@@ -35,8 +35,8 @@
     "parasite_bed_bug_burrow",
     "parasite_bed_bug_latch"
   ],
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 58.5,
+  "turn_rate": 1872,
   "collision": {
     "radius": 0.45,
     "mass": 2,

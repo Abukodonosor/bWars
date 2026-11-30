@@ -22,7 +22,7 @@
     "mana": 30,
     "armor": 0,
     "armor_type": "hero",
-    "speed": 2.9,
+    "speed": 3.77,
     "attack": {
       "kind": "melee",
       "dmg": 3,
@@ -37,7 +37,7 @@
     "hp_regen": 0
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "str",
@@ -78,7 +78,7 @@
       "description": "The apex Bulwark: a giant iron-ringed millipede.",
       "element": "metal",
       "radius": 1.4,
-      "speed_bonus": 0.2,
+      "speed_bonus": 0.26,
       "attack": {
         "splash_radius": 1.0
       },
