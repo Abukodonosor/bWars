@@ -17,6 +17,7 @@ const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
 const CollisionDef = preload("collision_def.gd")
 const LootDefs = preload("loot_defs.gd")
+const RepoPaths = preload("repo_paths.gd")
 
 ## Folder name -> category. "" marks data that is valid but not simulated yet.
 const _CATEGORY_BY_DIR := {
@@ -90,7 +91,7 @@ const MAX_FILE_BYTES := 4 * 1024 * 1024
 
 ## Default data location: <repo>/data, i.e. ../data relative to the client project.
 static func default_data_dir() -> String:
-	return ProjectSettings.globalize_path("res://").path_join("../data").simplify_path()
+	return RepoPaths.path("data")
 
 
 static func load_dir(dir_path: String) -> GameData:

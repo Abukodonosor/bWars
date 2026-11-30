@@ -7,11 +7,12 @@ extends RefCounted
 ##  species: [{id, name, faction, description, color}], errors}
 const Parked = preload("res://scripts/parked_factions.gd")
 const FactionsList = preload("res://scripts/factions_list.gd")
+const RepoPaths = preload("res://sim/repo_paths.gd")
 
 
 static func load_all() -> Dictionary:
 	var out := {"maps": [], "factions": [], "species": [], "errors": []}
-	var root := ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
+	var root := RepoPaths.root()
 	for path in _json_files(root.path_join("maps"), out["errors"]):
 		var j: Variant = _read(path, out["errors"])
 		if j is Dictionary:

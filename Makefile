@@ -1,11 +1,12 @@
-GODOT := .tools/godot/Godot_v4.7.2-stable_linux.x86_64
+GODOT ?= .tools/godot/Godot_v4.7.2-stable_linux.x86_64
 PROJECT := --path client
 
-.PHONY: help run editor validate test-sim test-client test-editor test-py test check
+.PHONY: help run editor build validate test-sim test-client test-editor test-py test check
 
 help:
 	@echo "make run          start the game"
 	@echo "make editor       open the map and data editor"
+	@echo "make build        release binary for Linux x86_64 -> build/bugwars"
 	@echo "make validate     check data and maps (fast)"
 	@echo "make test         run every test suite (slow)"
 	@echo "make test-sim|test-client|test-editor|test-py   one suite"
@@ -16,6 +17,14 @@ run:
 
 editor:
 	$(GODOT) $(PROJECT) res://editor/editor_main.tscn
+
+# Needs the 4.7.2 export templates in ~/.local/share/godot/export_templates/4.7.2.stable/.
+# --import first so a fresh checkout (no client/.godot cache) exports complete.
+build:
+	mkdir -p build
+	$(GODOT) --headless $(PROJECT) --import
+	$(GODOT) --headless $(PROJECT) --export-release "Linux" ../build/bugwars
+	@ls -lh build/bugwars
 
 validate:
 	python3 tools/validate.py

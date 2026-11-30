@@ -24,7 +24,7 @@ const EditorCamera = preload("res://editor/map/editor_camera.gd")
 const Minimap = preload("res://editor/map/minimap.gd")
 const Bot = preload("res://sim/ai/bot.gd")
 const ETheme = preload("res://editor/ui/editor_theme.gd")
-const Icons = preload("res://editor/ui/icons.gd")
+const RepoPaths = preload("res://sim/repo_paths.gd")
 
 const LOCAL := 0
 const AI_PLAYER := 1
@@ -84,7 +84,7 @@ func _parse_args() -> void:
 		else:
 			opts[k] = kv[1]
 	if str(opts["map"]).is_empty():
-		opts["map"] = ProjectSettings.globalize_path("res://").path_join("../maps/twin_hollows.json").simplify_path()
+		opts["map"] = RepoPaths.path("maps/twin_hollows.json")
 
 
 func _start_match() -> String:

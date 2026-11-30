@@ -7,6 +7,20 @@ Races: ants (red, yellow) and spiders. Godot 4.7, GDScript, deterministic simula
     make run            # or ./run.sh, or the shortcut command: bugwars
     make editor         # map and data editor
 
+## Release build
+    make build          # Linux x86_64 -> build/bugwars (one file, data embedded)
+    ./build/bugwars     # run it from anywhere; it needs nothing beside it
+
+Needs the official Godot 4.7.2 export templates in
+`~/.local/share/godot/export_templates/4.7.2.stable/` (from the
+`Godot_v4.7.2-stable_export_templates.tpz` release asset). Presets are in
+`client/export_presets.cfg`: `Linux` (what `make build` uses) and `Windows`
+(`make build` does not build it; export it by hand with `--export-release "Windows"`).
+`data/`, `maps/`, `schema/` and `tools/demo_script.json` reach the .pck through
+the symlinks in `client/`; `sim/repo_paths.gd` reads them from `res://` in an
+exported build and from the repo when run from source. Test folders are excluded.
+Use `GODOT=/path/to/godot make build` if Godot is not in `.tools/godot`.
+
 ## Check
     make validate       # data and maps, fast
     make check          # validate + python tests
