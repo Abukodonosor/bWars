@@ -73,6 +73,25 @@ Also reads the fog ghost dictionary once per redraw instead of twice per ghost.
 Not changed: entity_views.gd (already uses sets, multimesh rings/discs and a
 throttled LOD pass), fog_view.gd (texture updates only on change).
 
+## File splits (300-line rule)
+
+The non-test files over 300 lines (sim 19, client 18, editor 10) were split,
+code moved verbatim. Almost all use inheritance chains (`extends "x_base.gd"`):
+the original path stays the most-derived script, so scenes, preloads and
+`Script.NAME` access are unchanged. Exceptions: `command.gd` keeps one-line
+forwarders to `command/` helpers (its factories must build `command.gd`
+itself), and `game_data.gd` re-exports its def classes as consts.
+
+Cost: GDScript resolves a method by walking from the leaf script up the
+chain, so deep layers cost a lookup per level (World is now 9 levels). The
+hot per-unit code was kept near the leaf. war400, 80 ticks, three alternating
+runs on the loaded machine: before the splits 73.6 / 157.0 / 212.8 ms/tick,
+after 77.0 / 83.0 / 180.9. Best of three: 73.6 vs 77.0, within noise.
+Same state hash in every run.
+
+Overall, original branch vs now, same scenario, two alternating runs:
+546 / 488 ms/tick before, 82 / 75 after (about 6.5x), hashes identical.
+
 ## Cleanup
 
 - Dead code: 27 functions with no caller anywhere in the repo (by name, in
