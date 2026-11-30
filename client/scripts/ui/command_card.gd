@@ -24,6 +24,7 @@ const EvolutionLogic = preload("evolution_logic.gd")
 const FusionLogic = preload("fusion_logic.gd")
 const BuildMenu = preload("build_menu.gd")
 const Badge = preload("unit_class_badge.gd")
+const CardTags = preload("card_tags.gd")
 
 ## action: move | stop | hold | attack | patrol | gather | mutate(arg=mutation id) |
 ## build(arg=building type) | train(arg=unit type) | burrow | unburrow |
@@ -198,6 +199,7 @@ func _slot(slot: int, icon: CommandButton.Icon, label: String, action: String, a
 	t["lines"] = (t.get("lines", []) as Array).filter(func(l) -> bool: return not str(l).is_empty())
 	var cls := Badge.for_action(world.data, action, arg)
 	b.set_meta("badge", cls)
+	b.set_meta("tag", CardTags.for_action(world.data, action, arg, _active_unit_type()))
 	if not cls.is_empty():
 		t["lines"].append("%s unit.  (%s)" % [cls.capitalize(), Badge.LEGEND])
 	b.tip = t

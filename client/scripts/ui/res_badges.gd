@@ -1,19 +1,14 @@
 ## Resource badges on buildings and panels, all from res_glyphs.gd:
 ## drop-off buildings carry food + crystal glyphs ("drop-off for X"),
-## supply buildings a gold supply glyph with "+N", build buttons a small
-## role-coloured tag. Also the tiny hooks other panels call in place of a
-## line they already had (selection panel name icon, construction site cost,
+## supply buildings a gold supply glyph with "+N", build buttons a frame in
+## the role colour (their text tag is card_tags.gd). Also the tiny hooks
+## other panels call in place of a line they already had (selection panel name icon, construction site cost,
 ## lobby start resources), so those files do not grow.
 extends RefCounted
 
 const ResGlyphs = preload("res_glyphs.gd")
 const CostRow = preload("cost_row.gd")
 
-const ROLE_COLORS := {"base": Color("e8a33a"), "supply": ResGlyphs.SUPPLY, "economy": ResGlyphs.FOOD,
-	"defense": Color("e8473a"), "utility": Color("b9a6e0"), "mutation": Color("d36fd8"),
-	"upgrade": ResGlyphs.MINERALS}
-const ROLE_TAGS := {"base": "BASE", "supply": "SUP", "economy": "ECO", "defense": "DEF",
-	"utility": "UTL", "mutation": "MUT", "upgrade": "UPG"}
 const DROPOFF_TEXT := "Drop-off for food and minerals"
 
 
@@ -39,28 +34,14 @@ static func badge_row(kinds: Array, text: String, color: Color, px: int) -> HBox
 	return row
 
 
-## Build button extras painted on the slot: role tag top-right, drop-off
+## Build button extras painted on the slot: role-colour frame, drop-off
 ## glyphs left under the hotkey. Reads the slot's tip (build_menu.tip).
 static func draw_build_badges(ci: Control, tip: Dictionary, dim: bool) -> void:
-	var role := str(tip.get("role", ""))
-	# The role glyph (building_roles.gd) in its colour; the text tag only
-	# where no role key was given.
+	# The role tag itself is the pill card_tags.gd draws top-right (it
+	# replaced the tiny glyph); here only the frame in the role colour.
 	if tip.has("role_key") and not str(tip["role_key"]).is_empty():
-		var roles = preload("building_roles.gd")
-		var frame: Color = roles.color(str(tip["role_key"])) if not dim else Color("5e5140")
+		var frame: Color = preload("building_roles.gd").color(str(tip["role_key"])) if not dim else Color("5e5140")
 		ci.draw_rect(Rect2(Vector2.ONE, ci.size - Vector2(2, 2)), Color(frame, 0.85), false, 2.0)
-		var g := Rect2(ci.size.x - 18.0, 3.0, 15.0, 15.0)
-		ci.draw_rect(g.grow(1.0), Color(0, 0, 0, 0.65))
-		preload("building_roles.gd").draw(ci, g.grow(-1.5), str(tip["role_key"]), dim)
-	elif ROLE_TAGS.has(role):
-		var font := CostRow.bold_font()
-		var text: String = ROLE_TAGS[role]
-		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x + 6.0
-		var r := Rect2(ci.size.x - w - 3.0, 3.0, w, 12.0)
-		var c: Color = ROLE_COLORS[role] if not dim else Color("5e5140")
-		ci.draw_rect(r, Color(0, 0, 0, 0.65))
-		ci.draw_rect(r, c, false, 1.5)
-		ci.draw_string(font, r.position + Vector2(3, 9.5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, c)
 	if tip.get("dropoff", false):
 		var mode := "off" if dim else ""
 		ResGlyphs.draw(ci, "food", Rect2(3, 20, 13, 13), mode)

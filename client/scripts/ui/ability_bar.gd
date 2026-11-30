@@ -224,6 +224,7 @@ func _fill(i: int, rec) -> bool:
 	s.ability_id = ab
 	s.glyph = AbilityText.initials(a.name)
 	s.color = AbilityText.color_for(a)
+	s.tag = preload("card_tags.gd").ability(a)   # ATK / DEF / HEAL / BUFF / ABIL pill
 	s.hotkey = _model["hotkeys"].get(ab, "")
 	s.rank = lvl
 	s.max_rank = a.max_level

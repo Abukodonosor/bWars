@@ -11,6 +11,7 @@ const CommandButton = preload("command_button.gd")
 const Hotkeys = preload("hotkeys.gd")
 const UnitInfo = preload("unit_info.gd")
 const BuildingRoles = preload("building_roles.gd")
+const CardTags = preload("card_tags.gd")
 
 const TABS := ["Basic", "Advanced"]
 const ADVANCED_ROLES := ["mutation", "upgrade"]
@@ -70,8 +71,8 @@ static func _why_not(card, b: GameData.BuildingDef) -> String:
 ## cost, time, workers, what it produces, requirements.
 static func tip(card, b: GameData.BuildingDef, why: String) -> Dictionary:
 	var lines: Array = []
-	if not b.role.is_empty():
-		lines.append("Role: %s" % b.role.capitalize())
+	# The role in full, as the tag on the button reads it (card_tags.gd).
+	lines.append("Role: %s" % CardTags.full(CardTags.building(card.world.data, b)))
 	# Role glyph and colour on the button, and its one-line purpose (building_roles.gd).
 	var rk := BuildingRoles.role_of(card.world.data, b)
 	lines.append(BuildingRoles.PURPOSES.get(rk, ""))

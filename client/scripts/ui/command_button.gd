@@ -7,6 +7,7 @@ const Tooltip = preload("tooltip.gd")
 const IconLibrary = preload("icon_library.gd")
 const CostRow = preload("cost_row.gd")
 const ResBadges = preload("res_badges.gd")
+const CardTags = preload("card_tags.gd")
 
 const AMBER := Color("e8a33a")
 const INK := Color("f2dcae")
@@ -53,6 +54,7 @@ func configure(kind: Icon, label: String, key: String, action_id: String, action
 
 func clear_slot() -> void:
 	icon_kind = Icon.NONE
+	set_meta("tag", "")
 	action = ""
 	active = false
 	cost = {}
@@ -144,21 +146,33 @@ func _draw() -> void:
 		draw_rect(strip.grow(1.0), Color(0, 0, 0, 0.6))
 		CostRow.draw_row(self, strip, cost, _row_opt())
 	ResBadges.draw_build_badges(self, tip, disabled)
-	var cy := 13.0
-	# Class diamond under the cost (train / mutate slots; command_card sets it).
-	preload("unit_class_badge.gd").draw(self, Rect2(0, cy - 6, size.x, size.y), get_meta("badge", ""), 5.0)
-	# Hero role tag left of the class diamond (hero house summon buttons).
-	preload("hero_role_badge.gd").draw(self, Vector2(size.x - 34, 3), str(get_meta("role", "")), 13.0)
-	preload("beginner/movement_glyph.gd").draw(self, Vector2(size.x - 50, 3), str(get_meta("movement", "")))
+	# Hero role and movement glyphs (hero summon buttons) sit under the tag.
+	preload("hero_role_badge.gd").draw(self, Vector2(size.x - 18, 19), str(get_meta("role", "")), 13.0)
+	preload("beginner/movement_glyph.gd").draw(self, Vector2(size.x - 34, 19), str(get_meta("movement", "")))
 	if active or get_meta("gold", false):
 		draw_rect(Rect2(Vector2.ONE * 1.5, size - Vector2.ONE * 3), Color("ffd34a"), false, 3.0)
 	if get_meta("new", false):
 		draw_rect(Rect2(size.x - 30, size.y - 46, 28, 13), Color(0.55, 0.38, 0.0, 0.95))
 		draw_string(font, Vector2(size.x - 30, size.y - 36), "NEW", HORIZONTAL_ALIGNMENT_CENTER, 28, 10, Color.WHITE)
 	if not hotkey.is_empty():
-		var w := maxf(15.0, font.get_string_size(hotkey, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 6.0)
+		var w := hotkey_width()
 		draw_rect(Rect2(3, 3, w, 15), Color(0, 0, 0, 0.55))
 		draw_string(font, Vector2(3, 15), hotkey, HORIZONTAL_ALIGNMENT_CENTER, w, 12, accent)
+	# What the button is for, top-right (card_tags.gd): never over the key.
+	CardTags.draw(self, str(get_meta("tag", "")), size, 3.0 + hotkey_width(), disabled)
+
+
+## Width of the hotkey badge at the top-left (0 without a key).
+func hotkey_width() -> float:
+	if hotkey.is_empty():
+		return 0.0
+	return maxf(15.0, get_theme_default_font().get_string_size(hotkey, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 6.0)
+
+
+## Where the tag pill is drawn, in local coordinates (empty without a tag).
+func tag_rect() -> Rect2:
+	var t := str(get_meta("tag", ""))
+	return Rect2() if t.is_empty() else CardTags.pill_rect(t, size, 3.0 + hotkey_width())
 
 
 ## Icon id for this slot: the unit/building/mutation/ability it names, else the order itself.

@@ -1,10 +1,12 @@
 ## One drawn spell button of the ability bar (ability_bar.gd): icon or gem,
-## hotkey top-left, mana cost, rank pips, cooldown sweep of the best caster,
-## a ready-caster badge ("7/12") for groups, autocast / toggle state. With no
+## hotkey top-left, what it does as a tag top-right (card_tags.gd), mana
+## cost, rank pips, cooldown sweep of the best caster, a ready-caster badge
+## ("7/12") for groups under the tag, autocast / toggle state. With no
 ## ability it draws a faint placeholder, so the strip keeps a tidy grid.
 extends Button
 
 const IconLibrary = preload("res://scripts/ui/icon_library.gd")
+const CardTags = preload("card_tags.gd")
 
 const AMBER := Color("e8a33a")
 const INK := Color("f2dcae")
@@ -12,6 +14,8 @@ const MANA := Color("4a8cff")
 const DIM := Color("5e5140")
 
 var ability_id := ""
+## What the spell does, as a short tag top-right (card_tags.gd).
+var tag := ""
 var hotkey := ""
 var glyph := ""
 var color := Color.WHITE
@@ -85,11 +89,13 @@ func _draw() -> void:
 	if not hotkey.is_empty():
 		draw_rect(Rect2(3, 3, 15, 15), Color(0, 0, 0, 0.6))
 		draw_string(font, Vector2(3, 15), hotkey, HORIZONTAL_ALIGNMENT_CENTER, 15, 12, AMBER if learned else DIM)
+	CardTags.draw(self, tag, size, 3.0 + (15.0 if not hotkey.is_empty() else 0.0), not learned)
 	if caster_count > 1:
+		# Ready casters under the tag pill.
 		var badge := "%d/%d" % [ready_count, caster_count]
 		var w := 8.0 + 6.5 * badge.length()
-		draw_rect(Rect2(size.x - w - 2, 2, w, 14), Color(0, 0, 0, 0.7))
-		draw_string(font, Vector2(size.x - w - 2, 13), badge, HORIZONTAL_ALIGNMENT_CENTER, w, 11,
+		draw_rect(Rect2(size.x - w - 2, 18, w, 14), Color(0, 0, 0, 0.7))
+		draw_string(font, Vector2(size.x - w - 2, 29), badge, HORIZONTAL_ALIGNMENT_CENTER, w, 11,
 			Color("9fe08a") if ready_count > 0 else Color("e8473a"))
 	if locked_level > 0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.55))
