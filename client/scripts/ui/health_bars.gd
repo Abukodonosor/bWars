@@ -85,29 +85,29 @@ func _draw() -> void:
 			continue
 		var max_hp := _max_hp(e)
 		var mutations: Array = world.mutations_in(e.id) if e.kind == Entity.Kind.BUILDING else []
-		var show := show_all or selected.has(e.id) or e.hp < max_hp or not mutations.is_empty() \
+		var shown := show_all or selected.has(e.id) or e.hp < max_hp or not mutations.is_empty() \
 			or e.constructing or not e.production.is_empty()
 		var carrying := e.carry_amount > 0
 		# Evolved units (any owner: scouting) carry their element's chip.
 		var scout: Dictionary = EvolutionLogic.scout_aspect(world, e.id) if e.evolution != null else {}
-		var ready := ready_ids.has(e.id)
-		if not show and not carrying and scout.is_empty() and not ready:
+		var is_ready := ready_ids.has(e.id)
+		if not shown and not carrying and scout.is_empty() and not is_ready:
 			continue
 		var anchor: Variant = views.bar_anchor(e.id)
 		if anchor == null or camera.is_position_behind(anchor):
 			continue
 		var p := camera.unproject_position(anchor)
 		if carrying:
-			draw_circle(p + Vector2(0, -9 if show else 0), 4.0, CARRY_COLORS.get(e.carry_resource, Color.WHITE))
+			draw_circle(p + Vector2(0, -9 if shown else 0), 4.0, CARRY_COLORS.get(e.carry_resource, Color.WHITE))
 		var w := BUILDING_WIDTH if e.kind == Entity.Kind.BUILDING else UNIT_WIDTH
 		if not scout.is_empty():
 			var c := p + Vector2(-w / 2.0 - 7.0, HEIGHT / 2.0)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -5), c + Vector2(5, 0), c + Vector2(0, 5), c + Vector2(-5, 0)]),
 				scout["color"])
-		if ready:
+		if is_ready:
 			var t := p + Vector2(0, -12)
 			draw_colored_polygon(PackedVector2Array([t + Vector2(0, -6), t + Vector2(5, 2), t + Vector2(-5, 2)]), READY)
-		if not show:
+		if not shown:
 			continue
 		_bar(p, w, float(e.hp) / max_hp, Relation.bar(world, local_player, e.owner, _hp_color(float(e.hp) / max_hp)))
 		var progress := -1.0
@@ -181,9 +181,9 @@ func _draw_plate(e: Entity) -> void:
 		return
 	var p := camera.unproject_position(anchor) + Vector2(0, -30)
 	var font := get_theme_default_font()
-	var name: String = world.data.units[e.type_id].name if e.is_unit() else world.data.buildings[e.type_id].name
-	draw_string_outline(font, p + Vector2(-90, 0), name, HORIZONTAL_ALIGNMENT_CENTER, 180, 13, 4, Color.BLACK)
-	draw_string(font, p + Vector2(-90, 0), name, HORIZONTAL_ALIGNMENT_CENTER, 180, 13, hover_color)
+	var name_: String = world.data.units[e.type_id].name if e.is_unit() else world.data.buildings[e.type_id].name
+	draw_string_outline(font, p + Vector2(-90, 0), name_, HORIZONTAL_ALIGNMENT_CENTER, 180, 13, 4, Color.BLACK)
+	draw_string(font, p + Vector2(-90, 0), name_, HORIZONTAL_ALIGNMENT_CENTER, 180, 13, hover_color)
 	var frac := float(e.hp) / maxi(world.max_hp(e), 1)
 	_bar(p + Vector2(0, 4), 60.0, frac, _hp_color(frac))
 

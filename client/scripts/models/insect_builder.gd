@@ -189,11 +189,11 @@ static func _tarsus(length: float, r: float, spider_foot: bool) -> ArrayMesh:
 
 
 ## Macrosetae: stiff spines along a leg segment, pointing out and toward the tip.
-static func _leg_spines(length: float, r: float, rows: int, seed: int) -> ArrayMesh:
+static func _leg_spines(length: float, r: float, rows: int, seed_value: int) -> ArrayMesh:
 	var roots := PackedVector3Array()
 	var dirs := PackedVector3Array()
 	var rng := RandomNumberGenerator.new()
-	rng.seed = seed
+	rng.seed = seed_value
 	for i in rows * 3:
 		var t := 0.15 + float(i) / (rows * 3) * 0.75
 		var a := rng.randf_range(-PI, PI)

@@ -38,9 +38,9 @@ static func use_species(sp: String) -> void:
 
 # --- parts ---
 
-static func part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, basis := Basis.IDENTITY) -> MeshInstance3D:
+static func part(parent: Node3D, mesh_: Mesh, mat: Material, pos: Vector3, basis := Basis.IDENTITY) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
+	mi.mesh = mesh_
 	mi.material_override = mat
 	mi.transform = Transform3D(basis, pos)
 	parent.add_child(mi, true)
@@ -55,14 +55,14 @@ static func mesh(key: String, make: Callable) -> Mesh:
 
 ## Lumpy mound from a (radius, height) profile.
 static func mound(parent: Node3D, key: String, profile: PackedVector2Array, mat: Material, noise := 0.16,
-		seed := 7, pos := Vector3.ZERO, segs := 28) -> MeshInstance3D:
-	return part(parent, mesh("mound_" + key, func(): return Kit.lathe(profile, segs, noise, seed)), mat, pos)
+		seed_value := 7, pos := Vector3.ZERO, segs := 28) -> MeshInstance3D:
+	return part(parent, mesh("mound_" + key, func(): return Kit.lathe(profile, segs, noise, seed_value)), mat, pos)
 
 
 ## Pine needles and twigs lying on a lathe surface (one merged mesh).
-static func thatch(parent: Node3D, key: String, profile: PackedVector2Array, count: int, seed: int,
+static func thatch(parent: Node3D, key: String, profile: PackedVector2Array, count: int, seed_value: int,
 		max_y := -1.0) -> MeshInstance3D:
-	return part(parent, mesh("thatch_" + key, func(): return _thatch(profile, count, seed, max_y)), needles(), Vector3.ZERO)
+	return part(parent, mesh("thatch_" + key, func(): return _thatch(profile, count, seed_value, max_y)), needles(), Vector3.ZERO)
 
 
 ## Dark doorway with a soil lip and an optional team arch, facing `yaw`.
@@ -91,9 +91,9 @@ static func banner(prop: Prop, parent: Node3D, at: Vector3, team: Color, height 
 	var flag := Node3D.new()
 	flag.position = Vector3(0, height * 0.96, 0.05)
 	pole.add_child(flag)
-	var leaf := part(flag, mesh("banner_leaf", func(): return _leaf(0.55, 0.28)), team_plate(team),
+	var leaf_node := part(flag, mesh("banner_leaf", func(): return _leaf(0.55, 0.28)), team_plate(team),
 			Vector3(0.0, -0.3, -0.02), Basis(Vector3.BACK, PI * 0.5) * Basis(Vector3.RIGHT, PI * 0.5))
-	leaf.name = "Banner"
+	leaf_node.name = "Banner"
 	prop.add_motion(flag, "sway", 0.18, 1.4)
 
 
@@ -133,9 +133,9 @@ static func orb_web(parent: Node3D, at: Vector3, radius: float, yaw := 0.0) -> M
 
 
 ## Ring of twig stakes (palisade).
-static func palisade(parent: Node3D, radius: float, count: int, height: float, gap_at := -1.0, seed := 3) -> void:
+static func palisade(parent: Node3D, radius: float, count: int, height: float, gap_at := -1.0, seed_value := 3) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = seed
+	rng.seed = seed_value
 	for i in count:
 		var a := float(i) / count * TAU
 		if gap_at >= 0.0 and absf(wrapf(a - gap_at, -PI, PI)) < 0.45:
@@ -157,13 +157,13 @@ static func comb(parent: Node3D, at: Vector3, rings: int, cell: float, height: f
 
 ## Twisted, tapering spire (towers): a loft up +Y with a slow twist and lumps.
 static func spire(parent: Node3D, key: String, height: float, base_r: float, mat: Material, twist := 1.5,
-		seed := 5) -> MeshInstance3D:
-	return part(parent, mesh("spire_" + key, func(): return _spire(height, base_r, twist, seed)), mat, Vector3.ZERO)
+		seed_value := 5) -> MeshInstance3D:
+	return part(parent, mesh("spire_" + key, func(): return _spire(height, base_r, twist, seed_value)), mat, Vector3.ZERO)
 
 
-static func pebbles(parent: Node3D, ring: float, count: int, seed: int, mat: Material) -> void:
+static func pebbles(parent: Node3D, ring: float, count: int, seed_value: int, mat: Material) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = seed
+	rng.seed = seed_value
 	for i in count:
 		var a := rng.randf() * TAU
 		var d := ring + rng.randf_range(-0.15, 0.35)

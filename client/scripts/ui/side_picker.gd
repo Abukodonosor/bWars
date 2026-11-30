@@ -68,8 +68,8 @@ func _tile(i: int) -> Button:
 	return b
 
 
-func select(value: String) -> void:
-	var i := sides.map(func(s: Dictionary) -> String: return s["value"]).find(value)
+func select(value_: String) -> void:
+	var i := sides.map(func(s: Dictionary) -> String: return s["value"]).find(value_)
 	_pick = maxi(i, 0)
 	if _pick < _tiles.size():
 		_tiles[_pick].button_pressed = true

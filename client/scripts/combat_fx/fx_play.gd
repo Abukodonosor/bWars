@@ -150,9 +150,9 @@ func _attack_def(type_id: String) -> Dictionary:
 	var ud = world.data.units.get(type_id) if world != null else null
 	if ud == null:
 		return out
-	var tr: Variant = ud.get("trajectory")
-	if tr is String:
-		out.trajectory = tr
+	var traj: Variant = ud.get("trajectory")
+	if traj is String:
+		out.trajectory = traj
 	for k in [["arc_height", "arc_height"], ["splash_radius", "splash"]]:
 		var v: Variant = ud.get(k[0])
 		if v is float:

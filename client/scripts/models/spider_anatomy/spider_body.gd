@@ -141,10 +141,10 @@ static func _template(sp: Dictionary) -> Dictionary:
 		b.add(piv, I._cached("sp_chel|%s|%s|%s" % [fs, sx, rake], func() -> Mesh:
 			var parts := [[Kit.ellipsoid(Vector3(0.036, 0.055, 0.04) * fs, func(t: float) -> float: return 0.75 + 0.25 * t, 0.6, 10, 10),
 				Transform3D(Basis(Vector3.RIGHT, -0.35), Vector3(0, -0.035, -0.02) * fs)]]
-			var path := Kit.smooth_path(PackedVector3Array([Vector3(0, -0.08, -0.035) * fs,
+			var fang_path := Kit.smooth_path(PackedVector3Array([Vector3(0, -0.08, -0.035) * fs,
 					Vector3(-sx * 0.015, -0.105, -0.045) * fs, Vector3(-sx * 0.04, -0.115, -0.02) * fs]),
 					PackedFloat32Array([0.014 * fs, 0.01 * fs, 0.002]), 4)
-			parts.append([Kit.tube(path[0], path[1], 7)])
+			parts.append([Kit.tube(fang_path[0], fang_path[1], 7)])
 			if rake:
 				parts.append([Kit.bristles(PackedVector3Array([Vector3(sx * 0.015, -0.06, -0.06) * fs, Vector3(-sx * 0.005, -0.065, -0.062) * fs,
 						Vector3(sx * 0.005, -0.07, -0.06) * fs]), PackedVector3Array([Vector3(0, 0.2, -1), Vector3(0, 0.1, -1), Vector3(0, 0, -1)]), 0.03 * fs, 0.006)])
@@ -212,11 +212,11 @@ static func _eye_layout(kind: String) -> Array:
 
 
 ## Hair/fur bristles scattered over an ellipsoid surface.
-static func _fur(radii: Vector3, count: int, length: float, seed: int) -> ArrayMesh:
+static func _fur(radii: Vector3, count: int, length: float, seed_value: int) -> ArrayMesh:
 	var roots := PackedVector3Array()
 	var dirs := PackedVector3Array()
 	var rng := RandomNumberGenerator.new()
-	rng.seed = seed
+	rng.seed = seed_value
 	for i in count:
 		var n := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.3, 1), rng.randf_range(-1, 1)).normalized()
 		roots.append(n * radii)

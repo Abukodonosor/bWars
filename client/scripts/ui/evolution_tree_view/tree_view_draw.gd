@@ -175,8 +175,8 @@ static func ring_positions(n: int, center: Vector2, radius: float) -> Array[Vect
 	return out
 
 
-static func _initials(name: String) -> String:
+static func _initials(name_: String) -> String:
 	var out := ""
-	for w in name.split(" ", false):
+	for w in name_.split(" ", false):
 		out += w[0]
 	return out.substr(0, 2).to_upper()

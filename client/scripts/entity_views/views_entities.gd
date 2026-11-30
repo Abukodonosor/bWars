@@ -258,10 +258,10 @@ func _swap_model(e: Entity, v: Dictionary) -> void:
 
 ## The owner's species ("" = base faction), from the game's per-player
 ## species picks (game.gd `species`); red ants build in scorched clay.
-func species_of(owner: int) -> String:
+func species_of(owner_id: int) -> String:
 	var sp: Variant = get_parent().get("species") if get_parent() != null else null
-	if sp is Array and owner >= 0 and owner < (sp as Array).size():
-		return str(sp[owner])
+	if sp is Array and owner_id >= 0 and owner_id < (sp as Array).size():
+		return str(sp[owner_id])
 	return ""
 
 

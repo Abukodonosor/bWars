@@ -112,14 +112,14 @@ func _process(delta: float) -> void:
 		_vel[i] = (_vel[i] + g * delta) * damp
 		_pos[i] += _vel[i] * delta
 		var s := _size[i] * clampf(_life[i] / 0.15, 0.0, 1.0) + _grow * _t
-		var basis := Basis.from_scale(Vector3.ONE * s)
+		var bas := Basis.from_scale(Vector3.ONE * s)
 		if _stretch > 0.0 and _vel[i].length_squared() > 0.01:
 			# Sparks stretch along their velocity: motion-blur streaks.
 			var v := _vel[i]
 			var fwd := v.normalized()
 			var side := fwd.cross(Vector3.UP if absf(fwd.y) < 0.95 else Vector3.RIGHT).normalized()
-			basis = Basis(side * s, fwd.cross(side) * s, fwd * (s + v.length() * _stretch))
-		multimesh.set_instance_transform(i, Transform3D(basis, _pos[i]))
+			bas = Basis(side * s, fwd.cross(side) * s, fwd * (s + v.length() * _stretch))
+		multimesh.set_instance_transform(i, Transform3D(bas, _pos[i]))
 	if not alive:
 		queue_free()
 

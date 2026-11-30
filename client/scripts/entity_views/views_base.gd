@@ -78,10 +78,10 @@ static var _disc_mesh: QuadMesh
 const DiscShader := preload("res://assets/shaders/unit_disc.gdshader")
 
 
-static func player_color(owner: int) -> Color:
-	if owner >= 0 and owner < color_override.size():
-		return color_override[owner]
-	return PLAYER_COLORS[owner % PLAYER_COLORS.size()] if owner >= 0 else Color("c9b48a")
+static func player_color(owner_id: int) -> Color:
+	if owner_id >= 0 and owner_id < color_override.size():
+		return color_override[owner_id]
+	return PLAYER_COLORS[owner_id % PLAYER_COLORS.size()] if owner_id >= 0 else Color("c9b48a")
 
 
 static func to_3d(p: Vector2i) -> Vector3:

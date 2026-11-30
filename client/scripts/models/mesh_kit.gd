@@ -82,10 +82,10 @@ static func smooth_path(ctrl: PackedVector3Array, ctrl_r: PackedFloat32Array,
 
 ## Surface of revolution around +Y from a (radius, height) profile, bottom to
 ## top. `noise_amp` lumps it up (dirt mounds, rocks); `seed` keeps it stable.
-static func lathe(profile: PackedVector2Array, segs := 18, noise_amp := 0.0, seed := 0,
+static func lathe(profile: PackedVector2Array, segs := 18, noise_amp := 0.0, seed_value := 0,
 		ao_floor := 0.6) -> ArrayMesh:
 	var noise := FastNoiseLite.new()
-	noise.seed = seed
+	noise.seed = seed_value
 	noise.frequency = 1.4
 	var rows: Array[PackedVector3Array] = []
 	var top := profile[profile.size() - 1].y

@@ -42,11 +42,11 @@ static func skin(b: Node3D, key: String, prof: PackedVector2Array, ctx: Dictiona
 
 
 ## Raised veins climbing a lathe surface, wiggling as they go.
-static func veins(b: Node3D, key: String, prof: PackedVector2Array, n: int, seed: int, pos := Vector3.ZERO) -> void:
+static func veins(b: Node3D, key: String, prof: PackedVector2Array, n: int, seed_value: int, pos := Vector3.ZERO) -> void:
 	var top: float = prof[prof.size() - 1].y
-	B.part(b, B.mesh("ps_veins_%s_%d" % [key, seed], func():
+	B.part(b, B.mesh("ps_veins_%s_%d" % [key, seed_value], func():
 		var rng := RandomNumberGenerator.new()
-		rng.seed = seed
+		rng.seed = seed_value
 		var parts := []
 		for i in n:
 			var a := float(i) / n * TAU + rng.randf() * 0.4
@@ -63,11 +63,11 @@ static func veins(b: Node3D, key: String, prof: PackedVector2Array, n: int, seed
 
 
 ## Fur tufts on a lathe surface between heights y0 and y1.
-static func fur(b: Node3D, key: String, prof: PackedVector2Array, n: int, seed: int, length: float, y0: float,
+static func fur(b: Node3D, key: String, prof: PackedVector2Array, n: int, seed_value: int, length: float, y0: float,
 		y1: float, pos := Vector3.ZERO) -> void:
-	B.part(b, B.mesh("ps_fur_%s_%d" % [key, seed], func():
+	B.part(b, B.mesh("ps_fur_%s_%d" % [key, seed_value], func():
 		var rng := RandomNumberGenerator.new()
-		rng.seed = seed
+		rng.seed = seed_value
 		var roots := PackedVector3Array()
 		var dirs := PackedVector3Array()
 		for i in n:
@@ -80,9 +80,9 @@ static func fur(b: Node3D, key: String, prof: PackedVector2Array, n: int, seed: 
 
 
 ## Warty cysts stuck to a lathe surface.
-static func warts(b: Node3D, prof: PackedVector2Array, n: int, seed: int, mat: Material, size: float, pos := Vector3.ZERO) -> void:
+static func warts(b: Node3D, prof: PackedVector2Array, n: int, seed_value: int, mat: Material, size: float, pos := Vector3.ZERO) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = seed
+	rng.seed = seed_value
 	var top: float = prof[prof.size() - 1].y
 	for i in n:
 		var a := rng.randf() * TAU
