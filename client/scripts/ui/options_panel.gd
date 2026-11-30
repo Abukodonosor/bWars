@@ -1,7 +1,7 @@
 ## Options: tabs Graphics (quality, render scale, vsync, window mode,
 ## resolution), Game (edge scrolling and its speed, mouse confinement,
-## default game speed, tooltips, language), Audio (master, music, effects)
-## and Controls (the hotkey table, read only). Game settings save as they
+## default game speed, tooltips, language), Audio (master, music, effects),
+## Tuning (gameplay multipliers, tuning_tab.gd) and Controls (the hotkey table, read only). Game settings save as they
 ## change; Graphics and Audio save and take effect on Apply (audio previews
 ## live). Everything lives in user://settings.cfg, each owner rewriting only
 ## its own section.
@@ -63,6 +63,7 @@ func setup() -> void:
 	_graphics_tab(_tab("Graphics"))
 	_game_tab(_tab("Game"))
 	_audio_tab(_tab("Audio"))
+	preload("res://scripts/ui/tuning_tab.gd").add_to(tabs)
 	_controls_tab()
 	var bar := HBoxContainer.new()
 	bar.add_child(Style.button("Back", func() -> void:
