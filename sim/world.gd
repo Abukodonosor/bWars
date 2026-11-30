@@ -48,6 +48,7 @@ const Encircle = preload("encircle.gd")
 const Surround = preload("surround.gd")
 const RingContact = preload("ring_contact.gd")
 const MoveStep = preload("move_step.gd")
+const TuningApply = preload("tuning_apply.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -116,6 +117,9 @@ const MAX_COMMAND_UNITS := 512
 var data: GameData
 ## Match setting, not data: the hard ceiling on supply cap (WC3: 100).
 var max_supply: int = 100
+## Tuning multipliers in milli (sim/tuning.gd), fixed by set_rules; data is
+## then a tuned copy of the loaded definitions.
+var tuning: Dictionary = {}
 ## Match setting: buildings must be placed inside this rect (fixed-point).
 var map_bounds := Rect2i(-1_000_000_000, -1_000_000_000, 2_000_000_000, 2_000_000_000)
 var tick: int = 0
@@ -426,6 +430,7 @@ func spawn_building(type_id: String, owner: int, pos: Vector2i, constructing: bo
 func spawn_resource(resource_kind: String, amount: int, pos: Vector2i, radius: int = Fixed.SCALE) -> Entity:
 	var e := _new_entity(Entity.Kind.RESOURCE, resource_kind + "_node", -1, pos)
 	e.resource_kind = resource_kind
+	amount = TuningApply.resource_amount(self, amount)
 	e.resource_amount = amount
 	e.resource_max = amount
 	e.radius = radius
@@ -458,6 +463,7 @@ func add_resources(player: int, amounts: Dictionary) -> void:
 ## clock, fog, raids, loot, heroes and the win condition read them.
 func set_rules(r: Rules) -> void:
 	rules = r
+	TuningApply.install(self, r)
 	configure_day_night(r.day_night_settings(data.day_night))
 	configure_fog({"mode": r.fog})
 

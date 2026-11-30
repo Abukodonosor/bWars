@@ -8,6 +8,7 @@
 extends RefCounted
 
 const StateHash = preload("state_hash.gd")
+const Tuning = preload("tuning.gd")
 
 const FOG_MODES: Array[String] = ["normal", "explored", "off"]
 const PRESSURE_LEVELS: Array[String] = ["off", "low", "normal", "high", "brutal"]
@@ -27,6 +28,8 @@ const DEFAULTS := {
 	"start_resources_percent": 100,
 	"win": "destroy_all_buildings",
 	"survive_minutes": 15,
+	"tuning_preset": "classic",
+	"tuning": {},
 }
 
 ## "" = the player's saved speed (client only; the sim tick never changes).
@@ -45,6 +48,10 @@ var start_resources_pct := 100
 ## One of WIN_KINDS; survive_minutes is used by "survive".
 var win := "destroy_all_buildings"
 var survive_minutes := 15
+## Tuning layer (sim/tuning.gd, docs/TUNING.md): a preset name and per-key
+## overrides on top of it (sanitized multipliers).
+var tuning_preset := "classic"
+var tuning: Dictionary = {}
 
 var _dict: Dictionary = {}
 
@@ -114,11 +121,23 @@ func _set_from(d: Dictionary) -> void:
 	start_resources_pct = clampi(int(d["start_resources_percent"]), 0, 1000)
 	win = _pick(str(d["win"]), WIN_KINDS, "destroy_all_buildings")
 	survive_minutes = clampi(int(d["survive_minutes"]), 1, 240)
+	tuning_preset = _preset_name(d["tuning_preset"])
+	tuning = Tuning.sanitize(d["tuning"])
+	d["tuning_preset"] = tuning_preset
+	d["tuning"] = tuning
 	d["game_speed"] = game_speed
 	d["fog"] = fog
 	d["raids"] = pressure
 	d["win"] = win
 	_dict = d
+
+
+## A short lowercase id (built-in or data/tuning.json preset), else classic.
+static func _preset_name(v: Variant) -> String:
+	var n := str(v).to_lower()
+	if n.is_empty() or n.length() > 32 or not n.is_valid_ascii_identifier():
+		return "classic"
+	return n
 
 
 static func _pick(v: String, allowed: Array[String], fallback: String) -> String:
@@ -161,6 +180,18 @@ func win_text() -> String:
 	return "Destroy every enemy building"
 
 
-## Canonical JSON with sorted keys.
+## Every tuning multiplier this match uses (file defaults, preset, overrides).
+func tuning_values(file: Dictionary = {}) -> Dictionary:
+	return Tuning.resolve(tuning_preset, tuning, file)
+
+
+## Canonical JSON with sorted keys. Classic tuning is left out so matches
+## without tuning hash exactly as before the tuning layer existed; any other
+## tuning (preset or override) is part of the hash.
 func hash_into(h: StateHash) -> void:
-	h.add_str(JSON.stringify(_dict, "", true))
+	var d := _dict
+	if tuning_preset == "classic" and tuning.is_empty():
+		d = _dict.duplicate()
+		d.erase("tuning_preset")
+		d.erase("tuning")
+	h.add_str(JSON.stringify(d, "", true))

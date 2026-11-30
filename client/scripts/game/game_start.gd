@@ -33,6 +33,7 @@ const EntityViews = preload("res://scripts/entity_views.gd")
 const MapData = preload("res://sim/map_data.gd")
 const MapSetup = preload("res://sim/map_setup.gd")
 const Rules = preload("res://sim/rules.gd")
+const Tuning = preload("res://sim/tuning.gd")
 const Launcher = preload("res://scripts/match_launcher.gd")
 const TerrainRenderer = preload("res://editor/map/terrain_renderer.gd")
 const ObjectVisuals = preload("res://editor/map/object_visuals.gd")
@@ -280,7 +281,11 @@ func _match_rules() -> Rules:
 		return Rules.new()
 	if bool(opts["arena"]):
 		return Rules.from_dict(SANDBOX_RULES)
-	return Rules.from_flag(str(opts["rules"]))
+	var r: Rules = Rules.from_flag(str(opts["rules"]))
+	# --tuning=path.json (sim/tuning.gd, docs/TUNING.md) on top of --rules.
+	if not str(opts["tuning"]).is_empty():
+		r.apply_overrides(Tuning.rules_patch_from_file(str(opts["tuning"])))
+	return r
 
 
 static func _repo_path(rel: String) -> String:
