@@ -166,7 +166,8 @@ func show_building(e: Entity) -> void:
 	_extras.visible = false
 	var d: GameData.BuildingDef = world.data.buildings[e.type_id]
 	_name.text = d.name
-	_subtitle.text = "%s  ·  %s" % [_owner_text(e.owner), _faction_text(d.faction)]
+	_subtitle.text = "%s  ·  %s%s" % [_owner_text(e.owner), _faction_text(d.faction),
+		"  ·  Tier %d" % d.base_tier if d.base_tier > 0 else ""]
 	_set_hp(e.hp, d.hp)
 	var parts: Array[String] = ["Armor %d" % d.armor]
 	if d.supply > 0:

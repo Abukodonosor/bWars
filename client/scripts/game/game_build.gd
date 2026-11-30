@@ -207,7 +207,7 @@ func build() -> void:
 	pause_menu.surrender_requested.connect(g.match_end.surrender)
 	pause_menu.find_child("Surrender", true, false).visible = not world.sandbox
 	preload("res://scripts/ui/tuning_live_panel.gd").attach(g)   # F6, sandbox and vs-bot only
-	for w in ["follow_lines", "card_cancel", "queue_row"]:   # order_actions.gd widgets
+	for w in ["follow_lines", "card_cancel", "queue_row", "dashboard_extras", "tab_hint"]:   # centre / card widgets
 		load("res://scripts/ui/%s.gd" % w).attach(g)
 	pause_menu.toggled.connect(func(_open: bool) -> void: g._update_mouse_mode())
 	# The top-bar Menu button and Esc open the same game menu (Quit to menu is in it).
