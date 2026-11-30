@@ -242,6 +242,7 @@ func _cancel_targeting() -> void:
 func _issue(cmds: Array[Command], ground: Variant = null, target: Entity = null) -> void:
 	if g.match_end.locked:   # out of the match: watching only
 		return
+	g.actions.extra.on_issued(cmds)
 	for c in cmds:
 		world.issue(c)
 	if cmds.is_empty():

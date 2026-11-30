@@ -90,6 +90,9 @@ ORDERS = {
     "cancel": ("order", {"what": "cancel"}),
     "cancel_cocoon": ("order_cancel_cocoon", {}),
     "surround": ("order_surround", {}),
+    "follow": ("order_follow", {}),
+    "force_attack": ("order_force_attack", {}),
+    "demolish": ("order_demolish", {}),
 }
 
 RESOURCES = ("food", "minerals", "supply", "time")

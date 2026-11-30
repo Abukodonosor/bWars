@@ -14,7 +14,7 @@ Tech Map (Shift+T or the main menu) has a **Combos** tab. The evolve panel shows
   `spread_radius`. Then the fuel is gone. Allies are only hurt with `friendly_fire`.
 - **Extinguish.** Zones with `"extinguishes": ["fire"]` put out burning zones they touch and stop
   new fires there: termite mud, wasp mud and centipede slime.
-- **Carry.** `carry_load` (F, target an allied ground bug), `carry_drop` (C, target a point, 0.5 s
+- **Carry.** `carry_load` (L, target an allied ground bug), `carry_drop` (C, target a point, 0.5 s
   delay, 0.3 s landing stun). You can also right-click an own carrier with ground bugs selected.
   Capacity comes from the carrier's size tag (small 1, medium 2, large 3). Riders take slots by
   their own size tag and are hidden: they cannot be targeted and cannot act, except with

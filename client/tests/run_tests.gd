@@ -26,6 +26,7 @@ const SUITES := [
 	preload("test_models_cover_data.gd"),
 	preload("test_match_end.gd"),
 	preload("test_tuning_ui.gd"),
+	preload("test_order_actions.gd"),
 ]
 
 

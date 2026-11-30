@@ -14,23 +14,27 @@
 ##   ABILITY_TARGET  a spell that needs a target: range ring and area preview
 ##   HEAL_TARGET     a healing spell: click a friendly unit
 ##   RALLY_SET       Rally on a building's card: click where new units go
+##   FOLLOW_PICK     F or Follow: click a unit to follow (order_actions.gd)
+##   ATTACK_MOVE with arg "force": Force attack (Ctrl+A), own targets too
 extends RefCounted
 
 signal changed(mode: int, arg: String)
 
 enum Mode { NORMAL, MOVE, ATTACK_MOVE, PATROL, GATHER_PICK, BUILD_PLACE, MUTATE_PICK, ABILITY_TARGET,
-	HEAL_TARGET, RALLY_SET }
+	HEAL_TARGET, RALLY_SET, FOLLOW_PICK }
 
 ## Card targeting name per mode (game.gd's click resolution and the cursor
 ## table use these).
 const TARGETING := {
 	Mode.MOVE: "move", Mode.ATTACK_MOVE: "attack", Mode.PATROL: "patrol", Mode.GATHER_PICK: "gather",
 	Mode.MUTATE_PICK: "mutate", Mode.RALLY_SET: "rally", Mode.HEAL_TARGET: "heal", Mode.ABILITY_TARGET: "ability",
+	Mode.FOLLOW_PICK: "follow",
 }
 ## Card button action that the mode highlights.
 const BUTTON_ACTION := {
 	Mode.MOVE: "move", Mode.ATTACK_MOVE: "attack", Mode.PATROL: "patrol", Mode.GATHER_PICK: "gather",
 	Mode.MUTATE_PICK: "mutate_page", Mode.BUILD_PLACE: "build_page", Mode.RALLY_SET: "rally",
+	Mode.FOLLOW_PICK: "follow",
 }
 const LABELS := {
 	Mode.MOVE: "Move: click a point",
@@ -42,6 +46,7 @@ const LABELS := {
 	Mode.ABILITY_TARGET: "%s: click a target",
 	Mode.HEAL_TARGET: "%s: click a friendly unit",
 	Mode.RALLY_SET: "Rally: click where new units should go",
+	Mode.FOLLOW_PICK: "Follow: click a unit",
 }
 
 var mode: int = Mode.NORMAL
