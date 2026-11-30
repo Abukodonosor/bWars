@@ -55,6 +55,10 @@
         "utility"
       ]
     },
+    "is_main_base": {
+      "description": "A race's main base (T1 or T2 hall; sim/win_conditions.gd). A player with none finished for 5 minutes is defeated (rule base_loss_or_all_buildings). Expansion anchors (feeders) are not main bases.",
+      "type": "boolean"
+    },
     "name": {
       "$ref": "common.schema.json#/$defs/text"
     },

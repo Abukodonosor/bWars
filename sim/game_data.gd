@@ -236,6 +236,8 @@ class BuildingDef:
 	## One of BUILDING_ROLES ("" when data has none): what the building is for
 	## (docs/BUILDINGS.md), e.g. for grouping the build menu.
 	var role: String = ""
+	## A race's main base, T1 or T2 hall (data "is_main_base"; win_conditions.gd).
+	var is_main_base := false
 	## Defensive buildings (towers, traps): the attack profile, or null.
 	## Fights in place once finished; never moves.
 	var weapon: UnitDef = null

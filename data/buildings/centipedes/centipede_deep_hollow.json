@@ -3,6 +3,7 @@
   "name": "Deep Hollow",
   "faction": "centipedes",
   "role": "base",
+  "is_main_base": true,
   "tier": 2,
   "hp": 1500,
   "armor": 6,

@@ -3,6 +3,7 @@
   "name": "Queen's Great Mound",
   "faction": "ants",
   "role": "base",
+  "is_main_base": true,
   "slot": "base",
   "tier": 2,
   "hp": 1600,

@@ -7,6 +7,7 @@ const GameData = preload("res://sim/game_data.gd")
 const Entity = preload("res://sim/entity.gd")
 const Command = preload("res://sim/command.gd")
 const MicroOrders = preload("res://sim/micro_orders.gd")
+const MainBase = preload("res://sim/main_base.gd")
 
 var wo: World
 
@@ -169,6 +170,9 @@ func _build_order_error(u: Entity, building_type: String, pos: Vector2i) -> Stri
 	var missing := wo.missing_requirements(u.owner, building_type)
 	if not missing.is_empty():
 		return "requires %s" % wo.requirement_name(missing[0])
+	var base_err := MainBase.build_error(wo, u.owner, building_type)
+	if not base_err.is_empty():
+		return base_err
 	return wo.placement_error(building_type, pos, u.owner)
 
 

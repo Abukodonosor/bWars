@@ -3,6 +3,7 @@
   "name": "High Web Citadel",
   "faction": "spiders",
   "role": "base",
+  "is_main_base": true,
   "slot": "base",
   "tier": 2,
   "hp": 1600,
