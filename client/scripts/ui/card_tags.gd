@@ -1,5 +1,5 @@
-## Short text tags in the top-right corner of every command-card icon (and
-## spell slots), so a player sees at a glance what a button is for. One
+## Short text tags drawn INSIDE every command-card icon (and spell slot),
+## on top of the art in its top-right corner, always visible, so a player sees at a glance what a button is for. One
 ## colour per tag everywhere. Everything is read from existing data; this
 ## file is the one mapping:
 ##   buildings  SUPL ECO MUT HERO BASE DEF UPG UTL   (data "role"; main base
@@ -148,20 +148,26 @@ static func _text_w(tag: String, fs: int) -> float:
 	return CostRow.bold_font().get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 
 
-## The pill's rect in a `size` icon whose top-left `left` px are taken (the
-## hotkey badge): flush top-right, 3 px in.
-static func pill_rect(tag: String, size: Vector2, left: float) -> Rect2:
-	var fs := font_size(tag, size.x - left - 6.0)
-	var w := _text_w(tag, fs) + 6.0
-	return Rect2(size.x - w - 3.0, 3.0, w, H)
+## Room for the pill on the icon's top edge: from the hotkey badge's right
+## end (`left`, 0 = no key) to the icon's right edge.
+static func _room(icon: Rect2, left: float) -> float:
+	return icon.end.x - 1.0 - maxf(left + 2.0, icon.position.x + 1.0)
 
 
-## Paints the pill: tag colour background, bold dark text (grey when dim).
-static func draw(ci: CanvasItem, tag: String, size: Vector2, left: float, dim := false) -> Rect2:
+## The pill's rect: INSIDE the icon art (`icon`, local to the button), in
+## its top-right corner, 1 px in from the art's edges.
+static func pill_rect(tag: String, icon: Rect2, left: float) -> Rect2:
+	var w := _text_w(tag, font_size(tag, _room(icon, left))) + 6.0
+	return Rect2(icon.end.x - w - 1.0, icon.position.y + 1.0, w, H)
+
+
+## Paints the pill on top of the icon art: tag colour background with a
+## dark rim, bold dark text (grey when dim). Returns its rect.
+static func draw(ci: CanvasItem, tag: String, icon: Rect2, left: float, dim := false) -> Rect2:
 	if tag.is_empty():
 		return Rect2()
-	var r := pill_rect(tag, size, left)
-	var fs := font_size(tag, size.x - left - 6.0)
+	var r := pill_rect(tag, icon, left)
+	var fs := font_size(tag, _room(icon, left))
 	var bg: Color = COLORS.get(tag, COLORS["ABIL"]) if not dim else DIM
 	ci.draw_rect(r.grow(1.0), Color(0, 0, 0, 0.75))
 	ci.draw_rect(r, bg)

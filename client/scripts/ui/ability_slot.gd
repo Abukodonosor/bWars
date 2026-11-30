@@ -73,9 +73,8 @@ func _draw() -> void:
 		Color(0.08, 0.05, 0.02) if learned else DIM)
 	# Generated icon art covers the gem when the set has this ability (icon_library.gd).
 	if IconLibrary.has_icon(ability_id):
-		var side := minf(size.x, size.y) - 4.0
 		draw_texture_rect(IconLibrary.icon_sized(ability_id, "abilities", "normal" if learned else "disabled",
-			int(side)), Rect2((size - Vector2(side, side)) / 2.0, Vector2(side, side)), false)
+			int(icon_rect().size.x)), icon_rect(), false)
 	if passive:
 		draw_arc(c, r + 4.0, 0, TAU, 32, Color(INK, 0.35), 1.0, true)
 	_draw_cooldown(font, learned)
@@ -89,7 +88,7 @@ func _draw() -> void:
 	if not hotkey.is_empty():
 		draw_rect(Rect2(3, 3, 15, 15), Color(0, 0, 0, 0.6))
 		draw_string(font, Vector2(3, 15), hotkey, HORIZONTAL_ALIGNMENT_CENTER, 15, 12, AMBER if learned else DIM)
-	CardTags.draw(self, tag, size, 3.0 + (15.0 if not hotkey.is_empty() else 0.0), not learned)
+	CardTags.draw(self, tag, icon_rect(), 18.0 if not hotkey.is_empty() else 0.0, not learned)
 	if caster_count > 1:
 		# Ready casters under the tag pill.
 		var badge := "%d/%d" % [ready_count, caster_count]
@@ -148,3 +147,9 @@ func _perimeter(t: float) -> Vector2:
 	if t < w:
 		return Vector2(2 + w - t, 2 + h)
 	return Vector2(2, 2 + h - (t - w))
+
+
+## The icon art's square; the tag pill sits in its top-right corner.
+func icon_rect() -> Rect2:
+	var side := minf(size.x, size.y) - 4.0
+	return Rect2((size - Vector2(side, side)) / 2.0, Vector2(side, side))

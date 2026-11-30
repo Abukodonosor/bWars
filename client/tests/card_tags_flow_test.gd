@@ -2,8 +2,8 @@
 ## headless, at 1280x720 and 1920x1080: the Basic and Advanced build pages
 ## of each race's builder, the card of each of its buildings (train,
 ## mutate, research, tier upgrade), each unit's Evolve page and spell slots.
-## A tagged slot must carry a tag whose pill lies inside the button, clear
-## of the hotkey badge and above the cost row.
+## A tagged slot must carry a tag whose pill lies inside the icon art (its
+## top-right corner), clear of the hotkey badge and above the cost row.
 ##   godot --headless --path client -s res://tests/card_tags_flow_test.gd
 ## Exits 0 on success, 1 on any failed check.
 extends SceneTree
@@ -114,9 +114,9 @@ func _check_unit(type_id: String, i: int, s: Vector2i) -> void:
 	for sl in g.hud.ability_bar._slots:
 		if sl.visible and not sl.ability_id.is_empty():
 			spells += 1
-			var r: Rect2 = CardTags.pill_rect(sl.tag, sl.size, 18.0 if not sl.hotkey.is_empty() else 3.0)
+			var r: Rect2 = CardTags.pill_rect(sl.tag, sl.icon_rect(), 18.0 if not sl.hotkey.is_empty() else 0.0)
 			check(not sl.tag.is_empty(), "%s spell %s has a tag" % [type_id, sl.ability_id])
-			check(Rect2(Vector2.ZERO, sl.size).encloses(r), "%s spell %s tag inside its %s slot (%s)" % [type_id, sl.ability_id, sl.size, r])
+			check(sl.icon_rect().encloses(r), "%s spell %s tag inside its icon art (%s)" % [type_id, sl.ability_id, r])
 			check(sl.hotkey.is_empty() or not r.intersects(Rect2(3, 3, 15, 15)), "%s spell %s tag clear of the key" % [type_id, sl.ability_id])
 
 
@@ -137,6 +137,6 @@ func _check_card(label: String) -> void:
 		var r: Rect2 = b.tag_rect()
 		var what := "%s: %s %s" % [label, b.action, b.arg]
 		check(not tag.is_empty(), "%s has a tag" % what)
-		check(Rect2(Vector2.ZERO, b.size).encloses(r) and b.size.x >= 40.0, "%s tag %s inside the %s icon (%s)" % [what, tag, b.size, r])
+		check(b.icon_rect().encloses(r) and b.size.x >= 40.0, "%s tag %s inside the icon art %s (%s)" % [what, tag, b.icon_rect(), r])
 		check(not r.intersects(Rect2(3, 3, b.hotkey_width(), 15)), "%s tag clear of the hotkey %s" % [what, b.hotkey])
 		check(b.cost.is_empty() or r.end.y < b.size.y - 31.0, "%s tag above the cost row" % what)

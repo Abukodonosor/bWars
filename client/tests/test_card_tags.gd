@@ -7,6 +7,8 @@ extends "res://sim/tests/test_case.gd"
 
 const DataLoader = preload("res://sim/data_loader.gd")
 const CardTags = preload("res://scripts/ui/card_tags.gd")
+const CommandButton = preload("res://scripts/ui/command_button.gd")
+const AbilitySlot = preload("res://scripts/ui/ability_slot.gd")
 
 const BUILDING := ["SUPL", "ECO", "MUT", "HERO", "BASE", "DEF", "UPG", "UTL"]
 const UNIT := ["WORK", "MELEE", "RANGE", "CASTER", "FLY", "SIEGE", "TANK", "HERO"]
@@ -53,16 +55,30 @@ func test_every_unit_research_and_spell_has_a_tag() -> void:
 	check_eq(CardTags.for_action(d, "mutate", "ascend_super_ants@water", "ant_worker"), "WORK", "ascension")
 
 
-## 67 px: a card button at 1280x720 and 1920x1080 (both lay out at 900 px
-## virtual height). Card tags sit on build / train / mutate / research slots,
-## whose keys are one letter (15 px badge); 22 px covers a wider key too.
-## Spell slots are checked at their real size in card_tags_flow_test.gd.
-func test_pill_fits_beside_the_hotkey_and_above_the_cost() -> void:
-	var size := Vector2(67, 67)
-	for key_w: float in [15.0, 22.0]:
-		var hotkey := Rect2(3, 3, key_w, 15)
+## The pill sits INSIDE the icon art, in its top-right corner, at the real
+## sizes: 67 px card buttons (1280x720 and 1920x1080 both lay out at 900 px
+## virtual height; keys are one letter, "^A" covers the widest) and 48 px
+## spell slots. Clear of the hotkey badge and above the cost row.
+func test_pill_sits_inside_the_icon_top_right() -> void:
+	var b := CommandButton.new()
+	b.size = Vector2(67, 67)
+	for key: String in ["W", "^A"]:
+		b.hotkey = key
+		var hk := Rect2(3, 3, b.hotkey_width(), 15)
 		for t: String in CardTags.COLORS:
-			var r := CardTags.pill_rect(t, size, 3.0 + key_w)
-			check(Rect2(Vector2.ZERO, size).encloses(r), "%s inside the icon (%s)" % [t, r])
-			check(not r.intersects(hotkey), "%s clear of a %d px hotkey (%s)" % [t, key_w, r])
-			check(r.end.y < size.y - 31.0, "%s above the cost row" % t)
+			b.set_meta("tag", t)
+			var r: Rect2 = b.tag_rect()
+			var icon: Rect2 = b.icon_rect()
+			check(icon.encloses(r), "%s inside the icon art %s (%s)" % [t, icon, r])
+			check(absf(r.end.x - (icon.end.x - 1.0)) < 0.5 and absf(r.position.y - (icon.position.y + 1.0)) < 0.5,
+				"%s in the art's top-right corner" % t)
+			check(not r.intersects(hk), "%s clear of hotkey %s (%s)" % [t, key, r])
+			check(r.end.y < b.size.y - 31.0, "%s above the cost row" % t)
+	b.free()
+	var sl := AbilitySlot.new()
+	sl.size = Vector2(48, 48)
+	sl.hotkey = "Q"
+	for t: String in SPELL:
+		var r := CardTags.pill_rect(t, sl.icon_rect(), 18.0)
+		check(sl.icon_rect().encloses(r) and not r.intersects(Rect2(3, 3, 15, 15)), "spell %s inside the art, clear of the key (%s)" % [t, r])
+	sl.free()

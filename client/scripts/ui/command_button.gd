@@ -77,8 +77,7 @@ func _draw() -> void:
 	# the vector glyphs below stay as the fallback.
 	var icon_tex := _icon_texture()
 	if icon_tex != null:
-		var side := minf(size.x - 10.0, size.y - 18.0)
-		draw_texture_rect(icon_tex, Rect2(Vector2((size.x - side) / 2.0, 3.0), Vector2(side, side)), false)
+		draw_texture_rect(icon_tex, icon_rect(), false)
 	match Icon.NONE if icon_tex != null else icon_kind:
 		Icon.MOVE:
 			draw_line(c + Vector2(-14, 8), c + Vector2(10, -10), col, 4.0, true)
@@ -158,8 +157,9 @@ func _draw() -> void:
 		var w := hotkey_width()
 		draw_rect(Rect2(3, 3, w, 15), Color(0, 0, 0, 0.55))
 		draw_string(font, Vector2(3, 15), hotkey, HORIZONTAL_ALIGNMENT_CENTER, w, 12, accent)
-	# What the button is for, top-right (card_tags.gd): never over the key.
-	CardTags.draw(self, str(get_meta("tag", "")), size, 3.0 + hotkey_width(), disabled)
+	# What the button is for, on the icon art's top-right corner
+	# (card_tags.gd), always shown, never over the hotkey.
+	CardTags.draw(self, str(get_meta("tag", "")), icon_rect(), _key_end(), disabled)
 
 
 ## Width of the hotkey badge at the top-left (0 without a key).
@@ -169,10 +169,20 @@ func hotkey_width() -> float:
 	return maxf(15.0, get_theme_default_font().get_string_size(hotkey, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 6.0)
 
 
+## The icon art's square (generated art is drawn here; the tag sits in it).
+func icon_rect() -> Rect2:
+	var side := minf(size.x - 10.0, size.y - 18.0)
+	return Rect2(Vector2((size.x - side) / 2.0, 3.0), Vector2(side, side))
+
+
+func _key_end() -> float:
+	return 3.0 + hotkey_width() if not hotkey.is_empty() else 0.0
+
+
 ## Where the tag pill is drawn, in local coordinates (empty without a tag).
 func tag_rect() -> Rect2:
 	var t := str(get_meta("tag", ""))
-	return Rect2() if t.is_empty() else CardTags.pill_rect(t, size, 3.0 + hotkey_width())
+	return Rect2() if t.is_empty() else CardTags.pill_rect(t, icon_rect(), _key_end())
 
 
 ## Icon id for this slot: the unit/building/mutation/ability it names, else the order itself.
