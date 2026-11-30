@@ -32,13 +32,13 @@ static func without(world: World, player: int, e: Entity, n: int) -> Array[Comma
 		return out
 	pts.remove_at(n - 1)
 	if e.kind == Entity.Kind.BUILDING:
-		var ids: Array[int] = [e.id]
+		var rally_ids: Array[int] = [e.id]
 		if pts.is_empty():
-			return [Command.clear_rally(world.tick, player, ids)]
+			return [Command.clear_rally(world.tick, player, rally_ids)]
 		var route: Array[Dictionary] = []
 		for p in pts:
 			route.append({"pos": p["pos"], "kind": p["kind"], "target_id": int(p.get("target_id", -1))})
-		return [Command.set_rally(world.tick, player, ids, route)]
+		return [Command.set_rally(world.tick, player, rally_ids, route)]
 	var ids: Array[int] = [e.id]
 	if pts.is_empty():
 		return [Command.stop(world.tick, player, ids)]

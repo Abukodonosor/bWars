@@ -40,14 +40,14 @@ class AttackPose:
 # --- ants ---
 
 ## Worker: small head dip and a quick nip; barely moves the body.
-static func _worker_nip(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _worker_nip(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.body.z = w * 0.03 - h * 0.06
 	p.head_pitch = -w * 0.15 + h * 0.25
 	p.jaw = w * 0.7 - h * 0.2
 
 
 ## Nurse: head tilts up, a gentle squeeze of the gaster, fluid spat forward.
-static func _nurse_fluid_spit(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _nurse_fluid_spit(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.head_pitch = -w * 0.3 + h * 0.15
 	p.pump = w * 0.12 + h * 0.08
 	p.body.z = w * 0.02 + h * 0.03
@@ -55,7 +55,7 @@ static func _nurse_fluid_spit(w: float, s: float, r: float, h: float, p: AttackP
 
 
 ## Jelly Carrier: rears slightly and squeezes the sac, a pulse spreading out.
-static func _jelly_sac_squeeze(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _jelly_sac_squeeze(w: float, s: float, _r: float, _h: float, p: AttackPose) -> void:
 	var pulse := sin(s * PI) if s > 0.0 else 0.0
 	p.pitch = w * 0.16
 	p.body.y = w * 0.05 - pulse * 0.03
@@ -65,7 +65,7 @@ static func _jelly_sac_squeeze(w: float, s: float, r: float, h: float, p: Attack
 
 
 ## Broodling: twitchy, tiny repeated nibble.
-static func _broodling_nibble(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _broodling_nibble(w: float, s: float, _r: float, h: float, p: AttackPose) -> void:
 	var twitch := sin(s * PI * 4.0) * 0.5 + 0.5 if s > 0.0 else 0.0
 	p.head_pitch = -w * 0.3 + h * 0.15 + twitch * 0.1
 	p.jaw = w * 0.5 + twitch * 0.4
@@ -73,7 +73,7 @@ static func _broodling_nibble(w: float, s: float, r: float, h: float, p: AttackP
 
 
 ## Soldier: mandible bite with a head lunge and a body bob.
-static func _soldier_bite(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _soldier_bite(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.body.z = w * 0.07 - h * 0.15
 	p.body.y = -h * 0.03 + w * 0.01
 	p.pitch = w * 0.14 - h * 0.12
@@ -82,7 +82,7 @@ static func _soldier_bite(w: float, s: float, r: float, h: float, p: AttackPose)
 
 
 ## Major: overhead jaw crush: head reared high, then slammed down.
-static func _major_crush(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _major_crush(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.pitch = w * 0.35 - h * 0.25
 	p.body.y = w * 0.06 - h * 0.05
 	p.body.z = w * 0.04 - h * 0.08
@@ -92,7 +92,7 @@ static func _major_crush(w: float, s: float, r: float, h: float, p: AttackPose) 
 
 
 ## Runner: a quick double snap of the trap jaws, body darting.
-static func _runner_double_snap(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _runner_double_snap(w: float, s: float, _r: float, h: float, p: AttackPose) -> void:
 	var snaps := absf(sin(s * PI * 2.0)) if s > 0.0 else 0.0
 	p.body.z = w * 0.04 - h * 0.1
 	p.head_pitch = h * 0.15
@@ -101,7 +101,7 @@ static func _runner_double_snap(w: float, s: float, r: float, h: float, p: Attac
 
 
 ## Spitter: rear back, sac bulges, acid spat forward with a recoil.
-static func _spitter_acid(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _spitter_acid(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.pitch = w * 0.22 - h * 0.06
 	p.body.y = w * 0.04
 	p.body.z = w * 0.05 + h * 0.06
@@ -111,7 +111,7 @@ static func _spitter_acid(w: float, s: float, r: float, h: float, p: AttackPose)
 
 
 ## Fire spitter: two pulses of flame from a gaster pumped under the body.
-static func _fire_spitter_burst(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _fire_spitter_burst(w: float, s: float, _r: float, h: float, p: AttackPose) -> void:
 	var pulses := absf(sin(s * PI * 2.0)) if s > 0.0 else 0.0
 	p.pitch = w * 0.12 + h * 0.15
 	p.body.z = w * 0.03 + pulses * 0.05 + h * 0.05
@@ -121,7 +121,7 @@ static func _fire_spitter_burst(w: float, s: float, r: float, h: float, p: Attac
 
 
 ## Bullet ant: gaster swings forward under the body, a sting thrust.
-static func _bullet_sting(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _bullet_sting(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.curl = w * 1.1 + h * 0.9
 	p.body.z = w * 0.05 - h * 0.12
 	p.body.y = w * 0.05 - h * 0.04
@@ -130,7 +130,7 @@ static func _bullet_sting(w: float, s: float, r: float, h: float, p: AttackPose)
 
 
 ## Rhino beetle: head dips low, then the horn tosses up and back.
-static func _beetle_horn_toss(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _beetle_horn_toss(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.head_pitch = w * 0.45 - h * 0.9
 	p.pitch = -w * 0.15 + h * 0.25
 	p.body.z = w * 0.06 - h * 0.18
@@ -138,7 +138,7 @@ static func _beetle_horn_toss(w: float, s: float, r: float, h: float, p: AttackP
 
 
 ## Queen: rises regally on her hind legs, both forelegs up, a royal bite.
-static func _queen_royal_strike(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _queen_royal_strike(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.pitch = w * 0.4 - h * 0.15
 	p.body.y = w * 0.1 - h * 0.04
 	p.raise_front = w * 1.0 + h * 0.3
@@ -148,7 +148,7 @@ static func _queen_royal_strike(w: float, s: float, r: float, h: float, p: Attac
 
 
 ## Winged queen: fast lunging slash with a quick sting curl.
-static func _queen_hybrid_slash(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _queen_hybrid_slash(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.yaw = w * 0.2 - h * 0.35
 	p.body.z = w * 0.05 - h * 0.2
 	p.curl = h * 0.7
@@ -158,7 +158,7 @@ static func _queen_hybrid_slash(w: float, s: float, r: float, h: float, p: Attac
 
 
 ## Empress: rears high, forelegs slam down, jaws crush.
-static func _queen_apex_slam(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _queen_apex_slam(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.pitch = w * 0.5 - h * 0.3
 	p.body.y = w * 0.12 - h * 0.08
 	p.raise_front = w * 1.0

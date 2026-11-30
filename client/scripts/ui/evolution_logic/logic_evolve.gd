@@ -140,7 +140,7 @@ static func smart_commands(world: World, player: int, ids: Array[int], building:
 
 ## Own finished buildings offering `mutation_id` to at least one of `ids`
 ## (MUTATE_PICK highlights these).
-static func pick_targets(world: World, player: int, ids: Array[int], mutation_id: String) -> Array[int]:
+static func pick_targets(world: World, player: int, _ids: Array[int], mutation_id: String) -> Array[int]:
 	var out: Array[int] = []
 	var m: GameData.MutationDef = world.data.any_mutation(mutation_id)
 	if m == null:

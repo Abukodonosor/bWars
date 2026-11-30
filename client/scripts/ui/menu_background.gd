@@ -46,7 +46,7 @@ func _ready() -> void:
 func _gradient_rect(g: Gradient, fill: int) -> TextureRect:
 	var tex := GradientTexture2D.new()
 	tex.gradient = g
-	tex.fill = fill
+	tex.fill = fill as GradientTexture2D.Fill
 	tex.width = 256
 	tex.height = 256
 	if fill == GradientTexture2D.FILL_RADIAL:

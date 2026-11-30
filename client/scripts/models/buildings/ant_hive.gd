@@ -30,7 +30,10 @@ static func build(team: Color, size := 1.0) -> Node3D:
 	for i in 6:
 		var a := float(i) / 6 * TAU - PI * 0.5
 		var at := Vector3(cos(a) * 2.0, 0.0, sin(a) * 2.0)
-		B.entrance(b, at, -a - PI * 0.5, 0.36, 0.42, team if i == 0 else null, B.soil(true))
+		var door_team: Variant = null  # only the main door carries the team colour
+		if i == 0:
+			door_team = team
+		B.entrance(b, at, -a - PI * 0.5, 0.36, 0.42, door_team, B.soil(true))
 		B.part(b, B.mesh("hive_door_glow", func(): return Kit.ellipsoid(Vector3(0.22, 0.2, 0.05))), B.glow(glow, 2.2),
 				at * 0.97 + Vector3(0, 0.14, 0), Basis(Vector3.UP, -a - PI * 0.5))
 	B.light(b, glow, 1.2, 4.5, Vector3(0, 0.6, -2.2))

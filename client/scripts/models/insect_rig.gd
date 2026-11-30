@@ -126,8 +126,8 @@ func set_cargo(kind := "", amount := 0) -> void:
 	_cargo_amount = amount
 	if kind != "":
 		_last_cargo = kind
-	var show := kind != "" and amount > 0
-	if show and _cargo_node == null and skeleton != null:
+	var shown := kind != "" and amount > 0
+	if shown and _cargo_node == null and skeleton != null:
 		var mount := BoneAttachment3D.new()
 		mount.name = "CargoMount"
 		skeleton.add_child(mount)
@@ -137,8 +137,8 @@ func set_cargo(kind := "", amount := 0) -> void:
 		mount.add_child(_cargo_node)
 	if _cargo_node == null:
 		return
-	_cargo_node.visible = show
-	if not show:
+	_cargo_node.visible = shown
+	if not shown:
 		return
 	var own_food := kind == "food" and food_look != ""
 	_cargo_node.mesh = FoodLooks.cargo_mesh(food_look) if own_food else _cargo_mesh(kind)

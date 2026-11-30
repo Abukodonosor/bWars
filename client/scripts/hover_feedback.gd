@@ -81,16 +81,16 @@ func update(e: Entity, shift_held: bool, units: bool, workers: bool, can_attack:
 
 
 func _place_rings(e: Entity) -> void:
-	var show := shift and e != null and kind != HoverInfo.Kind.RESOURCE
-	var r := HoverInfo.ranges(world, e) if show else Vector2.ZERO
-	var heal := HoverInfo.heal_range(world, e) if show and kind == HoverInfo.Kind.FRIENDLY else 0.0
+	var shown := shift and e != null and kind != HoverInfo.Kind.RESOURCE
+	var r := HoverInfo.ranges(world, e) if shown else Vector2.ZERO
+	var heal := HoverInfo.heal_range(world, e) if shown and kind == HoverInfo.Kind.FRIENDLY else 0.0
 	# Own units' reach is on their selection lines already; Shift shows
 	# enemies' and creeps' reach and sight, and own towers.
 	var is_tower := e != null and e.kind == Entity.Kind.BUILDING and r.x > 0.0
-	var reach := r.x if show and (kind != HoverInfo.Kind.FRIENDLY or is_tower) else 0.0
-	var sight := r.y if show and kind != HoverInfo.Kind.FRIENDLY else 0.0
+	var reach := r.x if shown and (kind != HoverInfo.Kind.FRIENDLY or is_tower) else 0.0
+	var sight := r.y if shown and kind != HoverInfo.Kind.FRIENDLY else 0.0
 	var at := Vector3.ZERO
-	if show:
+	if shown:
 		var p: Variant = views.interpolated_position(e.id)
 		at = p if p != null else EntityViews.to_3d(e.position)
 	_set_ring(_reach, at, reach)

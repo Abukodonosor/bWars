@@ -74,13 +74,13 @@ static func bone() -> ShaderMaterial:
 # --- parts ---
 
 ## Upright half-circle arc in the XY plane from (-r, 0) to (r, 0), peak h.
-static func _arc(r: float, h: float, tr: float, n: int) -> ArrayMesh:
+static func _arc(r: float, h: float, tube_r: float, n: int) -> ArrayMesh:
 	var pts := PackedVector3Array()
 	var rs := PackedFloat32Array()
 	for k in n + 1:
 		var a := float(k) / n * PI
 		pts.append(Vector3(-cos(a) * r, sin(a) * h, 0))
-		rs.append(tr)
+		rs.append(tube_r)
 	return Kit.tube(pts, rs, 6, 0.8, false, false)
 
 
@@ -109,9 +109,9 @@ static func arch(parent: Node3D, at: Vector3, yaw: float, r: float, h: float, th
 
 
 ## Fungus cluster: a few coral fingers or caps around `at`.
-static func fungus_tuft(parent: Node3D, at: Vector3, count: int, height: float, seed: int, glow_c := BIO) -> void:
+static func fungus_tuft(parent: Node3D, at: Vector3, count: int, height: float, seed_value: int, glow_c := BIO) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = seed
+	rng.seed = seed_value
 	var mat := fungus(glow_c)
 	for i in count:
 		var a := rng.randf() * TAU

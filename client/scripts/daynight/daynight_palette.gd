@@ -34,5 +34,8 @@ static func blend(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 	var out := {}
 	for key: String in a:
 		var va: Variant = a[key]
-		out[key] = (va as Color).lerp(b[key], k) if va is Color else lerpf(va, b[key], k)
+		if va is Color:
+			out[key] = (va as Color).lerp(b[key], k)
+		else:
+			out[key] = lerpf(va, b[key], k)
 	return out

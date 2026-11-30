@@ -47,18 +47,18 @@ func step_once() -> void:
 
 
 ## Spawns the picked list entry for the picked owner at `ground` (world x, z).
-func spawn_at(ground: Vector2, type_id := "", owner := 999, count := 0) -> void:
+func spawn_at(ground: Vector2, type_id := "", owner_id := 999, count := 0) -> void:
 	if type_id.is_empty():
 		type_id = picked_id()
 	if type_id.is_empty():
 		_say("Pick something to spawn first")
 		return
-	if owner == 999:
-		owner = OWNERS[owner_pick.selected][1]
+	if owner_id == 999:
+		owner_id = OWNERS[owner_pick.selected][1]
 	if count <= 0:
 		count = int(count_spin.value)
 	var pos := Vector2i(Fixed.from_float(ground.x), Fixed.from_float(ground.y))
-	_issue(Command.debug_spawn(_now(), game.LOCAL_PLAYER, type_id, owner, pos, count))
+	_issue(Command.debug_spawn(_now(), game.LOCAL_PLAYER, type_id, owner_id, pos, count))
 	_say("Spawned %d x %s" % [count, type_id])
 
 

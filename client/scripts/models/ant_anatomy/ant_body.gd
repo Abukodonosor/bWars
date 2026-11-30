@@ -242,7 +242,7 @@ static func _mandible(sx: float, ml: float, jaws: String) -> ArrayMesh:
 
 ## Tier armour on the thorax: a team-coloured pronotum shield (tier 2) plus
 ## gold-trimmed edges (tier 3).
-static func _armor_thorax(b: SkinB, body: int, k: String, tw: float, tl: float, tier: int) -> void:
+static func _armor_thorax(b: SkinB, body: int, _k: String, tw: float, tl: float, tier: int) -> void:
 	b.add(body, I._cached("aarm_pro|%s|%s" % [tw, tl], func() -> Mesh:
 		var m := Kit.ellipsoid(Vector3(0.11 * tw, 0.06, 0.1 * tl), func(t: float) -> float: return 0.9 + 0.1 * sin(t * PI), 0.7, 12, 14)
 		return Kit.paint_plate(m, func(p: Vector3) -> float: return 1.0 if p.y > -0.01 else 0.0)), "armor",

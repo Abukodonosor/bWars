@@ -14,6 +14,7 @@ extends Node3D
 
 ## Fired with every cast animation request (also when no model implements
 ## play_cast), so other systems can listen instead of duck-typing models.
+@warning_ignore("unused_signal")  # emitted by parts/vfx_abilities.gd
 signal cast_animation(entity_id: int, kind: String)
 
 # Effect kinds live in scripts/vfx/parts/: event dispatch, spells, buffs and

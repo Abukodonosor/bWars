@@ -94,7 +94,7 @@ static func sacs(r: Node3D, ctx: Dictionary) -> void:
 
 
 ## Web: a huge orb web strung between two bent posts across X.
-static func web(r: Node3D, ctx: Dictionary) -> void:
+static func web(r: Node3D, _ctx: Dictionary) -> void:
 	var b: Node3D = r.body
 	for x in [-1.8, 1.8]:
 		B.part(b, B.mesh("pb_web_post", func(): return Kit.tube(PackedVector3Array([Vector3.ZERO, Vector3(0.1, 1.4, 0),

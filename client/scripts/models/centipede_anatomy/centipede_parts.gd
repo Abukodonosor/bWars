@@ -20,7 +20,7 @@ const PALETTE := {"body": Color(0.05, 0.08, 0.06), "head": Color(0.62, 0.16, 0.0
 
 
 static func _add_segment(b: SkinB, bone: int, sp: Dictionary, plan: String, i: int, n: int, w: float, h: float, L: float,
-		tier: int, band_every: int, tail_segs: int, hip_h: float) -> void:
+		tier: int, band_every: int, tail_segs: int, _hip_h: float) -> void:
 	var tail := i >= n - tail_segs
 	var role := "tail" if tail else "body"
 	var band := band_every > 0 and i % band_every == band_every - 1 and i < n - 1

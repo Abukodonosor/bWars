@@ -146,7 +146,7 @@ func handle_hotkey(keycode: Key) -> bool:
 
 # --- Helpers ---
 
-func _any_hero(units: Array[int]) -> bool:
+func _any_hero(_units: Array[int]) -> bool:
 	for id in active:
 		var e := world.get_entity(id)
 		if e != null and world.heroes.record_of(e) != null:
@@ -268,16 +268,16 @@ static func cost_text(cost: Dictionary) -> String:
 	return ", ".join(parts) if not parts.is_empty() else "free"
 
 
-static func _initials(name: String) -> String:
+static func _initials(name_: String) -> String:
 	var out := ""
-	for w in name.split(" ", false):
+	for w in name_.split(" ", false):
 		out += w[0]
 	return out.substr(0, 2).to_upper()
 
 
 ## Drops the faction word so labels fit ("Soldier Ant" -> "Soldier").
-static func _short(name: String) -> String:
-	var words := name.split(" ", false)
+static func _short(name_: String) -> String:
+	var words := name_.split(" ", false)
 	if words.size() > 1 and (words[-1] == "Ant" or words[-1] == "Spider"):
 		words.remove_at(words.size() - 1)
 	var s := " ".join(words)

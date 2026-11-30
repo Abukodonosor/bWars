@@ -21,7 +21,7 @@ func cancel_windup(id: int) -> void:
 
 
 ## The attack itself: lunge and bite, or the spit/sting release.
-func play_strike(attacker_id: int, target_id := -1, kind := "") -> void:
+func play_strike(attacker_id: int, _target_id := -1, kind := "") -> void:
 	_windups.erase(attacker_id)
 	var rig := _rig(attacker_id)
 	if rig != null:
@@ -94,7 +94,9 @@ func spawn_projectile(attacker_id: int, target_id := -1, style := "", aim: Varia
 		p.landed.connect(_on_landed.bind(p))
 	var follow := func() -> Variant:
 		var tp: Variant = views.interpolated_position(target_id) if target_id >= 0 else null
-		return (tp as Vector3) + Vector3(0, _height_of(target_id) * 0.5, 0) if tp != null else null
+		if tp == null:
+			return null
+		return (tp as Vector3) + Vector3(0, _height_of(target_id) * 0.5, 0)
 	p.launch(start, aim_v, style, speed, homing and not style in Projectile.SIEGE, follow, h, float(ad.splash))
 	p.set_meta("attacker", attacker_id)
 	return p
@@ -150,9 +152,9 @@ func _attack_def(type_id: String) -> Dictionary:
 	var ud = world.data.units.get(type_id) if world != null else null
 	if ud == null:
 		return out
-	var tr: Variant = ud.get("trajectory")
-	if tr is String:
-		out.trajectory = tr
+	var traj: Variant = ud.get("trajectory")
+	if traj is String:
+		out.trajectory = traj
 	for k in [["arc_height", "arc_height"], ["splash_radius", "splash"]]:
 		var v: Variant = ud.get(k[0])
 		if v is float:

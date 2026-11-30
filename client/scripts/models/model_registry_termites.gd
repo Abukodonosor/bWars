@@ -137,7 +137,7 @@ static func spec(id: String) -> Dictionary:
 	return s
 
 
-static func build_unit(id: String, s: Dictionary, team: Color) -> Node3D:
+static func build_unit(_id: String, s: Dictionary, team: Color) -> Node3D:
 	return (load(ANATOMY[s.kind]) as GDScript).call("build", s, team)
 
 

@@ -204,8 +204,8 @@ func _layout(m: Dictionary) -> void:
 		y += EvolveNode.SIZE.y + ROW_GAP
 	for l: Array in m["links"]:
 		if rects.has(l[0]) and rects.has(l[1]):
-			var ready := _ready_key(m, l[1])
-			_canvas.links.append([rects[l[0]], rects[l[1]], LINK_READY if ready else LINK])
+			var is_ready := _ready_key(m, l[1])
+			_canvas.links.append([rects[l[0]], rects[l[1]], LINK_READY if is_ready else LINK])
 	_canvas.custom_minimum_size = Vector2(inner, y)
 	_canvas.queue_redraw()
 

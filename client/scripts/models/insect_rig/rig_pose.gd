@@ -13,7 +13,7 @@ func _strike_env_raw() -> float:
 	return 1.0 if _strike > 0.0 else 0.0
 
 
-func _pose_head(idle: float, back: float, env: float, style: String) -> void:
+func _pose_head(idle: float, _back: float, _env: float, _style: String) -> void:
 	if head < 0:
 		return
 	var t: Transform3D = _rest[head]
@@ -35,7 +35,7 @@ func _pose_head(idle: float, back: float, env: float, style: String) -> void:
 	skeleton.set_bone_pose(head, Transform3D(t.basis * Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch), t.origin))
 
 
-func _pose_abdomen(idle: float, back: float, env: float, style: String) -> void:
+func _pose_abdomen(_idle: float, _back: float, _env: float, _style: String) -> void:
 	if abdomen < 0:
 		return
 	var t: Transform3D = _rest[abdomen]
@@ -52,7 +52,7 @@ func _pose_abdomen(idle: float, back: float, env: float, style: String) -> void:
 			t.origin))
 
 
-func _pose_feelers(idle: float, back: float, env: float, style: String) -> void:
+func _pose_feelers(idle: float, back: float, _env: float, _style: String) -> void:
 	for i in antennae.size():
 		var side := 1.0 if i % 2 == 0 else -1.0
 		var t: Transform3D = _rest[antennae[i]]
@@ -84,7 +84,7 @@ func _pose_feelers(idle: float, back: float, env: float, style: String) -> void:
 				t.basis * Basis(Vector3.UP, side * maxf(open, -0.2) * mandible_open), t.origin))
 
 
-func _pose_legs(body_xf: Transform3D, speed: float, back: float, env: float, style: String) -> void:
+func _pose_legs(body_xf: Transform3D, speed: float, _back: float, _env: float, _style: String) -> void:
 	var inv := body_xf.affine_inverse()
 	var sp := maxf(speed, 0.2)
 	for leg in legs:

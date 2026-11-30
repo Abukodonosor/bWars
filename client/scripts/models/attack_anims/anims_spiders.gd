@@ -5,7 +5,7 @@ extends "res://scripts/models/attack_anims/anims_ants.gd"
 # --- spiders ---
 
 ## Spiderling: one front leg stabs forward, then the fangs strike.
-static func _spiderling_fang(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _spiderling_fang(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.raise_front = w * 0.7
 	p.leg_side = 1.0
 	p.reach = h * 0.14
@@ -16,7 +16,7 @@ static func _spiderling_fang(w: float, s: float, r: float, h: float, p: AttackPo
 
 
 ## Silk Healer: forelegs reach out and turn, wrapping the target in silk.
-static func _silk_wrap_bind(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _silk_wrap_bind(w: float, s: float, _r: float, h: float, p: AttackPose) -> void:
 	var turn := sin(s * PI * 3.0) * 0.5 if s > 0.0 else 0.0
 	p.raise_front = w * 0.5 + h * 0.3
 	p.reach = h * 0.2
@@ -26,7 +26,7 @@ static func _silk_wrap_bind(w: float, s: float, r: float, h: float, p: AttackPos
 
 
 ## Cocoon Tender: abdomen swings low side to side, spinning a cocoon on the ground.
-static func _cocoon_spin(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _cocoon_spin(w: float, s: float, _r: float, h: float, p: AttackPose) -> void:
 	var sway := sin(s * PI * 2.0) if s > 0.0 else 0.0
 	p.curl = w * 0.7 + h * 0.4
 	p.pump = absf(sway) * 0.15
@@ -36,7 +36,7 @@ static func _cocoon_spin(w: float, s: float, r: float, h: float, p: AttackPose) 
 
 
 ## Hatchling: a quick, weak hop-bite.
-static func _hatchling_nip(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _hatchling_nip(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.body.y = -w * 0.03 + h * 0.05
 	p.pitch = -w * 0.12 + h * 0.1
 	p.body.z = w * 0.04 - h * 0.06
@@ -44,7 +44,7 @@ static func _hatchling_nip(w: float, s: float, r: float, h: float, p: AttackPose
 
 
 ## Weaver: abdomen swings up and forward, spinnerets aimed, silk shot.
-static func _weaver_web_shot(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _weaver_web_shot(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.curl = -w * 0.9 - h * 0.3
 	p.pitch = -w * 0.18
 	p.body.y = w * 0.03
@@ -53,7 +53,7 @@ static func _weaver_web_shot(w: float, s: float, r: float, h: float, p: AttackPo
 
 
 ## Widow: rears up high, forelegs spread, then a downward bite.
-static func _widow_rear_bite(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _widow_rear_bite(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.pitch = w * 0.5 - h * 0.35
 	p.body.y = w * 0.08 - h * 0.04
 	p.raise_front = w * 1.0 - h * 0.5
@@ -62,7 +62,7 @@ static func _widow_rear_bite(w: float, s: float, r: float, h: float, p: AttackPo
 
 
 ## Trapdoor: crouches flat, then an explosive lunge out of the crouch.
-static func _trapdoor_ambush_lunge(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _trapdoor_ambush_lunge(w: float, _s: float, r: float, h: float, p: AttackPose) -> void:
 	p.body.y = -w * 0.08 + h * 0.03
 	p.body.z = w * 0.06 - h * 0.25
 	p.pitch = -w * 0.08 + h * 0.2
@@ -71,7 +71,7 @@ static func _trapdoor_ambush_lunge(w: float, s: float, r: float, h: float, p: At
 
 
 ## Giant tarantula: both forelegs raised and slammed down, then a fang bite.
-static func _tarantula_slam_bite(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _tarantula_slam_bite(w: float, _s: float, r: float, h: float, p: AttackPose) -> void:
 	p.raise_front = w * 1.0
 	p.slam = h
 	p.reach = h * 0.1
@@ -82,7 +82,7 @@ static func _tarantula_slam_bite(w: float, s: float, r: float, h: float, p: Atta
 
 
 ## Matriarch: rises with forelegs spread wide behind the veil, fangs drive in.
-static func _matriarch_veil_strike(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _matriarch_veil_strike(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.pitch = w * 0.45 - h * 0.3
 	p.body.y = w * 0.1
 	p.raise_front = 1.0 - h * 0.4
@@ -93,7 +93,7 @@ static func _matriarch_veil_strike(w: float, s: float, r: float, h: float, p: At
 
 
 ## Silk matriarch: two fast alternating foreleg lashes.
-static func _matriarch_hybrid_lash(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _matriarch_hybrid_lash(w: float, s: float, _r: float, h: float, p: AttackPose) -> void:
 	var lash := sin(s * PI * 2.0) if s > 0.0 else 0.0
 	p.raise_front = w * 0.8 + absf(lash) * 0.4
 	p.leg_side = signf(lash) if s > 0.0 else 0.0
@@ -106,7 +106,7 @@ static func _matriarch_hybrid_lash(w: float, s: float, r: float, h: float, p: At
 
 ## Brood mother: rears to full height and crushes down with both forelegs
 ## and the whole body, fangs last.
-static func _matriarch_apex_crush(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _matriarch_apex_crush(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.pitch = w * 0.6 - h * 0.45
 	p.body.y = w * 0.14 - h * 0.12
 	p.raise_front = w * 1.0
@@ -119,14 +119,14 @@ static func _matriarch_apex_crush(w: float, s: float, r: float, h: float, p: Att
 # --- flyers and others ---
 
 ## Bee: abdomen curls under and the sting thrusts forward.
-static func _bee_sting(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _bee_sting(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.curl = w * 1.0 + h * 0.5
 	p.pitch = w * 0.2 - h * 0.35
 	p.body.z = w * 0.06 - h * 0.2
 
 
 ## Bee fighter: a short dive with the sting leading.
-static func _bee_fighter_dive_sting(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _bee_fighter_dive_sting(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.curl = w * 1.2 + h * 0.4
 	p.pitch = w * 0.3 - h * 0.5
 	p.body.y = w * 0.08 - h * 0.12
@@ -134,7 +134,7 @@ static func _bee_fighter_dive_sting(w: float, s: float, r: float, h: float, p: A
 
 
 ## Bee queen: hovers up, then a heavy downward sting.
-static func _bee_queen_sting(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _bee_queen_sting(w: float, s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.body.y = w * 0.12 - h * 0.1
 	p.curl = w * 1.3 + h * 0.3
 	p.pitch = -w * 0.1 - h * 0.25
@@ -145,7 +145,7 @@ static func _bee_queen_sting(w: float, s: float, r: float, h: float, p: AttackPo
 
 ## Bombardier: crouches and plants, the acid sac swells and the mortar tip
 ## rises; on firing the whole body kicks back and the sac empties.
-static func _bombardier_mortar(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _bombardier_mortar(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.body.y = -w * 0.04 + h * 0.03
 	p.pitch = -w * 0.1 + h * 0.18
 	p.curl = -w * 0.6 - h * 0.25
@@ -157,7 +157,7 @@ static func _bombardier_mortar(w: float, s: float, r: float, h: float, p: Attack
 ## Catapult Beetle: braces low, the launch arm cocks back over the abdomen
 ## while the acid sac swells; on the shot the arm whips over, the sac
 ## empties and the body kicks back.
-static func _catapult_lob(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _catapult_lob(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.body.y = -w * 0.05 + h * 0.02
 	p.pitch = -w * 0.06 + h * 0.12
 	p.curl = w * 0.7 - h * 0.9
@@ -168,7 +168,7 @@ static func _catapult_lob(w: float, s: float, r: float, h: float, p: AttackPose)
 
 ## Silk slinger: rears back on its anchored hind legs, forelegs drawing the
 ## sling up and back; then whips everything forward and releases.
-static func _slinger_sling(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _slinger_sling(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.pitch = w * 0.4 - h * 0.35
 	p.body.z = w * 0.07 - h * 0.12
 	p.body.y = w * 0.04
@@ -179,7 +179,7 @@ static func _slinger_sling(w: float, s: float, r: float, h: float, p: AttackPose
 
 
 ## Leech: front end lifts and latches on with the sucker.
-static func _leech_latch(w: float, s: float, r: float, h: float, p: AttackPose) -> void:
+static func _leech_latch(w: float, _s: float, _r: float, h: float, p: AttackPose) -> void:
 	p.pitch = w * 0.35 - h * 0.45
 	p.head_pitch = -w * 0.4 + h * 0.5
 	p.body.z = w * 0.05 - h * 0.22

@@ -120,9 +120,9 @@ static func _stake(h: float) -> ArrayMesh:
 			PackedFloat32Array([0.07, 0.06, 0.012]), 7)
 
 
-static func _thatch(profile: PackedVector2Array, count: int, seed: int, max_y: float) -> ArrayMesh:
+static func _thatch(profile: PackedVector2Array, count: int, seed_value: int, max_y: float) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = seed
+	rng.seed = seed_value
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var top := profile[profile.size() - 1].y if max_y < 0.0 else max_y
@@ -258,9 +258,9 @@ static func _hex_centres(rings: int, cell: float) -> PackedVector3Array:
 	return out
 
 
-static func _spire(height: float, base_r: float, twist: float, seed: int) -> ArrayMesh:
+static func _spire(height: float, base_r: float, twist: float, seed_value: int) -> ArrayMesh:
 	var noise := FastNoiseLite.new()
-	noise.seed = seed
+	noise.seed = seed_value
 	noise.frequency = 2.0
 	var spine := PackedVector3Array()
 	var rx := PackedFloat32Array()

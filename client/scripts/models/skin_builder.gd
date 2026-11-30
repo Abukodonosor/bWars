@@ -72,8 +72,8 @@ func add(bone_idx: int, mesh: Mesh, role: String, xform := Transform3D.IDENTITY)
 	var pp: PackedFloat32Array = s.p
 	# Weld: the kit emits unindexed triangles (6 verts per quad); sharing equal
 	# vertices cuts skinning work ~5x and lets LOD generation collapse edges.
-	var remap := PackedInt32Array()
-	remap.resize(verts.size())
+	var remap_ := PackedInt32Array()
+	remap_.resize(verts.size())
 	var seen := {}
 	for k in verts.size():
 		var nk: Vector3 = norms[k] if k < norms.size() else Vector3.UP
@@ -93,13 +93,13 @@ func add(bone_idx: int, mesh: Mesh, role: String, xform := Transform3D.IDENTITY)
 			# VERTEX is already posed, so patterns would swim on moving limbs.
 			var lp := xform * verts[k]
 			pp.append_array([lp.x, lp.y, lp.z])
-		remap[k] = at
+		remap_[k] = at
 	if idx is PackedInt32Array and not (idx as PackedInt32Array).is_empty():
 		for k: int in idx:
-			ii.append(remap[k])
+			ii.append(remap_[k])
 	else:
 		for k in verts.size():
-			ii.append(remap[k])
+			ii.append(remap_[k])
 	s.v = v
 	s.n = n
 	s.c = c

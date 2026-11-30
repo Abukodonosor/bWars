@@ -91,9 +91,9 @@ func _sync_eggs() -> void:
 			continue
 		var egg: Dictionary = eggs[i]
 		var p := EntityViews.to_3d(egg["pos"])
-		var ready := 1.0 - float(egg["ticks"]) / maxi(int(egg["total"]), 1)
-		m.position = p + Vector3(0, 0.25 + ready * 0.05 * pulse, 0)
-		m.rotation.z = sin(Time.get_ticks_msec() / 90.0 + i) * 0.25 * ready
+		var is_ready := 1.0 - float(egg["ticks"]) / maxi(int(egg["total"]), 1)
+		m.position = p + Vector3(0, 0.25 + is_ready * 0.05 * pulse, 0)
+		m.rotation.z = sin(Time.get_ticks_msec() / 90.0 + i) * 0.25 * is_ready
 	_egg_mat.emission_energy_multiplier = 0.4 * pulse
 
 

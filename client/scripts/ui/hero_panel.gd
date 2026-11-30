@@ -128,10 +128,10 @@ class HeroCard extends Button:
 		# Attributes, primary in gold (WC3 shows it the same way).
 		var ax := 8.0
 		for attr: Array in info["attrs"]:
-			var text := "%s %d" % [attr[0], attr[1]]
-			draw_string(font, Vector2(ax, 81), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12,
+			var text_ := "%s %d" % [attr[0], attr[1]]
+			draw_string(font, Vector2(ax, 81), text_, HORIZONTAL_ALIGNMENT_LEFT, -1, 12,
 				Color("ffd34a") if attr[2] else Color("d8c8a0"))
-			ax += font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 14.0
+			ax += font.get_string_size(text_, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 14.0
 		if not str(info["next"]).is_empty():
 			draw_string(font, Vector2(8, 95), info["next"], HORIZONTAL_ALIGNMENT_LEFT, size.x - 16, 11, Color("8fe0ff"))
 
