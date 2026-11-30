@@ -43,6 +43,10 @@
         "utility"
       ]
     },
+    "slot_hint": {
+      "description": "Build-menu slot this building takes when its race has two candidates for it (client/scripts/ui/build_slots.gd, docs/BUILD_SLOTS.md). Only set where the role rules alone would pick the other building.",
+      "enum": ["supply", "economy", "altar", "base", "tower", "wall", "healer", "mutation_main", "mutation_tower", "upgrade"]
+    },
     "role": {
       "description": "What the building is for (docs/BUILDINGS.md): base = town hall, supply = raises the supply cap, economy = income/drop-off, mutation = workers/units mutate inside, upgrade = tech gate and research, defense = fights in place, utility = heroes, tunnels and other services.",
       "enum": [

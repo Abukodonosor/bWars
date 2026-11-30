@@ -24,6 +24,8 @@ CARD = SCRIPTS / "ui" / "command_card.gd"
 # The card's pages (unit, build, mutate, building) live in card_pages.gd.
 CARD_PAGES = SCRIPTS / "ui" / "card_pages.gd"
 BUILD_MENU = SCRIPTS / "ui" / "build_menu.gd"
+# build_menu.gd places buttons by build_slots.gd, which picks their keys.
+BUILD_SLOTS = SCRIPTS / "ui" / "build_slots.gd"
 ACTIONS = SCRIPTS / "game_actions.gd"
 GAME = SCRIPTS / "game.gd"
 # game.gd is split by concern: key handling and scene wiring live in scripts/game/.
@@ -80,7 +82,7 @@ def check_hotkey_table(errors: list[str]) -> None:
             if f'"{action}"' not in card or action not in dispatch:
                 errors.append(f"hotkeys.PRODUCTION_KEYS: '{action}' needs a card button and a dispatch arm")
     # The build menu (build_menu.gd, opened from the card's Build page) owns the build buttons.
-    build_menu = read(BUILD_MENU)
+    build_menu = read(BUILD_MENU) + "\n" + read(BUILD_SLOTS)
     if "const BUILD :=" in hk and ('Hotkeys.pick(Hotkeys.BUILD' not in build_menu or dispatch.get("build") != "enter_build_place"):
         errors.append("hotkeys.BUILD: build menu buttons must dispatch to enter_build_place")
     if "IDLE_WORKERS" in hk:

@@ -30,6 +30,7 @@ const SUITES := [
 	preload("test_dashboard.gd"),
 	preload("test_beginner.gd"),
 	preload("test_card_tags.gd"),
+	preload("test_build_slots.gd"),
 ]
 
 

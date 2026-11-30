@@ -1,6 +1,8 @@
 ## The worker's Build page, split WC3-style into two role tabs so every
 ## buildable building fits: Basic (base, supply, economy, defense, utility)
-## and Advanced (mutation, upgrade). Locked buildings stay listed, greyed,
+## and Advanced (mutation, upgrade). Each kind of building has the same slot
+## and key on every race (build_slots.gd, docs/BUILD_SLOTS.md); race-unique
+## ones fill the unique slots. Locked buildings stay listed, greyed,
 ## with what they require. Tab switches tabs, Esc backs out. Clicking a
 ## button and pressing its key run the same action (game_actions.gd
 ## enter_build_place), so the ghost appears under the cursor either way.
@@ -13,18 +15,19 @@ const UnitInfo = preload("unit_info.gd")
 const BuildingRoles = preload("building_roles.gd")
 const CardTags = preload("card_tags.gd")
 
+const BuildSlots = preload("build_slots.gd")
+
 const TABS := ["Basic", "Advanced"]
-const ADVANCED_ROLES := ["mutation", "upgrade"]
 ## Slots 0..9 hold buildings; 10 switches tab; 11 is Back.
 const TAB_SLOT := [10, "Tab"]
 const PER_TAB := 10
 
 
 static func tab_of(b: GameData.BuildingDef) -> int:
-	return 1 if ADVANCED_ROLES.has(b.role) else 0
+	return BuildSlots.page_of(b)
 
 
-## Buildings on `tab`, in the data's tier order.
+## Buildings on `tab`, in data order (their slots come from build_slots.gd).
 static func on_tab(all: Array[GameData.BuildingDef], tab: int) -> Array[GameData.BuildingDef]:
 	var out: Array[GameData.BuildingDef] = []
 	for b in all:
@@ -33,20 +36,20 @@ static func on_tab(all: Array[GameData.BuildingDef], tab: int) -> Array[GameData
 	return out
 
 
-## Fills `card` (command_card.gd) with tab `tab` of the build page.
+## Fills `card` (command_card.gd) with tab `tab` of the build page: every
+## building in its slot and on its key from build_slots.gd, the same slot
+## and key for the same kind of building on every race.
 static func fill(card, tab: int) -> void:
 	var all: Array[GameData.BuildingDef] = card._buildable()
-	var used: Array = ["Esc", TAB_SLOT[1]]
-	var i := 0
-	for b in on_tab(all, tab):
-		if i >= PER_TAB:
-			break
-		var key := Hotkeys.pick(Hotkeys.BUILD, b.id, b.name, used)
-		used.append(key)
+	var plan := BuildSlots.layout(all)
+	var row: Array = plan["pages"][tab]
+	for i in PER_TAB:
+		var b: GameData.BuildingDef = row[i]
+		if b == null:
+			continue
 		var why := _why_not(card, b)
-		card._slot(i, CommandButton.Icon.STRUCTURE, card._short(b.name), "build", b.id, key,
+		card._slot(i, CommandButton.Icon.STRUCTURE, card._short(b.name), "build", b.id, plan["keys"][b.id],
 			tip(card, b, why), why.is_empty(), card._initials(b.name), why, b.cost)
-		i += 1
 	var other := 1 - tab
 	var count := on_tab(all, other).size()
 	if count > 0:

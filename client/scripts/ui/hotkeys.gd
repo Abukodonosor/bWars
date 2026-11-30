@@ -47,8 +47,11 @@ const RALLY := [11, "Y"]
 const RALLY_ATTACK := [10, "A"]
 const CLEAR_RALLY := [9, "C"]
 
-## Build menu letters by building id (mnemonic); anything missing gets the
-## first free letter of its name.
+## Build menu letters by building id (mnemonic) for race-unique buildings;
+## anything missing gets the first free letter of its name. Canonical slots
+## (supply H, feeder F, altar R, base V, tower P, wall W, healer D, first
+## mutation M, mutation tower U, upgrade E) use build_slots.gd's key on
+## every race, whatever this table says.
 const BUILD := {
 	# Ants
 	"ant_hive": "V", "ant_house": "H", "ant_feeder": "F", "ant_chitin_forge": "C",

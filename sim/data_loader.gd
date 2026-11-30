@@ -771,6 +771,8 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 	b.armor_type = _enum(d, "armor_type", "structure", GameData.ARMOR_TYPES, path, data)
 	b.role = _enum(d, "role", "", GameData.BUILDING_ROLES, path, data)
 	b.is_main_base = bool(d.get("is_main_base", false))
+	b.slot = str(d.get("slot", ""))
+	b.slot_hint = str(d.get("slot_hint", ""))
 	b.cancel_rules = d.get("cancel_rules", {}) if d.get("cancel_rules") is Dictionary else {}
 	# Main buildings (role "base": hive, nest) see farther.
 	var default_sight := DEFAULT_BUILDING_SIGHT

@@ -4,6 +4,7 @@
   "faction": "centipedes",
   "role": "utility",
   "slot": "healer",
+  "slot_hint": "healer",
   "tier": 2,
   "hp": 640,
   "sight": 7,
