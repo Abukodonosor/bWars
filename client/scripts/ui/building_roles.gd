@@ -142,3 +142,37 @@ static func draw_minimap(ci: CanvasItem, data: GameData, e, rect: Rect2, own: bo
 	if role.is_empty():
 		return
 	draw(ci, rect.grow(-1.0) if rect.size.x > 8.0 else rect.grow(1.0), role)
+
+
+# --- B menu category: the one place data "role" maps to the four tabs ----
+
+## Tab / tag per building: Supply, Mutation, Base, Hero (build_menu.gd,
+## the build button tag, the selection panel tag).
+const CATEGORIES: Array[String] = ["Supply", "Mutation", "Base", "Hero"]
+const CATEGORY_COLORS := {"Supply": Color("ffcf5a"), "Mutation": Color("e0506a"), "Base": Color("9fb4c8"),
+	"Hero": Color("ff9a3a")}
+## Data role -> category; utility goes by what it does (category_of).
+const ROLE_CATEGORY := {"supply": "Supply", "economy": "Supply", "mutation": "Mutation",
+	"base": "Base", "upgrade": "Base", "defense": "Base"}
+## Utility with an income is Supply-like; heal dens, tunnels, hubs: Base.
+const UTILITY_FALLBACK := "Base"
+
+
+static func category_of(b: GameData.BuildingDef, data: GameData = null) -> String:
+	if b == null:
+		return ""
+	# The main base also summons the first hero: it stays a Base building.
+	if b.role == "base" or b.base_tier > 0:
+		return "Base"
+	if b.has_tag("altar") or b.has_tag("tavern"):
+		return "Hero"
+	for u: String in b.produces:
+		if (data != null and data.heroes.has(u)) or u.begins_with("hero_"):
+			return "Hero"
+	if ROLE_CATEGORY.has(b.role):
+		return ROLE_CATEGORY[b.role]
+	return "Supply" if not b.income.is_empty() else UTILITY_FALLBACK
+
+
+static func category_color(cat: String) -> Color:
+	return CATEGORY_COLORS.get(cat, COLORS[""])
