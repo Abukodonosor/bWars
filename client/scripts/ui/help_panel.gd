@@ -127,7 +127,7 @@ func _page(name: String, bbcode: String) -> void:
 
 
 static func controls_bbcode() -> String:
-	var lines: Array[String] = ["[b]Mouse[/b]",
+	var lines: Array[String] = [preload("beginner/controls_card.gd").bbcode(), "[b]Mouse[/b]",
 		"Left-click: select (Shift adds, Ctrl or double-click: all of that type on screen). Drag: box select.",
 		"Right-click: move, attack an enemy, gather a resource, enter a mutation building, build on a site; with a building selected, set its rally point. Shift queues orders.",
 		"Camera: screen edge, arrow keys, middle-drag, minimap click; wheel zooms. Letter keys are always hotkeys, never camera movement.",

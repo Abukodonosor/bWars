@@ -21,6 +21,14 @@ const COLORS := {"supply": Color("ffcf5a"), "food": Color("7ddc4a"), "minerals":
 const NAMES := {"supply": "Supply", "food": "Food", "minerals": "Minerals", "production": "Army",
 	"mutation": "Mutation", "tech": "Tech", "defense": "Defense", "hero": "Hero", "base": "Main base"}
 const INK := Color(0.05, 0.03, 0.02, 0.9)
+## One-line purpose per role, for build button tooltips.
+const PURPOSES := {"supply": "Raises your supply cap so you can keep training units.",
+	"food": "Food income: workers drop food here or it produces food.",
+	"minerals": "Mineral income: workers drop minerals here or it produces minerals.",
+	"production": "Trains your army.", "mutation": "Evolves units that walk in.",
+	"tech": "Researches upgrades that make your units stronger.",
+	"defense": "Defends your base while the army is away.", "hero": "Summons and revives your heroes.",
+	"base": "Your main base: workers, drop-off and the tier upgrade."}
 
 
 ## Role key of a building definition (see the table above).

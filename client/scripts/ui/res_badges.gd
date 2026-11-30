@@ -46,6 +46,9 @@ static func draw_build_badges(ci: Control, tip: Dictionary, dim: bool) -> void:
 	# The role glyph (building_roles.gd) in its colour; the text tag only
 	# where no role key was given.
 	if tip.has("role_key") and not str(tip["role_key"]).is_empty():
+		var roles = preload("building_roles.gd")
+		var frame: Color = roles.color(str(tip["role_key"])) if not dim else Color("5e5140")
+		ci.draw_rect(Rect2(Vector2.ONE, ci.size - Vector2(2, 2)), Color(frame, 0.85), false, 2.0)
 		var g := Rect2(ci.size.x - 18.0, 3.0, 15.0, 15.0)
 		ci.draw_rect(g.grow(1.0), Color(0, 0, 0, 0.65))
 		preload("building_roles.gd").draw(ci, g.grow(-1.5), str(tip["role_key"]), dim)
