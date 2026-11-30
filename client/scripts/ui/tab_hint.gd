@@ -1,4 +1,4 @@
-## "Tab: next group (Shift+Tab: previous)" beside the group's tiles while the
+## "Tab: next group" beside the group's tiles while the
 ## selection has two or more subgroups. Each Tab press counts (saved in
 ## user://settings.cfg [hints] tab_uses); after USES presses it fades out
 ## for good: by then the player knows. It only watches the key, never eats
@@ -7,7 +7,8 @@ extends Label
 
 const Settings = preload("res://scripts/settings.gd")
 
-const TEXT := "Tab: next group (Shift+Tab: previous)"
+## Short: it sits beside the group's tiles; Shift+Tab is in the tooltip.
+const TEXT := "Tab: next group"
 const USES := 5
 const SECTION := "hints"
 const KEY := "tab_uses"
@@ -28,7 +29,8 @@ static func attach(game: Node) -> Control:
 func _ready() -> void:
 	name = "TabHint"
 	text = TEXT
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tooltip_text = "Tab: next group   Shift+Tab: previous"
+	mouse_filter = Control.MOUSE_FILTER_PASS
 	add_theme_font_size_override("font_size", 12)
 	add_theme_color_override("font_color", Color("c9a24a"))
 	uses = load_uses(file)

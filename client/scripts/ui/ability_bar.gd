@@ -1,12 +1,10 @@
-## The spell strip of the centre panel: the active subgroup's abilities
-## (ability_group.gd: a hero's own bar, or the union over every unit of the
-## subgroup), one row of up to 8 large buttons with hotkeys, cooldown sweeps,
-## mana costs, rank pips, ready-caster badges and autocast state; faint
-## placeholders keep the grid tidy, a page arrow appears past 8. Hero spells
-## first with "+" learn badges; a group's passives and auras are small icons
-## in the header. Reads the World, emits intents (the client never writes
-## sim state). Left-click / hotkey: cast (the ready caster closest to the
-## target); right-click: toggle autocast; Ctrl + hotkey / "+": learn (heroes).
+## The centre panel's spell strip: the active subgroup's abilities (a hero's
+## bar, or the union over the subgroup; ability_group.gd), one row of up to
+## 8 large buttons (hotkeys, cooldown sweeps, mana costs, rank pips, ready
+## casters, autocast), faint placeholders, a page arrow past 8; hero spells
+## first with "+" learn badges, a group's passives and auras as small header
+## icons. Reads the World, emits intents. Click / hotkey: cast; right-click:
+## autocast; Ctrl + hotkey / "+": learn (heroes).
 extends PanelContainer
 
 const World = preload("res://sim/world.gd")
@@ -291,8 +289,10 @@ func _fill_passives() -> void:
 		if not t.visible:
 			continue
 		var a: GameData.AbilityDef = world.data.abilities[list[i]]
-		t.texture = IconLibrary.icon_sized(a.id, "abilities", "normal", PASSIVE_ICON)
-		t.tooltip_text = "%s (%s)\n%s" % [a.name, "aura" if a.is_aura() else "passive", a.description]
+		if t.get_meta("id", "") != a.id:   # set once per ability, not every frame
+			t.set_meta("id", a.id)
+			t.texture = IconLibrary.icon_sized(a.id, "abilities", "normal", PASSIVE_ICON)
+			t.tooltip_text = "%s (%s)\n%s" % [a.name, "aura" if a.is_aura() else "passive", a.description]
 
 
 ## Colour by what the ability does (game_orders.gd tints the cast ring with it).

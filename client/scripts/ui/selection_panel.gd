@@ -50,6 +50,10 @@ var _ids: Array[int] = []
 ## Active subgroup (Tab); its first unit drives the portrait.
 var _active: Array[int] = []
 var _top: HBoxContainer
+## Holds the top row at a fixed height (fit_height): a plain Control, so what
+## is inside (buffs, evolution bars, a long status) can never resize the
+## panel or move the spell strip; overflow is clipped, never pushed down.
+var _top_clip: Control
 var _portrait: UnitPortrait
 ## Gold arrow on the portrait when the unit can evolve (evolve_arrow.gd);
 ## the options themselves are in the Evolve side panel (E).
@@ -74,11 +78,17 @@ var _status: Label:
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 3)
+	_top_clip = Control.new()
+	_top_clip.name = "TopClip"
+	_top_clip.clip_contents = true
+	_top_clip.custom_minimum_size.y = DETAILS_H + 30.0
+	_top_clip.mouse_filter = Control.MOUSE_FILTER_PASS
+	add_child(_top_clip)
 	_top = HBoxContainer.new()
 	_top.name = "TopRow"
-	_top.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_top.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_top.add_theme_constant_override("separation", 10)
-	add_child(_top)
+	_top_clip.add_child(_top)
 	_build_portrait()
 	var info_row := HBoxContainer.new()
 	info_row.name = "InfoRow"
@@ -147,6 +157,7 @@ func set_selection(ids: Array[int], active: Array[int] = []) -> void:
 	# A group keeps the solo block (for its focused unit) above its tiles.
 	_details.visible = any
 	_details.name_suffix = "  ×%d" % _ids.size() if multi else ""
+	_details.group_ids = _ids if multi else ([] as Array[int])
 	_grid.visible = multi
 	group_row.visible = multi
 	_empty_hint.visible = not any
@@ -177,8 +188,6 @@ func update_values() -> void:
 	match e.kind:
 		Entity.Kind.UNIT:
 			_details.show_unit(e)
-			if _ids.size() > 1:
-				_details.show_group_ranges(_ids)
 		Entity.Kind.BUILDING:
 			_details.show_building(e)
 		Entity.Kind.RESOURCE:
@@ -248,6 +257,7 @@ func fit_height(h: float) -> void:
 	var strip_h := 22.0 + 3.0 + side + 4.0 + 10.0
 	_strip.custom_minimum_size = Vector2(0, strip_h)
 	var top_h := maxf(h - strip_h - 4.0 - 6.0, 60.0)
+	_top_clip.custom_minimum_size.y = top_h
 	_portrait.custom_minimum_size = Vector2(minf(roundf(top_h * 0.9), PORTRAIT_MAX_W), top_h)
 	# The group's portrait row takes what the details block leaves.
 	var tile := clampf(top_h - maxf(_details.get_combined_minimum_size().y, DETAILS_H) - 4.0, TILE_MIN, TILE_MAX)
