@@ -102,7 +102,17 @@ func _autocast_target(u: Entity, a: GameData.AbilityDef) -> Entity:
 		var reach := a.range if a.needs_unit() or a.needs_point() else a.radius
 		var best: Entity = null
 		var best_key := 0
+		var up := u.position
+		var lim: int = reach + u.radius
 		for t: Entity in w.entities():
+			# Exact early reject before the costly filter: dist >= |dx| and
+			# |dy| (Fixed.isqrt floors), so outside the box is outside reach.
+			# Most entities fail here; candidates and their order are unchanged.
+			var r: int = lim + t.radius
+			var dx: int = t.position.x - up.x
+			var dy: int = t.position.y - up.y
+			if dx > r or dx < -r or dy > r or dy < -r:
+				continue
 			if not ax.ability_effects._passes_filter(u, t, a.target_filter, "ally"):
 				continue
 			var m := ax.max_hp(t)
