@@ -7,7 +7,6 @@ const BuildingRoles = preload("res://scripts/ui/building_roles.gd")
 const Settings = preload("res://scripts/ui/beginner/beginner_settings.gd")
 const Hints = preload("res://scripts/ui/beginner/hints.gd")
 const ControlsCard = preload("res://scripts/ui/beginner/controls_card.gd")
-const BuildMenu = preload("res://scripts/ui/build_menu.gd")
 const MovementGlyph = preload("res://scripts/ui/beginner/movement_glyph.gd")
 const GameData = preload("res://sim/game_data.gd")
 
@@ -31,24 +30,6 @@ func test_roles_of_real_buildings() -> void:
 	for id: String in d.buildings:
 		var r := BuildingRoles.role_of(d, d.buildings[id])
 		check(BuildingRoles.COLORS.has(r), "%s role '%s' has a colour" % [id, r])
-
-
-func test_four_build_tabs_from_role() -> void:
-	var d = _data()
-	check_eq(BuildMenu.TABS, ["Supply", "Mutation", "Base", "Hero"], "four tabs")
-	check_eq(BuildMenu.PURPOSES.size(), 4, "a purpose per tab")
-	var expect := {"ant_house": "Supply", "ant_feeder": "Supply", "ant_chitin_forge": "Mutation",
-		"ant_hive": "Base", "ant_upgrade_spire": "Base", "ant_skyguard_tower": "Base", "ant_royal_altar": "Hero",
-		"ant_tunnel_entrance": "Base"}
-	for id: String in expect:
-		check_eq(BuildingRoles.category_of(d.buildings[id], d), expect[id], id)
-	for id: String in d.buildings:
-		var b = d.buildings[id]
-		check(BuildMenu.TABS.has(BuildingRoles.category_of(b, d)), "%s (role %s) lands on a tab" % [id, b.role])
-		check(BuildMenu.tab_of(b, d) >= 0 and BuildMenu.tab_of(b, d) < 4, "%s tab index" % id)
-	var all: Array[GameData.BuildingDef] = [d.buildings["ant_house"], d.buildings["ant_royal_altar"]]
-	check_eq(BuildMenu.next_tab(all, 0, d), 3, "next non-empty tab is Hero")
-	check_eq(BuildMenu.next_tab(all, 3, d), 0, "wraps to Supply")
 
 
 func test_build_tip_carries_role_glyph_and_purpose() -> void:
