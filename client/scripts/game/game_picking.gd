@@ -110,6 +110,9 @@ func _on_tile_clicked(ids: Array[int], shift: bool, ctrl: bool) -> void:
 		selection.select_same_type(e, _on_screen_entities(), false)
 	elif shift:
 		selection.drop(ids)
+	elif ids.size() == 1:
+		# A unit's portrait: select just that unit; the panel shows its stats.
+		selection.click(e, false)
 	else:
 		selection.keep_type(e.type_id)
 

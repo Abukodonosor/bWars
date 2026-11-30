@@ -18,6 +18,7 @@ const STAT_ICON_KIND := {"damage": "damage", "range": "range", "dps": "dps", "ar
 
 var world: World
 var local_player := 0
+var name_suffix := ""   # "  ×4" after a group's name (selection_panel.gd)
 var _name: Label
 ## Food leaf / mineral crystal glyph left of the name, for resource nodes.
 var _name_icon: Control
@@ -35,8 +36,7 @@ var _chip_labels := {}
 var _chip_rows := {}
 var _mana_bar: ProgressBar
 var _mana_text: Label
-## Buff icons under the stats (no item inventory: loot is not carried).
-var _extras: HBoxContainer
+var _extras: HBoxContainer   # buff icons beside the mana bar (no item inventory)
 var _buffs: HBoxContainer
 
 
@@ -93,7 +93,11 @@ func _ready() -> void:
 	_mana_text = _centered_label()
 	_mana_text.add_theme_font_size_override("font_size", 11)
 	_mana_bar.add_child(_mana_text)
-	add_child(_mana_bar)
+	# Buff icons share the mana bar's row: the block keeps its height.
+	var mana_row := HBoxContainer.new()
+	mana_row.add_theme_constant_override("separation", 10)
+	add_child(mana_row)
+	mana_row.add_child(_mana_bar)
 	# Stats as a grid of chips, two to a row: a drawn icon (sword damage,
 	# bow range, boots speed, ...) and the number. The panel places it beside
 	# these details, so the spell strip below keeps its height.
@@ -140,7 +144,7 @@ func _ready() -> void:
 	add_child(_stats)
 	_extras = HBoxContainer.new()
 	_extras.add_theme_constant_override("separation", 16)
-	add_child(_extras)
+	mana_row.add_child(_extras)
 	_buffs = HBoxContainer.new()
 	_buffs.name = "Buffs"
 	_buffs.add_theme_constant_override("separation", 3)
@@ -151,6 +155,11 @@ func _ready() -> void:
 
 func show_unit(e: Entity) -> void:
 	UnitView.show_unit(self, e)
+
+
+## A group: chips whose values differ over `ids` become min-max ranges.
+func show_group_ranges(ids: Array[int]) -> void:
+	UnitView.show_ranges(self, ids)
 
 
 ## Full stats and the data description (the portrait's tooltip too).

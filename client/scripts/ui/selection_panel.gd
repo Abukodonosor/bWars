@@ -1,9 +1,12 @@
 ## Centre of the bottom HUD, in two rows. Top: a live 3D portrait of the
-## active type (unit_portrait.gd), then either its details and stat chips
-## (selection_details.gd) or, for a group, the subgroup grid
-## (selection_grid.gd). A thin gold divider. Bottom: the spell strip, a dark
-## inset across the full width that ability_bar.gd docks into; it keeps its
-## two-row height even when empty, so the panel never jumps.
+## active type (unit_portrait.gd), then its details and stat chips
+## (selection_details.gd); a group shows the very same block for its focused
+## unit (the Tab subgroup's first, or the one clicked), the stats as a shared
+## value or a min-max range over the group, with one row of portrait tiles
+## under it (selection_grid.gd). A thin gold divider. Bottom: the spell
+## strip, a dark inset across the full width that ability_bar.gd docks into
+## as one row of large buttons; it keeps its height even when empty, so the
+## panel never jumps.
 extends VBoxContainer
 
 const World = preload("res://sim/world.gd")
@@ -17,9 +20,16 @@ signal tile_clicked(ids: Array[int], shift: bool, ctrl: bool)
 
 const GOLD := Color("c9a24a")
 ## Spell button side as a share of the frame's inner height (hud_layout.gd).
-const SPELL_SHARE := 0.225
-const SPELL_MIN := 40.0
+const SPELL_SHARE := 0.245
+const SPELL_MIN := 52.0
 const SPELL_MAX := 56.0
+## Group portrait tiles: their side is what the top row leaves under the
+## details block, within these bounds.
+## Height of the unit block (name, owner line, HP + status, mana) when it
+## is not laid out yet.
+const DETAILS_H := 94.0
+const TILE_MIN := 26.0
+const TILE_MAX := 40.0
 ## The portrait never takes the width the details and stat chips need.
 const PORTRAIT_MAX_W := 80.0
 
@@ -49,8 +59,10 @@ var _role := ""
 var _details: SelectionDetails
 var _grid: SelectionGrid
 var _empty_hint: Label
-## Right of the portrait: details or group tiles.
+## Right of the portrait: the unit block, then a group's tile row.
 var info_column: VBoxContainer
+## The group's tiles and, beside them, its hints (tab_hint.gd).
+var group_row: HBoxContainer
 ## The spell strip's content box (ability_bar.gd is added here by hud.gd).
 var spell_area: VBoxContainer
 var _strip: PanelContainer
@@ -84,9 +96,13 @@ func _ready() -> void:
 	_details.local_player = local_player
 	info_column.add_child(_details)
 	info_row.add_child(_details.chips)
+	group_row = HBoxContainer.new()
+	group_row.name = "GroupRow"
+	group_row.add_theme_constant_override("separation", 8)
+	info_column.add_child(group_row)
 	_grid = SelectionGrid.new()
 	_grid.name = "SelectionGrid"
-	info_column.add_child(_grid)
+	group_row.add_child(_grid)
 	_grid.tile_action.connect(func(ids: Array[int], shift: bool, ctrl: bool) -> void: tile_clicked.emit(ids, shift, ctrl))
 	_empty_hint = Label.new()
 	_empty_hint.theme_type_variation = &"MutedLabel"
@@ -128,15 +144,19 @@ func set_selection(ids: Array[int], active: Array[int] = []) -> void:
 	var multi := _ids.size() > 1
 	var any := not _ids.is_empty()
 	_portrait.visible = any
-	_details.visible = any and not multi
+	# A group keeps the solo block (for its focused unit) above its tiles.
+	_details.visible = any
+	_details.name_suffix = "  ×%d" % _ids.size() if multi else ""
 	_grid.visible = multi
+	group_row.visible = multi
 	_empty_hint.visible = not any
 	info_column.visible = any
 	info_column.get_parent().visible = any
-	if not any or multi:
+	if not any:
 		_details.chips.visible = false
 	if multi:
 		_grid.world = world
+		_grid.focus_id = focused_id()
 		_grid.set_selection(_ids, _active)
 	_update_portrait()
 	update_values()
@@ -151,17 +171,24 @@ func update_values() -> void:
 	_evo_arrow.unit_id = _active[0] if not _active.is_empty() else -1
 	if _ids.size() > 1:
 		_grid.update(get_process_delta_time())
-		return
-	var e := world.get_entity(_ids[0])
+	var e := world.get_entity(focused_id())
 	if e == null:
 		return
 	match e.kind:
 		Entity.Kind.UNIT:
 			_details.show_unit(e)
+			if _ids.size() > 1:
+				_details.show_group_ranges(_ids)
 		Entity.Kind.BUILDING:
 			_details.show_building(e)
 		Entity.Kind.RESOURCE:
 			_details.show_resource(e)
+
+
+## The unit the block describes: the active subgroup's first (Tab), which
+## is the one clicked when a group's tile is clicked (game_picking.gd).
+func focused_id() -> int:
+	return _active[0] if not _active.is_empty() else (_ids[0] if not _ids.is_empty() else -1)
 
 
 func _update_portrait() -> void:
@@ -216,8 +243,12 @@ func fit_height(h: float) -> void:
 	var bar := spell_area.get_child(0) if spell_area.get_child_count() > 0 else null
 	if bar != null and bar.has_method("dock"):
 		bar.dock(8, Vector2(side, side))
-	# Header line, two rows with their gap, the strip's padding and border.
-	var strip_h := 14.0 + 3.0 + side * 2.0 + 4.0 + 10.0
+	# Header line (title, passive icons), one row of buttons, the strip's
+	# padding and border.
+	var strip_h := 22.0 + 3.0 + side + 4.0 + 10.0
 	_strip.custom_minimum_size = Vector2(0, strip_h)
 	var top_h := maxf(h - strip_h - 4.0 - 6.0, 60.0)
 	_portrait.custom_minimum_size = Vector2(minf(roundf(top_h * 0.9), PORTRAIT_MAX_W), top_h)
+	# The group's portrait row takes what the details block leaves.
+	var tile := clampf(top_h - maxf(_details.get_combined_minimum_size().y, DETAILS_H) - 4.0, TILE_MIN, TILE_MAX)
+	_grid.set_tile_size(Vector2(tile, tile))

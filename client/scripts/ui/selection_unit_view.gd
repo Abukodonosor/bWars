@@ -12,7 +12,7 @@ const StatLines = preload("stat_lines.gd")
 static func show_unit(v, e: Entity) -> void:
 	preload("res_badges.gd").hide(v._name_icon)
 	var d: GameData.UnitDef = v.world.data.units[e.type_id]
-	v._name.text = v.world.evolution.display_name(e)
+	v._name.text = v.world.evolution.display_name(e) + v.name_suffix
 	# Built locally, assigned once: a text that flips mid-frame re-sorts the HUD.
 	var sub := "%s  ·  %s" % [v._owner_text(e.owner), v._faction_text(d.faction)]
 	var rec = v.world.heroes.record_of(e)
@@ -85,6 +85,56 @@ static func show_chips(v, s: Dictionary, extra: Array[String]) -> void:
 	c["pool"].tooltip_text = "Spent by abilities; refills over time."
 	for key in v._chip_rows:
 		v._chip_rows[key].visible = v._chip_labels[key].visible
+
+
+## A group's chips: a value every unit shares stays as the focused unit
+## showed it; one that differs becomes "lo-hi" ("6-12"), plain numbers.
+static func show_ranges(v, ids: Array[int]) -> void:
+	var all: Array[Dictionary] = []
+	for id in ids:
+		var e: Entity = v.world.get_entity(id)
+		if e != null and e.is_unit():
+			all.append(StatLines.unit_stats(v.world, e))
+	if all.size() < 2:
+		return
+	var c: Dictionary = v._chip_labels
+	var dmg := _span(all, "damage", "%d")
+	if not dmg.is_empty():
+		var kinds := _span(all, "attack_kind", "%s")
+		c["damage"].text = "%s (%s)" % [dmg, kinds if not kinds.is_empty() else all[0]["attack_kind"]]
+	_put(c["dps"], _span(all, "dps", "%.1f"), " DPS")
+	_put(c["armor"], _span(all, "armor", "%d"), "")
+	_put(c["speed"], _span(all, "speed", "%.1f"), "")
+	_put(c["supply"], _span(all, "supply", "%d"), "", "[b][color=#ffcf5a]-", "[/color][/b]")
+	var ranged := all.filter(func(s: Dictionary) -> bool: return s["attack_kind"] == "ranged")
+	if not ranged.is_empty() and ranged.size() < all.size():
+		c["range"].text = "Melee-%s" % _span(ranged, "range", "%.1f", true)
+	elif not ranged.is_empty():
+		_put(c["range"], _span(ranged, "range", "%.1f"), "")
+	for key in v._chip_rows:
+		v._chip_rows[key].visible = v._chip_labels[key].visible
+
+
+## "lo-hi" when `key` differs over `all` ("" when every unit shares it);
+## `always` gives the lone value too. Strings: "a/b".
+static func _span(all: Array, key: String, fmt: String, always := false) -> String:
+	var vals := all.map(func(s: Dictionary) -> Variant: return s[key])
+	if vals[0] is String:
+		var u: Array = []
+		for x in vals:
+			if not u.has(x):
+				u.append(x)
+		return "/".join(u) if u.size() > 1 or always else ""
+	var lo: float = vals.min()
+	var hi: float = vals.max()
+	if is_equal_approx(lo, hi):
+		return fmt % lo if always else ""
+	return "%s-%s" % [fmt % lo, fmt % hi]
+
+
+static func _put(chip: RichTextLabel, span: String, suffix: String, pre := "", post := "") -> void:
+	if not span.is_empty():
+		chip.text = pre + span + post + suffix
 
 
 static func set_mana(v, e: Entity) -> void:

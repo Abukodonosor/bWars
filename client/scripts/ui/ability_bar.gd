@@ -1,14 +1,12 @@
 ## The spell strip of the centre panel: the active subgroup's abilities
 ## (ability_group.gd: a hero's own bar, or the union over every unit of the
-## subgroup), two rows of up to 8 buttons with hotkeys, cooldown sweeps,
+## subgroup), one row of up to 8 large buttons with hotkeys, cooldown sweeps,
 ## mana costs, rank pips, ready-caster badges and autocast state; faint
-## placeholders keep the grid tidy and a page arrow appears past 16. Hero
-## spells come first with "+" learn badges; in a group, passives and auras
-## are a small icon row in the header. Reads the World, emits intents; the
-## game turns them into Commands (the client never writes sim state).
-##   left-click / hotkey      cast (the ready caster closest to the target)
-##   right-click              toggle autocast (for every caster in the group)
-##   Ctrl + hotkey / "+"      learn the next rank (heroes)
+## placeholders keep the grid tidy, a page arrow appears past 8. Hero spells
+## first with "+" learn badges; a group's passives and auras are small icons
+## in the header. Reads the World, emits intents (the client never writes
+## sim state). Left-click / hotkey: cast (the ready caster closest to the
+## target); right-click: toggle autocast; Ctrl + hotkey / "+": learn (heroes).
 extends PanelContainer
 
 const World = preload("res://sim/world.gd")
@@ -24,7 +22,7 @@ signal learn_pressed(ability_id: String)
 signal autocast_pressed(ability_id: String)
 
 const PER_ROW := 8
-const ROWS := 2
+const ROWS := 1
 const MAX_SLOTS := PER_ROW * ROWS
 const PASSIVE_ICON := 22
 
@@ -75,6 +73,8 @@ func _ready() -> void:
 	_page_button.focus_mode = Control.FOCUS_NONE
 	_page_button.tooltip_text = "More abilities"
 	_page_button.pressed.connect(func() -> void: _page += 1)
+	_page_button.custom_minimum_size = Vector2(22, 18)   # small: the header stays icon-high
+	_page_button.add_theme_font_size_override("font_size", 11)
 	head.add_child(_page_button)
 	_grid = GridContainer.new()
 	_grid.columns = PER_ROW
