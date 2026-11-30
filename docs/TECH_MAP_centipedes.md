@@ -6,7 +6,7 @@ button; in the main menu: Race Tech Map. Format: cost, build or mutation time, r
 - **Symbiote Grub** (worker) builds:
   - **Hollow** T1 base: 345 minerals, 78s, 2 workers
     - trains **Symbiote Grub**
-  - **Rot Pit** T1 economy: 115 minerals, 26s, 1 worker, requires Hollow
+  - **Carrion Pit** T1 economy: 115 minerals, 26s, 1 worker, requires Hollow
   - **Symbiont Garden** T1 supply: 105 minerals, 22s, 1 worker, requires Hollow
     - Symbiote Grub -> **Symbiote Medic**: 30 food 45 minerals, 18s
   - **Millipede Den** T1 mutation: 155 minerals, 51s, 1 worker, requires Hollow

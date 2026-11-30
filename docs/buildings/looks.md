@@ -71,7 +71,7 @@ and the hand-made scripts; icons: `tools/icons/glyphs_race_buildings.py`.
 - **Hollow** (`centipede_hollow`): hollow log on end under three chitin arches
 - **Chitin Palisade** (`centipede_chitin_palisade`): row of rusted shell plates stuck edge-up
 - **Spore Pod** (`centipede_spore_pod`): split puffball on a segmented stalk
-- **Rot Pit** (`centipede_feeder`): mulch pit ringed by curved ribs, gold spores
+- **Carrion Pit** (`centipede_feeder`): sunken mulch pit ringed by rib bones, skulls, shells and a rotting carcass; green rot glow and circling flies
 - **Millipede Den** (`centipede_millipede_den`): bark mound with curled millipedes half buried
 - **Molting Pit** (`centipede_molting_pit`): deep pit hung with shed skins on chitin hooks
 - **Molt Tower** (`centipede_mutation_tower`): pit with a stack of shed rusted body rings, split glowing top

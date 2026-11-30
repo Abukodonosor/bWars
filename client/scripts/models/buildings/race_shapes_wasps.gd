@@ -8,7 +8,7 @@ const B := preload("res://scripts/models/buildings/building_kit.gd")
 const Kit := preload("res://scripts/models/mesh_kit.gd")
 const A := preload("res://scripts/models/buildings/procedural_shapes_a.gd")
 
-const SHAPES := ["wsp_nest", "wsp_comb", "wsp_cup", "wsp_kiln", "wsp_wall", "wsp_turret", "wsp_spire"]
+const SHAPES := ["wsp_nest", "wsp_comb", "wsp_kiln", "wsp_wall", "wsp_turret", "wsp_spire"]
 const YELLOW := Color(0.95, 0.75, 0.1)
 const BLACK := Color(0.08, 0.07, 0.06)
 
@@ -78,17 +78,6 @@ static func wsp_comb(r: Node3D, ctx: Dictionary) -> void:
 		B.part(b, B.mesh("wsp_pool", func(): return Kit.ellipsoid(Vector3(0.7, 0.04, 0.7))), B.glow(YELLOW, 1.0),
 				Vector3(0, y0 + tiers * 0.42 + 0.05, 0))
 	B.gem(r, b, Vector3(0, y0 + tiers * 0.5 + 0.2, 0), 0.14, B.glow(ctx.glow, 1.8))
-
-
-## Nectar cup: an open paper cup brimming with amber nectar.
-static func wsp_cup(r: Node3D, ctx: Dictionary) -> void:
-	var b: Node3D = r.body
-	var prof := PackedVector2Array([Vector2(0.5, 0), Vector2(1.2, 0.5), Vector2(1.45, 1.1), Vector2(1.35, 1.15)])
-	B.part(b, B.mesh("wsp_cup", func(): return Kit.lathe(prof, 6, 0.05, 2)), ctx.main, Vector3.ZERO)
-	B.part(b, B.mesh("wsp_cup_band", func(): return B._ring_xz(1.3, 0.05)), _band(true), Vector3(0, 0.75, 0))
-	B.part(b, B.mesh("wsp_nectar", func(): return Kit.ellipsoid(Vector3(1.3, 0.05, 1.3))), B.glow(ctx.glow, 1.2),
-			Vector3(0, 1.05, 0))
-	B.light(b, ctx.glow, 0.6, 3.5, Vector3(0, 1.3, 0))
 
 
 ## Mud Kiln: a cluster of round mud pots (potter wasps) around a kiln mouth.

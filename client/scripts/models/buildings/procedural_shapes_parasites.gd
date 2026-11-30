@@ -11,7 +11,7 @@ const Kit := preload("res://scripts/models/mesh_kit.gd")
 const Mat := preload("res://scripts/models/chitin_materials.gd")
 const A := preload("res://scripts/models/buildings/procedural_shapes_a.gd")
 
-const SHAPES := ["ps_host_mound", "ps_egg_clutch", "ps_blood_pool", "ps_tick_nursery", "ps_louse_warren", "ps_flea_pit",
+const SHAPES := ["ps_host_mound", "ps_egg_clutch", "ps_tick_nursery", "ps_louse_warren", "ps_flea_pit",
 	"ps_leech_bog", "ps_bile_cyst"]
 const BLOOD := Color(0.95, 0.1, 0.08)
 const BILE := Color(0.78, 0.95, 0.22)
@@ -147,24 +147,6 @@ static func ps_egg_clutch(r: Node3D, ctx: Dictionary) -> void:
 			var at := base.lerp(tip, t)
 			sac(r, b, at + Vector3(0.12, 0, 0), Vector3(0.17, 0.27, 0.17), nit, h + k * 0.7)
 	B.part(b, B.mesh("ps_clutch_band", func(): return B._ring_xz(0.9, 0.05)), ctx.accent, Vector3(0, 0.2, 0))
-
-
-## Feeder: a skin basin brimming with glossy blood, a ribbed rim, bubbles.
-static func ps_blood_pool(r: Node3D, ctx: Dictionary) -> void:
-	var b: Node3D = r.body
-	var prof := PackedVector2Array([Vector2(1.9, 0), Vector2(1.95, 0.45), Vector2(1.7, 0.65), Vector2(1.45, 0.4),
-		Vector2(0, 0.3)])
-	skin(b, "basin", prof, ctx, 0.2)
-	var blood := Mat.matte(Color(0.35, 0.02, 0.03), {"roughness": 0.05, "clearcoat": 1.0, "translucency": 0.5,
-		"emission_color": BLOOD, "fresnel_glow": 0.4, "mottling": 0.4, "mottle_scale": 4.0})
-	B.part(b, B.mesh("ps_blood_surf", func(): return Kit.ellipsoid(Vector3(1.5, 0.08, 1.5))), blood, Vector3(0, 0.48, 0))
-	for i in 12:
-		var a := float(i) / 12.0 * TAU
-		B.horn(b, Vector3(cos(a), 0, sin(a)) * 1.85, -a, 0.75, 0.1, ctx.trim, 1.0)
-	for k in 6:
-		var a := k * 1.9
-		sac(r, b, Vector3(cos(a) * 0.3 * k * 0.3, 0.55, sin(a) * 0.3 * k * 0.3), Vector3(0.12, 0.08, 0.12), blood_sac(), k)
-	B.light(b, BLOOD, 0.6, 4.0, Vector3(0, 1.0, 0))
 
 
 ## Tick nursery: an engorged grey-pink tick-shaped sac on eight stubby
