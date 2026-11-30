@@ -460,14 +460,26 @@
     {"id": 154, "doodad": "hanging_roots", "x": 75.0, "y": 177.0, "facing": 207.8, "scale": 0.84},
     {"id": 155, "doodad": "hanging_roots", "x": 79.0, "y": 75.0, "facing": 297.8, "scale": 0.84},
     {"id": 156, "doodad": "hanging_roots", "x": 181.0, "y": 79.0, "facing": 27.8, "scale": 0.84},
-    {"id": 157, "doodad": "hanging_roots", "x": 177.0, "y": 181.0, "facing": 117.8, "scale": 0.84}
+    {"id": 157, "doodad": "hanging_roots", "x": 177.0, "y": 181.0, "facing": 117.8, "scale": 0.84},
+    {"id": 158, "doodad": "crystal_giant", "x": 37.0, "y": 143.0, "facing": 59.7, "scale": 2.6, "blocking": true, "radius": 2.6},
+    {"id": 159, "doodad": "crystal_giant", "x": 113.0, "y": 37.0, "facing": 149.7, "scale": 2.6, "blocking": true, "radius": 2.6},
+    {"id": 160, "doodad": "crystal_giant", "x": 219.0, "y": 113.0, "facing": 239.7, "scale": 2.6, "blocking": true, "radius": 2.6},
+    {"id": 161, "doodad": "crystal_giant", "x": 143.0, "y": 219.0, "facing": 329.7, "scale": 2.6, "blocking": true, "radius": 2.6},
+    {"id": 162, "doodad": "boulder_huge", "x": 53.0, "y": 171.0, "facing": 51.0, "scale": 3.0, "blocking": true, "radius": 3.0},
+    {"id": 163, "doodad": "boulder_huge", "x": 85.0, "y": 53.0, "facing": 141.0, "scale": 3.0, "blocking": true, "radius": 3.0},
+    {"id": 164, "doodad": "boulder_huge", "x": 203.0, "y": 85.0, "facing": 231.0, "scale": 3.0, "blocking": true, "radius": 3.0},
+    {"id": 165, "doodad": "boulder_huge", "x": 171.0, "y": 203.0, "facing": 321.0, "scale": 3.0, "blocking": true, "radius": 3.0},
+    {"id": 166, "doodad": "glowcap_giant", "x": 41.0, "y": 113.0, "facing": 188.9, "scale": 1.8, "blocking": true, "radius": 1.8},
+    {"id": 167, "doodad": "glowcap_giant", "x": 143.0, "y": 41.0, "facing": 278.9, "scale": 1.8, "blocking": true, "radius": 1.8},
+    {"id": 168, "doodad": "glowcap_giant", "x": 215.0, "y": 143.0, "facing": 8.9, "scale": 1.8, "blocking": true, "radius": 1.8},
+    {"id": 169, "doodad": "glowcap_giant", "x": 113.0, "y": 215.0, "facing": 98.9, "scale": 1.8, "blocking": true, "radius": 1.8}
   ],
-  "regions": [{"id": 158, "name": "center", "x": 116.0, "y": 116.0, "w": 24.0, "h": 24.0}],
+  "regions": [{"id": 170, "name": "center", "x": 116.0, "y": 116.0, "w": 24.0, "h": 24.0}],
   "objective_sites": [
-    {"id": 159, "x": 139.0, "y": 103.0, "kind": "objective_site"},
-    {"id": 160, "x": 153.0, "y": 139.0, "kind": "objective_site"},
-    {"id": 161, "x": 117.0, "y": 153.0, "kind": "objective_site"},
-    {"id": 162, "x": 103.0, "y": 117.0, "kind": "objective_site"}
+    {"id": 171, "x": 139.0, "y": 103.0, "kind": "objective_site"},
+    {"id": 172, "x": 153.0, "y": 139.0, "kind": "objective_site"},
+    {"id": 173, "x": 117.0, "y": 153.0, "kind": "objective_site"},
+    {"id": 174, "x": 103.0, "y": 117.0, "kind": "objective_site"}
   ],
   "triggers": []
 }

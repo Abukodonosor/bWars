@@ -131,16 +131,16 @@ python3 tools/gen_expansion_map.py --check    # exit 1 if a map on disk is stale
 
 | map | players | sites | symmetry | features |
 |---|---|---|---|---|
-| expanse_duel | 2 | 16 | half turn | high-ground mains, short ridges, central pond |
+| expanse_duel | 2 | 16 | half turn | boulder-ringed mains, short rock walls, central pond |
 | expanse_quad | 4 | 24 | quarter turns | shared edge sites, guarded gold near the middle |
-| expanse_grand | 8 | 32 | all eight | central plateau with four ramps |
-| highland_ridges | 2 | 14 | half turn | ridges with gaps, high-ground mains and thirds |
+| expanse_grand | 8 | 32 | all eight | a boulder ring in the middle with four gaps |
+| highland_ridges | 2 | 14 | half turn | rock walls cut by lane chokes, ringed mains and thirds |
 | river_delta | 4 | 20 | quarter turns | four streams from a central pool, leaf bridges |
 | mushroom_forest | 2 | 15 | half turn | dense giant mushrooms leave lanes; gold in the middle |
 
 Specs live in `tools/expansion_specs.py` (sites in cells from the map centre, base 0's frame), terrain in
-`expansion_field.py` (plateaus with cliff bands and ramps, ridges, rivers, bridges), sites in
-`expansion_sites.py`, props in `expansion_props.py`. The generator reuses the symmetry groups of
+`expansion_field.py` (rivers, ponds, bridges; no cliffs), sites in `expansion_sites.py`, the big-prop walls
+in `prop_walls.py` (theme mixes in `prop_kits.py`), ambient props in `expansion_props.py`. The generator reuses the symmetry groups of
 `cave_carve.py` and asserts exact terrain and prop symmetry, 3-wide paths from every start to every
 start and site, equal sorted site distances for every start, the natural as the nearest expansion, and
 every node on free ground. Twin Hollows and Grand Meadow got sites on their existing base locations
@@ -166,6 +166,43 @@ logs and fungi, with natural boundaries and no hard geometric lines. They are al
   never drawn; the validator keeps them on free ground, out of colony rings and away from blockers.
   The cave maps get them too (`gen_cave_map.py`, narrow-tunnel room).
 
+### Big props as boundaries (no cliffs, no plateaus)
+
+The maps must not read as sci-fi high ground. Blocking big props are the only walls; every other cell
+is walkable (rivers and ponds stay water). `tools/prop_walls.py` builds the structure from the spec:
+
+- **Enclosures**: each spec plateau becomes a ring of thick boulders (mesas on dry maps, bracket stumps in
+  fungal ones) open only at its ramps. The generator asserts at most two openings (or the ramp count) and
+  floods the inside to prove no other leak. A site's clear zone may cut a second opening (a back door).
+- **Lines**: overlapping rocks along each spec ridge, cut where a lane crosses (chokes 5.6 cells wide).
+- **Masses**: wall pieces over the ground between lanes (3.2 cells either side stay open, so lanes are
+  6.4 cells wide), hugging the sites so expansions sit in nooks. The middle field (13% of the map's
+  smaller side) stays open, with lone big props to flank round.
+- **Crossings**: a few long lanes get a `log_crossing` (a giant log with a walkable bark ramp in the
+  middle) or a `root_arch_giant` (only its feet block) across them.
+- **Caves**: `tools/cave_pillars.py` stands boulders, crystal clusters, bracket stumps and glowcaps in open
+  chambers; `gen_cave_map.py` re-runs its reach and fairness checks for every pillar orbit.
+- **Exact blocking**: piece centres and footprint circles are quarter cells, radii 0.01 world units, so
+  the generator, `tools/map_reach.py` and `sim/terrain_grid.gd` block the same cells. `validate_maps.py`
+  checks that every start, site and objective spot is reachable on foot with all footprints.
+
+Big prop kit (`client/scripts/props`, one family file each, MultiMesh, half-segment LOD on Low):
+
+| family | props |
+|---|---|
+| `prop_giant_caps.gd` | `toadstool_giant` (red, caps up to 8 across), `parasol_giant`, `glowcap_giant`, `bracket_giant`, `stalk_tower` |
+| `prop_big_rocks.gd` | `boulder_huge` (2.4 to 5 units), `boulder_huge_mossy`, `boulder_huge_cracked`, `standing_stone`, `mesa_sandstone`, `crystal_giant` |
+| `prop_giant_wood.gd` | `log_giant`, `log_crossing`, `root_arch_giant`, `bramble_wall` |
+| `prop_giant_dry.gd` | `cactus_giant`, `bones_giant`, `leaf_giant` and `grass_wall` (both walkable decoration) |
+
+- **Footprints**: round props block `radius`; long ones write `footprint`, a list of world circles
+  `[x, y, r]` (prop table `foot`, rotated by the facing), read by the sim, the validator and the minimap.
+- **Quality**: fillers round wall pieces are marked `detail` and thinned on Low and Medium like other
+  decoration. Blocking props are never thinned, so pathing never depends on quality.
+- **Minimap**: caps are wide dark blobs, rocks get a pale outline, long props show their circles.
+- **Hover**: `prop_hover.gd` shows the prop table `name` of the big prop under the cursor ("Giant Toadstool").
+- Not converted: twin_hollows and grand_meadow (older generators, still cliffs).
+
 ### Frames: soft ground guides
 
 `frames` (schema `map.schema.json`): `{type, style?, width?, closed?, name?, points}` in world units,
@@ -174,18 +211,17 @@ written by `tools/map_frames.py`, checked by `tools/map_frames_check.py`, painte
 
 | type | look (style) | where |
 |---|---|---|
-| rim | ridge of roots, or stone on dry maps, with a light lip and low root humps or stones along it | round each plateau, open at its ramps |
-| ridge | the same band | over each authored ridge line |
-| slope | fallen-log (or root) slope with rungs | down each ramp |
+| slope | fallen-log (or root) guide with rungs | through each base enclosure opening |
 | track | worn beetle track (dry earth or sand) with a darker rut | shortest big-unit walking route from each site to its two nearest sites, and from each tunnel end to its site |
 | zone | moss, grass, sand or dry-earth patch, strongest at its edge | round each base area |
 | label | region name (`North-west Hollow`, `Golden Hoard`, `Old Stump`) | mains, gold patches, centre; minimap text is not drawn yet |
 
 - **Visual only**: the sim never reads frames, so units walk across every one. Only blocking props
-  (big mushrooms, big rocks, cacti, the landmarks above) and blocked terrain (cliffs, water) stop them.
+  (the big prop kit, the landmarks above) and water stop them. Rim and ridge bands are no longer
+  written or painted: they read as sci-fi plateaus.
 - **Rendering**: one unshadowed vertex-coloured mesh for all frames (one draw), edges fade to nothing and
   widths wobble with a smooth world noise. Low samples every 3 units, High every 1.4.
-- **Symmetry**: rims, slopes and zones are sampled symmetrically about their own axis, and each track is
+- **Symmetry**: slopes and zones are sampled symmetrically about their own axis, and each track is
   computed once per orbit and stamped by the group, so frames are as fair as the map.
 
 ### Ambient props (we are bugs, so the world is giant)
@@ -207,7 +243,7 @@ decor (`berry_bush`, `sap_bead`, `larva_nest`).
   are culled), vertex colours, wind sway in `prop_sway.gdshader` on grass, leaves, flowers and petals.
   Decoration fades out beyond 150 units. Low keeps 35% of the decoration, no sway and no prop shadows;
   Medium 70%; High and Ultra all. Blocking props are always drawn. The editor draws one node per prop.
-- **Minimap and preview**: blocking props are dark dots (`editor/map/minimap_marks.gd`).
+- **Minimap and preview**: blocking props are dark blobs (`editor/map/minimap_marks.gd`, see above).
 - **Prop table** (`client/scripts/props/prop_table.gd`): every prop id -> family file, scale range,
   blocking footprint at scale 1, big / sway, biome tags. Strict JSON between the TABLE markers, so the
   generator reads the same table (`tools/prop_table.py`). New families: cacti (saguaro, barrel, prickly

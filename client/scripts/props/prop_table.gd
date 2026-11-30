@@ -9,6 +9,11 @@
 ##           (written as doodad "blocking" + "radius", sim/terrain_grid.gd)
 ##   big     casts shadows, never LOD-culled or thinned on Low
 ##   sway    soft plant: wind sway (off on Low)
+##   name    hover name of a big prop ("Giant Toadstool")
+##   foot    footprint as circles [x, z, r] at scale 1 for long props (logs,
+##           brambles, ribcages, root arches: written as doodad "footprint")
+##   blob    minimap canopy / outline radius at scale 1 (caps wider than stems)
+##   giant   big prop kit (tools/prop_walls.py builds the map's walls from them)
 ##   tags    biomes it suits (meadow, desert, canyon, swamp, grove, snow, crystal)
 ##           and "water" (placed on water cells), "decal" (flat ground detail)
 extends RefCounted
@@ -78,7 +83,26 @@ const TABLE := {
 	"nest_ancient": {"family": "landmarks", "scale": [0.9, 1.2], "block": 0, "big": true, "tags": ["landmark", "meadow", "swamp", "grove"]},
 	"ruin_ring": {"family": "landmarks", "scale": [0.9, 1.2], "block": 0, "big": true, "tags": ["landmark", "desert", "canyon", "crystal"]},
 	"log_bridge": {"family": "landmarks", "scale": [0.9, 1.2], "block": 0, "big": true, "tags": ["landmark", "bridge"]},
-	"root_low": {"family": "landmarks", "scale": [0.8, 1.3], "block": 0, "tags": ["landmark", "border"]}
+	"root_low": {"family": "landmarks", "scale": [0.8, 1.3], "block": 0, "tags": ["landmark", "border"]},
+	"toadstool_giant": {"family": "giant_caps", "name": "Giant Toadstool", "scale": [1.6, 1.8], "block": 1.0, "blob": 2.3, "big": true, "giant": true, "tags": ["meadow", "grove", "swamp"]},
+	"parasol_giant": {"family": "giant_caps", "name": "Giant Parasol", "scale": [1.5, 1.6], "block": 1.0, "blob": 2.6, "big": true, "giant": true, "tags": ["meadow", "grove"]},
+	"glowcap_giant": {"family": "giant_caps", "name": "Giant Glowcap", "scale": [1.6, 2.0], "block": 1.0, "blob": 2.0, "big": true, "giant": true, "tags": ["grove", "swamp", "cave"]},
+	"bracket_giant": {"family": "giant_caps", "name": "Bracket Stump", "scale": [1.8, 2.6], "block": 1.0, "blob": 1.4, "big": true, "giant": true, "tags": ["grove", "swamp", "meadow", "cave"]},
+	"stalk_tower": {"family": "giant_caps", "name": "Towering Stalk", "scale": [1.5, 2.0], "block": 1.0, "blob": 1.2, "big": true, "giant": true, "tags": ["grove", "meadow", "cave"]},
+	"boulder_huge": {"family": "big_rocks", "name": "Great Boulder", "scale": [2.4, 5.0], "block": 1.0, "blob": 1.0, "big": true, "giant": true, "tags": ["meadow", "canyon", "crystal", "cave"]},
+	"boulder_huge_mossy": {"family": "big_rocks", "name": "Mossy Boulder", "scale": [2.4, 5.0], "block": 1.0, "blob": 1.0, "big": true, "giant": true, "tags": ["meadow", "swamp", "grove"]},
+	"boulder_huge_cracked": {"family": "big_rocks", "name": "Cracked Boulder", "scale": [2.4, 4.6], "block": 1.0, "blob": 1.0, "big": true, "giant": true, "tags": ["canyon", "desert", "crystal", "cave"]},
+	"standing_stone": {"family": "big_rocks", "name": "Standing Stone", "scale": [1.8, 2.6], "block": 1.0, "blob": 1.0, "big": true, "giant": true, "tags": ["meadow", "crystal", "canyon"]},
+	"mesa_sandstone": {"family": "big_rocks", "name": "Sandstone Mesa", "scale": [3.4, 6.0], "block": 1.0, "blob": 1.0, "big": true, "giant": true, "tags": ["desert", "canyon"]},
+	"crystal_giant": {"family": "big_rocks", "name": "Crystal Cluster", "scale": [2.0, 3.0], "block": 1.0, "blob": 1.0, "big": true, "giant": true, "tags": ["crystal", "cave"]},
+	"log_giant": {"family": "giant_wood", "name": "Fallen Giant Log", "scale": [2.0, 2.4], "block": 1.0, "foot": [[-3.6, 0, 1.0], [-1.8, 0, 1.0], [0, 0, 1.0], [1.8, 0, 1.0], [3.6, 0, 1.0]], "blob": 1.0, "big": true, "giant": true, "tags": ["meadow", "grove", "swamp"]},
+	"log_crossing": {"family": "giant_wood", "name": "Log Crossing", "scale": [2.0, 2.2], "block": 1.0, "foot": [[-3.8, 0, 1.0], [-2.6, 0, 1.0], [2.6, 0, 1.0], [3.8, 0, 1.0]], "blob": 1.0, "big": true, "giant": true, "tags": ["meadow", "grove", "swamp"]},
+	"root_arch_giant": {"family": "giant_wood", "name": "Giant Root Arch", "scale": [1.6, 2.0], "block": 1.0, "foot": [[-4.0, 0, 1.0], [4.0, 0, 1.0]], "blob": 1.0, "big": true, "giant": true, "tags": ["meadow", "swamp", "grove"]},
+	"bramble_wall": {"family": "giant_wood", "name": "Thorn Bramble", "scale": [1.4, 1.7], "block": 1.0, "foot": [[-3.0, 0, 1.1], [-1.0, 0, 1.1], [1.0, 0, 1.1], [3.0, 0, 1.1]], "blob": 1.1, "big": true, "giant": true, "tags": ["meadow", "swamp"]},
+	"cactus_giant": {"family": "giant_dry", "name": "Giant Cactus", "scale": [1.5, 2.0], "block": 1.0, "blob": 1.4, "big": true, "giant": true, "tags": ["desert", "canyon"]},
+	"bones_giant": {"family": "giant_dry", "name": "Giant Ribcage", "scale": [1.8, 2.2], "block": 1.0, "foot": [[-3.0, 0, 1.0], [-1.0, 0, 1.0], [1.0, 0, 1.0], [3.0, 0, 1.0]], "blob": 1.0, "big": true, "giant": true, "tags": ["desert", "canyon"]},
+	"leaf_giant": {"family": "giant_dry", "name": "Giant Leaf", "scale": [1.6, 2.2], "block": 0, "big": true, "tags": ["meadow", "grove", "swamp"]},
+	"grass_wall": {"family": "giant_dry", "name": "Tall Grass", "scale": [1.4, 1.8], "block": 0, "sway": true, "tags": ["meadow", "swamp"]}
 }
 # END TABLE
 

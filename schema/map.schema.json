@@ -198,7 +198,13 @@
           "facing": { "$ref": "#/$defs/facing" },
           "scale": { "type": "number", "minimum": 0.1, "maximum": 10 },
           "blocking": { "description": "Blocks ground pathing under its footprint (cells whose centre is within radius), like a cliff.", "type": "boolean" },
-          "radius": { "description": "Footprint radius in world units for blocking doodads; default 0.8 x scale.", "$ref": "common.schema.json#/$defs/positive_number" }
+          "radius": { "description": "Footprint radius in world units for blocking doodads; default 0.8 x scale.", "$ref": "common.schema.json#/$defs/positive_number" },
+          "footprint": {
+            "description": "Blocking footprint of a long prop (giant log, bramble, ribcage, root arch feet) as circles [x, y, r] in world units; replaces radius for pathing.",
+            "type": "array", "minItems": 1,
+            "items": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } }
+          },
+          "detail": { "description": "Wall filler that quality tiers may thin out (never set on blocking props).", "type": "boolean" }
         }
       }
     },
