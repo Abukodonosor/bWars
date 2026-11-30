@@ -250,7 +250,7 @@ func _role_text(b: GameData.BuildingDef) -> String:
 	var muts := cc.world.data.mutations_for_building(b.id)
 	if not muts.is_empty():
 		parts.append("Mutates: " + ", ".join(muts.map(func(m: GameData.MutationDef) -> String:
-			return "%s → %s" % [cc.world.data.units[m.from_unit].name, cc.world.data.units[m.to_unit].name])))
+			return "%s → %s" % [_mutation_from(m), _mutation_to(m)])))
 	if b.has_tag("upgrade"):
 		parts.append("Unlocks upgrades")
 	if b.is_tunnel():
@@ -259,3 +259,32 @@ func _role_text(b: GameData.BuildingDef) -> String:
 	if not trains.is_empty():
 		parts.append("Trains: " + ", ".join(trains.map(func(u: String) -> String: return cc.world.data.units[u].name)))
 	return "  ·  ".join(parts)
+
+
+## Display name of a unit id; an input "match" may be a tag (worker,
+## fighter), so an unknown id falls back to the id itself, readable.
+func _unit_name(id: String) -> String:
+	var u: GameData.UnitDef = cc.world.data.units.get(id)
+	return u.name if u != null else id.replace("_", " ").capitalize()
+
+
+## What goes in: a fusion has no from_unit, only its inputs
+## ("2× Armoured Tick + Louse").
+func _mutation_from(m: GameData.MutationDef) -> String:
+	if not m.from_unit.is_empty() and not m.is_fusion():
+		return _unit_name(m.from_unit)
+	var names: Array[String] = []
+	for i: Dictionary in m.inputs:
+		var n := int(i.get("count", 1))
+		names.append(("%d× " % n if n > 1 else "") + _unit_name(str(i.get("match", ""))))
+	return " + ".join(names) if not names.is_empty() else "?"
+
+
+## What comes out: to_unit, else the first output, else the unit itself
+## (an infusion keeps its type).
+func _mutation_to(m: GameData.MutationDef) -> String:
+	if not m.to_unit.is_empty():
+		return _unit_name(m.to_unit)
+	if not m.outputs.is_empty():
+		return _unit_name(str(m.outputs[0].get("unit", "")))
+	return _mutation_from(m)
