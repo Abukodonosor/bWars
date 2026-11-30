@@ -87,6 +87,8 @@ const ANIMS := {
 const SHARED := {}
 
 static var _script: GDScript
+## Generic fallbacks (attack_defaults.gd) for units without a fitting own animation.
+const Generic := preload("res://scripts/models/attack_defaults_poses.gd")
 
 
 static func _self() -> GDScript:
@@ -96,11 +98,11 @@ static func _self() -> GDScript:
 
 
 static func has(id: String) -> bool:
-	return ANIMS.has(id)
+	return ANIMS.has(id) or Generic.ANIMS.has(id)
 
 
 static func timing(id: String) -> Dictionary:
-	return ANIMS.get(id, ANIMS["worker_nip"])
+	return ANIMS.get(id, Generic.ANIMS.get(id, ANIMS["worker_nip"]))
 
 
 ## Fills `p` for animation `id`. `back` is the windup (0..1); `s` the strike
@@ -108,12 +110,15 @@ static func timing(id: String) -> Dictionary:
 static func pose(id: String, back: float, s: float, r: float, p: AttackPose) -> void:
 	p.clear()
 	var f := "_" + id
-	if not ANIMS.has(id):
+	var target: Object = _self()
+	if Generic.ANIMS.has(id):
+		target = Generic
+	elif not ANIMS.has(id):
 		f = "_worker_nip"
 	# Windup fades out as the strike begins.
 	var w := back * (1.0 - smoothstep(0.0, 0.3, s)) if r <= 0.0 else 0.0
 	var h := _hit(s, r)
-	_self().call(f, w, s, r, h, p)
+	target.call(f, w, s, r, h, p)
 	_exaggerate(p)
 
 

@@ -4,6 +4,7 @@
 extends RefCounted
 
 const Registry := preload("res://scripts/models/model_registry.gd")
+const AttackDefaults := preload("res://scripts/models/attack_defaults.gd")
 
 
 static func warm(type_id: String) -> void:
@@ -11,4 +12,8 @@ static func warm(type_id: String) -> void:
 
 
 static func create(type_id: String, team_color: Color, species := "") -> Node3D:
-	return Registry.try_build(type_id, team_color, species)
+	var node := Registry.try_build(type_id, team_color, species)
+	if node != null:
+		# Units without a fitting own attack animation get the data-driven one.
+		AttackDefaults.apply(node, type_id, Registry.unit_spec(type_id, species))
+	return node
