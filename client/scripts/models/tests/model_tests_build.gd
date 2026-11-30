@@ -1,0 +1,277 @@
+## Model smoke tests, part 1: every id builds, ground and facing, air flag,
+## team recolour, animation stepping, planted feet, distinct buildings and
+## stages, warm-up caching and primitive winding. Run from run_model_tests.gd.
+extends "model_tests_base.gd"
+
+
+## Must run first: building one ant loads only that model's script.
+func _test_lazy_loading() -> void:
+	_check(Registry.loaded_scripts().is_empty(), "registry preloaded scripts: %s" % Registry.loaded_scripts())
+	var n := Registry.build("ant_worker", Color.RED)
+	n.free()
+	var loaded := Registry.loaded_scripts()
+	_check(loaded.size() == 1 and loaded[0].ends_with("units/ant_worker.gd"), "ant_worker loaded more: %s" % loaded)
+	for path in loaded:
+		_check(not path.contains("spider") and not path.contains("bee"), "ant build loaded %s" % path)
+
+
+func _test_every_data_id_has_model() -> void:
+	var root := OS.get_environment("MODEL_TEST_DATA")
+	if root == "":
+		root = ProjectSettings.globalize_path("res://../data")
+	for sub in DATA_SUBDIRS:
+		for path in _json_files(root.path_join(sub)):
+			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if d is Dictionary and d.has("id"):
+				_check(Registry.has_model(d.id), "no model for data id %s" % d.id)
+	for id in ["food_node", "minerals_node"]:
+		_check(Registry.has_model(id), "no model for resource %s" % id)
+
+
+func _test_models_sit_on_ground_and_face_forward() -> void:
+	for id in Registry.all_ids():
+		var n := Registry.build(id, Color.RED)
+		var box := _aabb(n, Transform3D.IDENTITY)
+		_check(box.position.y > -0.1, "%s dips below ground (min y %.2f)" % [id, box.position.y])
+		_check(absf(box.get_center().x) < 0.35 * maxf(box.size.x, 1.0),
+				"%s not centred on origin (x %.2f)" % [id, box.get_center().x])
+		var head := n.find_child("Head", true, false) as Node3D
+		if head:
+			_check(_local_pos(n, head).z < 0.0, "%s head not toward -Z" % id)
+		var skel := n.find_child("Skeleton", true, false) as Skeleton3D
+		if skel and skel.find_bone("Head") >= 0:
+			_check(skel.get_bone_global_rest(skel.find_bone("Head")).origin.z < 0.0, "%s head not toward -Z" % id)
+		n.free()
+
+
+func _test_air_flag() -> void:
+	_check(Registry.is_air("bee_worker") and Registry.is_air("bee_fighter"), "bees must be air")
+	_check(not Registry.is_air("ant_worker"), "ants are ground units")
+	var bee := Registry.build("bee_worker", Color.BLUE)
+	_check(bee.get_meta("air", false), "bee node lacks air meta")
+	# Client owns flight height and the shadow: the model sits on its origin.
+	_check(bee.find_child("ShadowBlob", true, false) == null, "flyer must not bake a shadow")
+	for t in 20:
+		bee.call("_pose", 0.13)
+		var box := _aabb(bee, Transform3D.IDENTITY)
+		_check(box.position.y > -0.02, "flyer dips below origin while hovering (%.2f)" % box.position.y)
+		_check(box.position.y < 0.25, "flyer floats above its origin (%.2f)" % box.position.y)
+	bee.free()
+
+
+func _test_team_recolour() -> void:
+	var n := Registry.build("ant_soldier", Color.RED)
+	_check(n.has_method("set_team_color"), "unit lacks set_team_color")
+	n.set_team_color(Color.GREEN)
+	var found := false
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var inst := mi as MeshInstance3D
+		var mats: Array = [inst.material_override]
+		for s in inst.mesh.get_surface_count():
+			mats.append(inst.get_surface_override_material(s))
+		for mat in mats:
+			var m := mat as ShaderMaterial
+			var pm: Dictionary = m.get_meta("params", {}) if m else {}
+			if float(pm.get("team_mix", 0.0)) > 0.5 or float(pm.get("team_plate_mix", 0.0)) > 0.5:
+				found = true
+				_check(m.get_shader_parameter("team_color") == Color.GREEN, "team part not recoloured")
+	_check(found, "soldier has no team-coloured parts")
+	n.free()
+	var hive := Registry.build("ant_hive", Color.RED)
+	_check(hive.has_method("set_team_color"), "building lacks set_team_color")
+	hive.free()
+
+
+func _test_animation_steps() -> void:
+	for id in ["ant_worker", "spider_trapdoor", "bee_fighter"]:
+		var n := Registry.build(id, Color.RED)
+		n.set("auto_speed", false)
+		var skel := n.find_child("Skeleton", true, false) as Skeleton3D
+		_check(skel != null, "%s has no skeleton" % id)
+		if skel == null:
+			n.free()
+			continue
+		var femur := skel.find_bone("Femur")
+		var before := skel.get_bone_pose(femur)
+		n.set("move_speed", 1.5)
+		for i in 30:
+			n.call("_pose", 1.0 / 60.0)
+		_check(not skel.get_bone_pose(femur).is_equal_approx(before), "%s legs did not move" % id)
+		for kind in ["melee", "ranged"]:
+			n.call("set_windup", 1.0, kind)
+			n.call("_pose", 0.3)
+			n.call("strike", kind)
+			n.call("_pose", 0.1)
+		n.call("hit", Vector3.RIGHT, 1.0)
+		n.call("_pose", 0.1)
+		var t: float = n.call("die")
+		_check(t > 0.5 and t < 6.0, "%s death time %.2f" % [id, t])
+		for i in 40:
+			n.call("_pose", 0.1)
+		n.free()
+
+
+## Planted feet: walking on the treadmill, a foot in stance must move with
+## the ground (backwards at walk speed), never skate forward.
+func _test_feet_stay_planted() -> void:
+	var n := Registry.build("ant_worker", Color.RED)
+	n.set("auto_speed", false)
+	n.set("move_speed", 0.6)
+	for i in 20:
+		n.call("_pose", 1.0 / 60.0)
+	var legs: Array = n.get("legs")
+	for leg in legs:
+		if leg.swinging:
+			continue
+		var before: Vector3 = leg.foot
+		n.call("_pose", 1.0 / 60.0)
+		if not leg.swinging:
+			var dz: float = leg.foot.z - before.z
+			_check(absf(dz - 0.6 / 60.0) < 0.002, "stance foot slid (dz %.4f)" % dz)
+			_check(absf(leg.foot.y) < 0.01, "stance foot off the ground (y %.3f)" % leg.foot.y)
+		break
+	# Stopping settles every foot onto the ground.
+	n.set("move_speed", 0.0)
+	for i in 90:
+		n.call("_pose", 1.0 / 60.0)
+	for leg in legs:
+		_check(absf(leg.foot.y) < 0.01, "foot left in the air after stopping (y %.3f)" % leg.foot.y)
+	n.free()
+
+
+## Every building id in data has its OWN model: its own script file (no two
+## ids share one), resolved through the same path the game uses
+## (ModelFactory -> model_library -> registry) without falling back to a
+## placeholder, with the construction-stage API, and no two buildings with
+## near-identical bounds (every axis within 5%). Checked for the base look and
+## for red ants (scorched clay), the species the player builds with.
+func _test_buildings_distinct() -> void:
+	var MF: GDScript = load("res://scripts/model_factory.gd")
+	var ids := _data_ids("buildings")
+	_check(ids.size() >= 26, "expected the 26 catalog buildings in data (got %d)" % ids.size())
+	var scripts := {}
+	for id in ids:
+		_check(Registry.BUILDINGS.has(id) or Registry.Extra.BUILDINGS.has(id), "building %s has no model entry" % id)
+		var path: String = Registry.BUILDING_DIR % id
+		_check(ResourceLoader.exists(path), "building %s has no model file %s" % [id, path])
+		_check(not scripts.has(path), "%s and %s share the model script %s" % [id, scripts.get(path, ""), path])
+		scripts[path] = id
+	for species in ["", "red_ants"]:
+		var boxes := {}
+		for id in ids:
+			var n: Node3D = MF.call("create", id, MF.Category.BUILDING, Color.RED, 2.0, false, 0.0, species)
+			_check(not n.name.begins_with("Placeholder"), "%s (%s) fell back to a placeholder in the game path" % [id, species])
+			_check(n.has_method("set_construction"), "%s has no construction stages" % id)
+			if n.has_method("set_construction"):
+				n.call("set_construction", 0.1)
+				n.call("set_construction", 1.0)
+			# The finished body only: the hidden scaffold is the same per faction.
+			var body := n.find_child("Body", false, false) as Node3D
+			boxes[id] = _aabb(body if body != null else n, Transform3D.IDENTITY).size * float(Registry.BUILDINGS.get(id, Registry.Extra.BUILDINGS.get(id, 1.0)))
+			n.free()
+		var keys: Array = boxes.keys()
+		for i in keys.size():
+			for j in range(i + 1, keys.size()):
+				var a: Vector3 = boxes[keys[i]]
+				var b: Vector3 = boxes[keys[j]]
+				var same := true
+				for axis in 3:
+					if absf(a[axis] - b[axis]) > 0.05 * maxf(a[axis], b[axis]):
+						same = false
+				_check(not same, "%s and %s have near-identical bounds (%s vs %s, %s)" % [keys[i], keys[j], a, b, species])
+
+
+func _test_building_stages() -> void:
+	for id in ["ant_hive", "spider_nest", "ant_chitin_forge", "ant_spitter_mound", "spider_web_trap", "bee_hive"]:
+		var n := Registry.build(id, Color.RED)
+		_check(n.has_method("set_construction") and n.has_method("set_damage"), "%s lacks stage API" % id)
+		var scaffold := n.find_child("Scaffold", false, false) as Node3D
+		var body := n.find_child("Body", false, false) as Node3D
+		_check(scaffold != null and scaffold.get_child_count() > 0, "%s has no scaffold" % id)
+		n.call("set_construction", 0.1)
+		_check(scaffold.visible and body.scale.y < 0.3, "%s scaffold stage wrong" % id)
+		n.call("set_construction", 1.0)
+		_check(not scaffold.visible and is_equal_approx(body.scale.y, 1.0), "%s not finished at 1.0" % id)
+		n.call("set_damage", 0.8)
+		_check(is_equal_approx(n.call("damage"), 0.8), "%s damage not stored" % id)
+		n.free()
+
+
+## warm_up() must leave the shape template cached so the first real spawn
+## of that type is cheap (no mesh building mid-fight).
+func _test_warm_up_caches_geometry() -> void:
+	var Insects: GDScript = load("res://scripts/models/insect_builder.gd")
+	var templates: Dictionary = Insects.get("_templates")
+	templates.clear()   # earlier tests built everything; start cold
+	Registry.warm_up("spider_widow")
+	_check(templates.size() == 1, "warm_up did not cache the widow template (%d)" % templates.size())
+	var t := Time.get_ticks_usec()
+	var n := Registry.build("spider_widow", Color.RED)
+	var ms := (Time.get_ticks_usec() - t) / 1000.0
+	_check(ms < 40.0, "build after warm_up still slow (%.1f ms)" % ms)
+	n.free()
+
+
+## Regression: ellipsoids (heads, abdomens, eyes, eggs) were built inside-out,
+## so back-face culling showed their inner far half and painted tops were
+## hidden. Every primitive's clockwise front face must agree with its normal,
+## and closed solids must point outward.
+func _test_primitive_winding() -> void:
+	var K: GDScript = load("res://scripts/models/mesh_kit.gd")
+	var B: GDScript = load("res://scripts/models/buildings/building_kit.gd")
+	var F: GDScript = load("res://scripts/models/flyer_builder.gd")
+	var solids := {
+		"ellipsoid": K.call("ellipsoid", Vector3(0.3, 0.2, 0.4)),
+		"loft": K.call("loft", PackedVector3Array([Vector3(0, 0, -0.3), Vector3(0, 0.02, 0), Vector3(0, 0, 0.3)]),
+				PackedFloat32Array([0.05, 0.1, 0.05]), PackedFloat32Array([0.05, 0.1, 0.05])),
+		"lathe": K.call("lathe", PackedVector2Array([Vector2(1, 0), Vector2(0.6, 0.6), Vector2(0, 0.8)])),
+		"crystal": K.call("crystal", 0.2, 1.0),
+	}
+	var surfaces := {
+		"tube": K.call("tube", PackedVector3Array([Vector3.ZERO, Vector3(0.5, 0, 0)]), PackedFloat32Array([0.1, 0.1])),
+		"comb": B.call("_comb", 1, 0.4, 0.5), "comb_fill": B.call("_comb_fill", 1, 0.4),
+		"door": B.call("_half_disc", 0.5, 0.6), "web": B.call("web_sheet", 0.5, 2.0, 2.0, 0.05, 8),
+		"leaf": B.call("leaf", 1.0, 0.5), "wing": F.call("_wing_mesh", 0.5, 0.15), "fan": F.call("_fan_mesh", 0.5, -0.5, 1.2),
+	}
+	for name: String in solids:
+		var r := _winding(solids[name])
+		_check(r.x > 0.99, "%s front faces disagree with normals (%.0f%%)" % [name, r.x * 100.0])
+		_check(r.y > 0.95, "%s normals point inward (%.0f%% outward)" % [name, r.y * 100.0])
+	for name: String in surfaces:
+		var r := _winding(surfaces[name])
+		_check(r.x > 0.99, "%s front faces disagree with normals (%.0f%%)" % [name, r.x * 100.0])
+
+
+## x: share of non-degenerate triangles whose clockwise front face agrees with
+## the stored normals; y: share whose normal points away from the centroid.
+static func _winding(m: ArrayMesh) -> Vector2:
+	var a := m.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var nr: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var idx := PackedInt32Array()
+	if a[Mesh.ARRAY_INDEX] != null:
+		idx = a[Mesh.ARRAY_INDEX]
+	if idx.is_empty():
+		for i in v.size():
+			idx.append(i)
+	var c := Vector3.ZERO
+	for p in v:
+		c += p
+	c /= maxi(v.size(), 1)
+	var agree := 0
+	var outward := 0
+	var n := 0
+	for t in idx.size() / 3:
+		var p0 := v[idx[t * 3]]
+		var p1 := v[idx[t * 3 + 1]]
+		var p2 := v[idx[t * 3 + 2]]
+		var fn := (p2 - p0).cross(p1 - p0)
+		if fn.length() < 1e-9:
+			continue
+		n += 1
+		var sn := nr[idx[t * 3]] + nr[idx[t * 3 + 1]] + nr[idx[t * 3 + 2]]
+		if fn.dot(sn) > 0.0:
+			agree += 1
+		if sn.dot((p0 + p1 + p2) / 3.0 - c) > 0.0:
+			outward += 1
+	return Vector2(float(agree) / maxi(n, 1), float(outward) / maxi(n, 1))
