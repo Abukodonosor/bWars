@@ -40,6 +40,11 @@ Final state hash of each `sim/tests/golden.gd` case, from the unmodified master 
 | full300     |   500 | 2670278960 |
 | full600     |   200 | not recorded |
 
+Speed pass (2026-11-30, tools/scale_speed.py + sim/move_step.gd): `determinism` runs on test
+fixtures and is unchanged by it (current master and after: 2261660653; the table above predates
+later behaviour changes). `war400`, `full300` and `full600` use shipped data, so their hashes change
+with the faster speeds by design; re-record them with the next allowed golden run.
+
 ## Tools
 
 - `sim/tests/golden.gd`: per-checkpoint hashes against `sim/tests/golden_hashes.json`
