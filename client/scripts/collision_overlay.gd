@@ -38,7 +38,7 @@ func _ready() -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var k := event as InputEventKey
-	if k != null and k.pressed and not k.echo and k.physical_keycode == TOGGLE_KEY:
+	if k != null and k.pressed and not k.echo and k.physical_keycode == TOGGLE_KEY and not k.ctrl_pressed:
 		visible = not visible
 		get_viewport().set_input_as_handled()
 

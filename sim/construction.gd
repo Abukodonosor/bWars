@@ -14,6 +14,7 @@
 ## workers beyond workers_max are turned away ("site is full").
 extends RefCounted
 
+const BuildSlots = preload("build_slots.gd")
 const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
 const Entity = preload("entity.gd")
@@ -56,15 +57,26 @@ func init_site(b: Entity, def: GameData.BuildingDef) -> void:
 	b.build_progress = 0
 	b.build_total = maxi(1, def.build_ticks) * WORK_PER_TICK
 	b.build_slots.clear()
+	b.build_slot_at.clear()
 	for i in def.workers_max:
 		b.build_slots.append(-1)
+		b.build_slot_at.append(Vector2i.ZERO)
 	b.build_active = 0
 	b.build_rate = 0
 	b.build_waiting = true
 
 
-## Where the builder in `slot` stands: on the footprint edge, spread around.
+## Where the builder in `slot` stands: the spot claimed for it (on the
+## footprint edge, nearest to where the worker came from).
 static func slot_position(site: Entity, slot: int, worker_radius: int) -> Vector2i:
+	if slot >= 0 and slot < site.build_slot_at.size() and site.build_slots[slot] >= 0 \
+			and site.build_slot_at[slot] != Vector2i.ZERO:
+		return site.build_slot_at[slot]
+	return _dir_slot(site, slot, worker_radius)
+
+
+## Fallback: the slot's fixed direction around the footprint.
+static func _dir_slot(site: Entity, slot: int, worker_radius: int) -> Vector2i:
 	var d := SLOT_DIRS[slot % SLOT_DIRS.size()]
 	# Distance from the centre to the footprint edge along d: buildings are
 	# rectangles, so diagonal slots sit further out than side ones.
@@ -108,6 +120,8 @@ func update_worker(u: Entity) -> void:
 			and Fixed.dist(u.position, site.position) <= site.radius + u.radius + BLOCKED_REACH
 	if at_slot or blocked:
 		u.build_joined = true
+		# Builders face the site while they work.
+		world._face(u, site.position)
 		world._event("construction_worker_joined", {"id": site.id, "worker": u.id, "slot": u.build_slot})
 
 
@@ -155,6 +169,8 @@ func _claim(u: Entity, site: Entity) -> bool:
 	if i < 0:
 		return false
 	site.build_slots[i] = u.id
+	if site.build_slot_at.size() == site.build_slots.size():
+		site.build_slot_at[i] = BuildSlots.pick(site, u, i)
 	u.build_slot = i
 	u.build_joined = false
 	return true
@@ -168,6 +184,8 @@ func release(u: Entity, reason: String) -> void:
 	var site: Entity = world.get_entity(u.target_id)
 	if site != null and u.build_slot < site.build_slots.size() and site.build_slots[u.build_slot] == u.id:
 		site.build_slots[u.build_slot] = -1
+		if u.build_slot < site.build_slot_at.size():
+			site.build_slot_at[u.build_slot] = Vector2i.ZERO
 		if u.build_joined:
 			world._event("construction_worker_left", {"id": site.id, "worker": u.id, "reason": reason})
 	u.build_slot = -1

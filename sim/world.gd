@@ -302,6 +302,11 @@ var _wp_final := false
 var _wp_short := false
 
 
+## Path diagnostics (path overlay, not hashed): give-ups so far and the
+## last reason per unit id.
+var path_failed_count := 0
+var last_path_fail: Dictionary = {}
+
 ## The parts in sim/world/ (each holds this World as wo).
 var world_commands := WorldCommands.new(self)
 var world_orders := WorldOrders.new(self)
@@ -1302,6 +1307,8 @@ func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, foot: Entity = 
 		u.stall_ticks += 1
 		if u.stall_ticks == STALL_REPLAN:
 			u.path_version = -1
+		if u.stall_ticks == STALL_GIVE_UP:
+			_path_failed(u, "no progress for %d s" % (STALL_GIVE_UP / TICK_RATE), goal)
 		if u.stall_ticks >= STALL_GIVE_UP:
 			return BLOCKED
 	if u.move_group >= 0 and _arrived_groups.has(u.move_group) \
@@ -2134,3 +2141,11 @@ func target_candidates(u: Entity, r: int, out: Array) -> void: world_units.targe
 func tunnel_in_transit(entrance: Entity) -> int: return world_tunnels.tunnel_in_transit(entrance)
 
 func units_near(p: Vector2i, r: int, out: Array, owner: int = -999) -> void: world_units.units_near(p, r, out, owner)
+
+
+## A unit gave up reaching `goal`: counted, remembered and sent as an event
+## (path_failed) for the path overlay and the log.
+func _path_failed(u: Entity, reason: String, goal: Vector2i) -> void:
+	path_failed_count += 1
+	last_path_fail[u.id] = reason
+	_event("path_failed", {"id": u.id, "player": u.owner, "reason": reason, "pos": u.position, "goal": goal})

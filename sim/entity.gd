@@ -189,6 +189,8 @@ var build_progress: int = 0
 var build_total: int = 0
 ## On a site: worker id per build slot (-1 = free), sized workers_max.
 var build_slots: Array[int] = []
+## On a site: where each claimed slot's builder stands (set when claimed).
+var build_slot_at: Array[Vector2i] = []
 ## On a site: workers actually building this tick, and the resulting rate in
 ## percent (0 = waiting for workers).
 var build_active: int = 0
@@ -346,6 +348,9 @@ func hash_into(h: StateHash) -> void:
 	h.add_int(build_slots.size())
 	for s in build_slots:
 		h.add_int(s)
+	for p in build_slot_at:
+		h.add_int(p.x)
+		h.add_int(p.y)
 	h.add_int(build_active)
 	h.add_int(build_rate)
 	h.add_int(1 if build_waiting else 0)
