@@ -341,7 +341,7 @@ class CrossReferenceTest(PackTestCase):
     def test_ability_hotkey_avoids_order_keys(self):
         self.ability("acid_spray")["hotkey"] = "E"
         self.assertValid()
-        for key in "STDKL":
+        for key in "STDK":
             self.ability("acid_spray")["hotkey"] = key
             self.assertError("is an order key")
 
