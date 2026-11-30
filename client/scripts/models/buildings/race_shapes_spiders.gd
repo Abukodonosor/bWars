@@ -7,7 +7,7 @@ const B := preload("res://scripts/models/buildings/building_kit.gd")
 const Kit := preload("res://scripts/models/mesh_kit.gd")
 const A := preload("res://scripts/models/buildings/procedural_shapes_a.gd")
 
-const SHAPES := ["spi_mast", "spi_crucible", "spi_cocoon_ward", "spi_siege_frame", "spi_larder", "spi_snare"]
+const SHAPES := ["spi_mast", "spi_crucible", "spi_cocoon_ward", "spi_siege_frame", "spi_snare"]
 const VIOLET := Color("9b7bff")
 
 
@@ -91,26 +91,6 @@ static func spi_siege_frame(r: Node3D, ctx: Dictionary) -> void:
 	B.strand(b, Vector3(-0.3, 2.9, 0.2), Vector3(0.3, 2.9, 0.2), 0.9, 0.03)
 	B.cocoon(b, Vector3(0, 1.8, 0.2), 0.25, 0.3, B.sac(ctx.glow, Color(0.3, 0.3, 0.35)))
 	_guys(b, Vector3(0, 2.8, 0.2), 1.9, 3, 1.0)
-
-
-## Web Larder: a wide sagging catch web on four bone posts, wrapped prey.
-static func spi_larder(r: Node3D, ctx: Dictionary) -> void:
-	var b: Node3D = r.body
-	var rng := A._rng(ctx)
-	var corners: Array[Vector3] = []
-	for i in 4:
-		var a := float(i) / 4.0 * TAU + PI / 4
-		var c := Vector3(cos(a) * 1.5, 1.6, sin(a) * 1.5)
-		corners.append(c)
-		B.part(b, B.mesh("spi_post_%d" % i, func(): return Kit.tube(PackedVector3Array([Vector3(c.x, 0, c.z), c]),
-				PackedFloat32Array([0.07, 0.05]), 6)), B.bone(), Vector3.ZERO)
-	B.part(b, B.mesh("spi_catch", func(): return B.web_sheet(0.05, 0.9, 1.9, 1.6, 12)), B.silk_sheet(), Vector3.ZERO)
-	for i in 4:
-		B.strand(b, corners[i], corners[(i + 1) % 4], 0.25)
-	for i in 4:
-		var at := Vector3(rng.randf_range(-0.8, 0.8), 0.7, rng.randf_range(-0.8, 0.8))
-		B.cocoon(b, at, 0.16, 0.3, B.silk(), at + Vector3(0, 0.6, 0))
-	B.gem(r, b, Vector3(0, 0.95, 0), 0.1, B.glow(ctx.glow, 1.4))
 
 
 ## Snare Line: a row of bone pegs with sticky strands strung low between.

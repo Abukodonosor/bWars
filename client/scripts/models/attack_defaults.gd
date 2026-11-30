@@ -166,7 +166,7 @@ static func apply(model: Node, unit_id: String, spec: Dictionary) -> void:
 	var res := resolve(unit_id, spec)
 	if not res.fallback and not MUZZLES.has(res.anim):
 		return
-	var rig := _find_rig(model)
+	var rig := find_rig(model)
 	if rig == null:
 		if res.fallback and str(res.anim).begins_with("gen_rooted") and model is Node3D:
 			var Rooted: GDScript = load("res://scripts/models/rooted_strike.gd")
@@ -181,13 +181,13 @@ static func apply(model: Node, unit_id: String, spec: Dictionary) -> void:
 			rig.set("muzzle_offset", m[1])
 
 
-static func _find_rig(n: Node) -> Node:
+static func find_rig(n: Node) -> Node:
 	if n == null:
 		return null
 	if n.has_method("set_windup") and "attack_anim" in n:
 		return n
 	for c in n.get_children():
-		var r := _find_rig(c)
+		var r := find_rig(c)
 		if r != null:
 			return r
 	return null

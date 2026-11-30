@@ -1689,7 +1689,7 @@
   },
   "centipede_feeder": {
    "kind": "buildings",
-   "name": "Rot Pit",
+   "name": "Carrion Pit",
    "file": "buildings/centipede_feeder.svg",
    "states": {
     "hover": "buildings/hover/centipede_feeder.svg",
@@ -6306,7 +6306,12 @@
    "kind": "buildings",
    "name": "Blood Pool",
    "file": "buildings/parasite_blood_pool.svg",
-   "states": {},
+   "states": {
+    "hover": "buildings/hover/parasite_blood_pool.svg",
+    "pressed": "buildings/pressed/parasite_blood_pool.svg",
+    "disabled": "buildings/disabled/parasite_blood_pool.svg",
+    "locked": "buildings/locked/parasite_blood_pool.svg"
+   },
    "minimap": "minimap/parasite_blood_pool.svg"
   },
   "parasite_blood_pool_aura": {

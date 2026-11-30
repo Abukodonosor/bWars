@@ -32,7 +32,6 @@ const SPECS := {
 	"spider_mutation_tower": ["spi_crucible", "spiders", Color("c06aff"), 0.9],
 	"spider_healing_cocoon": ["spi_cocoon_ward", "spiders", Color("9dff6a"), 0.85],
 	"spider_siege_loom": ["spi_siege_frame", "spiders", Color("ff9040"), 0.95],
-	"spider_web_larder": ["spi_larder", "spiders", Color("b49bff"), 0.85],
 	"spider_snare_line": ["spi_snare", "spiders", Color("9b7bff"), 0.5],
 	# Termites: pale clay and mud, chimneys, rust, bone.
 	"termite_mound_cathedral": ["cathedral", "termites", Color("ffb060"), 1.0],
@@ -49,7 +48,6 @@ const SPECS := {
 	"termite_nuptial_spire": ["ter_blade", "termites", Color("ffe0a0"), 0.95, {"h": 3.6, "slits": 6}],
 	"termite_soldier_gallery": ["ter_gallery", "termites", Color("ff7a3a"), 0.95],
 	"termite_acid_cannon_mound": ["ter_gallery", "termites", Color("ff9040"), 0.95, {"barrel": true}],
-	"termite_fungus_farm": ["ter_gallery", "termites", Color("b6ff7a"), 0.85, {"caps": 4}],
 	"termite_mud_wall": ["mud_wall", "termites", Color(0, 0, 0, 0), 0.6],
 	"termite_spine_tower": ["ter_turret", "termites", Color("ff6a2a"), 0.72],
 	# Centipedes: dark pits, ribbed hatches, rust, green glow.
@@ -62,7 +60,6 @@ const SPECS := {
 	# Wasps: grey paper comb, yellow and black bands, amber.
 	"wasp_paper_nest": ["wsp_nest", "wasps", Color("ffb020"), 1.0],
 	"wasp_paper_cell": ["wsp_comb", "wasps", Color("ffd070"), 0.85, {"rings": 2}],
-	"wasp_nectar_cache": ["wsp_cup", "wasps", Color("ffd84a"), 0.85],
 	"wasp_guard_comb": ["wsp_comb", "wasps", Color("ff7a1a"), 0.95, {"rings": 3, "horns": 4}],
 	"wasp_raider_comb": ["wsp_comb", "wasps", Color("ffd040"), 0.9, {"rings": 2, "hang": true}],
 	"wasp_hornet_loft": ["wsp_comb", "wasps", Color("ff8a20"), 0.95, {"rings": 2, "tiers": 3, "hang": true}],
@@ -78,7 +75,6 @@ const SPECS := {
 	# Parasites (docs/PARASITES.md): cysts on a host, skin, veins, blood and bile.
 	"parasite_host_mound": ["ps_host_mound", "parasites", Color("ff2a1a"), 1.0],
 	"parasite_egg_clutch": ["ps_egg_clutch", "parasites", Color("ffe8d0"), 0.9],
-	"parasite_blood_pool": ["ps_blood_pool", "parasites", Color("ff1a10"), 0.85],
 	"parasite_tick_nursery": ["ps_tick_nursery", "parasites", Color("ff5a4a"), 0.95],
 	"parasite_louse_warren": ["ps_louse_warren", "parasites", Color("ffb0a0"), 0.9],
 	"parasite_flea_pit": ["ps_flea_pit", "parasites", Color("ff7a2a"), 0.9],

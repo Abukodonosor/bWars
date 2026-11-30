@@ -9,7 +9,7 @@ Numbers: [catalog.md](catalog.md); looks: [looks.md](looks.md); identity: [../bu
 | centipede_deep_hollow | Deep Hollow | base | 2 | 150/200 | 2-5 | Main base tier 2, grown in place: +10 supply, a defensive spit; unlocks the tier 2 buildings and castes |
 | centipede_chitin_palisade | Chitin Palisade | defense | 1 | 0/60 | 1-3 | Wall: blocks paths and pricks melee attackers |
 | centipede_spore_pod | Spore Pod | defense | 1 | 40/135 | 1-3 | Holds a choke; outranges ranged units but cannot move |
-| centipede_feeder | Rot Pit | economy | 1 | 0/115 | 1-3 | A second drop-off for far fields, with passive food income |
+| centipede_feeder | Carrion Pit | economy | 1 | 0/115 | 1-3 | A second drop-off for far fields, with passive food income |
 | centipede_millipede_den | Millipede Den | mutation | 1 | 0/155 | 1-3 | Tanks: Bloat Millipedes (kamikaze) and, with the Lantern Shaft, Armored Millipedes that taunt |
 | centipede_molting_pit | Molting Pit | mutation | 1 | 0/135 | 1-3 | Skirmishers: a Grub molts into a Giant Redhead, and once the Lantern Shaft stands into a House Centipede |
 | centipede_mutation_tower | Molt Tower | mutation | 1 | 50/155 | 1-3 | Mutation tower: a Giant Redhead molts into a Stone Centipede (tier two) and a Grub into a Brood Carrier (tier three) |

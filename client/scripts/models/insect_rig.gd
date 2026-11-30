@@ -25,6 +25,7 @@ const Mat := preload("res://scripts/models/chitin_materials.gd")
 const FxParams := preload("res://scripts/models/fx_params.gd")
 const Anims := preload("res://scripts/models/attack_anims.gd")
 const Defaults := preload("res://scripts/models/attack_defaults.gd")
+const FoodLooks := preload("res://scripts/models/food_looks.gd")
 const WorkAnims := preload("res://scripts/models/work_anims.gd")
 const KitW := preload("res://scripts/models/mesh_kit.gd")
 
@@ -126,6 +127,9 @@ var _work_ph := 0.0
 var _drop_t := -1.0
 ## Cargo (set_cargo): what is carried and how much (drives a heavier walk).
 var _cargo_kind := ""
+var _last_cargo := ""
+## Race whose food this worker carries (food_looks.gd); "" = the generic bundle.
+var food_look := ""
 var _cargo_amount := 0
 var _cargo_node: MeshInstance3D
 static var _cargo_meshes: Dictionary = {}
@@ -255,6 +259,8 @@ func play_cast(_ability := "", phase := "start") -> void:
 func play_work(kind := "") -> void:
 	if kind == "drop":
 		_drop_t = 0.0
+		if _last_cargo == "food" and food_look != "":
+			FoodLooks.delivery(self)
 		return
 	if kind != _work:
 		_work = kind
@@ -278,6 +284,8 @@ func set_cargo(kind := "", amount := 0) -> void:
 		return
 	_cargo_kind = kind
 	_cargo_amount = amount
+	if kind != "":
+		_last_cargo = kind
 	var show := kind != "" and amount > 0
 	if show and _cargo_node == null and skeleton != null:
 		var mount := BoneAttachment3D.new()
@@ -292,8 +300,9 @@ func set_cargo(kind := "", amount := 0) -> void:
 	_cargo_node.visible = show
 	if not show:
 		return
-	_cargo_node.mesh = _cargo_mesh(kind)
-	_cargo_node.material_override = _cargo_mat(kind)
+	var own_food := kind == "food" and food_look != ""
+	_cargo_node.mesh = FoodLooks.cargo_mesh(food_look) if own_food else _cargo_mesh(kind)
+	_cargo_node.material_override = FoodLooks.cargo_mat(food_look) if own_food else _cargo_mat(kind)
 	var s := 0.7 + 0.5 * clampf(amount / 10.0, 0.0, 1.0)
 	var at := Vector3(0, -0.04, -0.42) if work_style == "ant" else Vector3(0, 0.16, 0.12)
 	_cargo_node.transform = Transform3D(Basis.from_scale(Vector3.ONE * s), at)
