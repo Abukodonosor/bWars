@@ -34,7 +34,9 @@ func on_events(events: Array[Dictionary]) -> void:
 				_sim_projectiles = true
 				var a := int(ev["attacker"])
 				play_strike(a, int(ev.get("target", -1)), "ranged")
-				var aim: Variant = EntityViews.to_3d(ev["aim"]) if ev.has("aim") else null
+				var aim: Variant = null
+				if ev.has("aim"):
+					aim = EntityViews.to_3d(ev["aim"])
 				var spd := Fixed.to_float(int(ev.get("speed", 0))) * Fixed.TICK_RATE
 				var node := spawn_projectile(a, int(ev.get("target", -1)), _style_of(str(ev.get("attacker_type", "")),
 						str(ev.get("damage_type", ""))), aim, spd if spd > 0.0 else FALLBACK_PROJECTILE_SPEED,

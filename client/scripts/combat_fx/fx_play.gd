@@ -94,7 +94,9 @@ func spawn_projectile(attacker_id: int, target_id := -1, style := "", aim: Varia
 		p.landed.connect(_on_landed.bind(p))
 	var follow := func() -> Variant:
 		var tp: Variant = views.interpolated_position(target_id) if target_id >= 0 else null
-		return (tp as Vector3) + Vector3(0, _height_of(target_id) * 0.5, 0) if tp != null else null
+		if tp == null:
+			return null
+		return (tp as Vector3) + Vector3(0, _height_of(target_id) * 0.5, 0)
 	p.launch(start, aim_v, style, speed, homing and not style in Projectile.SIEGE, follow, h, float(ad.splash))
 	p.set_meta("attacker", attacker_id)
 	return p

@@ -49,7 +49,7 @@ func set_lod(level: int) -> void:
 	if level == lod or _dead:
 		return
 	var was_frozen := lod >= Lod.STATUE
-	lod = level
+	lod = level as Lod
 	var frozen := level >= Lod.STATUE
 	set_process(not frozen)
 	if mesh != null:

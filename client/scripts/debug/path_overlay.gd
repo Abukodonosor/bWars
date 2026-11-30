@@ -10,6 +10,7 @@ extends MeshInstance3D
 const World = preload("res://sim/world.gd")
 const Entity = preload("res://sim/entity.gd")
 const Fixed = preload("res://sim/fixed.gd")
+const Construction = preload("res://sim/construction.gd")
 const EntityViews = preload("res://scripts/entity_views.gd")
 
 const LIFT := 0.12
@@ -101,7 +102,7 @@ func _unit(e: Entity) -> void:
 			_line(s + Vector3(h.x, 0, h.y), s + Vector3(-h.x, 0, h.y), Color(1.0, 0.5, 0.2))
 			_line(s + Vector3(-h.x, 0, h.y), s + Vector3(-h.x, 0, -h.y), Color(1.0, 0.5, 0.2))
 			if e.build_slot >= 0:
-				var slot: Vector2i = world.construction.slot_position(site, e.build_slot, e.radius)
+				var slot: Vector2i = Construction.slot_position(site, e.build_slot, e.radius)
 				_circle(_p(slot), Fixed.to_float(e.radius), Color(1.0, 0.5, 0.2))
 	# Blocked nav cells around the unit (red).
 	var c: Vector2i = world.nav.cell_of(e.position)

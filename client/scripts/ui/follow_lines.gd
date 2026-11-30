@@ -68,7 +68,9 @@ func _draw() -> void:
 func _screen(cam: Camera3D, e: Entity) -> Variant:
 	var w := EntityViews.to_3d(e.position)
 	w.y = EntityViews.ground_y(w.x, w.z) + 0.3
-	return null if cam.is_position_behind(w) else cam.unproject_position(w)
+	if cam.is_position_behind(w):
+		return null
+	return cam.unproject_position(w)
 
 
 ## Two interlocked links: the "following" badge.

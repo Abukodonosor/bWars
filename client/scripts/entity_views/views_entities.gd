@@ -203,7 +203,9 @@ func model_of(id: int) -> Node3D:
 ## Null for entities hidden by fog, so picking and overlays skip them.
 func interpolated_position(id: int) -> Variant:
 	var v: Dictionary = _views.get(id, {})
-	return (v["root"] as Node3D).position if not v.is_empty() and not _fogged.has(id) else null
+	if v.is_empty() or _fogged.has(id):
+		return null
+	return (v["root"] as Node3D).position
 
 
 ## Hidden by fog of war this frame.
