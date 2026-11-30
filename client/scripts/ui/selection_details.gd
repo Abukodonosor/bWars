@@ -11,6 +11,7 @@ const ResourceInfo = preload("res://scripts/resource_info.gd")
 const ResourceIcon = preload("resource_icon.gd")
 const StatIcon = preload("stat_icon.gd")
 const UnitView = preload("selection_unit_view.gd")
+const Purpose = preload("building_purpose.gd")
 
 const HP_GREEN := Color("4fd64a")
 const STAT_ICON_KIND := {"damage": "damage", "range": "range", "dps": "dps", "armor": "armor",
@@ -18,6 +19,7 @@ const STAT_ICON_KIND := {"damage": "damage", "range": "range", "dps": "dps", "ar
 
 var world: World
 var local_player := 0
+var name_suffix := ""   # "  ×4" after a group's name (selection_panel.gd)
 var _name: Label
 ## Food leaf / mineral crystal glyph left of the name, for resource nodes.
 var _name_icon: Control
@@ -35,8 +37,7 @@ var _chip_labels := {}
 var _chip_rows := {}
 var _mana_bar: ProgressBar
 var _mana_text: Label
-## Buff icons under the stats (no item inventory: loot is not carried).
-var _extras: HBoxContainer
+var _extras: HBoxContainer   # buff icons beside the mana bar (no item inventory)
 var _buffs: HBoxContainer
 
 
@@ -93,7 +94,11 @@ func _ready() -> void:
 	_mana_text = _centered_label()
 	_mana_text.add_theme_font_size_override("font_size", 11)
 	_mana_bar.add_child(_mana_text)
-	add_child(_mana_bar)
+	# Buff icons share the mana bar's row: the block keeps its height.
+	var mana_row := HBoxContainer.new()
+	mana_row.add_theme_constant_override("separation", 10)
+	add_child(mana_row)
+	mana_row.add_child(_mana_bar)
 	# Stats as a grid of chips, two to a row: a drawn icon (sword damage,
 	# bow range, boots speed, ...) and the number. The panel places it beside
 	# these details, so the spell strip below keeps its height.
@@ -140,7 +145,7 @@ func _ready() -> void:
 	add_child(_stats)
 	_extras = HBoxContainer.new()
 	_extras.add_theme_constant_override("separation", 16)
-	add_child(_extras)
+	mana_row.add_child(_extras)
 	_buffs = HBoxContainer.new()
 	_buffs.name = "Buffs"
 	_buffs.add_theme_constant_override("separation", 3)
@@ -151,6 +156,11 @@ func _ready() -> void:
 
 func show_unit(e: Entity) -> void:
 	UnitView.show_unit(self, e)
+
+
+## A group: chips whose values differ over `ids` become min-max ranges.
+func show_group_ranges(ids: Array[int]) -> void:
+	UnitView.show_ranges(self, ids)
 
 
 ## Full stats and the data description (the portrait's tooltip too).
@@ -169,12 +179,8 @@ func show_building(e: Entity) -> void:
 	_subtitle.text = "%s  ·  %s%s" % [_owner_text(e.owner), _faction_text(d.faction),
 		"  ·  Tier %d" % d.base_tier if d.base_tier > 0 else ""]
 	_set_hp(e.hp, d.hp)
-	var parts: Array[String] = ["Armor %d" % d.armor]
-	if d.supply > 0:
-		parts.append("Supply +%d" % d.supply)
-	if d.is_dropoff():
-		parts.append("Resource drop-off")
-	_stats.text = "     ".join(parts)
+	# What it is for (the build tooltip's sentence), then its armor.
+	_stats.text = "%s\nArmor %d" % [Purpose.sentence(world.data, d), d.armor]
 	if e.constructing:
 		var pct := 100 * e.build_progress / maxi(e.build_total, 1)
 		var crew: Dictionary = preload("health_bars.gd").crew_text(world, e)
@@ -193,8 +199,8 @@ func show_building(e: Entity) -> void:
 	var offers := world.data.mutations_for_building(e.type_id)
 	if rows.is_empty() and not offers.is_empty() and e.owner == local_player:
 		var names: Array[String] = []
-		for m in offers:
-			names.append("%s → %s" % [world.data.units[m.from_unit].name, world.data.units[m.to_unit].name])
+		for m in offers:   # fusions have no from_unit: name their inputs
+			names.append(" → ".join(Purpose._mutation(world.data, m)))
 		status = "Mutates: " + ", ".join(names)
 	_status.text = status
 	_set_progress_rows(rows)

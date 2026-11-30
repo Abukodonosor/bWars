@@ -5,6 +5,7 @@
   "description": "Neutral mercenary camp. Hire earwigs, ground beetles and a stag beetle for food and minerals.",
   "tooltip": "Mercenary camp. Bring a unit close and hire neutral fighters for food and minerals; stock refills over time.",
   "role": "utility",
+  "purpose": "hires out neutral fighters for food and minerals",
   "hp": 1500,
   "armor": 5,
   "tags": [

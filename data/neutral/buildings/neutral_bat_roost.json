@@ -5,6 +5,7 @@
   "description": "A hollow stump full of hanging bats.",
   "tooltip": "Raid nest. {hp} HP, {armor_type} armor. Predator nest: bat raids at night. Counter: anti-air.",
   "role": "utility",
+  "purpose": "sends raids at nearby bases until destroyed",
   "hp": 2000,
   "armor": 4,
   "armor_type": "fortified",

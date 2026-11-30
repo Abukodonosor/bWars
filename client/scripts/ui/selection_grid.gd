@@ -1,17 +1,17 @@
-## Multi-selection view in the centre panel (SC2 wireframe grid): a header
-## with the active subgroup's name, count and stats, a line with every
-## type's count, then one tile per unit, or per type with a count badge when
-## more than GROUP_ABOVE units are selected. Order from selection_order.gd
-## (heroes, then tier; most hurt first inside a type). The Tab subgroup has
-## a gold frame, the rest are dimmed. Click keeps only that type, Shift+click
-## drops it, Ctrl+click takes all of that type on screen (game.gd).
+## A group's portrait row in the centre panel, under the focused unit's
+## stat block (selection_panel.gd): one tile per unit, or per type with a
+## count badge when single tiles do not fit the row. Order from
+## selection_order.gd (heroes, then tier; most hurt first inside a type).
+## The focused unit's tile has a bright gold frame, its subgroup (Tab) a
+## thin one, the rest are dimmed. Click a unit's tile: select that unit (its
+## solo stats show); a type's tile keeps that type; Shift+click drops it,
+## Ctrl+click takes all of that type on screen (game_picking.gd).
 ## Tiles are reused: refresh only rewrites their data, so no node churn.
 extends VBoxContainer
 
 const World = preload("res://sim/world.gd")
 const Entity = preload("res://sim/entity.gd")
 const IconLibrary = preload("icon_library.gd")
-const StatLines = preload("stat_lines.gd")
 const SelectionOrder = preload("selection_order.gd")
 const Badge = preload("unit_class_badge.gd")
 const EntityViews = preload("res://scripts/entity_views.gd")
@@ -19,38 +19,43 @@ const EntityViews = preload("res://scripts/entity_views.gd")
 ## `ids` are the tile's units (one, or a whole grouped type).
 signal tile_action(ids: Array[int], shift: bool, ctrl: bool)
 
-const GROUP_ABOVE := 12
-const MAX_TILES := 24
-const TILE := Vector2(46, 46)
+const TILE := Vector2(36, 36)
+const SEP := 4
 const GOLD := Color("ffcf5a")
 const RESORT := 0.5
 
 var world: World
 var _ids: Array[int] = []
 var _active_type := ""
-var _title: Label
-var _counts: Label
+## The unit the panel's block shows: its tile gets the bright frame.
+var focus_id := -1
+var _tile := TILE
 var _grid: GridContainer
 var _resort := 0.0
 
 
 func _ready() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	add_theme_constant_override("separation", 4)
-	_title = Label.new()
-	_title.theme_type_variation = &"TitleLabel"
-	_title.clip_text = true
-	add_child(_title)
-	_counts = Label.new()
-	_counts.theme_type_variation = &"MutedLabel"
-	_counts.clip_text = true
-	_counts.add_theme_font_size_override("font_size", 13)
-	add_child(_counts)
+	add_theme_constant_override("separation", 0)
 	_grid = GridContainer.new()
 	_grid.columns = 12
-	_grid.add_theme_constant_override("h_separation", 4)
-	_grid.add_theme_constant_override("v_separation", 4)
+	_grid.add_theme_constant_override("h_separation", SEP)
+	_grid.add_theme_constant_override("v_separation", SEP)
 	add_child(_grid)
+
+
+## Tile side (selection_panel.gd fits it under the details block).
+func set_tile_size(v: Vector2) -> void:
+	_tile = v
+	for t in _grid.get_children():
+		(t as Control).custom_minimum_size = v
+	_relayout()
+
+
+## Tiles that fit one row of the panel's width.
+func capacity() -> int:
+	var w := size.x if size.x > 0.0 else 400.0
+	return maxi(1, floori((w + SEP) / (_tile.x + SEP)))
 
 
 func set_selection(ids: Array[int], active: Array[int]) -> void:
@@ -75,14 +80,16 @@ func _relayout() -> void:
 		return
 	var groups := SelectionOrder.groups(world, _ids)
 	var tiles: Array = []  # [type, ids]
-	var grouped := _ids.size() > GROUP_ABOVE
+	var cap := capacity()
+	_grid.columns = cap
+	var grouped := _ids.size() > cap
 	for g: Array in groups:
 		if grouped:
 			tiles.append(g)
 		else:
 			for id: int in g[1]:
 				tiles.append([g[0], [id] as Array[int]])
-	tiles.resize(mini(tiles.size(), MAX_TILES))
+	tiles.resize(mini(tiles.size(), cap))
 	while _grid.get_child_count() < tiles.size():
 		_grid.add_child(_new_tile())
 	for i in _grid.get_child_count():
@@ -91,37 +98,14 @@ func _relayout() -> void:
 		if b.visible:
 			b.set_meta("type", tiles[i][0])
 			b.set_meta("ids", tiles[i][1])
-			b.tooltip_text = "%s%s" % [_name(tiles[i][0]), "  x%d" % tiles[i][1].size() if grouped else ""]
-	_set_header(groups)
-
-
-func _set_header(groups: Array) -> void:
-	var parts: Array[String] = []
-	var active_ids: Array[int] = []
-	for g: Array in groups:
-		parts.append("%d %s" % [g[1].size(), _name(g[0])])
-		if g[0] == _active_type:
-			active_ids = g[1]
-	var title := ""
-	if not active_ids.is_empty():
-		var e: Entity = world.get_entity(active_ids[0])
-		title = "%s  x%d" % [_name(_active_type), active_ids.size()]
-		if e != null and e.is_unit():
-			title += "    " + "   ".join(StatLines.lines(StatLines.unit_stats(world, e)))
-	_set_text(_title, title)
-	_set_text(_counts, "  ·  ".join(parts) + ("      Tab / Shift+Tab: next group" if groups.size() > 1 else ""))
-
-
-## Assign only on change: a label that rewrites itself re-sorts the HUD.
-static func _set_text(l: Label, t: String) -> void:
-	if l.text != t:
-		l.text = t
+			b.tooltip_text = "%s%s" % [_name(tiles[i][0]), "  x%d" % tiles[i][1].size() if grouped else
+				"\nClick: select it   Shift: drop   Ctrl: all on screen"]
 
 
 func _new_tile() -> Button:
 	var b := Button.new()
 	b.theme_type_variation = &"TileButton"
-	b.custom_minimum_size = TILE
+	b.custom_minimum_size = _tile
 	b.focus_mode = Control.FOCUS_NONE
 	b.set_meta("ids", [] as Array[int])
 	b.gui_input.connect(_on_tile_input.bind(b))
@@ -153,8 +137,10 @@ func _draw_tile(b: Button) -> void:
 	if ids.size() > 1:
 		b.draw_rect(Rect2(2, 2, 22, 14), Color(0, 0, 0, 0.7))
 		b.draw_string(font, Vector2(2, 13), "%d" % ids.size(), HORIZONTAL_ALIGNMENT_CENTER, 22, 12, GOLD)
-	if e.type_id == _active_type:
-		b.draw_rect(box.grow(-1), GOLD, false, 2.0)
+	if ids.has(focus_id):
+		b.draw_rect(box.grow(-1), Color.WHITE.lerp(GOLD, 0.4), false, 3.0)
+	elif e.type_id == _active_type:
+		b.draw_rect(box.grow(-1), GOLD, false, 1.5)
 	else:
 		b.draw_rect(box, Color(0, 0, 0, 0.45))
 

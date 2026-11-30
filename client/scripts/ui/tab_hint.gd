@@ -1,4 +1,4 @@
-## "Tab: next group (Shift+Tab: previous)" under the troop grid while the
+## "Tab: next group (Shift+Tab: previous)" beside the group's tiles while the
 ## selection has two or more subgroups. Each Tab press counts (saved in
 ## user://settings.cfg [hints] tab_uses); after USES presses it fades out
 ## for good: by then the player knows. It only watches the key, never eats
@@ -21,7 +21,7 @@ var file := ""
 static func attach(game: Node) -> Control:
 	var h := new()
 	h.g = game
-	game.hud.selection_panel.info_column.add_child(h)
+	game.hud.selection_panel.group_row.add_child(h)
 	return h
 
 

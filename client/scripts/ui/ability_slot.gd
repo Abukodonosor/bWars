@@ -1,8 +1,9 @@
 ## One drawn spell button of the ability bar (ability_bar.gd): icon or gem,
 ## hotkey top-left, what it does as a tag top-right (card_tags.gd), mana
 ## cost, rank pips, cooldown sweep of the best caster, a ready-caster badge
-## ("7/12") for groups under the tag, autocast / toggle state. With no
-## ability it draws a faint placeholder, so the strip keeps a tidy grid.
+## ("7/12") for groups bottom-left, autocast / toggle state. With no
+## ability it draws a barely visible placeholder, so the strip keeps a tidy
+## grid. Each spell sits in a rounded frame with a glow in its school colour.
 extends Button
 
 const IconLibrary = preload("res://scripts/ui/icon_library.gd")
@@ -35,6 +36,7 @@ var locked_level := 0
 var ready_count := 0
 var caster_count := 0
 var _phase := 0.0
+var _frame_box: StyleBoxFlat
 
 
 func _ready() -> void:
@@ -51,11 +53,12 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if ability_id.is_empty():
-		draw_rect(Rect2(Vector2.ONE * 2, size - Vector2.ONE * 4), Color(1, 1, 1, 0.04))
-		draw_rect(Rect2(Vector2.ONE * 2, size - Vector2.ONE * 4), Color(INK, 0.08), false, 1.0)
+		# Placeholder: barely there, so real spells stand out.
+		draw_rect(Rect2(Vector2.ONE * 4, size - Vector2.ONE * 8), Color(INK, 0.035), false, 1.0)
 		return
 	var font := get_theme_default_font()
 	var learned := rank > 0
+	_draw_frame(learned)
 	var c := size / 2.0 + Vector2(0, -2)
 	var r := minf(size.x, size.y) * 0.34
 	# Icon: a faceted gem in the ability's colour with its initials.
@@ -83,18 +86,22 @@ func _draw() -> void:
 		var x := size.x / 2 + (i - (max_rank - 1) / 2.0) * 8.0
 		draw_rect(Rect2(x - 2.5, size.y - 7, 5, 4), AMBER if i < rank else Color(0, 0, 0, 0.6))
 	if mana_cost > 0:
-		draw_string(font, Vector2(0, size.y - 10), str(mana_cost), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 4, 11,
+		# Energy / mana cost, bottom-right on a dark backing.
+		var mt := str(mana_cost)
+		var mw := font.get_string_size(mt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 6.0
+		draw_rect(Rect2(size.x - mw - 3, size.y - 19, mw, 14), Color(0, 0, 0, 0.7))
+		draw_string(font, Vector2(size.x - mw - 3, size.y - 8), mt, HORIZONTAL_ALIGNMENT_CENTER, mw, 12,
 			MANA.lightened(0.3) if not low_mana else Color("e8473a"))
 	if not hotkey.is_empty():
-		draw_rect(Rect2(3, 3, 15, 15), Color(0, 0, 0, 0.6))
-		draw_string(font, Vector2(3, 15), hotkey, HORIZONTAL_ALIGNMENT_CENTER, 15, 12, AMBER if learned else DIM)
+		draw_rect(Rect2(3, 3, 15, 15), Color(0, 0, 0, 0.7))
+		draw_string(font, Vector2(3, 15), hotkey, HORIZONTAL_ALIGNMENT_CENTER, 15, 13, AMBER if learned else DIM)
 	CardTags.draw(self, tag, icon_rect(), 18.0 if not hotkey.is_empty() else 0.0, not learned)
 	if caster_count > 1:
-		# Ready casters under the tag pill.
+		# Ready casters, bottom-left (the tag pill has the top-right).
 		var badge := "%d/%d" % [ready_count, caster_count]
 		var w := 8.0 + 6.5 * badge.length()
-		draw_rect(Rect2(size.x - w - 2, 18, w, 14), Color(0, 0, 0, 0.7))
-		draw_string(font, Vector2(size.x - w - 2, 29), badge, HORIZONTAL_ALIGNMENT_CENTER, w, 11,
+		draw_rect(Rect2(3, size.y - 19, w, 14), Color(0, 0, 0, 0.7))
+		draw_string(font, Vector2(3, size.y - 8), badge, HORIZONTAL_ALIGNMENT_CENTER, w, 11,
 			Color("9fe08a") if ready_count > 0 else Color("e8473a"))
 	if locked_level > 0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.55))
@@ -109,6 +116,19 @@ func _draw() -> void:
 			draw_circle(_perimeter(fmod((k / 8.0 + _phase), 1.0) * per), 3.0, Color("ffd34a"))
 	elif can_autocast and learned:
 		draw_rect(Rect2(Vector2.ONE, size - Vector2.ONE * 2), Color(AMBER, 0.45), false, 1.0)
+
+
+## Rounded frame in the spell's school colour; a soft glow of it once learned.
+func _draw_frame(learned: bool) -> void:
+	if _frame_box == null:
+		_frame_box = StyleBoxFlat.new()
+		_frame_box.set_corner_radius_all(7)
+		_frame_box.set_border_width_all(2)
+		_frame_box.bg_color = Color(0.06, 0.045, 0.03, 0.92)
+	_frame_box.border_color = color.lightened(0.1) if learned else Color(DIM, 0.9)
+	_frame_box.shadow_color = Color(color, 0.5) if learned else Color(0, 0, 0, 0.0)
+	_frame_box.shadow_size = 6 if learned else 0
+	draw_style_box(_frame_box, Rect2(Vector2.ZERO, size))
 
 
 ## A dark wedge shrinking clockwise from 12 o'clock, with the seconds left.

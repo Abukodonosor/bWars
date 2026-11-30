@@ -7,9 +7,10 @@
 ## expanding gaps (it never stretches across the screen).
 extends RefCounted
 
-## Bar height as a share of the viewport height (0.26: the centre panel keeps
-## a two-row spell strip under the stats without shrinking the buttons).
-const HEIGHT_SHARE := 0.26
+## Bar height as a share of the viewport height (0.277: 249 of 900 px, under
+## the 250 px cap; the centre panel fits the unit block, a group's portrait
+## row and one row of large spell buttons without clipping).
+const HEIGHT_SHARE := 0.277
 ## Outer margin to the screen edges and the minimum gap between frames.
 const MARGIN := 8.0
 const GAP := 8.0

@@ -22,6 +22,8 @@ var _evo_note: Label
 var _traits: Label
 var _xp: ProgressBar
 var _badges: Label
+var _row1: HBoxContainer
+var _row2: HBoxContainer
 var _t := 0.0
 
 
@@ -36,18 +38,18 @@ func _ready() -> void:
 	name = "DashboardExtras"
 	add_theme_constant_override("separation", 2)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	add_child(row)
+	_row1 = HBoxContainer.new()
+	_row1.add_theme_constant_override("separation", 6)
+	add_child(_row1)
 	for i in BARS:
-		_bars.append(_bar(row, Color("e8a33a"), 110))
-	_evo_note = _label(row, GOLD)
+		_bars.append(_bar(_row1, Color("e8a33a"), 110))
+	_evo_note = _label(_row1, GOLD)
 	_xp = _bar(self, XP_BLUE, 170)
-	var row2 := HBoxContainer.new()
-	row2.add_theme_constant_override("separation", 8)
-	add_child(row2)
-	_badges = _label(row2, GOLD)
-	_traits = _label(row2, MUTED)
+	_row2 = HBoxContainer.new()
+	_row2.add_theme_constant_override("separation", 8)
+	add_child(_row2)
+	_badges = _label(_row2, GOLD)
+	_traits = _label(_row2, MUTED)
 	visible = false
 
 
@@ -108,7 +110,16 @@ func _single() -> Entity:
 	return g.world.get_entity(ids[0]) if ids.size() == 1 else null
 
 
+## Fills the lines, then hides every empty one (and itself when all are):
+## an empty label still takes a line, which pushed the panel past its frame.
 func refresh() -> void:
+	_fill()
+	_row1.visible = _bars.any(func(b: ProgressBar) -> bool: return b.visible) or not _evo_note.text.is_empty()
+	_row2.visible = not _badges.text.is_empty() or not _traits.text.is_empty()
+	visible = visible and (_row1.visible or _row2.visible or _xp.visible)
+
+
+func _fill() -> void:
 	var e := _single()
 	for b in _bars:
 		b.visible = false

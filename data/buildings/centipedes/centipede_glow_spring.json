@@ -3,6 +3,7 @@
   "name": "Glowworm Spring",
   "faction": "centipedes",
   "role": "utility",
+  "purpose": "meant to shelter and heal wounded units (not in the game yet)",
   "slot": "healer",
   "tier": 1,
   "hp": 520,

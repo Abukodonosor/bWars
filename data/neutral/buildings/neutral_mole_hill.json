@@ -5,6 +5,7 @@
   "description": "Fresh earth over a tunnel network.",
   "tooltip": "Raid nest. {hp} HP, {armor_type} armor. Predator nest: mole and shrew hunts at night. Counter: towers at expansions.",
   "role": "utility",
+  "purpose": "sends raids at nearby bases until destroyed",
   "hp": 2400,
   "armor": 6,
   "armor_type": "fortified",
