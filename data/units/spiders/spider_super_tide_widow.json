@@ -7,7 +7,7 @@
   "hp": 1800,
   "armor": 7,
   "armor_type": "armored",
-  "speed": 3.0,
+  "speed": 3.9,
   "attack": {
     "kind": "melee",
     "dmg": 92,
@@ -37,8 +37,8 @@
     "spider_tarantula_stomp",
     "spider_super_web_storm"
   ],
-  "acceleration": 12,
-  "turn_rate": 360,
+  "acceleration": 15.6,
+  "turn_rate": 468,
   "collision": {
     "radius": 1.6,
     "mass": 24,

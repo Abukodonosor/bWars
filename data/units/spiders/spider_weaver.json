@@ -6,7 +6,7 @@
   "hp": 165,
   "armor": 1,
   "armor_type": "light",
-  "speed": 2.95,
+  "speed": 3.835,
   "sight": 10,
   "attack": {
     "kind": "ranged",
@@ -14,7 +14,7 @@
     "range": 5.0,
     "cooldown": 1.35,
     "windup": 0.4,
-    "projectile_speed": 14.0,
+    "projectile_speed": 16.1,
     "homing": true,
     "can_target_ground": true,
     "can_target_air": true,
@@ -47,8 +47,8 @@
   "abilities": [
     "spider_web_shot"
   ],
-  "acceleration": 30,
-  "turn_rate": 1080,
+  "acceleration": 39.0,
+  "turn_rate": 1404,
   "collision": {
     "radius": 0.6,
     "mass": 2.5,

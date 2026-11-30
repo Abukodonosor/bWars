@@ -6,7 +6,7 @@
   "hp": 330,
   "armor": 3,
   "armor_type": "armored",
-  "speed": 2.6,
+  "speed": 3.38,
   "sight": 9,
   "attack": {
     "kind": "melee",
@@ -35,8 +35,8 @@
     "wasp_paper_armor",
     "wasp_venom_sting"
   ],
-  "acceleration": 35,
-  "turn_rate": 1080,
+  "acceleration": 45.5,
+  "turn_rate": 1404,
   "collision": {
     "radius": 0.6,
     "mass": 4,

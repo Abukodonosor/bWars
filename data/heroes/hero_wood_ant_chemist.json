@@ -19,7 +19,7 @@
     "mana": 0,
     "armor": 0,
     "armor_type": "hero",
-    "speed": 3.0,
+    "speed": 3.9,
     "sight": 12,
     "attack": {
       "kind": "ranged",
@@ -27,7 +27,7 @@
       "range": 4.5,
       "cooldown": 1.5,
       "windup": 0.4,
-      "projectile_speed": 11.0,
+      "projectile_speed": 12.65,
       "homing": true,
       "can_target_ground": true,
       "can_target_air": true,
@@ -37,7 +37,7 @@
     "hp_regen": 0.25
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "int",
@@ -77,7 +77,7 @@
       "id": "hero_wood_ant_chemist_apex",
       "name": "Formic Archon",
       "description": "The apex Chemist: a walking still of the wood ant mound, her bolts splash and her fumes knock bugs senseless.",
-      "speed_bonus": 0.2,
+      "speed_bonus": 0.26,
       "attack": {
         "range": 5.5,
         "splash_radius": 0.8

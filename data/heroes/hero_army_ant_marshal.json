@@ -20,7 +20,7 @@
     "mana": 30,
     "armor": 0,
     "armor_type": "hero",
-    "speed": 3.1,
+    "speed": 4.03,
     "attack": {
       "kind": "melee",
       "dmg": 3,
@@ -35,7 +35,7 @@
     "hp_regen": 0
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "str",
@@ -59,7 +59,7 @@
       "name": "Soldier of the Column",
       "description": "Grows the huge hooked jaws of an Eciton soldier: his bites bleed.",
       "element": "metal",
-      "speed_bonus": 0.2,
+      "speed_bonus": 0.26,
       "attack": {
         "splash_radius": 0.8
       },
@@ -79,7 +79,7 @@
       "description": "The apex Marshal: a blind, armoured war-ant whose column never ends.",
       "element": "metal",
       "radius": 1.2,
-      "speed_bonus": 0.3,
+      "speed_bonus": 0.39,
       "attack": {
         "splash_radius": 1.0
       },

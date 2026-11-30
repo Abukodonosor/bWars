@@ -10,7 +10,7 @@
   "hp": 520,
   "armor": 3,
   "armor_type": "armored",
-  "speed": 2.6,
+  "speed": 3.38,
   "sight": 7.0,
   "attack": {
     "kind": "melee",

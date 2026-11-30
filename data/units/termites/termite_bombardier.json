@@ -6,7 +6,7 @@
   "hp": 150,
   "armor": 0,
   "armor_type": "light",
-  "speed": 3.2,
+  "speed": 4.16,
   "sight": 8,
   "attack": {
     "kind": "melee",
@@ -35,8 +35,8 @@
     "termite_bombardier_detonate",
     "termite_bombardier_burst"
   ],
-  "acceleration": 35,
-  "turn_rate": 1080,
+  "acceleration": 45.5,
+  "turn_rate": 1404,
   "collision": {
     "radius": 0.4,
     "mass": 1,

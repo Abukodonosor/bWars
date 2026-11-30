@@ -6,7 +6,7 @@
   "hp": 160,
   "armor": 0,
   "armor_type": "light",
-  "speed": 3.8,
+  "speed": 4.94,
   "attack": {
     "kind": "melee",
     "dmg": 53,
@@ -48,8 +48,8 @@
     "centipede_bloat_detonate",
     "centipede_bloat_death_burst"
   ],
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 58.5,
+  "turn_rate": 1872,
   "collision": {
     "radius": 0.45,
     "mass": 1.5,

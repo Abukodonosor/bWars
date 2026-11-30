@@ -21,8 +21,8 @@
   "abilities": [
     "parasite_blood_pool_aura"
   ],
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 58.5,
+  "turn_rate": 1872,
   "collision": {
     "radius": 0.3,
     "mass": 0.1,

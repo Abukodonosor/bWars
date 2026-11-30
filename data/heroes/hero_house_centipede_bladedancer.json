@@ -19,7 +19,7 @@
     "mana": 0,
     "armor": 0,
     "armor_type": "hero",
-    "speed": 3.6,
+    "speed": 4.68,
     "sight": 9.0,
     "attack": {
       "kind": "melee",
@@ -35,7 +35,7 @@
     "hp_regen": 0.5
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "agi",
@@ -58,7 +58,7 @@
       "id": "hero_house_centipede_bladedancer_hybrid",
       "name": "Long-legged Dancer",
       "description": "Her legs lengthen into blades and her fangs drip venom.",
-      "speed_bonus": 0.3,
+      "speed_bonus": 0.39,
       "attributes": {
         "str": 2,
         "agi": 6
@@ -73,7 +73,7 @@
       "id": "hero_house_centipede_bladedancer_apex",
       "name": "Thousand-leg Tempest",
       "description": "The apex Blade-dancer: a whirl of legs that throws back everything near her.",
-      "speed_bonus": 0.4,
+      "speed_bonus": 0.52,
       "attributes": {
         "str": 6,
         "agi": 6,

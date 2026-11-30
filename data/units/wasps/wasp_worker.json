@@ -6,7 +6,7 @@
   "hp": 75,
   "armor": 0,
   "armor_type": "light",
-  "speed": 2.9,
+  "speed": 3.625,
   "sight": 9,
   "attack": {
     "kind": "melee",
@@ -34,8 +34,8 @@
   "abilities": [
     "wasp_pulp_patch"
   ],
-  "acceleration": 35,
-  "turn_rate": 1080,
+  "acceleration": 43.75,
+  "turn_rate": 1350,
   "collision": {
     "radius": 0.4,
     "mass": 1,

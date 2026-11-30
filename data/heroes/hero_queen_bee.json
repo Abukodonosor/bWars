@@ -31,7 +31,7 @@
     "mana": 60,
     "armor": 0,
     "armor_type": "hero",
-    "speed": 3.4,
+    "speed": 4.42,
     "mana_regen": 0.3,
     "hp_regen": 0,
     "attack": {
@@ -40,7 +40,7 @@
       "range": 4.0,
       "cooldown": 1.3,
       "windup": 0.35,
-      "projectile_speed": 14.0,
+      "projectile_speed": 16.1,
       "homing": true,
       "can_target_ground": true,
       "can_target_air": true,
@@ -48,7 +48,7 @@
     }
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "int",
@@ -72,7 +72,7 @@
       "name": "Golden Queen",
       "description": "Her wings turn gold and her scent carries further: faster, and a stronger mind.",
       "radius": 0.85,
-      "speed_bonus": 0.3,
+      "speed_bonus": 0.39,
       "attributes": {
         "int": 6,
         "agi": 2
@@ -85,7 +85,7 @@
       "name": "Empress of the Meadow",
       "description": "The apex Queen, crowned in royal jelly: the whole meadow answers her call.",
       "radius": 1.0,
-      "speed_bonus": 0.4,
+      "speed_bonus": 0.52,
       "attributes": {
         "int": 14,
         "str": 4,

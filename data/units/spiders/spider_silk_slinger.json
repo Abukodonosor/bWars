@@ -7,14 +7,14 @@
   "hp": 190,
   "armor": 0,
   "armor_type": "medium",
-  "speed": 2.3,
+  "speed": 2.99,
   "attack": {
     "kind": "ranged",
     "dmg": 98,
     "range": 10.0,
     "cooldown": 5.0,
     "windup": 1.0,
-    "projectile_speed": 8.0,
+    "projectile_speed": 9.2,
     "homing": false,
     "can_target_ground": true,
     "can_target_air": false,
@@ -45,8 +45,8 @@
     "spider_sticky_payload",
     "spider_flash_silk"
   ],
-  "acceleration": 18,
-  "turn_rate": 540,
+  "acceleration": 23.4,
+  "turn_rate": 702,
   "collision": {
     "radius": 0.8,
     "mass": 6,

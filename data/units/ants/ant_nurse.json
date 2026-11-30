@@ -7,7 +7,7 @@
   "hp": 80,
   "armor": 0,
   "armor_type": "light",
-  "speed": 2.8,
+  "speed": 3.64,
   "attack": {
     "kind": "melee",
     "dmg": 4,
@@ -44,8 +44,8 @@
     "blocks_pathing": false
   },
   "tooltip": "Healer, no attack. Nurse Spit (E) heals one ally or repairs a building, then heals over time; it autocasts on hurt allies. Fragile ({hp} HP) and limited by mana: keep it behind the line, and kill the enemy's healers first. Mutate a Worker Ant in the Fungus Garden.",
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 58.5,
+  "turn_rate": 1872,
   "circadian": {
     "day": {
       "damage_pct": 10,

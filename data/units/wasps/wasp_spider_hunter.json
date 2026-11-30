@@ -6,7 +6,7 @@
   "hp": 280,
   "armor": 1,
   "armor_type": "medium",
-  "speed": 3.4,
+  "speed": 4.42,
   "sight": 9,
   "attack": {
     "kind": "melee",
@@ -35,8 +35,8 @@
     "wasp_hunter_burrow",
     "wasp_paralysing_sting"
   ],
-  "acceleration": 35,
-  "turn_rate": 1080,
+  "acceleration": 45.5,
+  "turn_rate": 1404,
   "collision": {
     "radius": 0.55,
     "mass": 2,

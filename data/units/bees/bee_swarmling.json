@@ -6,7 +6,7 @@
   "hp": 40,
   "armor": 0,
   "armor_type": "light",
-  "speed": 4.2,
+  "speed": 5.04,
   "attack": {
     "kind": "melee",
     "dmg": 7,
@@ -30,8 +30,8 @@
   "build_time": 0,
   "supply": 0,
   "abilities": [],
-  "acceleration": 60,
-  "turn_rate": 1800,
+  "acceleration": 72.0,
+  "turn_rate": 2160,
   "collision": {
     "radius": 0.3,
     "mass": 0.5,

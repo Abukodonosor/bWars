@@ -6,7 +6,7 @@
   "hp": 320,
   "armor": 2,
   "armor_type": "medium",
-  "speed": 3.6,
+  "speed": 4.32,
   "sight": 10,
   "attack": {
     "kind": "ranged",
@@ -14,7 +14,7 @@
     "range": 2.5,
     "cooldown": 1.1,
     "windup": 0.45,
-    "projectile_speed": 13.0,
+    "projectile_speed": 14.95,
     "homing": true,
     "can_target_ground": true,
     "can_target_air": true,
@@ -36,8 +36,8 @@
     "termite_parasite_egg",
     "termite_bloodlust"
   ],
-  "acceleration": 35,
-  "turn_rate": 1080,
+  "acceleration": 42.0,
+  "turn_rate": 1296,
   "collision": {
     "radius": 0.55,
     "mass": 2,

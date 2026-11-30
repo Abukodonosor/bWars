@@ -19,7 +19,7 @@
     "mana": 0,
     "armor": 1,
     "armor_type": "hero",
-    "speed": 2.9,
+    "speed": 3.77,
     "sight": 12,
     "attack": {
       "kind": "melee",
@@ -35,7 +35,7 @@
     "hp_regen": 0.25
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "str",
@@ -59,7 +59,7 @@
       "name": "Major Carpenter",
       "description": "His head swells into a plug-shaped shield and the jaws widen: he can bore underground at will.",
       "radius": 1.1,
-      "speed_bonus": 0.2,
+      "speed_bonus": 0.26,
       "attributes": {
         "str": 3,
         "agi": 2
@@ -75,7 +75,7 @@
       "name": "Heartwood Colossus",
       "description": "The apex Carpenter: a phragmotic giant whose bites split heartwood and whose stomp collapses galleries.",
       "radius": 1.3,
-      "speed_bonus": 0.3,
+      "speed_bonus": 0.39,
       "attack": {
         "splash_radius": 0.8
       },

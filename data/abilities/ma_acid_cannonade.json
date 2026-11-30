@@ -15,7 +15,7 @@
       "count": 8,
       "amount": 50,
       "splash": 1.5,
-      "speed": 8.0
+      "speed": 9.2
     }
   ],
   "tooltip": "Lobs a heavy volley of acid shells over an area of radius {radius} up to {range} away. Cooldown {cooldown}s, {mana} mana."

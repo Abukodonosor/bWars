@@ -6,7 +6,7 @@
   "hp": 260,
   "armor": 1,
   "armor_type": "light",
-  "speed": 3.2,
+  "speed": 3.84,
   "sight": 10,
   "attack": {
     "kind": "ranged",
@@ -14,7 +14,7 @@
     "range": 3.0,
     "cooldown": 1.3,
     "windup": 0.45,
-    "projectile_speed": 12.0,
+    "projectile_speed": 13.8,
     "homing": true,
     "can_target_ground": true,
     "can_target_air": true,
@@ -37,8 +37,8 @@
     "termite_moth_aura",
     "termite_scale_dust"
   ],
-  "acceleration": 35,
-  "turn_rate": 1080,
+  "acceleration": 42.0,
+  "turn_rate": 1296,
   "collision": {
     "radius": 0.55,
     "mass": 1.5,

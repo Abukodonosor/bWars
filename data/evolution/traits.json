@@ -129,7 +129,7 @@
     },
     "time": 12,
     "stats": {
-      "speed": 0.2
+      "speed": 0.26
     },
     "tags": [
       "burrow"
@@ -151,7 +151,7 @@
     "time": 12,
     "stats": {
       "damage": 2,
-      "speed": 0.2
+      "speed": 0.26
     },
     "experience": {
       "hits": 5

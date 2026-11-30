@@ -7,7 +7,7 @@
   "hp": 100,
   "armor": 1,
   "armor_type": "light",
-  "speed": 2.6,
+  "speed": 3.38,
   "attack": {
     "kind": "melee",
     "dmg": 4,
@@ -44,8 +44,8 @@
     "blocks_pathing": false
   },
   "tooltip": "Area healer, no attack. Jelly Pulse (R) heals every ally around it at once and over time: weak per unit, strong in a clump. Slow and fragile; splash punishes the crowd it heals. Mutate a Worker Ant in the Caste Chamber (Yellow Ants: the Tunnel Network).",
-  "acceleration": 30,
-  "turn_rate": 1080,
+  "acceleration": 39.0,
+  "turn_rate": 1404,
   "circadian": {
     "day": {
       "damage_pct": 10,

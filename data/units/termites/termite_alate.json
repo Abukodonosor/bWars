@@ -6,7 +6,7 @@
   "hp": 110,
   "armor": 0,
   "armor_type": "light",
-  "speed": 3.6,
+  "speed": 4.32,
   "sight": 10,
   "attack": {
     "kind": "ranged",
@@ -14,7 +14,7 @@
     "range": 3.0,
     "cooldown": 1.0,
     "windup": 0.45,
-    "projectile_speed": 14.0,
+    "projectile_speed": 16.1,
     "homing": true,
     "can_target_ground": true,
     "can_target_air": true,
@@ -43,8 +43,8 @@
     "carry_drop",
     "termite_alate_lure"
   ],
-  "acceleration": 35,
-  "turn_rate": 1080,
+  "acceleration": 42.0,
+  "turn_rate": 1296,
   "collision": {
     "radius": 0.45,
     "mass": 1,

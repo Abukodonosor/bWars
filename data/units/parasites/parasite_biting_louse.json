@@ -6,7 +6,7 @@
   "hp": 70,
   "armor": 0,
   "armor_type": "light",
-  "speed": 3.6,
+  "speed": 4.68,
   "attack": {
     "kind": "melee",
     "dmg": 8,
@@ -34,8 +34,8 @@
   "abilities": [
     "parasite_louse_latch"
   ],
-  "acceleration": 45,
-  "turn_rate": 1440,
+  "acceleration": 58.5,
+  "turn_rate": 1872,
   "collision": {
     "radius": 0.3,
     "mass": 1,

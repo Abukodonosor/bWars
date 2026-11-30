@@ -34,7 +34,7 @@
     "mana": 30,
     "armor": 0,
     "armor_type": "hero",
-    "speed": 3.15,
+    "speed": 4.095,
     "sight": 12,
     "attack": {
       "kind": "melee",
@@ -50,7 +50,7 @@
     "hp_regen": 0
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "str",
@@ -74,7 +74,7 @@
       "name": "Winged Queen",
       "description": "At level {level} the Queen grows the wings of her mating flight: faster, more agile, and her strikes slow.",
       "radius": 0.9,
-      "speed_bonus": 0.4,
+      "speed_bonus": 0.52,
       "attributes": {
         "str": 2,
         "agi": 6
@@ -90,7 +90,7 @@
       "name": "Empress of the Colony",
       "description": "At level {level} she becomes the Empress of the Colony, a towering queen whose shriek stuns the field.",
       "radius": 1.1,
-      "speed_bonus": 0.5,
+      "speed_bonus": 0.65,
       "attributes": {
         "str": 14,
         "agi": 6,

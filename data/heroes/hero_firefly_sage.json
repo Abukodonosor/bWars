@@ -21,7 +21,7 @@
     "mana": 0,
     "armor": 0,
     "armor_type": "hero",
-    "speed": 3.0,
+    "speed": 3.9,
     "sight": 10.0,
     "attack": {
       "kind": "ranged",
@@ -29,7 +29,7 @@
       "range": 5.0,
       "cooldown": 1.5,
       "windup": 0.4,
-      "projectile_speed": 14.0,
+      "projectile_speed": 16.1,
       "homing": true,
       "can_target_ground": true,
       "can_target_air": true,
@@ -39,7 +39,7 @@
     "hp_regen": 0.25
   },
   "per_level": {
-    "speed": 0.02
+    "speed": 0.026
   },
   "attributes": {
     "primary": "int",
@@ -79,7 +79,7 @@
       "id": "hero_firefly_sage_apex",
       "name": "Aurora Sage",
       "description": "The apex Sage: a living aurora whose light splashes and whose cold fire heals the ground it touches.",
-      "speed_bonus": 0.2,
+      "speed_bonus": 0.26,
       "attack": {
         "range": 6.0,
         "splash_radius": 0.8

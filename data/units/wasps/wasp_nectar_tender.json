@@ -6,7 +6,7 @@
   "hp": 150,
   "armor": 0,
   "armor_type": "light",
-  "speed": 3.3,
+  "speed": 3.96,
   "sight": 9,
   "attack": {
     "kind": "melee",
@@ -33,8 +33,8 @@
   "abilities": [
     "wasp_nectar_pulse"
   ],
-  "acceleration": 35,
-  "turn_rate": 1080,
+  "acceleration": 42.0,
+  "turn_rate": 1296,
   "collision": {
     "radius": 0.45,
     "mass": 1.2,
