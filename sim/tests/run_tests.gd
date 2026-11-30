@@ -42,6 +42,7 @@ const SUITES := [
 	preload("test_abilities.gd"),
 	preload("test_micro.gd"),
 	preload("test_loot.gd"),
+	preload("test_loot_2.gd"),
 	preload("test_healing.gd"),
 	preload("test_healing_data.gd"),
 	preload("test_match_rules.gd"),
