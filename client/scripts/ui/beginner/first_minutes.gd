@@ -1,9 +1,9 @@
-## "First minutes" checklist (top right, under the resources): the opening
+## "First minutes" checklist (small, top left, ignores the mouse): the opening
 ## goals in order, each ticked by itself from what the sim reports (units
 ## trained, resources deposited, buildings finished, the hero summoned), and
 ## a pulsing gold ring on the command card button that does the next goal
-## when that button is on the card. Shown in the player's first match, or
-## always / never (Options > Game, beginner_settings.gd).
+## when that button is on the card. Off by default; opt-in in Options > Help
+## (beginner_settings.gd).
 extends PanelContainer
 
 const Entity = preload("res://sim/entity.gd")
@@ -30,11 +30,7 @@ var _ring: Control
 
 ## Adds the checklist when this match should show it (counts the match).
 static func attach(game: Node, force := false) -> Control:
-	if not Settings.allowed(game) and not force:
-		return null
-	var on := force or Settings.checklist_on()
-	Settings.count_match()
-	if not on:
+	if not force and (not Settings.allowed(game) or not Settings.checklist_on()):
 		return null
 	var c := new()
 	c.g = game
@@ -45,9 +41,8 @@ static func attach(game: Node, force := false) -> Control:
 func _ready() -> void:
 	name = "FirstMinutes"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 8)
-	offset_top = 60
-	grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	# Top left, right of the hero column: small, never in the way of a click.
+	position = Vector2(84, 60)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.05, 0.035, 0.02, 0.85)
 	sb.border_color = Color(GOLD, 0.6)

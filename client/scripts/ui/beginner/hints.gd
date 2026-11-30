@@ -1,4 +1,5 @@
-## Contextual hints from data/hints.json, each shown once ever (remembered
+## Contextual hints from data/hints.json as small message toasts (never
+## blocking; off by default, opt-in in Options > Help), each shown once ever (remembered
 ## in [hints] shown): the first time its trigger fires it appears as the HUD
 ## message for its seconds. Checked once a second; one hint at a time.
 ##   supply_almost_full  used >= cap - 2 (and under the hard cap)
@@ -28,7 +29,7 @@ var _idle_since := -1.0
 
 
 static func attach(game: Node) -> Node:
-	if not Settings.allowed(game):
+	if not Settings.allowed(game) or not Settings.hints_on():
 		return null
 	var h := new()
 	h.name = "Hints"

@@ -1,21 +1,12 @@
-## Beginner help state in user://settings.cfg [hints]: the First minutes
-## checklist mode (auto = only in the player's first match, on, off), how
-## many matches were started, the contextual hints already shown, and
-## whether the Controls card was seen. Every call takes an optional file so
-## tests use their own.
+## Beginner help switches in user://settings.cfg [hints], both OFF by
+## default and opt-in in Options > Help: the small First minutes list (top
+## left, never blocking) and the contextual hint toasts. Also which hints
+## were already shown. Every call takes an optional file so tests use their own.
 extends RefCounted
 
 const Settings = preload("res://scripts/settings.gd")
 
 const SECTION := "hints"
-const MODES: Array[String] = ["auto", "on", "off"]
-const MODE_LABELS: Array[String] = ["First match only", "Always", "Off"]
-
-
-static func _cfg(file: String) -> ConfigFile:
-	var cfg := ConfigFile.new()
-	cfg.load(_path(file))
-	return cfg
 
 
 static func _path(file: String) -> String:
@@ -23,33 +14,24 @@ static func _path(file: String) -> String:
 
 
 static func get_value(key: String, fallback: Variant, file := "") -> Variant:
-	return _cfg(file).get_value(SECTION, key, fallback)
+	var cfg := ConfigFile.new()
+	cfg.load(_path(file))
+	return cfg.get_value(SECTION, key, fallback)
 
 
 static func set_value(key: String, v: Variant, file := "") -> void:
-	var cfg := _cfg(file)
+	var cfg := ConfigFile.new()
+	cfg.load(_path(file))
 	cfg.set_value(SECTION, key, v)
 	cfg.save(_path(file))
 
 
-static func checklist_mode(file := "") -> String:
-	var m := str(get_value("checklist", "auto", file))
-	return m if MODES.has(m) else "auto"
-
-
-## True when the checklist shows in a match that is the player's n-th
-## (matches_played before this one).
 static func checklist_on(file := "") -> bool:
-	match checklist_mode(file):
-		"on":
-			return true
-		"off":
-			return false
-	return int(get_value("matches_played", 0, file)) == 0
+	return get_value("checklist", false, file) == true
 
 
-static func count_match(file := "") -> void:
-	set_value("matches_played", int(get_value("matches_played", 0, file)) + 1, file)
+static func hints_on(file := "") -> bool:
+	return get_value("toasts", false, file) == true
 
 
 static func was_shown(hint_id: String, file := "") -> bool:
@@ -63,18 +45,26 @@ static func mark_shown(hint_id: String, file := "") -> void:
 		set_value("shown", shown, file)
 
 
-## Options > Game: the checklist row (picker over MODES).
-static func option_row(grid: GridContainer, style) -> OptionButton:
-	var o := style.row(grid, "First minutes checklist", style.options(MODES, MODE_LABELS),
-		"Opening goals with ticks and a gold ring on the button to press") as OptionButton
-	o.name = "Checklist"
-	o.select(MODES.find(checklist_mode()))
-	o.item_selected.connect(func(i: int) -> void: set_value("checklist", MODES[i]))
-	return o
+## Options > Help: the two opt-in switches.
+static func add_tab(tabs: TabContainer, style) -> Control:
+	var m := MarginContainer.new()
+	m.name = "Help"
+	m.add_theme_constant_override("margin_left", 8)
+	tabs.add_child(m)
+	var g: GridContainer = style.grid()
+	g.add_theme_constant_override("v_separation", 12)
+	m.add_child(g)
+	for row: Array in [["checklist", "First minutes checklist", "A small list of opening goals at the top left that ticks itself"],
+			["toasts", "Beginner hints", "Short tips as messages, each shown once (supply, idle workers, base upgrade...)"]]:
+		var c := style.row(g, row[1], CheckButton.new(), row[2]) as CheckButton
+		c.name = str(row[0]).capitalize()
+		c.button_pressed = get_value(row[0], false) == true
+		c.toggled.connect(func(on: bool) -> void: set_value(row[0], on))
+	g.add_child(style.text("Keys: F12 in a match shows the ten keys to start with and every control.", true, 15))
+	return m
 
 
-## True for scripted test runs (scenario_driver.gd sets these): beginner
-## popups would cover what the test clicks and count fake matches.
+## True for scripted test runs (scenario_driver.gd sets these).
 static func scripted() -> bool:
 	var game: GDScript = load("res://scripts/game.gd")
 	return bool(game.get("force_demo")) or not (game.get("test_args") as PackedStringArray).is_empty()

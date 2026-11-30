@@ -1,9 +1,7 @@
-## The worker's Build page in five role tabs (Supply, Economy, Army, Tech,
-## Defense), each with its role glyph and a one-line purpose
-## (build_tabs_bar.gd shows them as icon tabs above the card; the card's
-## tab slot steps to the next one that has buildings). Roles and colours
-## come from building_roles.gd. Locked buildings stay listed, greyed, with
-## what they require. Tab switches tabs, Esc backs out. Clicking a
+## The worker's Build page, split WC3-style into two role tabs so every
+## buildable building fits: Basic (base, supply, economy, defense, utility)
+## and Advanced (mutation, upgrade). Locked buildings stay listed, greyed,
+## with what they require. Tab switches tabs, Esc backs out. Clicking a
 ## button and pressing its key run the same action (game_actions.gd
 ## enter_build_place), so the ghost appears under the cursor either way.
 extends RefCounted
@@ -12,33 +10,24 @@ const GameData = preload("res://sim/game_data.gd")
 const CommandButton = preload("command_button.gd")
 const Hotkeys = preload("hotkeys.gd")
 const UnitInfo = preload("unit_info.gd")
-
 const BuildingRoles = preload("building_roles.gd")
 
-const TABS := ["Supply", "Economy", "Army", "Tech", "Defense"]
-## Glyph (building_roles.gd key) and purpose line of each tab.
-const TAB_ROLES := ["supply", "minerals", "production", "tech", "defense"]
-const PURPOSES := ["Raise your supply cap so you can keep training units.",
-	"Your base, drop-offs and income: more workers, more resources.",
-	"Train and evolve your army: production, mutation chambers, hero altars.",
-	"Upgrades and research that make every unit stronger.",
-	"Towers and walls that hold your base while the army is away."]
-const ROLE_TAB := {"supply": 0, "base": 1, "food": 1, "minerals": 1, "production": 2, "mutation": 2,
-	"hero": 2, "tech": 3, "defense": 4, "": 3}
+const TABS := ["Basic", "Advanced"]
+const ADVANCED_ROLES := ["mutation", "upgrade"]
 ## Slots 0..9 hold buildings; 10 switches tab; 11 is Back.
 const TAB_SLOT := [10, "Tab"]
 const PER_TAB := 10
 
 
-static func tab_of(b: GameData.BuildingDef, data: GameData = null) -> int:
-	return ROLE_TAB.get(BuildingRoles.role_of(data, b), 3)
+static func tab_of(b: GameData.BuildingDef) -> int:
+	return 1 if ADVANCED_ROLES.has(b.role) else 0
 
 
 ## Buildings on `tab`, in the data's tier order.
-static func on_tab(all: Array[GameData.BuildingDef], tab: int, data: GameData = null) -> Array[GameData.BuildingDef]:
+static func on_tab(all: Array[GameData.BuildingDef], tab: int) -> Array[GameData.BuildingDef]:
 	var out: Array[GameData.BuildingDef] = []
 	for b in all:
-		if tab_of(b, data) == tab:
+		if tab_of(b) == tab:
 			out.append(b)
 	return out
 
@@ -48,11 +37,7 @@ static func fill(card, tab: int) -> void:
 	var all: Array[GameData.BuildingDef] = card._buildable()
 	var used: Array = ["Esc", TAB_SLOT[1]]
 	var i := 0
-	var data: GameData = card.world.data
-	if on_tab(all, tab, data).is_empty():
-		tab = next_tab(all, tab, data)
-		card._build_tab = tab
-	for b in on_tab(all, tab, data):
+	for b in on_tab(all, tab):
 		if i >= PER_TAB:
 			break
 		var key := Hotkeys.pick(Hotkeys.BUILD, b.id, b.name, used)
@@ -61,21 +46,14 @@ static func fill(card, tab: int) -> void:
 		card._slot(i, CommandButton.Icon.STRUCTURE, card._short(b.name), "build", b.id, key,
 			tip(card, b, why), why.is_empty(), card._initials(b.name), why, b.cost)
 		i += 1
-	var other := next_tab(all, tab, data)
-	if other != tab:
-		var count := on_tab(all, other, data).size()
+	var other := 1 - tab
+	var count := on_tab(all, other).size()
+	if count > 0:
 		card._slot(TAB_SLOT[0], CommandButton.Icon.BUILD, TABS[other], "build_tab", str(other), TAB_SLOT[1],
-			{"title": "%s buildings (%d)" % [TABS[other], count], "lines": [PURPOSES[other]], "legend": true}, true)
+			{"title": "%s buildings (%d)" % [TABS[other], count],
+			"lines": ["Advanced: mutation chambers and upgrade spires." if other == 1
+				else "Basic: base, supply, economy, defense and utility buildings."], "legend": true}, true)
 	card._back()
-
-
-## The next tab after `tab` that has buildings (wraps; `tab` if none).
-static func next_tab(all: Array[GameData.BuildingDef], tab: int, data: GameData = null) -> int:
-	for k in range(1, TABS.size()):
-		var t := (tab + k) % TABS.size()
-		if not on_tab(all, t, data).is_empty():
-			return t
-	return tab
 
 
 static func _why_not(card, b: GameData.BuildingDef) -> String:
@@ -92,9 +70,11 @@ static func _why_not(card, b: GameData.BuildingDef) -> String:
 ## cost, time, workers, what it produces, requirements.
 static func tip(card, b: GameData.BuildingDef, why: String) -> Dictionary:
 	var lines: Array = []
+	if not b.role.is_empty():
+		lines.append("Role: %s" % b.role.capitalize())
+	# Role glyph and colour on the button, and its one-line purpose (building_roles.gd).
 	var rk := BuildingRoles.role_of(card.world.data, b)
-	if not rk.is_empty():
-		lines.append("Role: %s" % BuildingRoles.NAMES.get(rk, rk.capitalize()))
+	lines.append(BuildingRoles.PURPOSES.get(rk, ""))
 	lines.append(UnitInfo.description(b))
 	lines.append(card._role_text(b))
 	lines.append("Workers: %d needed%s" % [b.workers_required,
@@ -106,5 +86,4 @@ static func tip(card, b: GameData.BuildingDef, why: String) -> Dictionary:
 	# role / dropoff / gives draw the button's tag and badges (res_badges.gd);
 	# legend puts the resource colour key at the foot of the tooltip.
 	return {"title": b.name, "cost": b.cost, "time": UnitInfo.secs(b.build_ticks), "lines": lines, "why": why,
-		"role": b.role, "role_key": BuildingRoles.role_of(card.world.data, b), "dropoff": b.is_dropoff(),
-		"gives": b.supply, "legend": true}
+		"role": b.role, "role_key": rk, "dropoff": b.is_dropoff(), "gives": b.supply, "legend": true}

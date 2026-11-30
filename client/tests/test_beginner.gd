@@ -1,10 +1,9 @@
-## Role colours and glyph keys, the five build tabs, the beginner settings,
-## the hints data and the Controls card / movement glyph tables.
+## Role colours, glyphs and purposes, the opt-in beginner settings, the
+## hints data, the F12 ten-key list and the movement glyph table.
 extends "res://sim/tests/test_case.gd"
 
 const DataLoader = preload("res://sim/data_loader.gd")
 const BuildingRoles = preload("res://scripts/ui/building_roles.gd")
-const BuildMenu = preload("res://scripts/ui/build_menu.gd")
 const Settings = preload("res://scripts/ui/beginner/beginner_settings.gd")
 const Hints = preload("res://scripts/ui/beginner/hints.gd")
 const ControlsCard = preload("res://scripts/ui/beginner/controls_card.gd")
@@ -30,27 +29,20 @@ func test_roles_of_real_buildings() -> void:
 		check_eq(BuildingRoles.role_of(d, d.buildings[id]), expect[id], id)
 	for id: String in d.buildings:
 		var r := BuildingRoles.role_of(d, d.buildings[id])
-		check(BuildMenu.ROLE_TAB.has(r), "%s role '%s' has a build tab" % [id, r])
 		check(BuildingRoles.COLORS.has(r), "%s role '%s' has a colour" % [id, r])
 
 
-func test_build_tabs_and_next_tab() -> void:
-	var d = _data()
-	check_eq(BuildMenu.TABS, ["Supply", "Economy", "Army", "Tech", "Defense"], "five tabs")
-	check_eq(BuildMenu.PURPOSES.size(), 5, "a purpose per tab")
-	var all: Array[GameData.BuildingDef] = [d.buildings["ant_house"], d.buildings["ant_skyguard_tower"]]
-	check_eq(BuildMenu.on_tab(all, 0, d).size(), 1, "house on Supply")
-	check_eq(BuildMenu.next_tab(all, 0, d), 4, "next non-empty tab is Defense")
-	check_eq(BuildMenu.next_tab(all, 4, d), 0, "wraps to Supply")
+func test_build_tip_carries_role_glyph_and_purpose() -> void:
+	for k: String in BuildingRoles.NAMES:
+		check(not str(BuildingRoles.PURPOSES.get(k, "")).is_empty(), "purpose line for %s" % k)
 
 
-func test_checklist_first_match_only() -> void:
+func test_beginner_help_is_opt_in() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
-	check(Settings.checklist_on(PATH), "auto: on in the first match")
-	Settings.count_match(PATH)
-	check(not Settings.checklist_on(PATH), "auto: off afterwards")
-	Settings.set_value("checklist", "on", PATH)
-	check(Settings.checklist_on(PATH), "always on")
+	check(not Settings.checklist_on(PATH), "checklist off by default")
+	check(not Settings.hints_on(PATH), "hint toasts off by default")
+	Settings.set_value("checklist", true, PATH)
+	check(Settings.checklist_on(PATH), "opted in")
 	check(not Settings.was_shown("tab_groups", PATH), "hint not shown yet")
 	Settings.mark_shown("tab_groups", PATH)
 	check(Settings.was_shown("tab_groups", PATH), "hint shown once")
