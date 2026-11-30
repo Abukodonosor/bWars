@@ -5,7 +5,7 @@
 ## works across units):
 ##   row 0   Move  M    Stop  S    Hold  H        Attack A
 ##   row 1   Patrol P   Gather G   Build B        Mutate T / Burrow D
-##   row 2   (Cancel Cocoon C)     Surround U
+##   row 2   (Cancel Cocoon C)     Surround U     Follow F     Force attack Ctrl+A
 ## Spells are not on the card: they sit in the centre panel beside the
 ## stats, keyed Q W E R T D F Z C Y by ability_orders.gd (Ctrl+key or the
 ## "+" badge learns), and those keys work whatever is on the card.
@@ -22,7 +22,9 @@ const ORDERS := {
 	"move": [0, "M"], "stop": [1, "S"], "hold": [2, "H"], "attack": [3, "A"],
 	"patrol": [4, "P"], "gather": [5, "G"], "build_page": [6, "B"],
 	"mutate_page": [7, "T"], "burrow": [7, "D"], "unburrow": [7, "D"],
-	"cancel_cocoon": [8, "C"], "surround": [9, "U"],
+	"cancel_cocoon": [8, "C"], "surround": [9, "U"], "follow": [10, "F"],
+	# Ctrl+A (game_input_extra.gd): "^A" never matches a plain key press.
+	"force_attack": [11, "^A"],
 }
 ## Extra keys that press the same order (SC2 habit).
 const ALIASES := {"X": "S"}

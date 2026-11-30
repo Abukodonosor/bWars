@@ -21,6 +21,7 @@ const GROUP_DOUBLE_TAP := 0.35
 
 ## The match (game.gd).
 var g: Node3D
+var extra: RefCounted
 
 var _drag_start := Vector2.ZERO
 ## Ground point under the box's start corner: the camera may edge-scroll
@@ -69,6 +70,7 @@ var pause_menu: Control:
 
 func _init(game: Node3D) -> void:
 	g = game
+	extra = preload("res://scripts/game/game_input_extra.gd").new(game)
 
 
 func unhandled_input(event: InputEvent) -> void:
@@ -79,6 +81,9 @@ func unhandled_input(event: InputEvent) -> void:
 		# The click that pressed a HUD button (which armed a mode) is never
 		# also a world click.
 		if Engine.get_process_frames() == _mode_frame or tour_player != null:
+			g.get_viewport().set_input_as_handled()
+			return
+		if extra.mouse(mb):   # force attack, follow, double right-click
 			g.get_viewport().set_input_as_handled()
 			return
 		if mb.button_index == MOUSE_BUTTON_LEFT and sandbox_panel != null \
@@ -164,6 +169,8 @@ func _handle_key(k: InputEventKey) -> bool:
 		# The tour is non-interactive: Esc skips back to the menu.
 		if code == KEY_ESCAPE:
 			g._back_to_menu()
+		return true
+	if extra.key(k):   # Ctrl+A, Esc on a site, Backspace on a queue
 		return true
 	if sandbox_panel != null and k.ctrl_pressed and k.shift_pressed:
 		if code == KEY_D:

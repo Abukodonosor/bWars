@@ -64,6 +64,17 @@ static func _build(state: int) -> Array:
 		C.ABILITY:
 			_crosshair(img, PURPLE)
 			hot = Vector2(16, 16)
+		C.FORCE_ATTACK:
+			# Red crosshair with a broken gold chain link in the corner.
+			_crosshair(img, RED)
+			_ring(img, Vector2(23, 24), 4.0, GOLD, 2.0)
+			_rect(img, Rect2i(22, 19, 3, 10), Color(0, 0, 0, 0))
+			hot = Vector2(16, 16)
+		C.FOLLOW:
+			# Green arrow with two chain links trailing behind it.
+			_arrow(img, GREEN)
+			_ring(img, Vector2(19, 22), 3.5, GOLD, 2.0)
+			_ring(img, Vector2(25, 27), 3.5, STEEL, 2.0)
 	return [ImageTexture.create_from_image(img), hot]
 
 

@@ -89,6 +89,8 @@ func _step_sim() -> void:
 		hud.show_message(note, 3.0)
 	for note in ability_input.on_events(world.events):
 		hud.show_message(note, 4.0)
+	# Defeat, victory, the baseless countdown and the per-player stats.
+	g.match_end.on_events(world.events)
 	for ev in world.events:
 		match ev["type"]:
 			"deposited":
@@ -102,14 +104,6 @@ func _step_sim() -> void:
 					stats["lost"] += 1
 				elif ev["owner"] >= 0:
 					stats["killed" if ev["kind"] == Entity.Kind.UNIT else "razed"] += 1
-			"game_over":
-				g.game_orders._cancel_targeting()
-				var result: String = world.victory.result_for(Game.LOCAL_PLAYER)
-				var s := stats.duplicate()
-				s["time"] = world.tick / World.TICK_RATE
-				hud.message_label.visible = false
-				hud.end_screen.show_result(result, s)
-				g._update_mouse_mode()
 			"raid_warning":
 				if ev["player"] == Game.LOCAL_PLAYER:
 					hud.show_message(String(ev["text"]), 6.0)

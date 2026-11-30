@@ -20,10 +20,13 @@ const ORDER_MODES := {"move": InputMode.Mode.MOVE, "gather": InputMode.Mode.GATH
 
 ## The match (game.gd).
 var g: Node
+## Force attack, follow, cancel and demolish (order_actions.gd).
+var extra: RefCounted
 
 
 func _init(game: Node) -> void:
 	g = game
+	extra = preload("res://scripts/order_actions.gd").new(game)
 
 
 ## Card button / hotkey -> its one function.
@@ -35,6 +38,16 @@ func dispatch(action: String, arg: String) -> void:
 			g._issue(Orders.hold(g.world, g.LOCAL_PLAYER, g.selection.ids))
 		"surround":
 			surround()
+		"follow":
+			extra.enter_follow_pick()
+		"force_attack":
+			extra.enter_force_attack()
+		"cancel_slot":
+			extra.cancel_slot(g.world.get_entity(int(arg.get_slice(":", 0))), int(arg.get_slice(":", 1)))
+		"cancel_build":
+			extra.cancel_construction(g.world.get_entity(int(arg)))
+		"demolish":
+			extra.demolish(g.world.get_entity(int(arg)))
 		"cancel_cocoon":
 			g._issue(Orders.cancel_cocoon(g.world, g.LOCAL_PLAYER, g.selection.ids))
 		"burrow", "unburrow":
@@ -144,8 +157,9 @@ func enter_rally(attack: bool) -> void:
 		" (attack-move)" if attack else ""])
 
 
+## Shift: 5 at once, Ctrl+Shift: fill the queue (order_actions.train_many).
 func train(unit_id: String) -> void:
-	g._issue(Orders.train(g.world, g.LOCAL_PLAYER, g.selection.active_ids(), unit_id))
+	extra.train_many(unit_id)
 
 
 func clear_rally() -> void:

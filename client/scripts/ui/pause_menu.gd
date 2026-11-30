@@ -7,16 +7,20 @@ extends Control
 const Style = preload("res://scripts/ui/menu_style.gd")
 const OptionsPanel = preload("res://scripts/ui/options_panel.gd")
 const Launcher = preload("res://scripts/match_launcher.gd")
+const PauseConfirm = preload("res://scripts/ui/pause_confirm.gd")
 
 ## Emitted on open and close, so the game can free or confine the mouse.
 signal toggled(open: bool)
 ## Help asks the game to open its F12 panel (after this menu closes).
 signal help_requested
+## Surrender was confirmed (match_end.gd ends the match as a defeat).
+signal surrender_requested
 
 var _box: VBoxContainer
 var _resume: Button
 var _options: Control
 var _was_paused := false
+var _confirm: Control
 
 
 func _ready() -> void:
@@ -44,6 +48,11 @@ func _ready() -> void:
 		close()
 		help_requested.emit())
 	_item("Restart", func() -> void: _leave(Launcher.GAME_SCENE))
+	_item("Surrender", func() -> void: _confirm.visible = true)
+	_confirm = PauseConfirm.build(_box, "Surrender this match? It counts as a defeat.", "Surrender",
+		func() -> void:
+			close()
+			surrender_requested.emit())
 	_item("Quit to menu", func() -> void: _leave(Launcher.MENU_SCENE))
 	_item("Quit game", func() -> void: get_tree().quit())
 
@@ -74,6 +83,7 @@ func close() -> void:
 	if not visible:
 		return
 	_close_options()
+	_confirm.visible = false
 	visible = false
 	get_tree().paused = _was_paused
 	toggled.emit(false)

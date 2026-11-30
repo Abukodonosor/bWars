@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hint.schema.json",
+  "title": "Beginner hint",
+  "description": "One contextual hint for new players (data/hints.json holds an array of these). The client (client/scripts/ui/beginner/hints.gd) shows each hint once, the first time its trigger fires, and remembers it in user://settings.cfg. trigger names a client check; text is the one or two lines shown.",
+  "type": "object",
+  "required": ["id", "trigger", "text"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "trigger": {
+      "description": "Client check that fires the hint.",
+      "enum": ["supply_almost_full", "idle_workers", "base_upgrade_ready", "hero_ready", "tab_groups", "follow"]
+    },
+    "text": { "$ref": "common.schema.json#/$defs/text" },
+    "seconds": { "description": "How long it stays on screen.", "type": "number", "minimum": 2, "maximum": 20 }
+  }
+}

@@ -18,7 +18,7 @@ const SECTION := "lobby"
 const KEY := "advanced_open"
 const HEIGHT := 312.0
 ## [group header, option ids]; "handicap_all" is the lobby-only row.
-const GROUPS := [["Game", ["win", "survive_minutes"]], ["World", ["day_night", "raids"]],
+const GROUPS := [["Game", ["win", "survive_minutes", "tuning"]], ["World", ["day_night", "raids"]],
 	["Heroes and loot", ["heroes", "hero_level", "loot"]], ["Start", ["resources", "handicap_all"]]]
 const HANDICAPS: Array[int] = [100, 90, 80, 70, 60, 50]
 

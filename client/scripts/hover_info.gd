@@ -12,7 +12,7 @@ const Fixed = preload("res://sim/fixed.gd")
 enum Kind { NONE, FRIENDLY, ENEMY, NEUTRAL, RESOURCE }
 
 ## Cursor states (see cursor_for); art is drawn in cursor_art.gd.
-enum Cursor { ARROW, FRIEND, ATTACK, GATHER, BUILD, MOVE, CROSSHAIR, ATTACK_CROSSHAIR, ABILITY }
+enum Cursor { ARROW, FRIEND, ATTACK, GATHER, BUILD, MOVE, CROSSHAIR, ATTACK_CROSSHAIR, ABILITY, FORCE_ATTACK, FOLLOW }
 
 const FRIEND_COLOR := Color("4dff5e")
 const ENEMY_COLOR := Color("ff4a3a")
@@ -74,8 +74,13 @@ static func cursor_for(kind: Kind, units: bool, workers: bool, can_attack: bool,
 	if placing:
 		return Cursor.ARROW
 	if targeting == "attack":
-		# Red only over something hostile; a friendly click is an attack-move.
+		# Red over something hostile; over your own a force attack (broken
+		# chain badge, order_actions.gd); the ground is an attack-move.
+		if kind == Kind.FRIENDLY:
+			return Cursor.FORCE_ATTACK
 		return Cursor.ATTACK_CROSSHAIR if kind == Kind.ENEMY or kind == Kind.NEUTRAL else Cursor.CROSSHAIR
+	if targeting == "follow":
+		return Cursor.FOLLOW
 	if not targeting.is_empty():
 		return Cursor.CROSSHAIR
 	if not units:

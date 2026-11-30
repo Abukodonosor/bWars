@@ -5,6 +5,7 @@
 ## when it cannot be summoned now. Back on Esc.
 extends RefCounted
 
+const MovementGlyph = preload("res://scripts/ui/beginner/movement_glyph.gd")
 const GameData = preload("res://sim/game_data.gd")
 const Entity = preload("res://sim/entity.gd")
 const Hotkeys = preload("hotkeys.gd")
@@ -37,7 +38,12 @@ static func fill(card) -> void:
 		var tip := {"title": "Summon %s" % d.name, "cost": d.cost, "supply": d.supply, "time": UnitInfo.secs(d.build_ticks),
 			"lines": [UnitInfo.description(d), "Your first hero comes from the main base; the second needs base tier 2 and the hero building."],
 			"why": why, "role": h.role, "role_text": h.role_text, "ability_icons": h.abilities.slice(0, 3)}
+		# Wing / mole glyph beside the role badge (movement_glyph.gd).
+		var mv := MovementGlyph.kind_of(d)
+		if not mv.is_empty():
+			tip["lines"].append(MovementGlyph.tip_text(mv))
 		card._slot(i, CommandButton.Icon.UNIT, card._short(d.name), "train", c["hero"], Hotkeys.RESEARCH_KEYS[i], tip,
 			why.is_empty(), card._initials(d.name), why, d.cost)
 		card._buttons[i].set_meta("role", h.role)
+		card._buttons[i].set_meta("movement", mv)
 	card._back()
