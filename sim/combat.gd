@@ -63,11 +63,12 @@ func hash_into(h) -> void:
 ## Whether an attack of type `ad` owned by `owner` may damage `target`: the
 ## layer and hostility rules of World.can_attack, minus the attacker checks,
 ## so a projectile still lands after its shooter died.
-func can_damage(owner: int, ad: GameData.UnitDef, target: Entity) -> bool:
+func can_damage(owner: int, ad: GameData.UnitDef, target: Entity, ignore_hostility := false) -> bool:
 	if target == null or not target.alive or target.kind == Entity.Kind.RESOURCE:
 		return false
 	# Same owner never fights; neutral creeps (-1) and players fight each other.
-	if not world.is_hostile(owner, target.owner):
+	# ignore_hostility: a forced attack (force_attack.gd), checked by the caller.
+	if not ignore_hostility and not world.is_hostile(owner, target.owner):
 		return false
 	if target.kind == Entity.Kind.BUILDING and (world.data.buildings[target.type_id] as GameData.BuildingDef).has_tag(GameData.TAG_INVULNERABLE):
 		return false
@@ -438,7 +439,8 @@ func update_projectiles() -> void:
 func _update_projectile(p: Projectile) -> bool:
 	var ad: GameData.UnitDef = world.data.attack_def(p.attacker_type)
 	var t: Entity = world.get_entity(p.target_id)
-	var valid := t != null and can_damage(p.owner, ad, t)
+	var valid: bool = t != null and (can_damage(p.owner, ad, t)
+		or world.force_attack.allows_projectile(p.attacker_id, t) and can_damage(p.owner, ad, t, true))
 	if p.homing and valid:
 		p.aim = t.position
 	var next := Fixed.step_toward(p.position, p.aim, p.speed)

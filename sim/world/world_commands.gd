@@ -177,12 +177,15 @@ func _order_from(cmd: Command, u: Entity) -> Entity.QueuedOrder:
 		Command.Type.ATTACK:
 			q.order = Entity.Order.ATTACK
 			var t := wo.get_entity(cmd.target_id)
-			if t != null and not wo.is_hostile(cmd.player, t.owner):
+			var forced := t != null and not wo.is_hostile(cmd.player, t.owner)
+			if forced and not wo.force_attack.can_force_attack(u, t, cmd.force):
 				reason = "cannot attack a friendly target"
-			elif not wo.can_attack(u, t):
+			elif not (wo.force_attack.order_ok(u, t) if forced else wo.can_attack(u, t)):
 				reason = "cannot attack that"
 			elif not wo.vision.can_see(cmd.player, t):
 				reason = "target is not visible"
+			elif forced:
+				wo.force_attack.register(u, t.id)
 		Command.Type.ENTER_TUNNEL:
 			q.order = Entity.Order.ENTER_TUNNEL
 			reason = wo.world_tunnels._tunnel_error(u, wo.get_entity(cmd.target_id))

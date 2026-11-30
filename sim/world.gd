@@ -50,6 +50,7 @@ const RingContact = preload("ring_contact.gd")
 const MoveStep = preload("move_step.gd")
 const TuningApply = preload("tuning_apply.gd")
 const Cancellation = preload("cancellation.gd")
+const ForceAttack = preload("force_attack.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -322,6 +323,8 @@ var world_tunnels := WorldTunnels.new(self)
 var move_step := MoveStep.new(self)
 ## Cancel and demolish with race costs (sim/cancellation.gd).
 var cancellation := Cancellation.new(self)
+## Forced attacks on friendlies (sim/force_attack.gd).
+var force_attack := ForceAttack.new(self)
 
 func _init(game_data: GameData, seed_value: int, player_count: int = 2, sandbox_mode := false) -> void:
 	data = game_data
@@ -834,6 +837,8 @@ func step() -> void:
 	abilities.tick()
 	research_sys.tick()
 	cancellation.tick()
+	if tick % TICK_RATE == 0:
+		force_attack.prune()
 	metamorphosis.tick()
 	if rules.loot:
 		loot.tick()
@@ -890,6 +895,7 @@ func state_hash() -> int:
 	encircle.hash_into(h)
 	research_sys.hash_into(h)
 	cancellation.hash_into(h)
+	force_attack.hash_into(h)
 	if sandbox:
 		debug.hash_into(h)
 	return h.value
@@ -1968,7 +1974,8 @@ func can_attack(attacker: Entity, target: Entity) -> bool:
 		return false
 	# Same owner never fights; neutral (-1) creeps fight players and players
 	# fight creeps, like WC3 creep camps. Resources are never targets.
-	return combat.can_damage(attacker.owner, ad, target)
+	return combat.can_damage(attacker.owner, ad, target) or force_attack.allows(attacker, target) \
+		and combat.can_damage(attacker.owner, ad, target, true)
 
 
 # --- Combat ---
@@ -2044,13 +2051,17 @@ func _kill(t: Entity, killer_id: int) -> void:
 		return
 	t.alive = false
 	t.hp = 0
+	# Friendly kills (force attack) give no credit: no XP, bounty, loot or combo.
+	var credited := force_attack.credit(killer_id, t)
+	var friendly := credited != killer_id
+	killer_id = credited
 	if t.kind == Entity.Kind.BUILDING and _is_entrance(t):
 		var partner := get_entity(t.linked_to)
 		if partner != null:
 			partner.linked_to = -1
 			partner.tunnel_id = -1
 	_event("died", {"id": t.id, "type_id": t.type_id, "kind": t.kind, "owner": t.owner,
-		"killer": killer_id, "pos": t.position})
+		"killer": killer_id, "pos": t.position, "friendly_fire": friendly})
 
 
 ## The rules' win condition (win_conditions.gd).

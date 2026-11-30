@@ -122,7 +122,7 @@ func _start_order(u: Entity, q: Entity.QueuedOrder) -> bool:
 			u.mutation_to = wo.mutation_rules.result_type(u, m)
 		Entity.Order.ATTACK:
 			var t := wo.get_entity(q.target_id)
-			if not wo.can_attack(u, t) or not wo.vision.can_see(u.owner, t):
+			if not (wo.can_attack(u, t) or wo.force_attack.starts(u, t)) or not wo.vision.can_see(u.owner, t):
 				return false
 			u.order = Entity.Order.ATTACK
 			u.attack_target = q.target_id

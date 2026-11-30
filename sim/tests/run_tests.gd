@@ -45,6 +45,7 @@ const SUITES := [
 	preload("test_tuning.gd"),
 	preload("test_win_conditions.gd"),
 	preload("test_cancellation.gd"),
+	preload("test_force_attack.gd"),
 	preload("test_roster.gd"),
 	preload("test_ballistic.gd"),
 	preload("test_fog.gd"),

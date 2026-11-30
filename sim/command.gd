@@ -30,6 +30,9 @@ var rally: Array[Dictionary] = []
 ## MOVE / ATTACK_MOVE with several units: everyone moves at the slowest
 ## unit's speed so the group arrives together (WC3-style formation move).
 var keep_pace := false
+## ATTACK on an own unit or building (or an ally's with allow_ally_attack):
+## only accepted with force (sim/force_attack.gd, A-click / Ctrl+right-click).
+var force := false
 ## Set by CommandQueue; breaks ties so same-tick commands apply in issue order.
 var seq: int = -1
 ## DEBUG only: the sandbox operation (sim/sandbox.gd OPS) and its number
@@ -53,10 +56,12 @@ static func attack_move(at_tick: int, by_player: int, ids: Array[int], pos: Vect
 	return c
 
 
-## Attack one enemy unit or building until it dies (chasing it).
-static func attack(at_tick: int, by_player: int, ids: Array[int], target: int, shift := false):
+## Attack one enemy unit or building until it dies (chasing it). force:
+## the target may be friendly (docs/FORCE_ATTACK.md).
+static func attack(at_tick: int, by_player: int, ids: Array[int], target: int, shift := false, force := false):
 	var c = _make(Type.ATTACK, at_tick, by_player, ids, shift)
 	c.target_id = target
+	c.force = force
 	return c
 
 
@@ -455,6 +460,8 @@ func to_dict() -> Dictionary:
 		d["queued"] = true
 	if keep_pace:
 		d["pace"] = true
+	if force:
+		d["force"] = true
 	return d
 
 
@@ -482,6 +489,7 @@ static func from_dict(d: Dictionary):
 				q["target_id"] = int(q["target_id"])
 			c.rally.append(q)
 	c.keep_pace = bool(d.get("pace", false))
+	c.force = bool(d.get("force", false))
 	return c
 
 

@@ -33,6 +33,7 @@ const DEFAULTS := {
 	"survive_minutes": 15,
 	"baseless_seconds": 300,
 	"allow_extra_main_bases": false,
+	"allow_ally_attack": false,
 	"tuning_preset": "classic",
 	"tuning": {},
 }
@@ -57,6 +58,8 @@ var survive_minutes := 15
 var baseless_seconds := 300
 ## A second T1 hall may be started while the player still has a main base.
 var allow_extra_main_bases := false
+## Force attack may target allies too (sim/force_attack.gd), not only your own.
+var allow_ally_attack := false
 ## Tuning layer (sim/tuning.gd, docs/TUNING.md): a preset name and per-key
 ## overrides on top of it (sanitized multipliers).
 var tuning_preset := "classic"
@@ -132,6 +135,7 @@ func _set_from(d: Dictionary) -> void:
 	survive_minutes = clampi(int(d["survive_minutes"]), 1, 240)
 	baseless_seconds = clampi(int(d["baseless_seconds"]), 0, 3600)
 	allow_extra_main_bases = bool(d["allow_extra_main_bases"])
+	allow_ally_attack = bool(d["allow_ally_attack"])
 	tuning_preset = _preset_name(d["tuning_preset"])
 	tuning = Tuning.sanitize(d["tuning"])
 	d["tuning_preset"] = tuning_preset
