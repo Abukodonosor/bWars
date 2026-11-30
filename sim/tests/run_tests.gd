@@ -69,6 +69,7 @@ const SUITES := [
 	preload("test_neutral_structures.gd"),
 	preload("test_neutral_plants.gd"),
 	preload("test_raids.gd"),
+	preload("test_raids_2.gd"),
 	preload("test_research.gd"),
 	preload("test_base_tier.gd"),
 ]
