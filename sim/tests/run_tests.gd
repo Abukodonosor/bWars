@@ -21,6 +21,7 @@ const SUITES := [
 	preload("test_bees.gd"),
 	preload("test_combat.gd"),
 	preload("test_ranged_melee.gd"),
+	preload("test_ranged_melee_2.gd"),
 	preload("test_balance.gd"),
 	preload("test_coop_build.gd"),
 	preload("test_building_crews.gd"),
