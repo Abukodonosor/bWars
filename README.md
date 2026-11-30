@@ -10,6 +10,15 @@ Races: ants (red, yellow) and spiders. Godot 4.7, GDScript, deterministic simula
 ## Release build
     make build          # Linux x86_64 -> build/bugwars (one file, data embedded)
     ./build/bugwars     # run it from anywhere; it needs nothing beside it
+    make install        # build, then install the play build for you:
+                        #   ~/.local/share/bugwars/bugwars  the game
+                        #   ~/.local/bin/bugwars            the `bugwars` command
+                        #   ~/.local/share/applications/bugwars.desktop (+ ~/Desktop)
+
+The `bugwars` command plays the installed release build (output goes to
+`~/.local/share/bugwars/last_run.log`) and falls back to `run.sh` from source
+only when that binary is missing. `make install REPO=/path/to/checkout` sets
+the fallback checkout (default: the current one).
 
 Needs the official Godot 4.7.2 export templates in
 `~/.local/share/godot/export_templates/4.7.2.stable/` (from the
