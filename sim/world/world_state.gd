@@ -110,8 +110,6 @@ var _static_idx := SpatialIndex.new(STATIC_CELL)
 var _target_idx := SpatialIndex.new(TARGET_CELL)
 var _btarget_idx := SpatialIndex.new(BUILDING_TARGET_CELL)
 var _max_building_radius := 0
-## Enemy target layers a scan looks at (scratch).
-var _acq_layers := PackedInt32Array()
 var _static_dirty := true
 var _target_idx_tick := -1
 ## Per owner (index owner + 1): whether it has targets this tick, and their
@@ -177,7 +175,6 @@ var _gh := 1
 var _gc := Fixed.SCALE
 ## Scratch candidate lists (reused to avoid per-query allocations).
 var _near: Array = []
-var _near2: Array = []
 # _waypoint() outputs: steer at the goal itself (braking applies), and the
 # path ended short of an unreachable goal.
 var _wp_final := false

@@ -46,7 +46,6 @@ var minimap: Minimap
 
 var _tabs: TabContainer
 var _brush_buttons: Dictionary = {}
-var _select_button: Button
 var _size_slider: HSlider
 var _strength_slider: HSlider
 var _terrain_list: ItemList
