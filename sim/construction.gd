@@ -14,6 +14,7 @@
 ## workers beyond workers_max are turned away ("site is full").
 extends RefCounted
 
+const MoveStep = preload("move_step.gd")
 const BuildSlots = preload("build_slots.gd")
 const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
@@ -111,9 +112,10 @@ func update_worker(u: Entity) -> void:
 		return
 	var slot := slot_position(site, u.build_slot, u.radius)
 	var before := u.position
-	if Fixed.dist(u.position, slot) > ARRIVE_TOLERANCE:
+	var tol := MoveStep.reach(u, ARRIVE_TOLERANCE)
+	if Fixed.dist(u.position, slot) > tol:
 		world._step_unit(u, slot, site.id)
-	var at_slot := Fixed.dist(u.position, slot) <= ARRIVE_TOLERANCE
+	var at_slot := Fixed.dist(u.position, slot) <= tol
 	# Blocked = really stuck next to the site (steering's stall counter), not
 	# one still tick while turning or being bumped.
 	var blocked := (u.position == before or u.stall_ticks > 0) and u.stall_ticks >= BLOCKED_STALL_TICKS \

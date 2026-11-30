@@ -47,6 +47,7 @@ const Neutral = preload("neutral.gd")
 const Encircle = preload("encircle.gd")
 const Surround = preload("surround.gd")
 const RingContact = preload("ring_contact.gd")
+const MoveStep = preload("move_step.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -313,6 +314,7 @@ var world_orders := WorldOrders.new(self)
 var world_units := WorldUnits.new(self)
 var world_spots := WorldSpots.new(self)
 var world_tunnels := WorldTunnels.new(self)
+var move_step := MoveStep.new(self)
 
 func _init(game_data: GameData, seed_value: int, player_count: int = 2, sandbox_mode := false) -> void:
 	data = game_data
@@ -1377,8 +1379,7 @@ func _move_toward(u: Entity, goal: Vector2i, stop_dist: int = 0, foot: Entity = 
 			next = pos + Vector2i(to.x * m / d, to.y * m / d)
 		status = ARRIVED
 	if not u.air:
-		next = _collide_static(u, pos, next, foot.id if foot != null else -1)
-		next = _terrain_step(pos, next)
+		next = move_step.advance(u, pos, next, foot.id if foot != null else -1)
 	u.position = next
 	if status == ARRIVED and stop_dist == 0 and next != aim:
 		status = MOVING
