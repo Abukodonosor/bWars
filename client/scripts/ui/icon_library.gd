@@ -133,13 +133,6 @@ static func buff_icon_id(type: String, stat: String = "", delta: int = 0, abilit
 	return "unknown"
 
 
-## Drops every cached texture (after regenerating icons in a running editor).
-static func clear_cache() -> void:
-	_cache.clear()
-	_manifest = {}
-	_loaded = false
-
-
 # --- internals ---
 
 static func _icons() -> Dictionary:

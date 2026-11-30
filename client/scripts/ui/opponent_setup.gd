@@ -90,12 +90,6 @@ func personality() -> String:
 	return personality_ids[personality_pick.selected] if personality_pick.selected >= 0 else AiData.DEFAULT_PERSONALITY
 
 
-## The side entry "Random" for the AI opponent picker.
-static func random_side() -> Dictionary:
-	return {"label": "Random", "value": RANDOM, "info": "A random faction or species, picked at match start.",
-		"faction": RANDOM}
-
-
 ## Replaces "random" in opts ai / personality / difficulty, deterministically.
 ## `sides`: faction and species ids allowed for the enemy.
 static func resolve_random(opts: Dictionary, sides: Array[String], seed_value: int) -> void:

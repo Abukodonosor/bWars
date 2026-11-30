@@ -8,7 +8,6 @@ signal status(text: String)
 ## Emitted after the viewport finished a tool gesture that the panel cares about.
 signal tool_finished(tool: String)
 
-const MapData = preload("res://sim/map_data.gd")
 const CollisionDef = preload("res://sim/collision_def.gd")
 const MapDocument = preload("map_document.gd")
 const TerrainRenderer = preload("terrain_renderer.gd")
@@ -689,6 +688,3 @@ func _finish_box(screen_rect: Rect2, additive: bool) -> void:
 	doc.set_selection(sel)
 	status.emit("%d object(s) selected" % sel.size())
 
-
-func hover_world() -> Vector2:
-	return _hover_world if _hover_valid else Vector2(-1, -1)

@@ -18,11 +18,6 @@ func request_change(_seat: int, new_settings: RefCounted) -> bool:
 	return true
 
 
-## Seats a remote player could take (Open slots). Local host: none join.
-func open_seats() -> Array[int]:
-	return []
-
-
 ## Starts the match for every peer with the same settings (and seed).
 func start() -> void:
 	match_starting.emit(settings)

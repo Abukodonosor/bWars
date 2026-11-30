@@ -132,11 +132,6 @@ func walkable(cx: int, cy: int) -> bool:
 	return not _block_open.has(_key(cx, cy))
 
 
-func walkable_at(p: Vector2i) -> bool:
-	var c := cell_of(p)
-	return walkable(c.x, c.y)
-
-
 ## A removed building or resource freed its cells: paths planned before it
 ## may now have a much shorter way (a log across a ford), so they replan.
 ## Not used for unit footprints, which come and go every tick.

@@ -236,14 +236,6 @@ func hero_id(n: int) -> int:
 	return -1
 
 
-## Entity id of the player's first living hero (F1), or -1.
-func first_hero_id() -> int:
-	for r in world.heroes.heroes_of(local_player):
-		if not r.dead:
-			return r.entity_id
-	return -1
-
-
 ## Celebrate a level-up or revive on the hero's card.
 func flash_hero(entity_id: int) -> void:
 	var recs: Array = world.heroes.heroes_of(local_player)

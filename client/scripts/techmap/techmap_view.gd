@@ -15,7 +15,6 @@ signal closed
 const GameData = preload("res://sim/game_data.gd")
 const Style = preload("res://scripts/ui/menu_style.gd")
 const GraphModel = preload("graph_model.gd")
-const Lanes = preload("lanes.gd")
 const Fold = preload("fold.gd")
 const LiveState = preload("live_state.gd")
 const PortraitCache = preload("portrait_cache.gd")

@@ -23,8 +23,6 @@ const Inputs = preload("res://sim/mutation_inputs.gd")
 
 ## Chip colour for units and buildings without an element.
 const NEUTRAL_COLOR := Color("8a8f98")
-const LOCKED_COLOR := Color("5a5f66")
-const READY_COLOR := Color("ffcf5a")
 const ROMAN: Array[String] = ["", "I", "II", "III", "IV", "V"]
 
 
@@ -151,17 +149,6 @@ static func smart_commands(world: World, player: int, ids: Array[int], building:
 	return out
 
 
-## Units for which `building` offers a step (right-click split in Orders.smart).
-static func evolvers_at(world: World, player: int, ids: Array[int], building: Entity) -> Array[int]:
-	var out: Array[int] = []
-	if building == null or building.kind != Entity.Kind.BUILDING or building.owner != player or building.constructing:
-		return out
-	for id in _own(world, player, ids):
-		if world.mutation_rules.default_for(world.get_entity(id), building) != null:
-			out.append(id)
-	return out
-
-
 ## Own finished buildings offering `mutation_id` to at least one of `ids`
 ## (MUTATE_PICK highlights these).
 static func pick_targets(world: World, player: int, ids: Array[int], mutation_id: String) -> Array[int]:
@@ -261,12 +248,6 @@ static func row_text(world: World, u: Entity, player: int, with_ready := true) -
 				parts.append("Next: %s (%s)" % [n["title"], ", ".join(bars)])
 				break
 	return "  ·  ".join(parts)
-
-
-static func row_color(world: World, u: Entity) -> Color:
-	if u == null or u.evolution == null:
-		return Color.WHITE
-	return element_color(world.data, world.evolution.element_of(u), world.evolution.combo_of(u)).lightened(0.35)
 
 
 ## Selected own units that could evolve right now ("Ready to evolve" glow).

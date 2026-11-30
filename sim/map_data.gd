@@ -400,27 +400,6 @@ func to_dict() -> Dictionary:
 	return d
 
 
-## Deep copy, used for undo snapshots.
-func duplicate_map():
-	var m = get_script().new()
-	m.id = id
-	m.name = name
-	m.description = description
-	m.author = author
-	m.players = players
-	m.width = width
-	m.height = height
-	m.cell_size = cell_size
-	m.height_scale = height_scale
-	m.terrain_types = terrain_types.duplicate(true)
-	m.terrain = terrain.duplicate()
-	m.heights = heights.duplicate()
-	m.day_night = day_night.duplicate()
-	for key in ["start_locations"] + OBJECT_LISTS + ["frames", "triggers"]:
-		m.set(key, (get(key) as Array).duplicate(true))
-	return m
-
-
 # --- Queries ---
 
 func world_size() -> Vector2:
@@ -445,13 +424,6 @@ func set_terrain(cell: Vector2i, index: int) -> void:
 
 func terrain_type_at(p: Vector2) -> Dictionary:
 	return terrain_types[terrain_index(cell_at(p))]
-
-
-func terrain_type_index(type_id: String) -> int:
-	for i in terrain_types.size():
-		if terrain_types[i]["id"] == type_id:
-			return i
-	return -1
 
 
 func vertex_height(v: Vector2i) -> int:

@@ -25,19 +25,6 @@ const SkinB := preload("res://scripts/models/skin_builder.gd")
 static var _meshes: Dictionary = {}
 static var _templates: Dictionary = {}
 
-## Species palettes: body identity colour. Team colour goes on plates only.
-const ANT_PALETTES := {
-	"": {"body": Color(0.1, 0.07, 0.055), "head": Color(0.085, 0.06, 0.05),
-		"gaster": Color(0.09, 0.065, 0.05), "leg": Color(0.12, 0.085, 0.065)},
-	"red_ants": {"body": Color(0.55, 0.16, 0.07), "head": Color(0.48, 0.13, 0.06),
-		"gaster": Color(0.24, 0.07, 0.04), "leg": Color(0.5, 0.17, 0.08)},
-	"yellow_ants": {"body": Color(0.82, 0.55, 0.16), "head": Color(0.74, 0.46, 0.12),
-		"gaster": Color(0.85, 0.6, 0.2), "leg": Color(0.75, 0.5, 0.16)},
-}
-const SPIDER_PALETTE := {
-	"body": Color(0.16, 0.11, 0.09), "abdomen": Color(0.2, 0.14, 0.11),
-	"leg": Color(0.15, 0.1, 0.085), "fang": Color(0.04, 0.03, 0.03), "band": Color(0.55, 0.45, 0.36),
-}
 const EYE_DARK := Color(0.02, 0.02, 0.025)
 
 

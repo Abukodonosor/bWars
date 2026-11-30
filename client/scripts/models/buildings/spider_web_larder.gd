@@ -4,7 +4,6 @@
 extends RefCounted
 
 const B := preload("res://scripts/models/buildings/building_kit.gd")
-const Kit := preload("res://scripts/models/mesh_kit.gd")
 const F := preload("res://scripts/models/buildings/food_kit.gd")
 
 

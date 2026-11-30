@@ -15,7 +15,6 @@
 extends RefCounted
 
 const Fixed = preload("fixed.gd")
-const Entity = preload("entity.gd")
 const Command = preload("command.gd")
 const World = preload("world.gd")
 const MapData = preload("map_data.gd")

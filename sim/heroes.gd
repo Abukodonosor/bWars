@@ -8,7 +8,6 @@ extends RefCounted
 const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
 const Entity = preload("entity.gd")
-const AbilityState = preload("ability_state.gd")
 
 
 class HeroRecord:
@@ -526,15 +525,6 @@ func max_heroes(player: int, hero_type: String) -> int:
 		return 0
 	var f := _faction_def(player, hero_type)
 	return mini(f.max_heroes if f != null else 1, world.rules.hero_limit)
-
-
-## Highest tier among the player's finished buildings (0 = none).
-func player_tier(player: int) -> int:
-	var best := 0
-	for e: Entity in world.entities():
-		if e.alive and e.owner == player and e.kind == Entity.Kind.BUILDING and not e.constructing:
-			best = maxi(best, (world.data.buildings[e.type_id] as GameData.BuildingDef).tier)
-	return best
 
 
 ## Tier needed to start the player's next hero (slot = heroes already owned).

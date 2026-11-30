@@ -7,11 +7,9 @@ extends RefCounted
 
 const Kit = preload("prop_kit.gd")
 
-const LOD := true
 
 const CACTUS := Color("#4f7d43")
 const RIB := Color("#3e6634")
-const SPINE := Color("#efe2b5")
 const BLOOM := Color("#f2668b")
 const BONE := Color("#e8dcc0")
 const BONE_DARK := Color("#b9a988")

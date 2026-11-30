@@ -102,11 +102,6 @@ func riders_on(host_id: int) -> int:
 	return n
 
 
-## Host id of a rider, -1 when it rides nothing (client and bot).
-func host_of(rider_id: int) -> int:
-	return (_rides[rider_id] as Ride).host if _rides.has(rider_id) else -1
-
-
 ## Cleanse on `host`: every rider drops off.
 func cleanse(host: Entity) -> void:
 	for id: int in _sorted_ids():

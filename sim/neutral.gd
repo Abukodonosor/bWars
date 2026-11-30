@@ -302,10 +302,6 @@ func camps() -> Array[Dictionary]:
 	return out
 
 
-func is_structure(e: Entity) -> bool:
-	return e != null and _structs.has(e.id)
-
-
 ## Obstacles and caches are fought only on an explicit order (WC3 trees);
 ## spawner structures are fair game for auto-acquire like any creep.
 func only_on_order(e: Entity) -> bool:

@@ -94,7 +94,6 @@ func setup(menu_choices: Dictionary) -> void:
 	lobby_log.add("Lobby opened. You are in slot 1.")
 	var names := races.map(func(r: Dictionary) -> String: return str(r["label"]))
 	lobby_log.add("Races: Random, " + ", ".join(PackedStringArray(names)))
-	print("lobby: races = Random, %s" % ", ".join(PackedStringArray(names)))
 	start_button.grab_focus.call_deferred()
 
 

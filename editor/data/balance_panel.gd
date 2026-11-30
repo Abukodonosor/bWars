@@ -4,7 +4,6 @@
 extends VBoxContainer
 
 const ETheme = preload("res://editor/ui/editor_theme.gd")
-const Icons = preload("res://editor/ui/icons.gd")
 const W = preload("res://editor/ui/widgets.gd")
 const Balance = preload("res://editor/core/balance.gd")
 const BarChart = preload("bar_chart.gd")

@@ -15,7 +15,6 @@ const OUTLINE := Color("120c06")
 const RED := Color("ff4a3a")
 const COLORS := {"food": FOOD, "minerals": MINERALS, "supply": SUPPLY, "time": TIME}
 const KINDS := ["food", "minerals", "supply", "time"]
-const SIZES := [14, 18, 24, 32]
 ## Outline width in grid units (about 1.8 px at 24 px).
 const OUT := 1.8
 

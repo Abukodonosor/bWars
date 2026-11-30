@@ -11,7 +11,6 @@ const World = preload("res://sim/world.gd")
 const Entity = preload("res://sim/entity.gd")
 const GameData = preload("res://sim/game_data.gd")
 const EvolutionTree = preload("res://sim/evolution_tree.gd")
-const GraphModel = preload("graph_model.gd")
 
 const STATES: Array[String] = ["owned", "making", "ready", "locked", "static"]
 

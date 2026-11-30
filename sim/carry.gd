@@ -13,7 +13,6 @@
 ## unit_unloaded {id, carrier, pos}, carry_dropped {carrier} (carrier died).
 extends RefCounted
 
-const Fixed = preload("fixed.gd")
 const GameData = preload("game_data.gd")
 const Entity = preload("entity.gd")
 const AbilityState = preload("ability_state.gd")
@@ -40,10 +39,6 @@ func _init(sim_world) -> void:
 
 func is_carried(u: Entity) -> bool:
 	return _rider.has(u.id)
-
-
-func carrier_of(u: Entity) -> int:
-	return int(_rider.get(u.id, -1))
 
 
 func passengers(carrier: Entity) -> Array:

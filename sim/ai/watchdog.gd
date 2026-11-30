@@ -12,7 +12,6 @@ extends RefCounted
 const Fixed = preload("../fixed.gd")
 const GameData = preload("../game_data.gd")
 const Entity = preload("../entity.gd")
-const Metrics = preload("metrics.gd")
 
 const CHECK_TICKS := 5 * Fixed.TICK_RATE
 const FLOAT_MINERALS := 350

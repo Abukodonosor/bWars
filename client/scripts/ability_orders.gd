@@ -15,16 +15,6 @@ const Orders = preload("res://scripts/orders.gd")
 const HOTKEYS: Array[String] = ["Q", "W", "E", "R", "T", "D", "F", "Z", "C", "Y"]
 
 
-## The unit whose abilities the bar shows for the active subgroup: the first
-## own unit that has any (heroes and casters share a type per subgroup).
-static func bar_unit(world: World, player: int, active: Array[int]) -> Entity:
-	for id in Orders.own_units(world, player, active, true):
-		var e := world.get_entity(id)
-		if not bar_abilities(world, e).is_empty():
-			return e
-	return null
-
-
 ## Abilities shown on the bar, in slot order. Burrow stays on the command
 ## card's own button, so abilities that only burrow are left out.
 static func bar_abilities(world: World, e: Entity) -> Array[String]:

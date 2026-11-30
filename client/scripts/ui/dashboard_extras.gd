@@ -9,7 +9,6 @@
 extends VBoxContainer
 
 const Entity = preload("res://sim/entity.gd")
-const GameData = preload("res://sim/game_data.gd")
 const EvolutionLogic = preload("evolution_logic.gd")
 
 const GOLD := Color("ffcf5a")

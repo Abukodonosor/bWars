@@ -23,12 +23,6 @@ const BAND_UNIT := "unit"
 const BAND_HERO := "hero"
 const BAND_TITLES := {"worker": "Workers", "building": "Buildings", "step": "Mutation steps",
 	"unit": "Soldiers and casters", "hero": "Capital and Heroes"}
-## Building lanes, top to bottom inside the building band.
-const ROLE_ORDER: Array[String] = ["base", "economy", "supply", "mutation", "upgrade", "defense", "utility"]
-## Edge kinds: build (worker -> building), train (building -> unit), at
-## (building -> step), input (unit -> step), output (step -> unit), requires
-## (dependency, dashed), hire (altar -> hero), research (spire -> upgrade).
-const EDGE_KINDS: Array[String] = ["build", "train", "at", "input", "output", "requires", "hire", "research"]
 ## Shown when data/upgrades is empty: the upgrade tower's planned research.
 const PLANNED_UPGRADES: Array[Dictionary] = [
 	{"id": "armor", "name": "Carapace Armor", "stat": "armor", "description": "+1 armor for every unit (planned)."},

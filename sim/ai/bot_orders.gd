@@ -204,13 +204,6 @@ func learn(hero_e: Entity, ability_id: String) -> bool:
 	return _send(Command.learn(world.tick, player, hero_e.id, ability_id))
 
 
-func set_autocast(u: Entity, ability_id: String, on: bool) -> bool:
-	var a: GameData.AbilityDef = world.data.abilities.get(ability_id)
-	if not commandable(u) or a == null or not a.autocast or not world.abilities.abilities_of(u).has(ability_id):
-		return false
-	return _send(Command.autocast(world.tick, player, [u.id] as Array[int], ability_id, on))
-
-
 func revive(altar: Entity, hero_type: String, cost: Dictionary) -> bool:
 	if altar == null or altar.owner != player or altar.constructing or not can_afford(cost, true):
 		return false

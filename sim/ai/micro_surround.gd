@@ -7,7 +7,6 @@
 extends RefCounted
 
 const Fixed = preload("../fixed.gd")
-const GameData = preload("../game_data.gd")
 const Entity = preload("../entity.gd")
 const AiData = preload("ai_data.gd")
 const Surround = preload("../surround.gd")

@@ -137,13 +137,6 @@ func raids() -> Array[Dictionary]:
 	return out
 
 
-## Ticks until the player's next raid leaves (-1 when raids are off).
-func next_raid_in(player: int) -> int:
-	if not enabled() or player >= _clocks.size():
-		return -1
-	return maxi(0, _clocks[player].next_tick - world.tick)
-
-
 ## The planned raid announced to `player`, or {} (same fields as raid_warning).
 func pending(player: int) -> Dictionary:
 	return _clocks[player].pending.duplicate() if player < _clocks.size() else {}

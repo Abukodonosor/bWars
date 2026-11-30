@@ -2,7 +2,6 @@
 ## in a box or on screen, and the HUD's selection, tile and minimap callbacks.
 extends RefCounted
 
-const Game = preload("res://scripts/game.gd")
 const World = preload("res://sim/world.gd")
 const Entity = preload("res://sim/entity.gd")
 const Fixed = preload("res://sim/fixed.gd")

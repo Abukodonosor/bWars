@@ -50,9 +50,6 @@ const PRESETS := {
 	},
 }
 
-## Auto: aim for this frame rate; step down below the low mark, up above the
-## high one (hysteresis so it does not flip-flop).
-const AUTO_TARGET_FPS := 60.0
 const AUTO_DOWN_FPS := 50.0
 const AUTO_UP_FPS := 95.0
 

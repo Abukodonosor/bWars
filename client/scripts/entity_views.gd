@@ -26,9 +26,6 @@ const TransformFx = preload("res://scripts/models/transform_fx.gd")
 const LOD_EVERY := 4
 
 const PLAYER_COLORS: Array[Color] = [Color("d8432b"), Color("7b4fd6"), Color("e0b02a"), Color("2fa5c9")]
-const RING_OWN := Color("4dff5e")
-const RING_ENEMY := Color("ff4a3a")
-const RING_NEUTRAL := Color("ffd84a")
 ## Per-player colours chosen in the lobby (lobby_game.gd); empty = PLAYER_COLORS.
 static var color_override: Array[Color] = []
 

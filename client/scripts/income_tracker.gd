@@ -6,7 +6,6 @@ extends RefCounted
 
 const World = preload("res://sim/world.gd")
 const Entity = preload("res://sim/entity.gd")
-const GameData = preload("res://sim/game_data.gd")
 
 const WINDOW_TICKS := 60 * World.TICK_RATE
 ## Below this much history the estimate is too jumpy to show.

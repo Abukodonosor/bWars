@@ -26,10 +26,6 @@ static func load_dir(dir: String):
 	return s
 
 
-func has_type(data_type: String) -> bool:
-	return docs.has("%s.schema.json" % data_type)
-
-
 func root(data_type: String) -> Dictionary:
 	return docs.get("%s.schema.json" % data_type, {})
 

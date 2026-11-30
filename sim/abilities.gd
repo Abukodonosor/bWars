@@ -32,7 +32,6 @@ const Entity = preload("entity.gd")
 const AbilityState = preload("ability_state.gd")
 const Command = preload("command.gd")
 const Buff = AbilityState.Buff
-const DayNight = preload("day_night.gd")
 const Taunt = preload("effects/taunt.gd")
 const Attach = preload("attach.gd")
 const Plague = preload("effects/plague.gd")
@@ -198,21 +197,6 @@ func is_stunned(e: Entity) -> bool:
 
 func is_rooted(e: Entity) -> bool:
 	return e.ability_state != null and e.ability_state.has_buff_type("root")
-
-
-## The cast in progress: {"ability", "phase": "approach"|"windup"|"channel",
-## "left": ticks, "total": ticks} or {} when not casting.
-func cast_progress(e: Entity) -> Dictionary:
-	if e.order != Entity.Order.CAST or e.ability_state == null:
-		return {}
-	var s := e.ability_state
-	var a := def(e.ability_id)
-	match s.cast_phase:
-		AbilityState.CastPhase.WINDUP:
-			return {"ability": e.ability_id, "phase": "windup", "left": s.cast_timer, "total": a.cast_ticks}
-		AbilityState.CastPhase.CHANNEL:
-			return {"ability": e.ability_id, "phase": "channel", "left": s.cast_timer, "total": a.channel_ticks}
-	return {"ability": e.ability_id, "phase": "approach", "left": 0, "total": 0}
 
 
 ## Why `e` cannot cast now, or "". `check_ready` = also cooldown, mana, cost

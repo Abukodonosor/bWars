@@ -303,10 +303,6 @@ func _make_ghost(info: Dictionary) -> Node3D:
 	return mi
 
 
-func ghost_count() -> int:
-	return _ghosts.size()
-
-
 # --- Vision ring ---
 
 func _build_ring() -> void:
