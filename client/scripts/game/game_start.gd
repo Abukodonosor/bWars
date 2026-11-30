@@ -170,6 +170,7 @@ func _setup_map_match(data: GameData, path: String) -> String:
 		if not data.factions.has(factions[p]):
 			map = null
 			return "unknown faction '%s'" % factions[p]
+	g.match_end.factions = factions
 	world = World.new(data, int(opts["seed"]), maxi(map.players, 2) if lobby.is_empty() else lobby.size(),
 		bool(opts["arena"]) or bool(opts["tour"]))
 	world.set_rules(_match_rules())

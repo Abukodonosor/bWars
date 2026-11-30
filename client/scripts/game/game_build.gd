@@ -201,11 +201,11 @@ func build() -> void:
 	g.game_ui._setup_evolution()
 	hud.action_pressed.connect(g._on_card_action)
 	hud.command_card.denied.connect(hud.show_error)
-	hud.end_screen.main_menu.connect(g._back_to_menu)
-	hud.end_screen.keep_watching.connect(g._update_mouse_mode)
-	hud.end_screen.play_again.connect(func() -> void: g.get_tree().change_scene_to_file("res://scenes/main.tscn"))
+	g.match_end.setup()
 	pause_menu = PauseMenu.new()
 	hud.get_node("Root").add_child(pause_menu)
+	pause_menu.surrender_requested.connect(g.match_end.surrender)
+	pause_menu.find_child("Surrender", true, false).visible = not world.sandbox
 	pause_menu.toggled.connect(func(_open: bool) -> void: g._update_mouse_mode())
 	# The top-bar Menu button and Esc open the same game menu (Quit to menu is in it).
 	hud.menu_pressed.connect(func() -> void: pause_menu.open())

@@ -386,6 +386,8 @@ func _run() -> void:
 	check(w.game_over and w.winner == 0, "destroying every enemy building wins the match")
 	check(g.hud.end_screen.visible and g.hud.end_screen._title.text == "VICTORY", "Victory screen is shown")
 	check(g.stats["razed"] >= 1, "end screen counts razed buildings (%d)" % g.stats["razed"])
+	g.hud.end_screen.announce.skip()   # the 2 s GAME OVER announcement
+	await d.frames(2)
 	var keep: Button = g.hud.end_screen.find_child("KeepWatching", true, false)
 	await d.click(keep.get_global_rect().get_center())
 	check(not g.hud.end_screen.visible, "Keep watching closes the end screen")
