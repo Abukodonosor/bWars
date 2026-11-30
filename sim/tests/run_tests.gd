@@ -52,6 +52,7 @@ const SUITES := [
 	preload("test_roster.gd"),
 	preload("test_ballistic.gd"),
 	preload("test_fog.gd"),
+	preload("test_fog_2.gd"),
 	preload("test_bot_micro.gd"),
 	preload("test_bot_match.gd"),
 	preload("test_command_fuzz.gd"),
