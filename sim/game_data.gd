@@ -238,6 +238,8 @@ class BuildingDef:
 	var role: String = ""
 	## A race's main base, T1 or T2 hall (data "is_main_base"; win_conditions.gd).
 	var is_main_base := false
+	## Per-building cancel_rules override (sim/cancel_rules.gd); {} = the race's.
+	var cancel_rules: Dictionary = {}
 	## Defensive buildings (towers, traps): the attack profile, or null.
 	## Fights in place once finished; never moves.
 	var weapon: UnitDef = null
@@ -750,6 +752,8 @@ class FactionDef:
 	var start_units: Array[Dictionary] = []
 	## Heroes a player of this faction may own at once (alive or dead).
 	var max_heroes: int = 1
+	## Refunds on cancel / demolish (data "cancel_rules"; sim/cancel_rules.gd).
+	var cancel_rules: Dictionary = {}
 	## Building tier needed for each hero slot (index = heroes already owned).
 	var hero_tiers: Array[int] = [1, 2, 3]
 

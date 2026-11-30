@@ -770,6 +770,7 @@ static func _add_building(d: Dictionary, id: String, path: String, data: GameDat
 	b.armor_type = _enum(d, "armor_type", "structure", GameData.ARMOR_TYPES, path, data)
 	b.role = _enum(d, "role", "", GameData.BUILDING_ROLES, path, data)
 	b.is_main_base = bool(d.get("is_main_base", false))
+	b.cancel_rules = d.get("cancel_rules", {}) if d.get("cancel_rules") is Dictionary else {}
 	# Main buildings (role "base": hive, nest) see farther.
 	var default_sight := DEFAULT_BUILDING_SIGHT
 	if b.role == "base":
@@ -1097,6 +1098,7 @@ static func _add_faction(d: Dictionary, id: String, path: String, data: GameData
 	f.name = str(d.get("name", id))
 	f.worker = str(d.get("worker", ""))
 	f.max_heroes = int(_num(d, "max_heroes", 1.0, path, data))
+	f.cancel_rules = d.get("cancel_rules", {}) if d.get("cancel_rules") is Dictionary else {}
 	var tiers: Variant = d.get("hero_tiers")
 	if tiers is Array:
 		f.hero_tiers.clear()

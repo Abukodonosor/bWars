@@ -54,6 +54,18 @@ func _apply(cmd: Command) -> void:
 			var reason := wo.construction.cancel(cmd.player, wo.get_entity(cmd.target_id))
 			if not reason.is_empty():
 				wo._reject(cmd, reason)
+		Command.Type.CANCEL_QUEUE_SLOT, Command.Type.CANCEL_UPGRADE, Command.Type.DEMOLISH:
+			var b := wo.get_entity(cmd.target_id)
+			var why: String
+			match cmd.type:
+				Command.Type.CANCEL_QUEUE_SLOT:
+					why = wo.cancellation.cancel_queue_slot(cmd.player, b, cmd.amount)
+				Command.Type.CANCEL_UPGRADE:
+					why = wo.cancellation.cancel_upgrade(cmd.player, b)
+				_:
+					why = wo.cancellation.demolish(cmd.player, b)
+			if not why.is_empty():
+				wo._reject(cmd, why)
 		Command.Type.COLLAPSE_TUNNEL:
 			var e := wo.get_entity(cmd.target_id)
 			if e == null or e.owner != cmd.player or not wo.world_tunnels._is_entrance(e):

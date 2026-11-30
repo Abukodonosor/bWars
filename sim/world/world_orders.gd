@@ -188,6 +188,8 @@ func _apply_train(cmd: Command) -> void:
 	var ud: GameData.UnitDef = wo.data.units.get(cmd.type_id)
 	if b.constructing:
 		wo._reject(cmd, "building is not finished")
+	elif wo.cancellation.is_demolishing(b):
+		wo._reject(cmd, "building is being demolished")
 	elif ud == null or not bd.produces.has(cmd.type_id):
 		wo._reject(cmd, "%s cannot train %s" % [bd.name, cmd.type_id])
 	elif b.production.size() >= World.MAX_PRODUCTION:

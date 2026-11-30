@@ -49,6 +49,7 @@ const Surround = preload("surround.gd")
 const RingContact = preload("ring_contact.gd")
 const MoveStep = preload("move_step.gd")
 const TuningApply = preload("tuning_apply.gd")
+const Cancellation = preload("cancellation.gd")
 
 const TICK_RATE := Fixed.TICK_RATE
 const RESOURCES: Array[String] = ["food", "minerals"]
@@ -319,6 +320,8 @@ var world_units := WorldUnits.new(self)
 var world_spots := WorldSpots.new(self)
 var world_tunnels := WorldTunnels.new(self)
 var move_step := MoveStep.new(self)
+## Cancel and demolish with race costs (sim/cancellation.gd).
+var cancellation := Cancellation.new(self)
 
 func _init(game_data: GameData, seed_value: int, player_count: int = 2, sandbox_mode := false) -> void:
 	data = game_data
@@ -830,6 +833,7 @@ func step() -> void:
 			construction.update_site(e)
 	abilities.tick()
 	research_sys.tick()
+	cancellation.tick()
 	metamorphosis.tick()
 	if rules.loot:
 		loot.tick()
@@ -885,6 +889,7 @@ func state_hash() -> int:
 	neutral.hash_into(h)
 	encircle.hash_into(h)
 	research_sys.hash_into(h)
+	cancellation.hash_into(h)
 	if sandbox:
 		debug.hash_into(h)
 	return h.value

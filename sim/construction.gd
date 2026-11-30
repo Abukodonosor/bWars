@@ -269,19 +269,6 @@ func _dismiss_crew(b: Entity) -> void:
 	b.build_active = 0
 
 
-## CANCEL_BUILD: refund part of the cost, dismiss the crew, remove the site.
+## CANCEL_BUILD (sim/cancellation.gd: race refunds, worker loss, upgrades).
 func cancel(player: int, b: Entity) -> String:
-	if b == null or b.kind != Entity.Kind.BUILDING or b.owner != player or not b.constructing:
-		return "not your unfinished building"
-	var def: GameData.BuildingDef = world.data.buildings[b.type_id]
-	var refund := {}
-	for k: String in def.cost:
-		refund[k] = int(def.cost[k]) * def.cancel_refund / 100
-	world.add_resources(player, refund)
-	_dismiss_crew(b)
-	if b.upgrade_hp > 0:
-		PlacementRules.revert_upgrade(world, b)
-	else:
-		b.alive = false
-	world._event("construction_cancelled", {"id": b.id, "building": b.type_id, "player": player, "refund": refund})
-	return ""
+	return world.cancellation.cancel_build(player, b)

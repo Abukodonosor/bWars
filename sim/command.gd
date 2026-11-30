@@ -4,7 +4,7 @@ extends RefCounted
 
 enum Type { MOVE, GATHER, MUTATE, STOP, ATTACK_MOVE, BUILD, TRAIN, BURROW, ENTER_TUNNEL, LINK_TUNNEL, COLLAPSE_TUNNEL, ATTACK, HOLD,
 	CAST, LEARN, AUTOCAST, REVIVE, PATROL, CANCEL_BUILD, PICKUP, SET_FOG, CANCEL_MUTATE, HIRE, SET_RALLY, CLEAR_RALLY,
-	DEBUG, SURROUND, HOLD_RING, RESEARCH }
+	DEBUG, SURROUND, HOLD_RING, RESEARCH, CANCEL_QUEUE_SLOT, CANCEL_UPGRADE, DEMOLISH }
 
 var type: Type
 ## Tick on which the command takes effect. Lockstep schedules commands a few
@@ -103,6 +103,30 @@ static func join_build(at_tick: int, by_player: int, ids: Array[int], building_i
 ## of its cost and sends its builders idle.
 static func cancel_build(at_tick: int, by_player: int, building_id: int):
 	var c = _make(Type.CANCEL_BUILD, at_tick, by_player, [] as Array[int], false)
+	c.target_id = building_id
+	return c
+
+
+## Cancels one production queue slot (0 = the unit in training) for the
+## race's queue refund (sim/cancellation.gd).
+static func cancel_queue_slot(at_tick: int, by_player: int, building_id: int, slot: int):
+	var c = _make(Type.CANCEL_QUEUE_SLOT, at_tick, by_player, [] as Array[int], false)
+	c.target_id = building_id
+	c.amount = slot
+	return c
+
+
+## Cancels the research in progress, or a base regrowing to its next level.
+static func cancel_upgrade(at_tick: int, by_player: int, building_id: int):
+	var c = _make(Type.CANCEL_UPGRADE, at_tick, by_player, [] as Array[int], false)
+	c.target_id = building_id
+	return c
+
+
+## Demolishes a finished building over time for the race's demolish refund;
+## cancel_build on it stops the demolition.
+static func demolish(at_tick: int, by_player: int, building_id: int):
+	var c = _make(Type.DEMOLISH, at_tick, by_player, [] as Array[int], false)
 	c.target_id = building_id
 	return c
 

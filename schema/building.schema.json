@@ -370,6 +370,70 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 2
+    },
+    "cancel_rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What cancelling gives back (sim/cancel_rules.gd, docs/CANCEL.md). Every part optional; missing parts use the defaults (construction 75 % no worker loss, upgrade 90 %, queue 100 %, demolish 30 % over 10 s).",
+      "properties": {
+        "construction": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "refund_pct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "worker_loss": {
+              "description": "\"none\" or the chance (0..1) that each builder dies when a site more than 30 % built is cancelled.",
+              "type": [
+                "string",
+                "number"
+              ]
+            }
+          }
+        },
+        "upgrade": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "refund_pct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "queue": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "refund_pct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "demolish": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "refund_pct": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "time": {
+              "description": "Seconds the demolition takes.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 120
+            }
+          }
+        }
+      }
     }
   }
 }
