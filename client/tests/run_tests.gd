@@ -29,9 +29,9 @@ const SUITES := [
 	preload("test_order_actions.gd"),
 	preload("test_dashboard.gd"),
 	preload("test_beginner.gd"),
+	preload("test_building_purpose.gd"),
 	preload("test_card_tags.gd"),
 	preload("test_build_slots.gd"),
-	preload("test_building_tips.gd"),
 ]
 
 

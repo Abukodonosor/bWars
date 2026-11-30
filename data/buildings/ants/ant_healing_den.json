@@ -3,6 +3,7 @@
   "name": "Nurse Gallery",
   "faction": "ants",
   "role": "utility",
+  "purpose": "meant to shelter and heal wounded units (not in the game yet)",
   "slot": "healer",
   "tier": 2,
   "hp": 680,

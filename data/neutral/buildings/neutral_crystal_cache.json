@@ -5,6 +5,7 @@
   "description": "Crystals that glow in the dark. Minerals and a crystal item.",
   "tooltip": "Cache. {hp} HP, {armor_type} armor. Crystals that glow in the dark. Minerals and a crystal item. Counter: break it for the bounty.",
   "role": "utility",
+  "purpose": "pays a bounty when broken",
   "hp": 900,
   "armor": 5,
   "armor_type": "fortified",

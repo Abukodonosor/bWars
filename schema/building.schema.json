@@ -47,6 +47,12 @@
       "description": "Build-menu slot this building takes when its race has two candidates for it (client/scripts/ui/build_slots.gd, docs/BUILD_SLOTS.md). Only set where the role rules alone would pick the other building.",
       "enum": ["supply", "economy", "altar", "base", "tower", "wall", "healer", "mutation_main", "mutation_tower", "upgrade"]
     },
+    "purpose": {
+      "description": "What the building does, as one plain lower-case clause (\"heals units resting inside\"). Only where the purpose sentence derived from produces, mutations, research, supply, income, attack and tunnels says nothing (client/scripts/ui/building_purpose.gd, tools/building_guide.py).",
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 80
+    },
     "role": {
       "description": "What the building is for (docs/BUILDINGS.md): base = town hall, supply = raises the supply cap, economy = income/drop-off, mutation = workers/units mutate inside, upgrade = tech gate and research, defense = fights in place, utility = heroes, tunnels and other services.",
       "enum": [

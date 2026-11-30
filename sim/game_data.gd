@@ -240,6 +240,9 @@ class BuildingDef:
 	var role: String = ""
 	## A race's main base, T1 or T2 hall (data "is_main_base"; win_conditions.gd).
 	var is_main_base := false
+	## What it does, in one plain clause, where the derived purpose sentence
+	## (client building_purpose.gd) has nothing to say (data "purpose").
+	var purpose: String = ""
 	## Place in the race's roster (data "slot": house, feeder, healer, melee_tank,
 	## ...) and, where a race has two candidates for one build-menu slot,
 	## which one takes it (data "slot_hint"; client build_slots.gd).

@@ -5,6 +5,7 @@
   "description": "A stem crawling with aphids. Breaking it pays a lot of food; aphids keep spawning until then.",
   "tooltip": "Nest. {hp} HP, {armor_type} armor. A stem crawling with aphids. Breaking it pays a lot of food; aphids keep spawning until then. Counter: break it for the bounty.",
   "role": "utility",
+  "purpose": "spawns aphids and pays a lot of food when broken",
   "hp": 800,
   "armor": 2,
   "armor_type": "fortified",

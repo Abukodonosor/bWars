@@ -11,6 +11,7 @@ const ResourceInfo = preload("res://scripts/resource_info.gd")
 const ResourceIcon = preload("resource_icon.gd")
 const StatIcon = preload("stat_icon.gd")
 const UnitView = preload("selection_unit_view.gd")
+const Purpose = preload("building_purpose.gd")
 
 const HP_GREEN := Color("4fd64a")
 const STAT_ICON_KIND := {"damage": "damage", "range": "range", "dps": "dps", "armor": "armor",
@@ -178,12 +179,8 @@ func show_building(e: Entity) -> void:
 	_subtitle.text = "%s  ·  %s%s" % [_owner_text(e.owner), _faction_text(d.faction),
 		"  ·  Tier %d" % d.base_tier if d.base_tier > 0 else ""]
 	_set_hp(e.hp, d.hp)
-	var parts: Array[String] = ["Armor %d" % d.armor]
-	if d.supply > 0:
-		parts.append("Supply +%d" % d.supply)
-	if d.is_dropoff():
-		parts.append("Resource drop-off")
-	_stats.text = "     ".join(parts)
+	# What it is for (the build tooltip's sentence), then its armor.
+	_stats.text = "%s\nArmor %d" % [Purpose.sentence(world.data, d), d.armor]
 	if e.constructing:
 		var pct := 100 * e.build_progress / maxi(e.build_total, 1)
 		var crew: Dictionary = preload("health_bars.gd").crew_text(world, e)
@@ -202,8 +199,8 @@ func show_building(e: Entity) -> void:
 	var offers := world.data.mutations_for_building(e.type_id)
 	if rows.is_empty() and not offers.is_empty() and e.owner == local_player:
 		var names: Array[String] = []
-		for m in offers:
-			names.append("%s → %s" % [world.data.units[m.from_unit].name, world.data.units[m.to_unit].name])
+		for m in offers:   # fusions have no from_unit: name their inputs
+			names.append(" → ".join(Purpose._mutation(world.data, m)))
 		status = "Mutates: " + ", ".join(names)
 	_status.text = status
 	_set_progress_rows(rows)

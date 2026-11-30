@@ -5,6 +5,7 @@
   "description": "A swollen plant gall humming with parasitoids.",
   "tooltip": "Raid nest. {hp} HP, {armor_type} armor. Parasite nest: flying parasite swarms day and night. Counter: anti-air and healers.",
   "role": "utility",
+  "purpose": "sends raids at nearby bases until destroyed",
   "hp": 1000,
   "armor": 2,
   "armor_type": "fortified",

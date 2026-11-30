@@ -5,6 +5,7 @@
   "description": "A hornet fortress. Hornets keep coming until it falls.",
   "tooltip": "Raid nest. {hp} HP, {armor_type} armor. Raid nest: sends day raids at your bases until destroyed. Counter: destroy it to stop its raids (big bounty); towers and an army at home meanwhile.",
   "role": "utility",
+  "purpose": "sends raids at nearby bases until destroyed",
   "hp": 2400,
   "armor": 6,
   "armor_type": "fortified",

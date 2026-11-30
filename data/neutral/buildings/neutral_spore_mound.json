@@ -5,6 +5,7 @@
   "description": "A rotting heap breathing out puffballs.",
   "tooltip": "Raid nest. {hp} HP, {armor_type} armor. Fungus nest: sends spore raids at night. Counter: fire and acid.",
   "role": "utility",
+  "purpose": "sends raids at nearby bases until destroyed",
   "hp": 1200,
   "armor": 2,
   "armor_type": "fortified",
