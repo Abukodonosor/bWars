@@ -3,6 +3,7 @@
   "name": "Web Hub",
   "faction": "spiders",
   "role": "utility",
+  "purpose": "extends the web that other spider buildings must be built next to",
   "slot": "utility",
   "tier": 1,
   "description": "Web Hub: a silk anchor post with strands fanned out over the ground.",

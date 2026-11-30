@@ -5,6 +5,7 @@
   "description": "A queenless mound; rogue ants keep pouring out.",
   "tooltip": "Raid nest. {hp} HP, {armor_type} armor. Raid nest: sends day raids at your bases until destroyed. Counter: destroy it to stop its raids (big bounty); towers and an army at home meanwhile.",
   "role": "utility",
+  "purpose": "sends raids at nearby bases until destroyed",
   "hp": 1500,
   "armor": 4,
   "armor_type": "fortified",

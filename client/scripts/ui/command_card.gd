@@ -300,5 +300,3 @@ func _fill_mutate_page() -> void: pages._fill_mutate_page()
 func _fill_unit_page(units: Array[int]) -> void: pages._fill_unit_page(units)
 
 func _mutation_slot(cell: int, m: GameData.MutationDef, action: String, key: String, why: String) -> void: pages._mutation_slot(cell, m, action, key, why)
-
-func _role_text(b: GameData.BuildingDef) -> String: return pages._role_text(b)

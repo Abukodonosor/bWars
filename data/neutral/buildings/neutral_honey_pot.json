@@ -5,6 +5,7 @@
   "description": "A cracked honey pot. Break it for a big food haul.",
   "tooltip": "Cache. {hp} HP, {armor_type} armor. A cracked honey pot. Break it for a big food haul. Counter: break it for the bounty.",
   "role": "utility",
+  "purpose": "pays a bounty when broken",
   "hp": 500,
   "armor": 2,
   "armor_type": "fortified",

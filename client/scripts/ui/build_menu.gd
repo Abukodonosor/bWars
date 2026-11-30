@@ -14,6 +14,7 @@ const Hotkeys = preload("hotkeys.gd")
 const UnitInfo = preload("unit_info.gd")
 const BuildingRoles = preload("building_roles.gd")
 const CardTags = preload("card_tags.gd")
+const BuildingPurpose = preload("building_purpose.gd")
 
 const BuildSlots = preload("build_slots.gd")
 
@@ -76,11 +77,11 @@ static func tip(card, b: GameData.BuildingDef, why: String) -> Dictionary:
 	var lines: Array = []
 	# The role in full, as the tag on the button reads it (card_tags.gd).
 	lines.append("Role: %s" % CardTags.full(CardTags.building(card.world.data, b)))
-	# Role glyph and colour on the button, and its one-line purpose (building_roles.gd).
+	# What it does and unlocks, in one sentence (building_purpose.gd); the
+	# role colour stays on the button frame (building_roles.gd).
 	var rk := BuildingRoles.role_of(card.world.data, b)
-	lines.append(BuildingRoles.PURPOSES.get(rk, ""))
+	lines.append(BuildingPurpose.sentence(card.world.data, b))
 	lines.append(UnitInfo.description(b))
-	lines.append(card._role_text(b))
 	lines.append("Workers: %d needed%s" % [b.workers_required,
 		", up to %d speed it up" % b.workers_max if b.workers_max > b.workers_required else ""])
 	lines.append("HP %d  ·  Armor %d" % [b.hp, b.armor])

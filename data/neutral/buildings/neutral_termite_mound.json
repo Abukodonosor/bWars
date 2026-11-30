@@ -5,6 +5,7 @@
   "description": "Rock-hard clay tower. Rich in minerals once broken.",
   "tooltip": "Raid nest. {hp} HP, {armor_type} armor. Raid nest: sends night raids at your bases until destroyed. Counter: destroy it to stop its raids (big bounty); towers and an army at home meanwhile.",
   "role": "utility",
+  "purpose": "sends raids at nearby bases until destroyed",
   "hp": 2800,
   "armor": 9,
   "armor_type": "fortified",

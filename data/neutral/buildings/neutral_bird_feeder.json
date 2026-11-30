@@ -5,6 +5,7 @@
   "description": "Human seed tray on a pole. Birds come here, and then for you.",
   "tooltip": "Raid nest. {hp} HP, {armor_type} armor. Sky nest: while it stands, sky hunters raid. Counter: destroy it to stop the birds; anti-air.",
   "role": "utility",
+  "purpose": "sends raids at nearby bases until destroyed",
   "hp": 3000,
   "armor": 10,
   "armor_type": "fortified",
