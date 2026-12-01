@@ -6,7 +6,7 @@ GODOT ?= $(firstword $(wildcard $(GODOT_REL) $(MAIN_ROOT)/$(GODOT_REL)) $(GODOT_
 VERSION ?= $(patsubst v%,%,$(shell git describe --tags --abbrev=0 2>/dev/null || echo v0.0.0))
 PROJECT := --path client
 
-.PHONY: help run editor build build-linux build-windows dist install validate test-sim test-client test-editor test-py test check
+.PHONY: help run editor build build-linux build-windows dist site install validate test-sim test-client test-editor test-py test check
 
 help:
 	@echo "make run          start the game"
@@ -14,6 +14,7 @@ help:
 	@echo "make build        release binary for Linux x86_64 -> build/bugwars"
 	@echo "make build-windows  release exe for Windows x86_64 -> build/BAG_WARS.exe"
 	@echo "make dist         both builds packed into dist/ with SHA256SUMS"
+	@echo "make site         site data, icons and downloads into web-site/ (after make dist)"
 	@echo "make install      build, then install it for you: bugwars command + app menu entry"
 	@echo "make validate     check data and maps (fast)"
 	@echo "make test         run every test suite (slow)"
@@ -46,6 +47,12 @@ build-windows:
 dist: build-linux build-windows
 	rm -rf dist
 	python3 tools/dist/make_dist.py $(VERSION) build/bugwars build/BAG_WARS.exe
+
+# Generated parts of web-site/: race data, icons, downloads (from dist/),
+# roadmap and changelog. Preview: python3 -m http.server 8780 --directory web-site
+site:
+	python3 tools/export_site_data.py
+	python3 tools/site_fill.py
 
 # Per-user install of the play build. REPO is where the `bugwars` command falls
 # back to running from source if the installed binary is ever missing.
