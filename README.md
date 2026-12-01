@@ -33,6 +33,11 @@ the symlinks in `client/`; `sim/repo_paths.gd` reads them from `res://` in an
 exported build and from the repo when run from source. Test folders are excluded.
 Use `GODOT=/path/to/godot make build` if Godot is not in `.tools/godot`.
 
+## Website
+    make site           # web-site/: race data, icons, downloads from dist/, roadmap, changelog
+    python3 -m http.server 8780 --directory web-site
+Static, offline, no framework; deploy options (not done) in `web-site/README.md`.
+
 ## Check
     make validate       # data and maps, fast
     make check          # validate + python tests
