@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evolve explorer | BAG WARS</title>
+<meta name="description" content="Explore every BAG WARS race: evolution trees from worker to apex, unit stats and counters, heroes, buildings and combos, straight from the game data.">
+<link rel="icon" href="img/emblem.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/explorer.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="backdrop" aria-hidden="true"><div class="layer l1"></div><div class="layer l2"></div><div class="layer l3"></div></div>
+<canvas id="spores" aria-hidden="true"></canvas>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="img/emblem.svg" alt="" width="34" height="34">BAG WARS</a>
+    <button class="nav-toggle" aria-controls="nav" aria-expanded="false">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="story.html">The Story</a></li>
+        <li><a href="races.html">Races</a></li>
+        <li><a href="evolve.html" aria-current="page">Evolve</a></li>
+        <li><a href="how-to-play.html">How to play</a></li>
+        <li><a href="roadmap.html">Roadmap</a></li>
+        <li><a href="changelog.html">Changelog</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <header class="page-head">
+    <h1>Evolve explorer</h1>
+    <p class="lead">The in-game Evolve panel, outside the game. Pick a race, follow a worker up its
+      mutation tree, and click any form for its stats, cost, building and counters. All numbers
+      come straight from the game data.</p>
+  </header>
+  <noscript><p class="note">The explorer needs JavaScript. The <a href="races.html">Races</a> page works without it.</p></noscript>
+  <p id="loading" class="muted" role="status">Loading race data&hellip;</p>
+
+  <section id="race-view" aria-labelledby="tree-title">
+    <div id="race-tabs" class="race-tabs" role="group" aria-label="Race"></div>
+    <p id="race-blurb" class="lead"></p>
+    <h2 id="tree-title">Evolution tree</h2>
+    <div class="tree-layout">
+      <div id="tree" class="panel tree-wrap"></div>
+      <aside id="tree-detail" class="panel tree-detail" aria-live="polite"></aside>
+    </div>
+    <h2>Heroes</h2>
+    <div id="heroes" class="cards"></div>
+    <h2>Combos</h2>
+    <div id="combos" class="grid"></div>
+  </section>
+
+  <section aria-labelledby="units-title">
+    <h2 id="units-title">Unit browser</h2>
+    <form class="filters" onsubmit="return false">
+      <label>Race <select id="unit-race"><option value="">All races</option></select></label>
+      <label>Role <select id="unit-role"><option value="">All roles</option></select></label>
+      <label>Tier <select id="unit-tier"><option value="">All tiers</option><option>1</option><option>2</option><option>3</option></select></label>
+      <span id="unit-count" class="muted" role="status"></span>
+    </form>
+    <div id="unit-grid" class="cards"></div>
+  </section>
+
+  <section aria-labelledby="bld-title">
+    <h2 id="bld-title">Building browser</h2>
+    <form class="filters" onsubmit="return false">
+      <label>Race <select id="bld-race"><option value="">All races</option></select></label>
+      <label>Tag <select id="bld-tag"><option value="">All tags</option></select></label>
+      <span id="bld-count" class="muted" role="status"></span>
+    </form>
+    <div id="bld-grid" class="cards"></div>
+  </section>
+
+  <dialog id="detail-dialog" aria-label="Details">
+    <button id="dialog-close" class="btn ghost close" type="button" aria-label="Close">&times;</button>
+    <div id="dialog-body"></div>
+  </dialog>
+</main>
+
+
+<footer class="site-foot">
+  <div class="wrap">BAG WARS is in alpha. Made with Godot. No trackers, no cookies, no external requests.</div>
+</footer>
+<script src="js/site.js" defer></script>
+<script src="js/evolve-core.js" defer></script>
+<script src="js/evolve.js" defer></script>
+</body>
+</html>
