@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Races | BAG WARS</title>
+<meta name="description" content="The seven playable broods of BAG WARS: red and yellow ants, spiders, termites, centipedes, paper wasps and parasites. Different styles, equal chances.">
+<link rel="icon" href="img/emblem.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="backdrop" aria-hidden="true"><div class="layer l1"></div><div class="layer l2"></div><div class="layer l3"></div></div>
+<canvas id="spores" aria-hidden="true"></canvas>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="img/emblem.svg" alt="" width="34" height="34">BAG WARS</a>
+    <button class="nav-toggle" aria-controls="nav" aria-expanded="false">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="story.html">The Story</a></li>
+        <li><a href="races.html" aria-current="page">Races</a></li>
+        <li><a href="evolve.html">Evolve</a></li>
+        <li><a href="how-to-play.html">How to play</a></li>
+        <li><a href="roadmap.html">Roadmap</a></li>
+        <li><a href="changelog.html">Changelog</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <header class="page-head">
+    <h1>Races</h1>
+    <p class="lead">No race is stronger than another. They differ in <strong>style</strong>: how they
+      gather, what they mutate into, and which fights they want. Every signature trick has a clear
+      answer. Full rosters and stats are in the <a href="evolve.html">Evolve explorer</a>.</p>
+  </header>
+
+  <section class="race" id="red_ants" style="--rc:#d8432b" aria-labelledby="r-red">
+    <div class="art"><img data-model="red_ants/red_fire_spitter" src="img/icons/units/red_fire_spitter.svg" alt="Red Ant Fire Spitter" width="240" height="240"></div>
+    <div><h2 id="r-red">Red Ants</h2>
+      <p>Aggression and fire. Red Ants give up the acid Spitter for the Fire Spitter and build an
+        Ember Nest in place of the Venom Nest. Their Soldiers and Bullet Ants hit harder and Bursters go up in embers.
+        Play them to take fights early and often: burn clumps, trade forward and keep the enemy
+        repairing instead of expanding. Ranged poke and wide fire hurt them back.</p>
+      <p><a href="evolve.html#red_ants">Red Ant evolution tree &rarr;</a></p></div>
+  </section>
+
+  <section class="race" id="yellow_ants" style="--rc:#e1b12c" aria-labelledby="r-yellow">
+    <div class="art"><img data-model="yellow_ants/yellow_runner" src="img/icons/units/yellow_runner.svg" alt="Yellow Ant Runner" width="240" height="240"></div>
+    <div><h2 id="r-yellow">Yellow Ants</h2>
+      <p>Economy and speed. Yellow workers are quicker and carry more per trip; the Tunnel Network
+        moves armies under the map and mutates Runners and Jelly Carriers. There is no Major caste,
+        so Yellow Ants win by being somewhere else first: raid workers, punish slow
+        expansions, and out-gather a straight fight they would lose.</p>
+      <p><a href="evolve.html#yellow_ants">Yellow Ant evolution tree &rarr;</a></p></div>
+  </section>
+
+  <section class="race" id="spiders" style="--rc:#8a5fd0" aria-labelledby="r-spiders">
+    <div class="art"><img data-model="spiders/spider_widow" src="img/icons/units/spider_widow.svg" alt="Spider Widow" width="240" height="240"></div>
+    <div><h2 id="r-spiders">Spiders</h2>
+      <p>Webs and ambush. Spiderlings gather and weave; fighters are fewer and tougher. Snare Lines
+        and Web Traps slow, Trapdoors burrow and wait, Widows and Weavers kite from range, and
+        Balloon Carriers lift troops where nobody expects them. Spiders win by choosing the fight.
+        Pushed into an even brawl in the open, they lose it.</p>
+      <p><a href="evolve.html#spiders">Spider evolution tree &rarr;</a></p></div>
+  </section>
+
+  <section class="race" id="termites" style="--rc:#b07a3e" aria-labelledby="r-termites">
+    <div class="art"><img data-model="termites/termite_soldier" src="img/icons/units/termite_soldier.svg" alt="Termite Soldier" width="240" height="240"></div>
+    <div><h2 id="r-termites">Termites</h2>
+      <p>Fortress and swarm. Termites grow their main mound out of the Clay Chamber, wall
+        themselves in with Mud Walls and Spine Towers, and turn larvae into cocoons that hatch as
+        beetles or wasps. Strong economy, strong defence, siege that grinds bases down. Fast
+        raiders and fire are what crack them.</p>
+      <p><a href="evolve.html#termites">Termite evolution tree &rarr;</a></p></div>
+  </section>
+
+  <section class="race" id="centipedes" style="--rc:#6f9a3a" aria-labelledby="r-centipedes">
+    <div class="art"><img data-model="centipedes/centipede_scutigera" src="img/icons/units/centipede_scutigera.svg" alt="House centipede Scutigera" width="240" height="240"></div>
+    <div><h2 id="r-centipedes">Centipedes</h2>
+      <p>Sustain and the late game. Grubs gather, centipedes hunt fast and venomous, millipedes
+        roll in armour, and everything regenerates. They are the weakest race in the first
+        minutes and the most dangerous once the Leviathan Deep is open. Survive the early pressure,
+        then outlast.</p>
+      <p><a href="evolve.html#centipedes">Centipede evolution tree &rarr;</a></p></div>
+  </section>
+
+  <section class="race" id="wasps" style="--rc:#d9c04a" aria-labelledby="r-wasps">
+    <div class="art"><img data-model="wasps/wasp_yellowjacket" src="img/icons/units/wasp_yellowjacket.svg" alt="Yellowjacket wasp" width="240" height="240"></div>
+    <div><h2 id="r-wasps">Paper Wasps</h2>
+      <p>Hit and run. From grey paper combs come Yellowjackets, Sting Lancers and Mud Daubers;
+        grubs pupate into hornets and spider hunters. Fast, venomous and flying, the wasps strike
+        wherever the enemy army is not. Area damage and fire punish them, and so does an opponent who
+        keeps an army at home.</p>
+      <p><a href="evolve.html#wasps">Wasp evolution tree &rarr;</a></p></div>
+  </section>
+
+  <section class="race" id="parasites" style="--rc:#a8323e" aria-labelledby="r-parasites">
+    <div class="art"><img data-model="parasites/parasite_bloated_tick" src="img/icons/units/parasite_bloated_tick.svg" alt="Bloated tick" width="240" height="240"></div>
+    <div><h2 id="r-parasites">Parasites</h2>
+      <p>Many, small and cunning. Lice gather; ticks, fleas, bed bugs and leeches latch on to hosts,
+        drain them and spread plague. One parasite is fragile, a hundred are a wound that will not
+        close. Slow to start, they win by attrition. Splash damage, fire and cleansing are their
+        weaknesses.</p>
+      <p><a href="evolve.html#parasites">Parasite evolution tree &rarr;</a></p></div>
+  </section>
+
+  <p class="muted">Bees and beetles exist in the game data but are parked until the core game is solid (see the <a href="roadmap.html">roadmap</a>).</p>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">BAG WARS is in alpha. Made with Godot. No trackers, no cookies, no external requests.</div>
+</footer>
+<script src="js/site.js" defer></script>
+</body>
+</html>

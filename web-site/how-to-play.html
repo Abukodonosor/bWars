@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to play | BAG WARS</title>
+<meta name="description" content="BAG WARS basics: gather, mutate workers in buildings, read the role tags, chain combos, surround and the hotkeys that are the same on every race.">
+<link rel="icon" href="img/emblem.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="backdrop" aria-hidden="true"><div class="layer l1"></div><div class="layer l2"></div><div class="layer l3"></div></div>
+<canvas id="spores" aria-hidden="true"></canvas>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="img/emblem.svg" alt="" width="34" height="34">BAG WARS</a>
+    <button class="nav-toggle" aria-controls="nav" aria-expanded="false">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="story.html">The Story</a></li>
+        <li><a href="races.html">Races</a></li>
+        <li><a href="evolve.html">Evolve</a></li>
+        <li><a href="how-to-play.html" aria-current="page">How to play</a></li>
+        <li><a href="roadmap.html">Roadmap</a></li>
+        <li><a href="changelog.html">Changelog</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <header class="page-head">
+    <h1>How to play</h1>
+    <p class="lead">The economy is simple on purpose. Gather, supply, mutate. Everything else is the fight.</p>
+  </header>
+
+  <section aria-labelledby="loop">
+    <h2 id="loop">The loop</h2>
+    <div class="grid">
+      <div class="panel"><h3>1. Gather</h3><p>Workers bring <strong>food</strong> and <strong>minerals</strong> home. Right-click a node to gather; set your main base's rally on minerals so new workers start working at once.</p></div>
+      <div class="panel"><h3>2. Supply</h3><p>Every unit costs supply. Supply buildings (<span class="tag" style="--tc:var(--t-SUPL)">SUPL</span>, key <kbd>H</kbd>) raise the cap. Get blocked and nothing new walks out.</p></div>
+      <div class="panel"><h3>3. Mutate</h3><p>Fighters are not trained: a <strong>worker walks into a mutation building</strong> and comes out changed. Right-click your mutation building with a worker, or press <kbd>T</kbd> (Evolve) and pick the form.</p></div>
+      <div class="panel"><h3>4. Mutate again</h3><p>Warriors re-enter higher buildings to become heavier forms: Soldier to Major, Thorn Archer to Marksman. A tier-2 main base unlocks the next step.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="first">
+    <h2 id="first">A first game</h2>
+    <ol class="prose">
+      <li>Box your five workers and right-click a mineral patch; send two to a food bush.</li>
+      <li>Select the main base, right-click the minerals (rally), press <kbd>W</kbd> for more workers.</li>
+      <li>Worker, <kbd>B</kbd>, <kbd>H</kbd>: a supply building. Click open ground.</li>
+      <li>Two workers, <kbd>B</kbd>, <kbd>Tab</kbd> (Advanced page), <kbd>M</kbd>: your first mutation building.</li>
+      <li>When it stands, right-click it with a worker. A progress bar shows over the building and a fighter walks out.</li>
+      <li>Box the fighters, <kbd>Ctrl</kbd>+<kbd>1</kbd>, <kbd>A</kbd>, click the enemy base on the minimap.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="tags">
+    <h2 id="tags">Role tags</h2>
+    <p class="prose">Every icon on the command card carries a short tag in its top-right corner, with the same name and colour on every race. Learn the eight building tags once and you can read any race's build menu.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Tag</th><th scope="col">Means</th><th scope="col">Examples</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag" style="--tc:var(--t-SUPL)">SUPL</span></td><td>Supply: raises the unit cap</td><td>Fungus Garden, Egg Sac Cluster, Paper Cell</td></tr>
+        <tr><td><span class="tag" style="--tc:var(--t-ECO)">ECO</span></td><td>Economy: income or drop-off</td><td>Aphid Pasture, Web Larder, Fungus Farm</td></tr>
+        <tr><td><span class="tag" style="--tc:var(--t-MUT)">MUT</span></td><td>Mutation: workers and warriors change here</td><td>Chitin Forge, Silk Loom, Metamorph Kiln</td></tr>
+        <tr><td><span class="tag" style="--tc:var(--t-BASE)">BASE</span></td><td>Main base and its tier upgrades</td><td>Queen's Mound, Web Citadel, Hollow</td></tr>
+        <tr><td><span class="tag" style="--tc:var(--t-HERO)">HERO</span></td><td>Summons and revives heroes</td><td>Royal Altar, Matriarch Shrine, Royal Comb</td></tr>
+        <tr><td><span class="tag" style="--tc:var(--t-DEF)">DEF</span></td><td>Defense: towers and walls</td><td>Spitter Mound, Mud Wall, Sting Turret</td></tr>
+        <tr><td><span class="tag" style="--tc:var(--t-UPG)">UPG</span></td><td>Upgrades and research</td><td>Resin Spire, Silk Obelisk, Gland Spire</td></tr>
+        <tr><td><span class="tag" style="--tc:var(--t-UTL)">UTL</span></td><td>Utility: healing, tunnels, the rest</td><td>Nurse Gallery, Healing Cocoon, Tunnel Entrance</td></tr>
+      </tbody>
+    </table></div>
+    <p>Units carry tags too: <span class="tag" style="--tc:var(--t-WORK)">WORK</span> <span class="tag" style="--tc:var(--t-MELEE)">MELEE</span> <span class="tag" style="--tc:var(--t-RANGE)">RANGE</span> <span class="tag" style="--tc:var(--t-CASTER)">CASTER</span> <span class="tag" style="--tc:var(--t-FLY)">FLY</span> <span class="tag" style="--tc:var(--t-SIEGE)">SIEGE</span> <span class="tag" style="--tc:var(--t-TANK)">TANK</span> <span class="tag" style="--tc:var(--t-HERO)">HERO</span></p>
+  </section>
+
+  <section aria-labelledby="combos">
+    <h2 id="combos">Combos</h2>
+    <div class="prose">
+      <p>The war is decided by combinations inside one race. The classic chain:</p>
+      <ol>
+        <li>A zone thrower covers the ground in <strong>oil</strong> or <strong>mud</strong>: enemies slow down.</li>
+        <li>A fire source throws <strong>fire</strong> over it: the oil ignites and the zone burns.</li>
+        <li>A tank <strong>taunts</strong>: the enemy turns to it, standing in the fire.</li>
+        <li>A <strong>flyer</strong> grabs the aggro and drags them across the burning ground for a few seconds.</li>
+      </ol>
+      <p>Every race has a zone thrower, a fire source, a tank, a healer and a flyer, and every combo has
+        an answer: mud or slime puts fire out, spreading out beats the bomb, anti-air drops the lure.
+        Each race's combos are listed in the <a href="evolve.html">Evolve explorer</a>.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="surround">
+    <h2 id="surround">Surround and isolate</h2>
+    <div class="prose">
+      <p>Enemy ground units are solid to each other. Ring an enemy with your units and it
+        <strong>cannot walk</strong>: it can still fight and cast, but not escape. If no friend of its
+        own is near, it is <strong>isolated</strong> and takes extra damage. The Surround order
+        (<kbd>U</kbd>) sends a group to form the ring.</p>
+      <p>Answers: kill one ring member to open a gap, burrow, fly, or have a flyer carry the
+        victim out. Heroes and bosses need a much tighter ring.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="keys">
+    <h2 id="keys">Hotkeys: the same on every race</h2>
+    <p class="prose">A player who knows one race finds everything in the same place on another. The build page
+      (<kbd>B</kbd>) has two pages, Basic and Advanced; <kbd>Tab</kbd> flips them.</p>
+    <div class="grid">
+      <div class="panel"><h3>Build: Basic</h3><table>
+        <tr><td><kbd>H</kbd></td><td>Supply house</td></tr><tr><td><kbd>F</kbd></td><td>Feeder / economy</td></tr>
+        <tr><td><kbd>R</kbd></td><td>Hero altar</td></tr><tr><td><kbd>V</kbd></td><td>Main base</td></tr>
+        <tr><td><kbd>P</kbd></td><td>Defense tower</td></tr><tr><td><kbd>W</kbd></td><td>Wall</td></tr>
+        <tr><td><kbd>D</kbd></td><td>Healing building</td></tr></table></div>
+      <div class="panel"><h3>Build: Advanced</h3><table>
+        <tr><td><kbd>M</kbd></td><td>First mutation building</td></tr><tr><td><kbd>U</kbd></td><td>Mutation tower</td></tr>
+        <tr><td><kbd>E</kbd></td><td>Upgrade spire</td></tr><tr><td>other</td><td>Race mutation buildings keep their own letter</td></tr>
+        <tr><td><kbd>Tab</kbd> / <kbd>Esc</kbd></td><td>Other page / back</td></tr></table></div>
+      <div class="panel"><h3>Units</h3><table>
+        <tr><td><kbd>M</kbd> <kbd>S</kbd> <kbd>H</kbd> <kbd>A</kbd></td><td>Move, Stop, Hold, Attack</td></tr>
+        <tr><td><kbd>P</kbd> <kbd>G</kbd> <kbd>B</kbd></td><td>Patrol, Gather, Build</td></tr>
+        <tr><td><kbd>T</kbd> (<kbd>D</kbd>)</td><td>Evolve (or Burrow)</td></tr>
+        <tr><td><kbd>U</kbd> <kbd>F</kbd> <kbd>Ctrl</kbd>+<kbd>A</kbd></td><td>Surround, Follow, Force attack</td></tr>
+        <tr><td><kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd></td><td>Spells</td></tr></table></div>
+      <div class="panel"><h3>Bases and trainers</h3><table>
+        <tr><td><kbd>W</kbd></td><td>Train worker</td></tr><tr><td><kbd>G</kbd></td><td>Upgrade to tier 2</td></tr>
+        <tr><td><kbd>H</kbd></td><td>Heroes (summon / revive)</td></tr><tr><td><kbd>Z</kbd></td><td>Research page</td></tr>
+        <tr><td><kbd>Y</kbd> <kbd>A</kbd> <kbd>C</kbd></td><td>Rally, rally attack, clear rally</td></tr></table></div>
+      <div class="panel"><h3>Everywhere</h3><table>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd>..<kbd>9</kbd></td><td>Set control group (tap twice to jump)</td></tr>
+        <tr><td><kbd>F1</kbd> <kbd>F2</kbd> <kbd>F3</kbd></td><td>Select hero</td></tr>
+        <tr><td><kbd>F8</kbd></td><td>Idle worker</td></tr><tr><td><kbd>Shift</kbd> + order</td><td>Queue it</td></tr>
+        <tr><td><kbd>F12</kbd></td><td>Help and glossary</td></tr></table></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">BAG WARS is in alpha. Made with Godot. No trackers, no cookies, no external requests.</div>
+</footer>
+<script src="js/site.js" defer></script>
+</body>
+</html>

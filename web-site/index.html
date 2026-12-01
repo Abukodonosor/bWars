@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BAG WARS: an insect RTS of mutation and micro</title>
+<meta name="description" content="BAG WARS is a real-time strategy game of mutating insect armies. Economy only feeds the fight: workers mutate, micro wins.">
+<link rel="icon" href="img/emblem.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="backdrop" aria-hidden="true"><div class="layer l1"></div><div class="layer l2"></div><div class="layer l3"></div></div>
+<canvas id="spores" aria-hidden="true"></canvas>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="img/emblem.svg" alt="" width="34" height="34">BAG WARS</a>
+    <button class="nav-toggle" aria-controls="nav" aria-expanded="false">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html" aria-current="page">Home</a></li>
+        <li><a href="story.html">The Story</a></li>
+        <li><a href="races.html">Races</a></li>
+        <li><a href="evolve.html">Evolve</a></li>
+        <li><a href="how-to-play.html">How to play</a></li>
+        <li><a href="roadmap.html">Roadmap</a></li>
+        <li><a href="changelog.html">Changelog</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="title">
+    <div class="wrap">
+      <h1 id="title">BAG WARS</h1>
+      <p class="pitch">Economy only feeds the fight: workers mutate, micro wins.</p>
+      <div class="swarm" aria-hidden="true">
+        <img src="img/icons/units/red_fire_spitter.svg" alt="" width="96" height="96">
+        <img src="img/icons/units/spider_widow.svg" alt="" width="96" height="96">
+        <img src="img/icons/units/termite_soldier.svg" alt="" width="96" height="96">
+        <img src="img/icons/units/centipede_scutigera.svg" alt="" width="96" height="96">
+        <img src="img/icons/units/wasp_yellowjacket.svg" alt="" width="96" height="96">
+        <img src="img/icons/units/parasite_bloated_tick.svg" alt="" width="96" height="96">
+      </div>
+      <p><a class="btn" href="#download">Download the alpha</a> <a class="btn ghost" href="evolve.html">Explore the evolution trees</a></p>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="teaser">
+    <div class="panel prose">
+      <h2 id="teaser" style="margin-top:0">The crystal fell, and the colonies changed</h2>
+      <p>Deep under the forest floor a radiant shard hums in the dark. Its light seeps into
+        the soil, into the brood chambers, into the blood of every crawling thing. A worker walks
+        into a chamber of wax, clay or silk, and something else walks out: armoured, hungry, made
+        for war.</p>
+      <p>Seven broods have learned to use the change. None of them is stronger. Each one fights
+        its own way.</p>
+      <p><a href="story.html">Read the story &rarr;</a></p>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="pillars">
+    <h2 id="pillars">What the game is</h2>
+    <div class="grid">
+      <div class="panel"><h3>Workers mutate</h3><p>Workers gather food and minerals. Send one into a mutation building and it comes out a fighter. Fighters mutate again into heavier, stranger forms.</p></div>
+      <div class="panel"><h3>Micro wins</h3><p>Kite, focus fire, surround and isolate. Chain abilities: oil on the ground, fire over it, a taunt to pull them in. Fast orders, exact control.</p></div>
+      <div class="panel"><h3>Style, not power</h3><p>Seven playable broods, one goal: every race has an equal chance. Ants swarm, spiders ambush, termites dig in, parasites drain.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="download" aria-labelledby="dl-title">
+    <h2 id="dl-title">Download</h2>
+    <!--release:begin-->
+    <div class="downloads">
+    <div class="panel dl">
+      <h3>Linux <span class="muted">x86_64</span></h3>
+      <p><a class="btn" href="downloads/BAG_WARS-0.3.1-alpha-linux-x86_64.tar.gz" download>Download for Linux</a></p>
+      <p>Unpack, then run ./BAG_WARS</p>
+      <p class="meta">Version <strong>0.3.1-alpha</strong> &middot; 67.5 MB &middot; <code>BAG_WARS-0.3.1-alpha-linux-x86_64.tar.gz</code><br>
+        SHA256 <code>da8d82e9585965c9cf4ac3d64afbb92045bc03552622db7b4b8b526747061fcd</code></p>
+    </div>
+    <div class="panel dl">
+      <h3>Windows <span class="muted">x86_64</span></h3>
+      <p><a class="btn" href="downloads/BAG_WARS-0.3.1-alpha-windows-x86_64.zip" download>Download for Windows</a></p>
+      <p>Unzip, then run BAG_WARS.exe. Untested on Windows.</p>
+      <p class="meta">Version <strong>0.3.1-alpha</strong> &middot; 77.0 MB &middot; <code>BAG_WARS-0.3.1-alpha-windows-x86_64.zip</code><br>
+        SHA256 <code>7904f1d3d79d7293a02d8c58c76bb6dfc5178ca16df0010ce388b74ef924fab5</code></p>
+    </div>
+    </div>
+    <!--release:end-->
+    <div class="panel" style="margin-top:1.2rem">
+      <h3 style="margin-top:0">System requirements</h3>
+      <ul>
+        <li>64-bit Linux or Windows 10/11 on x86_64</li>
+        <li>A Vulkan-capable GPU with current drivers</li>
+        <li>About 2 GB of RAM</li>
+      </ul>
+      <p class="note">Alpha. The Windows build is exported from Linux and has <strong>not been tested on Windows yet</strong>. It is unsigned, so SmartScreen may warn on first launch. Check your download against <a href="downloads/SHA256SUMS">SHA256SUMS</a>.</p>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="shots-title">
+    <h2 id="shots-title">From the burrows</h2>
+    <div class="shots">
+      <figure><img src="img/shots/skirmish.webp" alt="Soldier ants and spitters assault a spider web citadel" width="1280" height="720" loading="lazy"><figcaption>Ants storm a spider citadel</figcaption></figure>
+      <figure><img src="img/shots/mutation.webp" alt="The Chitin Forge remaking a worker into a Soldier Ant, with a mutation progress bar" width="1280" height="720" loading="lazy"><figcaption>A worker enters, a warrior leaves</figcaption></figure>
+      <figure><img src="img/shots/spider_base.webp" alt="A spider base: a web citadel and silk buildings with spiderlings" width="1280" height="720" loading="lazy"><figcaption>Silk Court at home</figcaption></figure>
+      <figure><img src="img/shots/combat_fx.webp" alt="Ants and spiders fighting with acid and venom effects" width="1280" height="720" loading="lazy"><figcaption>Acid against venom</figcaption></figure>
+      <figure><img src="img/shots/building_stages.webp" alt="Buildings growing through construction stages" width="1280" height="720" loading="lazy"><figcaption>Buildings grow from scaffold to hive</figcaption></figure>
+      <figure><img src="img/shots/closeups.webp" alt="Close-ups of procedural insect models" width="1280" height="720" loading="lazy"><figcaption>Every bug is built in code</figcaption></figure>
+    </div>
+    <p class="muted">Screenshots from development builds; the look keeps changing.</p>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">BAG WARS is in alpha. Made with Godot. No trackers, no cookies, no external requests.</div>
+</footer>
+<script src="js/site.js" defer></script>
+</body>
+</html>
