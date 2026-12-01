@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog | BAG WARS</title>
+<meta name="description" content="BAG WARS releases and what changed, from the git tags and the integration log.">
+<link rel="icon" href="img/emblem.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="backdrop" aria-hidden="true"><div class="layer l1"></div><div class="layer l2"></div><div class="layer l3"></div></div>
+<canvas id="spores" aria-hidden="true"></canvas>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="img/emblem.svg" alt="" width="34" height="34">BAG WARS</a>
+    <button class="nav-toggle" aria-controls="nav" aria-expanded="false">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="story.html">The Story</a></li>
+        <li><a href="races.html">Races</a></li>
+        <li><a href="evolve.html">Evolve</a></li>
+        <li><a href="how-to-play.html">How to play</a></li>
+        <li><a href="roadmap.html">Roadmap</a></li>
+        <li><a href="changelog.html" aria-current="page">Changelog</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <header class="page-head">
+    <h1>Changelog</h1>
+    <p class="lead">Every tagged build, newest first, with the features and fixes that went in.</p>
+  </header>
+  <!--changelog:begin-->
+  <ol class="timeline">
+    <li><h3>Unreleased <span class="muted">in development</span></h3><ul><li>Evolve explorer with trees and unit/building browsers</li><li>Static website pages with story, races and how to play</li><li>Render game models to transparent WebP for the site</li><li>Export race data from data/ for the website</li></ul></li>
+    <li><h3>v0.3.1-alpha <span class="muted">2026-11-30</span></h3><ul><li>Every building states its purpose in one plain sentence</li><li>Group selection keeps the solo stat block, bigger spell slots</li></ul></li>
+    <li><h3>v0.3.0-alpha <span class="muted">2026-11-30</span></h3><ul><li>Same build slot and key for the same building on every race</li><li>Draw the card tag inside the icon art&#x27;s top-right corner</li><li>Short text tags on every command-card icon</li><li>Loading screen between Start and the first match frame</li><li>Building tooltip names fusion inputs instead of crashing</li><li>Build menu back with four tabs: Supply, Mutation, Base, Hero</li></ul></li>
+    <li><h3>v0.2.0-alpha <span class="muted">2026-11-30</span></h3><p>Alpha cut: 6 races, lobby, map frames and big props, themed drop-offs, follow, cancel, force attack, win rule</p><ul><li>Building role colours, five build tabs and beginner help</li><li>Follow order with escort slots and hostile chase</li><li>Free L in the validator&#x27;s order keys for carry Load</li><li>Force attack on own units with an explicit flag</li><li>Cancel and demolish with race costs</li><li>Dashboard evolution, hero XP, buff timers and the Tab hint</li><li>Force attack, follow, cancel buttons and a 10-slot queue</li><li>Lose after 5 min without a main base or with no buildings</li><li>Themed food drop-offs, race food cargo and delivery glyph</li><li>Match-level multipliers applied to a copy of the data</li><li>Tuning sliders in Options, lobby tuning preset and the F6 panel</li><li>End screen the player actually sees, with GAME OVER and surrender</li><li>Data-driven attack animation fallback and muzzle-origin shots</li><li>Sub-step fast ground moves so they cannot jump footprints</li><li class="muted">and 316 more</li></ul></li>
+    <li><h3>classic-stable <span class="muted">2026-11-25</span></h3><ul><li>WC3 idle-worker button with F8</li><li>Pooled target rings show where every order landed</li><li>One input-mode state machine for every button and hotkey</li><li>Stat chips with damage and armor types from the damage table</li><li>Spells beside the stats, command card keeps orders only</li><li>Animate workers at work from sim state</li><li>Hover highlight, context cursors and Shift details</li><li>Classify what is under the cursor and pick a cursor for it</li><li>Letter keys are hotkeys only, never camera movement</li><li>A distinct attack animation for every unit and hero</li><li>Send every selected worker to a site and show its crew</li><li>Stop sending units to the map origin when their goal is blocked</li><li>F12 help with controls and a glossary from data</li><li>Load description and tooltip text for the HUD</li><li class="muted">and 136 more</li></ul></li>
+  </ol>
+  <h2>Integration log</h2>
+  <div class="panel"><ul>
+    <li><strong>2026-11-28</strong>: merged feat/lobby, feat/race-tech-map, fix/render-takeover, fix/qa-sweep, feat/cave-map</li>
+    <li><strong>2026-11-26</strong>: merged feat/day-night, feat/loot, feat/game-text, feat/icons, feat/fog-of-war, feat/game-modes, fix/night-acquire, feat/evolution-tree, feat/spell-vfx, feat/perf-core, feat/models-extra, feat/unit-roster, feat/heroes-roster, feat/visual-polish, fix/playable, feat/heroes-extra, feat/combat-bot, fix/qa-sweep, fix/render-takeover, fix/ui-takeover, feat/menu-rewrite</li>
+  </ul></div>
+    <!--changelog:end-->
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">BAG WARS is in alpha. Made with Godot. No trackers, no cookies, no external requests.</div>
+</footer>
+<script src="js/site.js" defer></script>
+</body>
+</html>

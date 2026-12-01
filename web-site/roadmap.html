@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap | BAG WARS</title>
+<meta name="description" content="Where BAG WARS is going: stage 1 goals and the parked features in the order they come back.">
+<link rel="icon" href="img/emblem.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="backdrop" aria-hidden="true"><div class="layer l1"></div><div class="layer l2"></div><div class="layer l3"></div></div>
+<canvas id="spores" aria-hidden="true"></canvas>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="img/emblem.svg" alt="" width="34" height="34">BAG WARS</a>
+    <button class="nav-toggle" aria-controls="nav" aria-expanded="false">Menu</button>
+    <nav class="nav" id="nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="story.html">The Story</a></li>
+        <li><a href="races.html">Races</a></li>
+        <li><a href="evolve.html">Evolve</a></li>
+        <li><a href="how-to-play.html">How to play</a></li>
+        <li><a href="roadmap.html" aria-current="page">Roadmap</a></li>
+        <li><a href="changelog.html">Changelog</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <header class="page-head">
+    <h1>Roadmap</h1>
+    <p class="lead">First a simple, solid classic RTS. Then the rest, one piece at a time.</p>
+  </header>
+  <div class="panel prose" style="max-width:none">
+  <!--roadmap:begin-->
+  <p><strong>Stage 1 (now):</strong> a simple, stable classic RTS with 3 to 6 playable races: ants (red, yellow), spiders, termites, centipedes, wasps and parasites, their heroes, the normal bot. Bees and beetles stay parked. Reference feel: tag <code>classic-stable</code> (5ea9133). Master takes only fixes and what the simple game needs. Systems already on master that are parked stay OFF by default (<code>sim/rules.gd</code>). Fog of war is ON in every normal game (Standard, not a match option); day/night, raids and loot are OFF by default.</p>
+  <h2>Parked, in the order we add them back</h2>
+  <div class="table-scroll"><table><thead><tr><th scope="col">#</th><th scope="col">Feature</th><th scope="col">State</th></tr></thead><tbody><tr><td>1</td><td>More buildings</td><td>branch, not merged</td></tr><tr><td>2</td><td>Unit roster updates</td><td>roster on master; newer commits parked</td></tr><tr><td>3</td><td>Evolution tree XP gating, elements, super forms</td><td><code>evo_xp_gating</code> off</td></tr><tr><td>4</td><td>Extra heroes (21)</td><td>data present</td></tr><tr><td>5</td><td>Day and night</td><td><code>day_night</code> off</td></tr><tr><td>7</td><td>Loot pickups</td><td><code>loot</code> off</td></tr><tr><td>8</td><td>Neutral raids and pressure</td><td><code>pressure</code> off</td></tr><tr><td>9</td><td>Bees (air)</td><td>hidden via client/scripts/parked_factions.gd</td></tr><tr><td>10</td><td>Beetles</td><td>branch, not merged</td></tr><tr><td>11</td><td>Centipedes</td><td>playable</td></tr><tr><td>12</td><td>Game modes and mods</td><td>PLAY = Classic; Custom Games opt-in</td></tr><tr><td>13</td><td>Damage effects</td><td>branch, not merged</td></tr></tbody></table></div>
+  <h2>Parked building ideas (from feat/more-buildings, cut to keep 14-18 per race)</h2>
+  <p>Ants: Nursery (faster workers, healing aura), Watch Tower (detector), Thorn Wall and Thorn Gate (walls, owner-only gate), Granary (drop-off bonus), Fungus Farm (pure food income), Pheromone Spire (haste aura), Scout Post (long sight), Armory / Chitin Lab (research moved to the Evolution Spire), Trap Workshop, Alate Nest. Spiders: Brood Nursery, Venom Tower, Web Trap Workshop. Most need sim support first (auras, walls, gates, drop-off bonus, train speed). Their data is in git history: feat/more-buildings before 848291a.</p>
+    <!--roadmap:end-->
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">BAG WARS is in alpha. Made with Godot. No trackers, no cookies, no external requests.</div>
+</footer>
+<script src="js/site.js" defer></script>
+</body>
+</html>
