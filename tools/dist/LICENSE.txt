@@ -1,0 +1,6 @@
+BAG WARS - license placeholder
+
+The license for this game has not been decided yet.
+Until it is, all rights are reserved by the authors. You may download and play
+this alpha build for personal use. Do not redistribute or modify it without
+permission.

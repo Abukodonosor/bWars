@@ -1,2 +1,6 @@
 # Release builds (make build).
 /build/
+
+# Release archives (make dist) and the site copy of them (make site).
+/dist/
+/web-site/downloads/
