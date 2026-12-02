@@ -20,6 +20,7 @@ const STAT_ICON_KIND := {"damage": "damage", "range": "range", "dps": "dps", "ar
 var world: World
 var local_player := 0
 var name_suffix := ""   # "  ×4" after a group's name (selection_panel.gd)
+var group_ids: Array[int] = []   # a group: chips show its ranges (selection_unit_view.gd)
 var _name: Label
 ## Food leaf / mineral crystal glyph left of the name, for resource nodes.
 var _name_icon: Control
@@ -37,8 +38,7 @@ var _chip_labels := {}
 var _chip_rows := {}
 var _mana_bar: ProgressBar
 var _mana_text: Label
-var _extras: HBoxContainer   # buff icons beside the mana bar (no item inventory)
-var _buffs: HBoxContainer
+var _extras: Control   # buff_strip.gd in the name row (no item inventory)
 
 
 func _ready() -> void:
@@ -53,7 +53,13 @@ func _ready() -> void:
 	name_row.add_child(_name_icon)
 	_name = Label.new()
 	_name.theme_type_variation = &"TitleLabel"
+	_name.clip_text = true
+	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_row.add_child(_name)
+	# Buffs / debuffs: a fixed strip in the name row, so no effect ever moves
+	# the block (buff_strip.gd).
+	_extras = preload("buff_strip.gd").new()
+	name_row.add_child(_extras)
 	_subtitle = Label.new()
 	_subtitle.theme_type_variation = &"MutedLabel"
 	_subtitle.clip_text = true
@@ -94,11 +100,7 @@ func _ready() -> void:
 	_mana_text = _centered_label()
 	_mana_text.add_theme_font_size_override("font_size", 11)
 	_mana_bar.add_child(_mana_text)
-	# Buff icons share the mana bar's row: the block keeps its height.
-	var mana_row := HBoxContainer.new()
-	mana_row.add_theme_constant_override("separation", 10)
-	add_child(mana_row)
-	mana_row.add_child(_mana_bar)
+	add_child(_mana_bar)
 	# Stats as a grid of chips, two to a row: a drawn icon (sword damage,
 	# bow range, boots speed, ...) and the number. The panel places it beside
 	# these details, so the spell strip below keeps its height.
@@ -119,7 +121,11 @@ func _ready() -> void:
 		var chip := RichTextLabel.new()
 		chip.name = key.capitalize() + "Chip"
 		chip.bbcode_enabled = true
-		chip.fit_content = true
+		# Fixed size: a value that changes (a buff, a range) never resizes the
+		# grid; the left column is wider (damage, DPS, regen, supply).
+		chip.fit_content = false
+		chip.clip_contents = true
+		chip.custom_minimum_size = Vector2(118.0 if key in ["damage", "dps", "regen", "supply"] else 96.0, 22.0 if big else 17.0)
 		chip.autowrap_mode = TextServer.AUTOWRAP_OFF
 		chip.scroll_active = false
 		chip.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -143,24 +149,11 @@ func _ready() -> void:
 	_stats.custom_minimum_size.x = 170
 	_readable(_stats, 15, Color("efe2c4"))
 	add_child(_stats)
-	_extras = HBoxContainer.new()
-	_extras.add_theme_constant_override("separation", 16)
-	mana_row.add_child(_extras)
-	_buffs = HBoxContainer.new()
-	_buffs.name = "Buffs"
-	_buffs.add_theme_constant_override("separation", 3)
-	_buffs.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_extras.add_child(_buffs)
 	_progress_box = VBoxContainer.new()
 	add_child(_progress_box)
 
 func show_unit(e: Entity) -> void:
 	UnitView.show_unit(self, e)
-
-
-## A group: chips whose values differ over `ids` become min-max ranges.
-func show_group_ranges(ids: Array[int]) -> void:
-	UnitView.show_ranges(self, ids)
 
 
 ## Full stats and the data description (the portrait's tooltip too).

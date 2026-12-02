@@ -53,66 +53,70 @@ static func show_unit(v, e: Entity) -> void:
 	v._set_progress_rows(rows)
 
 
-## Fills the stat chips from stat_lines (modified values in green / red).
+## Fills the stat chips from stat_lines (modified values in green / red);
+## a group (v.group_ids) gets "lo-hi" ranges where its units differ. Each
+## chip is assigned once and only when its text changes, and rows show by
+## the unit type's base values, so a buff never re-lays the grid out.
 static func show_chips(v, s: Dictionary, extra: Array[String]) -> void:
-	v.chips.visible = true
+	if not v.chips.visible:
+		v.chips.visible = true
 	var dmg_col: String = StatLines.damage_color(s["damage_type"]).to_html(false)
 	var arm_col: String = StatLines.armor_color(s["armor_type"]).to_html(false)
-	var c: Dictionary = v._chip_labels
-	c["damage"].visible = s["damage"] > 0
-	c["range"].visible = s["damage"] > 0
-	c["dps"].visible = s["damage"] > 0
-	if s["damage"] > 0:
-		c["damage"].text = "%s [color=#%s]%s[/color] (%s)" % [StatLines.modified(s["damage_base"], s["damage"]),
-			dmg_col, s["damage_type"], s["attack_kind"]]
-		c["damage"].tooltip_text = StatLines.damage_tooltip(v.world.data, s["damage_type"], s["bonus_vs"])
-		c["range"].text = "%s" % s["range_text"]
-		c["range"].tooltip_text = "Attack reach, edge to edge." if s["attack_kind"] == "melee" else \
-			"Fires from %.1f away (edge to edge)." % s["range"]
-		c["dps"].text = "%.1f DPS" % s["dps"]
-		c["dps"].tooltip_text = "Damage per second before armor: %d every %.2fs." % [s["damage"], s["cooldown"]]
-	c["armor"].text = "%s [color=#%s]%s[/color]" % [StatLines.modified(s["armor_base"], s["armor"]), arm_col, s["armor_type"]]
-	c["armor"].tooltip_text = StatLines.armor_tooltip(v.world.data, s["armor_type"], s["armor"])
-	c["regen"].visible = s["regen"] > 0.0
-	c["regen"].text = "+%.1f/s" % s["regen"]
-	c["regen"].tooltip_text = "HP restored per second."
-	c["speed"].text = "%s" % StatLines.modified(s["speed_base"], s["speed"], "%.1f")
-	c["speed"].tooltip_text = "Walking speed (units per second); slows and hastes show in red / green."
-	c["supply"].text = "[b][color=#ffcf5a]%s[/color][/b]" % ("-%d" % s["supply"] if s["supply"] > 0 else "0")
-	c["supply"].tooltip_text = "Supply this unit uses."
-	c["pool"].visible = not extra.is_empty()
-	c["pool"].text = "  ".join(extra)
-	c["pool"].tooltip_text = "Spent by abilities; refills over time."
-	for key in v._chip_rows:
-		v._chip_rows[key].visible = v._chip_labels[key].visible
+	var armed: bool = s["damage_base"] > 0
+	var t := {
+		"damage": "%s [color=#%s]%s[/color] (%s)" % [StatLines.modified(s["damage_base"], s["damage"]),
+			dmg_col, s["damage_type"], s["attack_kind"]] if armed else "",
+		"range": "%s" % s["range_text"], "dps": "%.1f DPS" % s["dps"],
+		"armor": "%s [color=#%s]%s[/color]" % [StatLines.modified(s["armor_base"], s["armor"]), arm_col, s["armor_type"]],
+		"regen": "+%.1f/s" % s["regen"], "speed": "%s" % StatLines.modified(s["speed_base"], s["speed"], "%.1f"),
+		"supply": "[b][color=#ffcf5a]%s[/color][/b]" % ("-%d" % s["supply"] if s["supply"] > 0 else "0"),
+		"pool": "  ".join(extra)}
+	t.merge(ranges(v, v.group_ids), true)
+	var tips := {"damage": StatLines.damage_tooltip(v.world.data, s["damage_type"], s["bonus_vs"]) if armed else "",
+		"range": "Attack reach, edge to edge." if s["attack_kind"] == "melee" else "Fires from %.1f away (edge to edge)." % s["range"],
+		"dps": "Damage per second before armor: %d every %.2fs." % [s["damage"], s["cooldown"]],
+		"armor": StatLines.armor_tooltip(v.world.data, s["armor_type"], s["armor"]), "regen": "HP restored per second.",
+		"speed": "Walking speed (units per second); slows and hastes show in red / green.",
+		"supply": "Supply this unit uses.", "pool": "Spent by abilities; refills over time."}
+	var shown := {"damage": armed, "range": armed, "dps": armed, "regen": s["regen"] > 0.0, "pool": not extra.is_empty()}
+	for key: String in v._chip_labels:
+		var chip: RichTextLabel = v._chip_labels[key]
+		if chip.text != t[key]:
+			chip.text = t[key]
+		if chip.tooltip_text != tips[key]:
+			chip.tooltip_text = tips[key]
+		var on: bool = shown.get(key, true)
+		if v._chip_rows[key].visible != on:
+			v._chip_rows[key].visible = on
+			chip.visible = on
 
 
-## A group's chips: a value every unit shares stays as the focused unit
-## showed it; one that differs becomes "lo-hi" ("6-12"), plain numbers.
-static func show_ranges(v, ids: Array[int]) -> void:
+## A group's chip texts where its units differ ("6-12", "Melee-6.0"); {}
+## for one unit. A shared value keeps the focused unit's text.
+static func ranges(v, ids: Array[int]) -> Dictionary:
 	var all: Array[Dictionary] = []
 	for id in ids:
 		var e: Entity = v.world.get_entity(id)
 		if e != null and e.is_unit():
 			all.append(StatLines.unit_stats(v.world, e))
+	var out := {}
 	if all.size() < 2:
-		return
-	var c: Dictionary = v._chip_labels
+		return out
 	var dmg := _span(all, "damage", "%d")
 	if not dmg.is_empty():
 		var kinds := _span(all, "attack_kind", "%s")
-		c["damage"].text = "%s (%s)" % [dmg, kinds if not kinds.is_empty() else all[0]["attack_kind"]]
-	_put(c["dps"], _span(all, "dps", "%.1f"), " DPS")
-	_put(c["armor"], _span(all, "armor", "%d"), "")
-	_put(c["speed"], _span(all, "speed", "%.1f"), "")
-	_put(c["supply"], _span(all, "supply", "%d"), "", "[b][color=#ffcf5a]-", "[/color][/b]")
+		out["damage"] = "%s (%s)" % [dmg, kinds if not kinds.is_empty() else all[0]["attack_kind"]]
+	for k: Array in [["dps", "%.1f", "", " DPS"], ["armor", "%d", "", ""], ["speed", "%.1f", "", ""],
+			["supply", "%d", "[b][color=#ffcf5a]-", "[/color][/b]"]]:
+		var span := _span(all, k[0], k[1])
+		if not span.is_empty():
+			out[k[0]] = k[2] + span + k[3]
 	var ranged := all.filter(func(s: Dictionary) -> bool: return s["attack_kind"] == "ranged")
 	if not ranged.is_empty() and ranged.size() < all.size():
-		c["range"].text = "Melee-%s" % _span(ranged, "range", "%.1f", true)
-	elif not ranged.is_empty():
-		_put(c["range"], _span(ranged, "range", "%.1f"), "")
-	for key in v._chip_rows:
-		v._chip_rows[key].visible = v._chip_labels[key].visible
+		out["range"] = "Melee-%s" % _span(ranged, "range", "%.1f", true)
+	elif ranged.size() > 1 and not _span(ranged, "range", "%.1f").is_empty():
+		out["range"] = _span(ranged, "range", "%.1f")
+	return out
 
 
 ## "lo-hi" when `key` differs over `all` ("" when every unit shares it);
@@ -132,11 +136,6 @@ static func _span(all: Array, key: String, fmt: String, always := false) -> Stri
 	return "%s-%s" % [fmt % lo, fmt % hi]
 
 
-static func _put(chip: RichTextLabel, span: String, suffix: String, pre := "", post := "") -> void:
-	if not span.is_empty():
-		chip.text = pre + span + post + suffix
-
-
 static func set_mana(v, e: Entity) -> void:
 	var max_mana: int = v.world.abilities.max_mana(e)
 	v._mana_bar.visible = max_mana > 0
@@ -146,18 +145,12 @@ static func set_mana(v, e: Entity) -> void:
 		v._mana_text.text = "%d / %d" % [v.world.abilities.mana(e), max_mana]
 
 
-## Active buffs and debuffs as icons with their seconds left (buff_icon.gd;
-## no item inventory: loot is picked up, not carried).
+## Active buffs and debuffs in the fixed strip (buff_strip.gd: icons with
+## their time left; no item inventory: loot is picked up, not carried).
 static func set_extras(v, e: Entity, _rec) -> void:
-	var buffs: Array = v.world.abilities.buffs_of(e)
-	while v._buffs.get_child_count() < buffs.size():
-		v._buffs.add_child(preload("buff_icon.gd").new())
-	for i in v._buffs.get_child_count():
-		var icon: Control = v._buffs.get_child(i)
-		icon.visible = i < buffs.size()
-		if i < buffs.size():
-			icon.show_buff(buffs[i], v.world.data.abilities.get(buffs[i].ability_id), World.TICK_RATE)
-	v._extras.visible = not buffs.is_empty()
+	if not v._extras.visible:
+		v._extras.visible = true
+	v._extras.show_buffs(v.world.abilities.buffs_of(e), v.world.data.abilities, World.TICK_RATE)
 
 
 ## Full stats and the data description for hovering the stats line.
