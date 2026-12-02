@@ -98,8 +98,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## The text of a tab (tests and the start menu read it).
-func tab_text(name: String) -> String:
-	var page := _tabs.get_node_or_null(name)
+func tab_text(name_: String) -> String:
+	var page := _tabs.get_node_or_null(name_)
 	return page.get_child(0).get_parsed_text() if page != null else ""
 
 
@@ -113,9 +113,9 @@ func _rebuild() -> void:
 		_page(p[0], p[1])
 
 
-func _page(name: String, bbcode: String) -> void:
+func _page(name_: String, bbcode: String) -> void:
 	var scroll := ScrollContainer.new()
-	scroll.name = name
+	scroll.name = name_
 	_tabs.add_child(scroll)
 	var text := RichTextLabel.new()
 	text.bbcode_enabled = true
@@ -158,13 +158,13 @@ static func controls_bbcode() -> String:
 	return "\n".join(lines)
 
 
-static func glossary_bbcode(world: World) -> String:
+static func glossary_bbcode(world_: World) -> String:
 	var out: Array[String] = []
 	for c: Array in CONCEPTS:
 		out.append("[b][color=#ffd34a]%s[/color][/b]\n%s\n" % [c[0], c[1]])
-	if world == null:
+	if world_ == null:
 		return "\n".join(out)
-	var data: GameData = world.data
+	var data: GameData = world_.data
 	var factions: Array = data.factions.keys()
 	factions.sort()
 	for f: String in factions:

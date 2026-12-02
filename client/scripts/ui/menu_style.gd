@@ -98,9 +98,9 @@ static func _spacer() -> Control:
 	return c
 
 
-static func title(text: String, size: int = TITLE_SIZE) -> Label:
+static func title(text_: String, size: int = TITLE_SIZE) -> Label:
 	var l := Label.new()
-	l.text = text
+	l.text = text_
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", GOLD)
@@ -159,16 +159,16 @@ static func panel(parent: Control, min_width: float = 0.0) -> VBoxContainer:
 
 
 ## A label + control row in a two-column grid.
-static func row(grid: GridContainer, label: String, c: Control, tip := "") -> Control:
+static func row(grid_: GridContainer, label: String, c: Control, tip := "") -> Control:
 	var l := text(label)
 	l.tooltip_text = tip
 	l.mouse_filter = Control.MOUSE_FILTER_PASS
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
-	grid.add_child(l)
+	grid_.add_child(l)
 	c.tooltip_text = tip
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	c.custom_minimum_size.x = maxf(c.custom_minimum_size.x, 180.0)
-	grid.add_child(c)
+	grid_.add_child(c)
 	return c
 
 

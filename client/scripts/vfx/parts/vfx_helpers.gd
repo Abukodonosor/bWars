@@ -49,7 +49,9 @@ func _anchor_pos(id: int) -> Variant:
 		if at != null:
 			return at
 	var e := vm.world.get_entity(id) if vm.world != null else null
-	return EntityViews.to_3d(e.position) if e != null else null
+	if e == null:
+		return null
+	return EntityViews.to_3d(e.position)
 
 
 func _icon_offset(id: int) -> Vector3:

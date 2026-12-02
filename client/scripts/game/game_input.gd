@@ -1,9 +1,7 @@
 ## World input for game.gd: clicks, box select, hotkeys and control groups.
 extends RefCounted
 
-const Game = preload("res://scripts/game.gd")
 const Entity = preload("res://sim/entity.gd")
-const GameData = preload("res://sim/game_data.gd")
 const World = preload("res://sim/world.gd")
 const Selection = preload("res://scripts/selection.gd")
 const GameActions = preload("res://scripts/game_actions.gd")

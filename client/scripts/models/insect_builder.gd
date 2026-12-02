@@ -15,31 +15,7 @@
 ##
 ## Layout (model space, before the root's scale): origin on the ground under
 ## the body, forward -Z, a worker ant is ~1.2 long (sim unit radius 0.5).
-extends RefCounted
-
-const Kit := preload("res://scripts/models/mesh_kit.gd")
-const Mat := preload("res://scripts/models/chitin_materials.gd")
-const Rig := preload("res://scripts/models/insect_rig.gd")
-const SkinB := preload("res://scripts/models/skin_builder.gd")
-
-static var _meshes: Dictionary = {}
-static var _templates: Dictionary = {}
-
-## Species palettes: body identity colour. Team colour goes on plates only.
-const ANT_PALETTES := {
-	"": {"body": Color(0.1, 0.07, 0.055), "head": Color(0.085, 0.06, 0.05),
-		"gaster": Color(0.09, 0.065, 0.05), "leg": Color(0.12, 0.085, 0.065)},
-	"red_ants": {"body": Color(0.55, 0.16, 0.07), "head": Color(0.48, 0.13, 0.06),
-		"gaster": Color(0.24, 0.07, 0.04), "leg": Color(0.5, 0.17, 0.08)},
-	"yellow_ants": {"body": Color(0.82, 0.55, 0.16), "head": Color(0.74, 0.46, 0.12),
-		"gaster": Color(0.85, 0.6, 0.2), "leg": Color(0.75, 0.5, 0.16)},
-}
-const SPIDER_PALETTE := {
-	"body": Color(0.16, 0.11, 0.09), "abdomen": Color(0.2, 0.14, 0.11),
-	"leg": Color(0.15, 0.1, 0.085), "fang": Color(0.04, 0.03, 0.03), "band": Color(0.55, 0.45, 0.36),
-}
-const EYE_DARK := Color(0.02, 0.02, 0.025)
-
+extends "res://scripts/models/insect_builder/builder_shared.gd"
 
 # --- materials ---
 
@@ -134,7 +110,7 @@ static func add_body_wings(rig: Rig, tmpl: Dictionary, mat: Material) -> void:
 
 ## Silk veil (the Matriarch): a translucent web sheet draped from the head
 ## back over the body, riding the Head bone.
-static func add_veil(rig: Rig, tmpl: Dictionary) -> void:
+static func add_veil(rig: Rig, _tmpl: Dictionary) -> void:
 	var BK: GDScript = load("res://scripts/models/buildings/building_kit.gd")
 	var mount := BoneAttachment3D.new()
 	mount.name = "VeilMount"
@@ -213,11 +189,11 @@ static func _tarsus(length: float, r: float, spider_foot: bool) -> ArrayMesh:
 
 
 ## Macrosetae: stiff spines along a leg segment, pointing out and toward the tip.
-static func _leg_spines(length: float, r: float, rows: int, seed: int) -> ArrayMesh:
+static func _leg_spines(length: float, r: float, rows: int, seed_value: int) -> ArrayMesh:
 	var roots := PackedVector3Array()
 	var dirs := PackedVector3Array()
 	var rng := RandomNumberGenerator.new()
-	rng.seed = seed
+	rng.seed = seed_value
 	for i in rows * 3:
 		var t := 0.15 + float(i) / (rows * 3) * 0.75
 		var a := rng.randf_range(-PI, PI)
@@ -225,91 +201,3 @@ static func _leg_spines(length: float, r: float, rows: int, seed: int) -> ArrayM
 		roots.append(Vector3(t * length, 0, 0) + n * r * 0.9)
 		dirs.append((n + Vector3(1.4, 0, 0)).normalized())
 	return Kit.bristles(roots, dirs, r * 2.4, r * 0.22)
-
-
-# --- shared ---
-
-## Creates the rig root, skeleton and skinned mesh from a cached template.
-static func _instance(spec: Dictionary, tmpl: Dictionary, mats: Dictionary) -> Node3D:
-	var root: Node3D = Rig.new()
-	root.name = String(spec.get("key", "Insect")).to_pascal_case()
-	# Each evolution tier stands a little taller (tier_finish.gd).
-	var tier_size: float = [1.0, 1.0, 1.05, 1.1][clampi(int(spec.get("tier", 1)), 1, 3)]
-	root.scale = Vector3.ONE * float(spec.get("scale", 1.0)) * tier_size
-	var rig := root as Rig
-	rig.mesh = SkinB.instance(tmpl, root, mats)
-	rig.skeleton = rig.mesh.get_parent() as Skeleton3D
-	rig.set_meta("template", tmpl)
-	apply_rig(rig, tmpl.rig)
-	return root
-
-
-static func apply_rig(rig: Rig, r: Dictionary) -> void:
-	rig.body = r.body
-	rig.head = r.get("head", -1)
-	rig.abdomen = r.get("abdomen", -1)
-	for m: int in r.get("mandibles", []):
-		rig.mandibles.append(m)
-	for a: int in r.get("antennae", []):
-		rig.antennae.append(a)
-	for f: int in r.get("funiculi", []):
-		rig.funiculi.append(f)
-	for w: Dictionary in r.get("wings", []):
-		rig.wings.append(w)
-	for d: Dictionary in r.legs:
-		var leg := Rig.Leg.new()
-		leg.hip = d.hip
-		leg.femur = d.femur
-		leg.tibia = d.tibia
-		leg.tarsus = d.tarsus
-		leg.hip_pos = d.hip_pos
-		leg.coxa = d.coxa
-		leg.l1 = d.l1
-		leg.l2 = d.l2
-		leg.l3 = d.l3
-		leg.tarsus_angle = d.ta
-		leg.rest_foot = d.rest_foot
-		leg.rest_yaw = d.yaw
-		leg.side = d.side
-		leg.pair = d.pair
-		leg.offset = d.offset
-		rig.legs.append(leg)
-
-
-static func _cached(key: String, make: Callable) -> Mesh:
-	if not _meshes.has(key):
-		_meshes[key] = make.call()
-	return _meshes[key]
-
-
-## Kept for the flyer builder and older callers: plain node parts.
-static func _node(parent: Node3D, n: String, pos: Vector3) -> Node3D:
-	var node := Node3D.new()
-	node.name = n
-	node.position = pos
-	parent.add_child(node, true)
-	return node
-
-
-static func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = mat
-	mi.position = pos
-	parent.add_child(mi, true)
-	return mi
-
-
-static func _mesh(key: String, make: Callable) -> Mesh:
-	return _cached(key, make)
-
-
-## Closed ring around an elliptical cross-section (bee collar).
-static func _ring_mesh(rx: float, ry: float, r: float) -> ArrayMesh:
-	var pts := PackedVector3Array()
-	var rs := PackedFloat32Array()
-	for i in 25:
-		var a := float(i) / 24 * TAU
-		pts.append(Vector3(cos(a) * rx, sin(a) * ry, 0))
-		rs.append(r)
-	return Kit.tube(pts, rs, 6, 0.8, false, false)

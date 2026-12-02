@@ -149,7 +149,7 @@ static func detail_lines(world: World, e: Entity, player: int, creep_level := 0)
 	return out
 
 
-static func order_text(world: World, e: Entity) -> String:
+static func order_text(_world: World, e: Entity) -> String:
 	match e.order:
 		Entity.Order.MOVE:
 			return "moving"

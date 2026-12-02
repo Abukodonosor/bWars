@@ -128,10 +128,10 @@ class HeroCard extends Button:
 		# Attributes, primary in gold (WC3 shows it the same way).
 		var ax := 8.0
 		for attr: Array in info["attrs"]:
-			var text := "%s %d" % [attr[0], attr[1]]
-			draw_string(font, Vector2(ax, 81), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12,
+			var text_ := "%s %d" % [attr[0], attr[1]]
+			draw_string(font, Vector2(ax, 81), text_, HORIZONTAL_ALIGNMENT_LEFT, -1, 12,
 				Color("ffd34a") if attr[2] else Color("d8c8a0"))
-			ax += font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 14.0
+			ax += font.get_string_size(text_, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 14.0
 		if not str(info["next"]).is_empty():
 			draw_string(font, Vector2(8, 95), info["next"], HORIZONTAL_ALIGNMENT_LEFT, size.x - 16, 11, Color("8fe0ff"))
 
@@ -233,14 +233,6 @@ func hero_id(n: int) -> int:
 	var recs: Array = world.heroes.heroes_of(local_player)
 	if n < recs.size() and not recs[n].dead:
 		return recs[n].entity_id
-	return -1
-
-
-## Entity id of the player's first living hero (F1), or -1.
-func first_hero_id() -> int:
-	for r in world.heroes.heroes_of(local_player):
-		if not r.dead:
-			return r.entity_id
 	return -1
 
 

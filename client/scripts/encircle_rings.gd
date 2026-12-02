@@ -4,7 +4,6 @@
 extends Node3D
 
 const World = preload("res://sim/world.gd")
-const Entity = preload("res://sim/entity.gd")
 const Fixed = preload("res://sim/fixed.gd")
 const EntityViews = preload("entity_views.gd")
 

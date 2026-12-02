@@ -8,8 +8,6 @@ extends RefCounted
 
 const Kit = preload("prop_kit.gd")
 
-## Tells prop_field.gd that build_lod() takes a detail level.
-const LOD := true
 
 const STEM := Color("#e9dfc8")
 const GILL := Color("#cdb592")

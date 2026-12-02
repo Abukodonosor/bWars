@@ -2,9 +2,11 @@
 ## a symlink to editor/, like client/sim), so the repo root is res://.. .
 extends RefCounted
 
+const RepoPaths = preload("res://sim/repo_paths.gd")
+
 
 static func repo_root() -> String:
-	return ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
+	return RepoPaths.root()
 
 
 static func data_dir() -> String:

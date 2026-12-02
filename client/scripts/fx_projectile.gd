@@ -132,9 +132,9 @@ func _process(delta: float) -> void:
 		_aim = _target()
 	var pos := Ballistics.arc_point(_start, _aim, _h, k)
 	global_position = pos
-	var tan := Ballistics.arc_tangent(_start, _aim, _h, k)
-	if tan.length_squared() > 1e-8:
-		var fwd := tan.normalized()
+	var tangent := Ballistics.arc_tangent(_start, _aim, _h, k)
+	if tangent.length_squared() > 1e-8:
+		var fwd := tangent.normalized()
 		_body.global_basis = Basis.looking_at(fwd, Vector3.UP if absf(fwd.y) < 0.98 else Vector3.RIGHT)
 	_history.push_front(pos)
 	if _history.size() > TRAIL:

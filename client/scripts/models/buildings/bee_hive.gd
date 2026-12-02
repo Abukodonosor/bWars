@@ -3,7 +3,6 @@
 extends RefCounted
 
 const B := preload("res://scripts/models/buildings/building_kit.gd")
-const Kit := preload("res://scripts/models/mesh_kit.gd")
 
 
 static func build(team: Color, size := 1.0) -> Node3D:

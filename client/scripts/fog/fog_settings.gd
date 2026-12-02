@@ -8,7 +8,6 @@ extends RefCounted
 const Settings = preload("res://scripts/settings.gd")
 const SECTION := "fog"
 const MODES: Array[String] = ["normal", "explored", "off"]
-const MODE_LABELS: Array[String] = ["Normal", "Explored only", "Off"]
 ## Free in every branch: F1-F3 heroes, F8 idle workers, F9 collision, F10 FPS, F12 help.
 const TOGGLE_KEY := KEY_F7
 const TOGGLE_KEY_NAME := "F7"

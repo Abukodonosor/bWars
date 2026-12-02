@@ -10,6 +10,7 @@ extends MeshInstance3D
 const World = preload("res://sim/world.gd")
 const Entity = preload("res://sim/entity.gd")
 const Fixed = preload("res://sim/fixed.gd")
+const Construction = preload("res://sim/construction.gd")
 const EntityViews = preload("res://scripts/entity_views.gd")
 
 const LIFT := 0.12
@@ -101,7 +102,7 @@ func _unit(e: Entity) -> void:
 			_line(s + Vector3(h.x, 0, h.y), s + Vector3(-h.x, 0, h.y), Color(1.0, 0.5, 0.2))
 			_line(s + Vector3(-h.x, 0, h.y), s + Vector3(-h.x, 0, -h.y), Color(1.0, 0.5, 0.2))
 			if e.build_slot >= 0:
-				var slot: Vector2i = world.construction.slot_position(site, e.build_slot, e.radius)
+				var slot: Vector2i = Construction.slot_position(site, e.build_slot, e.radius)
 				_circle(_p(slot), Fixed.to_float(e.radius), Color(1.0, 0.5, 0.2))
 	# Blocked nav cells around the unit (red).
 	var c: Vector2i = world.nav.cell_of(e.position)
@@ -116,13 +117,13 @@ func _unit(e: Entity) -> void:
 
 func _label(i: int, e: Entity) -> void:
 	while _labels.size() <= i:
-		var l := Label3D.new()
-		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		l.no_depth_test = true
-		l.font_size = 28
-		l.pixel_size = 0.01
-		add_child(l)
-		_labels.append(l)
+		var new_label := Label3D.new()
+		new_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		new_label.no_depth_test = true
+		new_label.font_size = 28
+		new_label.pixel_size = 0.01
+		add_child(new_label)
+		_labels.append(new_label)
 	var l := _labels[i]
 	l.visible = true
 	l.position = _p(e.position) + Vector3(0, 1.6, 0)

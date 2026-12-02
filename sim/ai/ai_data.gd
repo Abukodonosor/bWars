@@ -8,6 +8,7 @@
 extends RefCounted
 
 const GameData = preload("../game_data.gd")
+const RepoPaths = preload("../repo_paths.gd")
 
 const DEFAULT_DIFFICULTY := "medium"
 const DEFAULT_PERSONALITY := "balanced"
@@ -39,7 +40,7 @@ var errors: Array[String] = []
 
 ## <repo>/data/ai, next to the game data.
 static func default_dir() -> String:
-	return ProjectSettings.globalize_path("res://").path_join("../data/ai").simplify_path()
+	return RepoPaths.path("data/ai")
 
 
 static func load_dir(ai_dir: String = "") -> RefCounted:

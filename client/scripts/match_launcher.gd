@@ -59,12 +59,6 @@ func relaunch() -> void:
 	_go()
 
 
-func to_menu() -> void:
-	get_tree().paused = false
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	get_tree().change_scene_to_file(MENU_SCENE)
-
-
 ## The loader goes up on the click, before any heavy work (loading_screen.gd).
 func _go() -> void:
 	get_tree().paused = false

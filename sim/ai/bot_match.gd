@@ -14,6 +14,7 @@ const GameData = preload("../game_data.gd")
 const World = preload("../world.gd")
 const MapData = preload("../map_data.gd")
 const MapSetup = preload("../map_setup.gd")
+const RepoPaths = preload("../repo_paths.gd")
 const Bot = preload("bot.gd")
 
 var world: World
@@ -39,7 +40,7 @@ func _init(data: GameData, ai_data, map_data: MapData, players: Dictionary, seed
 			f = str(data.species[f])
 		factions[p] = f
 	if faction_starts.is_empty():
-		faction_starts = MapSetup.read_faction_starts(ProjectSettings.globalize_path("res://").path_join("../data").simplify_path())
+		faction_starts = MapSetup.read_faction_starts(RepoPaths.path("data"))
 	var res := MapSetup.populate(world, map, factions, faction_starts)
 	errors.assign(res["errors"])
 	_link_tunnels(res["entity_ids"])

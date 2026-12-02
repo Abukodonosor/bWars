@@ -98,12 +98,6 @@ static func glossary(id: String) -> Dictionary:
 	return _glossary.get(id, {})
 
 
-## Every glossary entry, in file order.
-static func glossary_entries() -> Array:
-	_ensure_loaded()
-	return _glossary.values()
-
-
 ## Raw data object of `kind` ("unit", "building", "mutation", "hero",
 ## "ability") and `id`, or {} when unknown.
 static func entry(kind: String, id: String) -> Dictionary:

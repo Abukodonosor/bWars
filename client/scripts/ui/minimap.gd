@@ -27,6 +27,8 @@ var fog: Node
 var _dragging := false
 ## Raid warnings: [{at, from (world 3D), left, total (seconds), big}].
 var _raid_pings: Array[Dictionary] = []
+## `selected` as a set, refilled each redraw.
+var _selected_set: Dictionary = {}
 
 
 func _ready() -> void:
@@ -139,6 +141,10 @@ func _draw() -> void:
 		var b := to_map(Vector3(r.end.x, 0, r.end.y))
 		draw_texture_rect(fog_tex, Rect2(a, b - a), false)
 		_draw_ghosts()
+	# Set lookup: a linear `selected.has` per unit made each redraw units x selection.
+	_selected_set.clear()
+	for id in selected:
+		_selected_set[id] = true
 	for e in world.entities():
 		if e.hidden or (fog != null and not fog.shows(e)):
 			continue
@@ -154,7 +160,7 @@ func _draw() -> void:
 				preload("building_roles.gd").draw_minimap(self, world.data, e, Rect2(p - Vector2(s, s) / 2.0,
 					Vector2(s, s)), e.owner == local_player)
 			Entity.Kind.UNIT:
-				if selected.has(e.id):
+				if _selected_set.has(e.id):
 					draw_circle(p, 3.2, Color.WHITE)
 				draw_circle(p, 2.2, EntityViews.player_color(e.owner).lightened(0.15))
 	_draw_raid_pings()
@@ -165,8 +171,9 @@ func _draw() -> void:
 
 ## Enemy buildings last seen in fog: dim outlined squares.
 func _draw_ghosts() -> void:
-	for id: int in fog.ghosts():
-		var g: Dictionary = fog.ghosts()[id]
+	var ghosts: Dictionary = fog.ghosts()
+	for id: int in ghosts:
+		var g: Dictionary = ghosts[id]
 		var p := to_map(EntityViews.to_3d(g["position"]))
 		var col: Color = EntityViews.player_color(int(g["owner"]))
 		draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), Color(col, 0.45))

@@ -3,7 +3,6 @@
 extends Node3D
 
 const ModelFactory = preload("res://scripts/model_factory.gd")
-const Fixed = preload("res://sim/fixed.gd")
 const SiteRings = preload("res://scripts/site_rings.gd")
 
 const OK_COLOR := Color(0.3, 1.0, 0.4, 0.45)

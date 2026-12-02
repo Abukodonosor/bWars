@@ -76,7 +76,7 @@ func _draw_strands(strands: Array, depth: Array, front: bool, s: float) -> void:
 			draw_polyline(seg, GOLD.lerp(GOLD_BACK, 0.5 - d * 0.5) if front else GOLD_BACK, w, true)
 
 
-func _draw_rungs(strands: Array, depth: Array, s: float) -> void:
+func _draw_rungs(strands: Array, _depth: Array, s: float) -> void:
 	for i in range(3, SAMPLES - 6, 4):
 		var a: Vector2 = strands[0][i]
 		var b: Vector2 = strands[1][i]

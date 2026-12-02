@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Bug Wars
+Comment=Insect real-time strategy
+Exec=@BIN_DIR@/bugwars
+Icon=@DATA_DIR@/icon.svg
+Terminal=false
+Categories=Game;StrategyGame;

@@ -54,10 +54,6 @@ func record(cmd: Command, at: int) -> void:
 	command_log.append({"at": at, "cmd": cmd.to_dict()})
 
 
-func is_god(e: Entity) -> bool:
-	return god.has(e.id)
-
-
 func is_passive(owner: int) -> bool:
 	return passive.has(owner)
 

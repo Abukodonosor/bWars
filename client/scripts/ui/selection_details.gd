@@ -261,8 +261,8 @@ func _make_progress_row() -> HBoxContainer:
 
 ## HUD text over the dark frame: a size and a light colour with a thin
 ## black outline, brighter than the theme's muted labels (contrast).
-static func _readable(l: Control, size: int, color: Color) -> void:
-	l.add_theme_font_size_override("font_size", size)
+static func _readable(l: Control, size_: int, color: Color) -> void:
+	l.add_theme_font_size_override("font_size", size_)
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_constant_override("outline_size", 2)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
@@ -279,10 +279,10 @@ func _centered_label() -> Label:
 	return l
 
 
-func _owner_text(owner: int) -> String:
-	if owner < 0:
+func _owner_text(owner_id: int) -> String:
+	if owner_id < 0:
 		return "Neutral"
-	return "You" if owner == local_player else "Enemy (Player %d)" % (owner + 1)
+	return "You" if owner_id == local_player else "Enemy (Player %d)" % (owner_id + 1)
 
 
 func _faction_text(faction_id: String) -> String:

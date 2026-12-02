@@ -99,6 +99,6 @@ static func mosquito_deco(b: Object, bones: Dictionary, sp: Dictionary) -> void:
 			ab.z * 0.36), Callable(), 0.8, 12, 14)), "sac", Transform3D(Basis.IDENTITY, Vector3(0, -ab.y * 0.2, ab.z * 0.6)))
 	if sp.get("scutum", false):
 		# Blood Queen: a tick's armoured scutum over the thorax.
-		var tr: Vector3 = bones.thorax
-		b.add(bones.body, I._cached("pp_scutum|%s" % tr, func() -> Mesh: return Kit.ellipsoid(Vector3(tr.x * 1.2, tr.y * 0.45,
-				tr.z * 1.1), Callable(), 0.6, 12, 14)), "armor", Transform3D(Basis.IDENTITY, Vector3(0, tr.y * 0.7, 0)))
+		var thx: Vector3 = bones.thorax
+		b.add(bones.body, I._cached("pp_scutum|%s" % thx, func() -> Mesh: return Kit.ellipsoid(Vector3(thx.x * 1.2, thx.y * 0.45,
+				thx.z * 1.1), Callable(), 0.6, 12, 14)), "armor", Transform3D(Basis.IDENTITY, Vector3(0, thx.y * 0.7, 0)))

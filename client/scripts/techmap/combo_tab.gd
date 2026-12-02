@@ -99,11 +99,11 @@ func _step(s: Dictionary) -> Control:
 	role.add_theme_color_override("font_color", MUTED)
 	role.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(role)
-	var name := Label.new()
-	name.text = _name(unit) + ("\n" + _ability_name(ab) if not ab.is_empty() else "")
-	name.add_theme_font_size_override("font_size", 13)
-	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(name)
+	var name_ := Label.new()
+	name_.text = _name(unit) + ("\n" + _ability_name(ab) if not ab.is_empty() else "")
+	name_.add_theme_font_size_override("font_size", 13)
+	name_.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(name_)
 	v.tooltip_text = str(s.get("note", ""))
 	return v
 

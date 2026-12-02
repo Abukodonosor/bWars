@@ -75,7 +75,7 @@ func _row(k: String, px: int, compact: bool) -> void:
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.custom_minimum_size.x = 140 if compact else 260
 	s.focus_mode = Control.FOCUS_NONE
-	s.value_changed.connect(func(v: float) -> void: _edit(k, v))
+	s.value_changed.connect(func(val: float) -> void: _edit(k, val))
 	r.add_child(s)
 	var v := Label.new()
 	v.custom_minimum_size.x = 56

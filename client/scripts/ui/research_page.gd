@@ -5,7 +5,6 @@
 ## progress in the title. Back on Esc.
 extends RefCounted
 
-const GameData = preload("res://sim/game_data.gd")
 const Entity = preload("res://sim/entity.gd")
 const Hotkeys = preload("hotkeys.gd")
 const CommandButton = preload("command_button.gd")

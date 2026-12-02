@@ -26,7 +26,6 @@ const GROUND_LIFT := 0.06
 
 static var _plane: PlaneMesh
 static var _quad: QuadMesh
-static var _particle_quad: QuadMesh
 static var _particle_add: StandardMaterial3D
 static var _particle_mix: StandardMaterial3D
 static var _alpha_ramp: GradientTexture1D

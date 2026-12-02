@@ -5,7 +5,6 @@ extends RefCounted
 
 const World = preload("res://sim/world.gd")
 const Entity = preload("res://sim/entity.gd")
-const Fixed = preload("res://sim/fixed.gd")
 
 ## Marker/segment kind per order. Colours live with the renderer.
 const KIND_BY_ORDER := {

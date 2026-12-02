@@ -141,13 +141,6 @@ func surrender() -> void:
 		_show("defeat", "You surrendered.")
 
 
-## A client-side failure that stops the match (map, data, desync).
-func end_with_error(reason: String) -> void:
-	_final_shown = true
-	g.sim_paused = true
-	_show("error", reason)
-
-
 func _show(result: String, reason: String) -> void:
 	locked = true
 	g.game_orders._cancel_targeting()

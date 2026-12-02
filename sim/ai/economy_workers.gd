@@ -1,6 +1,6 @@
 ## Economy, worker half: trains workers toward a target, keeps every worker
 ## gathering (food and minerals balanced by what the bank lacks), lends
-## workers to jobs. economy.gd extends this with construction.
+## workers to jobs. economy_sites.gd extends this (economy.gd extends that) with construction.
 extends RefCounted
 
 const Fixed = preload("../fixed.gd")

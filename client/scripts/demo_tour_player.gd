@@ -5,8 +5,9 @@ extends CanvasLayer
 
 const DemoTour = preload("res://sim/demo_tour.gd")
 const Entity = preload("res://sim/entity.gd")
+const RepoPaths = preload("res://sim/repo_paths.gd")
 
-const SCRIPT_PATH := "../tools/demo_script.json"
+const SCRIPT_PATH := "tools/demo_script.json"
 ## Camera catch-up rate (1/s): higher snaps faster.
 const CAMERA_RATE := 2.2
 ## Real seconds the last caption stays up before returning to the menu.
@@ -20,7 +21,7 @@ var _outro := -1.0
 
 
 static func read_script() -> Dictionary:
-	var path := ProjectSettings.globalize_path("res://").path_join(SCRIPT_PATH).simplify_path()
+	var path := RepoPaths.path(SCRIPT_PATH)
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
 	return d if d is Dictionary else {}
 

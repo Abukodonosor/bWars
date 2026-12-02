@@ -121,7 +121,7 @@ static func _template(sp: Dictionary) -> Dictionary:
 
 ## Head capsule, eyes, beak (or the plague-doctor mask), stylet palps and
 ## antennae. Returns [head bone, mandible bones, antenna bones].
-static func _head(b: SkinB, body: int, sp: Dictionary, br: Vector3, hr: Vector3, k: String) -> Array:
+static func _head(b: SkinB, body: int, sp: Dictionary, br: Vector3, hr: Vector3, _k: String) -> Array:
 	var head := b.bone("Head", body, Transform3D(Basis(Vector3.RIGHT, 0.25), Vector3(0, -br.y * 0.1, -br.z * 0.85)))
 	b.add(head, I._cached("px_head|%s" % hr, func() -> Mesh: return Kit.ellipsoid(hr, Callable(), 0.55, 10, 12)), "head",
 			Transform3D(Basis.IDENTITY, Vector3(0, 0, -hr.z * 0.6)))

@@ -75,7 +75,7 @@ static func spec(id: String) -> Dictionary:
 	return s
 
 
-static func build_unit(id: String, s: Dictionary, team: Color) -> Node3D:
+static func build_unit(_id: String, s: Dictionary, team: Color) -> Node3D:
 	if s.has("base"):
 		return (load(UNIT_DIR % s.base) as GDScript).call("build", s, team)
 	return (load(ANATOMY[s.kind]) as GDScript).call("build", s, team)

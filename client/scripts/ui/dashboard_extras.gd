@@ -9,7 +9,6 @@
 extends VBoxContainer
 
 const Entity = preload("res://sim/entity.gd")
-const GameData = preload("res://sim/game_data.gd")
 const EvolutionLogic = preload("evolution_logic.gd")
 
 const GOLD := Color("ffcf5a")
@@ -140,8 +139,8 @@ func _fill() -> void:
 func _unit(e: Entity) -> void:
 	var w = g.world
 	var opts := EvolutionLogic.options(w, g.LOCAL_PLAYER, [e.id] as Array[int], g.species[g.LOCAL_PLAYER])
-	var ready := opts.any(func(o: Dictionary) -> bool: return o["ready"])
-	if ready:
+	var is_ready := opts.any(func(o: Dictionary) -> bool: return o["ready"])
+	if is_ready:
 		_evo_note.text = "▲ Can evolve (E)"
 	else:
 		for o: Dictionary in opts:

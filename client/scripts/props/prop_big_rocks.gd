@@ -8,7 +8,6 @@ extends RefCounted
 
 const Kit = preload("prop_kit.gd")
 
-const LOD := true
 
 const GRANITE := Color("#7b7873")
 const DARK := Color("#55524d")

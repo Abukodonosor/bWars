@@ -94,7 +94,6 @@ func setup(menu_choices: Dictionary) -> void:
 	lobby_log.add("Lobby opened. You are in slot 1.")
 	var names := races.map(func(r: Dictionary) -> String: return str(r["label"]))
 	lobby_log.add("Races: Random, " + ", ".join(PackedStringArray(names)))
-	print("lobby: races = Random, %s" % ", ".join(PackedStringArray(names)))
 	start_button.grab_focus.call_deferred()
 
 
@@ -185,14 +184,14 @@ func _handicap_all(pct: int) -> void:
 	_op("Handicap %d%% for every slot" % pct)
 
 
-func _place_selected(start: int) -> void:
+func _place_selected(start_: int) -> void:
 	if not MatchSlots.is_active(slots[selected]):
 		return
 	for s: Dictionary in slots:
-		if int(s.get("start_location", -1)) == start:
+		if int(s.get("start_location", -1)) == start_:
 			s["start_location"] = MatchSlots.AUTO
-	slots[selected]["start_location"] = start
-	_op("Slot %d start %d" % [selected + 1, start + 1])
+	slots[selected]["start_location"] = start_
+	_op("Slot %d start %d" % [selected + 1, start_ + 1])
 
 
 func _refresh() -> void:

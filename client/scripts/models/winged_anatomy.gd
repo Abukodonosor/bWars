@@ -76,7 +76,7 @@ static func build(spec: Dictionary, team: Color, deco := Callable()) -> Node3D:
 	var ww: float = spec.get("wing_w", 0.3)
 	var hind: float = spec.get("hind", 0.9)
 	var roof: float = spec.get("roof", 0.35)
-	var tr: Vector3 = spec.get("thorax", Vector3(0.1, 0.09, 0.13))
+	var thx: Vector3 = spec.get("thorax", Vector3(0.1, 0.09, 0.13))
 	var wing_m := Mat.wing(spec.get("wing_tint", Color(0.8, 1.0, 0.85)), float(spec.get("wing_alpha", 0.3)), float(spec.get("veins", 0.9)))
 	var fan_m := Mat.wing(Color(0.9, 0.95, 1.0), 0.07, 0.0, 0.25)
 	for sx in [-1.0, 1.0]:
@@ -84,7 +84,7 @@ static func build(spec: Dictionary, team: Color, deco := Callable()) -> Node3D:
 		for k in (2 if hind > 0.0 else 1):
 			var length: float = wl * (1.0 if k == 0 else hind)
 			var width: float = length * ww
-			var wroot := I._node(mount, "WingRoot", Vector3(sx * tr.x * 0.6, tr.y * 0.75, -tr.z * 0.25 + k * tr.z * 0.5))
+			var wroot := I._node(mount, "WingRoot", Vector3(sx * thx.x * 0.6, thx.y * 0.75, -thx.z * 0.25 + k * thx.z * 0.5))
 			var pivot := I._node(wroot, "Wing", Vector3.ZERO)
 			var w := I._part(pivot, I._mesh("xwing_%s_%s" % [length, width], func(): return F._wing_mesh(length, width)), wing_m, Vector3.ZERO)
 			w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -100,22 +100,22 @@ static func build(spec: Dictionary, team: Color, deco := Callable()) -> Node3D:
 
 
 static func _template(sp: Dictionary, deco: Callable) -> Dictionary:
-	var tr: Vector3 = sp.get("thorax", Vector3(0.1, 0.09, 0.13))
+	var thx: Vector3 = sp.get("thorax", Vector3(0.1, 0.09, 0.13))
 	var ab: Vector3 = sp.get("abdomen", Vector3(0.07, 0.065, 0.5))
 	var hr: Vector3 = sp.get("head", Vector3(0.08, 0.07, 0.07))
 	var tier: int = sp.get("tier", 1)
 	var leg_l: float = sp.get("leg_len", 0.16)
-	var lift := leg_l * 1.25 + tr.y * 0.6
+	var lift := leg_l * 1.25 + thx.y * 0.6
 	var b := SkinB.new()
 	var body := b.bone("Body", 0, Transform3D(Basis.IDENTITY, Vector3(0, lift, 0)))
-	var thor := Kit.ellipsoid(tr, func(t: float) -> float: return 0.85 + 0.15 * sin(t * PI), 0.55, 12, 14)
-	thor = Kit.paint_plate(thor, func(p: Vector3) -> float: return smoothstep(tr.y * 0.55, tr.y * 0.85, p.y))
+	var thor := Kit.ellipsoid(thx, func(t: float) -> float: return 0.85 + 0.15 * sin(t * PI), 0.55, 12, 14)
+	thor = Kit.paint_plate(thor, func(p: Vector3) -> float: return smoothstep(thx.y * 0.55, thx.y * 0.85, p.y))
 	b.add(body, thor, "body")
 	if tier >= 2:
-		b.add(body, Kit.ellipsoid(Vector3(tr.x * 0.8, tr.y * 0.3, tr.z * 0.7), Callable(), 0.6, 8, 10), "armor",
-				Transform3D(Basis.IDENTITY, Vector3(0, tr.y * 0.75, 0)))
+		b.add(body, Kit.ellipsoid(Vector3(thx.x * 0.8, thx.y * 0.3, thx.z * 0.7), Callable(), 0.6, 8, 10), "armor",
+				Transform3D(Basis.IDENTITY, Vector3(0, thx.y * 0.75, 0)))
 	# Abdomen: tapering segments, slightly drooping.
-	var abd := b.bone("Abdomen", body, Transform3D(Basis(Vector3.RIGHT, -0.12), Vector3(0, -tr.y * 0.1, tr.z * 0.85)))
+	var abd := b.bone("Abdomen", body, Transform3D(Basis(Vector3.RIGHT, -0.12), Vector3(0, -thx.y * 0.1, thx.z * 0.85)))
 	var n: int = sp.get("abd_segs", 6)
 	var z := 0.0
 	var seg := ab.z / n
@@ -131,7 +131,7 @@ static func _template(sp: Dictionary, deco: Callable) -> Dictionary:
 		b.add(abd, Kit.tube(PackedVector3Array([Vector3(0, 0, z), Vector3(0, -0.01, z + sting * 0.6), Vector3(0, -0.03, z + sting)]),
 				PackedFloat32Array([ab.x * 0.35, ab.x * 0.15, 0.002]), 7), "dark")
 	# Head and its big eyes.
-	var head := b.bone("Head", body, Transform3D(Basis.IDENTITY, Vector3(0, tr.y * 0.1, -tr.z * 0.9)))
+	var head := b.bone("Head", body, Transform3D(Basis.IDENTITY, Vector3(0, thx.y * 0.1, -thx.z * 0.9)))
 	b.add(head, Kit.ellipsoid(hr, Callable(), 0.55, 10, 12), "body", Transform3D(Basis.IDENTITY, Vector3(0, 0, -hr.z * 0.7)))
 	var er: float = sp.get("eye", 0.55)
 	var mands: Array[int] = []
@@ -161,13 +161,13 @@ static func _template(sp: Dictionary, deco: Callable) -> Dictionary:
 		for side_i in 2:
 			var sx := 1.0 if side_i == 0 else -1.0
 			var l := leg_l * (0.9 + pair * 0.1)
-			var s := {"hip": Vector3(sx * tr.x * 0.55, -tr.y * 0.6, -tr.z * 0.4 + pair * tr.z * 0.4),
+			var s := {"hip": Vector3(sx * thx.x * 0.55, -thx.y * 0.6, -thx.z * 0.4 + pair * thx.z * 0.4),
 				"yaw": yaws[pair] if sx > 0.0 else PI - yaws[pair], "coxa": Vector2(0.02, -0.015),
 				"l1": l * 0.45, "l2": l * 0.5, "l3": l * 0.35, "r": 0.012, "ta": 0.5, "reach": 0.6, "side": sx, "pair": pair,
 				"offset": 0.0, "spur": false, "spines": 0, "body_y": lift, "kind": "wing%s" % l}
 			legs.append(I._build_leg(b, body, s))
 	if deco.is_valid():
-		deco.call(b, {"body": body, "head": head, "abdomen": abd, "thorax": tr, "abd": ab, "head_r": hr}, sp)
+		deco.call(b, {"body": body, "head": head, "abdomen": abd, "thorax": thx, "abd": ab, "head_r": hr}, sp)
 	var tmpl := b.commit()
 	tmpl.rig = {"body": body, "head": head, "abdomen": abd, "mandibles": mands, "antennae": ants, "funiculi": [], "legs": legs}
 	return tmpl

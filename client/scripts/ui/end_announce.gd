@@ -67,10 +67,6 @@ func play(kind: String, text: String) -> void:
 		_player.play()
 
 
-func is_playing() -> bool:
-	return visible and _left > 0.0
-
-
 func skip() -> void:
 	if visible:
 		_left = 0.0

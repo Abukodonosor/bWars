@@ -80,10 +80,6 @@ func add_job(key: String, kind: String, cost: Dictionary, supply: int, units: Ar
 		"tick": world.tick, "type": type_id, "pos": pos}
 
 
-func has_job(key: String) -> bool:
-	return _jobs.has(key)
-
-
 func jobs_of_kind(kind: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for k: String in _jobs:

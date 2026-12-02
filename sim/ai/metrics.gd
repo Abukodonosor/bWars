@@ -15,18 +15,6 @@ const SUPPORT_DPS := 9
 const HERO_LEVEL_PCT := 12
 
 
-## Damage per second x1000 that `ud` deals to a target of `armor_type` with
-## `armor` points (damage table, then armor; bonus_vs ignored).
-static func dps_milli_vs(data: GameData, ud: GameData.UnitDef, armor_type: String, armor: int) -> int:
-	if ud == null or ud.attack_damage <= 0 or ud.attack_cooldown_ticks <= 0:
-		return 0
-	var raw := ud.attack_damage * data.damage_percent(ud.damage_type, armor_type) / 100
-	if raw <= 0:
-		return 0
-	var hit := maxi(1, raw * 100 / (100 + 6 * maxi(armor, 0)))
-	return hit * 1000 * Fixed.TICK_RATE / ud.attack_cooldown_ticks
-
-
 ## Plain DPS x1000 (armor type medium, no armor): for threat ranking.
 static func dps_milli(ud: GameData.UnitDef) -> int:
 	if ud == null or ud.attack_damage <= 0 or ud.attack_cooldown_ticks <= 0:
@@ -76,11 +64,3 @@ static func group_power(world, list: Array) -> int:
 		total += entity_power(world, e)
 	return total
 
-
-## Cost of a unit type in resource points (food + minerals), counting the
-## worker it was mutated from as 0 (it was paid for already).
-static func cost_points(c: Dictionary) -> int:
-	var n := 0
-	for k: String in c:
-		n += int(c[k])
-	return n

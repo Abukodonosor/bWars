@@ -52,10 +52,6 @@ static func render_scale_override() -> float:
 	return float(load_all()["render_scale"])
 
 
-static func tooltips_enabled() -> bool:
-	return bool(load_all()["tooltips"])
-
-
 static func parse_resolution(r: String) -> Vector2i:
 	var p := r.split("x")
 	return Vector2i(p[0].to_int(), p[1].to_int()) if p.size() == 2 else Vector2i(1600, 900)

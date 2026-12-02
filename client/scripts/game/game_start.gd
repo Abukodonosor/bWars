@@ -32,6 +32,7 @@ const Fixed = preload("res://sim/fixed.gd")
 const EntityViews = preload("res://scripts/entity_views.gd")
 const MapData = preload("res://sim/map_data.gd")
 const MapSetup = preload("res://sim/map_setup.gd")
+const RepoPaths = preload("res://sim/repo_paths.gd")
 const Rules = preload("res://sim/rules.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Launcher = preload("res://scripts/match_launcher.gd")
@@ -45,8 +46,8 @@ const OpponentSetup = preload("res://scripts/ui/opponent_setup.gd")
 const MapView = preload("game_map_view.gd")
 
 const FIXTURE_DIR := "res://sim/tests/fixtures"
-const DEFAULT_MAP := "../maps/twin_hollows.json"
-const ARENA_MAP := "../maps/demo_arena.json"
+const DEFAULT_MAP := "maps/twin_hollows.json"
+const ARENA_MAP := "maps/demo_arena.json"
 ## Watch demo and Demo / Sandbox ignore --rules: their own fixed settings.
 const SANDBOX_RULES := {"raids": "off"}
 
@@ -112,7 +113,7 @@ func _parse_args() -> void:
 	if bool(opts["tour"]):
 		# The tour script fixes map, sides and seed, and nothing else plays.
 		var script := DemoTourPlayer.read_script()
-		opts["map"] = _repo_path("../maps/%s.json" % str(script.get("map", "demo_arena")))
+		opts["map"] = _repo_path("maps/%s.json" % str(script.get("map", "demo_arena")))
 		opts["you"] = str(script.get("you", "red_ants"))
 		opts["ai"] = str(script.get("ai", "spiders"))
 		opts["seed"] = int(script.get("seed", Game.MATCH_SEED))
@@ -136,7 +137,7 @@ func _map_path() -> String:
 		return ""
 	var path := str(opts["map"])
 	if path.is_empty():
-		path = ProjectSettings.globalize_path("res://").path_join(DEFAULT_MAP).simplify_path()
+		path = _repo_path(DEFAULT_MAP)
 		if not FileAccess.file_exists(path):
 			return ""
 		# A plain launch is a quick skirmish: give both sides their mutation
@@ -270,4 +271,4 @@ func _match_rules() -> Rules:
 
 
 static func _repo_path(rel: String) -> String:
-	return ProjectSettings.globalize_path("res://").path_join(rel).simplify_path()
+	return RepoPaths.path(rel)

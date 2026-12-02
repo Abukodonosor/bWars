@@ -84,10 +84,10 @@ func _rebuild() -> void:
 		var team := Teams.team(world, p)
 		_cell(str(team) if team <= 4 else "-")
 		_cell(str(units.get(p, 0)))
-		var show := rel == "own" or rel == "ally"
+		var shown := rel == "own" or rel == "ally"
 		var res: Dictionary = world.players[p]
-		_cell(str(res.get("food", 0)) if show else "?")
-		_cell(str(res.get("minerals", 0)) if show else "?")
+		_cell(str(res.get("food", 0)) if shown else "?")
+		_cell(str(res.get("minerals", 0)) if shown else "?")
 
 
 func _cell(t: String, c := Color("f2dcae")) -> void:

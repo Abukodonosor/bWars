@@ -154,11 +154,6 @@ func _button(row: HBoxContainer, t: String, n: String, sig: Signal, primary := f
 	return b
 
 
-## Old entry point (result + the local stats dict): kept for callers and tests.
-func show_result(result: String, stats: Dictionary) -> void:
-	show_end({"result": result, "time": int(stats.get("time", 0))})
-
-
 ## info: result (victory|defeat|draw|error), reason, time (s), and for the
 ## table: world, stats (MatchStats), players, names, winners, local;
 ## emblem (Texture2D) + emblem_color; replay (bool); announce (default true).

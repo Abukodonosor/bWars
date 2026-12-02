@@ -26,10 +26,10 @@ static func finish(r: Node3D) -> Node3D:
 
 
 ## Low wide basin: a lathe rim `radius` across and `h` high around a dished floor.
-static func basin(b: Node3D, key: String, radius: float, h: float, mat: Material, seed := 3) -> void:
+static func basin(b: Node3D, key: String, radius: float, h: float, mat: Material, seed_value := 3) -> void:
 	B.part(b, B.mesh("food_basin_" + key, func(): return Kit.lathe(PackedVector2Array([Vector2(radius, 0),
 			Vector2(radius * 0.94, h * 0.8), Vector2(radius * 0.84, h), Vector2(radius * 0.74, h * 0.55),
-			Vector2(radius * 0.5, h * 0.25), Vector2(0, h * 0.2)]), 28, 0.12, seed)), mat, Vector3.ZERO)
+			Vector2(radius * 0.5, h * 0.25), Vector2(0, h * 0.2)]), 28, 0.12, seed_value)), mat, Vector3.ZERO)
 
 
 ## Flat ellipsoid surface (bed, pool, comb floor) at height `y`.
@@ -71,13 +71,13 @@ static func hex_grid(rings: int, d: float) -> PackedVector3Array:
 
 
 ## A swarm of tiny flies circling a point (one spinning node).
-static func flies(r: Node3D, parent: Node3D, at: Vector3, count: int, radius: float, seed: int) -> void:
+static func flies(r: Node3D, parent: Node3D, at: Vector3, count: int, radius: float, seed_value: int) -> void:
 	var hub := Node3D.new()
 	hub.position = at
 	parent.add_child(hub)
 	var m := Mat.chitin(Color(0.05, 0.05, 0.06), Color.WHITE, 0.0, {"roughness": 0.3, "clearcoat": 0.8})
 	var rng := RandomNumberGenerator.new()
-	rng.seed = seed
+	rng.seed = seed_value
 	for i in count:
 		var a := float(i) / count * TAU
 		B.part(hub, B.mesh("food_fly", func(): return Kit.ellipsoid(Vector3(0.025, 0.02, 0.04))), m,

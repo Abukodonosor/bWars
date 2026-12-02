@@ -44,10 +44,10 @@ func set_over() -> void:
 	visible = true
 
 
-func start_baseless(seconds_left: float) -> void:
+func start_baseless(seconds_left_: float) -> void:
 	if over or world == null:
 		return
-	deadline_tick = world.tick + roundi(seconds_left * World.TICK_RATE)
+	deadline_tick = world.tick + roundi(seconds_left_ * World.TICK_RATE)
 	tooltip_text = "You have no base left: build one before the time runs out or you lose"
 	add_theme_color_override("font_color", RED)
 	visible = true
