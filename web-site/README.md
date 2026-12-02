@@ -5,6 +5,9 @@ no external fonts, no trackers, no cookies. It works offline and from any static
 
 ## Build and preview
 
+How the binaries are built and published: [docs/BUILD.md](../docs/BUILD.md).
+
+
     make dist        # Linux and Windows builds -> dist/ (+ SHA256SUMS)
     make site        # generated parts of web-site/ (below)
     python3 -m http.server 8780 --directory web-site

@@ -8,6 +8,8 @@ Races: ants (red, yellow) and spiders. Godot 4.7, GDScript, deterministic simula
     make editor         # map and data editor
 
 ## Release build
+Full guide from a clean machine (Godot, templates, presets, publishing, troubleshooting): [docs/BUILD.md](docs/BUILD.md).
+
     make build          # Linux x86_64 -> build/bugwars (one file, data embedded)
     ./build/bugwars     # run it from anywhere; it needs nothing beside it
     make build-windows  # Windows x86_64 -> build/BAG_WARS.exe (cross-exported, untested on Windows)
